@@ -1,31 +1,40 @@
 shader_type canvas_item;
 // Paints the painted terrain with the colours of the chosen map mode and draws the borders.
-// Which province shows at a spot comes from map/raised.png: its grey is the number, and where it is half transparent there is
-// water or a bank, which takes no colour.
+// Which province shows at a spot comes from map/raised.png: number = grey + 256 * (127 - alpha % 128).
+// Where alpha is below 128 there is water or a bank, which takes no colour. The same goes for seas_fine.png and sea tiles.
 
 uniform sampler2D terrain : filter_linear_mipmap;
 uniform sampler2D provinces : filter_nearest;
-uniform sampler2D colors : filter_nearest;   // Row 0: colour. Row 1: owner, style, sickness, selected.
-uniform sampler2D seas : filter_nearest;       // Red amount: number of the sea tile.
-uniform sampler2D sea_colors : filter_nearest; // Row 0: colour, and how strongly it covers. Row 1: selected.
+uniform sampler2D colors : filter_nearest;   // Two rows for every 256 numbers. First: colour. Second: owner, style, sickness, selected.
+uniform sampler2D seas : filter_nearest;       // Numbers of the sea tiles.
+uniform sampler2D sea_colors : filter_nearest; // First row: colour, and how strongly it covers. Second: selected.
 uniform float pixel = 1.0;                   // Spots of provinces.png under one screen pixel.
 uniform float plain = 0.0;                   // 1 when zoomed far out: less terrain, more colour.
 uniform float close = 0.0;                   // 1 when close: nations are strong at their borders and thin inside.
 
-const int SEA = 255;
+const int SEA = 32511;                       // No province, or no sea tile.
 const vec2 WAYS[8] = vec2[](vec2(1.0, 0.0), vec2(-1.0, 0.0), vec2(0.0, 1.0), vec2(0.0, -1.0),
 	vec2(0.7, 0.7), vec2(-0.7, 0.7), vec2(0.7, -0.7), vec2(-0.7, -0.7));
 
+int number_in(vec4 dot_there) {
+	ivec4 amounts = ivec4(round(dot_there * 255.0));
+	return amounts.r + 256 * (127 - amounts.a % 128);
+}
+
+ivec2 place_in_list(int number, int row) {
+	return ivec2(number % 256, number / 256 * 2 + row);
+}
+
 int province_at(vec2 uv) {
-	return int(round(textureLod(provinces, uv, 0.0).r * 255.0));
+	return number_in(textureLod(provinces, uv, 0.0));
 }
 
 ivec4 facts(int province) {
-	return ivec4(round(texelFetch(colors, ivec2(province, 1), 0) * 255.0));
+	return ivec4(round(texelFetch(colors, place_in_list(province, 1), 0) * 255.0));
 }
 
 int tile_at(vec2 uv) {
-	return int(round(textureLod(seas, uv, 0.0).r * 255.0));
+	return number_in(textureLod(seas, uv, 0.0));
 }
 
 void fragment() {
@@ -35,9 +44,9 @@ void fragment() {
 	int here = province_at(UV);
 	COLOR = vec4(ground, 1.0);
 	int tile = tile_at(UV);
-	if (here == SEA && tile != 255) {
-		vec4 cover = texelFetch(sea_colors, ivec2(tile, 0), 0);
-		bool chosen = texelFetch(sea_colors, ivec2(tile, 1), 0).r > 0.5;
+	if (here == SEA && tile != SEA) {
+		vec4 cover = texelFetch(sea_colors, place_in_list(tile, 0), 0);
+		bool chosen = texelFetch(sea_colors, place_in_list(tile, 1), 0).r > 0.5;
 		float light = dot(ground, vec3(0.3, 0.5, 0.2));
 		COLOR.rgb = mix(ground, cover.rgb * (0.35 + 0.85 * light), cover.a);
 		float line = 0.0;
@@ -49,7 +58,7 @@ void fragment() {
 	}
 	if (here != SEA) {
 		ivec4 me = facts(here);
-		float water = textureLod(provinces, UV, 0.0).a < 0.75 ? 1.0 : 0.0;
+		float water = textureLod(provinces, UV, 0.0).a < 0.5 ? 1.0 : 0.0;
 
 		// How close the border of the country is: the share of spots around this one that belong to someone else.
 		float dots = float(textureSize(provinces, 0).x) / 2000.0;   // Spots in one map unit.
@@ -69,7 +78,7 @@ void fragment() {
 		}
 		float glow = clamp(1.2 * abroad + 0.9 * rim, 0.0, 1.0);
 
-		vec3 paint = texelFetch(colors, ivec2(here, 0), 0).rgb;
+		vec3 paint = texelFetch(colors, place_in_list(here, 0), 0).rgb;
 		float light = dot(ground, vec3(0.3, 0.5, 0.2));
 		float strength = 0.0;
 		float wash = 0.0;

@@ -14,7 +14,6 @@ signal unit_clicked(unit: int)
 const MAP_SIZE := Vector2(2000, 1250)   ## Map units. The pictures may be any size of the same shape.
 const MODES := ["Nations", "Diplomacy", "Terrain", "Land worth", "Fields", "Landowners", "Settlers", "Culture", "Faith", "Living standard", "Population", "Control", "Sea presence", "Militancy", "Consciousness"]
 const WORTH_COLORS := {"Poor": Color("b4b6b8"), "Fair": Color("e6e2c4"), "Good": Color("9cc47c"), "Rich": Color("f0bb3c")}
-const SEA := 255
 const CLOSEST := 6.0
 const NAMES_FROM := 1.35     ## Zoom at which province names replace country names.
 const MARKS_FROM := 0.85     ## Zoom at which seats and other small marks appear.
@@ -51,11 +50,11 @@ var _troops := MapTroops.new()
 var _numbers: Image                   ## map/raised.png, which province shows at each spot of the picture.
 var _seas: Image                      ## map/seas_fine.png, the same for the sea.
 var _tile_by_number := {}
-var _sea_colors := Image.create_empty(256, 2, false, Image.FORMAT_RGBA8)
-var _sea_texture := ImageTexture.create_from_image(_sea_colors)
+var _sea_colors: Image           ## Two rows for every 256 numbers, as in map.gdshader.
+var _sea_texture: ImageTexture
 var _by_number := {}                  ## number -> province id
-var _colors := Image.create_empty(256, 2, false, Image.FORMAT_RGBA8)
-var _colors_texture := ImageTexture.create_from_image(_colors)
+var _colors: Image
+var _colors_texture: ImageTexture
 static var _heights: Image
 var _font: Font = preload("res://ui/fonts/ledger_bold.ttf")
 var _caps: Font = preload("res://ui/fonts/ledger_bold.ttf")
@@ -98,6 +97,10 @@ func setup() -> void:
 		_tile_by_number[int(state.sea_tiles[tile].number)] = tile
 	for province: Province in state.provinces.values():
 		_by_number[province.number] = province.id
+	_sea_colors = _color_list(_tile_by_number)
+	_sea_texture = ImageTexture.create_from_image(_sea_colors)
+	_colors = _color_list(_by_number)
+	_colors_texture = ImageTexture.create_from_image(_colors)
 	_objects.state = state
 	_troops.state = state
 	var paint := ShaderMaterial.new()
@@ -268,7 +271,7 @@ func province_at(point: Vector2) -> String:
 	var spot := Vector2i(point / MAP_SIZE * Vector2(_numbers.get_size()))
 	if spot.x < 0 or spot.y < 0 or spot.x >= _numbers.get_width() or spot.y >= _numbers.get_height():
 		return ""
-	return _by_number.get(_numbers.get_pixelv(spot).r8, "")
+	return _by_number.get(_number_at(_numbers, spot), "")
 
 
 func tile_at(point: Vector2) -> String:
@@ -276,7 +279,22 @@ func tile_at(point: Vector2) -> String:
 	var spot := Vector2i(point / MAP_SIZE * Vector2(_seas.get_size()))
 	if spot.x < 0 or spot.y < 0 or spot.x >= _seas.get_width() or spot.y >= _seas.get_height():
 		return ""
-	return _tile_by_number.get(_seas.get_pixelv(spot).r8, "")
+	return _tile_by_number.get(_number_at(_seas, spot), "")
+
+
+static func _number_at(picture: Image, spot: Vector2i) -> int:
+	## The grey holds the low part of the number, the alpha the high part. Below 128, alpha also marks water.
+	var dot := picture.get_pixelv(spot)
+	return dot.r8 + 256 * (127 - dot.a8 % 128)
+
+
+static func _color_list(by_number: Dictionary) -> Image:
+	var highest: int = by_number.keys().max() if not by_number.is_empty() else 0
+	return Image.create_empty(256, (highest / 256 + 1) * 2, false, Image.FORMAT_RGBA8)
+
+
+static func _place_in_list(number: int, row: int) -> Vector2i:
+	return Vector2i(number % 256, number / 256 * 2 + row)
 
 
 func tile_middle(tile: String) -> Vector2:
@@ -299,8 +317,8 @@ func _paint_seas() -> void:
 			if leader != "":
 				color = state.countries[leader].color
 				color.a = clampf(PresenceMechanic.of(state, leader, tile) * 1.1 + 0.05, 0.0, 0.85)
-		_sea_colors.set_pixel(int(state.sea_tiles[tile].number), 0, color)
-		_sea_colors.set_pixel(int(state.sea_tiles[tile].number), 1, Color.WHITE if tile == selected_tile else Color.BLACK)
+		_sea_colors.set_pixelv(_place_in_list(int(state.sea_tiles[tile].number), 0), color)
+		_sea_colors.set_pixelv(_place_in_list(int(state.sea_tiles[tile].number), 1), Color.WHITE if tile == selected_tile else Color.BLACK)
 	_sea_texture.update(_sea_colors)
 
 
@@ -365,8 +383,8 @@ func _paint_provinces() -> void:
 			"Population":
 				## Each step doubles the people, so thinly settled land still shows differences.
 				color = Color("e9e3cf").lerp(Color("8c2f1f"), clampf(log(maxf(province.population(), 50.0) / 50.0) / log(200.0), 0.0, 1.0))
-		_colors.set_pixel(province.number, 0, color)
-		_colors.set_pixel(province.number, 1, Color8(owners.find(province.owner) + 1, style,
+		_colors.set_pixelv(_place_in_list(province.number, 0), color)
+		_colors.set_pixelv(_place_in_list(province.number, 1), Color8(owners.find(province.owner) + 1, style,
 			int(province.sick_months > 0), int(province.id == selected_province)))
 	_colors_texture.update(_colors)
 

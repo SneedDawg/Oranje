@@ -122,7 +122,7 @@ If you leave out a comma or misspell a name, the game says which file to look at
 
 ### The map
 
-- `map/provinces.png` says where each province is, like `provinces.bmp` in Victoria 2. The red amount of a colour is the province's `number` in `provinces.json`. White is sea. To move a border, paint with a hard pencil in a neighbour's exact colour. Do not use a soft brush.
+- `map/provinces.png` says where each province is, like `provinces.bmp` in Victoria 2. The province's `number` in `provinces.json` is the red amount of its colour plus 256 times the green amount, so red 44 with green 1 is number 300. Blue can be anything. White is sea. Numbers can go up to 32510. To move a border, paint with a hard pencil in a neighbour's exact colour. Do not use a soft brush.
 - `map/ground.jpg` is the engraved ground under the colours, drawn with height. `map/raised.png` and `map/height.png` say which province shows where on that picture and how high the ground is. `map/seas_fine.png` is `seas.png` with smooth edges.
 - `map/objects.png` and `map/shadows.png` hold every house, field, tree, mine and ship, `map/objects.json` says where each is on the sheet, and `map/places.json` where each may stand. `ui/map_objects.gd` picks from the state of a province: houses follow its people, fields its cleared land, trees its woods, ships its harbour.
 - After changing borders in `map/provinces.png`, these pictures have to be made again with the scripts in `interface/cabinet/map/world` of the project files. `map/goods` is from the older map and no longer shown. The scripts are not in this repository.

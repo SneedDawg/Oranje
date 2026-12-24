@@ -1246,7 +1246,8 @@ func test_the_map_picture_matches_the_provinces() -> void:
 	var picture := (load("res://map/provinces.png") as Texture2D).get_image()
 	var scale := picture.get_width() / MapView.MAP_SIZE.x
 	for province: Province in state.provinces.values():
-		_check(picture.get_pixelv(Vector2i(province.center * scale)).r8 == province.number, province.name + " is not where the picture says")
+		var dot := picture.get_pixelv(Vector2i(province.center * scale))
+		_check(dot.r8 + 256 * dot.g8 == province.number, province.name + " is not where the picture says")
 		for thing in province.known_for:
 			_check(ResourceLoader.exists("res://map/goods/%s.png" % thing), "no picture for " + thing)
 

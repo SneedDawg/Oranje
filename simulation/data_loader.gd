@@ -357,6 +357,8 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 		var entry: Dictionary = provinces[id]
 		if entry.owner != "":
 			_need(countries, entry.owner, "provinces.json", id)
+		if entry.number < 0 or entry.number > 32510:
+			problems.append("provinces.json: the number of %s must be 0 to 32510." % id)
 		if numbers.has(entry.number):
 			problems.append("provinces.json: %s and %s have the same number." % [id, numbers[entry.number]])
 		numbers[entry.number] = id
