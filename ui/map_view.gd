@@ -12,7 +12,7 @@ signal tile_right_clicked(tile: String)
 signal unit_clicked(unit: int)
 
 const MAP_SIZE := Vector2(2000, 1250)   ## Map units. The pictures may be any size of the same shape.
-const MODES := ["Nations", "Terrain", "Land worth", "Fields", "Landowners", "Culture", "Living standard", "Population", "Control", "Sea presence", "Militancy", "Consciousness"]
+const MODES := ["Nations", "Diplomacy", "Terrain", "Land worth", "Fields", "Landowners", "Settlers", "Culture", "Faith", "Living standard", "Population", "Control", "Sea presence", "Militancy", "Consciousness"]
 const WORTH_COLORS := {"Poor": Color("b4b6b8"), "Fair": Color("e6e2c4"), "Good": Color("9cc47c"), "Rich": Color("f0bb3c")}
 const SEA := 255
 const CLOSEST := 6.0
@@ -47,7 +47,7 @@ var _objects := MapObjects.new()
 var _names := Control.new()
 var _words := Control.new()   ## Only the lettering, which is drawn pixel for pixel to stay crisp.
 var _written: Array[Array] = []   ## What _words shows: font, start, text, width, size, edge, edge colour, ink.
-var _units := Control.new()
+var _troops := MapTroops.new()
 var _numbers: Image                   ## map/raised.png, which province shows at each spot of the picture.
 var _seas: Image                      ## map/seas_fine.png, the same for the sea.
 var _tile_by_number := {}
@@ -56,7 +56,6 @@ var _sea_texture := ImageTexture.create_from_image(_sea_colors)
 var _by_number := {}                  ## number -> province id
 var _colors := Image.create_empty(256, 2, false, Image.FORMAT_RGBA8)
 var _colors_texture := ImageTexture.create_from_image(_colors)
-var _unit_spots := {}                 ## unit id -> Rect2 on screen
 static var _heights: Image
 var _font: Font = preload("res://ui/fonts/ledger_bold.ttf")
 var _caps: Font = preload("res://ui/fonts/ledger_bold.ttf")
@@ -75,14 +74,14 @@ func _init() -> void:
 	add_child(_painter)
 	_painted.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_painted.texture = _painter.get_texture()
-	for layer: Control in [_painted, _names, _words, _units]:
+	for layer: Control in [_painted, _names, _words, _troops]:
 		layer.mouse_filter = MOUSE_FILTER_IGNORE
 		add_child(layer)
 	_roads.draw.connect(_draw_roads)
 	_names.draw.connect(_draw_names)
 	_words.draw.connect(_draw_words)
 	_words.texture_filter = TEXTURE_FILTER_NEAREST
-	_units.draw.connect(_draw_units)
+	_troops.map = self
 
 
 func _draw() -> void:
@@ -100,6 +99,7 @@ func setup() -> void:
 	for province: Province in state.provinces.values():
 		_by_number[province.number] = province.id
 	_objects.state = state
+	_troops.state = state
 	var paint := ShaderMaterial.new()
 	paint.shader = load("res://ui/map.gdshader")
 	paint.set_shader_parameter("terrain", load("res://map/ground.jpg"))
@@ -121,11 +121,19 @@ func refresh() -> void:
 	_painter.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_roads.queue_redraw()
 	_names.queue_redraw()
-	_units.queue_redraw()
+	_troops.refresh()
+	_troops.redraw()
 
 
 func refresh_units() -> void:
-	_units.queue_redraw()
+	_troops.refresh()
+	_troops.redraw()
+
+
+func show_time(running: bool, day_part: float) -> void:
+	## Call every frame, so that troops move with the days.
+	_troops.running = running
+	_troops.day_part = day_part
 
 
 func look_at_province(id: String) -> void:
@@ -165,7 +173,7 @@ func _place() -> void:
 	## Far out the colours of the nations matter most, so the woods and hills step back. So they do where colours measure something.
 	_objects.modulate.a = lerpf(0.35, 1.0 if mode in ["Nations", "Terrain"] else 0.6, smoothstep(0.55, 1.3, _zoom))
 	_names.size = size
-	_units.size = size
+	_troops.size = size
 	var paint: ShaderMaterial = _picture.material
 	paint.set_shader_parameter("pixel", _numbers.get_width() / _picture.size.x)
 	paint.set_shader_parameter("plain", 1.0 - smoothstep(0.6, 1.5, _zoom))
@@ -173,7 +181,8 @@ func _place() -> void:
 	_painter.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_roads.queue_redraw()
 	_names.queue_redraw()
-	_units.queue_redraw()
+	_troops.refresh()
+	_troops.redraw()
 
 
 func to_screen(point: Vector2) -> Vector2:
@@ -236,10 +245,10 @@ func _gui_input(event: InputEvent) -> void:
 
 func _click(point: Vector2, button: MouseButton) -> void:
 	if button == MOUSE_BUTTON_LEFT:
-		for unit: int in _unit_spots:
-			if _unit_spots[unit].has_point(point):
-				unit_clicked.emit(unit)
-				return
+		var unit := _troops.unit_at(point)
+		if unit != 0:
+			unit_clicked.emit(unit)
+			return
 	var province := province_at(to_map(point))
 	if province == "":
 		var tile := tile_at(to_map(point))
@@ -274,6 +283,11 @@ func tile_middle(tile: String) -> Vector2:
 	return Vector2(state.sea_tiles[tile].center[0], state.sea_tiles[tile].center[1])
 
 
+func anchor_of(province: String) -> Vector2:
+	## Where ships lie off a coast, or Vector2.INF.
+	return _objects.anchor_of(province)
+
+
 # --- Colours ---
 
 func _paint_seas() -> void:
@@ -305,12 +319,25 @@ func _paint_provinces() -> void:
 				if province.occupier != "":   ## Stripes in the colour of the enemy that holds it.
 					color = state.countries[province.occupier].color
 					style = NATIVE
+			"Diplomacy":
+				style = NO_COLOR
+				if province.owner != "":
+					color = _tie_color(province.owner)
+					style = SOLID
 			"Terrain":
 				style = NO_COLOR
 			"Land worth":
 				color = WORTH_COLORS.get(province.worth, Color.WHITE)
 			"Fields":   ## Woods to pale fields to gold where they are improved.
 				color = Color("5d7a55").lerp(Color("eadfa6"), clampf(province.land.fields * 1.3, 0.0, 1.0)).lerp(Color("cf9a1f"), clampf(province.land.improved * 1.5, 0.0, 1.0))
+			"Settlers":   ## At home, green where people came for land this year. Beyond the border, the colour of the nation they left.
+				color = Color("e9e3cf")
+				if province.owner != "":
+					color = color.lerp(Color("4d7a3a"), clampf(province.newcomers / 400.0, 0.0, 1.0))
+				else:
+					var from := SettlingMechanic.leading_settlers(province)
+					if from != "":
+						color = color.lerp(state.countries[from].color, clampf(0.25 + SettlingMechanic.settlers_from(province, from) / province.population(), 0.0, 1.0))
 			"Landowners":
 				if province.owners.is_empty():
 					style = NO_COLOR
@@ -321,6 +348,8 @@ func _paint_provinces() -> void:
 					color.a = 1.0
 			"Culture":
 				color = _culture_color(province)
+			"Faith":
+				color = _faith_color(province)
 			"Living standard":
 				color = _living_color(province)
 			"Militancy":
@@ -340,6 +369,40 @@ func _paint_provinces() -> void:
 		_colors.set_pixel(province.number, 1, Color8(owners.find(province.owner) + 1, style,
 			int(province.sick_months > 0), int(province.id == selected_province)))
 	_colors_texture.update(_colors)
+
+
+func _tie_color(country: String) -> Color:
+	## How a nation stands to the one chosen on the map, or to the player.
+	var chosen: String = state.provinces[selected_province].owner if state.provinces.has(selected_province) else ""
+	if chosen == "":
+		chosen = state.player
+	if country == chosen:
+		return Color("d8b24a")
+	if WarMechanic.at_war(state, chosen, country):
+		return Color("a3241d")
+	if DiplomacyMechanic.has_pact(state, chosen, country, "alliance") or WarMechanic.together(state, chosen, country):
+		return Color("2f5f8f")
+	if SubjectMechanic.bond(state, country).get("a", "") == chosen or SubjectMechanic.bond(state, chosen).get("a", "") == country:
+		return Color("7a5a94")
+	if DiplomacyMechanic.has_pact(state, chosen, country, "guarantee"):
+		return Color("5d9aa8")
+	if not DiplomacyMechanic.pacts_between(state, chosen, country).is_empty():
+		return Color("6f9a5a")
+	if WarMechanic.truce_months(state, chosen, country) > 0:
+		return Color("c58a4a")
+	return Color("b9b09a")
+
+
+func _faith_color(province: Province) -> Color:
+	## The faiths there, mixed by how many follow each.
+	var people := province.people_by("faith")
+	if people.is_empty():
+		return Color("d9d4c5")
+	var color := Color.BLACK
+	for faith: String in people:
+		color += Color(state.faith_rules.faiths[faith].color) * (people[faith] / province.population()) if faith != "" else Color.BLACK
+	color.a = 1.0
+	return color
 
 
 func _living_color(province: Province) -> Color:
@@ -435,15 +498,32 @@ func _draw_names() -> void:
 	for id: String in state.battles:
 		_draw_swords(middle_of(state.provinces[id]) + Vector2(0, -66))
 	for id: String in state.revolts:
-		_draw_rising(middle_of(state.provinces[id]) + Vector2(0, -12))
+		_draw_rising(middle_of(state.provinces[id]) + Vector2(0, -12), state.revolts[id].gathering > 0, state.revolts[id].held)
+		if state.revolts[id].target != "":
+			_draw_march(middle_of(state.provinces[id]), middle_of(state.provinces[state.revolts[id].target]), state.revolts[id].leaving > 0)
 	if _zoom < NAMES_FROM:
 		for country: Country in state.countries.values():
 			if not country.provinces.is_empty():
 				_draw_country(country)
 
 
+func _draw_fort(spot: Vector2, surrounded: bool, manned: bool) -> void:
+	## A star fort. Pale when it is empty, ringed in red when it is surrounded.
+	var points := PackedVector2Array()
+	for i in 8:
+		points.append(spot + Vector2.UP.rotated(TAU * i / 8.0) * (9.0 if i % 2 == 0 else 5.0))
+	_names.draw_colored_polygon(points, Color("8a5a3c") if manned else PAPER)
+	points.append(points[0])
+	_names.draw_polyline(points, INK, 1.5, true)
+	if surrounded:
+		_names.draw_arc(spot, 12.0, 0.0, TAU, 32, Color("c8281e"), 2.0, true)
+
+
 func _draw_province(province: Province, spot: Vector2) -> void:
 	var named := _zoom >= NAMES_FROM
+	if province.owner != "" and province.defences >= FortMechanic.fort_level(state):
+		var manned := not FortMechanic.garrison_of(state, province).is_empty()
+		_draw_fort(spot + Vector2(0, 0 if not named else 12 if _zoom < 1.9 else 26), manned and province.siege_by != "", manned)
 	if province.has_seat or (province.owner != "" and state.countries[province.owner].capital == province.id):
 		_draw_seat(spot + Vector2(0, -26 if named else -16), not province.has_seat)
 	if named:
@@ -467,11 +547,33 @@ func _draw_swords(middle: Vector2) -> void:
 		_names.draw_line(middle + Vector2(-6 * side, 1), middle + Vector2(-1 * side, 6), INK, 2.0, true)
 
 
-func _draw_rising(foot: Vector2) -> void:
-	## A red flag over a province in revolt.
+func _draw_rising(foot: Vector2, gathering: bool, held: bool) -> void:
+	## A red flag over a province in revolt. It is still plain while the rising is being prepared, and stands on a red disc once they hold it.
+	if held:
+		_names.draw_circle(foot, 9.0, INK)
+		_names.draw_circle(foot, 7.0, Color("c8281e"))
 	_names.draw_line(foot, foot + Vector2(0, -30), INK, 3.0)
-	_names.draw_colored_polygon(PackedVector2Array([foot + Vector2(1, -30), foot + Vector2(27, -23), foot + Vector2(1, -14)]), Color("c8281e"))
-	_names.draw_polyline(PackedVector2Array([foot + Vector2(1, -30), foot + Vector2(27, -23), foot + Vector2(1, -14)]), INK, 1.5)
+	_names.draw_colored_polygon(PackedVector2Array([foot + Vector2(1, -30), foot + Vector2(27, -23), foot + Vector2(1, -14)]), PAPER if gathering else Color("c8281e"))
+	_names.draw_polyline(PackedVector2Array([foot + Vector2(1, -30), foot + Vector2(27, -23), foot + Vector2(1, -14)]), Color("c8281e") if gathering else INK, 2.5 if gathering else 1.5)
+
+
+func _draw_march(from: Vector2, to: Vector2, preparing: bool) -> void:
+	## A red arrow to the province rebels march on. It is broken while they prepare.
+	var along := (to - from).normalized()
+	var start := from + along * 24.0
+	var tip := to - along * 16.0
+	var neck := tip - along * 16.0
+	for wide: float in [8.0, 5.0]:
+		var color := INK if wide > 6.0 else Color("c8281e")
+		if preparing:
+			_names.draw_dashed_line(start, neck, color, wide, 14.0)
+		else:
+			_names.draw_line(start, neck, color, wide)
+	var side := along.orthogonal() * 11.0
+	var head := PackedVector2Array([tip, neck + side, neck - side])
+	_names.draw_colored_polygon(head, Color("c8281e"))
+	head.append(tip)
+	_names.draw_polyline(head, INK, 1.5)
 
 
 func _draw_claim(spot: Vector2, color: Color, progress: float) -> void:
@@ -528,66 +630,3 @@ func _draw_words() -> void:
 	for line in _written:
 		_words.draw_string_outline(line[0], line[1], line[2], HORIZONTAL_ALIGNMENT_CENTER, line[3], line[4], line[5], line[6])
 		_words.draw_string(line[0], line[1], line[2], HORIZONTAL_ALIGNMENT_CENTER, line[3], line[4], line[7])
-
-
-# --- Units ---
-
-func _draw_units() -> void:
-	_unit_spots.clear()
-	if state == null:
-		return
-	for id in state.countries[state.player].rally_points:
-		_draw_flag(middle_of(state.provinces[id]))
-	var totals := {}
-	for unit: ArmyUnit in state.units.values():
-		totals[_place_of(unit)] = totals.get(_place_of(unit), 0) + 1
-	var here := {}   ## province or sea tile -> units already drawn there
-	for unit: ArmyUnit in state.units.values():
-		var place := _place_of(unit)
-		var count: int = here.get(place, 0)
-		here[place] = count + 1
-		var middle := to_screen(tile_middle(place)) if unit.tile != "" else middle_of(state.provinces[place])
-		var corner := middle + Vector2(-mini(totals[place], 5) * 18 + (count % 5) * 36, -50 - floori(count / 5.0) * 26)
-		var spot := Rect2(corner, Vector2(32, 22))
-		if unit.tile != "":
-			_draw_hull(spot)
-		_unit_spots[unit.id] = spot
-		if not unit.route.is_empty():
-			var target := middle_of(state.provinces[unit.route[0]])
-			_units.draw_dashed_line(spot.get_center(), target, SEA_LANE if unit.at_sea or unit.by_sea_next(state) else INK, 2.0, 8.0)
-			if not unit.at_sea:
-				var whole := MarchingMechanic.days_between(state, unit.province(), unit.route[0])
-				var progress: float = 1.0 - unit.days_left / float(whole) if unit.days_left > 0 else 0.0
-				_units.draw_circle(spot.get_center().lerp(target, progress), 6.0, INK)
-				_units.draw_circle(spot.get_center().lerp(target, progress), 4.0, Color.WHITE)
-		_units.draw_rect(spot, Color(state.cultures[unit.pop.culture].color).darkened(0.25))
-		_units.draw_rect(spot, Color.WHITE if unit.id == selected_unit else Color.BLACK, false, 3.0 if unit.id == selected_unit else 1.5)
-		_units.draw_string(get_theme_default_font(), spot.position + Vector2(0, 16), str(roundi(unit.pop.size)), HORIZONTAL_ALIGNMENT_CENTER, spot.size.x, 13)
-		if ArmyMechanic.kind(state, unit).category == "supply":   ## A band along the top marks supply units.
-			_units.draw_rect(Rect2(spot.position, Vector2(spot.size.x, 5)), Color("d9b45b"))
-		if unit.country != state.player:   ## A bar in the nation's colour, with a red edge for enemies.
-			_units.draw_rect(Rect2(spot.position + Vector2(0, 17), Vector2(spot.size.x, 5)), state.countries[unit.country].color)
-			if WarMechanic.at_war(state, unit.country, state.player):
-				_units.draw_rect(spot, Color("e02b20"), false, 2.5)
-		if unit.tile != "" and NavyMechanic.is_ship(state, unit) and not unit.voyage.is_empty():
-			_units.draw_dashed_line(spot.get_center(), to_screen(tile_middle(unit.voyage.back())), SEA_LANE, 2.0, 8.0)
-		if unit.mustering > 0:
-			_units.draw_rect(spot, Color(1, 1, 1, 0.45))
-
-
-func _place_of(unit: ArmyUnit) -> String:
-	return unit.tile if unit.tile != "" else unit.province()
-
-
-func _draw_hull(spot: Rect2) -> void:
-	## A ship under everything at sea.
-	var left := spot.position + Vector2(-5, 23)
-	_units.draw_colored_polygon(PackedVector2Array([left, left + Vector2(42, 0), left + Vector2(35, 10), left + Vector2(7, 10)]), Color("6b4423"))
-	_units.draw_polyline(PackedVector2Array([left, left + Vector2(42, 0), left + Vector2(35, 10), left + Vector2(7, 10), left]), INK, 1.5)
-
-
-func _draw_flag(spot: Vector2) -> void:
-	## A rally point.
-	var foot := spot + Vector2(26, 2)
-	_units.draw_line(foot, foot + Vector2(0, -26), INK, 2.5)
-	_units.draw_colored_polygon(PackedVector2Array([foot + Vector2(0, -26), foot + Vector2(18, -20), foot + Vector2(0, -13)]), Color("c03a2b"))

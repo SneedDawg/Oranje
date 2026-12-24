@@ -1,0 +1,98 @@
+{
+  "_help": "Decisions: large, rare things a nation can choose to do. They are listed in the State tab and never pause the game. The rules are in simulation/mechanics/decisions.gd.",
+  "decisions_help": "about: people makes one entry for each people it fits. shown: when it is listed. needs: what must also hold before it can be taken, shown with the figures of today. Conditions and effects are the same as in events.json. about can name custom instead of people: it then makes one entry for each old custom the country keeps, and its texts come from customs.json. news: the kind of news it makes, in news.json. again_after_years: how long before the same decision can be taken again for the same people. ruler: from which value of listens in rulers.json a computer ruler takes it, and angry_over, how angry the people must be. chance and spare instead: the chance each year, times listens, that it takes the decision once it has spare times the price. Without ruler computer rulers never do.",
+  "decisions": {
+    "change_primary": {
+      "title": "Make the {who} the primary people",
+      "about": {
+        "people": true,
+        "them": "{who}"
+      },
+      "shown": {"is_primary": false, "has_primary": true, "share_of_country_over": 0.4},
+      "needs": {"share_of_country_over": 0.5, "mostly_enslaved": false, "primary_settled": true},
+      "text": "The state would be theirs, and the law would measure everyone from them.",
+      "done": "The government has decided that {country} should be the state of the {who}.",
+      "ruler": {"listens": 0.8, "angry_over": 4},
+      "effects": [
+        {"type": "primary"},
+        {
+          "type": "estates",
+          "estates": ["gentry"],
+          "points": -25,
+          "why": "You gave the state to another people"
+        }
+      ]
+    },
+    "change_faith": {
+      "title": "Make the {faith} the faith of the state",
+      "about": {
+        "people": true,
+        "them": "{who}"
+      },
+      "shown": {"leads_faith_over": 0.4},
+      "needs": {"leads_faith_over": 0.5},
+      "again_after_years": 50,
+      "text": "The law on faith would then favour those who follow the {faith}. Most of them here are {who}.",
+      "done": "{country} now follows the {faith}.",
+      "ruler": {"listens": 0.8, "angry_over": 4},
+      "effects": [
+        {"type": "faith"},
+        {
+          "type": "estates",
+          "estates": ["gentry"],
+          "points": -15,
+          "why": "The state gave up its faith"
+        }
+      ]
+    },
+    "offer_charter": {
+      "title": "Offer the {who} a charter",
+      "about": {
+        "people": true,
+        "them": "{who}"
+      },
+      "shown": {
+        "is_primary": false,
+        "has_primary": true,
+        "standing_in": ["tolerated", "accepted"],
+        "can_be_named": true,
+        "has_charter": false
+      },
+      "needs": {},
+      "text": "Offered before they ask, it holds one right less. Under Laws, Peoples you can choose the rights and the duty yourself.",
+      "done": "The government has offered the {who} a charter, and they have taken it.",
+      "ruler": {"listens": 0.5, "angry_over": 3.5},
+      "effects": [
+        {"type": "charter", "rights_less": 1}
+      ]
+    },
+    "end_charter": {
+      "title": "Break the charter of the {who}",
+      "about": {
+        "people": true,
+        "them": "{who}"
+      },
+      "shown": {"has_charter": true},
+      "needs": {},
+      "text": "Their rights and their duty end at once.",
+      "done": "The charter of the {who} is broken.",
+      "effects": [
+        {"type": "end_charter"}
+      ]
+    },
+    "end_custom": {
+      "title": "End the custom: {custom}",
+      "about": {"custom": true, "them": "people"},
+      "shown": {},
+      "needs": {"years_since_custom": 10},
+      "text": "",
+      "done": "",
+      "news": "decision",
+      "ruler": {"chance": 0.15, "spare": 1.5},
+      "effects": [
+        {"type": "price", "coins": 0.4, "least": 1000},
+        {"type": "end_custom", "points": -25}
+      ]
+    }
+  }
+}

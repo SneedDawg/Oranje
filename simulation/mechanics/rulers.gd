@@ -19,7 +19,10 @@ static func run_country(state: GameState, id: String) -> void:
 	if month % 12 == 6:
 		review_borders(state, country, ruler)
 		review_laws(state, country, ruler)
+		review_slavery(state, country)
+		DecisionMechanic.rule(state, country, ruler)
 	ClaimRulerMechanic.run(state, country, ruler, month % 12 == 3)
+	DiplomacyRulerMechanic.run(state, country, month % 12 == 5)
 	WarRulerMechanic.run(state, country, ruler, month % 12 == 9)
 	AssemblyMechanic.rule(state, country, ruler)
 	answer_unrest(state, country, ruler)
@@ -35,7 +38,7 @@ static func monthly_costs(country: Country) -> float:
 	## What the state spent last month, without one-off building and weapons.
 	var total := 0.0
 	for line: String in country.budget:
-		if country.budget[line] < 0.0 and not line in ["Building", "Weapons", "Public works", "Deals before a vote", "Paid to owners", "Paid to rebels", "Lost to rebels", "Shipping", "Claims", "Gifts", "War payments", "Shipbuilding", "Clearing land"]:
+		if country.budget[line] < 0.0 and not line in ["Building", "Weapons", "Public works", "Deals before a vote", "Paid to owners", "Paid to rebels", "Lost to rebels", "Shipping", "Claims", "Gifts", "War payments", "Subsidies", "Land bought and sold", "Shipbuilding", "Clearing land"]:
 			total -= country.budget[line]
 	return max(total, 1.0)
 
@@ -60,6 +63,22 @@ static func first_people_share(state: GameState, country: Country) -> float:
 
 
 # --- Decisions ---
+
+static func review_slavery(state: GameState, country: Country) -> void:
+	## Forbids slavery where the state is too weak to put down a revolt, and allows it again once it is not.
+	## It leaves provinces alone where people are already held.
+	if not SlaveryMechanic.is_allowed(state, country.id):
+		return
+	var rules: Dictionary = state.rules.rulers
+	for province in country.provinces:
+		var guarded := province.defences > 0 or RevoltMechanic.soldiers_in(state, province) > 0.0
+		if province.no_slavery:
+			if guarded or province.control >= rules.slavery_allowed_control:
+				Commands.forbid_slavery_in(state, country.id, province.id, false)
+		elif not guarded and province.id != country.capital and province.control < rules.slavery_banned_control and province.population() < rules.slavery_banned_people \
+				and not province.pops.any(func(pop: Pop) -> bool: return pop.owner != 0):
+			Commands.forbid_slavery_in(state, country.id, province.id, true)
+
 
 static func review_taxes(state: GameState, country: Country, ruler: Dictionary) -> void:
 	## Raises taxes when savings are short and shrinking. Eases them when savings are ample.
@@ -194,7 +213,7 @@ static func answer_unrest(state: GameState, country: Country, ruler: Dictionary)
 		if not yes or Commands.answer_petition(state, country.id, true) != "":
 			Commands.answer_petition(state, country.id, false)
 	for province in country.provinces:
-		if state.revolts.has(province.id) and state.revolts[province.id].progress > 0.0 and state.rng.randf() < ruler.listens * rules.terms_chance_monthly:
+		if state.revolts.has(province.id) and state.revolts[province.id].progress > 0.0 and state.revolts[province.id].demand.asks != "leave" and state.rng.randf() < ruler.listens * rules.terms_chance_monthly * (rules.terms_when_marching if state.revolts[province.id].target != "" else 1.0):
 			Commands.offer_terms(state, country.id, province.id)
 
 

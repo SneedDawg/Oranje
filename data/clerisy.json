@@ -1,0 +1,24 @@
+{
+  "_help": "The clerisy: clergy, teachers, printers, lawyers and physicians. They make no goods and live on what others pay. The rules are in simulation/mechanics/clerisy.gd. Their privileges are in estates.json, and the land they own at the start is in land.json.",
+  "pay_help": "Everything is a share of spare income, which is what people earn above the price of their food. offerings: what every free person gives to the clergy. fees: for schooling, printing, law and medicine, by class. patrons: what the rich give to learned people they favour, by class. post_pay: pay of one post, as a share of everything a member of the clerisy wants. most_pay: they never take more than this. With fewer of them than there are posts, people pay less.",
+  "pay": {"offerings": 0.03, "fees": {"artisans": 0.04, "merchants": 0.05, "gentry": 0.03}, "patrons": {"gentry": 0.03, "merchants": 0.02}, "post_pay": 1.0, "most_pay": 1.3},
+  "learning_help": "Learned people the state pays, who work in its capital. The player chooses one level in the Estates tab. posts: for each 1000 people in the country.",
+  "learning": {
+    "none": {"name": "None", "posts": 0},
+    "few": {"name": "A few", "posts": 2},
+    "some": {"name": "Some", "posts": 5},
+    "many": {"name": "Many", "posts": 10}
+  },
+  "joining_help": "group: how many people join the clerisy at a time. never_in: kinds of society (laws.json) whose elders and ritual keepers live among everyone else and form no class.",
+  "joining": {"group": 50, "never_in": ["tribal"]},
+  "leaning_help": "One scale for the clerisy of a whole country: 0 is fully clerical, 100 fully secular, and it starts from 50. paid_by: points if all of its income came from that source. state_paid: the same for the state, by faith law. faith_law and faith: points for the law and for the state's own faith. Privileges add their own points (estates.json). Each month it moves drift of the way. Below clerical_below and above secular_above it takes a side in fights over laws.",
+  "leaning": {
+    "paid_by": {"church": -20, "gentry": -10, "merchants": 15, "fees": 25},
+    "state_paid": {"one": -15, "taxed": 0, "free": 20},
+    "faith_law": {"one": -12, "taxed": -4, "free": 8},
+    "faith": {"old_church": -10, "gathered": 6, "kedmar": 6, "tide_songs": -8, "mound_rites": -8, "palace_shrines": -8},
+    "drift": 0.01, "clerical_below": 40, "secular_above": 60
+  },
+  "effects_help": "Full strength is reached where the clerisy in posts is full_share of the people, and at either end of the scale. comfort: militancy that a clerical clerisy takes from people of the state's faith. quiets: consciousness it takes from everyone, and wakes: consciousness a secular one adds. no_post: militancy of clerisy without any post. no_post_awareness: the consciousness they gain.",
+  "effects": {"full_share": 0.012, "comfort": 1.0, "quiets": 0.7, "wakes": 1.5, "no_post": 4.0, "no_post_awareness": 1.5}
+}

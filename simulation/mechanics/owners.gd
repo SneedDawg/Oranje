@@ -84,6 +84,7 @@ static func pay_rents(state: GameState, country: Country, rents: Dictionary) -> 
 				_pay([province], owner, money / here)
 			else:
 				away[owner] += money
+		province.church_rent += rents[province] * province.owners.get("clerisy", 0.0) / all   ## Paid out by ClerisyMechanic.
 		country.note_money("Rent from state land", rents[province] * province.owners.get("state", 0.0) / all)
 	for owner: String in away:
 		if people[owner] > 0.0:
@@ -141,6 +142,9 @@ static func _trade(state: GameState, country: Country, province: Province) -> vo
 
 static func pulls(state: GameState, country: Country, province: Province, law := {}, national := -1.0) -> Dictionary:
 	## Owner -> share of the land on offer that it gets, adding up to 1. law: what the land law adds for new land.
+	var holder: String = state.laws.land[country.land_law].get("held_by", "")
+	if holder != "":
+		return {holder: 1.0}
 	var rules: Dictionary = state.land_rules.owners
 	var part := province.population() / maxf(state.population_of(country.id), 1.0)
 	var spent: float = MarketMechanic.needs_cost(state, country.market, "farmers") * rules.lives_on   ## Land is bought from what is left.
@@ -278,6 +282,7 @@ static func _watch_the_landless(state: GameState, country: Country) -> void:
 	country.landless = idle / maxf(people, 1.0)
 	country.landless_months = country.landless_months + 1 if country.landless > rules.crisis_above else 0
 	if country.landless_months == int(rules.crisis_months):
+		RevoltMechanic.spark(state, country, "land")
 		state.log_event(country.id, "%d%% of your people have had neither land nor work for a year. They grow desperate." % roundi(country.landless * 100.0), "trouble", country.capital)
 
 

@@ -99,6 +99,7 @@ func _find() -> Pop:
 func _show_life(pop: Pop, place: Province) -> void:
 	Style.clear(_life)
 	var ruled := place.owner != ""
+	_pair("Faith", FaithMechanic.name_of(state, pop.faith), state.faith_rules.faiths[pop.faith].about if pop.faith != "" else "")
 	_pair("Living standard", "%.2f" % pop.living_standard, "Income divided by the cost of everything they want. 1.00 buys all of it.", Style.living_color(pop.living_standard))
 	_pair("Food", "%d%%" % roundi(pop.food * 100.0), "Share of the food they need that they had last month.", Style.BAD if pop.food < 0.9 else Style.TEXT)
 	_pair("Income", "%.2f" % pop.income if ruled else "None", "Coins for each person last month, after tax.")

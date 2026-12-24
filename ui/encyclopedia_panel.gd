@@ -1,12 +1,13 @@
 class_name EncyclopediaPanel
 extends VBoxContainer
-## Describes every people, every class through its ClassPage and every nation through its NationPage.
+## Describes every people, every class through its ClassPage, every faith through its FaithPage and every nation through its NationPage.
 ## The history since the start and the numbers come from the running game.
 
 var state: GameState
 var selected := ""            ## The people being shown.
-var part := "Peoples"        ## Peoples, Classes or Nations.
+var part := "Peoples"        ## Peoples, Classes, Faiths or Nations.
 var class_page := ClassPage.new()
+var faith_page := FaithPage.new()
 var nation_page := NationPage.new()
 var _peoples := VBoxContainer.new()
 var _part_buttons := {}       ## Part -> its button.
@@ -21,7 +22,7 @@ var _entry := VBoxContainer.new()
 
 func _init() -> void:
 	var parts := HBoxContainer.new()
-	for title: String in ["Peoples", "Classes", "Nations"]:
+	for title: String in ["Peoples", "Classes", "Faiths", "Nations"]:
 		var button := Style.button(title, _show_part.bind(title))
 		_part_buttons[title] = button
 		button.toggle_mode = true
@@ -30,6 +31,7 @@ func _init() -> void:
 	add_child(parts)
 	add_child(_peoples)
 	add_child(class_page)
+	add_child(faith_page)
 	add_child(nation_page)
 	for part: Control in [_list, HSeparator.new(), _title, _summary, _faces, _entry]:
 		_peoples.add_child(part)
@@ -56,9 +58,10 @@ func refresh() -> void:
 		_part_buttons[title].set_pressed_no_signal(title == part)
 	_peoples.visible = part == "Peoples"
 	class_page.visible = part == "Classes"
+	faith_page.visible = part == "Faiths"
 	nation_page.visible = part == "Nations"
 	if part != "Peoples":
-		var page: Control = class_page if part == "Classes" else nation_page
+		var page: Control = {"Classes": class_page, "Faiths": faith_page, "Nations": nation_page}[part]
 		page.state = state
 		page.refresh()
 		return
@@ -80,6 +83,7 @@ func refresh() -> void:
 	_section("Beauty", BeautyMechanic.describe(state, selected))
 	_section("Customs", _customs(culture) + "\n" + culture.get("reasons", ""))
 	_section("Way of life", _way_of(culture))
+	_section("Faith", _faiths_of(pops))
 	_show_homes(pops)
 	_show_history(culture.get("history", []))
 
@@ -110,6 +114,11 @@ func _button_for(culture: String) -> Button:
 	button.toggle_mode = true
 	button.button_pressed = culture == selected
 	return button
+
+
+func _faiths_of(pops: Array[Pop]) -> String:
+	var people := FaithMechanic.followers(pops)
+	return "" if people.is_empty() else ProvincePanel._shares_text(people, func(faith: String) -> String: return FaithMechanic.name_of(state, faith), 1.0 / maxf(DriftMechanic.people_in(pops), 1.0)) + "."
 
 
 func _summary_of(pops: Array[Pop]) -> String:

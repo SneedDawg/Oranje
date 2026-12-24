@@ -34,6 +34,11 @@ static func pay(state: GameState) -> void:
 	for country: Country in state.countries.values():
 		var wages := 0.0
 		var units := state.units_of(country.id)
+		var kept := CharterMechanic.kept_by_charter(state, country)
+		for unit: ArmyUnit in kept:   ## Their own people see to them.
+			unit.pop.income = kind(state, unit).pay_per_man
+			unit.paid = 1.0
+		units = units.filter(func(unit: ArmyUnit) -> bool: return not kept.has(unit))
 		for unit in units:
 			wages += unit.pop.size * kind(state, unit).pay_per_man
 		var due := wages * country.effect("soldier_pay")   ## Gentry who raise troops pay part of them.

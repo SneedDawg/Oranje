@@ -34,6 +34,7 @@ func begin_day() -> void:
 	BuildingMechanic.run_day(state)
 	ArmyMechanic.run_day(state)
 	BattleMechanic.run_day(state)
+	RevoltMechanic.run_day(state)
 	if new_month:
 		_waiting = _monthly_rules()
 
@@ -67,7 +68,6 @@ func _monthly_rules() -> Array[Callable]:
 		HarvestMechanic.run,
 		GovernmentMechanic.collect_taxes,
 		LandMechanic.pay_upkeep,
-		MomentMechanic.collect_fees,
 		EstateMechanic.collect_dues,
 		SlaveTradeMechanic.collect_debts,
 		GovernorMechanic.run,
@@ -87,11 +87,15 @@ func _monthly_rules() -> Array[Callable]:
 		_by_province(func(world: GameState, first: int, last: int) -> void: MigrationMechanic.look_around(world, plan, first, last)),
 		func(world: GameState) -> void: MigrationMechanic.weigh_coasts(world, plan),
 		_by_province(func(world: GameState, first: int, last: int) -> void: MigrationMechanic.set_out(world, plan, first, last)),
+		_by_province(SettlingMechanic.run),
+		_by_country(SettlingMechanic.run_country),
+		ResettleMechanic.run,
 		ArrivalsMechanic.run,
 		_by_province(ClassMechanic.run),
 		CasteMechanic.run,
 		_by_province(BlendingMechanic.run),
 		_by_province(AssimilationMechanic.run),
+		_by_province(FaithMechanic.run),
 		WaysMechanic.run,
 		func(world: GameState) -> void: DriftMechanic.look_around(world, drift),
 		_by_province(func(world: GameState, first: int, last: int) -> void: DriftMechanic.spread(world, drift, first, last)),
@@ -104,17 +108,22 @@ func _monthly_rules() -> Array[Callable]:
 		SlaveTradeMechanic.run,
 		ClaimMechanic.run,
 		WarMechanic.run,
+		DiplomacyMechanic.run,
 		ControlMechanic.run,
 		UnrestMechanic.calm_stateless,
 		_by_country(UnrestMechanic.run_country),
 		RevoltMechanic.run,
 		_by_country(LandMechanic.run_country),
+		_by_country(ClerisyMechanic.run_country),
 		_by_country(EstateMechanic.run_country),
 		EstateDeals.run,
 		EstateProjects.run,
 		_by_country(AssemblyMechanic.run_country),
 		PoliticsMechanic.run,
-		MomentMechanic.run,
+		StandingMechanic.run,
+		CharterMechanic.run,
+		EventMechanic.run,
+		DecisionMechanic.run,
 		_by_country(RulerMechanic.run_country),
 		RecordsMechanic.open_page,
 		_by_province(RecordsMechanic.note_provinces),

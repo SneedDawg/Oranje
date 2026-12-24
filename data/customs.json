@@ -1,0 +1,41 @@
+{
+  "_help": "Old customs: handicaps a country keeps from before the modern age, until a decision ends them. Name them under customs in countries.json. Any country can have any of them. They are ended by the decision end_custom in decisions.json. The rules are in simulation/mechanics/customs.gd.",
+  "customs_help": "estate: who likes the custom and is angry when it ends. effects: added to 1 wherever a rule asks Country.effect(), as with privileges in estates.json. Every effect needs a name under words. about: what the player reads.",
+  "customs": {
+    "lords_levies": {
+      "name": "Lords' levies",
+      "estate": "gentry",
+      "effects": {"fights": -0.2},
+      "about": "Each lord brings his own men to war, armed and drilled as he sees fit.",
+      "ended": "{country} has ended the lords' levies. Its soldiers now train under one command."
+    },
+    "common_fields": {
+      "name": "Common fields",
+      "estate": "farmers",
+      "effects": {"clearing": -0.2},
+      "about": "The village decides together what is ploughed, and when.",
+      "ended": "{country} has ended the common fields. Families now clear land as they choose."
+    },
+    "separate_cities": {
+      "name": "Separate cities",
+      "estate": "merchants",
+      "effects": {"control_reach": -0.5},
+      "about": "Every city keeps its own officials, courts and tolls.",
+      "ended": "{country} has ended the old rights of its cities. Officials now answer to the capital."
+    },
+    "hereditary_trades": {
+      "name": "Hereditary trades",
+      "estate": "artisans",
+      "effects": {"change_class": -0.5},
+      "about": "Children take up the work of their parents, and few masters accept anyone else.",
+      "ended": "{country} has ended the hereditary trades. Anyone may now learn any work."
+    }
+  },
+  "words_help": "What each effect changes, to follow 'Reduces' or 'Increases'.",
+  "words": {
+    "fights": "the fighting strength of soldiers",
+    "clearing": "the speed at which people clear land",
+    "control_reach": "the distance over which control fades",
+    "change_class": "the speed at which people change class"
+  }
+}

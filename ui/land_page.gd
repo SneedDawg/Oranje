@@ -80,8 +80,14 @@ func _show_owners(province: Province, country: Country) -> void:
 		grid.add_child(EstatesPanel._named(names[owner], Color(state.land_rules.colors[owner])))
 		for share: float in [here, next.get(owner, 0.0), country.land_shares.get(owner, 0.0)]:
 			grid.add_child(Style.label("%d%%" % roundi(share * 100.0)))
-	add_child(Style.wrapped("Shares are by what the land earns: %s coins a month here. Land law: %s. About %d%% of the land changes hands each year." % [
-		Style.number(province.land.worth), state.laws.land[country.land_law].name, roundi(state.land_rules.owners.trades_yearly * 100.0)]))
+	add_child(Style.wrapped("Shares are by what the land earns: %s coins a month here. Land law: %s. %s" % [
+		Style.number(province.land.worth), state.laws.land[country.land_law].name, _changing_hands(country)]))
+
+
+func _changing_hands(country: Country) -> String:
+	if state.laws.land[country.land_law].has("held_by"):
+		return "Villages hold it in common, and nobody can buy it."
+	return "About %d%% of the land changes hands each year." % roundi(state.land_rules.owners.trades_yearly * 100.0)
 
 
 func _show_clearing(province: Province, country: Country) -> void:
@@ -92,7 +98,7 @@ func _show_clearing(province: Province, country: Country) -> void:
 			roundi(100.0 * (1.0 - work.labour / work.labour_total)), roundi(work.get("crew", 0.0)), Style.number(work.places)], Style.ACCENT))
 		_button("Stop this work", func() -> String: return Commands.stop_public_work(state, state.player, province_id)).tooltip_text = "What was already spent is lost."
 		return
-	var plan := LandMechanic.plan(state, province)
+	var plan := LandMechanic.plan(state, province) if LandMechanic.may_pay(state, country) else {}
 	var problem := LandMechanic.problem_with_clearing(state, country, province)
 	if plan.is_empty():
 		add_child(Style.wrapped(problem))

@@ -17,6 +17,7 @@ var _hospital := VBoxContainer.new()   ## Only for the nation that keeps the lig
 var _hospital_facts := Style.wrapped("", Style.TEXT)
 var _gift := Style.button("", func() -> void: order.emit(func() -> String: return Commands.give_to_hospital(state, state.player)))
 var _war := WarPanel.new()
+var _diplomacy := DiplomacyPanel.new()
 var _facts := GridContainer.new()
 var _moves := Style.wrapped("", Style.TEXT)
 var _news := Style.wrapped("", Style.TEXT)
@@ -31,6 +32,12 @@ func _init() -> void:
 	add_child(Style.button("History of this nation", func() -> void: history_wanted.emit(selected)))
 	add_child(_bar)
 	add_child(_legend)
+	add_child(_diplomacy)
+	_diplomacy.order.connect(func(action: Callable) -> void: order.emit(action))
+	_diplomacy.country_chosen.connect(func(country: String) -> void:
+		selected = country
+		country_chosen.emit(country)
+		refresh.call_deferred())
 	add_child(_war)
 	_war.order.connect(func(action: Callable) -> void: order.emit(action))
 	add_child(_hospital)
@@ -95,6 +102,9 @@ func refresh() -> void:
 			parts.append("%s %d%%" % [state.cultures[culture].name, roundi(100.0 * people[culture] / maxf(total, 1.0))])
 	_legend.text = "   ".join(parts)
 
+	_diplomacy.state = state
+	_diplomacy.country = selected
+	_diplomacy.refresh()
 	_war.state = state
 	_war.country = selected
 	_war.refresh()

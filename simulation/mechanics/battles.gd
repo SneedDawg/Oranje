@@ -5,35 +5,55 @@ extends RefCounted
 
 
 static func run_day(state: GameState) -> void:
-	if state.wars.is_empty() and state.battles.is_empty():
+	if state.wars.is_empty() and state.battles.is_empty() and state.revolts.is_empty():
 		_rest(state, {})
+		FortMechanic.run_day(state)
 		return
 	NavyMechanic.fight_one_day(state)
-	var here := {}   ## province -> country -> units
+	var here := {}     ## province -> country -> units in the open
+	var inside := {}   ## province -> units in its fort
 	for unit: ArmyUnit in state.units.values():
-		if not unit.at_sea and not unit.retreating and not NavyMechanic.is_ship(state, unit):
+		if FortMechanic.in_fort(state, unit):
+			inside.get_or_add(unit.province(), []).append(unit)
+		elif not unit.at_sea and not unit.retreating and not NavyMechanic.is_ship(state, unit):
 			here.get_or_add(unit.province(), {}).get_or_add(unit.country, []).append(unit)
 	var fighting := {}
 	for id: String in here:
-		if _fight(state, state.provinces[id], here[id]):
+		if _fight(state, state.provinces[id], FortMechanic.sides(state, state.provinces[id], here[id], inside.get(id, []))):
 			fighting[id] = true
 	for id: String in state.battles.keys():
 		if not fighting.has(id):
 			_finish(state, state.provinces[id])
-	_occupy(state, here, fighting)
+	_occupy(state, here, inside, fighting)
 	_rest(state, fighting)
+	FortMechanic.run_day(state)
 
 
 static func in_battle(state: GameState, unit: ArmyUnit) -> bool:
+	if FortMechanic.in_fort(state, unit) and state.provinces[unit.province()].storm_by == "":
+		return false
 	return state.battles.has(unit.province()) and state.battles[unit.province()].has(unit.country) and not unit.retreating and not unit.at_sea
+
+
+static func meets_enemy(state: GameState, unit: ArmyUnit) -> bool:
+	## Whether an enemy stands in the open in the same province.
+	if state.wars.is_empty() and state.revolts.is_empty():
+		return false
+	return state.units_in(unit.province()).any(func(other: ArmyUnit) -> bool:
+		return not other.at_sea and not other.retreating and not NavyMechanic.is_ship(state, other) and not FortMechanic.in_fort(state, other) and WarMechanic.at_war(state, unit.country, other.country))
 
 
 static func strength(state: GameState, unit: ArmyUnit, province: Province) -> float:
 	var rules: Dictionary = state.war_rules.land
-	var power: float = unit.pop.size * rules.fights[ArmyMechanic.kind(state, unit).category] * (0.4 + 0.6 * unit.supply) * (0.5 + 0.5 * unit.morale)
+	var kind := ArmyMechanic.kind(state, unit)
+	var power: float = unit.pop.size * kind.get("fights", rules.fights[kind.category]) * (0.4 + 0.6 * unit.supply) * (0.5 + 0.5 * unit.morale)
+	if state.countries.has(unit.country):   ## Rebels keep no customs.
+		power *= state.countries[unit.country].effect("fights")
 	if unit.mustering > 0:
 		power *= 0.5
-	if WarMechanic.holder(province) == unit.country:
+	if province.storm_by != "" and FortMechanic.in_fort(state, unit):
+		power *= FortMechanic.rules(state).storm
+	elif RevoltMechanic.holds_ground(state, unit, province):
 		power *= rules.ground.get(province.ground, 1.0)
 	return power
 
@@ -57,13 +77,19 @@ static func _fight(state: GameState, province: Province, sides: Dictionary) -> b
 		foes[country] = sides.keys().filter(func(other: String) -> bool: return WarMechanic.at_war(state, country, other))
 	if foes.values().all(func(list: Array) -> bool: return list.is_empty()):
 		return false
+	var opposed := {}   ## country -> strength of everyone fighting it, who share its blows.
+	for country: String in sides:
+		opposed[country] = 0.0
+		for foe: String in foes[country]:
+			opposed[country] += power[foe]
 	var battle: Dictionary = state.battles.get_or_add(province.id, {})
+	var repelled := false
 	for country: String in sides:
 		if foes[country].is_empty():
 			continue
 		var against := 0.0
 		for foe: String in foes[country]:
-			against += power[foe]
+			against += power[foe] * power[country] / maxf(opposed[foe], 1.0)
 		var share: float = clampf(against / maxf(power[country], 1.0), 0.1, 6.0) * state.rng.randf_range(1.0 - rules.luck, 1.0 + rules.luck)
 		var deaths := minf(share * rules.deaths_daily, rules.most_deaths_daily)
 		var men := 0.0
@@ -78,10 +104,21 @@ static func _fight(state: GameState, province: Province, sides: Dictionary) -> b
 		var record: Dictionary = battle.get_or_add(country, {"men": 0.0, "lost": 0.0, "fled": false})
 		record.men = maxf(record.men, men + record.lost)
 		record.lost += lost
+		if province.storm_by != "":
+			record.assault = true
 		WarMechanic.note_losses(state, country, foes[country], lost / 100.0 * state.war_rules.score.per_100_dead)
 		if morale / maxf(men - lost, 1.0) < rules.retreat_below:
 			record.fled = true
-			_retreat(state, province, sides[country])
+			if RevoltMechanic.is_rising(country):
+				RevoltMechanic.break_army(state, province, country)
+			elif FortMechanic.in_fort(state, sides[country][0]):
+				FortMechanic.fall(state, province, "The garrison gave up under the assault.")
+			elif record.has("assault") and sides.values().any(func(units: Array) -> bool: return FortMechanic.in_fort(state, units[0])):
+				repelled = true   ## They go back to their camp and can go on with the siege.
+			else:
+				_retreat(state, province, sides[country])
+	if repelled:
+		province.storm_by = ""
 	return true
 
 
@@ -109,22 +146,33 @@ static func _retreat(state: GameState, province: Province, units: Array) -> void
 		unit.route = [best] as Array[String]
 		unit.days_left = MarchingMechanic.days_between(state, province.id, best)
 		unit.retreating = true
+		unit.garrison = false
+		MarchingMechanic.cancel_ship(unit)
 
 
 static func _finish(state: GameState, province: Province) -> void:
 	var battle: Dictionary = state.battles[province.id]
 	state.battles.erase(province.id)
+	province.storm_by = ""
+	if RevoltMechanic.after_battle(state, province, battle):
+		return
 	var words: Array[String] = []
 	var winner := ""
 	for country: String in battle:
 		if not battle[country].fled:
 			winner = country
-		words.append("%s lost %d of %d men" % [state.countries[country].name, roundi(battle[country].lost), roundi(battle[country].men)])
-	var text := "The battle of %s is over. %s%s." % [province.name, state.countries[winner].name + " held the field. " if winner != "" else "", ", and ".join(words)]
+		words.append("%s lost %d of %d men" % [_side_name(state, country), roundi(battle[country].lost), roundi(battle[country].men)])
+	var assault := battle.values().any(func(record: Dictionary) -> bool: return record.has("assault"))
+	var text := "%s is over. %s%s." % ["The assault on the fort of " + province.name if assault else "The battle of " + province.name,
+		"" if winner == "" else _side_name(state, winner) + (" had the better of it. " if assault else " held the field. "), "; ".join(words)]
 	for country: String in battle:
 		state.log_event(country, text, "battle", province.id)
-	if not battle.has(state.player):
+	if not battle.has(state.player) and not battle.keys().any(RevoltMechanic.is_rising):
 		state.log_event(state.player, text, "war_abroad", province.id)
+
+
+static func _side_name(state: GameState, country: String) -> String:
+	return "The rebels" if RevoltMechanic.is_rising(country) else String(state.countries[country].name)
 
 
 # --- Occupation ---
@@ -134,15 +182,23 @@ static func men_needed(state: GameState, province: Province) -> float:
 	return maxf(rules.least_men, province.population() * rules.men_per_inhabitant)
 
 
-static func _occupy(state: GameState, here: Dictionary, fighting: Dictionary) -> void:
+static func days_to_take(state: GameState, province: Province) -> float:
+	## With enough men and no garrison in a fort.
+	return (state.war_rules.occupation.days + FortMechanic.level(state, province).days) * CharterMechanic.siege_time(state, province)
+
+
+static func _occupy(state: GameState, here: Dictionary, inside: Dictionary, fighting: Dictionary) -> void:
 	var rules: Dictionary = state.war_rules.occupation
 	for id: String in here:
 		var province: Province = state.provinces[id]
 		if province.owner == "" or fighting.has(id):
 			continue
 		var now := WarMechanic.holder(province)
+		if inside.has(id):
+			FortMechanic.besiege(state, province, here[id], inside[id])
+			continue
 		for country: String in here[id]:
-			if country == now or not WarMechanic.at_war(state, country, now):
+			if country == now or RevoltMechanic.is_rising(country) or not WarMechanic.at_war(state, country, now):
 				continue
 			var men := 0.0
 			for unit: ArmyUnit in here[id][country]:
@@ -153,7 +209,7 @@ static func _occupy(state: GameState, here: Dictionary, fighting: Dictionary) ->
 			if province.siege_by != country:
 				province.siege_by = country
 				province.siege = 0.0
-			province.siege += minf(1.0, men / men_needed(state, province)) / rules.days
+			province.siege += minf(1.0, men / men_needed(state, province)) / days_to_take(state, province)
 			if province.siege >= 1.0:
 				_take(state, province, country)
 			break
@@ -169,7 +225,8 @@ static func _take(state: GameState, province: Province, country: String) -> void
 	province.siege = 0.0
 	province.siege_by = ""
 	var before := WarMechanic.holder(province)
-	if country == province.owner:
+	var freed := country == province.owner or not WarMechanic.at_war(state, country, province.owner)   ## By its own army or an ally's.
+	if freed:
 		province.occupier = ""
 		province.control = province.control_before * state.war_rules.occupation.control_left
 	else:
@@ -178,7 +235,7 @@ static func _take(state: GameState, province: Province, country: String) -> void
 		province.occupier = country
 		province.control = 0.0
 	WarMechanic.tell(state, WarMechanic.between(state, country, before), "%s %s %s." % [state.countries[country].name,
-		"has freed" if country == province.owner else "now occupies", province.name], "battle", province.id)
+		"has freed" if freed else "now occupies", province.name], "battle", province.id)
 
 
 static func _rest(state: GameState, fighting: Dictionary) -> void:

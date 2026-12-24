@@ -15,6 +15,9 @@ var _summary := Style.wrapped("")
 var _rising := VBoxContainer.new()
 var _rising_text := Style.wrapped("", Style.BAD)
 var _terms: Button
+var _free := VBoxContainer.new()   ## Local liberties, if rebels won them here.
+var _free_text := Style.wrapped("")
+var _end_free: Button
 var _realm := VBoxContainer.new()   ## Control, roads and governors. Hidden for land without a state.
 var _claim := ClaimPanel.new()
 var _control := Style.wrapped("", Style.TEXT)
@@ -24,11 +27,16 @@ var _works_buttons := HFlowContainer.new()
 var _roads := GridContainer.new()   ## One row for each neighbour a road leads to, or could.
 var _harbour := Style.wrapped("", Style.TEXT)
 var _improve: Button   ## The next level of harbour works.
+var _defences := Style.wrapped("", Style.TEXT)
+var _defend: Button    ## The next step of the defences.
+var _storm: Button     ## Shown while your army surrounds the fort.
 var _found: Button
 var _stop: Button
 var _dismiss: Button
 var _bar := CultureBar.new()
 var _legend := Style.wrapped("", Style.TEXT)
+var _faiths := Style.wrapped("")
+var _anger := Style.wrapped("")   ## What the people here are angry about.
 var _ways := Style.wrapped("", Style.TEXT)
 var _classes := GridContainer.new()
 var _jobs := GridContainer.new()
@@ -45,6 +53,7 @@ var _raise_row := HFlowContainer.new()
 var _raise_title := Style.heading("Raise the chosen pop as")
 var _rally: Button
 var _settle: Button
+var _ban: Button   ## Forbids slavery in this province.
 var _land := LandPage.new()
 var _pages := {}      ## Name -> the page of this tab.
 var _page_buttons := HBoxContainer.new()
@@ -55,13 +64,20 @@ var _job_rows := {}   ## job id -> {places, pay, build}
 func _init() -> void:
 	add_child(_title)
 	add_child(_summary)
-	_rising.add_child(Style.heading("Rising"))
+	_rising.add_child(Style.heading("Revolt"))
 	_rising.add_child(_rising_text)
 	_terms = Style.button("", func() -> void:
 		order.emit(func() -> String: return Commands.offer_terms(state, state.player, province_id)))
 	_terms.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	_rising.add_child(_terms)
 	add_child(_rising)
+	_free.add_child(Style.heading("Local liberties"))
+	_free.add_child(_free_text)
+	_end_free = Style.button("End the liberties", func() -> void:
+		order.emit(func() -> String: return Commands.end_liberties(state, state.player, province_id)))
+	_end_free.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	_free.add_child(_end_free)
+	add_child(_free)
 	add_child(_claim)
 	_claim.order.connect(func(action: Callable) -> void: order.emit(action))
 	add_child(_page_buttons)
@@ -81,8 +97,8 @@ func _init() -> void:
 	_land.order.connect(func(action: Callable) -> void: order.emit(action))
 	_pages.Land.add_child(_land)
 	_pages.Roads.add_child(_realm)
-	_realm.add_child(Style.heading("Control, roads and harbour"))
-	for row: Control in [_control, _road, _roads, _harbour, _work, _works_buttons]:
+	_realm.add_child(Style.heading("Control, roads and defences"))
+	for row: Control in [_control, _road, _roads, _harbour, _defences, _work, _works_buttons]:
 		_realm.add_child(row)
 	_roads.columns = 3
 	Style.ledger(_roads, false, 9)
@@ -90,6 +106,13 @@ func _init() -> void:
 		order.emit(func() -> String: return Commands.found_governor(state, state.player, province_id)))
 	_improve = Style.button("", func() -> void:
 		order.emit(func() -> String: return Commands.build_harbour(state, state.player, province_id)))
+	_defend = Style.button("", func() -> void:
+		order.emit(func() -> String: return Commands.build_defences(state, state.player, province_id)))
+	_storm = Style.button("", func() -> void:
+		order.emit(func() -> String: return Commands.storm_fort(state, state.player, province_id)))
+	_storm.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	add_child(_storm)
+	move_child(_storm, _rising.get_index())
 	_stop = Style.button("Stop this work", func() -> void:
 		order.emit(func() -> String: return Commands.stop_public_work(state, state.player, province_id)))
 	_stop.tooltip_text = "What was already spent is lost."
@@ -97,11 +120,13 @@ func _init() -> void:
 		order.emit(func() -> String: return Commands.close_governor(state, state.player, province_id)))
 	_dismiss.tooltip_text = "The household goes back to ordinary life. The building is lost."
 	Style.seal(_found)
-	for button: Button in [_improve, _found, _stop, _dismiss]:
+	for button: Button in [_improve, _defend, _found, _stop, _dismiss]:
 		_works_buttons.add_child(button)
 	_pages.People.add_child(Style.heading("Cultures"))
 	_pages.People.add_child(_bar)
 	_pages.People.add_child(_legend)
+	_pages.People.add_child(_faiths)
+	_pages.People.add_child(_anger)
 	_pages.People.add_child(_ways)
 	_pages.People.add_child(Style.heading("Classes"))
 	_classes.columns = 4
@@ -157,6 +182,10 @@ func _init() -> void:
 	_pages.People.add_child(_rally)
 	_settle = Style.button("", _toggle_settlement)
 	_pages.People.add_child(_settle)
+	_ban = Style.button("", func() -> void:
+		var forbid: bool = not state.provinces[province_id].no_slavery
+		order.emit(func() -> String: return Commands.forbid_slavery_in(state, state.player, province_id, forbid)))
+	_pages.People.add_child(_ban)
 
 
 func _show_page() -> void:
@@ -184,13 +213,18 @@ func refresh() -> void:
 	if province.owner == "":
 		_summary.text += ".\nNo state rules here. Its %s people live off the land, which could feed about %s." % [
 			Style.number(province.population()), Style.number(SubsistenceMechanic.feeds(state, province))]
+		_summary.text += _settlers_text(province)
 	else:
 		_summary.text += ".\nPart of %s. %s people. Last harvest: %s." % [state.countries[province.owner].name,
 			Style.number(province.population()), province.last_harvest]
 	if province.occupier != "":
 		_summary.text += "\nOccupied by %s. It pays no tax and raises no soldiers." % state.countries[province.occupier].name
-	if province.siege_by != "":
+	var manned := FortMechanic.garrison_of(state, province)
+	if province.siege_by != "" and not manned.is_empty():
+		_summary.text += "\n%s surrounds the fort. Its food lasts %d more days." % [state.countries[province.siege_by].name, FortMechanic.food_days(state, province)]
+	elif province.siege_by != "":
 		_summary.text += "\n%s is taking it: %d%% done." % [state.countries[province.siege_by].name, roundi(province.siege * 100.0)]
+	_show_storm(province, manned)
 	if province.plundered > 0.05:
 		_summary.text += "\nArmies have stripped %d%% of its food stores." % roundi(province.plundered * 100.0)
 	for project in province.construction:
@@ -199,12 +233,31 @@ func refresh() -> void:
 			continue
 		_summary.text += "\nBuilding: %s, %d days left." % [state.jobs[project.job].name, project.days_left]
 
-	_rising.visible = state.revolts.has(province_id)
-	if _rising.visible:
+	var threat := RebelMarchMechanic.threat_to(state, province_id)
+	_rising.visible = state.revolts.has(province_id) or threat != null
+	if threat != null and not state.revolts.has(province_id):
+		_rising_text.text = "Rebels from %s are marching on %s.\n%s%s" % [state.provinces[threat.province].name, province.name, RebelMarchMechanic.text(state, threat),
+			"\nYou can make terms with them in %s." % state.provinces[threat.province].name if mine else ""]
+		_terms.visible = false
+	elif _rising.visible:
 		_rising_text.text = LawsPanel.rising_text(state, province)
 		var cost := RevoltMechanic.terms_cost(state, province)
-		_terms.text = "Give them what they want" + (" (%s coins)" % Style.number(cost) if cost > 0.0 else "")
+		var slaves: bool = state.revolts[province_id].demand.asks == "freedom"
+		if mine and not slaves:
+			var party := RebellionMechanic.party_of(state, province)
+			_rising_text.text += "\nTerms now: %s." % RebellionMechanic.prize_text(state, state.countries[province.owner], party, party.scale, false)
+		_terms.text = ("Give them what they want" if slaves else "Make terms") + (" (%s coins)" % Style.number(cost) if cost > 0.0 else "")
 		_terms.visible = mine
+
+	_free.visible = not province.liberties.is_empty()
+	if _free.visible:
+		var scale: Dictionary = state.revolt_rules.scale
+		var causes: Array = province.liberties.kinds.map(func(kind: String) -> String: return String(state.revolt_rules.kinds[kind].cause).to_lower())
+		_free_text.text = "Won by rebels. The province pays %d%% of its taxes. Control cannot rise above %d%%. No militancy here from: %s." % [
+			roundi(scale.liberties_tax * 100.0), roundi(scale.liberties_control * 100.0), ", ".join(causes)]
+		_end_free.visible = mine
+		_end_free.tooltip_text = "Taxes from %s: %d%% → 100%%. The same kinds of revolt become much likelier in the whole nation for %d months." % [province.name,
+			roundi(scale.liberties_tax * 100.0), int(state.revolt_rules.rules.spark_months)]
 
 	var people := province.people_by("culture")
 	_bar.show_people(people, state.cultures)
@@ -213,6 +266,17 @@ func refresh() -> void:
 		if people.has(culture):
 			parts.append("%s %d%%" % [state.cultures[culture].name, roundi(100.0 * people[culture] / province.population())])
 	_legend.text = "   ".join(parts)
+	_faiths.text = "Faiths: " + _shares_text(province.people_by("faith"), func(faith: String) -> String: return FaithMechanic.name_of(state, faith), 1.0 / maxf(province.population(), 1.0))
+	_faiths.visible = not province.pops.is_empty()
+	_anger.visible = province.owner != "" and not province.pops.is_empty()
+	if _anger.visible:
+		var angry := UnrestMechanic.parts_of(state, province)
+		var words: Array[String] = []
+		for kind: String in angry:
+			if angry[kind] >= 0.05:
+				words.append("%s %+.1f" % [String(state.revolt_rules.kinds[kind].cause).to_lower(), angry[kind]])
+		_anger.text = "Militancy here comes from: " + ", ".join(words)
+		_anger.visible = not words.is_empty()
 	_ways.text = _ways_text(province)
 	_ways.visible = _ways.text != ""
 
@@ -227,6 +291,8 @@ func refresh() -> void:
 	_show_jobs(province, mine)
 	_show_pops(province)
 	for type: String in state.unit_types:
+		if type == "rebels":
+			continue
 		if not _raise.has(type):
 			_raise[type] = Style.button("", func() -> void: _raise_selected(type))
 			_raise[type].tooltip_text = "%s %s coins a month for each man." % [state.unit_types[type].description, state.unit_types[type].pay_per_man]
@@ -244,6 +310,51 @@ func refresh() -> void:
 	_settle.text = "Stop settling this province" if state.countries[state.player].settlement_province == province_id \
 		else "Attract settlers here (%s coins a month)" % Style.number(state.rules.government.settlement_monthly_cost)
 	_settle.visible = mine
+	_ban.visible = mine and SlaveryMechanic.is_allowed(state, state.player)
+	if _ban.visible:
+		_ban.text = "Allow slavery here again" if province.no_slavery else "Forbid slavery here"
+		_ban.tooltip_text = _ban_text(province)
+	if province.no_slavery:
+		_summary.text += "\nSlavery is forbidden here."
+
+
+func _ban_text(province: Province) -> String:
+	## What the button does to the gentry, and to the people held here.
+	var change := SlaveryMechanic.ban_anger(state, province) * (-1.0 if province.no_slavery else 1.0)
+	var text := "Owners may bring enslaved people here again." if province.no_slavery else "Nobody can bring or buy enslaved people here."
+	var now := 0.0
+	var then := 0.0
+	var gentry := 0.0
+	var held := 0.0
+	var context := PoliticsMechanic.context(state, province.owner)
+	for pop in province.pops:
+		if pop.pop_class == "gentry":
+			gentry += pop.size
+			var causes := UnrestMechanic.causes(state, context, pop)
+			now += UnrestMechanic.total(causes) * pop.size
+			causes["The order"] = change
+			then += UnrestMechanic.total(causes) * pop.size
+		elif pop.owner != 0:
+			held += pop.size
+	if held > 0.0:
+		text += "\nOwners must sell the %s people they hold here to your other provinces. The gentry lose satisfaction." % Style.number(held)
+	var estate: Dictionary = state.countries[province.owner].estates.gentry
+	var cost := SlaveryMechanic.ban_cost(state, province) * signf(change)
+	var heading := EstateMechanic.heading_for(estate)
+	text += "\n%s the satisfaction of your gentry by %.1f. %.1f->%.1f." % ["Raises" if cost < 0.0 else "Lowers", absf(cost), heading, clampf(heading - cost, 0.0, 100.0)]
+	if gentry > 0.0 and absf(then - now) / gentry >= 0.05:
+		text += "\n%s the militancy of the gentry here by %.1f. %.1f->%.1f." % ["Lowers" if change < 0.0 else "Raises", absf(then - now) / gentry, now / gentry, then / gentry]
+	return text
+
+
+func _settlers_text(province: Province) -> String:
+	## Who has settled on land without a state, and how they get on with the peoples there.
+	var settlers := SettlingMechanic.settlers_in(province)
+	if settlers.is_empty():
+		return ""
+	var parts: Array = settlers.keys().map(func(id: String) -> String: return "%s from %s" % [Style.number(settlers[id]), state.countries[id].name])
+	return "\nSettlers: %s. Quarrel with the native peoples: %d of %d. At %d they fight." % [Chronicle.join_words(parts), roundi(province.quarrel),
+		int(state.settling_rules.quarrel.fight_at), int(state.settling_rules.quarrel.fight_at)]
 
 
 func _show_realm(province: Province, mine: bool) -> void:
@@ -281,6 +392,7 @@ func _show_realm(province: Province, mine: bool) -> void:
 			_work.text += " Still needs %s." % short
 	_works_buttons.visible = mine
 	_show_harbour(province)
+	_show_defences(province)
 	_stop.visible = not project.is_empty()
 	_dismiss.visible = province.has_seat
 	_found.visible = project.is_empty() and not province.has_seat and province.id != country.capital
@@ -312,6 +424,44 @@ func _show_harbour(province: Province) -> void:
 		_goods_text(plan.goods).capitalize(), Style.number(plan.labour), next.upkeep, roundi((next.presence - now.presence) * 100.0), next.loads, next.loading_days]
 
 
+func _show_defences(province: Province) -> void:
+	var now := FortMechanic.level(state, province)
+	_defences.text = "Defences: %s. An enemy with enough men needs %d days to occupy this province." % [String(now.name).to_lower(), roundi(BattleMechanic.days_to_take(state, province))]
+	if now.has("garrison"):
+		var manned := FortMechanic.garrison_of(state, province)
+		if manned.is_empty():
+			_defences.text += " The fort is empty. Send soldiers in from the Armies tab."
+		else:
+			_defences.text = "Defences: fort, with %d men inside. The province cannot be occupied until the fort falls. Food for %d days." % [roundi(FortMechanic.men_in(manned)), FortMechanic.food_days(state, province)]
+	_defend.visible = province.public_work.is_empty() and FortMechanic.problem_with_defences(state, province) == ""
+	if not _defend.visible:
+		return
+	var plan := PublicWorksMechanic.plan(state, province, "defences")
+	var next: Dictionary = state.public_works.defences[province.defences + 1]
+	_defend.text = "Build %s (about %s coins)" % [String(next.name).to_lower(), Style.number(PublicWorksMechanic.price(state, province, plan))]
+	var goods := _goods_text(plan.goods)
+	_defend.tooltip_text = "%s, and %s months of labour. Upkeep %d coins a month." % [goods.left(1).to_upper() + goods.substr(1), Style.number(plan.labour), next.upkeep]
+	if next.days > now.days:
+		var time := CharterMechanic.siege_time(state, province)
+		var days := BattleMechanic.days_to_take(state, province)
+		var after: float = days + (next.days - now.days) * time
+		_defend.tooltip_text += "\nTime an enemy needs to occupy this province +%d%%. %d → %d days." % [roundi((after / days - 1.0) * 100.0), roundi(days), roundi(after)]
+	if next.has("garrison"):
+		_defend.tooltip_text += "\nWith soldiers inside, the province cannot be occupied until the fort falls. It holds up to %d companies and food for %d months. The garrison fights at %d times its strength if the enemy storms it." % [next.garrison, next.food_months, next.storm]
+
+
+func _show_storm(province: Province, manned: Array[ArmyUnit]) -> void:
+	_storm.visible = not manned.is_empty() and WarMechanic.at_war(state, state.player, WarMechanic.holder(province)) \
+		and state.units_in(province.id).any(func(unit: ArmyUnit) -> bool: return unit.country == state.player and not unit.at_sea)
+	if not _storm.visible:
+		return
+	var problem := FortMechanic.problem_with_storm(state, state.player, province)
+	var odds := FortMechanic.storm_odds(state, state.player, province, manned)
+	_storm.text = "Storming the fort" if province.storm_by == state.player else "Storm the fort"
+	_storm.disabled = problem != ""
+	_storm.tooltip_text = problem if problem != "" else "Your strength %d, theirs %d behind the walls. If your morale breaks, your men return to their camp." % [roundi(odds.ours), roundi(odds.theirs)]
+
+
 func _show_roads(province: Province, mine: bool) -> void:
 	Style.clear(_roads)
 	for id in province.neighbours:
@@ -335,7 +485,7 @@ func _show_roads(province: Province, mine: bool) -> void:
 			rules.name.to_lower(), other.name, Style.number(PublicWorksMechanic.price(state, province, plan)), _goods_text(plan.goods), Style.number(plan.labour), province.name,
 			roundi(Travel.days_without_road(state, province.id, id) / rules.speed), rules.upkeep]
 		if build.disabled:
-			build.tooltip_text = "%s can only work on one road, harbour, clearing or governor's seat at a time." % province.name
+			build.tooltip_text = "%s can only work on one road, harbour, defence, clearing or governor's seat at a time." % province.name
 		_roads.add_child(build)
 	_roads.visible = _roads.get_child_count() > 0
 
@@ -486,6 +636,17 @@ func _show_chosen() -> void:
 		if line != "":
 			lines.append(line)
 	_about.text = "\n".join(lines)
+
+
+static func _shares_text(people: Dictionary, name_of: Callable, scale: float) -> String:
+	## Largest first. Groups under 1% are left out.
+	var order := people.keys()
+	order.sort_custom(func(a: String, b: String) -> bool: return people[a] > people[b])
+	var parts: Array[String] = []
+	for key: String in order:
+		if people[key] * scale >= 0.01:
+			parts.append("%s %d%%" % [name_of.call(key), roundi(people[key] * scale * 100.0)])
+	return ", ".join(parts)
 
 
 func _ways_text(province: Province) -> String:

@@ -5,6 +5,13 @@
     "tolerance": {"name": "Tolerance", "mixing": 1, "description": "Mixed marriages are allowed."},
     "encouraged": {"name": "Encouraged", "mixing": 2, "description": "The state favours mixed marriages. They are twice as common."}
   },
+  "peoples_help": "The law of peoples. kin and strangers: the standing (standing.json) of peoples who are kin to the primary people, and of those who are not. primary: militancy of the primary people itself.",
+  "peoples": {
+    "one_people": {"name": "One people", "kin": "tolerated", "strangers": "outlawed", "primary": -0.8, "description": "The state belongs to the primary people alone. Their kin are Tolerated and strangers are Outlawed."},
+    "kin_first": {"name": "Kin first", "kin": "accepted", "strangers": "disfavoured", "primary": -0.4, "description": "Kin of the primary people are Accepted. Strangers are Disfavoured."},
+    "toleration": {"name": "Toleration", "kin": "accepted", "strangers": "tolerated", "primary": 0, "description": "Kin of the primary people are Accepted. Strangers are Tolerated."},
+    "equal": {"name": "Equal standing", "kin": "accepted", "strangers": "accepted", "primary": 0.3, "description": "Every people is Accepted. The primary people gives up its advantages."}
+  },
   "castes_help": "What the law makes of families from distant peoples. sorting: families (one group), bands (three castes) or lower (they count as the lower people). Ranks run from 0, strangers to the first people, to 4, the first people and its close kin. highest_class_rank and marriage_by_rank_gap are lists read by that rank or gap. Class ranks are in classes.json. passing: how easily a pop may join a people of higher rank.",
   "castes": {
     "open": {"name": "Open", "sorting": "families", "description": "Ancestry has no legal weight. Mixed families join a parent people or become a new one."},
@@ -30,7 +37,13 @@
     "kindred": {"name": "Kindred", "welcomes": "kindred", "kindred_within": 0.2, "description": "Close kin of the first people may settle, and so may any people already living here."},
     "open": {"name": "Open", "welcomes": "anyone", "description": "Anyone may settle here."}
   },
-  "land_help": "Who gets newly cleared land. Each setting but none is also a privilege of one estate: estate and privilege name it in estates.json. favours: multiplies a class's pull on new land. clearing and improving: how fast people do either. wanted_spare: they clear until fields have this much more room than there are farmers. sold: the state sells the land. Numbers for the sale are in land.json.",
+  "faith_help": "How the state treats faiths other than its own (faiths.json). A related faith feels part of it. anger: militancy of other faiths. devout_anger: militancy of the state's own faith once others are common. extra_tax: share of income people of other faiths pay on top. bars_office: they cannot govern or sit in the assembly. conversion: how fast they take up the state's faith. push: how much worse they rate life here when they think of moving. arrivals: multiplies settlers of other faiths from abroad. control: added in provinces where most people share the state's faith.",
+  "faith": {
+    "one": {"name": "One faith only", "anger": 4, "bars_office": true, "conversion": 4, "push": 0.25, "arrivals": 0, "control": 0.05, "description": "Only the faith of the state may be preached. Others convert, hide or leave."},
+    "taxed": {"name": "Tolerated, but taxed", "anger": 2, "extra_tax": 0.03, "bars_office": true, "conversion": 1.5, "arrivals": 0.8, "description": "Other faiths may worship if they pay for it."},
+    "free": {"name": "Free worship", "devout_anger": 1, "conversion": 0.7, "arrivals": 1.25, "description": "Everyone may worship as they like, and faith is no bar to office."}
+  },
+  "land_help": "settling: how much more often each kind of settler in settling.json sets out. together: families leave in groups and found towns. Who gets newly cleared land. Each setting but none is also a privilege of one estate: estate and privilege name it in estates.json. favours: multiplies a class's pull on new land. clearing and improving: how fast people do either. wanted_spare: they clear until fields have this much more room than there are farmers. sold: the state sells the land. held_by: this class holds all new land and everything that changes hands. soil: added to what a field yields, because it is rested. no_paid_works: neither the state nor an estate can pay for clearing. by_custom: only a society that keeps this law can have it. Numbers for the sale are in land.json.",
   "meetings": {
     "call": {"name": "Only when you call it", "years": 0, "control": 0.05, "description": "The assembly meets when you call it, and never otherwise."},
     "eight": {"name": "Every eight years", "years": 8, "control": 0.02, "description": "The assembly meets every eight years for four months."},
@@ -39,25 +52,56 @@
     "year": {"name": "Every year", "years": 1, "control": -0.04, "description": "The assembly meets every year for four months."}
   },
   "land": {
-    "towns": {"name": "Grants to whole towns", "privilege": "town_grants", "estate": "farmers", "favours": {"farmers": 5.0}, "clearing": 0.7, "improving": 0.8, "wanted_spare": 0.06, "description": "Land is granted to a whole town, which shares it out among its families. Clearing is slow, because everyone lives close together."},
-    "clears": {"name": "Whoever clears it owns it", "privilege": "free_clearing", "estate": "farmers", "favours": {"farmers": 3.0}, "clearing": 1.5, "improving": 1.0, "wanted_spare": 0.3, "description": "A family that clears land owns it. Settling is fast and thin, with many small owners."},
+    "towns": {"name": "Grants to whole towns", "privilege": "town_grants", "estate": "farmers", "favours": {"farmers": 5.0}, "clearing": 0.7, "improving": 0.8, "wanted_spare": 0.06, "together": true, "description": "Land is granted to a whole town, which shares it out among its families. Clearing is slow, because everyone lives close together."},
+    "clears": {"name": "Whoever clears it owns it", "privilege": "free_clearing", "estate": "farmers", "favours": {"farmers": 3.0}, "clearing": 1.5, "improving": 1.0, "wanted_spare": 0.3, "settling": {"families": 1.4}, "description": "A family that clears land owns it. Settling is fast and thin, with many small owners."},
     "none": {"name": "No land law", "favours": {}, "clearing": 1.0, "improving": 1.0, "wanted_spare": 0.1, "description": "Custom decides. New land goes to whoever has the people and the money to hold it."},
     "sale": {"name": "Sale to anyone", "privilege": "land_sale", "estate": "merchants", "favours": {"merchants": 5.0, "gentry": 1.5}, "clearing": 1.0, "improving": 1.1, "wanted_spare": 0.12, "sold": true, "description": "New land is sold to whoever pays. The state earns from every sale."},
-    "grants": {"name": "Large grants for bringing settlers", "privilege": "large_grants", "estate": "gentry", "favours": {"gentry": 6.0, "merchants": 1.5}, "clearing": 1.3, "improving": 0.8, "wanted_spare": 0.2, "description": "Whoever brings settlers receives a large estate. The new land is worked by tenants or enslaved people."}
+    "grants": {"name": "Large grants for bringing settlers", "privilege": "large_grants", "estate": "gentry", "favours": {"gentry": 6.0, "merchants": 1.5}, "clearing": 1.3, "improving": 0.8, "wanted_spare": 0.2, "settling": {"sons": 2.0}, "description": "Whoever brings settlers receives a large estate. The new land is worked by tenants or enslaved people."},
+    "traditional": {"name": "Traditional uses", "by_custom": true, "held_by": "farmers", "no_paid_works": true, "favours": {}, "clearing": 0.6, "improving": 0.4, "wanted_spare": 0.05, "soil": 0.05, "description": "Villages hold the land in common, by custom. Families farm what they need, let old fields rest and hunt in the woods. Nobody can buy land, and nobody can pay to have it cleared."}
   },
-  "menu_help": "The laws shown in the Laws tab. needs_slavery: hidden where slavery is forbidden. field: the name of the setting in countries.json. To add a law, give it a section in this file and a line here. List its settings from one end of the scale to the other, because estates ask for one step at a time. With no_scale the order means nothing. needs_assembly: hidden where there is none. calm: it moves the satisfaction of estates and nobody's militancy.",
+  "societies_help": "Kinds of society, named by society in countries.json. keeps: laws it cannot change, and the setting it keeps. why: what the player reads. A later modernization reform ends this by changing the society of the country (Country.society).",
+  "societies": {
+    "tribal": {"name": "Tribal society", "keeps": {"land": "traditional"}, "why": "Tribal societies keep this law by custom."}
+  },
+  "border_help": "Whether people may settle land without a state. leaves: how many go next to normal. trust: points of welcome that native peoples come to give or take over some years. protects: settlers are backed. welcome_where_settled: points when claiming land they live on. leaves_alone: settlers may one day write laws of their own. forbids: soldiers turn settlers back. quarrels: how fast settlers and natives fall out. answer: how a fight there ends when you are not asked. The other numbers are in settling.json.",
+  "border": {
+    "protected": {"name": "Protected", "leaves": 1.5, "trust": -10, "protects": true, "welcome_where_settled": 20, "quarrels": 1.3, "answer": "protect", "description": "The state stands behind its people wherever they settle. Neighbours have a just cause for war if your settlers fill the land beside theirs."},
+    "tolerated": {"name": "Tolerated", "leaves": 1.0, "trust": 0, "leaves_alone": true, "quarrels": 1.0, "answer": "leave", "description": "The state neither helps nor hinders. Settlers fend for themselves."},
+    "forbidden": {"name": "Forbidden", "leaves": 1.0, "trust": 10, "forbids": true, "quarrels": 0.7, "answer": "home", "description": "Nobody may settle beyond the border. Soldiers turn back those who try."}
+  },
+  "menu_help": "by_order: the government changes it alone at any time, without a vote. The laws shown in the Laws tab. needs_slavery: hidden where slavery is forbidden. field: the name of the setting in countries.json. To add a law, give it a section in this file and a line here. List its settings from one end of the scale to the other, because estates ask for one step at a time. With no_scale the order means nothing. needs_assembly: hidden where there is none. calm: the views below move the satisfaction of estates and nobody's militancy. cause: the part of militancy (revolts.json) that views on this law belong to, rights if left out.",
   "menu": {
     "meetings": {"name": "Meetings", "field": "meeting_law", "needs_assembly": true, "calm": true},
-    "land": {"name": "Land", "field": "land_law", "no_scale": true},
-    "marriage": {"name": "Marriage", "field": "marriage_law"},
-    "castes": {"name": "Mixed ancestry", "field": "caste_law"},
+    "faith": {"name": "Faith", "field": "faith_law", "calm": true},
+    "land": {"name": "Land", "field": "land_law", "no_scale": true, "cause": "land"},
+    "peoples": {"name": "Peoples", "field": "peoples_law", "calm": true, "cause": "national"},
+    "border": {"name": "Border", "field": "border_law", "by_order": true, "cause": "land"},
+    "marriage": {"name": "Marriage", "field": "marriage_law", "cause": "national"},
+    "castes": {"name": "Mixed ancestry", "field": "caste_law", "cause": "national"},
     "slavery": {"name": "Slavery", "field": "slavery_law"},
     "slave_trade": {"name": "Slave trade", "field": "slave_trade_law", "needs_slavery": true},
     "immigration": {"name": "Immigration", "field": "immigration_law"}
   },
-  "views_help": "What each group thinks of each setting, from -1 (hates it) to 1 (wants it). Settings left out count as 0. A pop adds up every group it belongs to: its class (or owners, for gentry who own people), first_people or others (not kin of the first people), and kin_of_enslaved (free people whose own people are held in this country). Enslaved pops only count as enslaved.",
+  "views_help": "What each group thinks of each setting, from -1 (hates it) to 1 (wants it). Settings left out count as 0. A pop adds up every group it belongs to: its class (or owners, for gentry who own people), clerisy_clerical or clerisy_secular for clerisy that lean that way (clerisy.json), first_people or others (not kin of the first people), state_faith or other_faith, the way of life it follows (ways.json), and kin_of_enslaved (free people whose own people are held in this country). Enslaved pops only count as enslaved.",
   "views": {
+    "peoples": {
+      "clerisy_secular": {"one_people": -0.4, "kin_first": -0.1, "toleration": 0.2, "equal": 0.3},
+      "first_people": {"one_people": 0.2, "kin_first": 0.2, "toleration": -0.05, "equal": -0.4},
+      "others": {"one_people": -1, "kin_first": -0.4, "toleration": 0.4, "equal": 0.9},
+      "gentry": {"kin_first": 0.1, "equal": -0.2},
+      "owners": {"kin_first": 0.1, "equal": -0.2},
+      "merchants": {"one_people": -0.3, "toleration": 0.2, "equal": 0.1}
+    },
+    "border": {
+      "farmers": {"protected": 0.2, "forbidden": -0.3},
+      "labourers": {"protected": 0.2, "forbidden": -0.3},
+      "merchants": {"protected": 0.2, "forbidden": -0.2},
+      "gentry": {"protected": -0.1, "forbidden": 0.2},
+      "owners": {"protected": -0.1, "forbidden": 0.2},
+      "squatting": {"protected": 0.3, "forbidden": -0.7}
+    },
     "meetings": {
+      "clerisy": {"call": -1, "eight": -0.3, "two": 0.3, "year": 0.5},
       "gentry": {"call": -1, "eight": -0.3, "two": 0.3, "year": 0.5},
       "owners": {"call": -1, "eight": -0.3, "two": 0.3, "year": 0.5},
       "merchants": {"call": -1, "eight": -0.3, "two": 0.3, "year": 0.5},
@@ -65,7 +109,17 @@
       "farmers": {"call": -1, "eight": -0.3, "two": 0.3, "year": 0.5},
       "labourers": {"call": -1, "eight": -0.3, "two": 0.3, "year": 0.5}
     },
+    "faith": {
+      "clerisy_clerical": {"one": 0.4, "taxed": 0.1, "free": -0.4},
+      "clerisy_secular": {"one": -0.6, "taxed": -0.1, "free": 0.5},
+      "state_faith": {"one": 0.3, "taxed": 0.15, "free": -0.15},
+      "other_faith": {"one": -1, "taxed": -0.3, "free": 0.8},
+      "merchants": {"one": -0.3, "free": 0.3},
+      "gentry": {"one": 0.15, "free": -0.1},
+      "owners": {"one": 0.15, "free": -0.1}
+    },
     "marriage": {
+      "clerisy_clerical": {"separation": 0.2, "encouraged": -0.2},
       "first_people": {"separation": 0.1, "tolerance": 0.1, "encouraged": -0.1},
       "others": {"separation": -0.5, "tolerance": 0.1, "encouraged": 0.3},
       "gentry": {"separation": 0.3, "encouraged": -0.4},
@@ -80,6 +134,8 @@
       "merchants": {"open": 0.1, "exclusion": -0.2}
     },
     "slavery": {
+      "clerisy": {"property": -0.2, "regulated": 0.2, "free_births": 0.1},
+      "clerisy_secular": {"property": -0.5, "regulated": -0.1, "free_births": 0.3, "forbidden": 0.6},
       "owners": {"property": 1, "regulated": 0.2, "free_births": -0.5, "forbidden": -1},
       "gentry": {"property": 0.2, "regulated": 0.2, "forbidden": -0.3},
       "merchants": {"property": 0.3, "regulated": 0.2, "forbidden": -0.3},
@@ -98,6 +154,8 @@
       "enslaved": {}
     },
     "slave_trade": {
+      "clerisy": {"open": -0.3, "banned": 0.2},
+      "clerisy_secular": {"open": -0.4, "taxed": -0.2, "banned": 0.4},
       "owners": {"open": 0.8, "taxed": 0.3, "banned": -0.6},
       "gentry": {"open": 0.3, "taxed": 0.1, "banned": -0.1},
       "merchants": {"open": 0.4, "taxed": 0.1, "banned": -0.3},
@@ -108,6 +166,7 @@
       "enslaved": {"open": -0.8, "taxed": -0.7, "banned": 0.4}
     },
     "immigration": {
+      "clerisy_secular": {"closed": -0.2, "open": 0.2},
       "first_people": {"kindred": 0.2, "open": -0.1},
       "others": {"closed": -0.2, "open": 0.3},
       "owners": {"closed": -0.2, "open": 0.2},

@@ -63,7 +63,7 @@ static func expected_control(state: GameState, province: Province, seats: Array[
 			elif coast and Routes.is_coast(state, own):
 				days = minf(days, seat.days[own] + Travel.sea_days(state, seat.country, own, province.id))
 		if days < INF:
-			best = maxf(best, seat.strength - ControlMechanic.loss(state, days))
+			best = maxf(best, seat.strength - ControlMechanic.loss(state, state.countries[seat.country], days))
 	return best
 
 
@@ -124,7 +124,7 @@ static func welcome_reasons(state: GameState, country: Country, province: Provin
 	people = maxf(people, 1.0)
 	if kin > 0.0:
 		reasons["Their people already live in your nation"] = rules.kin * kin / people
-	var squatters := WaysMechanic.squatter_share(country.id, inhabitants(province))
+	var squatters: float = SettlingMechanic.settlers_from(province, country.id) / maxf(RevoltMechanic.people_in(inhabitants(province)), 1.0)
 	if squatters > 0.0:
 		reasons["Families from your nation already live there"] = rules.squatters * squatters
 		reasons["They came without asking"] = rules.uninvited * minf(1.0, squatters / rules.uninvited_full_at)
@@ -143,7 +143,7 @@ static func welcome_reasons(state: GameState, country: Country, province: Provin
 		reasons["Their kin are enslaved in your nation"] = rules.enslaved * held / people
 	if _broke_a_treaty_near(state, country, province):
 		reasons["You broke a treaty near here"] = float(rules.broken_treaty)
-	reasons.merge(MomentMechanic.welcome(state, country, province))
+	reasons.merge(SettlingMechanic.welcome(state, country, province))
 	return reasons
 
 
@@ -274,12 +274,11 @@ static func _finish(state: GameState, country: Country, province: Province, clai
 		var fled := _use_force(state, country, province, 1.0 - points / rules.protest_from)
 		news = "%s has taken %s by force. %d people died and %d fled." % [country.name, province.name,
 			roundi(before - RevoltMechanic.people_in(inhabitants(province)) - fled), roundi(fled)]
-	var squatters := WaysMechanic.squatter_share(country.id, inhabitants(province))
+	var squatters: float = SettlingMechanic.settlers_from(province, country.id) / maxf(RevoltMechanic.people_in(inhabitants(province)), 1.0)
 	for pop in inhabitants(province):
-		if pop.came_from == "" and squatters > 0.0:   ## They watched the cabins go up first and the flag second.
+		if pop.came_from == "" and squatters > 0.0:   ## They saw the settlers come first and the flag second.
 			UnrestMechanic.stir(pop, state.claims_rules.welcome.uninvited_anger * minf(1.0, squatters / state.claims_rules.welcome.uninvited_full_at))
-		elif pop.came_from == country.id:
-			pop.came_from = ""
+	SettlingMechanic.forget(province)
 	state.give_province(province, country.id)
 	_bring_food(state, country, province)
 	if claim.terms == "treaty":
@@ -292,6 +291,7 @@ static func _finish(state: GameState, country: Country, province: Province, clai
 	for id: String in state.claims.keys():   ## Whoever finishes first gets it. Rival settlers stay on as subjects.
 		if state.claims[id].province == province.id:
 			if id != country.id:
+				DiplomacyMechanic.remember(state, id, country.id, "Beaten to land", -state.diplomacy_rules.standing.beaten_to_land)
 				state.log_event(id, "Our claim to %s has failed. %s was there first." % [province.name, country.name], "claim", province.id)
 			stop(state, state.countries[id])
 

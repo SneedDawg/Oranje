@@ -94,10 +94,12 @@ static func find_blockades(state: GameState) -> void:
 			patrols.get_or_add(unit.tile, {})[unit.country] = true
 	for tile: String in patrols:
 		for war: Dictionary in state.wars.values():
-			for country: String in [war.attacker, war.defender]:
-				var enemy := WarMechanic.foe(war, country)
-				if patrols[tile].has(enemy) and not patrols[tile].has(country):
-					state.blockades.get_or_add(country, {}).get_or_add(tile, {})[enemy] = true
+			for country: String in war.attackers + war.defenders:
+				if WarMechanic.friends(war, country).any(func(friend: String) -> bool: return patrols[tile].has(friend)):
+					continue
+				for enemy: String in WarMechanic.foes(war, country):
+					if patrols[tile].has(enemy):
+						state.blockades.get_or_add(country, {}).get_or_add(tile, {})[enemy] = true
 	state.sea_days.clear()
 
 

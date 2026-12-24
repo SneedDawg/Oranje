@@ -57,11 +57,35 @@ static func seats(state: GameState, country: Country) -> Dictionary:
 	for id: String in country.estates:
 		if id in rule.without:
 			continue
-		result[id] = country.estates[id][rule.by]
+		result[id] = country.estates[id][rule.by] * country.estates[id].get("seated", 1.0)   ## Not every people and faith has seats.
 		all += result[id]
 	for id: String in result:
 		result[id] /= maxf(all, 0.001)
 	return result
+
+
+static func has_seat(state: GameState, country: Country, pop_class: String) -> bool:
+	return exists(country) and not pop_class in state.assembly_rules.seats[country.seats].without
+
+
+static func seats_for(state: GameState, country: Country, pop_class: String) -> String:
+	## The narrowest rule on seats, wider than the one now, that lets a class in. Empty if it already has a seat.
+	var ladder: Array = state.assembly_rules.seats.keys()   ## From the few to the many.
+	for i in range(ladder.find(country.seats) + 1, ladder.size()):
+		if not pop_class in state.assembly_rules.seats[ladder[i]].without:
+			return "" if has_seat(state, country, pop_class) else ladder[i]
+	return ""
+
+
+static func set_seats(state: GameState, country: Country, seats_rule: String) -> void:
+	## Changes who sits. A country without an assembly gets one.
+	if not exists(country):
+		country.assembly_name = "Assembly" if country.assembly_name == "" else country.assembly_name
+		country.veto = true
+		country.assembly = new_assembly(state)
+		if int(state.laws.meetings[country.meeting_law].years) == 0:
+			country.meeting_law = "four"
+	country.seats = seats_rule
 
 
 static func opinions(state: GameState, country: Country, issue: Dictionary) -> Dictionary:
@@ -91,6 +115,16 @@ static func opinions(state: GameState, country: Country, issue: Dictionary) -> D
 			var sign := 1.0 if issue.asks == "privilege" else -1.0
 			for id: String in result:
 				result[id] = sign * (rules.privilege if id == issue.estate else (rules.rival_privilege if id in rivals else rules.other_privilege))
+		"primary", "standing":
+			var all := {}
+			for province in country.provinces:
+				for pop in province.pops:
+					if result.has(pop.pop_class) and pop.owner == 0 and StandingMechanic.entry(state, country.id, pop.culture).seats:
+						var weight := PoliticsMechanic.weight(pop)
+						all[pop.pop_class] = all.get(pop.pop_class, 0.0) + weight
+						result[pop.pop_class] += StandingMechanic.opinion_of(state, country, issue, pop) * weight
+			for id: String in all:
+				result[id] /= maxf(all[id], 0.001)
 		"tariff", "granary":
 			var policy := "tariff" if issue.asks == "tariff" else "granary_open"
 			var wanted: String = issue.level if issue.asks == "tariff" else "true"
@@ -125,6 +159,8 @@ static func topic(issue: Dictionary) -> String:
 			return "tax %s" % issue.estate
 		"privilege", "end_privilege":
 			return "privilege %s" % issue.privilege
+		"standing":
+			return "standing %s" % issue.culture
 	return issue.asks
 
 
@@ -173,6 +209,10 @@ static func title(state: GameState, issue: Dictionary) -> String:
 			return "No tariffs" if issue.level == "none" else "%s tariffs" % issue.level.capitalize()
 		"granary":
 			return "Open the state granary"
+		"primary":
+			return "The %s as the primary people" % state.cultures[issue.culture].name
+		"standing":
+			return "Standing of the %s: %s" % [state.cultures[issue.culture].name, state.standing.standings[issue.standing].name]
 	return "Change"
 
 
@@ -187,6 +227,10 @@ static func is_settled(state: GameState, country: Country, issue: Dictionary) ->
 			return issue.rates.keys().all(func(id: String) -> bool: return country.tax_on(id) >= issue.rates[id] - 0.001)
 		"law":
 			return PoliticsMechanic.current(state, country, issue.kind) == issue.law
+		"primary":
+			return country.first_people == issue.culture
+		"standing":
+			return StandingMechanic.of(state, country.id, issue.culture) == issue.standing
 	return EstateDeals.is_met(state, country, issue)
 
 
@@ -349,6 +393,8 @@ static func _vote(state: GameState, country: Country) -> void:
 			_enact(state, country, issue)
 		elif issue.by != "":
 			EstateMechanic.shock(state, country.estates[issue.by], rules.lost)
+		else:
+			EventMechanic.lost_vote(state, country, issue)
 		assembly.rests[topic(issue)] = PoliticsMechanic.months(state)
 		if result == "Passed" and issue.asks == "law":
 			state.log_abroad(country.id, "The %s has voted. %s." % [country.assembly_name, name])
@@ -371,6 +417,8 @@ static func _enact(state: GameState, country: Country, issue: Dictionary) -> voi
 			for id: String in rates_of(issue):
 				country.assembly.war_taxes.erase(id)
 				country.taxes[id] = snappedf(rates_of(issue)[id], 0.01)
+			if issue.asks == "rise":
+				RevoltMechanic.spark(state, country, "hunger")
 		"tariff":
 			Commands.set_tariff(state, country.id, issue.level)
 			country.assembly.held.tariff = true
@@ -381,6 +429,10 @@ static func _enact(state: GameState, country: Country, issue: Dictionary) -> voi
 			EstateDeals.grant_privilege(state, country, issue.estate, issue.privilege)
 		"end_privilege":
 			EstateDeals.end_privilege(state, country, issue.estate, issue.privilege)
+		"primary":
+			StandingMechanic.make_primary(state, country, issue.culture)
+		"standing":
+			StandingMechanic.set_exception(state, country, issue.culture, issue.standing)
 
 
 static func plan_next(state: GameState, country: Country) -> void:
@@ -474,10 +526,13 @@ static func dissolve(state: GameState, country: Country) -> void:
 	if not effects.issue.is_empty() and effects.chance > 0.0:
 		assembly.rebels = {"until": now + int(costs.rebels_months), "chance": effects.chance, "issue": effects.issue, "backers": effects.backers}
 	assembly.dissolved.append(now)
+	RevoltMechanic.spark(state, country, "rights")
 	assembly.no_rises = true
 	assembly.opened = false
 	assembly.issues = []
+	var brought: Dictionary = assembly.yours
 	assembly.yours = {}
+	EventMechanic.lost_vote(state, country, brought)
 	plan_next(state, country)
 	state.log_event(country.id, "The %s has been dissolved." % country.assembly_name, "assembly_news")
 	state.log_abroad(country.id, "The ruler has dissolved the %s." % country.assembly_name)
@@ -514,7 +569,7 @@ static func _rebel(state: GameState, country: Country) -> void:
 			most = here
 			best = province
 	if best != null:
-		RevoltMechanic.begin(state, best, "people", rebels.issue, rebels.backers)
+		RevoltMechanic.gather(state, best, "estate", rebels.issue, rebels.backers)
 
 
 static func _named(state: GameState, id: String) -> String:

@@ -20,6 +20,7 @@ static func pay_country(state: GameState, id: String) -> void:
 	_pay_grain_farmers(state, country, shares)
 	SlaveryMechanic.settle_estates(state, country)
 	_pay_merchants(state, country)
+	ClerisyMechanic.pay(state, country)
 	_add_odd_jobs(state, country)
 
 
@@ -149,7 +150,7 @@ static func output_share(state: GameState, pop: Pop) -> float:
 	if SlaveryMechanic.is_owned(state, pop):
 		share *= state.jobs[pop.job].get("gang_work", 0.0) * SlaveryMechanic.law_at(state, pop).get("output", 1.0)
 		return share
-	return share * (1.0 - pop.crew_share)   ## Time spent on public works is lost to the job.
+	return share * CharterMechanic.output(state, pop) * (1.0 - pop.crew_share)   ## Time spent on public works is lost to the job.
 
 
 static func workers_by_site(state: GameState, province: Province) -> Dictionary:
@@ -244,6 +245,7 @@ static func assign_jobs(state: GameState, first := 0, last := 1 << 30) -> void:
 		var crops: Dictionary = offered[province.owner].fields
 		var pay := pay_here(state, province, offered[province.owner])
 		var free := free_here(state, province, offered[province.owner])
+		var barred := CharterMechanic.bars(state, province)
 		for pop in province.pops:
 			if SlaveryMechanic.is_owned(state, pop):   ## Owners fill their fields first.
 				if pop.job != "" and state.rng.randf() > rules.monthly_switch_chance:
@@ -265,6 +267,8 @@ static func assign_jobs(state: GameState, first := 0, last := 1 << 30) -> void:
 					continue
 			var to_beat: float = pay[pop.job] * (1.0 + rules.switch_if_pay_better_by) if pop.job != "" else 0.0
 			var open := free if province.treaty.is_empty() or TreatyMechanic.protects(province, pop) else TreatyMechanic.open_to_newcomers(state, province, free)
+			if not barred.is_empty():
+				open = CharterMechanic.open_to(state, barred, pop.culture, open)
 			var options := {}
 			for job: String in jobs_of[pop.pop_class]:
 				var room: float = open[site_of[job]]

@@ -1,6 +1,6 @@
 class_name EstatesPanel
 extends VBoxContainer
-## The five estates of the player's country on one page: a table of all, and below it everything about the chosen one.
+## The six estates of the player's country on one page: a table of all, and below it everything about the chosen one.
 
 signal order(action: Callable)
 
@@ -54,23 +54,24 @@ func refresh() -> void:
 
 
 func _show_rights(country: Country) -> void:
-	## Rights that belong to a people and not to an estate. They come from decisions, which the State tab lists.
-	var rights := MomentMechanic.rights(state, country)
-	if rights.is_empty():
+	## Rights that belong to a people and not to an estate.
+	if country.charters.is_empty():
 		return
-	_details.add_child(Style.heading("Rights of peoples"))
+	_details.add_child(Style.heading("Charters of peoples"))
 	var grid := GridContainer.new()
 	grid.columns = 3
 	Style.ledger(grid)
-	for title: String in ["People", "Number", "Right"]:
+	for title: String in ["People", "Province", "Rights and duty"]:
 		grid.add_child(Style.label(title))
-	for entry in rights:
-		grid.add_child(_figure(entry.who, "Since %s." % entry.since))
-		grid.add_child(Style.label(Style.number(entry.people)))
-		var right := Style.wrapped(entry.right, Style.TEXT)
-		grid.add_child(right)
-		right.size_flags_horizontal = SIZE_EXPAND_FILL
-		right.size_flags_stretch_ratio = 2.0
+	for culture: String in country.charters:
+		var charter: Dictionary = country.charters[culture]
+		grid.add_child(_figure(state.cultures[culture].name, "Since %d." % ((int(charter.since) - 1) / 12)))
+		grid.add_child(Style.label(state.provinces[charter.province].name))
+		var held: Array = charter.rights.map(func(right: String) -> String: return state.standing.rights[right].name)
+		var words := Style.wrapped("%s. In return: %s." % [". ".join(held), state.standing.duties[charter.duty].name.to_lower() if charter.duty != "" else "nothing"], Style.TEXT)
+		grid.add_child(words)
+		words.size_flags_horizontal = SIZE_EXPAND_FILL
+		words.size_flags_stretch_ratio = 2.0
 	_details.add_child(grid)
 
 
@@ -102,6 +103,11 @@ func _show_details(country: Country, estate: Dictionary) -> void:
 	_details.add_child(Style.heading(_title(_chosen)))
 	_details.add_child(_leader_row(country, estate, entry))
 	_show_acts(estate, entry)
+	if _chosen == ClerisyMechanic.CLASS:
+		var page := ClerisyPage.new()
+		page.order.connect(func(action: Callable) -> void: order.emit(action))
+		_details.add_child(page)
+		page.show_country(state, country)
 	_details.add_child(Style.heading("Tax on %s" % entry.name))
 	_show_tax(country, estate, entry)
 	_details.add_child(Style.heading("Why they feel this way"))
@@ -262,6 +268,8 @@ func _show_privileges(estate: Dictionary, entry: Dictionary) -> void:
 		if about.has("law") and not held:
 			continue   ## It comes with a land law, in the Laws tab.
 		var text := "%s. %s %s" % [about.name, about.description, _effects(about.effects)]
+		if about.get("leaning", 0.0) != 0.0:
+			text += " Moves the clerisy %d points towards the %s." % [absi(int(about.leaning)), "church" if about.leaning < 0.0 else "secular side"]
 		if about.get("land_pull", 1.0) > 1.0:
 			text += " Pull on land for sale +%d%%." % roundi((about.land_pull - 1.0) * 100.0)
 		if held:

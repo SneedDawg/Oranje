@@ -286,7 +286,8 @@ static func _soil_goal(state: GameState, province: Province) -> float:
 	var rules: Dictionary = state.land_rules.soil
 	var land := province.land
 	var resting: float = 1.0 - land.fields / maxf(farmable(state, province), 0.01)
-	return clampf(rules.base + rules.rest * resting + rules.manure * land.improved / maxf(land.fields, 0.001) \
+	var custom: float = state.laws.land[state.countries[province.owner].land_law].get("soil", 0.0) if province.owner != "" else 0.0
+	return clampf(rules.base + custom + rules.rest * resting + rules.manure * land.improved / maxf(land.fields, 0.001) \
 		- rules.rain_washes * land.steep * land.rain, rules.least, rules.most)
 
 
@@ -320,6 +321,11 @@ static func price_per_place(state: GameState, province: Province, easy := 0.0) -
 	return price * (state.countries[province.owner].effect("building") if province.owner != "" else 1.0)
 
 
+static func may_pay(state: GameState, country: Country) -> bool:
+	## Whether the land law lets the state or an estate pay for clearing.
+	return not state.laws.land[country.land_law].get("no_paid_works", false)
+
+
 static func crews(state: GameState, country: Country) -> Array:
 	## [works under way, the most it can have].
 	var rules: Dictionary = state.land_rules.works
@@ -332,6 +338,8 @@ static func crews(state: GameState, country: Country) -> Array:
 
 
 static func problem_with_clearing(state: GameState, country: Country, province: Province) -> String:
+	if not may_pay(state, country):
+		return "Land law: %s. Villages clear their own land, and nobody can pay for more." % state.laws.land[country.land_law].name
 	if plan(state, province).is_empty():
 		return "There is too little left to clear in %s." % province.name
 	if not province.public_work.is_empty():

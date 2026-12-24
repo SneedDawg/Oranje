@@ -15,6 +15,8 @@ static func days(state: GameState, job: String) -> int:
 
 static func run_day(state: GameState) -> void:
 	for province: Province in state.provinces.values():
+		if not province.construction.is_empty() and RebellionMechanic.is_held(state, province.id):
+			continue
 		for project: Dictionary in province.construction.duplicate():
 			project.days_left -= 1
 			if project.days_left <= 0 and project.job == "clearing":   ## An estate cleared new land. See EstateProjects.

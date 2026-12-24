@@ -1,0 +1,204 @@
+class_name FortMechanic
+extends RefCounted
+## Stockades, bunkhouses and forts, and what soldiers do in and around a fort. Numbers are under "defences" in
+## data/public_works.json. Stockades and bunkhouses only make a province take longer to occupy. A fort with soldiers
+## inside cannot be passed over: it must be starved out or stormed before the province can be occupied.
+## Units inside have ArmyUnit.garrison. Province.siege_by is the enemy around them, storm_by one that attacks the walls.
+
+
+static func level(state: GameState, province: Province) -> Dictionary:
+	return state.public_works.defences[province.defences]
+
+
+static func rules(state: GameState) -> Dictionary:
+	return state.public_works.defences[fort_level(state)]
+
+
+static func fort_level(state: GameState) -> int:
+	return state.public_works.defences.size() - 1
+
+
+static func in_fort(state: GameState, unit: ArmyUnit) -> bool:
+	## Whether walls stand between it and others. Against rebels in the same province a garrison comes out.
+	if not unit.garrison:
+		return false
+	return state.provinces[unit.province()].siege_by != "" or not state.revolts.has(unit.province())
+
+
+static func is_surrounded(state: GameState, unit: ArmyUnit) -> bool:
+	return unit.garrison and state.provinces[unit.province()].siege_by != ""
+
+
+static func garrison_of(state: GameState, province: Province) -> Array[ArmyUnit]:
+	var result: Array[ArmyUnit] = []
+	if province.defences < fort_level(state):
+		return result
+	for unit in state.units_in(province.id):
+		if unit.garrison:
+			result.append(unit)
+	return result
+
+
+static func men_in(units: Array) -> float:
+	var men := 0.0
+	for unit: ArmyUnit in units:
+		men += unit.pop.size
+	return men
+
+
+static func food_days(state: GameState, province: Province) -> int:
+	return ceili(province.fort_food * rules(state).food_months * 30.0)
+
+
+# --- What can be ordered ---
+
+static func problem_with_defences(state: GameState, province: Province) -> String:
+	if province.defences >= fort_level(state):
+		return "The defences of %s cannot get any better." % province.name
+	if province.occupier != "" or province.siege_by != "":
+		return "The enemy is in %s." % province.name
+	return ""
+
+
+static func problem_with_garrison(state: GameState, unit: ArmyUnit) -> String:
+	var province: Province = state.provinces[unit.province()]
+	if province.defences < fort_level(state) or WarMechanic.holder(province) != unit.country:
+		return "You hold no fort in %s." % province.name
+	if ArmyMechanic.kind(state, unit).category != "soldiers":
+		return "Only soldiers can man a fort."
+	if unit.mustering > 0 or unit.at_sea or unit.retreating or unit.days_left > 0 or BattleMechanic.in_battle(state, unit):
+		return "%s is not ready to man a fort." % unit.name
+	if BattleMechanic.meets_enemy(state, unit):
+		return "The enemy is already outside the fort."
+	if not unit.garrison and garrison_of(state, province).size() >= rules(state).garrison:
+		return "The fort has room for %d companies." % rules(state).garrison
+	return ""
+
+
+static func problem_with_storm(state: GameState, country: String, province: Province) -> String:
+	if province.storm_by != "":
+		return "The fort is already being stormed."
+	if province.siege_by == "" or not WarMechanic.at_war(state, country, WarMechanic.holder(province)):
+		return "You need %d men outside for each man inside." % rules(state).surround
+	var ours := _outside(state, country, province)
+	if ours.is_empty():
+		return "You have no soldiers there."
+	if ours.any(func(unit: ArmyUnit) -> bool: return BattleMechanic.meets_enemy(state, unit)):
+		return "An enemy army stands outside the fort."
+	var morale := 0.0
+	for unit in ours:
+		morale += unit.morale * unit.pop.size
+	if morale / maxf(men_in(ours), 1.0) < rules(state).storm_morale:
+		return "Your men need %d%% morale to storm a fort." % roundi(rules(state).storm_morale * 100.0)
+	return ""
+
+
+static func storm_odds(state: GameState, country: String, province: Province, garrison: Array[ArmyUnit]) -> Dictionary:
+	## {ours, theirs}, as they would fight if the storm began now.
+	var before := province.storm_by
+	province.storm_by = country
+	var odds := {"ours": BattleMechanic.power_of(state, _outside(state, country, province), province), "theirs": BattleMechanic.power_of(state, garrison, province)}
+	province.storm_by = before
+	return odds
+
+
+static func _outside(state: GameState, country: String, province: Province) -> Array[ArmyUnit]:
+	return state.units_in(province.id).filter(func(unit: ArmyUnit) -> bool:
+		return unit.country == country and unit.mustering == 0 and not unit.at_sea and not unit.retreating and ArmyMechanic.kind(state, unit).category == "soldiers")
+
+
+static func can_surround(state: GameState, province: Province, units: Array) -> bool:
+	## Whether these units would be enough for the garrison there, if there is one.
+	var garrison := garrison_of(state, province)
+	return garrison.is_empty() or _soldiers(state, units) >= men_in(garrison) * rules(state).surround
+
+
+static func _soldiers(state: GameState, units: Array) -> float:
+	return men_in(units.filter(func(unit: ArmyUnit) -> bool: return unit.mustering == 0 and ArmyMechanic.kind(state, unit).category == "soldiers"))
+
+
+# --- Each day, called by BattleMechanic ---
+
+static func sides(state: GameState, province: Province, here: Dictionary, inside: Array) -> Dictionary:
+	## Who fights today: those in the open, or the two sides of a storm. An army that comes to help ends a storm.
+	if province.storm_by == "":
+		return here
+	var holder := WarMechanic.holder(province)
+	var stormers := province.storm_by
+	if not here.has(stormers) or inside.is_empty() or not WarMechanic.at_war(state, stormers, holder) \
+			or here.keys().any(func(other: String) -> bool: return WarMechanic.at_war(state, stormers, other)):
+		province.storm_by = ""
+		return here
+	return {stormers: here[stormers], holder: inside}
+
+
+static func besiege(state: GameState, province: Province, here: Dictionary, inside: Array) -> void:
+	## Everyone at war with the garrison counts. The stores run down while there are enough of them.
+	var holder := WarMechanic.holder(province)
+	var men := 0.0
+	var first := ""
+	for country: String in here:
+		if RevoltMechanic.is_rising(country) or not WarMechanic.at_war(state, country, holder):
+			continue
+		var soldiers := _soldiers(state, here[country])
+		if first == "" and soldiers > 0.0:
+			first = country
+		men += soldiers
+	if first == "" or men < men_in(inside) * rules(state).surround:
+		province.siege_by = ""
+		return
+	if province.siege_by == "":
+		WarMechanic.tell(state, WarMechanic.between(state, first, holder), "%s has surrounded the fort of %s. Its food lasts %d days." % [
+			state.countries[first].name, province.name, food_days(state, province)], "battle", province.id)
+	province.siege_by = first
+	province.siege = 0.0
+	province.fort_food = maxf(0.0, province.fort_food - 1.0 / (rules(state).food_months * 30.0))
+	if province.fort_food <= 0.0:
+		fall(state, province, "Its food ran out.")
+
+
+static func fall(state: GameState, province: Province, how: String) -> void:
+	## The garrison lays down its arms. The enemy can now begin to occupy the province.
+	var holder := WarMechanic.holder(province)
+	var men := 0.0
+	for unit in garrison_of(state, province):
+		men += unit.pop.size
+		state.units.erase(unit.id)
+	province.fort_food = 0.0
+	var by := province.siege_by if province.siege_by != "" else province.storm_by
+	WarMechanic.tell(state, WarMechanic.between(state, by, holder), "The fort of %s has fallen to %s. %s %d men laid down their arms." % [
+		province.name, state.countries[by].name, how, roundi(men)], "battle", province.id)
+
+
+static func run_day(state: GameState) -> void:
+	## Refills the stores of forts that are not surrounded, and sends out units whose fort is no longer theirs.
+	var refill: float = 1.0 / rules(state).refill_days
+	var top := fort_level(state)
+	for province: Province in state.provinces.values():
+		if province.defences == top and province.siege_by == "" and province.fort_food < 1.0:
+			province.fort_food = minf(1.0, province.fort_food + refill)
+	for unit: ArmyUnit in state.units.values():
+		if unit.garrison:
+			var province: Province = state.provinces[unit.province()]
+			if province.defences < top or WarMechanic.holder(province) != unit.country:
+				unit.garrison = false
+
+
+# --- Upkeep ---
+
+static func pay_upkeep(state: GameState) -> void:
+	## Defences that go unpaid for too long lose a step, like harbours.
+	for country: Country in state.countries.values():
+		for province in country.provinces:
+			if province.defences == 0:
+				continue
+			var now := level(state, province)
+			if country.treasury >= now.upkeep:
+				country.note_money("Upkeep of defences", -now.upkeep)
+				province.defences_neglect = maxi(0, province.defences_neglect - 1)
+				continue
+			province.defences_neglect += 1
+			if province.defences_neglect >= state.public_works.neglect_months:
+				province.defences -= 1
+				province.defences_neglect = 0
+				state.log_event(country.id, "Without upkeep, the defences of %s have decayed. What is left: %s." % [province.name, String(level(state, province).name).to_lower()])

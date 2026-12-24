@@ -63,7 +63,7 @@ static func _pass_on(state: GameState, province: Province, shares: Dictionary) -
 					pop.way = way
 					_tell_learned(state, province, pop)
 					break
-		elif shares.get(pop.way, 0.0) < learning.rare_below:
+		elif shares.get(pop.way, 0.0) < learning.rare_below and not CharterMechanic.keeps_ways(state, province.owner, pop.culture):
 			var own: bool = state.cultures[pop.culture].get("way", "") == pop.way
 			if state.rng.randf() < (learning.own_forget_yearly if own else learning.forget_yearly) / 12.0:
 				pop.way = ""
@@ -78,38 +78,6 @@ static func _tell_learned(state: GameState, province: Province, pop: Pop) -> voi
 	var text: String = rules(state, pop.way).learned.format({"people": "%s %s" % [culture.name, state.classes[pop.pop_class].name.to_lower()], "province": province.name})
 	Chronicle.note(state, pop.culture, text)
 	state.log_event(province.owner, text, "culture", province.id, pop.culture)
-
-
-# --- Squatting ---
-
-static func place_to_squat(state: GameState, pop: Pop, province: Province, outlook: Dictionary) -> Province:
-	## Squatters do not wait for hard times. Now and then one moves to the emptiest land next door that no state rules.
-	if not practises(state, pop, "squatting") or state.rng.randf() >= rules(state, "squatting").moves_yearly / 12.0:
-		return null
-	var best := ""
-	for neighbour in province.neighbours:
-		if state.provinces[neighbour].owner == "" and outlook[neighbour].has(pop.pop_class) \
-				and (best == "" or outlook[neighbour][pop.pop_class] > outlook[best][pop.pop_class]):
-			best = neighbour
-	return state.provinces[best] if best != "" else null
-
-
-static func note_squatters(state: GameState, pop: Pop, from: String, province: Province) -> void:
-	## Remembers which nation they walked out of. Its later claim is judged by them.
-	var first := not province.pops.any(func(other: Pop) -> bool: return other.came_from == from)
-	pop.came_from = from
-	if first:
-		state.log_event(from, "%s families have built cabins in %s without asking anyone. It is not our land." % [state.cultures[pop.culture].name, province.name], "squatters", province.id, pop.culture)
-
-
-static func squatter_share(country: String, people: Array[Pop]) -> float:
-	var squatters := 0.0
-	var total := 0.0
-	for pop in people:
-		total += pop.size
-		if pop.came_from == country:
-			squatters += pop.size
-	return squatters / maxf(total, 1.0)
 
 
 # --- The common purse ---
@@ -149,7 +117,8 @@ static func may_enter(state: GameState, pop: Pop, pop_class: String) -> bool:
 
 
 static func refuses_weapons(state: GameState, pop: Pop) -> bool:
-	return practises(state, pop, "common_purse") and not MomentMechanic.must_serve(state, pop)
+	var owner: String = state.provinces[pop.province].owner
+	return practises(state, pop, "common_purse") and not (owner != "" and EffectMechanic.must_serve(state, state.countries[owner], pop))
 
 
 # --- Ash farming ---
@@ -187,7 +156,7 @@ static func _burn(state: GameState, province: Province) -> void:
 	if people_with(state, province, "ash_farming") < entry.people_per_field * (fresh_fields(state, province) + 0.5):
 		return
 	var ruler: Country = state.countries[province.owner]
-	if not MomentMechanic.may_burn(state, ruler, false):
+	if not EffectMechanic.may_burn(state, ruler, false):
 		return
 	var land := province.land
 	var share: float = entry.places * state.rules.pops.normal_size / LandMechanic.per_share(state, province)
@@ -195,7 +164,7 @@ static func _burn(state: GameState, province: Province) -> void:
 		return
 	## Where timber workers are, every fire takes some of their trees.
 	var timber: bool = province.slots.get("forest", 0) > 0
-	if timber and not MomentMechanic.may_burn(state, ruler, true):
+	if timber and not EffectMechanic.may_burn(state, ruler, true):
 		return
 	var before := LandMechanic.room(state, province)
 	land.trees -= share

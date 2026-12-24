@@ -6,10 +6,9 @@
   "ways": {
     "squatting": {
       "name": "Squatting", "classes": ["farmers", "labourers"], "catches": 0.4,
-      "description": "They settle on land without a state whenever there is room, and ask nobody.",
+      "description": "They like empty land best, even in good times, and settle it more often than anyone else.",
       "learned": "{people} in {province} have started to move out and squat on empty land.",
-      "_help": "moves_yearly: each year, the share of them that moves to land next door without a state, while it can feed more people.",
-      "moves_yearly": 0.05
+      "_help": "How keen they are is under ways in settling.json."
     },
     "common_purse": {
       "name": "Common purse", "classes": ["farmers", "labourers", "artisans"], "catches": 0.2,

@@ -12,7 +12,7 @@ static func run(state: GameState) -> void:
 		var step: float = state.public_works.control.monthly_change
 		for province in country.provinces:
 			province.control_target = targets[province.id] if province.occupier == "" else 0.0
-			province.control = move_toward(province.control, province.control_target, step)
+			province.control = minf(move_toward(province.control, province.control_target, step), RebellionMechanic.most_control(state, province))
 
 
 static func settle(state: GameState) -> void:
@@ -38,7 +38,13 @@ static func targets_of(state: GameState, country: Country, extra_seat := "") -> 
 		strength *= country.effect("control")
 		var days := Travel.days_from(state, seat)
 		for id: String in days:
-			targets[id] = clampf(strength - loss(state, days[id]), targets[id], 1.0)
+			targets[id] = clampf(strength - loss(state, country, days[id]), targets[id], 1.0)
+	if not country.charters.is_empty():
+		for province in country.provinces:
+			targets[province.id] = maxf(targets[province.id] + CharterMechanic.control(state, province), state.public_works.control.lowest)
+	for province in country.provinces:
+		targets[province.id] = minf(1.0, targets[province.id] + FaithMechanic.control_bonus(state, country, province))
+		targets[province.id] = minf(targets[province.id], RebellionMechanic.most_control(state, province))
 	return targets
 
 
@@ -50,9 +56,9 @@ static func strength_of(state: GameState, country: Country, seat: Province) -> f
 	return 0.0
 
 
-static func loss(state: GameState, days: float) -> float:
+static func loss(state: GameState, country: Country, days: float) -> float:
 	var rules: Dictionary = state.public_works.control
-	return maxf(0.0, days - rules.full_within_days) / rules.fades_over_days
+	return maxf(0.0, days - rules.full_within_days) / (rules.fades_over_days * country.effect("control_reach"))
 
 
 static func nearest_seat(state: GameState, province: Province) -> Dictionary:
@@ -65,8 +71,8 @@ static func nearest_seat(state: GameState, province: Province) -> Dictionary:
 		if strength <= 0.0:
 			continue
 		var days: float = Travel.days_from(state, seat).get(province.id, INF)
-		if strength - loss(state, days) > most and days < INF:
-			most = strength - loss(state, days)
+		if strength - loss(state, country, days) > most and days < INF:
+			most = strength - loss(state, country, days)
 			best = {"seat": seat.id, "days": days}
 	return best
 

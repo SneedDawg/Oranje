@@ -18,7 +18,7 @@ static func context(state: GameState, country: String) -> Dictionary:
 			if not first.has(pop.culture):
 				first[pop.culture] = CasteMechanic.is_first_or_kin(state, country, pop.culture)
 				rank[pop.culture] = CasteMechanic.rank(state, country, pop.culture)
-	return {"country": state.countries[country], "enslaved": enslaved, "owners": owners, "first": first, "rank": rank, "law_points": {}, "kinds": {}}
+	return {"state": state, "country": state.countries[country], "enslaved": enslaved, "owners": owners, "first": first, "rank": rank, "law_points": {}, "kinds": {}}
 
 
 static func current(state: GameState, country: Country, kind: String) -> String:
@@ -30,9 +30,50 @@ static func settings(state: GameState, kind: String) -> Array:
 	return state.laws[kind].keys()
 
 
+static func kept_law(state: GameState, country: Country, kind: String) -> String:
+	## The setting its society holds to by custom, or empty where this law can change.
+	return state.laws.societies.get(country.society, {}).get("keeps", {}).get(kind, "")
+
+
+static func problem_with_law(state: GameState, country: Country, kind: String, law: String) -> String:
+	## Why this country can never have this setting, however it is changed.
+	var kept := kept_law(state, country, kind)
+	if kept != "" and law != kept:
+		return state.laws.societies[country.society].why
+	if kept == "" and state.laws[kind][law].get("by_custom", false):
+		return "Only a society that lives by custom has this law."
+	return ""
+
+
+static func is_by_order(state: GameState, kind: String) -> bool:
+	## A law the government changes by itself, without the assembly, petitions or demands.
+	return state.laws.menu[kind].get("by_order", false)
+
+
+static func choices(state: GameState, country: Country, kind: String) -> Array:
+	## The settings this country could have, with the law now, in the order of the file.
+	var now := current(state, country, kind)
+	return settings(state, kind).filter(func(law: String) -> bool: return law == now or problem_with_law(state, country, kind, law) == "")
+
+
+static func hold_to_custom(state: GameState, country: Country) -> void:
+	## Quietly gives a country the laws its society keeps, as for games saved before there were any.
+	for kind: String in state.laws.menu:
+		var kept := kept_law(state, country, kind)
+		if kept == "" or current(state, country, kind) == kept:
+			continue
+		country.set(state.laws.menu[kind].field, kept)
+		for id: String in country.estates:
+			for privilege: String in country.estates[id].privileges.keys():
+				if kind == "land" and state.estate_rules.estates[id].privileges[privilege].has("law"):
+					country.estates[id].privileges.erase(privilege)
+
+
 static func next_settings(state: GameState, country: Country, kind: String) -> Array:
-	## The settings one step away from the law now.
-	var scale := settings(state, kind)
+	## The settings one step away from the law now, for those who ask for a change.
+	if is_by_order(state, kind):
+		return []
+	var scale := choices(state, country, kind)
 	var now := current(state, country, kind)
 	if state.laws.menu[kind].get("no_scale", false):
 		return scale.filter(func(law: String) -> bool: return law != now)
@@ -42,6 +83,9 @@ static func next_settings(state: GameState, country: Country, kind: String) -> A
 
 static func matters(state: GameState, country: Country, kind: String) -> bool:
 	## A law on bringing people in means nothing where nobody may be held, nor one on meetings without an assembly.
+	## With free worship and hardly anyone of another faith, there is nothing for a law on faith to do.
+	if kind == "faith" and country.faith_law == "free" and not FaithMechanic.has_others(country):
+		return false
 	if state.laws.menu[kind].get("needs_assembly", false) and not AssemblyMechanic.exists(country):
 		return false
 	return not state.laws.menu[kind].get("needs_slavery", false) or SlaveryMechanic.is_allowed(state, country.id)
@@ -54,9 +98,16 @@ static func groups_of(context: Dictionary, pop: Pop) -> Array[String]:
 	if pop.owner != 0:
 		return ["enslaved"]
 	var groups: Array[String] = ["owners" if context.owners.has(pop.id) else pop.pop_class]
+	if pop.pop_class == ClerisyMechanic.CLASS:
+		var side := ClerisyMechanic.side(context.state, context.country)
+		if side != "":
+			groups.append(side)
 	groups.append("first_people" if context.first.get(pop.culture, true) else "others")
+	groups.append("state_faith" if pop.faith == context.country.faith else "other_faith")
 	if context.enslaved.has(pop.culture):
 		groups.append("kin_of_enslaved")
+	if pop.way != "" and pop.pop_class in WaysMechanic.rules(context.state, pop.way).classes:
+		groups.append(pop.way)
 	return groups
 
 
@@ -210,7 +261,7 @@ static func _write_petition(state: GameState, country: Country) -> void:
 
 
 static func demand_key(demand: Dictionary) -> String:
-	return "%s %s %s" % [demand.asks, demand.get("kind", demand.get("estate", "")), demand.get("law", demand.get("level", demand.get("privilege", "")))]
+	return "%s %s %s" % [demand.asks, demand.get("kind", demand.get("estate", demand.get("culture", ""))), demand.get("law", demand.get("level", demand.get("privilege", "")))]
 
 
 static func _largest(groups: Dictionary, count: int) -> Array:
@@ -280,4 +331,6 @@ static func grant(state: GameState, country: Country, demand: Dictionary, by_for
 		"end_privilege":
 			if not AssemblyMechanic.is_settled(state, country, demand):
 				EstateDeals.end_privilege(state, country, demand.estate, demand.privilege)
+		"primary":   ## Only rebels ask for this. What becomes of the old people is still to be decided.
+			EventMechanic.fire(state, country, "rebels_lead", demand.culture, demand.province)
 	return ""

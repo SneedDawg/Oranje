@@ -58,6 +58,7 @@ static func effects_of(state: GameState, country: Country) -> Dictionary:
 				sum[effect] = sum.get(effect, 0.0) + act[effect]
 	if AssemblyMechanic.exists(country):
 		sum.control = sum.get("control", 0.0) + state.laws.meetings[country.meeting_law].control
+	CustomMechanic.add_effects(state, country, sum)
 	return sum
 
 
@@ -84,6 +85,7 @@ static func end_privilege(state: GameState, country: Country, id: String, privil
 	var estate: Dictionary = country.estates[id]
 	var name: String = state.estate_rules.estates[id].privileges[privilege].name
 	estate.privileges.erase(privilege)
+	RevoltMechanic.spark(state, country, "estate")
 	EstateMechanic.shock(state, estate, rules.revoked)
 	EstateMechanic.remember(state, estate, "You took back: %s" % name, rules.memories.revoked)
 	state.log_event(country.id, "The %s have lost their privilege: %s." % [EstateMechanic.name_of(state, id), name], "estates")

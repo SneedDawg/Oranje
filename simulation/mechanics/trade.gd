@@ -38,7 +38,35 @@ static func _open_book(state: GameState, country: Country) -> Dictionary:
 
 
 static func may_trade(state: GameState, a: Country, b: Country) -> bool:
-	return not WarMechanic.at_war(state, a.id, b.id) and not a.embargoes.has(b.id) and not b.embargoes.has(a.id)
+	## War alone does not stop merchants. Embargoes and blockades do.
+	return not a.embargoes.has(b.id) and not b.embargoes.has(a.id)
+
+
+static func tariff(state: GameState, buyer: Country, seller: Country) -> float:
+	## The share of its price a foreign good pays on entry, after treaties. A seller of null is the homeland.
+	var usual: float = state.rules.tariffs[buyer.tariff]
+	if state.pacts.is_empty():
+		return usual
+	var share := 1.0
+	for pact in DiplomacyMechanic.pacts_of(state, buyer.id):
+		var kind: Dictionary = state.diplomacy_rules.pacts[pact.kind]
+		if not kind.has("tariff"):
+			continue
+		var other := DiplomacyMechanic.partner(pact, buyer.id)
+		if seller != null and other == seller.id:
+			share = minf(share, kind.tariff)
+		elif pact.kind == "customs_union":   ## Members charge outsiders the same.
+			usual = maxf(usual, state.rules.tariffs[state.countries[other].tariff])
+	return usual * share
+
+
+static func sole_buyers(state: GameState, seller: String) -> Dictionary:
+	## Good -> the only country it may be sold to abroad.
+	var result := {}
+	for pact: Dictionary in state.pacts.values():
+		if pact.kind == "sole_buyer" and pact.b == seller:
+			result[pact.good] = pact.a
+	return result
 
 
 static func _find_cargoes(state: GameState, books: Dictionary) -> Array[Dictionary]:
@@ -49,39 +77,44 @@ static func _find_cargoes(state: GameState, books: Dictionary) -> Array[Dictiona
 			continue
 		var offered: Array = state.goods.keys().filter(func(good: String) -> bool:
 			return books[seller.id].spare[good] > 0.0 and not seller.export_bans.has(good))
+		var sole := sole_buyers(state, seller.id)
 		for buyer: Country in state.countries.values():
 			if buyer == seller or buyer.provinces.is_empty() or not may_trade(state, seller, buyer):
 				continue
 			var freight := Routes.freight(state, seller.id, buyer.id)
 			var dues := HospitalMechanic.dues_between(state, seller.id, buyer.id)
-			var keeps: float = 1.0 - state.rules.tariffs[buyer.tariff]
+			var toll := tariff(state, buyer, seller)
 			var lacks: Dictionary = books[buyer.id].lacks
 			for good: String in offered:
-				if lacks[good] > 0.0:
+				if lacks[good] > 0.0 and sole.get(good, buyer.id) == buyer.id:
 					_consider(cargoes, seller, buyer, good, seller.market.prices[good],
-						buyer.market.prices[good] * keeps - freight * state.goods[good].bulk, dues)
+						buyer.market.prices[good] * (1.0 - toll) - freight * state.goods[good].bulk, dues, toll,
+						state.diplomacy_rules.pacts.sole_buyer.premium if sole.has(good) else 0.0)
 		if seller.homeland:
 			_consider_homeland(state, books[seller.id], cargoes, seller)
 	return cargoes
 
 
-static func _consider(cargoes: Array[Dictionary], seller: Country, buyer: Country, good: String, cost: float, worth: float, dues := 0.0) -> void:
-	## A seller or buyer of null is the homeland. dues is the share of the cost paid to the light.
-	worth -= cost * dues
+static func _consider(cargoes: Array[Dictionary], seller: Country, buyer: Country, good: String, cost: float, worth: float, dues := 0.0, toll := 0.0, premium := 0.0) -> void:
+	## A seller or buyer of null is the homeland. dues is the share of the cost paid to the light, toll the tariff,
+	## and premium what a sole buyer pays the seller's treasury on top of the cost.
+	worth -= cost * (dues + premium)
 	if worth > cost:
-		cargoes.append({"seller": seller, "buyer": buyer, "good": good, "cost": cost, "profit": worth - cost, "profit_share": worth / cost, "dues": cost * dues})
+		cargoes.append({"seller": seller, "buyer": buyer, "good": good, "cost": cost, "profit": worth - cost, "profit_share": worth / cost, "dues": cost * dues, "toll": toll, "premium": cost * premium})
 
 
 static func _consider_homeland(state: GameState, book: Dictionary, cargoes: Array[Dictionary], country: Country) -> void:
 	var freight := Routes.freight_to_homeland(state, country.id)
 	var market := country.market
+	var sole := sole_buyers(state, country.id)
+	var toll := tariff(state, country, null)
 	for good: String in state.homeland.buys:
-		if book.spare[good] > 0.0 and not country.export_bans.has(good):
+		if book.spare[good] > 0.0 and not country.export_bans.has(good) and not sole.has(good):
 			_consider(cargoes, country, null, good, market.prices[good], homeland_price(state, country, good) - freight * state.goods[good].bulk)
 	for good: String in state.homeland.sells:
 		if book.lacks[good] > 0.0:
 			_consider(cargoes, null, country, good, homeland_price(state, country, good),
-				market.prices[good] * (1.0 - state.rules.tariffs[country.tariff]) - freight * state.goods[good].bulk)
+				market.prices[good] * (1.0 - toll) - freight * state.goods[good].bulk, 0.0, toll)
 
 
 # --- The homeland ---
@@ -152,6 +185,8 @@ static func _hand_over(state: GameState, books: Dictionary, cargo: Dictionary, a
 		books[seller.id].spare[good] -= amount
 		if good == "grain":
 			market.grain_revenue += amount * cargo.cost
+		if cargo.premium > 0.0:
+			seller.note_money("Sole buyer deals", amount * cargo.premium)
 		_record(market, buyer, amount * cargo.cost, 0)
 		if buyer == null:
 			books[seller.id].homeland_sold[good] = books[seller.id].homeland_sold.get(good, 0.0) + amount
@@ -160,7 +195,7 @@ static func _hand_over(state: GameState, books: Dictionary, cargo: Dictionary, a
 		market.stock[good] += amount
 		market.imported[good] += amount
 		books[buyer.id].lacks[good] -= amount
-		buyer.note_money("Tariffs", amount * market.prices[good] * state.rules.tariffs[buyer.tariff])
+		buyer.note_money("Tariffs", amount * market.prices[good] * cargo.toll)
 		_record(market, seller, amount * cargo.cost, 1)
 		if seller == null:
 			books[buyer.id].homeland_bought[good] = books[buyer.id].homeland_bought.get(good, 0.0) + amount

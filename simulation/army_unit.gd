@@ -15,11 +15,17 @@ var at_sea := false             ## Aboard ship. Its province is the coast it lef
 var tile := ""                  ## The sea tile it is in while at sea.
 var voyage: Array[String] = []  ## The tiles of the crossing, from first to last.
 var voyage_days := 0            ## Days the whole crossing takes.
+var boarding := 0               ## Days until its ships are gathered. 0 means none have been hired.
+var landing := false            ## Whether its ships are fitted out for a landing in wartime.
 var waiting := ""               ## Why it cannot set out, for the interface.
 var days_marched := 0           ## On the road this month.
 
+var home := ""                 ## Rebels only. The province where it took up arms.
+var marches := false           ## Rebels only. Whether it goes with the army that marches on the next province. See RebelMarchMechanic.
+
 var morale := 1.0               ## 0 to 1. A side whose morale breaks retreats.
 var retreating := false         ## Falling back. It cannot fight or take orders until it arrives.
+var garrison := false           ## Whether it is inside the fort of its province. See FortMechanic.
 var hull := 1.0                 ## Ships only. 0 to 1.
 var patrol := true              ## Ships only. Whether it patrols the tile it is in.
 

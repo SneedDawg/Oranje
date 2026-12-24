@@ -5,11 +5,9 @@ extends RefCounted
 
 
 static func run(state: GameState, country: Country, ruler: Dictionary, yearly: bool) -> void:
-	if not ruler.has("claims"):
-		return
 	if state.claims.has(country.id):
 		_work_on(state, country, state.claims[country.id])
-	elif yearly:
+	elif yearly and ruler.has("claims"):
 		_consider(state, country, ruler)
 	_stand_down(state, country)
 
@@ -89,7 +87,7 @@ static func _send_soldiers(state: GameState, country: Country, claim: Dictionary
 
 static func _stand_down(state: GameState, country: Country) -> void:
 	## Soldiers with nothing left to do settle down where they are, or go home first.
-	if not WarMechanic.wars_of(state, country.id).is_empty():
+	if not WarMechanic.wars_of(state, country.id).is_empty() or not RevoltMechanic.in_arms(state, country.id).is_empty():
 		return
 	if state.claims.has(country.id):
 		if state.claims[country.id].how == "soldiers":
@@ -99,8 +97,13 @@ static func _stand_down(state: GameState, country: Country) -> void:
 			if state.provinces[unit.province()].owner != country.id and unit.route.is_empty() and not unit.at_sea:
 				_go_home(state, country, unit)
 		return
+	var in_forts := FortRulerMechanic.peace_garrisons(state, country)
+	var kept := WarRulerMechanic.garrison(state, country) - in_forts.size()
 	for unit in state.units_of(country.id):
-		if unit.at_sea or not unit.route.is_empty() or NavyMechanic.is_ship(state, unit):
+		if unit.at_sea or not unit.route.is_empty() or NavyMechanic.is_ship(state, unit) or in_forts.has(unit):
+			continue
+		if kept > 0 and state.provinces[unit.province()].owner == country.id and ArmyMechanic.kind(state, unit).category == "soldiers":
+			kept -= 1
 			continue
 		if Commands.disband_unit(state, country.id, unit.id) != "":
 			_go_home(state, country, unit)

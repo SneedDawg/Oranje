@@ -1,6 +1,6 @@
 class_name PublicWorksMechanic
 extends RefCounted
-## Roads, harbours and governor's seats under construction. The state buys materials from its own market and hires
+## Roads, harbours, defences and governor's seats under construction. The state buys materials from its own market and hires
 ## crews from the pops of the province, who are away from their usual work for that part of the month.
 ## A road joins two neighbouring provinces. The province it is built from supplies the crews.
 ## A province works on one project at a time: {kind, to, level, goods, labour, labour_total, months}.
@@ -27,6 +27,12 @@ static func plan(state: GameState, province: Province, kind: String, to := "") -
 			return {}
 		rules = state.public_works.harbours[level]
 		labour = rules.labour
+	elif kind == "defences":
+		level = province.defences + 1
+		if level >= state.public_works.defences.size():
+			return {}
+		rules = state.public_works.defences[level]
+		labour = rules.labour
 	return {"kind": kind, "to": to, "level": level, "goods": rules.goods.duplicate(),
 		"labour": labour, "labour_total": labour, "months": 0}
 
@@ -43,6 +49,8 @@ static func rules_of(state: GameState, project: Dictionary) -> Dictionary:
 			return state.public_works.governor
 		"harbour":
 			return state.public_works.harbours[project.level]
+		"defences":
+			return state.public_works.defences[project.level]
 		"land":   ## Paid for in full when it begins, so it needs no goods and no wages later.
 			return {"name": project.title, "goods": {}, "most_workers": project.labour_total / state.land_rules.works.months}
 	return state.public_works.roads[project.level - 1]
@@ -85,6 +93,7 @@ static func pay_crews(state: GameState) -> void:
 static func pay_upkeep(state: GameState) -> void:
 	## A road or harbour that goes unpaid for too long loses a level.
 	_pay_harbours(state)
+	FortMechanic.pay_upkeep(state)
 	for key: String in state.roads.keys():
 		var road: Dictionary = state.roads[key]
 		var payer := keeper(state, road)
@@ -228,6 +237,12 @@ static func _finish(state: GameState, country: Country, province: Province) -> v
 		province.harbour = project.level
 		province.harbour_neglect = 0
 		state.log_event(country.id, "%s finished in %s." % [state.public_works.harbours[project.level].name, province.name])
+		return
+	if project.kind == "defences":
+		province.defences = project.level
+		province.defences_neglect = 0
+		province.fort_food = 1.0
+		state.log_event(country.id, "%s finished in %s." % [state.public_works.defences[project.level].name, province.name])
 		return
 	province.has_seat = true
 	province.governor_paid = 1.0

@@ -119,10 +119,15 @@ static func is_first_or_kin(state: GameState, country: String, culture: String) 
 
 
 static func _is_kin(state: GameState, country: String, culture: String) -> bool:
-	if _distance_to_first(state, country, culture) <= state.rules.castes.close_distance:
+	var first: String = state.countries[country].first_people if country != "" else ""
+	return first == "" or is_kin_of(state, culture, first)
+
+
+static func is_kin_of(state: GameState, culture: String, first: String) -> bool:
+	if Ancestry.distance(state, Ancestry.of_culture(state, culture), Ancestry.of_culture(state, first)) <= state.rules.castes.close_distance:
 		return true
 	for origin: String in Ancestry.of_culture(state, culture):
-		if Ancestry.are_distant(state, origin, state.countries[country].first_people):
+		if Ancestry.are_distant(state, origin, first):
 			return false
 	return true
 
@@ -139,8 +144,13 @@ static func _distance_to_first(state: GameState, country: String, culture: Strin
 
 static func may_enter(state: GameState, country: String, culture: String, from: String, to: String) -> bool:
 	## The law stops people from rising. It never forces anyone out of a class they already have.
+	## This law speaks of mixed families only. What whole peoples may do comes from their standing.
+	if state.classes[to].rank <= state.classes[from].rank:
+		return true
+	if not StandingMechanic.may_enter_class(state, country, culture, to):
+		return false
 	var limits: Array = law_in(state, country).get("highest_class_rank", [])
-	if limits.is_empty() or state.classes[to].rank <= state.classes[from].rank:
+	if limits.is_empty() or not AssimilationMechanic.is_mixed(state, culture):
 		return true
 	return state.classes[to].rank <= limits[rank(state, country, culture)]
 
@@ -156,6 +166,8 @@ static func marriage(state: GameState, country: String, a: String, b: String) ->
 static func acceptance(state: GameState, country: String, pop: Pop, culture: String) -> float:
 	## How easily a people takes this pop in. Distant ancestry makes it slow, and so does rising in rank.
 	var ease := maxf(state.rules.castes.strangers_join, 1.0 - Ancestry.distance(state, pop.ancestry, Ancestry.of_culture(state, culture)))
+	if country != "":
+		ease *= StandingMechanic.entry(state, country, pop.culture).joins * CharterMechanic.joins(state, country, pop.culture)
 	if rank(state, country, culture) > rank(state, country, pop.culture):
 		ease *= law_in(state, country).get("passing", 1.0)
 	return ease

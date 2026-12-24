@@ -6,8 +6,12 @@ extends RefCounted
 
 static func run(state: GameState, country: Country, ruler: Dictionary, yearly: bool) -> void:
 	var wars := WarMechanic.wars_of(state, country.id)
+	FortRulerMechanic.run(state, country, ruler, yearly, not wars.is_empty())
 	if wars.is_empty():
 		_lay_up_ships(state, country)
+		_keep_garrison(state, country)
+		if not state.revolts.is_empty():
+			_put_down(state, country)
 		if yearly:
 			_consider(state, country, ruler)
 		return
@@ -17,6 +21,32 @@ static func run(state: GameState, country: Country, ruler: Dictionary, yearly: b
 	for war in wars:
 		if state.wars.has(war.id):
 			_seek_peace(state, country, war)
+
+
+static func garrison(state: GameState, country: Country) -> int:
+	## Companies it keeps in peace, because many of its people are held down.
+	var rules: Dictionary = state.war_rules.garrison
+	if RulerMechanic.months_saved(country) < rules.months_saved:
+		return 0
+	var people := 0.0
+	for province in country.provinces:
+		for pop in province.pops:
+			if pop.owner != 0 or StandingMechanic.entry(state, country.id, pop.culture).militancy > 0.0:
+				people += pop.size
+	return mini(ceili(people / rules.people), int(rules.most))
+
+
+static func companies(state: GameState, country: Country) -> int:
+	return state.units_of(country.id).filter(func(unit: ArmyUnit) -> bool: return ArmyMechanic.kind(state, unit).category == "soldiers").size()
+
+
+static func _keep_garrison(state: GameState, country: Country) -> void:
+	## One new company a month, in the province with the most people that has none.
+	if companies(state, country) >= garrison(state, country):
+		return
+	var places := country.provinces.filter(func(place: Province) -> bool: return place.occupier == "" and not state.revolts.has(place.id) and state.units_in(place.id).is_empty())
+	places.sort_custom(func(a: Province, b: Province) -> bool: return a.population() > b.population())
+	_raise_one(state, country, places, "company")
 
 
 static func power(state: GameState, country: String) -> float:
@@ -35,36 +65,134 @@ static func power(state: GameState, country: String) -> float:
 static func _consider(state: GameState, country: Country, ruler: Dictionary) -> void:
 	var rules: Dictionary = state.war_rules.rulers
 	var taste: Dictionary = ruler.get("war", {})
-	if taste.is_empty() or state.calendar.year - int(state.rules.start.year) < rules.peaceful_years or state.rng.randf() > taste.eager:
+	if taste.is_empty() or state.calendar.year - int(state.rules.start.year) < rules.peaceful_years or state.rng.randf() > taste.eager * (rules.rival_eager if state.rivals.has(country.id) else 1.0):
 		return
 	if country.treasury < rules.treasury + RulerMechanic.monthly_costs(country) * 3.0 or country.provinces.any(func(place: Province) -> bool: return state.revolts.has(place.id)):
 		return
 	var ours := power(state, country.id)
-	var wants: Array = ruler.get("claims", {}).get("wants", [])
-	var worth: Dictionary = state.claims_rules.rulers.worth
+	var seats := ClaimMechanic.seats_of(state, country)
+	var ways := MarchingMechanic.ways_from(state, country.id, country.capital)
 	var best: Province = null
-	var most := 0.0
+	var most: float = state.war_rules.weighing.least
+	var debtor := ""   ## Whom to fight for a payment, if no land is worth a war.
+	var owed: float = state.war_rules.weighing.payment_least
 	for other: Country in state.countries.values():
 		if other.id == state.hospital_rules.country or WarMechanic.problem(state, country.id, other.id) != "":
 			continue
-		var odds := ours / maxf(power(state, other.id), 1.0)
+		var odds := (ours + DiplomacyMechanic.help_in_attack(state, country.id, other.id)) / maxf(power(state, other.id) + DiplomacyMechanic.help_expected(state, other.id, country.id), 1.0)
 		if odds < rules.stronger_by:
 			continue
+		var due := _weigh_payment(state, country, other.id)
+		if due > owed:
+			owed = due
+			debtor = other.id
 		for province in WarMechanic.targets(state, country.id, other.id):
 			var next_door := province.neighbours.any(func(id: String) -> bool: return state.provinces[id].owner == country.id)
 			if not next_door and not taste.get("by_sea", false) or province.id == other.capital:
 				continue
-			var score: float = worth.get(province.worth, 1) + (2.0 if next_door else 0.0)
-			for good: String in wants:
-				score += 1.5 if province.known_for.has(good) else 0.0
-			if WarMechanic.cause(state, country.id, other.id, "province", province.id) != "":
-				score *= 2.0
-			score *= minf(odds, 3.0)
+			var control := ClaimMechanic.expected_control(state, province, seats)
+			if control < rules.least_control:
+				continue
+			var parts := weigh(state, country, province, control, ways)
+			var score := 0.0
+			for part: String in parts:
+				score += parts[part]
 			if score > most:
 				most = score
 				best = province
 	if best != null:
 		Commands.declare_war(state, country.id, best.owner, "province", best.id)
+	elif debtor != "":
+		Commands.declare_war(state, country.id, debtor, "payment", "")
+
+
+static func _weigh_payment(state: GameState, country: Country, other: String) -> float:
+	## Points for a war that takes coins and no land: against a rival, a closed market or a nation that breaks its word.
+	var parts := _grievances(state, country, other)
+	if not (parts.has("Their rival") or parts.has("Trade dispute") or parts.has("Broken promises")) or not DiplomacyMechanic.can_reach(state, country.id, other):
+		return -INF
+	return DiplomacyMechanic.total(parts) - _their_share(state, country.id, other) * state.war_rules.weighing.their_strength
+
+
+static func _their_share(state: GameState, country: String, other: String) -> float:
+	## How strong the other side would be for each soldier of its own, at most 2.
+	return minf((power(state, other) + DiplomacyMechanic.help_expected(state, other, country)) / maxf(power(state, country), 1.0), 2.0)
+
+
+static func weigh(state: GameState, country: Country, province: Province, control: float, ways: Dictionary) -> Dictionary:
+	## Reason -> points for or against a war for a province. Numbers are under "weighing" in data/war.json.
+	## control: what the country could keep there, from ClaimMechanic.expected_control. ways: from its capital, as in peace.
+	var rules: Dictionary = state.war_rules.weighing
+	var other: String = province.owner
+	var parts := {"The land": state.claims_rules.rulers.worth.get(province.worth, 1) * rules.worth}
+	var goods: Array = state.rulers[country.ruler].get("claims", {}).get("wants", []).filter(func(good: String) -> bool: return province.known_for.has(good))
+	if not goods.is_empty():
+		parts["Goods they want"] = goods.size() * rules.wanted_good
+	if province.neighbours.any(func(id: String) -> bool: return state.provinces[id].owner == country.id):
+		parts["Next to their land"] = float(rules.next_door)
+	if WarMechanic.cause(state, country.id, other, "province", province.id) != "":
+		parts["A just cause"] = float(rules.cause)
+	parts.merge(_grievances(state, country, other))
+	if province.defences >= FortMechanic.fort_level(state):
+		parts["A fort"] = -float(rules.fort)
+	parts["Control they could keep"] = (control - rules.control_expected) * rules.control
+	var trip := _trip(state, country, province, ways)
+	parts["Distance"] = -trip.days / 30.0 * rules.month_away
+	var ours := maxf(power(state, country.id), 1.0)
+	parts["Enemy strength"] = -_their_share(state, country.id, other) * rules.their_strength
+	var needed: float = (power(state, other) + DiplomacyMechanic.help_expected(state, other, country.id)) * state.war_rules.expedition.stronger_by   ## A small enemy needs a small army.
+	var companies := clampi(ceili(minf(ours, needed) / state.rules.armies.men), int(state.war_rules.expedition.least_companies), int(state.war_rules.rulers.most_companies))
+	var cost: float = companies * (trip.fare + state.rules.armies.men * state.unit_types.company.pay_per_man * rules.war_months)
+	parts["Money"] = -minf(cost / maxf(country.treasury, 1.0), 2.0) * rules.money
+	if trip.fare > 0.0:
+		var ships := _frigates(state, other) - _frigates(state, country.id)
+		if ships > 0:
+			parts["Enemy ships"] = -ships * rules.their_ships
+		parts["Strange water"] = -(1.0 - PresenceMechanic.of(state, country.id, Seas.port(state, province.id))) * rules.strange_water
+		var rested: float = (PoliticsMechanic.months(state) - country.last_landing) / (rules.rest_years * 12.0)
+		if rested < 1.0:
+			parts["The last landing"] = -(1.0 - rested) * rules.last_landing
+	return parts
+
+
+static func _grievances(state: GameState, country: Country, other: String) -> Dictionary:
+	## What it holds against a nation, whichever province it wants.
+	var rules: Dictionary = state.war_rules.weighing
+	var parts := {}
+	var feeling := DiplomacyMechanic.standing(state, country.id, other)
+	if absf(feeling) >= 1.0:
+		parts["Bad blood" if feeling < 0.0 else "Friendship"] = -feeling / 10.0 * rules.ten_standing
+	if state.rivals.get(country.id, "") == other:
+		parts["Their rival"] = float(rules.rival)
+	if state.countries[other].embargoes.has(country.id):
+		parts["Trade dispute"] = float(rules.embargo)
+	var broken: float = state.diplomacy_rules.trust.start - state.trust[other]
+	if broken > 0.0:
+		parts["Broken promises"] = broken / 10.0 * rules.ten_trust
+	if DiplomacyMechanic.defenders(state, other, country.id).is_empty() and power(state, other) * rules.weak_by < power(state, country.id):
+		parts["Weak and alone"] = float(rules.weak_alone)
+	return parts
+
+
+static func _trip(state: GameState, country: Country, province: Province, ways: Dictionary) -> Dictionary:
+	## Days for an army to reach a province from the capital, and the fare of a landing for one unit, 0 if it can march.
+	## The enemy's other provinces are left out: ways is worked out in peace, when their land is closed.
+	var best := {"days": INF, "fare": 0.0}
+	for id: String in province.neighbours:
+		if ways.has(id):
+			var days: float = ways[id].days + MarchingMechanic.days_between(state, id, province.id)
+			if days < best.days:
+				best = {"days": days, "fare": 0.0}
+	for from: String in state.sea.get(province.id, {}):
+		if ways.has(from) and state.provinces[from].owner == country.id:
+			var days: float = ways[from].days + MarchingMechanic.days_between(state, from, province.id) + state.war_rules.landing.gather_ships_days
+			if days < best.days:
+				best = {"days": days, "fare": Seas.fare(state, from, province.id, true)}
+	return best if best.days < INF else {"days": 360.0, "fare": 0.0}
+
+
+static func _frigates(state: GameState, country: String) -> int:
+	return state.units_of(country).filter(func(unit: ArmyUnit) -> bool: return NavyMechanic.is_ship(state, unit)).size()
 
 
 # --- Fighting ---
@@ -81,13 +209,14 @@ static func _raise(state: GameState, country: Country, wars: Array[Dictionary]) 
 				ships += 1
 	var theirs := 0
 	for war in wars:
-		for unit in state.units_of(WarMechanic.foe(war, country.id)):
-			theirs += int(ArmyMechanic.kind(state, unit).category == "soldiers")
+		for enemy: String in WarMechanic.foes(war, country.id):
+			for unit in state.units_of(enemy):
+				theirs += int(ArmyMechanic.kind(state, unit).category == "soldiers")
 	var wanted := clampi(ceili(state.population_of(country.id) * rules.draft_raised / state.rules.armies.men), int(rules.least_companies), int(rules.most_companies))
 	wanted = mini(maxi(wanted, theirs + 1), int(rules.most_companies))
 	var places := country.provinces.filter(func(place: Province) -> bool: return place.occupier == "" and not state.revolts.has(place.id))
 	places.sort_custom(func(a: Province, b: Province) -> bool: return a.population() > b.population())
-	var spare := 250.0 if wars.any(func(war: Dictionary) -> bool: return war.defender == country.id) else 500.0
+	var spare := 250.0 if wars.any(func(war: Dictionary) -> bool: return country.id in war.defenders) else 500.0
 	for i in int(rules.raise_monthly):
 		if companies < wanted and country.treasury > spare and _raise_one(state, country, places, "company"):
 			companies += 1
@@ -146,7 +275,7 @@ static func _lay_up_ships(state: GameState, country: Country) -> void:
 static func enemies_in(state: GameState, country: String, province: Province) -> float:
 	var sum := 0.0
 	for unit in state.units_in(province.id):
-		if not unit.at_sea and not NavyMechanic.is_ship(state, unit) and WarMechanic.at_war(state, country, unit.country):
+		if not unit.at_sea and not NavyMechanic.is_ship(state, unit) and not FortMechanic.in_fort(state, unit) and WarMechanic.at_war(state, country, unit.country):
 			sum += BattleMechanic.strength(state, unit, province)
 	return sum
 
@@ -154,7 +283,7 @@ static func enemies_in(state: GameState, country: String, province: Province) ->
 static func _order_army(state: GameState, country: Country, wars: Array[Dictionary]) -> void:
 	## Everyone goes to one place: first to free their own land, and then to what the war is about.
 	var units := state.units_of(country.id).filter(func(unit: ArmyUnit) -> bool:
-		return not NavyMechanic.is_ship(state, unit) and not unit.at_sea and unit.mustering == 0 and not unit.retreating and not BattleMechanic.in_battle(state, unit))
+		return not NavyMechanic.is_ship(state, unit) and not unit.at_sea and unit.mustering == 0 and not unit.retreating and not unit.garrison and not BattleMechanic.in_battle(state, unit))
 	if units.is_empty():
 		return
 	var ours := 0.0
@@ -176,9 +305,95 @@ static func _order_army(state: GameState, country: Country, wars: Array[Dictiona
 	if target == "":
 		target = country.capital if state.provinces[country.capital].occupier == "" else WarMechanic.nearest_own(state, country.id, units[0].province())
 	var known := {}
+	var landing: Array[ArmyUnit] = []   ## Those who can only get there by a landing abroad.
+	var coast := ""
 	for unit: ArmyUnit in units:
-		if target != "" and unit.province() != target and (unit.route.is_empty() or unit.route.back() != target) and not _is_holding(state, unit):
+		if target == "" or unit.province() == target or unit.boarding > 0 or _is_holding(state, unit):
+			continue
+		var from := unit.province()
+		if not known.has(from):
+			known[from] = MarchingMechanic.ways_from(state, country.id, from)
+		var beach := _landing_on(state, country.id, from, MarchingMechanic.route_to(known[from], target))
+		if beach != "":
+			landing.append(unit)
+			coast = beach
+		elif unit.route.is_empty() or unit.route.back() != target:
 			Commands.move_unit(state, country.id, unit.id, target, known)
+	if not landing.is_empty():
+		_land(state, country, wars, landing, target, coast, known)
+
+
+static func _landing_on(state: GameState, country: String, from: String, route: Array[String]) -> String:
+	## The first coast abroad that a route goes ashore on, or "" if it does not. Coasts already taken count
+	## too, so that no stream of reinforcements follows.
+	for next in route:
+		if not state.provinces[from].neighbours.has(next) and (state.provinces[next].owner != country or WarMechanic.holder(state.provinces[next]) != country):
+			return next
+		from = next
+	return ""
+
+
+static func _land(state: GameState, country: Country, wars: Array[Dictionary], units: Array[ArmyUnit], target: String, coast: String, known: Dictionary) -> void:
+	## A landing is prepared: the army gathers in its best harbour, and sails only if it is strong, rich and safe enough.
+	## Without that it waits. Numbers are under "expedition" in data/war.json.
+	var rules: Dictionary = state.war_rules.expedition
+	var month := PoliticsMechanic.months(state)
+	var harbour := _harbour_for(state, country, coast)
+	if harbour == "":
+		return
+	var ready: Array[ArmyUnit] = []
+	for unit in units:
+		if unit.province() == harbour:
+			ready.append(unit)
+		elif state.provinces[unit.province()].owner == country.id and (unit.route.is_empty() or unit.route.back() != harbour):
+			Commands.move_unit(state, country.id, unit.id, harbour, known)
+	var rest: int = rules.load_months if state.provinces[target].owner == country.id else rules.rest_months   ## Less to free its own land.
+	if month - country.last_landing < rest:
+		return   ## The last fleet may still be loading. Its units keep their orders.
+	ready.resize(mini(ready.size(), int(Seas.harbour(state, harbour).loads * rules.load_months)))
+	var against := 0.0
+	for war in wars:
+		for enemy: String in WarMechanic.foes(war, country.id):
+			if enemy in [state.provinces[target].owner, state.provinces[target].occupier]:
+				against += _army_of(state, enemy)
+	var ours := 0.0
+	for unit in ready:
+		ours += BattleMechanic.strength(state, unit, state.provinces[target])
+	if ready.size() < rules.least_companies or ours < against * rules.stronger_by \
+			or country.treasury < ready.size() * Seas.fare(state, harbour, coast, true) or not _is_safe(state, country.id, harbour, coast):
+		return
+	country.last_landing = month
+	for unit in ready:
+		if unit.route.is_empty() or unit.route.back() != target:
+			Commands.move_unit(state, country.id, unit.id, target, known)
+
+
+static func _harbour_for(state: GameState, country: Country, coast: String) -> String:
+	## Its own harbour that can load the most units for a coast, and the nearest of those.
+	var best := ""
+	var most := 0
+	for province in country.provinces:
+		if province.occupier != "" or state.revolts.has(province.id) or Routes.at_sea(state, province.id, coast) == INF:
+			continue
+		var loads := int(Seas.harbour(state, province.id).loads)
+		if loads > most or loads == most and Routes.at_sea(state, province.id, coast) < Routes.at_sea(state, best, coast):
+			best = province.id
+			most = loads
+	return best
+
+
+static func _is_safe(state: GameState, country: String, from: String, to: String) -> bool:
+	## Whether no enemy patrols the way, unless its own frigates are there too.
+	var tiles := Seas.voyage(state, from, to)
+	var hunted := {}
+	var guarded := {}
+	for unit: ArmyUnit in state.units.values():
+		if unit.tile in tiles and NavyMechanic.on_patrol(state, unit):
+			if unit.country == country:
+				guarded[unit.tile] = true
+			elif WarMechanic.at_war(state, country, unit.country):
+				hunted[unit.tile] = true
+	return hunted.keys().all(func(tile: String) -> bool: return guarded.has(tile))
 
 
 static func _is_holding(state: GameState, unit: ArmyUnit) -> bool:
@@ -187,21 +402,30 @@ static func _is_holding(state: GameState, unit: ArmyUnit) -> bool:
 
 
 static func _attack_target(state: GameState, country: Country, wars: Array[Dictionary], units: Array, ours: float) -> String:
+	var fronts: Array = []   ## [war, enemy], leaders first.
 	for war in wars:
-		var enemy := WarMechanic.foe(war, country.id)
+		for enemy: String in WarMechanic.foes(war, country.id):
+			fronts.append([war, enemy])
+	for front: Array in fronts:
+		var war: Dictionary = front[0]
+		var enemy: String = front[1]
+		var aims: bool = country.id in war.attackers and war.aim == "province" and state.provinces[war.province].owner == enemy
 		if ours < 0.8 * _army_of(state, enemy) or ours < 200.0:
 			continue
-		if war.attacker == country.id and war.aim == "province" and state.provinces[war.province].occupier != country.id:
+		if aims and not state.provinces[war.province].occupier in war.attackers and FortMechanic.can_surround(state, state.provinces[war.province], units):
 			return war.province
+		var held: bool = war.attacker == country.id and war.aim == "province"
 		var ways := MarchingMechanic.ways_from(state, country.id, units[0].province())
 		var best := ""
 		for province in state.countries[enemy].provinces:
-			if province.occupier == "" and ways.has(province.id) and enemies_in(state, country.id, province) < ours * 0.8 \
+			if held and _landing_on(state, country.id, units[0].province(), MarchingMechanic.route_to(ways, province.id)) != "":
+				continue   ## It stays to hold what it came for.
+			if province.occupier == "" and FortMechanic.can_surround(state, province, units) and ways.has(province.id) and enemies_in(state, country.id, province) < ours * 0.8 \
 					and (best == "" or ways[province.id].days < ways[best].days):
 				best = province.id
 		if best != "":
 			return best
-		if war.attacker == country.id and war.aim == "province":
+		if aims:
 			return war.province
 	return ""
 
@@ -214,17 +438,84 @@ static func _army_of(state: GameState, country: String) -> float:
 	return sum
 
 
+static func _block_the_road(state: GameState, country: Country) -> bool:
+	## Meets rebels on the march in the province they go to, if its soldiers can beat them there. The capital comes first.
+	## True when they have their orders. Otherwise it raises a company there, and _put_down looks for a weaker place.
+	var coming := RebelMarchMechanic.marching_on(state, country.id)
+	coming.sort_custom(func(a: Revolt, b: Revolt) -> bool: return a.target == country.capital and b.target != country.capital)
+	for revolt in coming:
+		var place: Province = state.provinces[revolt.target]
+		var against := RebelMarchMechanic.strength_of(state, revolt)
+		var ready := _ready_for(state, country, place)
+		var ours := BattleMechanic.power_of(state, ready, place)
+		if ours < against * 1.1:
+			if country.treasury > 250.0 and not state.revolts.has(place.id):
+				_raise_one(state, country, [place], "company")
+			continue
+		var known := {}
+		for unit in ready:
+			if unit.province() != place.id and (unit.route.is_empty() or unit.route.back() != place.id):
+				Commands.move_unit(state, country.id, unit.id, place.id, known)
+		return true
+	return false
+
+
+static func _ready_for(state: GameState, country: Country, target: Province) -> Array[ArmyUnit]:
+	## Soldiers who can be sent to a province of their own.
+	return state.units_of(country.id).filter(func(unit: ArmyUnit) -> bool:
+		return ArmyMechanic.kind(state, unit).category == "soldiers" and unit.mustering == 0 and not unit.at_sea and not unit.retreating \
+			and not FortMechanic.is_surrounded(state, unit) and (not unit.garrison or unit.province() == target.id) and not BattleMechanic.in_battle(state, unit))
+
+
+static func _put_down(state: GameState, country: Country) -> void:
+	## Gathers soldiers against the weakest rising and marches when they are strong enough.
+	if _block_the_road(state, country):
+		return
+	var rules: Dictionary = state.war_rules.rulers
+	var target: Province = null
+	var against := 0.0
+	for province in RevoltMechanic.in_arms(state, country.id):
+		var theirs := enemies_in(state, country.id, province)
+		if target == null or theirs < against:
+			target = province
+			against = theirs
+	if target == null:
+		return
+	var men := FortMechanic.men_in(state.units_of(country.id).filter(func(unit: ArmyUnit) -> bool: return ArmyMechanic.kind(state, unit).category == "soldiers"))
+	var ready := _ready_for(state, country, target)
+	var ours := BattleMechanic.power_of(state, ready, target)
+	if men < against * rules.against_rebels and country.treasury > 250.0:
+		var places := country.provinces.filter(func(place: Province) -> bool: return place.occupier == "" and not state.revolts.has(place.id))
+		places.sort_custom(func(a: Province, b: Province) -> bool: return a.population() > b.population())
+		for i in int(rules.raise_monthly):
+			_raise_one(state, country, places, "company")
+	if ours < against * 1.1:
+		return
+	var known := {}
+	for unit in ready:
+		if unit.province() != target.id and (unit.route.is_empty() or unit.route.back() != target.id):
+			Commands.move_unit(state, country.id, unit.id, target.id, known)
+
+
 # --- Peace ---
 
 static func _seek_peace(state: GameState, country: Country, war: Dictionary) -> void:
-	var win := "aim" if war.attacker == country.id else "payment"
-	var lose := "payment" if win == "aim" else "aim"
-	var terms := ""
-	if WarMechanic.can_dictate(state, war, country.id, win):
-		terms = win
-	elif WarMechanic.would_accept(state, war, country.id, lose):
-		terms = lose
-	elif WarMechanic.would_accept(state, war, country.id, "even") and state.rng.randf() < 0.25:
-		terms = "even"
-	if terms != "":
-		Commands.offer_peace(state, country.id, war.id, terms)
+	## Asks for as much as its score will buy, gives up what it must, or calls it even.
+	if not WarMechanic.leads(war, country.id):
+		return
+	var enemy := WarMechanic.foe(war, country.id)
+	var score := WarMechanic.score(state, war, country.id)
+	if score > 0.0:
+		var terms := PeaceMechanic.choose(state, war, country.id)
+		var has_aim: bool = war.aim in ["payment", "freedom"] or war.defender == country.id \
+			or terms.demands.any(func(demand: Dictionary) -> bool: return demand.get("province", "") == war.province)
+		if has_aim and not terms.demands.is_empty() and (enemy == state.player or PeaceMechanic.can_impose(state, war, country.id, terms) or PeaceMechanic.would_accept(state, war, enemy, terms)):
+			Commands.offer_peace(state, country.id, war.id, terms)
+			return
+	elif enemy == state.player:
+		var terms := PeaceMechanic.choose(state, war, enemy)
+		if not terms.demands.is_empty() and PeaceMechanic.would_accept(state, war, country.id, terms):
+			Commands.offer_peace(state, country.id, war.id, terms)
+			return
+	if PeaceMechanic.would_accept(state, war, country.id, PeaceMechanic.even()) and state.rng.randf() < 0.25:
+		Commands.offer_peace(state, country.id, war.id, PeaceMechanic.even())

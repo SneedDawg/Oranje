@@ -75,7 +75,8 @@
   "less_than_expected": {
    "gentry": 0.6,
    "farmers": 0.6,
-   "merchants": 0.3
+   "merchants": 0.3,
+   "clerisy": 0.6
   },
   "more_than_expected": 0.4,
   "too_much_points": 0.4,
@@ -89,6 +90,7 @@
  "names": {
   "gentry": "Gentry",
   "merchants": "Merchants",
+  "clerisy": "Clerisy",
   "farmers": "Farmers",
   "kept": "Native peoples, by treaty",
   "state": "The state"
@@ -96,6 +98,7 @@
  "colors": {
   "gentry": "#b5893a",
   "merchants": "#3f8fa8",
+  "clerisy": "#4d5a66",
   "farmers": "#6f9a4a",
   "kept": "#8a5a78",
   "state": "#8c8478"
@@ -104,12 +107,14 @@
  "starts": {
   "default": {
    "owners": {
-    "gentry": 0.4,
+    "gentry": 0.375,
+    "clerisy": 0.025,
     "merchants": 0.08,
     "farmers": 0.47,
     "state": 0.05
    },
    "tolerates": {
+    "clerisy": 0.1,
     "gentry": 0.5,
     "merchants": 0.3,
     "state": 0.25
@@ -117,12 +122,14 @@
   },
   "merrow": {
    "owners": {
-    "gentry": 0.5,
+    "gentry": 0.475,
+    "clerisy": 0.025,
     "merchants": 0.08,
     "farmers": 0.38,
     "state": 0.04
    },
    "tolerates": {
+    "clerisy": 0.1,
     "gentry": 0.6,
     "merchants": 0.3,
     "state": 0.25
@@ -141,12 +148,14 @@
   },
   "new_armance": {
    "owners": {
-    "gentry": 0.68,
+    "gentry": 0.62,
+    "clerisy": 0.06,
     "merchants": 0.04,
     "farmers": 0.18,
     "state": 0.1
    },
    "tolerates": {
+    "clerisy": 0.15,
     "gentry": 0.75,
     "merchants": 0.25,
     "state": 0.25
@@ -154,12 +163,14 @@
   },
   "verhaven": {
    "owners": {
-    "gentry": 0.2,
+    "gentry": 0.19,
+    "clerisy": 0.01,
     "merchants": 0.4,
     "farmers": 0.35,
     "state": 0.05
    },
    "tolerates": {
+    "clerisy": 0.1,
     "gentry": 0.4,
     "merchants": 0.6,
     "state": 0.25
@@ -167,12 +178,14 @@
   },
   "vesh": {
    "owners": {
-    "gentry": 0.62,
+    "gentry": 0.57,
+    "clerisy": 0.05,
     "merchants": 0.03,
     "farmers": 0.27,
     "state": 0.08
    },
    "tolerates": {
+    "clerisy": 0.13,
     "gentry": 0.7,
     "merchants": 0.2,
     "state": 0.3

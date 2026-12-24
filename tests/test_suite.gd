@@ -88,6 +88,7 @@ func test_weavers_choose_the_best_paid_material() -> void:
 	home.pops.clear()
 	home.slots.cloth_works = 5
 	home.slots.salt_pan = 0
+	home.slots.fishery = 0
 	home.slots.rum_works = 0
 	home.slots.sugar_works = 0
 	_people_of(state, home.id, "tamrin", "labourers", 5)
@@ -498,9 +499,11 @@ func test_an_old_caste_survives_repeal() -> void:
 
 func test_rank_limits_rising_but_not_what_people_have() -> void:
 	var state := _new_game()
-	_check(CasteMechanic.may_enter(state, "merrow", "veshari", "merchants", "gentry"), "Open should limit nobody")
+	_check(not CasteMechanic.may_enter(state, "merrow", "veshari", "merchants", "gentry"), "the Disfavoured became gentry")
 	Commands.set_caste_law(state, state.player, "castes")
-	_check(not CasteMechanic.may_enter(state, "merrow", "veshari", "farmers", "artisans"), "Veshari rose to artisans")
+	_check(CasteMechanic.may_enter(state, "merrow", "veshari", "farmers", "artisans"), "the law on mixed families held back a whole people")
+	Commands.set_peoples_law(state, state.player, "one_people")
+	_check(not CasteMechanic.may_enter(state, "merrow", "veshari", "farmers", "artisans"), "the Outlawed rose to artisans")
 	_check(CasteMechanic.may_enter(state, "merrow", "veshari", "gentry", "merchants"), "moving down should be allowed")
 	_check(CasteMechanic.may_enter(state, "merrow", "ostren", "merchants", "gentry"), "Ostren should rise freely")
 	_check(CasteMechanic.marriage(state, "merrow", "tamrin", "veshari") < CasteMechanic.marriage(state, "merrow", "tamrin", "ostren"), "rank did not slow marriage")
@@ -983,7 +986,10 @@ func test_ships_carry_units_for_a_fare() -> void:
 	unit.route = [island] as Array[String]
 	var before := _player(state).treasury
 	ArmyMechanic.run_day(state)
-	_check(unit.at_sea and _player(state).treasury <= before - state.rules.armies.shipping_cost, "it did not pay and board")
+	_check(not unit.at_sea and unit.boarding > 0 and _player(state).treasury <= before - state.rules.armies.shipping_cost, "it did not pay and wait for its ships")
+	for i in int(state.rules.armies.gather_ships_days):
+		ArmyMechanic.run_day(state)
+	_check(unit.at_sea, "it did not board")
 	_close(unit.rations, state.rules.armies.ship_carries_months, "months of food aboard")
 	_check(unit.tile == Seas.port(state, "port_merrow"), "it is not in the tile of its harbour")
 	for i in Routes.sailing_days(state, "port_merrow", island):
@@ -998,10 +1004,10 @@ func test_a_coast_without_a_harbour_loads_one_unit_a_month() -> void:
 	for unit in units:
 		unit.route = [island] as Array[String]
 	ArmyMechanic.run_day(state)
-	_check(units[0].at_sea and not units[1].at_sea and units[1].waiting != "", "both sailed, or neither did")
+	_check(units[0].boarding > 0 and units[1].boarding == 0 and units[1].waiting != "", "both hired ships, or neither did")
 	SupplyMechanic.run(state)
 	ArmyMechanic.run_day(state)
-	_check(units[1].at_sea, "the second did not sail the next month")
+	_check(units[1].boarding > 0, "the second did not hire a ship the next month")
 
 
 func test_supply_fades_far_from_home() -> void:
@@ -1183,8 +1189,9 @@ func test_people_cross_borders_and_nobody_is_lost() -> void:
 	var state := _whole_world()
 	state.rules.migration.chance_yearly = 6.0
 	state.rules.migration.max_chance_yearly = 6.0
-	for pop: Pop in state.provinces.port_merrow.pops:
-		pop.living_standard = 0.1
+	for province in _player(state).provinces:   ## Life is bad all over the nation, so the nearest better place is abroad.
+		for pop in province.pops:
+			pop.living_standard = 0.1
 	var before := state.total_population()
 	for i in 6:
 		MigrationMechanic.run(state)
@@ -1339,7 +1346,7 @@ func test_rulers_build_only_with_savings_to_spare() -> void:
 	var projects := func() -> int:
 		var total := 0
 		for province in country.provinces:
-			total += province.construction.size()
+			total += province.construction.size() + int(not province.public_work.is_empty())   ## Clearing land counts too.
 		return total
 	for province in country.provinces:   ## Leave no room in the fields, so that more would pay.
 		province.slots.grain_farm = 0
@@ -1401,14 +1408,14 @@ func test_twenty_years_stay_sensible() -> void:
 	var state := _new_game()
 	var start := state.total_population()
 	var sim := Simulation.new(state)
-	var fell := false
+	var growth: Array[float] = []
 	var before := start
 	for year in 20:
 		sim.advance_months(12)
-		fell = fell or state.total_population() < before
+		growth.append(state.total_population() - before)
 		before = state.total_population()
 	_check(before > start * 0.6 and before < start * 1.8, "population went from %d to %d" % [start, before])
-	_check(fell, "population never fell in 20 years")
+	_check(growth.min() < growth.max() * 0.4, "no year was harder than another: %s" % [growth])
 	for province: Province in state.provinces.values():
 		for pop in province.pops:
 			_check(is_finite(pop.size) and pop.size > 0.0, "a pop has an impossible size")
@@ -1616,14 +1623,66 @@ func _plantation(state: GameState) -> Province:
 	return state.provinces.wendlow
 
 
+func test_slavery_can_be_forbidden_in_one_province() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var place := _plantation(state)
+	var held := place.pops.filter(func(pop: Pop) -> bool: return pop.owner != 0)
+	var home: Province = state.provinces.port_merrow
+	if not home.has_class("gentry"):
+		_people_of(state, home.id, "tamrin", "gentry", 1)
+	_check(Commands.forbid_slavery_in(state, "nobody", place.id, true) != "", "another country gave the order")
+	_check(Commands.forbid_slavery_in(state, country.id, place.id, true) == "", "the ban was refused")
+	for pop: Pop in held:
+		_check(pop.province != place.id and pop.owner != 0 and pop.pop_class == "enslaved", "they should be sold to another province")
+	_check(SlaveTradeMechanic.opening(state, place, 50.0).is_empty(), "gentry can still buy people here")
+	_check(not country.estates.gentry.memories.is_empty(), "the gentry forgot the forced sale")
+	SlaveryMechanic.run(state)
+	_check(not place.has_class("enslaved"), "someone is held where it is forbidden")
+	state.give_province(place, "")
+	_check(not place.no_slavery, "the ban outlived the state's rule")
+
+
+func test_gentry_mind_a_ban_most_where_cash_crops_pay() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var place := _plantation(state)
+	var context := PoliticsMechanic.context(state, country.id)
+	place.no_slavery = true
+	place.slots = {}
+	var poor := SlaveryMechanic.anger_over_bans(state, place)
+	place.slots = {"tobacco_field": 5}
+	country.market.prices.tobacco *= 10.0
+	var rich := SlaveryMechanic.anger_over_bans(state, place)
+	_close(poor, state.rules.slavery.ban_anger[0], "anger on poor land", 0.001)
+	_close(rich, state.rules.slavery.ban_anger[1], "anger on rich land", 0.001)
+	_close(SlaveryMechanic.ban_points(state, country), -state.rules.slavery.ban_satisfaction[1], "satisfaction lost over rich land", 0.001)
+	_close(UnrestMechanic.causes(state, context, place.pops[0]).get("Slavery forbidden here", 0.0), rich, "anger of the gentry there", 0.001)
+
+
+func test_computer_states_forbid_slavery_where_they_are_weak() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var place: Province = state.provinces.wendlow
+	_people_of(state, place.id, "tamrin", "farmers", 1)
+	place.pops = place.pops.filter(func(pop: Pop) -> bool: return pop.pop_class == "farmers").slice(0, 1)
+	place.control = 0.2
+	RulerMechanic.review_slavery(state, country)
+	_check(place.no_slavery, "a weak province without soldiers should be closed to slavery")
+	place.control = 0.9
+	RulerMechanic.review_slavery(state, country)
+	_check(not place.no_slavery, "a firmly held province should be open again")
+
+
 func test_every_law_in_the_menu_can_be_changed() -> void:
 	var state := _new_game()
 	var country := _player(state)
 	for kind: String in state.laws.menu:
-		for law: String in PoliticsMechanic.settings(state, kind):
+		for law: String in PoliticsMechanic.choices(state, country, kind):
 			if law == PoliticsMechanic.current(state, country, kind):
 				continue
-			_check(Commands.change_law(state, country.id, kind, law) != "", "%s changed without a vote" % kind)
+			if not PoliticsMechanic.is_by_order(state, kind):
+				_check(Commands.change_law(state, country.id, kind, law) != "", "%s changed without a vote" % kind)
 			_check(Commands.decree_law(state, country.id, kind, law) == "", "%s did not change to %s" % [kind, law])
 			_check(PoliticsMechanic.current(state, country, kind) == law, "%s is not %s" % [kind, law])
 
@@ -1824,12 +1883,16 @@ func test_angry_people_flee_to_free_land_and_are_free_there() -> void:
 
 
 func _rising(state: GameState) -> Province:
-	## Two hundred enslaved people in revolt.
+	## Two hundred enslaved people in revolt, and calm everywhere else.
 	var home := _plantation(state)
+	for province: Province in state.provinces.values():
+		for pop in province.pops:
+			if pop.owner != 0:
+				pop.militancy = 3.0
 	for pop in home.pops:
 		if pop.owner != 0:
 			pop.militancy = 9.0
-	RevoltMechanic.begin(state, home, "enslaved")
+	RevoltMechanic.begin(state, home, "slave")
 	return home
 
 
@@ -1848,10 +1911,51 @@ func test_a_rising_stops_work_and_soldiers_put_it_down() -> void:
 	unit.pop.unit = unit.id
 	state.units[unit.id] = unit
 	_check(RevoltMechanic.strength(state, home).defenders > weak, "soldiers did not help")
+	var people := state.total_population()
 	for i in 40:
-		RevoltMechanic.run(state)
+		BattleMechanic.run_day(state)
 	_check(not state.revolts.has(home.id), "the rising never ended")
+	_check(state.total_population() < people and state.units.size() == 1, "nobody fell, or rebels are still in arms")
 	_check(home.pops[1].owner != 0 and home.pops[1].revolt == 0, "they won against soldiers")
+
+
+func test_a_slave_revolt_always_does_damage_and_its_defeat_calms_the_enslaved() -> void:
+	var state := _new_game()
+	var home := _plantation(state)
+	home.slots["sugar_works"] = 3
+	var room := LandMechanic.room(state, home)
+	for province: Province in state.provinces.values():
+		for pop in province.pops:
+			if pop.owner != 0:
+				pop.militancy = 9.0 if province == home else 5.0
+	RevoltMechanic.begin(state, home, "slave")
+	_check(home.slots.sugar_works < 3 and LandMechanic.room(state, home) < room, "nothing burned")
+	_check(state.revolts[home.id].damage.coins > 0.0, "the damage was not counted")
+	RevoltMechanic._crush(state, home)
+	for province in _player(state).provinces:
+		for pop in province.pops:
+			_check(pop.owner == 0 or pop.militancy == 0.0, "still angry in %s" % province.name)
+	var country := _player(state)
+	_check(country.event.get("id", "") == "slave_revolt_over", "no event")
+	_check(not "{" in EventMechanic.text(state, country) and "coins" in EventMechanic.text(state, country), EventMechanic.text(state, country))
+	_check(Commands.answer_event(state, country.id, "on") == "" and country.event.is_empty(), "the card stays")
+
+
+func test_headmen_calm_any_people_that_fills_a_province_of_another() -> void:
+	var state := _whole_world()
+	var found := 0
+	for province: Province in state.provinces.values():
+		if province.headmen == "":
+			continue
+		found += 1
+		var country: Country = state.countries[province.owner]
+		_check(province.headmen != country.first_people, "the first people has headmen")
+		var pop: Pop = province.pops.filter(func(other: Pop) -> bool: return other.culture == province.headmen and other.owner == 0)[0]
+		country.taxes[pop.pop_class] = 0.1
+		_check(UnrestMechanic.causes(state, PoliticsMechanic.context(state, country.id), pop).has("Led by their own headmen"), "no calm in %s" % province.name)
+		country.taxes[pop.pop_class] = 0.3
+		_check(not UnrestMechanic.causes(state, PoliticsMechanic.context(state, country.id), pop).has("Led by their own headmen"), "a high tax did not end it")
+	_check(found > 0, "nobody has headmen")
 
 
 func test_a_rising_nobody_resists_wins_freedom() -> void:
@@ -1872,6 +1976,272 @@ func test_terms_end_a_rising() -> void:
 	_check(Commands.offer_terms(state, "merrow", home.id) == "", "no terms")
 	_check(not state.revolts.has(home.id) and home.pops[1].owner == 0, "they are not free")
 	_check(home.pops[0].militancy > before, "the owners did not mind")
+
+
+func test_a_rising_gives_warning_and_soldiers_prevent_it() -> void:
+	for guarded: bool in [false, true]:
+		var state := _new_game()
+		var home := _plantation(state)
+		for pop in home.pops:
+			if pop.owner != 0:
+				pop.militancy = 9.0
+		var people := state.total_population()
+		var revolt := RevoltMechanic.gather(state, home, "slave")
+		_check(state.units.is_empty() and home.pops.all(func(pop: Pop) -> bool: return pop.revolt == 0), "they did not wait")
+		if guarded:
+			var unit := ArmyUnit.new()
+			unit.id = state.new_unit_id()
+			unit.country = "merrow"
+			unit.pop = state.add_pop("tamrin", state.cultures.tamrin.genes, "farmers", home.id, 200.0)
+			home.pops.erase(unit.pop)
+			state.units[unit.id] = unit
+			people += 200.0
+		for i in int(state.rules.revolts.warning_days):
+			RevoltMechanic.run_day(state)
+		_check(state.revolts.has(home.id) != guarded, "wrong with soldiers: %s" % guarded)
+		_check((RevoltMechanic.men_in_arms(state, revolt) > 0.0) != guarded, "wrong rebel army with soldiers: %s" % guarded)
+		_close(state.total_population(), people, "the population", 0.01)
+
+
+func test_a_faith_law_angers_the_people_it_burdens() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var pop := _first_pop(state, "aldermoor", "farmers")
+	pop.faith = "tide_songs"
+	var points := {}
+	for law: String in ["one", "taxed", "free"]:
+		country.faith_law = law
+		var context := PoliticsMechanic.context(state, "merrow")
+		points[law] = UnrestMechanic.by_kind(state, context, UnrestMechanic.causes(state, context, pop)).get("religious", 0.0)
+	_check(points.one > points.taxed and points.taxed > points.free and points.free == 0.0, "wrong order: %s" % points)
+	country.faith_law = "taxed"
+	_check(FaithMechanic.extra_tax(state, country, pop) > 0.0, "no extra tax")
+	pop.faith = country.faith
+	_check(FaithMechanic.extra_tax(state, country, pop) == 0.0, "the state's own faith pays more")
+
+
+func test_people_take_up_the_faith_around_them() -> void:
+	var state := _new_game()
+	var home: Province = state.provinces.aldermoor
+	home.pops.clear()
+	_people_of(state, home.id, "tamrin", "farmers", 9)
+	home.pops[0].faith = "gathered"
+	_player(state).faith_law = "one"
+	var people := home.population()
+	var before: float = home.people_by("faith").gathered
+	for i in 900:
+		FaithMechanic.run(state)
+	_check(home.people_by("faith").get("gathered", 0.0) < before, "nobody converted")
+	_close(home.population(), people, "the population", 0.01)
+
+
+func test_the_largest_cause_picks_the_kind_of_revolt() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var home: Province = state.provinces.aldermoor
+	country.faith_law = "one"
+	for pop in home.pops:
+		pop.faith = "tide_songs"
+		pop.militancy = 9.0
+		pop.food = 1.0
+		pop.living_standard = 1.0
+		pop.used_to = 1.0
+	_check(RevoltMechanic.main_cause(state, PoliticsMechanic.context(state, "merrow"), home) == "religious", "faith did not weigh most")
+	var revolt := RevoltMechanic.begin(state, home, "religious")
+	_check(revolt.demand.get("law", "") == "free", "they want %s" % revolt.demand)
+	RevoltMechanic.settle(state, home, true, "regional")
+	_check(country.faith_law == "free", "the law did not change")
+
+
+func test_a_state_can_take_the_faith_of_its_majority() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	for province in country.provinces:
+		for pop in province.pops:
+			pop.faith = "tide_songs"
+	var about := DecisionMechanic.listed(state, country).filter(func(scope: Dictionary) -> bool: return scope.id == "change_faith")
+	_check(about.size() == 1, "listed %d times" % about.size())
+	_check(DecisionMechanic.problem_with(state, country, about[0]) == "" and DecisionMechanic.effect_lines(state, country, about[0]).size() >= 2, "cannot be taken")
+	DecisionMechanic.take(state, country, about[0])
+	_check(country.faith == "tide_songs", "the state follows %s" % country.faith)
+
+
+func test_a_national_revolt_takes_its_province_away() -> void:
+	var state := _whole_world()
+	for pair: Array in [["new_armance", "vesh"], ["tolume", ""]]:
+		var country: Country = state.countries[pair[0]]
+		var home: Province = null
+		for province in country.provinces:
+			if province.id != country.capital:
+				home = province
+		for pop in home.pops:
+			pop.militancy = 9.0
+			if pop.owner == 0:
+				pop.culture = "veshari" if pair[1] != "" else "ummari"
+		var people := state.total_population()
+		var revolt := RevoltMechanic.begin(state, home, "national")
+		_check(revolt.demand.asks == "leave", "they want %s" % revolt.demand)
+		revolt.demand.to = pair[1]
+		RevoltMechanic.settle(state, home, true, "regional")
+		_check(home.owner == pair[1] and not home in country.provinces, "it belongs to %s" % home.owner)
+		_close(state.total_population(), people, "the population", 0.01)
+
+
+func test_the_losers_of_a_revolt_can_restore_the_old_order() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var home: Province = state.provinces.aldermoor
+	var before := country.seats
+	RevoltMechanic.begin(state, home, "rights", {"asks": "seats", "seats": "householders"})
+	RevoltMechanic.settle(state, home, true, "regional")
+	_check(country.seats == "householders" and AssemblyMechanic.has_seat(state, country, "labourers"), "they have no seats")
+	_check(not country.old_order.is_empty() and "gentry" in country.old_order.lost_by, "nobody minded")
+	RevoltMechanic.begin(state, home, "restoration", {}, ["gentry"])
+	RevoltMechanic.settle(state, home, true, "regional")
+	_check(country.seats == before and country.old_order.is_empty(), "the seats are %s" % country.seats)
+
+
+func _held(state: GameState, province: String, kind: String, demand: Dictionary) -> Province:
+	var home: Province = state.provinces[province]
+	for pop in home.pops:
+		pop.militancy = 9.0
+	RevoltMechanic.begin(state, home, kind, demand)
+	RevoltMechanic._win(state, home)
+	return home
+
+
+func test_rebels_in_one_province_win_only_local_liberties() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var before := country.seats
+	var home := _held(state, "saltreach", "rights", {"asks": "seats", "seats": "householders"})
+	_check(RebellionMechanic.is_held(state, home.id) and country.seats == before, "a province changed the state")
+	ControlMechanic.run(state)
+	_check(home.control == 0.0 and Commands.build(state, "merrow", home.id, "cloth_works") != "", "the state still rules there")
+	var party := RebellionMechanic.party_of(state, home)
+	_check(party.scale == "local" and RebellionMechanic.months_left(state, party) == 12, "%s, %d months" % [party.scale, RebellionMechanic.months_left(state, party)])
+	state.calendar.year += 1
+	RebellionMechanic.run(state)
+	_check(not state.revolts.has(home.id) and state.units.is_empty() and country.seats == before, "the revolt did not end at home")
+	_check(home.liberties.get("kinds", []) == ["rights"] and RebellionMechanic.tax_share(state, home) == 0.5, "no liberties: %s" % home.liberties)
+	_check(ControlMechanic.targets_of(state, country)[home.id] <= 0.5, "too much control")
+	_check(Commands.end_liberties(state, "merrow", home.id) == "" and home.liberties.is_empty() and country.sparks.has("rights"), "they did not end")
+
+
+func test_connected_rebels_win_what_a_region_is_worth() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var demand := {"asks": "seats", "seats": "householders"}
+	_held(state, "aldermoor", "rights", demand)
+	state.calendar.month += 3
+	var second := _held(state, "port_merrow", "rights", demand)
+	var party := RebellionMechanic.party_of(state, second)
+	_check(party.provinces.size() == 2 and party.scale == "regional", "%d provinces, %s" % [party.provinces.size(), party.scale])
+	_check(RebellionMechanic.months_left(state, party) == 12 and state.revolts.port_merrow.group == state.revolts.aldermoor.id, "no clock of its own")
+	state.calendar.year += 1
+	RebellionMechanic.run(state)
+	_check(country.seats == "householders" and state.revolts.is_empty(), "the seats are %s" % country.seats)
+
+
+func _march(state: GameState) -> Revolt:
+	## Rebels who hold Aldermoor, want seats and have an army, on their way to the capital.
+	var home := _held(state, "aldermoor", "rights", {"asks": "seats", "seats": "householders"})
+	for unit in RevoltMechanic.bands(state, state.revolts.aldermoor):
+		unit.pop.size = 200.0
+	for pop in state.provinces.port_merrow.pops:
+		pop.militancy = 7.0 if pop.pop_class == "labourers" else 5.5
+		if pop.pop_class == "gentry":
+			pop.size = 20.0
+	RebelMarchMechanic.run(state)
+	return state.revolts[home.id]
+
+
+func _days(state: GameState, days: int) -> void:
+	for day in days:
+		ArmyMechanic.run_day(state)
+		BattleMechanic.run_day(state)
+		RevoltMechanic.run_day(state)
+
+
+func test_rebels_march_on_the_capital_and_take_it() -> void:
+	var state := _new_game()
+	var revolt := _march(state)
+	_check(revolt.target == "port_merrow" and revolt.leaving == 30, "they march on '%s' in %d days" % [revolt.target, revolt.leaving])
+	_check(RebelMarchMechanic.text(state, revolt).contains("They leave in 30 days"), RebelMarchMechanic.text(state, revolt))
+	_days(state, 70)
+	_check(FortMechanic.men_in(RevoltMechanic.bands_at_home(state, revolt)) > 100.0, "nobody stayed home")
+	for month in 5:
+		RebelMarchMechanic.run(state)
+	_check(RebellionMechanic.is_held(state, "port_merrow"), "they did not take it: %.2f" % revolt.advance)
+	var party := RebellionMechanic.party_of(state, state.provinces.port_merrow)
+	_check(party.scale == "regional" and revolt.target == "", "%s, target '%s'" % [party.scale, revolt.target])
+	RevoltMechanic.settle(state, state.provinces.port_merrow)
+	_check(state.revolts.is_empty() and state.units.is_empty(), "something is left of them")
+
+
+func test_rebels_beaten_on_the_road_go_home() -> void:
+	var state := _new_game()
+	var revolt := _march(state)
+	_days(state, 31)
+	var pop: Pop = state.provinces.wendlow.pops[0]
+	for i in 12:
+		var unit := ArmyUnit.new()
+		unit.id = state.new_unit_id()
+		unit.country = "merrow"
+		unit.name = "Company"
+		unit.pop = state.add_pop(pop.culture, pop.genes, "farmers", "port_merrow", 0.0)
+		state.provinces.port_merrow.pops.erase(unit.pop)
+		unit.pop.size = 100.0
+		unit.pop.unit = unit.id
+		state.units[unit.id] = unit
+	_days(state, 80)
+	_check(revolt.target == "" and revolt.rests_until >= PoliticsMechanic.months(state) + 12 and RebellionMechanic.is_held(state, "aldermoor"), "target '%s'" % revolt.target)
+	_check(RevoltMechanic.bands(state, revolt).all(func(unit: ArmyUnit) -> bool: return unit.province() == "aldermoor"), "some did not come home")
+
+
+func test_an_army_that_loses_its_home_fights_on_and_melts_away() -> void:
+	var state := _new_game()
+	var revolt := _march(state)
+	_days(state, 70)
+	RevoltMechanic._crush(state, state.provinces.aldermoor)
+	var next: Revolt = state.revolts.get("port_merrow")
+	_check(next != null and not state.revolts.has("aldermoor") and not next.held, "the army is gone")
+	var before := RevoltMechanic.men_in_arms(state, next)
+	RebelMarchMechanic.run(state)
+	_check(RevoltMechanic.men_in_arms(state, next) < before * 0.95, "%.0f of %.0f men" % [RevoltMechanic.men_in_arms(state, next), before])
+
+
+func test_rebels_who_want_food_stay_home() -> void:
+	var state := _new_game()
+	var home := _held(state, "aldermoor", "hunger", {"asks": "bread"})
+	for unit in RevoltMechanic.bands(state, state.revolts[home.id]):
+		unit.pop.size = 1000.0
+	RebelMarchMechanic.run(state)
+	_check(state.revolts[home.id].target == "", "they marched")
+
+
+func test_only_the_capital_and_half_the_people_overthrow_a_state() -> void:
+	var state := _whole_world()
+	var country: Country = state.countries.new_armance
+	var demand := {"asks": "primary", "culture": "veshari", "province": "port_royan"}
+	var touching: Array[String] = ["port_royan"]
+	var at := 0
+	while at < touching.size():
+		for id in state.provinces[touching[at]].neighbours:
+			if state.provinces[id].owner == "new_armance" and not id in touching:
+				touching.append(id)
+		at += 1
+	for id in touching:
+		_held(state, id, "national", demand)
+	var party := RebellionMechanic.party_of(state, state.provinces.port_royan)
+	var share := RebellionMechanic.share_held(country, party)
+	_check(party.scale == ("overthrow" if touching.size() >= 3 and share > 0.5 else "regional"), "%s with %d provinces and %.2f" % [party.scale, touching.size(), share])
+	var before := StandingMechanic.of(state, "new_armance", "veshari")
+	RevoltMechanic.settle(state, state.provinces.port_royan, true, "regional")
+	_check(country.first_people == "armancel" and StandingMechanic.of(state, "new_armance", "veshari") != before, "their standing did not rise")
+	_held(state, "port_royan", "national", demand)
+	RevoltMechanic.settle(state, state.provinces.port_royan, true, "overthrow")
+	_check(country.event.get("id", "") == "rebels_lead", "they did not take the state: %s" % country.event)
 
 
 func test_rebels_cannot_be_raised_as_soldiers() -> void:
@@ -1919,7 +2289,7 @@ func test_control_fades_with_distance() -> void:
 	_close(state.provinces[country.capital].control, 1.0, "control of the capital")
 	for province in country.provinces:
 		var days: float = ControlMechanic.nearest_seat(state, province).days
-		_close(province.control, clampf(1.0 - ControlMechanic.loss(state, days), state.public_works.control.lowest, 1.0), "control of " + province.name)
+		_close(province.control, clampf(1.0 - ControlMechanic.loss(state, state.countries[province.owner], days), state.public_works.control.lowest, 1.0), "control of " + province.name)
 	_check(state.provinces.highfell.control < state.provinces.aldermoor.control, "the far hills are held as well as the near fields")
 
 
@@ -1992,7 +2362,10 @@ func test_new_land_starts_without_control() -> void:
 func test_weak_control_loses_tax_to_the_people() -> void:
 	var state := _new_game()
 	var country := _player(state)
+	country.faith_law = "free"   ## Nobody pays extra for a faith.
+	Commands.set_peoples_law(state, country.id, "toleration")
 	for province in country.provinces:
+		province.headmen = ""
 		province.control = 0.5
 		for pop in province.pops:
 			pop.income = 1.0
@@ -2582,6 +2955,29 @@ func test_land_law_is_the_privilege_of_an_estate() -> void:
 	_check(country.estates.farmers.privileges.has(state.laws.land.clears.privilege), "the farmers got nothing")
 
 
+func test_tribal_societies_keep_traditional_land_uses() -> void:
+	var state := _whole_world()
+	var tribal := 0
+	for country: Country in state.countries.values():
+		if country.society != "tribal":
+			_check(not "traditional" in PoliticsMechanic.choices(state, country, "land"), "%s can take up custom" % country.id)
+			continue
+		tribal += 1
+		_check(country.land_law == "traditional", "%s begins with another land law" % country.id)
+		Commands.decree_law(state, country.id, "land", "sale")
+		_check(country.land_law == "traditional", "%s left its custom" % country.id)
+		_check(PoliticsMechanic.next_settings(state, country, "land").is_empty(), "people ask for what cannot be")
+		_check(Commands.clear_land(state, country.id, country.capital) != "", "someone paid for clearing")
+		_check(OwnersMechanic.new_land_goes_to(state, country, country.provinces[0]) == {"farmers": 1.0}, "new land left the villages")
+		country.land_law = "none"   ## As in a game saved before this law.
+		PoliticsMechanic.hold_to_custom(state, country)
+		_check(country.land_law == "traditional", "an old save lost its custom")
+		country.society = ""   ## What a reform will do.
+		Commands.decree_law(state, country.id, "land", "towns")
+		_check(country.land_law == "towns", "a reformed country cannot change its law")
+	_check(tribal > 0, "there are no tribal societies")
+
+
 # --- The hospital ---
 
 func test_passing_ships_pay_the_light() -> void:
@@ -2658,7 +3054,7 @@ func test_an_army_takes_a_province_and_wins_it() -> void:
 	_check(not MarchingMechanic.may_enter(state, "merrow", "zoutmonde"), "their land is open in peace")
 	var war := _war(state)
 	_check(MarchingMechanic.may_enter(state, "merrow", "zoutmonde"), "their land is closed in war")
-	_check(not TradeMechanic.may_trade(state, state.countries.merrow, state.countries.verhaven), "enemies still trade")
+	_check(TradeMechanic.may_trade(state, state.countries.merrow, state.countries.verhaven), "war alone stopped trade")
 	var unit := _company(state)
 	unit.pop.province = "zoutmonde"
 	for i in 120:
@@ -2666,11 +3062,138 @@ func test_an_army_takes_a_province_and_wins_it() -> void:
 	_check(state.provinces.zoutmonde.occupier == "merrow" and state.provinces.zoutmonde.control == 0.0, "it was not occupied")
 	war.tally.merrow = 40.0
 	war.held = 1
-	_check(not WarMechanic.can_dictate(state, war, "merrow", "aim"), "it was won before it was held long enough")
+	var aim := {"winner": "merrow", "demands": [{"kind": "province", "from": "verhaven", "province": "zoutmonde", "to": "merrow"}]}
+	_check(not PeaceMechanic.can_impose(state, war, "merrow", aim), "it was won before it was held long enough")
 	war.held = 12
-	_check(Commands.offer_peace(state, "merrow", war.id, "aim") == "", "peace was refused")
+	_check(Commands.offer_peace(state, "merrow", war.id, aim) == "", "peace was refused")
 	_check(state.provinces.zoutmonde.owner == "merrow" and state.provinces.zoutmonde.occupier == "" and state.wars.is_empty(), "it did not change hands")
 	_check(Commands.declare_war(state, "verhaven", "merrow", "payment") != "", "the truce does not hold")
+	_check(WarMechanic.truce_months(state, "merrow", "verhaven") > 60, "taking land did not lengthen the truce")
+
+
+func test_demands_cannot_pass_the_war_score() -> void:
+	var state := _whole_world()
+	var war := _war(state)
+	war.held = 12
+	state.provinces.zoutmonde.occupier = "merrow"
+	war.tally.merrow = 40.0
+	var demands: Array = []
+	for province in state.countries.verhaven.provinces:
+		demands.append({"kind": "province", "from": "verhaven", "province": province.id, "to": "merrow"})
+	_check(Commands.offer_peace(state, "merrow", war.id, {"winner": "merrow", "demands": demands}) != "", "everything was taken in one war")
+	var chosen := PeaceMechanic.choose(state, war, "merrow")
+	_check(PeaceMechanic.total(state, war, chosen) <= WarMechanic.score(state, war, "merrow"), "the computer overspent")
+	_check(PeaceMechanic.demand_text(state, chosen.demands[0], "merrow").contains("Zoutmonde"), "the aim did not come first")
+	var price := func(id: String) -> float: return PeaceMechanic.province_cost(state, {}, "", state.provinces[id])
+	_check(price.call("aldermoor") > price.call("wendlow"), "a poor province costs as much as a rich one")
+	for province: Province in state.provinces.values():
+		_check(province.owner == "" or price.call(province.id) >= 33.0, "four provinces fit in one war")
+	var before: float = price.call("wendlow")
+	state.provinces.wendlow.harbour = 3
+	_check(price.call("wendlow") > before, "new buildings do not raise the price")
+
+
+func test_allies_defend_and_abandoning_them_costs_trust() -> void:
+	var state := _whole_world()
+	DiplomacyMechanic.sign_pact(state, "alliance", "verhaven", "concord")
+	DiplomacyMechanic.sign_pact(state, "alliance", "verhaven", "tolume")
+	state.countries.concord.treasury = 0.0
+	DiplomacyMechanic.remember(state, "tolume", "verhaven", "Test", 100.0)
+	DiplomacyMechanic.remember(state, "concord", "verhaven", "Test", -100.0)
+	_check(WarRulerMechanic.power(state, "tolume") <= DiplomacyMechanic.help_expected(state, "verhaven", "merrow"), "no help is expected")
+	var war := _war(state)
+	_check("tolume" in war.defenders, "a willing ally stayed out")
+	_check(WarMechanic.at_war(state, "merrow", "tolume") and not WarMechanic.at_war(state, "verhaven", "tolume"), "the sides are wrong")
+	_check(MarchingMechanic.may_enter(state, "tolume", "zoutmonde"), "an ally's land is closed")
+	if not "concord" in war.defenders:
+		_check(state.trust.concord < 50.0 and DiplomacyMechanic.allies(state, "concord").is_empty(), "breaking a promise cost nothing")
+	WarMechanic.note_losses(state, "merrow", ["verhaven", "tolume"], 10.0)
+	_close(war.tally.verhaven + war.tally.tolume, 10.0, "points shared by allies")
+	_check(Commands.leave_war(state, "tolume", war.id) == "", "an ally could not leave")
+	_check(WarMechanic.truce_months(state, "tolume", "merrow") > 0 and not WarMechanic.at_war(state, "merrow", "tolume"), "leaving brought no truce")
+
+
+func test_the_player_answers_a_call_to_war() -> void:
+	var state := _whole_world()
+	DiplomacyMechanic.sign_pact(state, "alliance", "merrow", "concord")
+	Commands.declare_war(state, "verhaven", "concord", "payment")
+	_check(state.calls.size() == 1, "the player was not called")
+	for i in int(state.diplomacy_rules.calls.months):
+		state.calendar.month += 1
+		DiplomacyMechanic.run(state)
+	_check(state.calls.is_empty() and state.trust.merrow < 30.0, "silence cost nothing")
+
+
+func test_a_truce_can_be_broken_at_a_price() -> void:
+	var state := _whole_world()
+	state.truces[WarMechanic.pair("merrow", "verhaven")] = PoliticsMechanic.months(state) + 60
+	_check(Commands.declare_war(state, "merrow", "verhaven", "payment") != "", "the truce was ignored")
+	_check(Commands.declare_war(state, "merrow", "verhaven", "payment", "", true) == "", "the truce could not be broken")
+	_close(state.trust.merrow, 10.0, "trust after breaking a truce")
+	_close(WarMechanic.anger(state, "merrow")["An unjust war"], 2.0, "anger at home")
+
+
+func test_grievances_give_reasons_for_war() -> void:
+	var state := _whole_world()
+	var vesh: Country = state.countries.vesh
+	var before := WarRulerMechanic._weigh_payment(state, vesh, "new_armance")
+	_check(before == -INF, "a war for coins without a grievance")
+	var standing := DiplomacyMechanic.standing(state, "vesh", "new_armance")
+	state.rivals.vesh = "new_armance"
+	state.countries.new_armance.embargoes["vesh"] = true
+	state.trust.new_armance = 10.0
+	_check(DiplomacyMechanic.standing(state, "vesh", "new_armance") < standing, "rivals think no worse of each other")
+	var parts := WarRulerMechanic._grievances(state, vesh, "new_armance")
+	for part: String in ["Their rival", "Trade dispute", "Broken promises", "Bad blood"]:
+		_check(parts.get(part, 0.0) > 0.0, "%s is no reason for war" % part)
+
+
+func test_subjects_pay_follow_and_break_free() -> void:
+	var state := _whole_world()
+	state.diplomacy_rules.pacts.protectorate.needs = -1000
+	state.diplomacy_rules.pacts.protectorate.stronger = 0.0
+	_check(Commands.offer_agreement(state, "merrow", "concord", "protectorate") == "", "no protectorate could be made")
+	var pact := SubjectMechanic.bond(state, "concord")
+	_check(WarMechanic.problem(state, "concord", "vesh") != "", "a protectorate starts its own wars")
+	_check(Commands.end_agreement(state, "concord", pact.id, true) != "", "a protectorate leaves by giving notice")
+	state.countries.concord.budget["Taxes"] = 100.0
+	var before: float = state.countries.merrow.treasury
+	pact.liberty = 20.0
+	SubjectMechanic.run(state)
+	_close(state.countries.merrow.treasury - before, 5.0, "tribute")
+	Commands.declare_war(state, "merrow", "karsholm", "payment")
+	_check(WarMechanic.at_war(state, "concord", "karsholm"), "a protectorate did not follow its overlord")
+	state.wars.clear()
+	pact.liberty = 80.0
+	SubjectMechanic.run(state)
+	_check(pact.has("demand"), "no demand for freedom")
+	Commands.answer_freedom(state, "merrow", pact.id, false)
+	_check(WarMechanic.at_war(state, "concord", "merrow") and SubjectMechanic.bond(state, "concord").is_empty(), "refusing did not bring a war")
+	var war: Dictionary = state.wars.values()[0]
+	PeaceMechanic.end(state, war, {"winner": "merrow", "demands": [{"kind": "tributary", "from": "concord"}]})
+	_check(SubjectMechanic.bond(state, "concord").get("kind", "") == "tributary", "peace made no tributary")
+	Commands.demand_freedom(state, "concord")
+	_check(SubjectMechanic.bond(state, "concord").is_empty() and WarMechanic.cause(state, "merrow", "concord", "payment", "") != "", "stopped tribute is no cause for war")
+
+
+func test_treaties_change_tariffs_and_sales() -> void:
+	var state := _whole_world()
+	var merrow: Country = state.countries.merrow
+	var concord: Country = state.countries.concord
+	merrow.tariff = "normal"
+	DiplomacyMechanic.sign_pact(state, "commercial", "merrow", "concord")
+	_close(TradeMechanic.tariff(state, merrow, concord), 0.05, "the treaty tariff")
+	_close(TradeMechanic.tariff(state, merrow, state.countries.vesh), 0.1, "the ordinary tariff")
+	DiplomacyMechanic.sign_pact(state, "alliance", "merrow", "concord")
+	concord.tariff = "high"
+	DiplomacyMechanic.sign_pact(state, "customs_union", "merrow", "concord")
+	_close(TradeMechanic.tariff(state, merrow, concord), 0.0, "the tariff inside a union")
+	_close(TradeMechanic.tariff(state, merrow, state.countries.vesh), 0.25, "the union's outer tariff")
+	DiplomacyMechanic.sign_pact(state, "sole_buyer", "merrow", "vesh", "grain")
+	_check(TradeMechanic.sole_buyers(state, "vesh") == {"grain": "merrow"}, "the sole buyer is not known")
+	DiplomacyMechanic.sign_pact(state, "joint_embargo", "merrow", "concord", "", "vesh")
+	_check(not TradeMechanic.may_trade(state, concord, state.countries.vesh), "the embargo is not kept")
+	TradeMechanic.run(state)
 
 
 func test_the_weaker_side_loses_the_battle() -> void:
@@ -2692,6 +3215,112 @@ func test_the_weaker_side_loses_the_battle() -> void:
 			break
 	_check(theirs.retreating or not state.units.has(theirs.id), "one company held against three")
 	_check(ours.all(func(unit: ArmyUnit) -> bool: return not unit.retreating), "the stronger side fell back")
+
+
+func _besieged_fort(state: GameState, outside: int) -> Array[ArmyUnit]:
+	## A company of Merrow in a fort at Port Merrow, and companies of Verhaven around it. The garrison comes first.
+	_war(state)
+	state.provinces.port_merrow.defences = FortMechanic.fort_level(state)
+	var units: Array[ArmyUnit] = [_company(state)]
+	units[0].pop.province = "port_merrow"
+	_check(Commands.set_garrison(state, "merrow", units[0].id, true) == "", "the fort cannot be manned")
+	for i in outside:
+		var unit := _company(state)
+		unit.country = "verhaven"
+		unit.pop.province = "port_merrow"
+		units.append(unit)
+	return units
+
+
+func test_a_fort_holds_until_its_food_runs_out() -> void:
+	var state := _whole_world()
+	var units := _besieged_fort(state, 2)
+	var home: Province = state.provinces.port_merrow
+	for i in 170:
+		BattleMechanic.run_day(state)
+	_check(home.siege_by == "verhaven" and home.siege == 0.0 and home.occupier == "", "the province fell with its fort intact")
+	_check(Commands.move_unit(state, "merrow", units[0].id, "aldermoor") != "", "the garrison walked out through the enemy")
+	for i in 15:
+		BattleMechanic.run_day(state)
+	_check(not state.units.has(units[0].id), "the garrison held without food")
+	for i in 60:
+		BattleMechanic.run_day(state)
+	_check(home.occupier == "verhaven", "an empty fort still kept them out")
+
+
+func test_few_men_cannot_surround_a_fort() -> void:
+	var state := _whole_world()
+	_besieged_fort(state, 1)
+	for i in 60:
+		BattleMechanic.run_day(state)
+	_check(state.provinces.port_merrow.siege_by == "" and state.provinces.port_merrow.fort_food == 1.0, "as many men outside as inside surrounded it")
+
+
+func test_storming_a_fort_takes_many_men() -> void:
+	for outside: int in [2, 8]:
+		var state := _whole_world()
+		var units := _besieged_fort(state, outside)
+		BattleMechanic.run_day(state)
+		_check(Commands.storm_fort(state, "verhaven", "port_merrow") == "", "the fort cannot be stormed")
+		for i in 40:
+			BattleMechanic.run_day(state)
+		_check(state.units.has(units[0].id) == (outside == 2), "%d companies against one behind walls" % outside)
+		_check(state.provinces.port_merrow.storm_by == "" and state.battles.is_empty(), "the storm never ended")
+		_check(not units[1].retreating, "the besiegers left the province")
+
+
+func test_relief_ends_a_siege() -> void:
+	var state := _whole_world()
+	var units := _besieged_fort(state, 2)
+	for i in 30:
+		BattleMechanic.run_day(state)
+	for i in 5:
+		_company(state).pop.province = "port_merrow"
+	for i in 60:
+		BattleMechanic.run_day(state)
+	_check(state.provinces.port_merrow.siege_by == "" and units[0].garrison, "the siege went on")
+	_check(units[1].retreating or not state.units.has(units[1].id), "the besiegers stood their ground")
+
+
+func test_defences_are_built_in_steps() -> void:
+	var state := _whole_world()
+	var home: Province = state.provinces.port_merrow
+	var before := BattleMechanic.days_to_take(state, home)
+	_check(Commands.build_defences(state, "merrow", "port_merrow") == "", "no stockade can be built")
+	home.public_work.labour = 0.0
+	PublicWorksMechanic._finish(state, state.countries.merrow, home)
+	_check(home.defences == 1 and BattleMechanic.days_to_take(state, home) == before + 7.0, "a stockade does not help")
+
+
+func test_allies_share_the_enemys_blows() -> void:
+	## Three armies of one company fight as well as one army of three.
+	var left: Array[float] = []
+	for allied: bool in [false, true]:
+		var state := _whole_world()
+		_war(state)
+		state.war_rules.land.luck = 0.0
+		var war := WarMechanic.between(state, "merrow", "verhaven")
+		var side := WarMechanic.side_of(war, "merrow")
+		if allied:
+			war[side].append_array(["concord", "karsholm"])
+			war.tally.concord = 0.0
+			war.tally.karsholm = 0.0
+		var ours := 0.0
+		var units: Array[ArmyUnit] = [_company(state), _company(state), _company(state)]
+		for i in 3:
+			units[i].pop.province = "otanotic"
+			if allied:
+				units[i].country = ["merrow", "concord", "karsholm"][i]
+		for i in 2:
+			var foe := _company(state)
+			foe.country = "verhaven"
+			foe.pop.province = "otanotic"
+		for i in 5:
+			BattleMechanic.run_day(state)
+		for unit in units:
+			ours += unit.pop.size
+		left.append(ours)
+	_close(left[1], left[0], "men left to three allies")
 
 
 func test_a_patrol_blockades_and_sinks_troopships() -> void:
@@ -2781,8 +3410,8 @@ func test_squatters_settle_and_sway_a_claim() -> void:
 	var place: Province = state.provinces.kinoke
 	for pop in home.pops.duplicate():
 		if pop.culture == "wendlower":
-			MigrationMechanic._settle(state, pop, home, place)
-	_check(WaysMechanic.squatter_share("merrow", place.pops) > 0.1, "nobody was counted as a squatter")
+			SettlingMechanic.go(state, state.countries.merrow, pop, home, place)
+	_check(SettlingMechanic.settlers_from(place, "merrow") > 100.0, "nobody was counted as a settler")
 	var reasons := ClaimMechanic.welcome_reasons(state, state.countries.merrow, place, "treaty", "settlers")
 	_check(reasons.has("They came without asking") and reasons.has("Families from your nation already live there"), "reasons %s" % reasons)
 
@@ -2797,90 +3426,284 @@ func test_ways_are_learned_from_neighbours() -> void:
 	_check(WaysMechanic.people_with(state, place, "ash_farming") > before, "nobody learned")
 
 
-# --- Hard choices ---
+# --- Events, decisions and the standing of peoples ---
 
-func _with_moment(state: GameState, country: String, id: String, province: String, culture: String) -> Country:
+func _with_event(state: GameState, country: String, id: String, who: Dictionary, culture: String, province: String) -> Country:
 	var owner: Country = state.countries[country]
-	owner.moment = {"id": id, "province": province, "culture": culture, "people": 100, "month": PoliticsMechanic.months(state)}
+	owner.event = EventMechanic._scope(state, owner, id, who, culture, province)
 	return owner
 
 
-func test_every_choice_can_be_described_and_made() -> void:
-	for id: String in ["smoke", "charter", "muster", "cabins"]:
-		var probe := _whole_world()
-		for choice: String in probe.moments.moments[id].answers:
+func _joining(state: GameState, province: String, culture: String, count: int) -> void:
+	## Many newcomers of one people, all farmers.
+	for i in count:
+		state.add_pop(culture, state.cultures[culture].genes, "farmers", province, 100.0)
+
+
+func test_every_answer_can_be_described_and_given() -> void:
+	var probe := _whole_world()
+	for id: String in probe.events.events:
+		var event: Dictionary = probe.events.events[id]
+		if event.has("at_once"):   ## News with nothing to choose.
+			continue
+		for choice: String in event.answers:
 			var state := _whole_world()
-			var country := _with_moment(state, "merrow", id, "kinoke" if id == "cabins" else "wendlow", "arrazti" if id == "charter" else "wendlower")
-			var lines := MomentMechanic.effect_lines(state, country, country.moment, choice)
-			_check(lines.size() >= 1 and not "{" in "".join(lines), "%s %s says %s" % [id, choice, lines])
-			var hidden: bool = probe.moments.moments[id].answers[choice].get("hidden", false)
-			_check((Commands.answer_moment(state, "merrow", choice) == "") != hidden, "%s %s" % [id, choice])
-			_check(hidden or country.moment.is_empty() and country.answers[id].answer == choice, "%s %s was not kept" % [id, choice])
+			state.countries.merrow.treasury = 100000.0
+			_joining(state, "port_merrow", "arrazti", 25)
+			state.countries.merrow.assembly = AssemblyMechanic.new_assembly(state)
+			StandingMechanic.set_exception(state, state.countries.merrow, "arrazti", "tolerated")
+			var who := {"way": event.about.way} if event.about.has("way") else {"culture": "arrazti"}
+			var country := _with_event(state, "merrow", id, who, "arrazti" if who.has("culture") else "wendlower", "port_merrow")
+			var said := EventMechanic.text(state, country) + EventMechanic.label(state, country, country.event, choice) + "".join(EventMechanic.effect_lines(state, country, country.event, choice))
+			_check(not "{" in said and not EventMechanic.effect_lines(state, country, country.event, choice).is_empty(), "%s %s says %s" % [id, choice, said])
+			var key := EventMechanic.key_of(country.event)
+			var problem := Commands.answer_event(state, "merrow", choice)
+			_check(problem == "" and country.event.is_empty(), "%s %s: %s" % [id, choice, problem])
+			_check(country.first_people == "arrazti" or country.answers.get(key, {}).get("answer", "") == choice, "%s %s was not kept" % [id, choice])
 
 
-func test_an_oath_halves_taxes_and_costs_more_to_break() -> void:
+func test_standing_follows_kinship_to_the_primary_people() -> void:
 	var state := _whole_world()
-	var country := _with_moment(state, "merrow", "charter", "port_merrow", "arrazti")
+	_check(StandingMechanic.of(state, "merrow", "tamrin") == "primary", "the first people")
+	_check(StandingMechanic.of(state, "merrow", "ostren") == "accepted", "kin")
+	_check(StandingMechanic.of(state, "merrow", "arrazti") == "disfavoured", "strangers")
 	var pop: Pop = state.provinces.port_merrow.pops.filter(func(other: Pop) -> bool: return other.culture == "arrazti")[0]
-	var calm := UnrestMechanic.total(UnrestMechanic.causes(state, PoliticsMechanic.context(state, "merrow"), pop))
-	Commands.answer_moment(state, "merrow", "swear")
-	_close(MomentMechanic.tax_share(state, country, pop), 0.5, "taxes under the charter")
-	_check(MomentMechanic.rights(state, country).size() == 1, "their right is not listed")
-	_check(UnrestMechanic.causes(state, PoliticsMechanic.context(state, "merrow"), pop).has("You swore to their charter"), "nobody was pleased")
-	_check(MomentMechanic.ships(state, country, "arrazti") > 1.0, "no more ships")
-	var before := MomentMechanic._people(state, country, "charter")
-	Commands.break_answer(state, "merrow", "charter")
-	_close(MomentMechanic._people(state, country, "charter"), before * 0.4, "people left after breaking the oath")
-	_close(MomentMechanic.tax_share(state, country, pop), 1.0, "taxes after it")
-	_check(MomentMechanic.ships(state, country, "arrazti") == 0.0 and calm >= 0.0, "ships still came")
-	_check(Commands.break_answer(state, "merrow", "charter") != "", "it was broken twice")
+	_check(UnrestMechanic.causes(state, PoliticsMechanic.context(state, "merrow"), pop).has("Standing: Disfavoured"), "no grievance")
+	_close(StandingMechanic.tax_share(state, state.countries.merrow, pop) * state.countries.merrow.tax_on(pop.pop_class), state.countries.merrow.tax_on(pop.pop_class) + 0.03, "their tax")
+	Commands.set_peoples_law(state, "merrow", "equal")
+	_check(StandingMechanic.of(state, "merrow", "arrazti") == "accepted" and state.countries.merrow.raised >= 0, "equal standing")
+	Commands.set_peoples_law(state, "merrow", "one_people")
+	_check(not MigrationMechanic.may_settle(state, state.countries.merrow, "arrazti", {"arrazti": true}), "outlaws came in")
 
 
-func test_the_common_purse_can_be_made_to_serve_or_pay() -> void:
+func test_a_refused_majority_wakes_a_little_each_month() -> void:
 	var state := _whole_world()
-	var pops := _with_way(state, "aldermoor", "common_purse", "farmers", 6)
-	var country := _with_moment(state, "merrow", "muster", "aldermoor", "tamrin")
-	var total := state.total_population()
-	Commands.answer_moment(state, "merrow", "call")
-	_close(state.total_population(), total, "people after they left")
-	_close(MomentMechanic._people(state, country, "muster"), 300.0, "people who stayed")
-	for pop in pops:
-		if state.provinces[pop.province].owner == "merrow":
-			_check(not WaysMechanic.refuses_weapons(state, pop), "they still refuse")
-	country.answers.muster.answer = "fee"
-	var treasury := country.treasury
-	for pop in state.provinces.aldermoor.pops:
-		pop.income = 1.0
-	MomentMechanic.collect_fees(state)
-	_check(country.treasury > treasury, "nobody paid the fee")
+	var country: Country = state.countries.new_armance
+	country.last_events["asks_for_charter veshari"] = PoliticsMechanic.months(state)
+	country.next_event = 1
+	EventMechanic._ready(state, country)
+	_check(not country.holding.has("majority_asks veshari"), "villagers asked for the state")
+	for province in country.provinces:
+		for pop in province.pops:
+			pop.consciousness = maxf(pop.consciousness, 5.5)
+	EventMechanic._ready(state, country)
+	_check(country.holding.has("majority_asks veshari"), "their share is not noticed: %s" % country.holding)
+	country.holding["majority_asks veshari"] -= 61
+	for i in 400:
+		if country.event.is_empty():
+			EventMechanic._next(state, country)
+	_check(country.event.get("id", "") == "majority_asks", "nobody asked: %s" % country.event)
+	EventMechanic.answer(state, country, "refuse")
+	_close(EffectMechanic.active(state, country, "consciousness")[0].effect.monthly, 0.01, "the monthly gain")
+	var pop: Pop = country.provinces[0].pops.filter(func(other: Pop) -> bool: return other.culture == "veshari" and other.owner == 0)[0]
+	UnrestMechanic.run_country(state, "new_armance")
+	var with_it := pop.consciousness
+	state.calendar.year += 10
+	var waking := EffectMechanic.consciousness(state, {"country": country}, pop)
+	_close(waking.level, 1.2, "after ten years")
+	_check(with_it > 0.0, "no consciousness")
+	StandingMechanic.make_primary(state, country, "veshari", "accepted")
+	_check(country.first_people == "veshari" and EffectMechanic.active(state, country, "consciousness").is_empty(), "the refusal outlived its cause")
+	_check(StandingMechanic.of(state, "new_armance", "armancel") == "accepted", "the old people")
+
+
+func test_charters_bind_both_sides() -> void:
+	var state := _whole_world()
+	_joining(state, "port_merrow", "arrazti", 25)
+	var country: Country = state.countries.merrow
+	_check(Commands.grant_charter(state, "merrow", "arrazti", "port_merrow", ["half_tax"], "payment") != "", "the disfavoured hold no charter")
+	StandingMechanic.set_exception(state, country, "arrazti", "tolerated")
+	_check(Commands.grant_charter(state, "merrow", "arrazti", "port_merrow", ["half_tax"], "") != "", "a charter without a duty")
+	_check(Commands.grant_charter(state, "merrow", "arrazti", "port_merrow", ["protected_land", "half_tax"], "payment") == "", "a fair charter")
+	var pop: Pop = state.provinces.port_merrow.pops.filter(func(other: Pop) -> bool: return other.culture == "arrazti")[0]
+	_close(CharterMechanic.tax_share(state, country, pop), 0.5, "taxes under the charter")
+	_check(EffectMechanic.ships(state, country, "arrazti") > 1.0, "no more ships")
+	var barred := CharterMechanic.bars(state, state.provinces.port_merrow)
+	_close(CharterMechanic.open_to(state, barred, "tamrin", {"fields": 500.0, "fishery": 300.0}).fishery, 0.0, "protected places for others")
+	_close(CharterMechanic.open_to(state, barred, "arrazti", {"fields": 500.0, "fishery": 300.0}).fishery, 300.0, "their own places")
+	var before := EffectMechanic.people(state, country, {"who": {"culture": "arrazti"}})
+	Commands.break_charter(state, "merrow", "arrazti")
+	_check(EffectMechanic.people(state, country, {"who": {"culture": "arrazti"}}) < before * 0.75, "nobody left")
+	_check(EffectMechanic.ships(state, country, "arrazti") == 0.0, "ships still came")
+	_check(UnrestMechanic.causes(state, PoliticsMechanic.context(state, "merrow"), pop).has("You broke their charter"), "forgotten")
+
+
+func test_a_charter_can_give_a_people_a_new_home() -> void:
+	var state := _whole_world()
+	var country: Country = state.countries.merrow
+	_joining(state, "port_merrow", "arrazti", 25)
+	country.treasury = 50000.0
+	StandingMechanic.set_exception(state, country, "arrazti", "tolerated")
+	_check(Commands.grant_charter(state, "merrow", "arrazti", "port_merrow", ["no_service"], "soldiers") != "", "free from service and owing soldiers")
+	var home := ""
+	for place in country.provinces:
+		if not CharterMechanic.lives_in(state, place, "arrazti") and ResettleMechanic.room(state, country, place, "arrazti") >= 1500.0:
+			home = place.id
+	_check(home != "", "no room anywhere")
+	var problem := Commands.grant_charter(state, "merrow", "arrazti", home, ["protected_land", "half_tax"], "soldiers")
+	_check(problem == "", problem)
+	CharterMechanic.check(state, country)
+	_check(country.charters.has("arrazti") and country.resettling.has("arrazti"), "no time to settle")
+	for i in 24:
+		ResettleMechanic.run(state)
+		state.calendar.month = state.calendar.month % 12 + 1
+	_check(state.provinces[home].people_by("culture").get("arrazti", 0.0) >= 200.0, "nobody went: %s" % ResettleMechanic.room(state, country, state.provinces[home], "arrazti"))
+	var one := CharterMechanic.service(state, {"rights": ["half_tax"]})
+	_check(CharterMechanic.service(state, {"rights": ["half_tax", "own_courts", "protected_land"]}) > one, "more rights, no more service")
+	_check(Commands.declare_war(state, "merrow", "new_armance", "payment") == "" or not WarMechanic.wars_of(state, "merrow").is_empty(), "no war")
+	CharterMechanic.run(state)
+	_check(CharterMechanic.serving(state, country, "arrazti", "soldiers").size() == 1, "no company came")
+	StandingMechanic.set_exception(state, country, "arrazti", "disfavoured")
+	_check(country.broken_charters.has("arrazti"), "taking their standing away did not break the charter")
+
+
+func test_people_moved_by_force_remember_it() -> void:
+	var state := _whole_world()
+	var country: Country = state.countries.merrow
+	country.treasury = 50000.0
+	var home := ""
+	for place in country.provinces:
+		if ResettleMechanic.stopped_by(state, country, "veshari", place.id) == "":
+			home = place.id
+	StandingMechanic.set_exception(state, country, "veshari", "tolerated")
+	_check(Commands.send_people(state, "merrow", "veshari", home, 300, true) != "", "a tolerated people was moved by force")
+	StandingMechanic.set_exception(state, country, "veshari", "disfavoured")
+	var before: float = state.provinces[home].people_by("culture").get("veshari", 0.0)
+	var problem := Commands.send_people(state, "merrow", "veshari", home, 300, true)
+	_check(problem == "", problem)
+	for i in 3:
+		ResettleMechanic.run(state)
+	_check(state.provinces[home].people_by("culture").get("veshari", 0.0) > before, "nobody was moved")
+	var pop: Pop = state.provinces[home].pops.filter(func(other: Pop) -> bool: return other.culture == "veshari" and other.owner == 0)[0]
+	_close(UnrestMechanic.causes(state, PoliticsMechanic.context(state, "merrow"), pop).get("Moved by force", 0.0), 3.0, "their anger")
+	_check(ResettleMechanic.is_held(state, pop), "they walked home")
+
+
+func test_a_decision_goes_to_the_assembly_where_there_is_one() -> void:
+	var state := _whole_world()
+	var country: Country = state.countries.new_armance
+	var needs: Array = DecisionMechanic.listed(state, country).filter(func(scope: Dictionary) -> bool: return scope.id == "change_primary" and scope.culture == "veshari")
+	_check(needs.size() == 1, "the decision is not listed")
+	if AssemblyMechanic.exists(country) and country.assembly.is_empty():
+		country.assembly = AssemblyMechanic.new_assembly(state)
+	_check(Commands.take_decision(state, "new_armance", "change_primary", "veshari") == "", "it could not be taken")
+	_check(country.assembly.yours.asks == "primary" if AssemblyMechanic.exists(country) else country.first_people == "veshari", "nothing came of it")
+	_check(Commands.take_decision(state, "merrow", "change_primary", "ostren") != "", "a minority took the state")
+
+
+func test_old_customs_hold_a_country_back_until_they_end() -> void:
+	var state := _whole_world()
+	var vesh: Country = state.countries.vesh
+	_close(vesh.effect("fights"), 0.8, "lords' levies")
+	_close(state.countries.merrow.effect("fights"), 1.0, "no custom")
+	vesh.treasury = 100000.0
+	var pleased: float = vesh.estates.gentry.satisfaction
+	for scope in DecisionMechanic.listed(state, vesh):
+		_check(not DecisionMechanic.effect_lines(state, vesh, scope).is_empty(), "%s says nothing" % scope.id)
+	_check(Commands.take_decision(state, "vesh", "end_custom", "lords_levies") == "", "it could not be ended")
+	_close(vesh.effect("fights"), 1.0, "after it ended")
+	_check(vesh.customs == ["common_fields"] and vesh.treasury < 100000.0 and vesh.estates.gentry.satisfaction < pleased, "it cost nothing")
+	_check(Commands.take_decision(state, "vesh", "end_custom", "common_fields") != "", "two ended at once")
+	vesh.custom_ended -= 120
+	_check(Commands.take_decision(state, "vesh", "end_custom", "common_fields") == "", "it could not be ended ten years later")
+
+
+func test_separate_cities_shorten_the_reach_of_the_state() -> void:
+	var state := _whole_world()
+	_close(ControlMechanic.loss(state, state.countries.tolume, 20.0), 0.5, "separate cities")
+	_close(ControlMechanic.loss(state, state.countries.merrow, 20.0), 0.25, "one state")
 
 
 func test_burning_can_be_kept_out_of_the_timber() -> void:
 	var state := _new_game()
-	var country := _with_moment(state, "merrow", "smoke", "wendlow", "tamrin")
-	Commands.answer_moment(state, "merrow", "divide")
-	_check(MomentMechanic.may_burn(state, country, false) and not MomentMechanic.may_burn(state, country, true), "the wrong woods")
+	var country := _with_event(state, "merrow", "smoke", {"way": "ash_farming"}, "tamrin", "wendlow")
+	Commands.answer_event(state, "merrow", "divide")
+	_check(EffectMechanic.may_burn(state, country, false) and not EffectMechanic.may_burn(state, country, true), "the wrong woods")
 	country.answers.smoke.answer = "forbid"
-	_check(not MomentMechanic.may_burn(state, country, false), "still burning")
+	_check(not EffectMechanic.may_burn(state, country, false), "still burning")
+
+
+func _settle_kinoke(state: GameState, law: String) -> Province:
+	var place: Province = state.provinces.kinoke
+	for pop: Pop in state.provinces.wendlow.pops.duplicate():
+		if pop.culture in ["wendlower", "ostren"]:
+			SettlingMechanic.go(state, state.countries.merrow, pop, state.provinces.wendlow, place)
+	state.countries.merrow.border_law = law
+	return place
 
 
 func test_settlers_left_alone_write_their_own_laws() -> void:
 	var state := _whole_world()
-	var place: Province = state.provinces.kinoke
-	for pop in state.provinces.wendlow.pops.duplicate():
-		if pop.culture == "wendlower":
-			MigrationMechanic._settle(state, pop, state.provinces.wendlow, place)
-	var country: Country = state.countries.merrow
-	country.next_moment = 1
-	MomentMechanic._look_for_one(state, country)
-	_check(country.moment.get("id", "") == "cabins" and country.moment.province == "kinoke", "moment %s" % country.moment)
-	Commands.answer_moment(state, "merrow", "ignore")
-	MomentMechanic._watch_settlers(state, country)
-	_check(WaysMechanic.squatter_share("merrow", place.pops) > 0.0, "too soon")
+	var place := _settle_kinoke(state, "tolerated")
+	SettlingMechanic._live_side_by_side(state, place)
+	_check(place.left_alone.has("merrow") and SettlingMechanic.settlers_from(place, "merrow") > 0.0, "too soon")
 	state.calendar.year += 11
-	MomentMechanic._watch_settlers(state, country)
-	_check(WaysMechanic.squatter_share("merrow", place.pops) == 0.0, "they still count as ours")
-	_check(MomentMechanic.welcome(state, country, place).size() == 1, "nothing changed for a claim")
+	SettlingMechanic._live_side_by_side(state, place)
+	_check(SettlingMechanic.settlers_from(place, "merrow") == 0.0, "they still count as ours")
+	_check(SettlingMechanic.welcome(state, state.countries.merrow, place).size() == 1, "nothing changed for a claim")
+
+
+func test_the_border_law_changes_at_any_time_and_shapes_claims() -> void:
+	var state := _whole_world()
+	var country: Country = state.countries.merrow
+	var place := _settle_kinoke(state, "tolerated")
+	_check(Commands.change_law(state, "merrow", "border", "protected") == "" and country.border_law == "protected", "the law did not change")
+	_check(SettlingMechanic.welcome(state, country, place).has("You protect the settlers there"), "settlers do not help a claim")
+	Commands.change_law(state, "merrow", "border", "forbidden")
+	_close(SettlingMechanic.share_turned_back(state, country), state.settling_rules.forbidden.without_soldiers, "turned back without soldiers")
+	for month in 120:
+		SettlingMechanic.run_country(state, "merrow")
+	_close(country.trust, state.laws.border.forbidden.trust, "trust in the end")
+
+
+func test_quarrels_end_as_the_answer_says() -> void:
+	for answer: String in ["protect", "home", "leave"]:
+		var state := _whole_world()
+		var place := _settle_kinoke(state, "tolerated")
+		var settlers := SettlingMechanic.settlers_from(place, "merrow")
+		var rules: Dictionary = state.settling_rules.answers[answer]
+		_check(SettlingMechanic.answer_lines(state, state.countries.merrow, place, answer).size() >= 2, "no effects shown for %s" % answer)
+		var before := float(state.countries.merrow.treasury)
+		SettlingMechanic.settle_quarrel(state, state.countries.merrow, place, answer)
+		_close(SettlingMechanic.settlers_from(place, "merrow"), settlers * (1.0 - rules.settlers_die) * (1.0 - rules.go_home), "settlers left after %s" % answer, 1.0)
+		_close(before - state.countries.merrow.treasury, rules.price, "coins for %s" % answer)
+
+
+func test_a_quarrel_over_the_border_asks_the_player() -> void:
+	var state := _whole_world()
+	var place := _settle_kinoke(state, "tolerated")
+	var country: Country = state.countries.merrow
+	place.quarrel = state.settling_rules.quarrel.fight_at
+	country.last_quarrel = -1000
+	country.next_event = 1
+	for month in 60:
+		if country.event.is_empty():
+			EventMechanic._next(state, country)
+	_check(country.event.get("id", "") == "border_quarrel" and country.event.province == "kinoke", "nobody asked: %s" % country.event)
+	_check(EventMechanic.effect_lines(state, country, country.event, "protect").size() >= 3, "the card says too little")
+	_check(Commands.answer_event(state, "merrow", "home") == "", "it could not be answered")
+	_check(place.quarrel == 0.0 and country.answers.size() == 1, "the quarrel goes on")
+	_check(SettlingMechanic.quarrel_place(state, country) == null, "it asks again at once")
+
+
+func test_every_kind_of_settler_finds_new_land() -> void:
+	var state := _whole_world()
+	var home: Province = state.provinces.aldermoor
+	var country: Country = state.countries.merrow
+	state.add_pop("tamrin", state.cultures.tamrin.genes, "labourers", "aldermoor", 100.0)
+	var son := _first_pop(state, "aldermoor", "gentry")
+	son.size = 100.0
+	son.savings = 10.0
+	var total := state.total_population()
+	SettlingMechanic._sons_look(state, country, home, son)
+	_close(son.size, 75.0, "gentry who stayed")
+	var trader := state.add_pop("tamrin", state.cultures.tamrin.genes, "merchants", "aldermoor", 100.0)
+	for id in home.neighbours:
+		state.provinces[id].pops.assign(state.provinces[id].pops.filter(func(pop: Pop) -> bool: return pop.pop_class != "merchants"))
+	total = state.total_population()
+	SettlingMechanic._traders_look(state, country, home, trader)
+	_close(trader.size, 75.0, "merchants who stayed")
+	_close(state.total_population(), total, "people after all moves")
 
 
 # --- Records and the ledger ---
@@ -2950,3 +3773,26 @@ func test_spare_hands() -> void:
 	_close(hands.odd_jobs.labourers + hands.unemployed.labourers, people - home.pops[0].size, "without a job", 0.5)
 	_check(hands.unemployed.labourers > 0.0, "casual work should not be enough for everyone")
 	_check(hands.farmers.is_empty(), "there are no farmers")
+
+
+func test_clerisy_live_on_what_others_pay() -> void:
+	var state := _new_game()
+	var home: Province = state.provinces.port_merrow
+	var merrow: Country = state.countries[home.owner]
+	Simulation.new(state).advance_months(1)
+	var posts := ClerisyMechanic.posts(merrow)
+	var held := 0.0
+	for source: String in posts:
+		held += posts[source]
+	_check(held > 0.0, "someone should pay them")
+	_check(held <= 300.0 * 1.05, "no more people in posts than there are")
+	_check(Commands.set_learning(state, merrow.id, "many") == "", "the order should be accepted")
+	_check(merrow.learning == "many", "the state should pay many")
+
+
+func test_clerisy_lean_toward_who_pays_them() -> void:
+	var state := _new_game()
+	Simulation.new(state).advance_months(1)
+	var armance := ClerisyMechanic.heading_for(state, state.countries.new_armance)
+	var verhaven := ClerisyMechanic.heading_for(state, state.countries.verhaven)
+	_check(armance < verhaven, "tithes and one faith should make them more clerical than colleges and trade")

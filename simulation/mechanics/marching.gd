@@ -5,9 +5,9 @@ extends RefCounted
 
 
 static func may_enter(state: GameState, country: String, province: String) -> bool:
-	## Access treaties would be checked here.
 	var place: Province = state.provinces[province]
-	return place.owner == country or place.owner == "" or place.occupier == country or WarMechanic.at_war(state, country, place.owner)
+	return place.owner == country or place.owner == "" or place.occupier == country \
+		or WarMechanic.at_war(state, country, place.owner) or DiplomacyMechanic.may_pass(state, country, place.owner)
 
 
 # --- Finding the way ---
@@ -26,6 +26,7 @@ static func ways_from(state: GameState, country: String, from: String) -> Dictio
 	var before := {from: ""}
 	var open := {from: true}
 	var enters := {}
+	var boarding := {}   ## Coast -> days to gather ships for it.
 	var a_day: float = state.rules.travel.sea_units_a_day
 	var by_sea: float = state.rules.armies.sea_worth_saving_days
 	while not open.is_empty():
@@ -47,6 +48,9 @@ static func ways_from(state: GameState, country: String, from: String) -> Dictio
 		for next: String in lanes:
 			var arrives := least + (maxi(1, ceili(lanes[next] / a_day)) + loading) + by_sea
 			if arrives < days.get(next, INF) and not next in neighbours:
+				if not boarding.has(next):
+					boarding[next] = Seas.boarding_days(state, country, next)
+				arrives += boarding[next]
 				_try_step(state, country, days, before, open, enters, here, next, arrives)
 	var ways := {}
 	for id: String in days:
@@ -79,6 +83,8 @@ static func days_to_go(state: GameState, unit: ArmyUnit) -> int:
 	var total := unit.mustering
 	var here := unit.province()
 	for i in unit.route.size():
+		if not state.provinces[here].neighbours.has(unit.route[i]) and not (i == 0 and unit.at_sea):
+			total += unit.boarding if i == 0 and unit.boarding > 0 else Seas.boarding_days(state, unit.country, unit.route[i])
 		total += unit.days_left if i == 0 and unit.days_left > 0 else days_between(state, here, unit.route[i])
 		here = unit.route[i]
 	return total
@@ -94,9 +100,14 @@ static func move_one_day(state: GameState, unit: ArmyUnit) -> void:
 	unit.days_left -= 1
 	if not unit.at_sea:
 		unit.days_marched += 1
-	elif unit.days_left > 0:
-		_follow_voyage(state, unit)
+	else:
+		unit.pop.size *= 1.0 - state.rules.armies.lost_a_day_at_sea
+		if unit.days_left > 0:
+			_follow_voyage(state, unit)
 	if unit.days_left <= 0:
+		if unit.landing and unit.at_sea and WarMechanic.at_war(state, unit.country, WarMechanic.holder(state.provinces[unit.route[0]])):
+			unit.morale = minf(unit.morale, state.war_rules.landing.morale)
+		unit.landing = false
 		unit.at_sea = false
 		unit.retreating = false
 		unit.tile = ""
@@ -107,23 +118,33 @@ static func move_one_day(state: GameState, unit: ArmyUnit) -> void:
 
 
 static func _set_out(state: GameState, unit: ArmyUnit) -> bool:
-	## A march can start at once. A crossing needs a free ship, the fare and food for the voyage.
+	## A march can start at once. A crossing needs a free ship, the fare, time to gather the ships and food for the voyage.
 	unit.waiting = ""
-	if BattleMechanic.in_battle(state, unit):
+	if BattleMechanic.in_battle(state, unit) or BattleMechanic.meets_enemy(state, unit):
 		unit.waiting = "Fighting."
 		return false
 	if unit.by_sea_next(state):
-		var rules: Dictionary = state.rules.armies
 		var coast: Province = state.provinces[unit.province()]
 		var country: Country = state.countries[unit.country]
-		if coast.ships_loaded >= int(Seas.harbour(state, coast.id).loads):
-			unit.waiting = "Waiting for a ship. This coast has loaded all it can this month."
+		if unit.boarding == 0:
+			var fare := Seas.fare(state, coast.id, unit.route[0], Seas.is_landing(state, unit.country, unit.route[0]))
+			if coast.ships_loaded >= int(Seas.harbour(state, coast.id).loads):
+				unit.waiting = "Waiting for a ship. This coast has loaded all it can this month."
+				return false
+			if country.treasury < fare:
+				unit.waiting = "Waiting for %d coins to pay for a ship." % ceili(fare)
+				return false
+			coast.ships_loaded += 1
+			country.note_money("Shipping", -fare)
+			unit.landing = Seas.is_landing(state, unit.country, unit.route[0])
+			unit.boarding = 1 + Seas.boarding_days(state, unit.country, unit.route[0])
+		if unit.landing and unit.boarding == 1 and _fleet_is_loading(state, unit):
+			unit.waiting = "Ready to sail. Waiting for the rest of the fleet."
 			return false
-		if country.treasury < rules.shipping_cost:
-			unit.waiting = "Waiting for %d coins to pay for a ship." % rules.shipping_cost
+		unit.boarding -= 1
+		if unit.boarding > 0:
+			unit.waiting = "%s It sails in %d days." % ["Gathering ships for a landing." if unit.landing else "Gathering ships.", unit.boarding]
 			return false
-		coast.ships_loaded += 1
-		country.note_money("Shipping", -rules.shipping_cost)
 		SupplyMechanic.load_rations(state, unit)
 		unit.at_sea = true
 		unit.voyage = Seas.voyage(state, unit.province(), unit.route[0])
@@ -131,6 +152,18 @@ static func _set_out(state: GameState, unit: ArmyUnit) -> bool:
 		unit.voyage_days = days_between(state, unit.province(), unit.route[0])
 	unit.days_left = days_between(state, unit.province(), unit.route[0])
 	return true
+
+
+static func _fleet_is_loading(state: GameState, unit: ArmyUnit) -> bool:
+	## Units that go to land on the same coast from the same harbour sail together.
+	return state.units_of(unit.country).any(func(other: ArmyUnit) -> bool:
+		return other.landing and other.boarding > 1 and other.province() == unit.province() and not other.route.is_empty() and other.route[0] == unit.route[0])
+
+
+static func cancel_ship(unit: ArmyUnit) -> void:
+	## New orders send the hired ships away. The fare is lost.
+	unit.boarding = 0
+	unit.landing = false
 
 
 # --- At sea ---
@@ -146,17 +179,18 @@ static func _follow_voyage(state: GameState, unit: ArmyUnit) -> void:
 
 static func turn_ship(state: GameState, unit: ArmyUnit, target: String) -> String:
 	## New orders for a unit aboard ship. It lands at the coast from which it gets to the target soonest.
+	## Ships that were not fitted out for it cannot make a landing.
 	var best := ""
 	var soonest := INF
 	var back := ways_from(state, unit.country, target)   ## Marching takes as long in both directions.
 	for coast: String in state.ports:
-		if back.has(coast) and may_enter(state, unit.country, coast):
+		if back.has(coast) and may_enter(state, unit.country, coast) and (unit.landing or not Seas.is_landing(state, unit.country, coast)):
 			var total: float = _days_from_tile(state, unit.tile, coast) + back[coast].days
 			if total < soonest:
 				soonest = total
 				best = coast
 	if best == "":
-		return "There is no way there."
+		return "These ships cannot get there. They must be fitted out in port for a landing in wartime."
 	unit.voyage = Seas.way(state, unit.tile, Seas.port(state, best))
 	unit.voyage_days = _days_from_tile(state, unit.tile, best)
 	unit.days_left = unit.voyage_days

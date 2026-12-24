@@ -35,7 +35,8 @@ static func appoint(state: GameState, country: Country, seat: Province) -> Pop:
 	var best: Pop = null
 	for province in country.provinces:
 		for pop in province.pops:
-			if pop.pop_class != "gentry" or pop.governs or pop.size < state.rules.pops.merge_below or not SlaveryMechanic.people_of(state, pop).is_empty():
+			if pop.pop_class != "gentry" or pop.governs or pop.size < state.rules.pops.merge_below or not SlaveryMechanic.people_of(state, pop).is_empty() \
+					or not FaithMechanic.may_hold_office(state, country, pop):
 				continue
 			if best == null or _suits(pop, seat) > _suits(best, seat):
 				best = pop
