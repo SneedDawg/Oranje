@@ -13,6 +13,7 @@ var _aim := OptionButton.new()
 var _about := Style.wrapped("", Style.TEXT)
 var _declare: Button
 var _aims: Array[Dictionary] = []   ## What each line of the picker stands for.
+var _picked := {}   ## War id -> demands ticked at the peace table, as text -> demand.
 
 
 func _init() -> void:
@@ -26,7 +27,7 @@ func _init() -> void:
 	_declare = Style.button("Declare war", func() -> void:
 		var aim := _aims[_aim.selected]
 		var other := country
-		order.emit(func() -> String: return Commands.declare_war(state, state.player, other, aim.aim, aim.province)))
+		order.emit(func() -> String: return Commands.declare_war(state, state.player, other, aim.aim, aim.province, true)))
 	_attack.add_child(Style.seal(_declare))
 
 
@@ -41,46 +42,144 @@ func refresh() -> void:
 
 
 func _show_war(war: Dictionary) -> void:
-	var ours := state.player in [war.attacker, war.defender]
+	var ours := WarMechanic.side_of(war, state.player) != ""
 	var side: String = state.player if ours else country
 	var months: int = PoliticsMechanic.months(state) - war.since
 	_wars.add_child(Style.wrapped("%s attacked %s %s ago. It wants %s.%s" % [state.countries[war.attacker].name, state.countries[war.defender].name,
 		"1 month" if months == 1 else "%d months" % months, WarMechanic.aim_text(state, war), " Its own people think the war unjust." if war.unjust else ""], Style.TEXT))
+	for group: Array in [[war.attackers, "Fighting with %s: %s."], [war.defenders, "Fighting with %s: %s."]]:
+		if group[0].size() > 1:
+			_wars.add_child(Style.wrapped(group[1] % [state.countries[group[0][0]].name, _names(group[0].slice(1))], Style.TEXT))
 	var score := WarMechanic.score(state, war, side)
 	var parts: Array[String] = []
 	for who: String in [side, WarMechanic.foe(war, side)]:
 		var points := WarMechanic.score_parts(state, war, who)
 		for part: String in points:
 			parts.append("%s %+d" % [part if who == side else "%s: %s" % [state.countries[who].map_name, part.to_lower()], roundi(points[part] if who == side else -points[part])])
-	_wars.add_child(Style.wrapped("War score for %s: %+d of 100.%s" % ["you" if side == state.player else state.countries[side].name, roundi(score), " " + ", ".join(parts) + "." if not parts.is_empty() else ""],
+	_wars.add_child(Style.wrapped("War score for %s: %+d of 100.%s" % ["your side" if ours else state.countries[side].name, roundi(score), " " + ", ".join(parts) + "." if not parts.is_empty() else ""],
 		Style.GOOD if score > 5.0 else Style.BAD if score < -5.0 else Style.TEXT))
 	if not ours:
+		var problem := DiplomacyMechanic.mediation_problem(state, state.player, war)
+		var button := Style.button("Mediate an even peace", _give.bind(Commands.mediate.bind(state, state.player, war.id)))
+		button.disabled = problem != ""
+		button.tooltip_text = problem
+		_wars.add_child(button)
 		return
-	var id: int = war.id
-	if not war.offer.is_empty():
-		_wars.add_child(Style.wrapped("They offer peace: %s." % WarMechanic.terms_text(state, war, war.offer.terms), Style.ACCENT))
-		var answers := HBoxContainer.new()
-		answers.add_child(Style.seal(Style.button("Accept", func() -> void: order.emit(func() -> String: return Commands.answer_peace(state, state.player, id, true)))))
-		answers.add_child(Style.button("Refuse", func() -> void: order.emit(func() -> String: return Commands.answer_peace(state, state.player, id, false))))
-		_wars.add_child(answers)
-	var win := "aim" if war.attacker == state.player else "payment"
-	var lose := "payment" if win == "aim" else "aim"
-	for terms: String in [win, "even", lose]:
-		var imposed := WarMechanic.can_dictate(state, war, state.player, terms)
-		var agreed := imposed or WarMechanic.would_accept(state, war, WarMechanic.foe(war, state.player), terms)
-		var button := Style.button("%s: %s" % ["Impose peace" if imposed else "Offer peace", WarMechanic.terms_text(state, war, terms)], func() -> void:
-			order.emit(func() -> String: return Commands.offer_peace(state, state.player, id, terms)))
-		button.disabled = not agreed
-		button.tooltip_text = "" if agreed else "They will not agree to this yet. At a war score of %d you can impose what you want%s." % [state.war_rules.score.dictate,
-			", once you have held the province for %d months" % state.war_rules.score.hold_months if war.aim == "province" and win == "aim" else ""]
-		_wars.add_child(Style.seal(button))
+	if WarMechanic.leads(war, state.player):
+		_show_help(war)
+		_show_offer(war)
+		_show_table(war, score)
+	else:
+		_wars.add_child(Style.wrapped("%s leads your side and makes the peace." % state.countries[WarMechanic.leader(war, state.player)].name))
+		var leave := Style.button("Make your own peace. Trust -%d" % state.diplomacy_rules.trust.left_war, _give.bind(Commands.leave_war.bind(state, state.player, war.id)))
+		_wars.add_child(Style.seal(leave))
+
+
+func _give(action: Callable) -> void:
+	order.emit(action)
+
+
+func _names(ids: Array) -> String:
+	return Chronicle.join_words(ids.map(func(id: String) -> String: return state.countries[id].name))
+
+
+func _show_help(war: Dictionary) -> void:
+	for friend in DiplomacyMechanic.allies(state, state.player):
+		if WarMechanic.side_of(war, friend) != "":
+			continue
+		var problem := DiplomacyMechanic.call_problem(state, war, state.player, friend)
+		var reasons := DiplomacyMechanic.call_parts(state, war, state.player, friend)
+		if problem == "" and not DiplomacyMechanic.joins(state, war, state.player, friend):
+			problem = "They would refuse. %s" % DiplomacyPanel.reasons_text(reasons)
+		var button := Style.button("Ask %s to join" % state.countries[friend].name, _give.bind(Commands.ask_for_help.bind(state, state.player, war.id, friend)))
+		button.disabled = problem != ""
+		button.tooltip_text = problem if problem != "" else DiplomacyPanel.reasons_text(reasons)
+		_wars.add_child(button)
+
+
+func _show_offer(war: Dictionary) -> void:
+	if war.offer.is_empty():
+		return
+	_wars.add_child(Style.wrapped("They offer peace: %s." % PeaceMechanic.terms_text(state, war.offer.terms), Style.ACCENT))
+	var answers := HBoxContainer.new()
+	answers.add_child(Style.seal(Style.button("Accept", _give.bind(Commands.answer_peace.bind(state, state.player, war.id, true)))))
+	answers.add_child(Style.button("Refuse", _give.bind(Commands.answer_peace.bind(state, state.player, war.id, false))))
+	_wars.add_child(answers)
+
+
+func _show_table(war: Dictionary, score: float) -> void:
+	## The peace table: tick demands up to the war score.
+	var enemy := WarMechanic.foe(war, state.player)
+	var even := Style.button("Offer an even peace. Nothing changes hands", _give.bind(Commands.offer_peace.bind(state, state.player, war.id, PeaceMechanic.even())))
+	even.disabled = not PeaceMechanic.would_accept(state, war, enemy, PeaceMechanic.even())
+	even.tooltip_text = "They will not agree to this yet." if even.disabled else ""
+	if score <= 0.0:
+		var terms := PeaceMechanic.choose(state, war, enemy)
+		if not terms.demands.is_empty():
+			var give := Style.button("Give them what they want", _give.bind(Commands.offer_peace.bind(state, state.player, war.id, terms)))
+			_wars.add_child(Style.wrapped("They would settle for this: %s." % PeaceMechanic.terms_text(state, terms)))
+			give.disabled = not PeaceMechanic.would_accept(state, war, enemy, terms)
+			_wars.add_child(Style.seal(give))
+		_wars.add_child(even)
+		return
+	var picked: Dictionary = _picked.get_or_add(war.id, {})
+	var known := {}
+	var grid := GridContainer.new()
+	grid.columns = 2
+	Style.ledger(grid)
+	grid.add_child(Style.label("Demands", Style.QUIET))
+	grid.add_child(Style.label("Cost", Style.QUIET))
+	for demand in PeaceMechanic.options(state, war, state.player):
+		var text := PeaceMechanic.demand_text(state, demand, state.player)
+		known[text] = demand
+		var box := CheckBox.new()
+		box.text = text
+		box.focus_mode = FOCUS_NONE
+		box.set_pressed_no_signal(picked.has(text))
+		box.toggled.connect(func(on: bool) -> void:
+			if on:
+				if demand.kind == "payment":   ## One payment at a time.
+					for other: String in picked.keys():
+						if picked[other].kind == "payment":
+							picked.erase(other)
+				picked[text] = demand
+			else:
+				picked.erase(text)
+			refresh.call_deferred())
+		grid.add_child(box)
+		var price := Style.label(str(PeaceMechanic.cost(state, war, state.player, demand)))
+		if demand.kind == "province":
+			box.tooltip_text = PeaceMechanic.price_text(state, war, state.player, state.provinces[demand.province])
+			price.tooltip_text = box.tooltip_text
+			price.mouse_filter = MOUSE_FILTER_STOP
+		grid.add_child(price)
+	for text: String in picked.keys():
+		if not known.has(text):
+			picked.erase(text)
+	_wars.add_child(grid)
+	var terms := {"winner": state.player, "demands": picked.values()}
+	var years := PeaceMechanic.truce_years(state, war, terms)
+	_wars.add_child(Style.wrapped("Total %d of %d. Truce %d years." % [PeaceMechanic.total(state, war, terms), floori(score), years], Style.TEXT))
+	var problem := PeaceMechanic.problem(state, war, terms)
+	var imposed := PeaceMechanic.can_impose(state, war, state.player, terms)
+	if picked.is_empty():
+		problem = "Tick at least one demand."
+	elif problem == "" and not imposed and not PeaceMechanic.would_accept(state, war, enemy, terms):
+		problem = "They agree to these terms at a war score of %d. At %d you can impose them." % [ceili(PeaceMechanic.gives_in_at(state, war, enemy, terms)), state.war_rules.peace.imposed_at]
+	var send := Style.button("Impose peace" if imposed else "Demand peace", _give.bind(Commands.offer_peace.bind(state, state.player, war.id, terms)))
+	send.disabled = problem != ""
+	if problem != "":
+		_wars.add_child(Style.wrapped(problem))
+	_wars.add_child(Style.seal(send))
+	_wars.add_child(even)
 
 
 func _show_attack() -> void:
 	_attack.visible = country != state.player and WarMechanic.between(state, country, state.player).is_empty()
 	if not _attack.visible:
 		return
-	var problem := WarMechanic.problem(state, state.player, country)
+	var problem := WarMechanic.problem(state, state.player, country, true)
+	_declare.text = "Break the truce and declare war" if WarMechanic.truce_months(state, state.player, country) > 0 else "Declare war"
 	_aim.visible = problem == ""
 	_declare.visible = problem == ""
 	if problem != "":
@@ -115,5 +214,10 @@ func _describe() -> void:
 	_about.text = "%s They have %s soldiers and %s under arms, and could raise about %s men." % [
 		"A just cause: %s." % cause.to_lower() if cause != "" else "You have no just cause, so your own people will be angry for as long as the war lasts.",
 		Style.number(soldiers), "1 frigate" if ships == 1 else "%d frigates" % ships, Style.number(WarRulerMechanic.power(state, country))]
+	var helpers := DiplomacyMechanic.defenders(state, country, state.player)
+	if not helpers.is_empty():
+		_about.text += " %s would be called to defend them." % _names(helpers)
+	if WarMechanic.truce_months(state, state.player, country) > 0:
+		_about.text += " Your truce lasts another %d months. Breaking it costs %d trust, and your people will be twice as angry about the war." % [WarMechanic.truce_months(state, state.player, country), state.diplomacy_rules.trust.truce]
 	if country == state.hospital_rules.country:
 		_about.text += " The light would go out for everyone, and their physicians would never come to you again."

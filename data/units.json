@@ -1,9 +1,10 @@
 {
-  "_help": "Kinds of army unit. category: soldiers, supply or ships. harbour: level of harbour works it needs. goods and muster_days: what building it takes. weapons_per_man: bought when the unit is raised. gunpowder_per_man and pay_per_man: each month. carries: the most stores of each good a supply unit can hold, for each man. Stores go to every unit of yours in the same province.",
+  "_help": "Kinds of army unit. fights: how much one man counts in battle, if not the number for his category in war.json. category: soldiers, supply or ships. harbour: level of harbour works it needs. goods and muster_days: what building it takes. weapons_per_man: bought when the unit is raised. gunpowder_per_man and pay_per_man: each month. carries: the most stores of each good a supply unit can hold, for each man. Stores go to every unit of yours in the same province.",
   "units": {
     "company": {"name": "Company", "category": "soldiers", "weapons_per_man": 0.5, "gunpowder_per_man": 0.05, "pay_per_man": 1.6, "description": "Fighting men. They carry almost no food of their own."},
     "supply_company": {"name": "Supply Company", "category": "supply", "weapons_per_man": 0.2, "gunpowder_per_man": 0.02, "pay_per_man": 1.6, "carries": {"grain": 4, "gunpowder": 0.2, "weapons": 0.2}, "description": "Armed men with pack animals. They carry stores for the army."},
     "porters": {"name": "Porters", "category": "supply", "weapons_per_man": 0, "gunpowder_per_man": 0, "pay_per_man": 1.2, "carries": {"grain": 6, "gunpowder": 0.3, "weapons": 0.3}, "description": "Hired civilians. They cost less and carry more, but they are unarmed."},
-    "frigate": {"name": "Frigate", "category": "ships", "harbour": 2, "muster_days": 120, "goods": {"timber": 400, "cloth": 150, "bar_iron": 80}, "weapons_per_man": 0.3, "gunpowder_per_man": 0.03, "pay_per_man": 1.8, "description": "A warship. On patrol it raises your presence, shuts enemy harbours and catches their troopships."}
+    "frigate": {"name": "Frigate", "category": "ships", "harbour": 2, "muster_days": 120, "goods": {"timber": 400, "cloth": 150, "bar_iron": 80}, "weapons_per_man": 0.3, "gunpowder_per_man": 0.03, "pay_per_man": 1.8, "description": "A warship. On patrol it raises your presence, shuts enemy harbours and catches their troopships."},
+    "rebels": {"name": "Rebels", "category": "soldiers", "fights": 0.75, "weapons_per_man": 0, "gunpowder_per_man": 0, "pay_per_man": 0, "description": "People who have risen against the state. Nobody can raise them."}
   }
 }

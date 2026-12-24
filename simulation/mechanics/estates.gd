@@ -1,6 +1,6 @@
 class_name EstateMechanic
 extends RefCounted
-## The five estates: every free person in a country, sorted by class. This file keeps their power, their satisfaction
+## The six estates: every free person in a country, sorted by class. This file keeps their power, their satisfaction
 ## and why, their leaders, their common purse and the money they spend in fights over laws.
 ## An estate is a plain Dictionary in Country.estates under its class, so that saves need nothing special. See new_estate().
 ## Tax rates are in Country.taxes. Every other number and all words are in data/estates.json.
@@ -24,6 +24,7 @@ static func new_estate() -> Dictionary:
 		"used_to": 1.0,
 		"taxable": 0.0,         ## What its people earn in a month before tax.
 		"control": 1.0,         ## How much of a tax on it the state can collect.
+		"seated": 1.0,          ## Share of its people, by weight, whose standing lets them count for seats in an assembly.
 		"opinions": {},         ## Laws and policies it likes or hates: text -> points.
 		"privileges": {},       ## Privilege -> month it was given.
 		"memories": [],         ## Favours and grudges: {text, points, month, year}
@@ -110,14 +111,17 @@ static func _count(state: GameState, country: Country) -> Dictionary:
 	## Counts people, living standards and incomes. Returns the estates that are new here.
 	var sums := {}
 	for id: String in state.estate_rules.estates:
-		sums[id] = {"people": 0.0, "living": 0.0, "used_to": 0.0, "taxable": 0.0, "held": 0.0}
+		sums[id] = {"people": 0.0, "living": 0.0, "used_to": 0.0, "taxable": 0.0, "held": 0.0, "weight": 0.0, "seated": 0.0}
 	for province in country.provinces:
 		for pop in province.pops:
 			if not sums.has(pop.pop_class):
 				continue
 			var sum: Dictionary = sums[pop.pop_class]
-			var reached := province.control * MomentMechanic.tax_share(state, country, pop)   ## A charter lets some pay less.
+			var reached := province.control * StandingMechanic.tax_share(state, country, pop) * CharterMechanic.tax_share(state, country, pop) * RebellionMechanic.tax_share(state, province)
 			var earned: float = pop.usual_income * pop.size / maxf(0.1, 1.0 - country.tax_on(pop.pop_class) * reached)
+			var weight := PoliticsMechanic.weight(pop)
+			sum.weight += weight
+			sum.seated += weight if StandingMechanic.entry(state, country.id, pop.culture).seats and FaithMechanic.may_hold_office(state, country, pop) else 0.0
 			sum.people += pop.size
 			sum.living += pop.living_standard * pop.size
 			sum.used_to += pop.used_to * pop.size
@@ -138,6 +142,7 @@ static func _count(state: GameState, country: Country) -> Dictionary:
 		estate.living = sum.living / sum.people
 		estate.used_to = sum.used_to / sum.people
 		estate.taxable = sum.taxable
+		estate.seated = sum.seated / maxf(sum.weight, 0.001)
 		estate.control = sum.held / maxf(sum.taxable, 0.001)
 	return added
 
@@ -155,7 +160,7 @@ static func voices_of(state: GameState, facts: Dictionary) -> Dictionary:
 			var kind := PoliticsMechanic.kind_of(facts, pop)
 			if not kinds.has(kind):
 				kinds[kind] = {"weight": 0.0, "pop": pop}
-			kinds[kind].weight += PoliticsMechanic.weight(pop)
+			kinds[kind].weight += PoliticsMechanic.weight(pop) * StandingMechanic.voice(state, facts.country.id, pop.culture)
 	return result
 
 
@@ -315,6 +320,10 @@ static func _opinions(state: GameState, facts: Dictionary, voices: Dictionary, i
 	var embargoes: float = entry.get("embargo", 0.0) * country.embargoes.size() * rules.policy_points
 	if embargoes != 0.0:
 		result["Embargoes"] = embargoes
+	if id == "gentry":
+		var bans := SlaveryMechanic.ban_points(state, country)
+		if bans < 0.0:
+			result["Slavery forbidden in single provinces"] = bans
 	return result
 
 
@@ -324,6 +333,8 @@ static func _policy_text(country: Country, policy: String) -> String:
 			return "No tariffs" if country.tariff == "none" else "%s tariffs" % country.tariff.capitalize()
 		"granary_open":
 			return "Granary open" if country.granary_open else "Granary closed"
+		"learning":
+			return "State pays learned people: %s" % country.learning
 	return policy.capitalize()
 
 

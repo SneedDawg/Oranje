@@ -1,5 +1,5 @@
 {
- "_help": "The five estates: gentry, merchants, craftsmen, farmers and labourers. Together they are every free person in a country, sorted by class. Each has power, satisfaction and its own tax rate. The rules are in simulation/mechanics/estates.gd, estate_deals.gd and estate_projects.gd. The starting tax rates are in countries.json.",
+ "_help": "The six estates: gentry, merchants, clerisy, craftsmen, farmers and labourers. Together they are every free person in a country, sorted by class. Each has power, satisfaction and its own tax rate. The rules are in simulation/mechanics/estates.gd, estate_deals.gd and estate_projects.gd. The starting tax rates are in countries.json.",
  "tax_help": "All rates are shares of income. tax_neutral pleases and angers nobody. Each point (0.01) above it costs tax_above satisfaction and each point below gives tax_below, within tax_points. tax_cut_asked: the cut that petitions, bargains and rebels ask for.",
  "satisfaction_help": "Satisfaction starts at 50. living_normal is the living standard that counts as 0. living_level multiplies the distance from it, and living_change how much better or worse life is than people are used to. share_points: a point lost for each point of tax above the average of the other estates, and rival_points for each point of power a rival holds above rival_from. privilege_first is what the first privilege is worth, each later one privilege_next times the one before, up to privilege_most, fading over privilege_years. law_points and policy_points multiply opinions from -1 to 1. Laws, policies and memories together stay within memory_points. satisfaction_drift: share of the way it moves each month.",
  "power_help": "An estate weighs its numbers times wealth times awareness, and privilege_weight times that for each privilege. Its land adds more: see owners in land.json. The state weighs state_control of all the estates together, times control and paid officials, and state_soldiers for each soldier's worth.",
@@ -455,6 +455,78 @@
      "description": "They may meet and stop work, and grow more conscious."
     }
    }
+  },
+  "clerisy": {
+   "name": "clerisy",
+   "color": "#4d5a66",
+   "about": "Clergy, teachers, printers, lawyers and physicians. They make no goods and live on what others pay them.",
+   "bodies": {
+    "default": "Convocation",
+    "concord": "Meeting of Ministers",
+    "verhaven": "College of the Learned",
+    "new_armance": "Chapter of the Clergy",
+    "vesh": "Keepers of the Songs",
+    "tolume": "House of Priests and Scribes",
+    "sahvar": "Readers of the Tide"
+   },
+   "policies": {
+    "learning": {
+     "none": -0.6,
+     "few": 0.0,
+     "some": 0.4,
+     "many": 0.7
+    }
+   },
+   "gifts": {
+    "text": "They speak well of you, and their clerks help your officials.",
+    "effects": {
+     "control": 0.05,
+     "officials": -0.15
+    }
+   },
+   "threats": {
+    "text": "They speak against you, and their clerks stop helping your officials.",
+    "effects": {
+     "control": -0.1,
+     "officials": 0.2
+    }
+   },
+   "projects": [
+    "bread"
+   ],
+   "privileges": {
+    "endowments": {
+     "name": "Protected endowments",
+     "keeps_land": true,
+     "leaning": -6,
+     "rivals": [
+      "farmers"
+     ],
+     "effects": {},
+     "description": "Land given to the church can never be sold. Without this, about 2% of it is sold each year."
+    },
+    "tithes": {
+     "name": "Right to tithes",
+     "tithe": 0.06,
+     "leaning": -8,
+     "rivals": [
+      "farmers"
+     ],
+     "effects": {
+      "odd_jobs": 0.1
+     },
+     "description": "Everyone of the state's faith must give 6% of what they earn above the price of food. Part of it returns as alms."
+    },
+    "colleges": {
+     "name": "Chartered colleges",
+     "leaning": 14,
+     "wakes": 0.01,
+     "effects": {
+      "officials": -0.05
+     },
+     "description": "Colleges of law, medicine and letters govern themselves. The clerisy grows more conscious."
+    }
+   }
   }
  },
  "temperaments_help": "What the leader changes. swing: multiplies jumps in satisfaction. wakes: consciousness members gain each month. paid: multiplies what a deal does to its votes. opposes: multiplies its opinion of an issue it is against. saves: multiplies the upkeep of the purse. bargains: multiplies what it pays for a promise.",
@@ -693,5 +765,5 @@
    ]
   }
  },
- "privileges_help": "Under privileges of each estate. effects: what it changes for the country. rivals: estates that resent it. land_pull: multiplies the estate's pull when land changes hands. keeps_land: its land is never sold. keeps_up: its land is kept up even in bad years. no_tax: it pays no tax. A privilege that a land law brings with it has law, the setting in laws.json, and comes and goes with it. rival_loses: share of what the first privilege is worth that each rival loses."
+ "privileges_help": "Under privileges of each estate. effects: what it changes for the country. rivals: estates that resent it. land_pull: multiplies the estate's pull when land changes hands. keeps_land: its land is never sold. keeps_up: its land is kept up even in bad years. no_tax: it pays no tax. A privilege that a land law brings with it has law, the setting in laws.json, and comes and goes with it. rival_loses: share of what the first privilege is worth that each rival loses. Only for the clerisy (see clerisy.json): tithe is the share of spare income that followers of the state's faith must give, and leaning moves the clerisy towards the church (below 0) or the world (above 0)."
 }

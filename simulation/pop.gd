@@ -9,6 +9,7 @@ var id: int
 var culture: String
 var genes: String          ## Code for its portrait. Assimilation changes the customs in it, never the body.
 var ancestry := {}         ## Where its forebears came from, in eighths. See Ancestry.
+var faith := ""             ## What it believes. See FaithMechanic.
 var pop_class: String
 var province: String
 var size: float
@@ -35,7 +36,7 @@ var freedom_fund := 0.0    ## Coins per person an enslaved pop has saved to buy 
 var revolt := 0            ## The rising it takes part in, or 0. See RevoltMechanic.
 var settles := ""         ## The country it is settling stateless land for, while the claim lasts. See ClaimMechanic.
 var way := ""            ## A habit of living it follows, or empty. See WaysMechanic.
-var came_from := ""      ## The nation it left to squat on land without a state.
+var came_from := ""      ## The nation it left to settle land without a state.
 var past := PackedFloat32Array()   ## How many its people were at the end of each of the last months, oldest first.
 
 
@@ -66,6 +67,7 @@ func split_off(people: float, twin: Pop) -> void:
 	size -= people
 	twin.size = people
 	twin.ancestry = ancestry.duplicate()
+	twin.faith = faith
 	twin.job = job
 	twin.owner = owner
 	twin.income = income
@@ -116,4 +118,4 @@ func matches(other: Pop) -> bool:
 	## Small pops of one people and class can join up. The larger one's looks remain.
 	return culture == other.culture and pop_class == other.pop_class \
 		and province == other.province and owner == other.owner and governs == other.governs and revolt == other.revolt and settles == other.settles \
-		and way == other.way and came_from == other.came_from and unit == 0 and other.unit == 0
+		and faith == other.faith and way == other.way and came_from == other.came_from and unit == 0 and other.unit == 0

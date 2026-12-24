@@ -1,6 +1,6 @@
 class_name LawsPanel
 extends VBoxContainer
-## Two pages: the assembly, and every law of the player's country with who is for or against a change. Also petitions and risings.
+## Three pages: the peoples, the assembly, and every law of the player's country with who is for or against a change. Also petitions and risings.
 ## The list of laws comes from "menu" in laws.json, so a new law appears here by itself.
 
 signal order(action: Callable)
@@ -13,6 +13,7 @@ var _grant: Button
 var _risings := VBoxContainer.new()
 var _laws := VBoxContainer.new()
 var _assembly := AssemblyPage.new()
+var _peoples := PeoplesPage.new()
 var _pages := {}     ## Title -> what it shows.
 var _page := "Laws"
 var _page_buttons := HBoxContainer.new()
@@ -37,7 +38,7 @@ func _init() -> void:
 	add_child(_page_buttons)
 	var group := ButtonGroup.new()
 	var laws := VBoxContainer.new()
-	_pages = {"Laws": laws, "Assembly": _assembly}
+	_pages = {"Laws": laws, "Peoples": _peoples, "Assembly": _assembly}
 	for title: String in _pages:
 		var choice := Style.small(Style.button(title, open_page.bind(title)))
 		choice.name = title
@@ -46,7 +47,8 @@ func _init() -> void:
 		choice.size_flags_horizontal = SIZE_EXPAND_FILL
 		_page_buttons.add_child(choice)
 		add_child(_pages[title])
-	_assembly.order.connect(func(action: Callable) -> void: order.emit(action))
+	for page: Variant in [_assembly, _peoples]:
+		page.order.connect(func(action: Callable) -> void: order.emit(action))
 	laws.add_child(_intro)
 	_laws.add_theme_constant_override("separation", 10)
 	laws.add_child(_laws)
@@ -92,8 +94,11 @@ func open_page(title: String) -> void:
 
 func refresh() -> void:
 	var country: Country = state.countries[state.player]
-	_intro.text = "Choose a setting to see what it does and who wants it. " + ("The %s votes on every change." % country.assembly_name if AssemblyMechanic.exists(country) else "You decide alone.")
+	_intro.text = "Choose a setting to see what it does and who wants it. " + ("The %s votes on every change except the border law." % country.assembly_name if AssemblyMechanic.exists(country) else "You decide alone.")
 	_assembly.state = state
+	_peoples.state = state
+	if _page == "Peoples":
+		_peoples.refresh()
 	if _page == "Assembly":
 		_assembly.refresh()
 	_show_petition()
@@ -119,7 +124,7 @@ func _show_risings() -> void:
 		if not state.revolts.has(province.id):
 			continue
 		if _risings.get_child_count() == 0:
-			_risings.add_child(Style.heading("Risings"))
+			_risings.add_child(Style.heading("Revolts"))
 		var text := Style.wrapped("%s: %s" % [province.name, rising_text(state, province)], Style.BAD)
 		_risings.add_child(text)
 		var go := Style.button("Show %s" % province.name, func() -> void: province_chosen.emit(province.id))
@@ -129,13 +134,36 @@ func _show_risings() -> void:
 
 static func rising_text(state: GameState, province: Province) -> String:
 	var revolt: Revolt = state.revolts[province.id]
+	var people := Style.number(RevoltMechanic.people_behind(state, province))
+	var wants := RevoltMechanic.demand_text(state, revolt.demand)
+	if revolt.gathering > 0:
+		return "%s. %s people are preparing to rise in %d days. They want %s. About %d will take up arms. %d soldiers standing here by then will prevent it. There are %d now." % [
+			RevoltMechanic.kind_name(state, revolt), people, revolt.gathering, wants, roundi(RevoltMechanic.would_arm(state, province)),
+			RevoltMechanic.men_to_prevent(state, province), roundi(RevoltMechanic.soldiers_in(state, province))]
 	var both := RevoltMechanic.strength(state, province)
+	if revolt.held:
+		return _held_text(state, province, revolt, both.rebels)
 	var going := "Neither side is winning"
-	if absf(revolt.progress) > state.rules.revolts.ends_at * 0.2:
+	if state.battles.has(province.id):
+		going = "They are in battle with your soldiers" if revolt.country == state.player else "They are in battle"
+	elif absf(revolt.progress) > state.rules.revolts.ends_at * 0.2:
 		going = "The rebels are winning" if revolt.progress > 0.0 else "The rebels are losing"
-	return "%s people have risen. They want %s. Their strength is %d against %d. %s." % [
-		Style.number(RevoltMechanic.people_in(RevoltMechanic.rebels_in(state, province))),
-		RevoltMechanic.demand_text(state, revolt.demand), roundi(both.rebels), roundi(both.defenders), going]
+	return "%s. %s people have risen, %d of them in arms. They want %s. Their strength is %d against %d. %s. Soldiers who beat them in battle end the revolt." % [
+		RevoltMechanic.kind_name(state, revolt), people, roundi(RevoltMechanic.men_in_arms(state, revolt)), wants, roundi(both.rebels), roundi(both.defenders), going]
+
+
+static func _held_text(state: GameState, province: Province, revolt: Revolt, strength: float) -> String:
+	var country: Country = state.countries[province.owner]
+	var party := RebellionMechanic.party_of(state, province)
+	var lines := ["%s. Rebels hold %s, with %d%% of the people of %s." % [RevoltMechanic.kind_name(state, revolt), RebellionMechanic.names_of(party),
+		roundi(RebellionMechanic.share_held(country, party) * 100.0), country.name]]
+	lines.append("They want %s." % RevoltMechanic.demand_text(state, party.lead.demand))
+	lines.append("Taxes from here: -100%.")
+	lines.append("In %d months %s." % [RebellionMechanic.months_left(state, party), RebellionMechanic.prize_text(state, country, party, party.scale)])
+	lines.append("%d rebels stand here with a strength of %d. Soldiers who beat them take the province back." % [roundi(FortMechanic.men_in(RevoltMechanic.bands_at_home(state, revolt))), roundi(strength)])
+	if revolt.target != "":
+		lines.append("Their army marches on %s." % state.provinces[revolt.target].name)
+	return "\n".join(lines)
 
 
 func _show_law(kind: String) -> void:
@@ -143,10 +171,14 @@ func _show_law(kind: String) -> void:
 	var country: Country = state.countries[state.player]
 	var now := PoliticsMechanic.current(state, country, kind)
 	var law: String = _looked_at.get(kind, now)
+	var choices := PoliticsMechanic.choices(state, country, kind)
 	row.title.text = "%s: %s" % [state.laws.menu[kind].name, state.laws[kind][now].name]
 	for button: Button in row.buttons.get_children():
 		button.set_pressed_no_signal(button.name == law)
+		button.visible = String(button.name) in choices
 	row.about.text = state.laws[kind][law].description + _numbers(kind, country)
+	if PoliticsMechanic.kept_law(state, country, kind) != "":
+		row.about.text += " " + state.laws.societies[country.society].why
 	row.enact.visible = law != now
 	row.sides.visible = law != now
 	row.compensate.visible = false
@@ -163,7 +195,9 @@ func _show_law(kind: String) -> void:
 		if row.compensate.button_pressed:
 			cost = owed
 	var name: String = state.laws[kind][law].name
-	if not AssemblyMechanic.exists(country):
+	if PoliticsMechanic.is_by_order(state, kind):
+		row.sides.text += "\nYou can change this at any time, without a vote."
+	if not AssemblyMechanic.exists(country) or PoliticsMechanic.is_by_order(state, kind):
 		row.enact.text = "Enact: %s" % name
 		row.enact.disabled = country.treasury < cost
 		return
@@ -177,7 +211,7 @@ func _show_law(kind: String) -> void:
 
 func _order_law(kind: String, law: String, pay: bool) -> String:
 	var country: Country = state.countries[state.player]
-	if AssemblyMechanic.exists(country):
+	if AssemblyMechanic.exists(country) and not PoliticsMechanic.is_by_order(state, kind):
 		return Commands.bring_issue(state, country.id, {"asks": "law", "kind": kind, "law": law, "compensate": pay})
 	return Commands.change_law(state, country.id, kind, law, pay)
 
@@ -196,6 +230,8 @@ func _numbers(kind: String, country: Country) -> String:
 	match kind:
 		"land":
 			return _land_grants(country)
+		"border":
+			return _beyond_the_border(country)
 		"meetings":
 			var law: String = _looked_at.get("meetings", country.meeting_law)
 			return " %s %+d%%. Satisfaction of every estate %+d." % [state.estate_rules.effect_words.control, roundi(state.laws.meetings[law].control * 100.0),
@@ -209,23 +245,87 @@ func _numbers(kind: String, country: Country) -> String:
 			return " %s people here are enslaved." % Style.number(enslaved) if enslaved > 0.0 else ""
 		"slave_trade":
 			return _captives(country)
+		"faith":
+			return _faith_law(country)
 		"castes":
 			return _limits(country)
+		"peoples":
+			return _standings(country)
 	return ""
+
+
+func _standings(country: Country) -> String:
+	## Who would move, and how angry it would make them, if this setting became the law.
+	var law: String = _looked_at.get("peoples", country.peoples_law)
+	var text := ""
+	if law != country.peoples_law and country.first_people != "":
+		var change := StandingMechanic.points(state, country, "primary", law) - StandingMechanic.points(state, country, "primary")
+		text += "\n%s: militancy %+.1f." % [state.cultures[country.first_people].name, change]
+	var shares := StandingMechanic.shares(state, country)
+	var cultures: Array = shares.keys().filter(func(culture: String) -> bool: return shares[culture].share >= 0.01)
+	cultures.sort_custom(func(a: String, b: String) -> bool: return shares[a].people > shares[b].people)
+	for line in EffectMechanic.standing_lines(state, country, cultures, country.first_people, law, country.exceptions):
+		text += "\n" + line
+	return text
 
 
 func _land_grants(country: Country) -> String:
 	## Whose privilege the setting on show is.
 	var law: Dictionary = state.laws.land[_looked_at.get("land", country.land_law)]
-	if not law.has("estate"):
-		return " It is nobody's privilege."
-	var privilege: Dictionary = state.estate_rules.estates[law.estate].privileges[law.privilege]
-	var text := " It counts as a privilege of the %s, who gain weight for as long as it lasts." % EstateMechanic.name_of(state, law.estate)
-	for effect: String in privilege.effects:
-		text += " %s %+d%%." % [state.estate_rules.effect_words[effect], roundi(privilege.effects[effect] * 100.0)]
+	var text := " It is nobody's privilege."
+	if law.has("estate"):
+		var privilege: Dictionary = state.estate_rules.estates[law.estate].privileges[law.privilege]
+		text = " It counts as a privilege of the %s, who gain weight for as long as it lasts." % EstateMechanic.name_of(state, law.estate)
+		for effect: String in privilege.effects:
+			text += " %s %+d%%." % [state.estate_rules.effect_words[effect], roundi(privilege.effects[effect] * 100.0)]
 	text += " Speed at which people clear land %+d%%." % roundi((law.clearing - 1.0) * 100.0) if law.clearing != 1.0 else ""
 	text += " Speed at which they improve fields %+d%%." % roundi((law.improving - 1.0) * 100.0) if law.improving != 1.0 else ""
+	text += " Grain from each field %+d%%." % roundi(law.soil * 100.0) if law.has("soil") else ""
 	return text
+
+
+func _faith_law(country: Country) -> String:
+	## What the setting on show does, and how many people it touches.
+	var law: Dictionary = state.laws.faith[_looked_at.get("faith", country.faith_law)]
+	var people := FaithMechanic.in_country(country)
+	var total := 0.0
+	for faith: String in people:
+		total += people[faith]
+	var text := " The state follows the %s. %s of the people have another faith." % [FaithMechanic.name_of(state, country.faith), Style.share(total - people.get(country.faith, 0.0), total)]
+	if law.get("anger", 0.0) > 0.0:
+		text += " Militancy of other faiths up to %+.1f." % law.anger
+	if law.get("devout_anger", 0.0) > 0.0:
+		text += " Militancy of the state's own faith up to %+.1f where other faiths are strong." % law.devout_anger
+	if law.get("extra_tax", 0.0) > 0.0:
+		text += " Tax on other faiths %+d%%." % roundi(law.extra_tax * 100.0)
+	if law.get("conversion", 1.0) != 1.0:
+		text += " Speed of conversion to the state's faith %+d%%." % roundi((law.conversion - 1.0) * 100.0)
+	if law.get("arrivals", 1.0) != 1.0:
+		text += " Newcomers of other faiths %+d%%." % roundi((law.arrivals - 1.0) * 100.0)
+	if law.get("control", 0.0) != 0.0:
+		text += " Control %+d%% where everyone shares the state's faith." % roundi(law.control * 100.0)
+	if law.get("bars_office", false):
+		text += " Only the state's faith may hold office."
+	return text
+
+
+func _beyond_the_border(country: Country) -> String:
+	## What the setting on show does, with today's numbers.
+	var law: Dictionary = state.laws.border[_looked_at.get("border", country.border_law)]
+	var rules: Dictionary = state.settling_rules
+	var text := ""
+	if law.leaves != 1.0:
+		text += " People who settle beyond the border %+d%%." % roundi((law.leaves - 1.0) * 100.0)
+	if law.has("welcome_where_settled"):
+		text += " Welcome when you claim land your people have settled %+d." % int(law.welcome_where_settled)
+	if law.get("leaves_alone", false):
+		text += " After %d years, settlers who number %d or more in a province write their own laws. They stop counting as your people, and welcome there %+d." % [int(rules.own_laws.years), int(rules.own_laws.people), int(rules.own_laws.welcome)]
+	if law.get("forbids", false):
+		var men := SettlingMechanic.soldiers(state, country)
+		var needed := SettlingMechanic.soldiers_needed(state, country)
+		text += " With your %d soldiers, %d%% of settlers are turned back. With %d soldiers, %d%% are." % [roundi(men),
+			roundi(lerpf(rules.forbidden.without_soldiers, rules.forbidden.most, clampf(men / maxf(needed, 1.0), 0.0, 1.0)) * 100.0), roundi(needed), roundi(rules.forbidden.most * 100.0)]
+	return text + "\nTrust of native peoples moves towards %s. It is %s now, and is added to the welcome in every claim." % ["%+d" % int(law.trust) if law.trust != 0 else "0", "%+d" % roundi(country.trust) if roundi(country.trust) != 0 else "0"]
 
 
 func _captives(country: Country) -> String:

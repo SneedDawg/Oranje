@@ -10,6 +10,7 @@ A strategy game set in the 1650s. You rule the Commonwealth of Merrow: five prov
 | `simulation` | The rules of the game |
 | `ui` | The map and panels |
 | `map`, `portraits` | Pictures the game draws with |
+| `music` | The tracks and their credits |
 | `tests` | The automatic tests |
 
 Godot makes a hidden `.godot` folder when you first open the project. It is not kept on GitHub.
@@ -23,11 +24,11 @@ Godot makes a hidden `.godot` folder when you first open the project. It is not 
 | --- | --- |
 | Space | Pause or play |
 | 1 to 5 | Speed |
-| Space, while a notice is up | Close it and carry on |
+| Space, while a notice has the game paused | Nothing. Use the buttons on the notice |
 | Left-click a province | Show it on the right |
 | Mouse wheel | Zoom |
 | Drag the map, or arrow keys | Move the map |
-| Left-click a unit, then right-click a province | Send it there, by road or by ship |
+| Left-click soldiers or ships on the map, then right-click a province | Send that unit there, by road or by ship. Click the same army again for its next unit |
 
 - **Clear land** on the Land page of a province. The table shows the price and the room it makes for farmers. Fields are not built any more.
 - **Build** works with the +100 buttons on the People or Buildings page of a province. The price is in brackets.
@@ -37,10 +38,11 @@ Godot makes a hidden `.godot` folder when you first open the project. It is not 
 - **Rally points:** press **Make this a rally point** in any of your provinces. New units go to the nearest one when they are ready. **Gather everyone** in the Armies tab calls in the rest.
 - **Trade** tab: tariffs, embargoes, export bans, what your homeland pays, and who you trade with.
 - **Laws** have their own tab. Choose a setting to read what it does and who is for or against it, then bring it to the assembly. The **Assembly** page shows the next meeting, its issues and how the vote would go. Risings show up there too.
-- **Militancy and consciousness** are the last two columns of the pop list. Choose a pop to see what makes it angry. Both also have a map mode, and a red flag marks a province in revolt.
+- **Militancy and consciousness** are the last two columns of the pop list. Choose a pop to see what makes it angry. Both also have a map mode, as has **Faith**, and a red flag marks a province in revolt.
 - **Who came and left:** the Nations tab shows who came and left last year.
 - **The granary** is in the State tab, and taxes are in the Estates tab. Click a culture born during the game in the State tab to rename it.
 - **Notices:** risings, the end of slavery and new peoples stop the game and show a card over the map. Petitions show a card without stopping it. **News settings**, above the news list, changes this for each kind of news, and **Important news only** hides the routine lines. Click a line of news to go to the place or people it is about.
+- **Music:** the note at the top right opens the player, with volume, track list and credits. It remembers the volume and the last track.
 - **Map modes** are under the map: nations, terrain, land worth, fields, landowners, culture, living standard, population and control. Stars are capitals and squares are governors. Colonizers are painted solid, native states are striped, and land without a state is bare.
 - **Nations** tab: any country's people, laws, treasury and recent news. Clicking a province chooses its country.
 - Hover over a job's name to see what it makes and uses.
@@ -78,12 +80,18 @@ Everything is in the `data` folder, much like Victoria 2's `common` folder. Any 
 
 | File | What is in it |
 | --- | --- |
-| `goods.json` | The 24 goods and their base prices |
+| `music.json` | Tracks and their credits. To add one, put an .ogg file in the `music` folder and add its entry here |
+| `goods.json` | The 25 goods and their base prices |
 | `jobs.json` | Production: what each job makes and uses. Wool, fiber crops and cotton can all be woven in the same cloth works |
-| `classes.json` | The six classes, their colours in graphs, what they buy and what they make at home |
+| `classes.json` | The seven classes, their colours in graphs, what they buy and what they make at home |
 | `cultures.json` | Names, colours, gene codes, prized traits and encyclopedia text |
 | `ways.json` | Habits of living that peoples bring, teach and forget |
-| `moments.json` | The hard choice each settler people brings, and what every answer changes |
+| `faiths.json` | The faiths, who follows them, which are related, the faith of each state, and how fast people convert |
+| `revolts.json` | The nine kinds of revolt, how likely they are, and what sparks and ends them |
+| `events.json` | Events: when each can come, its text, and what every answer changes |
+| `decisions.json` | Decisions: when each is listed, what it needs, and what it changes |
+| `customs.json` | Old customs: what each one holds back and which estate defends it |
+| `standing.json` | How the state treats peoples, what charters can hold, and what each costs |
 | `encyclopedia.json` | The sentences used to describe peoples born during a game |
 | `laws.json` | Every law, which ones the Laws tab shows, and what each group thinks of them |
 | `castes.json` | Names of the castes between distant peoples |
@@ -94,15 +102,16 @@ Everything is in the `data` folder, much like Victoria 2's `common` folder. Any 
 | `public_works.json` | Road levels, governors, travel speeds, and how control fades |
 | `land.json` | Fields, woods, clearing, upkeep, soil and who owns the land, with each province's measured size, trees, marsh, slopes and rain |
 | `assembly.json` | Who has seats, how opinions and votes are counted, and what dissolving costs |
-| `estates.json` | The five estates: who belongs to them, what they want and how each is taxed |
 | `claims.json` | How nations claim land without a state: costs, time, and what makes people welcome or refuse them |
 | `histories.json` | What the encyclopedia tells about each nation before the game starts |
+| `clerisy.json` | Who pays the Clerisy, how many learned people the state can pay, and what makes them clerical or secular |
 | `hospital.json` | The light and hospital of Saint Orlane: dues, gifts, wages and physicians |
 | `rulers.json` | How each computer-run country behaves |
 | `homeland.json` | What the Old World buys and sells, its prices, and how fast it grows |
 | `arrivals.json` | Who comes by ship from the Old World, where and when |
 | `slave_trade.json` | The price, credit and deaths in the trade in captives, and which peoples are sold |
 | `units.json` | Kinds of army unit, what they cost and what they carry |
+| `diplomacy.json` | Standing, trust, agreements, gifts and threats, and how computer nations choose |
 | `war.json` | Battles, frigates, occupation, war score and peace |
 | `sea_tiles.json` | The tiles of the sea: names, neighbours and coasts. Names can be changed freely |
 | `sea.json` | Distances between coasts. Measured from the map, not meant for editing by hand |
@@ -183,7 +192,29 @@ All the numbers are in `claims.json`.
 
 - Pops move to the next province or by sea to another coast, if their class would live better there. Crossing a border or the sea makes a move less likely. The rates are under `migration` in `rules.json`.
 - The immigration law decides who may come. **Kindred** lets in peoples up to 20% different from the first people, and any people already living there.
-- Poor working people may also settle on empty stateless land. The land stays unclaimed. People already there do not move out.
+- People move this way for wages. They move for land by the rule below.
+
+### Settling
+
+Free people leave for new land by themselves. The numbers are in `settling.json` and the rule is `simulation/mechanics/settling.gd`.
+
+- **One rule for everyone:** each month a few look at the provinces next door and at the one you pay to settle. They compare living standard, empty land, soil, roads and harbours, kin, and how much of the land belongs to those who farm it. They go if the new place is better by more than the journey costs.
+- **Families** of farmers and labourers go when land or work is short. Fields are cleared for most of them as they arrive, and the land law decides who owns those fields. Under **Whoever clears it owns it** they go more often.
+- **Towns:** where land is granted to whole towns, up to three pops leave together and found a new town.
+- **Younger sons** of the gentry start estates inside the nation, with savings and workers: landless people first, otherwise people they own. They do so more often under **Large grants**.
+- **Merchants** open a trading post where people live and nobody trades yet, also among settlers beyond the border.
+- **Squatting** (Wendlowers) makes people two and a half times as eager, and they like empty land even in good times.
+- The **Settlers** map shows where people came for land in the last year, and the nation that settlers beyond the border left.
+
+### The border law
+
+One law for every people, in the Laws tab. You can change it at any time without a vote. Its settings are under `border` in `laws.json`.
+
+- **Protected:** half as many people again settle beyond the border, and land they live on is easier to claim. Native peoples come to trust you less. A neighbour beside whose land 200 of them live has a just cause for war.
+- **Tolerated:** nothing changes at first. After ten years, 200 or more settlers in a province write laws of their own and stop counting as yours.
+- **Forbidden:** soldiers turn settlers back, 25 men for each border province to stop nearly all. Native peoples come to trust you more. Farmers, labourers and squatters resent it.
+- **Trust** is added to the welcome of every claim and moves over about five years, so a quick change of law does not win a claim.
+- **Quarrels:** settlers and native peoples fall out faster the more settlers there are and the fuller the land. At 100 they fight. You are asked what to do at most once in ten years, and otherwise the border law decides. Computer nations always follow their border law.
 
 ### The sea
 
@@ -199,17 +230,38 @@ All the numbers are in `war.json`. Open the **Nations** tab to declare war, foll
 
 - **Aims:** one province within your reach, or a payment. A cause is just if your kin live there, if you lost it before, or if you want payment from a nation that embargoes you. Without one your people are angry for as long as the war lasts.
 - **Battles:** hostile units in the same province fight every day. Men, supply, morale, ground and luck decide it. A side whose morale breaks falls back, and lays down its arms if it is surrounded.
-- **Occupation:** soldiers alone in an enemy province take it over in about 75 days. The owner loses all control there. Striped land is occupied.
+- **Occupation:** soldiers alone in an enemy province take it over in about 30 days, and longer where there are defences. The owner loses all control there. Striped land is occupied.
+- **Defences** are built in steps on the Roads page of the Province tab. A stockade adds 7 days to the time an enemy needs to occupy the province, and bunkhouses bring that to 14. A fort with soldiers inside stops occupation altogether until it falls. The steps, costs and rules are under `defences` in `public_works.json`.
+- **Forts:** send up to three companies inside with **Man the fort** in the Armies tab. An enemy with twice as many men outside surrounds the fort, and its food then lasts six months. **Storm the fort**, on the province's page, attacks at once, but the garrison fights at three times its strength. Stormers whose morale breaks go back to their camp. When a fort falls its garrison is lost, and the enemy can begin to occupy the province. A field army that drives the besiegers off saves it, and the stores fill up again in three months. An empty fort only slows an enemy like bunkhouses. Armies can march past a fort. Against rebels in its own province the garrison comes out to fight.
+- **Allies** in one battle share the enemy's blows, so three small armies fight as well as one large one.
 - **Frigates** are built like units, in a province with Docks, and take timber, cloth and iron. Right-click a sea tile to send one there. On **patrol** it raises your presence, fights enemy ships, catches troopships and blockades. At rest in a tile with your docks it is repaired.
 - **Blockade:** an enemy patrol that you have no ships against. It cuts trade by up to 80%, slows your control across that water and stops supplies by sea.
-- **Peace:** the war score runs from -100 to 100. At 60, once you have held the province for three months, you can impose what you want. Below that the other side may agree. A truce lasts five years.
-- **Computer nations** leave everyone alone for the first three years. Their appetite is `war` in `rulers.json`.
+- **Peace:** the war score runs from -100 to 100 and is a budget. Every demand has a cost, such as a province, a payment, a treaty or passage. The demands together may not pass your score. At 60, once you have held the aim for three months, you can impose them. Below that the other side may agree. A province's price follows its people, land and buildings next to the average province, and a capital costs more. The lowest price is 33, so one war takes three provinces at most. Hold the pointer over a price to see its parts. Prices are under `demands` in `war.json`. When the map gets more provinces, lower `base`, `value` and `least` there.
+- **Truce:** five years, and one more for every 10 points of demands. Breaking it costs 40 trust and doubles your people's anger. Computer nations never break one.
+- **Allies:** a war has a leader and helpers on each side. Only the leaders make peace, though a helper can leave alone.
+- **Landings:** in a war, ships bound for any coast that is not yours take 45 days to gather and cost 2.5 times the fare. Units wade ashore on enemy land with at most 60% morale. Units bound for the same coast from the same harbour sail together. New orders before they sail lose the fare. The numbers are under `landing` in `war.json`.
+- **Computer nations** leave everyone alone for the first three years. Their appetite is `war` in `rulers.json`. Before attacking they weigh the land against distance, money, enemy strength, enemy ships and the control they could keep (`weighing` in `war.json`). They never attack for a province they could hold at less than 30%. A rival, bad standing, a closed market, broken promises, and a weak nation that nobody protects all make war more likely. The first, third and fourth can also bring a war for a payment instead of land. For a landing they gather at least four companies in one harbour, stay in port while enemy frigates patrol the way without their own there, and wait two years between attempts (`expedition`).
 - **Saint Orlane:** if it is attacked, the light goes out for everyone and its physicians never visit the attacker again.
+
+### Diplomacy
+
+All the numbers are in `diplomacy.json`. Open the **Nations** tab and choose a nation. The **Diplomacy** map shows who stands where.
+
+- **Standing** is how one nation feels about you, from -100 to 100. Shared peoples, agreements, trade and gifts raise it. Slavery, embargoes and conquest lower it.
+- **Trust** is how far everyone believes your word, from 0 to 100. Broken agreements and abandoned allies lower it, and it returns slowly.
+- **Safety:** Non-aggression Pact, alliance, guarantee and passage for armies. An ally who is attacked calls you, and refusing costs trust.
+- **Protectorate:** you defend it and decide its wars and alliances. It pays 5% of its taxes. You must be twice as strong.
+- **Tributary:** it pays 10% of its taxes and runs itself. You must be 1.5 times as strong. Either kind comes from an offer or a peace, and tribute also from a threat.
+- **Liberty Desire** runs from 0 to 100 for each subject. Consciousness, militancy, tribute, bad standing and its own strength raise it. At 50 it pays half its tribute and stays out of your wars. At 75 a tributary stops paying and a protectorate demands its freedom. Refusing means war. The numbers are under `liberty`, and the code is in `subjects.gd`.
+- **Trade:** commercial treaty, sole buyer, joint embargo, customs union and subsidy.
+- **Single actions:** gift, threat, buying a province, giving up a claim and mediating in a war.
+- **Answers** add up reasons, and the panel shows each with its points before you ask.
+- **Computer nations** take at most one step a year. They seek an ally when a stronger neighbour frightens them. Each may also see one nation of similar strength as its rival, which lowers standing between them by 25 (`rivals`). They do not send threats or gifts, buy land or mediate.
 
 ### Armies
 
 - **Moving:** a march takes 20 days a province. Units can enter your land, stateless land and the land of an enemy. They go by ship when that is at least 15 days quicker.
-- **Ships:** 100 coins a unit. Docks load 5 units a month and an open beach 1. A unit at sea moves from tile to tile. Give it a new order to turn it around. A ship carries food for 2 months.
+- **Ships:** 100 coins a unit and 4 more for each day of sailing. Gathering the ships takes 10 days, and 0.15% of the men die each day at sea. Docks load 5 units a month and an open beach 1. A unit at sea moves from tile to tile. Give it a new order to turn it around. A ship carries food for 2 months.
 - **Food:** marching units eat up to half as much again, and the state pays for the extra. Supplies from home arrive in full within two provinces of your land. Each province further loses a fifth. Ships also land supplies on open coasts, more where you have presence.
 - **Supply units** carry grain, gunpowder and weapons, and share them with your units in the same province. They fill up where supplies from home can reach them.
 - **Foraging** takes food from the province a unit is in. The people there go short by the same amount. The land runs out, and recovers over about a year.
@@ -235,21 +287,48 @@ All the numbers are in `war.json`. Open the **Nations** tab to declare war, foll
 
 A way is a habit, not a trait in the blood. A people starts with the one named under `way` in `cultures.json`. Neighbours in the same province can learn it, and a people can forget it where few still live by it. Every number is in `ways.json`, and the rules are in `simulation/mechanics/ways.gd`. The province panel shows who lives by what.
 
-- **Squatting** (Wendlowers): each year some of them move to land next door without a state. The more of them live there, the more welcome your nation is if you claim it. The peoples who were there first dislike that nobody asked, which lowers the welcome a little and angers them when the claim succeeds.
+- **Squatting** (Wendlowers): they settle empty land more eagerly than anyone else. See Settling. The more of them live in a province without a state, the more welcome your nation is if you claim it. The peoples who were there first dislike that nobody asked, which lowers the welcome a little and angers them when the claim succeeds.
 - **Common purse** (Halmric): farmers, labourers and artisans pool their money each month, and farm 10% better. The village owns its land as one, so none of it is sold. They never rise above artisans and refuse to bear arms, though they will go as porters.
 - **Ash farming** (Metsalen): each April they may burn woods for fields. The land law decides who owns the new fields. The grain is rich for three years, poor after seven, and the woods return after 25.
 - **Shore whaling** (Arrazti): a coast where they live can have a whaling station, which makes lamp oil. Each of them keeps two people at work there. The hospital of Saint Orlane buys the oil for its light.
 
-### Hard choices
+### Events and decisions
 
-Each settler people brings one choice to a nation, once. The game pauses and a card shows every answer with its effects. You can decide later in the **State** tab, where your earlier answers are also kept. After 12 months without an answer the default is taken. Two choices are at least two years apart.
+**Events** happen to a nation when their conditions hold. The game pauses and a card shows every answer with its effects. You can decide later in the **State** tab, where your earlier answers are also kept. After 12 months without an answer the default is taken. Two choices are at least two years apart, except after a revolt that takes the state. **Decisions** are listed in the State tab with what they need, and never pause the game. Both share the same conditions (`simulation/mechanics/conditions.gd`) and effects (`effects.gd`). Neither names a country, so any nation can meet them.
 
-- **Smoke** (Metsalen): when ash farmers burn a wood that timber workers used. Forbid burning, allow it, or pay wardens to keep them out of the timber.
-- **The oak and the charter** (Arrazti): when 200 of them live with you. Swear to their charter, refuse, or pay them to drop it. A sworn oath can be broken later in the State tab, and that costs far more than refusing. They pay half of whatever tax their estate pays.
-- **The empty muster** (Halmric): when 300 people share a purse and you have soldiers or a war. Make them serve, excuse them, or take a fee.
-- **Cabins** (Wendlowers): when 100 of your people squat on land where others live. Back them, call them home, or look away.
+- **A majority asks to lead:** a people that has been over half of the population for five years asks for the state. Refused, its consciousness rises by 0.01 every month for as long as the refusal stands, and its rebels want the state itself.
+- **A people asks for a charter:** any Tolerated or Accepted people with 5% of the country or half of a province.
+- **Smoke:** when ash farmers burn a wood that timber workers used.
+- **A quarrel over the border:** when your settlers and native peoples are about to fight on land without a state. Send arms, call the settlers home, or stay out of it.
+- **Decisions:** make a majority the primary people, offer a charter, break one.
 
-Promises made to a people are listed under **Rights of peoples** in the Estates tab. Texts, triggers and numbers are in `moments.json`. Computer-run nations answer by how far they listen (`listens` in `rulers.json`). The rules are in `simulation/mechanics/moments.gd`.
+Computer-run nations answer by how far they listen (`listens` in `rulers.json`), and look at the decisions once a year.
+
+To add an event, copy one in `events.json`. The help lines at the top name every condition and effect.
+
+### Old customs
+
+Some countries keep customs from before the modern age. Each is one handicap that one estate likes. `customs.json` describes them, and `customs` in `countries.json` says who has which, so any country can be given any of them.
+
+- **Lords' levies** (Vesh): soldiers fight 20% weaker.
+- **Common fields** (Vesh): people clear land 20% slower.
+- **Separate cities** (Tolume): control fades over half the distance.
+- **Hereditary trades** (Sahvar): people change class 50% slower.
+
+The decision to end a custom is in the State tab. It costs 0.4 coins for each free person and angers the estate that likes it. Ten years must pass before the next one. Computer rulers end theirs too, sooner if they are rich and listen to their people. The rules are in `simulation/mechanics/customs.gd`.
+
+### The standing of peoples
+
+- **Standing:** every people is Outlawed, Disfavoured, Tolerated, Accepted or Primary. It sets militancy, tax, seats, which classes they may enter and whether more of them may come. The law of peoples decides by kinship to the primary people, and **Laws, Peoples** can name exceptions. An assembly votes on both.
+- **Primary people:** changes when a majority is given the state by an event or a decision, or takes it in a revolt.
+- **Charters** are an exchange. A people serves the state with one duty, and the state protects them and their ways. While it lasts they keep their faith, customs and trade, and the faith law does not touch them. They also hold one to three rights in one province. The more rights, the more they owe (`service_by_rights`). Neighbours resent it.
+- **Duties:** soldiers who raise their own companies when war comes, sailors, a border guard, a fixed payment, or settlers who go wherever you send them.
+- **A new home:** a charter can name a province where they do not live yet. Some of them are invited there at once, and they have ten years to settle it.
+- **Breaking a charter** costs far more than refusing it. Lowering their standing below Tolerated breaks it too. Losing their land to another nation ends it and angers them.
+- **Sending a people to a province** (Laws, Peoples): invite them with a grant of 4 coins each, and those who expect a better life go. An Outlawed or Disfavoured people can be moved by force. That is quicker and cheaper, but 5% die, and the whole people remembers it for 15 years. You can send three peoples at once.
+- **Fish:** fisheries stand on every coast. A few coasts are rich in fish.
+
+The rules are in `standing.gd`, `charters.gd` and `resettling.gd`, the numbers in `standing.json` and under `peoples` in `laws.json`.
 
 ### Slavery
 
@@ -265,7 +344,8 @@ Promises made to a people are listed under **Rights of peoples** in the Estates 
 - **Debt:** a buyer pays a third at once and owes the rest over five years. After a year of missed payments the lenders sell the people it holds to other owners. With nobody left to sell, the debt is lost and the owner is ruined.
 - **Sales between owners:** people left without work are sold to another owner in the country who has work for them. They move with the sale.
 - **Import law:** Open, Taxed or Banned, under `slave_trade` in `laws.json`. Everything else about buying is in `slave_trade.json`.
-- Gentry who own people do not move to countries that would free them.
+- Gentry who own people do not move to countries or provinces that would free them.
+- **Forbidding it in one province:** the button is on the People page of a province. No enslaved people can be brought in or bought there. Owners who already hold people there have to sell them to gentry in your other provinces, and the gentry lose satisfaction. Each ban takes 1 point from the satisfaction of the country's gentry on poor land and up to 4 where cash crops pay well, at most 10 for all bans. The militancy of the gentry who live there rises by 0.2 to 0.8 in the same way. Gentry next door feel 40% of that. No vote is needed. Computer nations do this in provinces with few people, weak control, no soldiers and no stockade or fort. The numbers start with `ban_` under `slavery` in `rules.json`, and `slavery_` under `rulers`.
 
 ### Laws
 
@@ -285,13 +365,15 @@ The Land page of the Province tab shows both. The numbers are in `data/land.json
 - **Soil:** resting and manure keep it good. Farming everything without improving wears it out.
 - **Owners** hold shares of a province's land, counted by what it earns. Free workers pay 40% of what they earn on other people's land as rent. About 2% changes hands each year, and goes to those with money to spare.
 - **Too much land in few hands** angers farmers and labourers. `starts` says what each nation puts up with. People without land or work are angrier still, twice as much once they are more than 30% for a year.
-- **Land law** decides who gets new land and how fast it is cleared. It is one of the laws in `laws.json`. Every setting except No land law is also a privilege of one estate.
+- **Land law** decides who gets new land and how fast it is cleared. It is one of the laws in `laws.json`. Every setting except No land law and Traditional uses is also a privilege of one estate.
+- **Traditional uses:** the land law of tribal societies. Villages hold all land in common, clear 40% slower, improve 60% slower and rest their fields, so the soil settles 5 points higher. Neither the state nor an estate can pay for clearing. Land that others already own returns to the villages by about 2% a year.
+- **Who is tribal** is set by `"society": "tribal"` in `countries.json`. `societies` in `laws.json` says which laws such a society keeps. No vote, order, petition or rising can change them. A later modernization reform only has to change `Country.society`; after that the land law can be changed like any other.
 
 ### Estates
 
 The Estates tab shows them. Everything is in `data/estates.json`, with an explanation above each part.
 
-- **Who belongs:** every free person, by class: gentry, merchants, craftsmen, farmers and labourers.
+- **Who belongs:** every free person, by class: gentry, merchants, Clerisy, craftsmen, farmers and labourers.
 - **Taxes:** each estate has its own rate, from 0% to 30%. Starting rates are in `countries.json`: `tax` for all, and `"taxes": {"gentry": 0.05}` for an exception. Computer rulers move within `lowest_tax` and `highest_tax` in `rulers.json`.
 - **Power** adds up to 100% together with the state. An estate counts its numbers times wealth and awareness, and 20% more for each privilege. The state counts control, paid officials and soldiers.
 - **Satisfaction** starts at 50. Causes are taxes, living standards, fair shares, privileges, and laws and memories. The numbers are under `rules`.
@@ -315,23 +397,62 @@ The Assembly page of the Laws tab shows it. The numbers are in `data/assembly.js
 - **The game stops** one month before a vote only if a privilege, a land or slavery law, or a large tax cut is about to pass and you have not supported it. Change this under News settings.
 - **Petitions** come only where there is no assembly. Ultimatums still come everywhere.
 
+### Faiths
+
+Fifteen faiths are in `faiths.json`. Every pop has one and every state follows one. The rules are in `simulation/mechanics/faith.gd`.
+
+- **The faith law** has three settings. *One faith only* angers other faiths most and converts them fastest. *Tolerated, but taxed* takes 3% more from them. *Free worship* brings more newcomers of other faiths, but angers devout people of the state's faith where others are strong. Related faiths mind less.
+- **Conversion:** people take up a faith that is common around them, and the state's faith gains from its law.
+- **Office:** under the first two settings only the state's faith may govern provinces and sit in the assembly.
+- **The state's faith** can change by a decision in the State tab, once another faith is over 50% of the population. It makes zealot revolts more likely for a year.
+- Enslaved people have a faith, but the law on it adds nothing to their anger.
+
 ### Militancy and consciousness
 
 Both run from 0 to 10, and every number is in `rules.json` under `unrest`, `petitions` and `revolts`.
 
 - **Militancy** is how angry a pop is. Hunger, poverty, falling living standards, high taxes, bad laws, being enslaved and deadly work each add points. Good living takes some away. A pop moves slowly toward the total.
 - **Consciousness** is how clearly it sees a cause and a remedy. Towns, workshops, service in the army, free land next door and news of risings raise it. It fades very slowly.
+- **Slights and consciousness:** anger over a people's standing and over the marriage and ancestry laws counts 25% at consciousness 0 and 100% from 6. This holds for every people except the state's first people.
+- **Headmen:** a people that fills over half of a province, and is not the state's first people, is led by its own headmen there. Its militancy is 1 lower, it feels half the anger over the faith law, and it pays 10% less tax. This ends if its land was taken, its estate's tax is above 20%, its faith is forbidden, or it is outlawed. A charter takes its place. No state is named anywhere in this rule.
+- **Garrisons:** computer-run states keep one company for every 5,000 people who are enslaved or have a low standing, up to six (`garrison` in `war.json`).
+- **Asking for the state:** a majority asks to become the primary people only when its average consciousness is above 5.
+- **Causes kept apart:** every cause belongs to a kind of revolt, or to none. The Province tab adds them up for the people there. `KINDS` in `simulation/mechanics/unrest.gd` lists them, and `cause` in the menu of `laws.json` does so for each law.
 - **Slow work:** above 4 militancy, workers do up to a third less. Angry gentry and merchants hold back taxes instead.
 - **Food riots:** hungry people above 5 militancy take grain without paying.
 - **Petitions** come from people who are aware but not yet desperate. Granting one calms them and does what they ask, at the normal price of the law. Refusing or ignoring it angers them, and they ask again after five years.
-- **Risings** can start above 7.5 militancy with at least 150 people. Rebels stop working and pay no tax. Each month their strength is compared with the soldiers, gentry and calm free people there. The Province tab shows both numbers. March soldiers in, give the rebels what they want, or wait. If they win, enslaved people go free, and others force their demand and take coins.
-- After a rising, a province stays quiet for eight years.
+- **Risings** can start above 7.5 militancy with at least 150 people. Free people also need to be 20% of the free people in the province. First comes a warning: 45 days in which the province shows a plain flag and its people still work. The news and the Province tab say how many will take up arms, what they want, and how many soldiers standing in the province will prevent it.
+- **Rebel armies:** when a rising breaks out, 30% of the rebels form units in the province, shown with a red bar. The others stop work and pay no tax. Soldiers of the state who enter the province fight them, like any battle. Rebels fight worse than soldiers but have the good of the ground. If their army breaks, the rising ends. If the soldiers lose, the rising comes closer to winning.
+- **Without soldiers**, the rebels are weighed each month against the gentry and calm free people. The rising is decided in six months or more. If they win, enslaved people go free, and others hold the province and take coins. You can make terms at any time, from the warning on.
+- **Rebels on the march:** rebels who hold a province may march on the next one, if they have 300 men and look 25% stronger than it. Those who want a law or the state head for the capital by the weakest road. A people that wants to leave takes provinces where it is the majority. Those who want food, land or lower taxes stay home, and so do slave revolts. They never cross a border or the sea.
+- They prepare for 30 days, shown by a broken red arrow, and a quarter of them stay home. Without soldiers in the way they need some months to take the province from its gentry and calm people. Followers there join, and they rest for 3 months. Away from home an army loses 3% of its men a month for each province, or 10% once its home is lost. Beaten on the road, it goes home for a year.
+- Soldiers in their way have the good of the ground. Computer-run countries raise companies and block the road, or strike the weakest province the rebels hold. The numbers are under `march` in `revolts.json` and the rules in `simulation/mechanics/rebel_marches.gd`.
+- **Held provinces** pay no tax, give no soldiers and build nothing, and control there is 0. Rebels at home go back to work. Held provinces that touch and share a cause act as one revolt, and the same kind of revolt is twice as likely next to them. Soldiers who beat the rebels take the province back.
+- **Scale:** what rebels win depends on what they hold. They must keep it for 12 months. Terms give the same at once. The numbers are under `scale` in `revolts.json` and the rules in `simulation/mechanics/rebellions.gd`.
+  - **Local** (any province): local liberties. Half taxes, at most 50% control, and no militancy from the cause they rose for, until the state ends them in the Province tab. In a land revolt large estates there are divided too.
+  - **Regional** (two or more connected provinces with 25% of the people): the law, the lower tax or the privilege they rose for. A majority that wants the state rises one step in standing.
+  - **Overthrow** (the capital and two more provinces with over 50% of the people, or every province): a majority that wants the state becomes its primary people.
+  - **A people that wants to leave** takes a region out of the state after 12 months, and a single province after five years.
+- **Nine kinds of revolt**, in `revolts.json`. The cause that weighs most with the angriest free people picks the kind. What they want:
+  - **Religious:** people of other faiths want free worship.
+  - **Zealot:** the state's own faith wants no other allowed.
+  - **National:** a people takes the province to the nation it calls its own, or out of the state if it has none. With under 30% of the province it asks for a better law. A people that is over 50% of the country and was refused as the primary people wants the state itself.
+  - **Hunger and tax:** a lower tax, or money and food.
+  - **Land:** 70% of what large owners hold there goes to farmers, or a better land law.
+  - **For rights:** seats in the assembly, or a better law. A country without an assembly gets one.
+  - **Estate:** a strong estate with satisfaction under 28 wants a lower tax and a privilege. If it wins by force, the state also loses 15% control where it lives.
+  - **Restoration:** those who lost by a won revolt undo it, for 20 years after.
+  - **Slave:** freedom. See below.
+- **Slave revolts** are rare: 2.5% a year for each province with enough angry people, and 12% in the year after a lost war. They break out in neighbouring provinces of the state at the same time. Each one burns half the workshops and 30% of the fields where it breaks out, and part of the stores and the owners' savings are lost, whoever wins. When the last province is put down, the event `slave_revolt_over` sets the militancy of all enslaved people in the state to 0. From there it moves with their lives again, at under half the usual speed. The numbers are under `slave` in `revolts.json`.
+- **Chance:** 6% a year in quiet times and 63% in the year after a spark, before awareness, soldiers and laws change it. Sparks are a changed faith law, a tax rise, a failed harvest, a crisis of the landless, a dissolved assembly, a privilege taken away, a war with a people's own nation, a broken charter, a people refused as the primary people, or a lost war.
+- **How it spreads:** a religious or national revolt raises the militancy of the same faith or people elsewhere in the country. The game stops when rebels hold a region or the state, and when they win at that scale. Others show a card.
+- After a rising, a province stays quiet for eight years. After one that was prevented, for a year and a half.
 - Soldiers make risings, riots and escapes less likely. They do not make anyone less angry.
 - `listens` in `rulers.json` sets how readily a computer-run country grants petitions or makes terms.
 
 ### Pop portraits
 
-Each culture's `genes` code in `cultures.json` draws its pops. For example, change the sixth character to `C` for green clothes. The painted parts are in six sheets in the `portraits` folder: `faces`, `hair`, `outfits`, `headwear`, `lands` and `settlers`. Each part is one square of 160 by 160 pixels. `sheets` in `portraits.json` names the squares in order. A part whose name ends in `_woman` is used for women. Without one, both share the plain part.
+Each culture's `genes` code in `cultures.json` draws its pops. For example, change the sixth character to `C` for green clothes. The painted parts are in seven sheets in the `portraits` folder: `faces`, `hair`, `outfits`, `headwear`, `lands`, `settlers` and `clerisy`. Each part is one square of 160 by 160 pixels. `sheets` in `portraits.json` names the squares in order. A part whose name ends in `_woman` is used for women. Without one, both share the plain part.
 
 **The class decides the clothes.** Each class has an outfit and headwear for men and for women, and soldiers have theirs. European and native peoples have separate sets. A people's genes set the dye, the hem and the garment letter, which picks the set: `b`, `c` and `d` are European, the others native.
 
@@ -345,7 +466,18 @@ A mixed pop usually takes its hair colour from one parent, while skin and cloth 
 
 The colours in `portraits.json` can be changed freely, both the pops' own colours under `slots` and the cloth, metal, leaves and sky under `ramps`. The sheets look strange in a paint program because they hold materials and tones instead of colours. This lets one haircut serve every hair colour. `portraits.json` explains the format for adding a part.
 
-The Metsalen, Arrazti, Halmric and Wendlowers have clothes and hats of their own in `portraits/settlers.png`. Where they have none for a class, they wear the shared ones.
+The Metsalen, Arrazti, Halmric and Wendlowers have clothes and hats of their own in `portraits/settlers.png`. Where they have none for a class, they wear the shared ones. The Clerisy are painted in `portraits/clerisy.png`.
+
+## The Clerisy
+
+The Clerisy are clergy, teachers, printers, lawyers and physicians. They make no goods and live on what others pay them. All numbers are in `clerisy.json`; the rule is `simulation/mechanics/clerisy.gd`.
+
+- **Pay comes from five places:** church land and offerings, gentry patrons, merchant patrons, fees, and the state. When the pay in a province does not reach everyone, the rest have no post, live worse and grow more militant and conscious.
+- **State pay:** the Estates tab, with the Clerisy chosen, offers four levels, from none to many. The learned people the state pays work in the capital.
+- **Joining:** well-off farmers, artisans, merchants and gentry join in groups of 50 where the pay would support them. Someone who cannot live from it becomes an artisan or a merchant. Tribal societies have no Clerisy.
+- **Clerical or secular:** a scale from 0 (clerical) to 100 (secular). It follows who pays them, the faith law, the faith of the state and their privileges, and moves slowly. A clerical Clerisy calms the state's faithful and lowers consciousness. A secular one raises consciousness. Their opinion of laws follows the same scale.
+- **Privileges:** Protected endowments keep church land from being sold, Tithes give the church a share of the harvest, and Chartered colleges make the Clerisy more secular.
+- **For later research:** `ClerisyMechanic.posts(country)` returns how many people are in posts, by who pays them. Nothing uses it for research yet.
 
 ## How the code is laid out
 

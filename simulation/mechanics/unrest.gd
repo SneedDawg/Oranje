@@ -5,6 +5,15 @@ extends RefCounted
 
 const MOST := 10.0
 
+## Which part of militancy a cause belongs to. Causes that are not listed are sorted in causes(). What is in neither
+## place, such as everyday complaints, belongs to no part.
+const KINDS := {
+	"Poverty": "hunger", "Hunger": "hunger", "Life is getting worse": "hunger", "Taxes": "hunger", "War": "hunger", "An unjust war": "rights",
+	"Held as property": "slave", "Deadly work": "slave", "Lost land": "national", "Ranked lower by law": "national",
+	"Faith law": "religious", "Other faiths have equal rights": "zealot", "No say in government": "rights",
+	"Learned, but without a post": "rights",
+}
+
 
 static func begin(state: GameState) -> void:
 	## Everyone starts at the level their life gives them.
@@ -46,8 +55,14 @@ static func run_country(state: GameState, id: String) -> void:
 			if settling:
 				pop.used_to = pop.living_standard
 			var level := total(causes(state, context, pop))
-			pop.militancy = lerpf(pop.militancy, level, rules.angers_monthly if level > pop.militancy else rules.calms_monthly)
+			var angers: float = rules.enslaved_angers_monthly if SlaveryMechanic.is_owned(state, pop) else rules.angers_monthly
+			pop.militancy = lerpf(pop.militancy, level, angers if level > pop.militancy else rules.calms_monthly)
 			var aware := awareness(state, pop, town, news)
+			if not country.answers.is_empty():   ## A people that was refused wakes a little more each month.
+				var waking := EffectMechanic.consciousness(state, context, pop)
+				if waking.monthly > 0.0:
+					aware = minf(aware + waking.level, MOST)
+					stir(pop, 0.0, waking.monthly)
 			pop.consciousness = lerpf(pop.consciousness, aware, rules.learns_monthly if aware > pop.consciousness else rules.forgets_monthly)
 			pop.used_to = lerpf(pop.used_to, pop.living_standard, 1.0 / rules.living_memory_months)
 		_food_riot(state, country, province)
@@ -93,14 +108,85 @@ static func causes(state: GameState, context: Dictionary, pop: Pop) -> Dictionar
 	if lost > 0.0:
 		result["Lost land"] = lost
 	var gap: int = CasteMechanic.TOP_RANK - context.rank[pop.culture]
-	if gap > 0:
+	if gap > 0 and AssimilationMechanic.is_mixed(state, pop.culture):   ## Whole peoples have a standing instead.
 		result["Ranked lower by law"] = gap * rules.rank_gap
+	if state.provinces[pop.province].taken > 0 and gap_to_first(state, country, pop):
+		var years: float = (PoliticsMechanic.months(state) - state.provinces[pop.province].taken) / 12.0
+		var left: float = 1.0 - years / state.revolt_rules.rules.conquered_years
+		if left > 0.0:
+			_sort(context, result, {"Conquered by %s" % country.name: state.revolt_rules.rules.conquered * left}, "national")
+	var own_headmen := StandingMechanic.led_by_own(state, country, pop)
+	var faith := FaithMechanic.militancy(state, context, pop)
+	for cause: String in faith:   ## Under their own headmen a village keeps its old worship.
+		result[cause] = faith[cause] * (rules.headmen_faith if own_headmen else 1.0)
+	result.merge(ClerisyMechanic.militancy(state, country, pop))
+	var aware: float = pop.consciousness - state.revolt_rules.rules.no_say_above
+	if aware > 0.0 and not AssemblyMechanic.has_seat(state, country, pop.pop_class):
+		result["No say in government"] = aware * state.revolt_rules.rules.no_say
 	result.merge(_law_points(state, context, pop))
 	if not context.has("land"):
 		context.land = OwnersMechanic.too_much(state, country)
-	result.merge(OwnersMechanic.militancy(state, country, pop, context.land))
+	_sort(context, result, OwnersMechanic.militancy(state, country, pop, context.land), "land")
+	_sort(context, result, StandingMechanic.militancy(state, context, pop), "national")
+	if pop.culture != country.first_people:
+		for cause: String in result:   ## Someone who knows only the village minds these little.
+			if result[cause] > 0.0 and (cause.begins_with("Standing: ") or cause.ends_with(" law") and context.cause_kinds.get(cause, "") == "national"):
+				result[cause] *= slighted(state, pop.consciousness)
+	if own_headmen:
+		result["Led by their own headmen"] = rules.headmen
+	if pop.pop_class == "gentry":
+		var bans := SlaveryMechanic.anger_over_bans(state, state.provinces[pop.province])
+		if bans > 0.0:
+			result["Slavery forbidden here" if state.provinces[pop.province].no_slavery else "Slavery forbidden next door"] = bans
+	if not country.charters.is_empty() or not country.broken_charters.is_empty():
+		_sort(context, result, CharterMechanic.militancy(state, context, pop), "national")
+	if not country.removed.is_empty():
+		_sort(context, result, ResettleMechanic.militancy(state, context, pop), "national")
 	if not country.answers.is_empty():
-		result.merge(MomentMechanic.militancy(state, context, pop))
+		_sort(context, result, EffectMechanic.militancy(state, context, pop), "national")
+	if not state.provinces[pop.province].liberties.is_empty():
+		RebellionMechanic.calm(state, context, state.provinces[pop.province], result)
+	return result
+
+
+static func slighted(state: GameState, consciousness: float) -> float:
+	## How much of their anger over laws on peoples pops feel.
+	var rules: Dictionary = state.rules.unrest
+	return clampf(lerpf(rules.slight_least, 1.0, consciousness / rules.slight_full), rules.slight_least, 1.0)
+
+
+static func gap_to_first(state: GameState, country: Country, pop: Pop) -> bool:
+	return not CasteMechanic.is_first_or_kin(state, country.id, pop.culture)
+
+
+static func _sort(context: Dictionary, result: Dictionary, more: Dictionary, kind: String) -> void:
+	## Adds causes and notes which part of militancy they belong to.
+	var kinds: Dictionary = context.get_or_add("cause_kinds", {})
+	for cause: String in more:
+		result[cause] = more[cause]
+		kinds[cause] = kind
+
+
+static func by_kind(state: GameState, context: Dictionary, points: Dictionary) -> Dictionary:
+	## Kind of revolt -> points, for the causes of one pop. Only what angers counts.
+	var kinds: Dictionary = context.get("cause_kinds", {})
+	var result := {}
+	for cause: String in points:
+		var kind: String = kinds.get(cause, KINDS.get(cause, ""))
+		if kind != "" and points[cause] > 0.0:
+			result[kind] = result.get(kind, 0.0) + points[cause]
+	return result
+
+
+static func parts_of(state: GameState, province: Province) -> Dictionary:
+	## Kind of revolt -> average points of militancy it gives the people of a province.
+	var context := PoliticsMechanic.context(state, province.owner)
+	var result := {}
+	var people := maxf(province.population(), 1.0)
+	for pop in province.pops:
+		var parts := by_kind(state, context, causes(state, context, pop))
+		for kind: String in parts:
+			result[kind] = result.get(kind, 0.0) + parts[kind] * pop.size / people
 	return result
 
 
@@ -121,7 +207,7 @@ static func _law_points(state: GameState, context: Dictionary, pop: Pop) -> Dict
 				continue
 			var view := PoliticsMechanic.view(state, context, kind, pop, PoliticsMechanic.current(state, context.country, kind))
 			if absf(view) > 0.05:
-				points["%s law" % state.laws.menu[kind].name] = -view * state.rules.unrest.law
+				_sort(context, points, {"%s law" % state.laws.menu[kind].name: -view * state.rules.unrest.law}, state.laws.menu[kind].get("cause", "rights"))
 		context.law_points[key] = points
 	return context.law_points[key]
 
@@ -137,6 +223,7 @@ static func awareness(state: GameState, pop: Pop, town: float, free_land_nearby:
 	## The consciousness a pop would settle at.
 	var rules: Dictionary = state.rules.unrest
 	var level: float = state.classes[pop.pop_class].get("awareness", 1.0) + town * rules.town_awareness
+	level += ClerisyMechanic.awareness(state, pop)
 	if pop.veteran:
 		level += rules.veteran_awareness
 	if free_land_nearby and SlaveryMechanic.is_owned(state, pop):
@@ -185,7 +272,7 @@ static func spread_news(state: GameState, province: Province, enslaved: bool) ->
 
 static func effort(state: GameState, pop: Pop) -> float:
 	## Share of its normal work an angry pop still does, and of its taxes that angry gentry and merchants still pay.
-	if pop.revolt != 0:
+	if pop.revolt != 0 and not RebellionMechanic.is_held(state, pop.province):   ## Once they hold their province they go back to work.
 		return 0.0
 	var rules: Dictionary = state.rules.unrest
 	var owner: String = state.provinces[pop.province].owner

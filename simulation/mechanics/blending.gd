@@ -168,6 +168,9 @@ static func _form_pop(state: GameState, province: Province, pops: Array[Pop], pa
 		genes = Genes.with_customs_of(state, genes, state.cultures[people].genes)
 	var child := state.add_pop(people, genes, pop_class, province.id, 0.0)
 	child.ancestry = ancestry
+	child.faith = parents[pair[0]].faith
+	if province.owner != "" and parents[pair[1]].faith == state.countries[province.owner].faith:
+		child.faith = parents[pair[1]].faith   ## The state's faith wins in a mixed family.
 	var example: Pop = parents[pair[0]]
 	child.usual_income = example.usual_income
 	child.living_standard = example.living_standard

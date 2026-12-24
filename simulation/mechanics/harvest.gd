@@ -17,6 +17,7 @@ static func run(state: GameState) -> void:
 			amounts[province] = amount
 			total += amount
 			if roll.name == "failed":
+				province.sparked_until = PoliticsMechanic.months(state) + int(state.revolt_rules.rules.spark_months)
 				state.log_event(country.id, "The harvest failed in %s." % province.name, "trouble", province.id)
 		for province: Province in amounts:
 			province.harvest_share = amounts[province] / max(total, 1.0)

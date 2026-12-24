@@ -72,3 +72,24 @@ static func harbour(state: GameState, province: String) -> Dictionary:
 
 static func loading_days(state: GameState, province: String) -> int:
 	return int(harbour(state, province).loading_days)
+
+
+# --- Troopships ---
+
+static func is_landing(state: GameState, country: String, coast: String) -> bool:
+	## Whether an army needs ships fitted out for war to go ashore there: in a war, on any coast that is not its own.
+	## Empty land counts, or every enemy could be reached by the beach next door.
+	var holder := WarMechanic.holder(state.provinces[coast])
+	return holder != country and not WarMechanic.wars_of(state, country).is_empty() and not WarMechanic.together(state, country, holder)
+
+
+static func boarding_days(state: GameState, country: String, coast: String) -> int:
+	## Days to gather ships for a crossing to a coast.
+	return int(state.war_rules.landing.gather_ships_days if is_landing(state, country, coast) else state.rules.armies.gather_ships_days)
+
+
+static func fare(state: GameState, from: String, to: String, landing: bool) -> float:
+	## Coins to carry one unit between two coasts. landing: against an enemy.
+	var rules: Dictionary = state.rules.armies
+	var coins: float = rules.shipping_cost + rules.shipping_cost_a_day * Routes.sailing_days(state, from, to)
+	return coins * (state.war_rules.landing.fare_times if landing else 1.0)

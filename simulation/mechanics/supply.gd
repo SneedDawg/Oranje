@@ -17,11 +17,12 @@ static func run(state: GameState) -> void:
 			continue
 		var reach := supply_lines(state, country.id)
 		for unit in units:
-			unit.line = NavyMechanic.supply_line(state, unit) if NavyMechanic.is_ship(state, unit) else 0.0 if unit.at_sea else reach.get(unit.province(), 0.0)
+			unit.line = NavyMechanic.supply_line(state, unit) if NavyMechanic.is_ship(state, unit) else 0.0 if unit.at_sea or FortMechanic.is_surrounded(state, unit) else reach.get(unit.province(), 0.0)
 			_forage(state, unit)
 			_buy_marching_food(state, country, unit)
 		for unit in units:
-			_arm(state, country, unit)
+			if not FortMechanic.is_surrounded(state, unit):   ## A fort has its own stores.
+				_arm(state, country, unit)
 
 
 static func feed(state: GameState) -> void:
@@ -30,6 +31,9 @@ static func feed(state: GameState) -> void:
 	for country: Country in state.countries.values():
 		var units := state.units_of(country.id)
 		for unit in units:
+			if FortMechanic.is_surrounded(state, unit):
+				unit.pop.food = 1.0
+				continue
 			var needed := food_needed(state, unit)
 			var eaten := unit.pop.food * unit.pop.size + unit.foraged + unit.extra_food
 			eaten += take_from_stores(state, unit, "grain", needed - eaten)
@@ -163,7 +167,7 @@ static func larder(state: GameState, province: Province) -> float:
 
 static func _forage(state: GameState, unit: ArmyUnit) -> void:
 	unit.foraged = 0.0
-	if not unit.foraging or unit.at_sea or unit.mustering > 0:
+	if not unit.foraging or unit.at_sea or unit.mustering > 0 or FortMechanic.is_surrounded(state, unit):
 		return
 	var place: Province = state.provinces[unit.province()]
 	var left := larder(state, place)

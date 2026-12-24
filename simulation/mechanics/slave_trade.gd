@@ -40,19 +40,26 @@ static func price_in(state: GameState, country: Country) -> float:
 static func opening(state: GameState, province: Province, people: float) -> Dictionary:
 	## The forced work that would earn an owner most here and has room: {job, gain}, or empty.
 	## gain: coins a month from one person, after tax, food, clothes and overseers.
-	var country: Country = state.countries[province.owner]
-	var output: float = state.laws.slavery[country.slavery_law].get("output", 1.0)
-	var keep: float = MarketMechanic.needs_cost(state, country.market, "enslaved") + state.rules.slavery.overseers_per_person
 	var best := {}
+	if province.no_slavery:
+		return best
 	for job: String in state.jobs:
 		if state.jobs[job].get("gang_work", 0.0) < state.slave_trade.suited_above:
 			continue
 		if WorkMechanic.free_places(state, province, job) < people:
 			continue
-		var gain: float = (SlaveryMechanic.earns(state, province, country.market, job) * output - keep) * (1.0 - country.tax_on("gentry"))
+		var gain := gain_from(state, province, job)
 		if gain > best.get("gain", 0.0):
 			best = {"job": job, "gain": gain}
 	return best
+
+
+static func gain_from(state: GameState, province: Province, job: String) -> float:
+	## Coins a month an owner makes from one person in this work, after tax, food, clothes and overseers.
+	var country: Country = state.countries[province.owner]
+	var output: float = state.laws.slavery[country.slavery_law].get("output", 1.0)
+	var keep: float = MarketMechanic.needs_cost(state, country.market, "enslaved") + state.rules.slavery.overseers_per_person
+	return (SlaveryMechanic.earns(state, province, country.market, job) * output - keep) * (1.0 - country.tax_on("gentry"))
 
 
 static func would_buy(state: GameState, buyer: Pop, people: float, openings: Dictionary) -> bool:
@@ -166,16 +173,20 @@ static func _without_work(state: GameState, country: Country) -> Array[Pop]:
 	return result
 
 
-static func _change_hands(state: GameState, country: Country, pop: Pop, buyer: Pop, openings: Dictionary) -> void:
+static func _change_hands(state: GameState, country: Country, pop: Pop, buyer: Pop, openings: Dictionary, most := INF) -> void:
+	## most: the highest price the buyer can be asked for the whole group.
 	var from: Province = state.provinces[pop.province]
 	var to: Province = state.provinces[buyer.province]
-	var cost := price_in(state, country) * pop.size
+	var cost := minf(price_in(state, country) * pop.size, most)
 	for seller in from.pops:
 		if seller.id == pop.owner:
 			var owed := minf(seller.debt, cost / seller.size)   ## The lenders are paid first.
 			seller.debt -= owed
 			seller.savings += cost / seller.size - owed
-	_charge(state, buyer, cost)
+	if most < INF:
+		buyer.savings -= cost / buyer.size
+	else:
+		_charge(state, buyer, cost)
 	pop.owner = buyer.id
 	pop.freedom_fund = 0.0
 	if from != to:
@@ -185,6 +196,29 @@ static func _change_hands(state: GameState, country: Country, pop: Pop, buyer: P
 	openings.erase(to.id)
 	state.log_event(country.id, "%d enslaved %s people were sold from %s to an estate in %s." % [
 		roundi(pop.size), state.cultures[pop.culture].name, from.name, to.name])
+
+
+static func buyer_elsewhere(country: Country, province: Province) -> Pop:
+	## Who would take people that have to leave a province: the gentry with the most savings where slavery is allowed.
+	var best: Pop = null
+	for other in country.provinces:
+		if other == province or other.no_slavery:
+			continue
+		for pop in other.pops:
+			if pop.pop_class == "gentry" and not pop.governs and pop.revolt == 0 and (best == null or pop.savings * pop.size > best.savings * best.size):
+				best = pop
+	return best
+
+
+static func sell_off(state: GameState, country: Country, province: Province) -> float:
+	## Owners sell everyone they hold here to owners elsewhere, for the usual price or whatever the buyer has saved.
+	var people := 0.0
+	for pop: Pop in province.pops.duplicate():
+		if SlaveryMechanic.is_owned(state, pop):
+			var buyer := buyer_elsewhere(country, province)
+			people += pop.size
+			_change_hands(state, country, pop, buyer, {}, buyer.savings * buyer.size)
+	return people
 
 
 # --- Debts ---

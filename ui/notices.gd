@@ -6,7 +6,8 @@ signal finished(stay_paused: bool)        ## The last card was closed.
 signal province_chosen(province: String)
 signal culture_chosen(culture: String)
 signal laws_chosen(assembly: bool)
-signal moment_answered(choice: String)
+signal nations_wanted
+signal event_answered(choice: String)
 
 var state: GameState
 var stopped_game := false   ## Whether the game is paused because of these cards.
@@ -17,10 +18,11 @@ var _date := Style.label("", Style.QUIET, 13)
 var _face := Style.portrait(Portraits.SIZE)
 var _text := Style.wrapped("", Style.TEXT)
 var _more := Style.wrapped("")
-var _choices := HBoxContainer.new()   ## The answers to a hard choice, each with what it changes.
+var _choices := HBoxContainer.new()   ## The answers to an event, each with what it changes.
 var _deadline := Style.wrapped("")
 var _place := Style.button("Show on the map", func() -> void: province_chosen.emit(_waiting[0].province))
 var _laws := Style.button("Open Laws", func() -> void: laws_chosen.emit(_waiting[0].kind.begins_with("assembly")))
+var _nations := Style.button("Open Nations", func() -> void: nations_wanted.emit())
 var _people := Style.button("About this people", func() -> void: culture_chosen.emit(_waiting[0].culture))
 var _stay := Style.button("Stay paused", _stay_paused)
 var _next := Style.button("Continue", next)
@@ -50,7 +52,7 @@ func _init() -> void:
 	column.add_child(_choices)
 	column.add_child(_deadline)
 	var buttons := HFlowContainer.new()
-	for button: Button in [_place, _laws, _people, _stay, _next]:
+	for button: Button in [_place, _laws, _nations, _people, _stay, _next]:
 		buttons.add_child(button)
 	column.add_child(buttons)
 
@@ -97,8 +99,9 @@ func _show_first() -> void:
 		_face.texture = Portraits.of_culture(state, event.culture)
 	_people.visible = known
 	_place.visible = event.province != ""
-	_laws.visible = event.kind in ["rising", "petition", "ultimatum", "freedom", "assembly", "assembly_vote"]
+	_laws.visible = event.kind in ["rising", "rising_spreads", "rising_won", "petition", "ultimatum", "freedom", "assembly", "assembly_vote"]
 	_laws.text = "Open the assembly" if event.kind.begins_with("assembly") else "Open Laws"
+	_nations.visible = event.kind in ["call", "war", "peace", "diplomacy"]
 	_stay.visible = stopped_game and _waiting.size() == 1
 	_next.text = "Next" if _waiting.size() > 1 else "Continue"
 	_show_choices(event)
@@ -108,18 +111,18 @@ func _show_first() -> void:
 func _show_choices(event: Dictionary) -> void:
 	Style.clear(_choices)
 	var country: Country = state.countries[state.player]
-	_choices.visible = event.kind == "moment" and not country.moment.is_empty()
+	_choices.visible = event.kind == "event" and not country.event.is_empty()
 	_deadline.visible = _choices.visible
 	custom_minimum_size.x = clampf(get_parent_control().size.x - 8.0, 540.0, 860.0) if _choices.visible else 540.0   ## The map can be narrow.
 	_face.custom_minimum_size = Vector2.ONE * (Portraits.SIZE * 0.55 if _choices.visible else float(Portraits.SIZE))
 	if not _choices.visible:
 		return
-	_title.text = MomentMechanic.title(state, country, country.moment)
+	_title.text = EventMechanic.title(state, country, country.event)
 	_stay.visible = false
 	_next.text = "Decide later"
-	for choice: String in MomentMechanic.choices(state, country):
-		var problem := MomentMechanic.problem_with(state, country, choice)
-		var button := Style.button(MomentMechanic.label(state, country, country.moment, choice), _choose.bind(choice))
+	for choice: String in state.events.events[country.event.id].answers:
+		var problem := EventMechanic.problem_with(state, country, choice)
+		var button := Style.button(EventMechanic.label(state, country, country.event, choice), _choose.bind(choice))
 		button.disabled = problem != ""
 		button.tooltip_text = problem
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -127,19 +130,19 @@ func _show_choices(event: Dictionary) -> void:
 		side.add_theme_constant_override("separation", 1)
 		side.size_flags_horizontal = SIZE_EXPAND_FILL
 		side.add_child(button)
-		for line in MomentMechanic.effect_lines(state, country, country.moment, choice):
+		for line in EventMechanic.effect_lines(state, country, country.event, choice):
 			var words := Style.wrapped(line, Style.TEXT)
 			words.add_theme_font_size_override("font_size", 16)
 			side.add_child(words)
 		_choices.add_child(side)
 	_deadline.text = "You can also decide later in the State tab. Without an answer within %d months, the choice is: %s." % [
-		int(state.moments.rules.answer_within_months) - PoliticsMechanic.months(state) + int(country.moment.month),
-		MomentMechanic.label(state, country, country.moment, state.moments.moments[country.moment.id].otherwise)]
+		int(state.events.rules.answer_within_months) - PoliticsMechanic.months(state) + int(country.event.month),
+		EventMechanic.label(state, country, country.event, state.events.events[country.event.id].otherwise)]
 
 
 func _choose(choice: String) -> void:
 	_waiting.pop_front()
-	moment_answered.emit(choice)   ## This can bring more cards.
+	event_answered.emit(choice)   ## This can bring more cards.
 	_show_first()
 	if _waiting.is_empty():
 		finished.emit(false)
@@ -148,8 +151,10 @@ func _choose(choice: String) -> void:
 func _details(event: Dictionary) -> String:
 	if event.kind == "people" and state.cultures.has(event.culture):
 		return state.cultures[event.culture].get("origins", "")
-	if event.kind == "rising" and state.revolts.has(event.province):
+	if event.kind == "rebels_march":
+		return "Soldiers in their way have the good of the ground. While the army is away, few rebels hold the province it came from. You can also make terms there."
+	if event.kind in ["rising", "rising_spreads"] and state.revolts.has(event.province):
 		var sides := RevoltMechanic.strength(state, state.provinces[event.province])
-		return "Strength of the rebels: %s. Against them: %s. You can send soldiers, or offer terms in the Laws tab." \
+		return "Strength of the rebels: %s. Against them: %s. A company at full supply has a strength of about 100. Send soldiers to beat them in battle, or make terms in the Province tab." \
 			% [Style.number(sides.rebels), Style.number(sides.defenders)]
 	return ""

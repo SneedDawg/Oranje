@@ -14,6 +14,55 @@ static func is_allowed(state: GameState, country: String) -> bool:
 	return country != "" and state.laws.slavery[state.countries[country].slavery_law].allowed
 
 
+static func is_allowed_in(state: GameState, province: Province) -> bool:
+	## A state that allows slavery can still forbid it in single provinces.
+	return not province.no_slavery and is_allowed(state, province.owner)
+
+
+static func pull(state: GameState, province: Province) -> float:
+	## 0 to 1, how much gentry would like to work this land with enslaved people. Fields for cash crops pull most.
+	var worth := 0.0
+	for job: String in state.jobs:
+		if state.jobs[job].get("gang_work", 0.0) >= state.slave_trade.suited_above and province.slots.get(job, 0) > 0:
+			worth = maxf(worth, SlaveTradeMechanic.gain_from(state, province, job))
+	return clampf(worth / state.rules.slavery.ban_full_gain, 0.0, 1.0)
+
+
+static func ban_anger(state: GameState, province: Province) -> float:
+	## Points of militancy a ban here gives the gentry of this province.
+	return lerpf(state.rules.slavery.ban_anger[0], state.rules.slavery.ban_anger[1], pull(state, province))
+
+
+static func anger_over_bans(state: GameState, province: Province) -> float:
+	## Gentry mind a ban where they live, and one next door a little, because that is where they would settle next.
+	if not is_allowed(state, province.owner):
+		return 0.0
+	if province.no_slavery:
+		return ban_anger(state, province)
+	var most := 0.0
+	for id in province.neighbours:
+		var other: Province = state.provinces[id]
+		if other.no_slavery and other.owner == province.owner:
+			most = maxf(most, ban_anger(state, other))
+	return most * state.rules.slavery.ban_next_door
+
+
+static func ban_cost(state: GameState, province: Province) -> float:
+	## Satisfaction the gentry of the whole country lose over a ban in this province.
+	return lerpf(state.rules.slavery.ban_satisfaction[0], state.rules.slavery.ban_satisfaction[1], pull(state, province))
+
+
+static func ban_points(state: GameState, country: Country) -> float:
+	## What all bans together take from the satisfaction of the gentry. 0 or below.
+	if not is_allowed(state, country.id):
+		return 0.0
+	var points := 0.0
+	for province in country.provinces:
+		if province.no_slavery:
+			points += ban_cost(state, province)
+	return -minf(points, state.rules.slavery.ban_satisfaction_most)
+
+
 static func law_at(state: GameState, pop: Pop) -> Dictionary:
 	## The slavery law where this pop lives. Empty on land without a state.
 	var country: String = state.provinces[pop.province].owner
@@ -27,7 +76,7 @@ static func people_of(state: GameState, owner: Pop) -> Array[Pop]:
 
 
 static func run(state: GameState) -> void:
-	## Frees people where the law no longer allows slavery. Where an owner has died out, an heir takes over.
+	## Frees people where the law does not allow slavery. Where an owner has died out, an heir takes over.
 	for province: Province in state.provinces.values():
 		var owners := {}
 		for pop in province.pops:
@@ -36,7 +85,7 @@ static func run(state: GameState) -> void:
 		for pop: Pop in province.pops.duplicate():
 			if not is_owned(state, pop):
 				continue
-			if not is_allowed(state, province.owner):
+			if not is_allowed_in(state, province):
 				set_free(state, pop)
 			elif not owners.has(pop.owner) and pop.revolt == 0:
 				_find_heir(state, province, pop)
@@ -116,7 +165,9 @@ static func redeem(state: GameState, province: Province, pop: Pop, people: float
 static func _free_children_grow_up(state: GameState, province: Province) -> void:
 	for culture: String in province.born_free.keys():
 		if province.born_free[culture] >= state.rules.slavery.freedom_group:
+			var faith := FaithMechanic.local_faith(state, province, culture)
 			var pop := state.add_pop(culture, Genes.vary(state, state.cultures[culture].genes, state.cultures[culture].get("varies", {})), "farmers", province.id, province.born_free[culture])
+			pop.faith = faith
 			pop.living_standard = 0.8
 			pop.used_to = 0.8
 			province.born_free.erase(culture)
@@ -140,7 +191,7 @@ static func _find_heir(state: GameState, province: Province, pop: Pop) -> void:
 	## The gentry pop with the fewest people, here if there is one and otherwise elsewhere in the country.
 	var places: Array[Province] = [province]
 	if not province.has_class("gentry"):
-		places = state.provinces_of(province.owner)
+		places = state.provinces_of(province.owner).filter(func(place: Province) -> bool: return not place.no_slavery)
 	var heir: Pop = null
 	var fewest := INF
 	for place in places:

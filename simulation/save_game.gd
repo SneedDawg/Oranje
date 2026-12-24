@@ -6,13 +6,13 @@ extends RefCounted
 
 const FOLDER := "user://saves/"
 const ENDING := ".save"
-const VERSION := 3   ## Raise it only when older saves can no longer be read.
+const VERSION := 7   ## Raise it only when older saves can no longer be read.
 
 ## What comes from the data folder and never changes in play. It is read again from there when a
 ## game is loaded, so changes to the data files also reach saved games.
 const FROM_DATA := {
 	"GameState": ["goods", "jobs", "classes", "rules", "laws", "families", "distances", "homeland", "arrivals",
-		"slave_trade", "sea", "sea_tiles", "ports", "sea_ways", "sea_far", "sea_days", "voyages", "land_ways", "open_days", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "ways", "moments", "hospital_rules", "rulers", "estate_rules", "land_rules", "assembly_rules",
+		"slave_trade", "sea", "sea_tiles", "ports", "sea_ways", "sea_far", "sea_days", "voyages", "land_ways", "open_days", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "diplomacy_rules", "ways", "standing", "events", "decisions", "customs", "hospital_rules", "rulers", "estate_rules", "land_rules", "settling_rules", "assembly_rules", "faith_rules", "revolt_rules", "known_faiths", "clerisy_rules",
 		"unit_types", "news", "_working_classes", "known_contact"],
 	"Country": ["name", "map_name", "style", "ruler", "color"],
 	"Province": ["name", "description", "fertility", "neighbours", "number", "center", "worth", "known_for", "ground"],
@@ -165,6 +165,10 @@ static func unpack(saved: Dictionary, state: GameState) -> String:
 		_restore(country, saved.countries[id].country)
 		for estate: Dictionary in country.estates.values():
 			estate.merge(EstateMechanic.new_estate())   ## Keys added since the save.
+		for estate: String in state.estate_rules.estates:   ## So are estates.
+			if not country.taxes.has(estate):
+				country.taxes[estate] = country.tax_on("artisans")
+		PoliticsMechanic.hold_to_custom(state, country)   ## Older saves know nothing of tribal societies.
 		country.provinces.clear()
 		for province: String in saved.countries[id].provinces:
 			country.provinces.append(state.provinces[province])
@@ -191,7 +195,18 @@ static func unpack(saved: Dictionary, state: GameState) -> String:
 	state.revolts.clear()
 	for entry: Dictionary in saved.revolts:
 		state.revolts[entry.province] = _restore(Revolt.new(), entry.revolt)
+		if entry.revolt.get("side", "") == "enslaved":   ## From before there were kinds of revolt.
+			state.revolts[entry.province].kind = "slave"
+	_fill_in_faiths(state)
 	return _missing(state)
+
+
+static func _fill_in_faiths(state: GameState) -> void:
+	## Saves from before there were faiths, or from when faiths.json listed others.
+	for province: Province in state.provinces.values():
+		for pop in state.everyone_in(province):
+			if not state.faith_rules.faiths.has(pop.faith):
+				pop.faith = FaithMechanic.usual_of(state, pop.culture, province.owner, pop.id)
 
 
 static func _join_old_roads(saved: Dictionary, state: GameState) -> void:

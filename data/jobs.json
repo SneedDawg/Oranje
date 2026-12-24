@@ -11,6 +11,7 @@
     "forest": {"name": "Forest", "class": "labourers", "makes": "timber", "amount": 3, "uses": {}, "building": "land", "gang_work": 0.6},
     "iron_mine": {"name": "Iron mine", "class": "labourers", "makes": "iron_ore", "amount": 3.2, "uses": {}, "building": "land", "gang_work": 0.8, "wears_out": 0.015},
     "salt_pan": {"name": "Salt pan", "class": "labourers", "makes": "salt", "amount": 4, "uses": {}, "building": "land", "gang_work": 0.8, "wears_out": 0.01},
+    "fishery": {"name": "Fishery", "class": "labourers", "makes": "fish", "amount": 2.7, "uses": {}, "building": "land", "gang_work": 0.6},
     "whaling_station": {"name": "Whaling station", "class": "labourers", "makes": "lamp_oil", "amount": 1.6, "uses": {}, "building": "land", "needs_way": "shore_whaling"},
     "saltpetre_pit": {"name": "Saltpetre pit", "class": "labourers", "makes": "saltpetre", "amount": 1.5, "uses": {}, "building": "land", "gang_work": 0.8, "wears_out": 0.015},
     "silver_mine": {"name": "Silver mine", "class": "labourers", "makes": "silver", "amount": 0.4, "uses": {}, "building": "land", "gang_work": 1, "wears_out": 0.03},

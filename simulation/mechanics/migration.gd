@@ -18,7 +18,7 @@ static func look_around(state: GameState, plan: Dictionary, first := 0, last := 
 	var offered := {}
 	for province: Province in state.provinces.values().slice(first, last):
 		if province.owner == "":
-			outlook[province.id] = _frontier(state, province)
+			outlook[province.id] = {}   ## People go there for land and not for wages. See SettlingMechanic.
 			continue
 		if not offered.has(province.owner):
 			offered[province.owner] = WorkMechanic.offers(state, state.countries[province.owner])
@@ -62,13 +62,11 @@ static func set_out(state: GameState, plan: Dictionary, first := 0, last := 1 <<
 		for pop: Pop in province.pops.duplicate():
 			if SlaveryMechanic.is_owned(state, pop):
 				continue   ## Enslaved people cannot choose to move. They go where their owner goes.
+			if ResettleMechanic.is_held(state, pop):
+				continue   ## The state sent them here.
 			if pop.governs:
 				continue   ## A governor stays at the seat.
-			var cabin := WaysMechanic.place_to_squat(state, pop, province, outlook)
-			if cabin != null:
-				_settle(state, pop, province, cabin)
-				continue
-			var here := pop.living_standard + bonus
+			var here := pop.living_standard + bonus - FaithMechanic.push(state, country, pop)
 			if not most.has(pop.pop_class):
 				most[pop.pop_class] = _best_in_reach(province, pop.pop_class, outlook, best_coasts, by_sea)
 			if most[pop.pop_class] - here <= 0.0:
@@ -78,7 +76,7 @@ static func set_out(state: GameState, plan: Dictionary, first := 0, last := 1 <<
 			for neighbour in province.neighbours:
 				var gap: float = outlook[neighbour].get(pop.pop_class, 0.0) - here
 				if gap > best_gap:   ## Only now is it worth asking whether the law lets it in.
-					gap *= ease_of_entry(state, pop, province.owner, state.provinces[neighbour].owner, living_here, let_in)
+					gap *= ease_of_entry(state, pop, province.owner, state.provinces[neighbour].owner, living_here, let_in) * _keeps_property(state, pop, neighbour)
 					if gap > best_gap:
 						best_gap = gap
 						best = neighbour
@@ -93,7 +91,7 @@ static func set_out(state: GameState, plan: Dictionary, first := 0, last := 1 <<
 							crossing[there] = _ease_of_crossing(state, province.id, there)
 						gap *= crossing[there]
 						if gap > best_gap:
-							gap *= ease_of_entry(state, pop, province.owner, other, living_here, let_in)
+							gap *= ease_of_entry(state, pop, province.owner, other, living_here, let_in) * _keeps_property(state, pop, there)
 							if gap > best_gap:
 								best_gap = gap
 								best = there
@@ -168,6 +166,8 @@ static func is_kindred(state: GameState, country: Country, culture: String, with
 
 
 static func may_settle(state: GameState, country: Country, culture: String, peoples: Dictionary) -> bool:
+	if not StandingMechanic.entry(state, country.id, culture).enters:
+		return false
 	var law: Dictionary = state.laws.immigration[country.immigration_law]
 	match law.welcomes:
 		"nobody":
@@ -192,7 +192,12 @@ static func ease_of_entry(state: GameState, pop: Pop, from: String, to: String, 
 		return 0.0
 	if not SlaveryMechanic.is_allowed(state, to) and not SlaveryMechanic.people_of(state, pop).is_empty():
 		return 0.0   ## Owners do not take their property where it would be freed.
-	return rules.across_border if living_here[to].has(pop.culture) else rules.for_strangers
+	return (rules.across_border if living_here[to].has(pop.culture) else rules.for_strangers) * FaithMechanic.welcome(state, country, pop.faith)
+
+
+static func _keeps_property(state: GameState, pop: Pop, to: String) -> float:
+	## 0 where the state forbids slavery in that province and this pop holds people.
+	return 0.0 if state.provinces[to].no_slavery and not SlaveryMechanic.people_of(state, pop).is_empty() else 1.0
 
 
 # --- Moving ---
@@ -203,9 +208,7 @@ static func _settle(state: GameState, pop: Pop, from: Province, to: Province) ->
 		note_movement(state, to.owner, "came", pop.culture, pop.size)
 	move(state, pop, from, to)
 	if to.owner == "":
-		if from.owner != "" and WaysMechanic.practises(state, pop, "squatting"):
-			WaysMechanic.note_squatters(state, pop, from.owner, to)
-		pop.pop_class = "farmers"   ## Everyone there lives off the land.
+		SettlingMechanic.settle_beyond(pop, from.owner)
 
 
 static func note_movement(state: GameState, country: String, side: String, culture: String, people: float) -> void:
@@ -229,6 +232,7 @@ static func prospects(state: GameState, province: Province, offer: Dictionary) -
 	var newcomer: float = state.rules.pops.normal_size
 	var best_open_pay := {}
 	var free := TreatyMechanic.open_to_newcomers(state, province, WorkMechanic.free_here(state, province, offer))
+	free = CharterMechanic.open_to(state, CharterMechanic.bars(state, province), "", free)   ## Newcomers are taken for strangers to any charter.
 	var pay := WorkMechanic.pay_here(state, province, offer)
 	for job: String in offer.supplied:
 		var pop_class: String = offer.supplied[job]
@@ -241,6 +245,7 @@ static func prospects(state: GameState, province: Province, offer: Dictionary) -
 				/ offer.needs[pop_class]
 		else:
 			result[pop_class] = living[pop_class] / people[pop_class] if people.has(pop_class) else 0.0
+	result[ClerisyMechanic.CLASS] = ClerisyMechanic.prospect(state, province)
 	if not people.has("merchants") and country.market.merchant_income <= 0.0:
 		# With no merchants in the country, the first ones could carry the cargoes nobody takes now.
 		var trade: float = min(state.rules.merchants.trade_value_per_person, country.market.missed_trade / newcomer)
@@ -267,5 +272,5 @@ static func move(state: GameState, pop: Pop, from: Province, to: Province) -> vo
 	to.pops.append(pop)
 	for other in owned:
 		move(state, other, from, to)
-	if SlaveryMechanic.is_owned(state, pop) and not SlaveryMechanic.is_allowed(state, to.owner):
+	if SlaveryMechanic.is_owned(state, pop) and not SlaveryMechanic.is_allowed_in(state, to):
 		SlaveryMechanic.set_free(state, pop)

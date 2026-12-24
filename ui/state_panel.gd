@@ -5,7 +5,7 @@ extends VBoxContainer
 signal order(action: Callable)
 signal estates_opened
 signal ledger_opened
-signal moment_opened   ## The player wants to see the hard choice that is waiting.
+signal event_opened   ## The player wants to see the choice that is waiting.
 
 var state: GameState
 var _title := Style.label("", Style.TEXT, 22)
@@ -19,8 +19,7 @@ var _odd_jobs := Style.wrapped("", Style.TEXT)
 var _budget := GridContainer.new()
 var _bar := CultureBar.new()
 var _people := GridContainer.new()
-var _breaking := ConfirmationDialog.new()
-var _broken := ""    ## The answer the player may go back on.
+var _looked_at := ""  ## The decision the player is reading.
 var _naming := ConfirmationDialog.new()
 var _new_name := LineEdit.new()
 var _renamed := ""   ## The culture being renamed.
@@ -59,10 +58,6 @@ func _init() -> void:
 	var ledger := Style.small(Style.button("Graphs of the country", func() -> void: ledger_opened.emit()))
 	ledger.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	add_child(ledger)
-	_breaking.confirmed.connect(func() -> void:
-		var id := _broken
-		order.emit(func() -> String: return Commands.break_answer(state, state.player, id)))
-	add_child(_breaking)
 	_naming.title = "Name this people"
 	_new_name.max_length = 24
 	_naming.add_child(_new_name)
@@ -96,6 +91,8 @@ func refresh() -> void:
 	_granary_note.text = "%s grain in store. It buys only what the market can spare." % Style.number(country.granary)
 	_settlement.text = "Attracting settlers to %s." % state.provinces[country.settlement_province].name \
 		if country.settlement_province != "" else "Not attracting settlers. Choose a province to start."
+	_settlement.text += "\nIn the last year %s people settled new land in your provinces and %s beyond the border. Border law: %s." % [
+		Style.number(country.settled.get("home", 0.0)), Style.number(country.settled.get("beyond", 0.0)), state.laws.border[country.border_law].name]
 	_control.text = _control_text(country)
 	_show_odd_jobs(country)
 	Style.clear(_budget)
@@ -124,28 +121,54 @@ func refresh() -> void:
 
 
 func _show_decisions(country: Country) -> void:
-	## The hard choice that waits, then the answers given earlier.
+	## The event that waits, the decisions that are open, then the answers given earlier.
 	Style.clear(_decisions)
-	if country.moment.is_empty() and country.answers.is_empty():
-		return
-	_decisions.add_child(Style.heading("Decisions"))
-	if not country.moment.is_empty():
-		var button := Style.button("Decide: %s" % MomentMechanic.title(state, country, country.moment), func() -> void: moment_opened.emit())
+	if not country.event.is_empty():
+		_decisions.add_child(Style.heading("An event waits"))
+		var button := Style.button("Decide: %s" % EventMechanic.title(state, country, country.event), func() -> void: event_opened.emit())
 		button.size_flags_horizontal = SIZE_SHRINK_BEGIN
 		_decisions.add_child(Style.seal(button))
-	for id: String in country.answers:
-		var record: Dictionary = country.answers[id]
-		_decisions.add_child(Style.wrapped("%s, %s: %s." % [MomentMechanic.title(state, country, record), record.date,
-			MomentMechanic.label(state, country, record, record.answer)], Style.TEXT))
-		var entry: Dictionary = state.moments.moments[id].answers[record.answer]
-		if entry.has("breaks"):
-			var button := Style.button(entry.breaks_label, func() -> void:
-				_broken = id
-				_breaking.title = entry.breaks_label
-				_breaking.dialog_text = "\n".join(MomentMechanic.effect_lines(state, country, record, entry.breaks))
-				_breaking.popup_centered())
-			button.size_flags_horizontal = SIZE_SHRINK_BEGIN
-			_decisions.add_child(button)
+	if not country.customs.is_empty():
+		_decisions.add_child(Style.heading("Old customs"))
+	for custom in country.customs:
+		_decisions.add_child(Style.wrapped(CustomMechanic.text(state, custom), Style.TEXT))
+	var listed := DecisionMechanic.listed(state, country)
+	if not listed.is_empty():
+		_decisions.add_child(Style.heading("Decisions"))
+	for scope in listed:
+		_show_decision(country, scope)
+	if not country.answers.is_empty():
+		_decisions.add_child(Style.heading("Your answers to events"))
+	for key: String in country.answers:
+		var record: Dictionary = country.answers[key]
+		_decisions.add_child(Style.wrapped("%s, %s: %s." % [EventMechanic.title(state, country, record), record.date,
+			EventMechanic.label(state, country, record, record.answer)], Style.TEXT))
+
+
+func _show_decision(country: Country, scope: Dictionary) -> void:
+	var key := EventMechanic.key_of(scope)
+	var problem := DecisionMechanic.problem_with(state, country, scope)
+	var button := Style.small(Style.button(DecisionMechanic.title(state, country, scope), func() -> void:
+		_looked_at = "" if _looked_at == key else key
+		refresh.call_deferred()))
+	button.toggle_mode = true
+	button.button_pressed = _looked_at == key
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_decisions.add_child(button)
+	if _looked_at != key:
+		return
+	_decisions.add_child(Style.wrapped(DecisionMechanic.text(state, country, scope), Style.TEXT))
+	for need in DecisionMechanic.needs(state, country, scope):
+		_decisions.add_child(Style.wrapped("Needs: %s" % need.text, Style.GOOD if need.holds else Style.BAD))
+	for line in DecisionMechanic.effect_lines(state, country, scope):
+		_decisions.add_child(Style.wrapped(line, Style.TEXT))
+	if problem != "" and not problem.begins_with("Needs:"):
+		_decisions.add_child(Style.wrapped(problem, Style.BAD))
+	var take := Style.button("Decide", func() -> void:
+		order.emit(func() -> String: return Commands.take_decision(state, state.player, scope.id, DecisionMechanic.subject(scope))))
+	take.disabled = problem != ""
+	take.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	_decisions.add_child(Style.seal(take))
 
 
 func _show_odd_jobs(country: Country) -> void:

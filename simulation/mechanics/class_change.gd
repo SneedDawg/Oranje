@@ -13,6 +13,7 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 		if not offered.has(province.owner):
 			offered[province.owner] = WorkMechanic.offers(state, state.countries[province.owner])
 		var outlook := MigrationMechanic.prospects(state, province, offered[province.owner])
+		var joining: Array[Pop] = []
 		for pop in province.pops:
 			if pop.revolt != 0 or pop.governs:
 				continue   ## Rebels stay together.
@@ -25,8 +26,14 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 					best = other
 			if best == "" or not SlaveryMechanic.people_of(state, pop).is_empty():
 				continue   ## Gentry who own people stay gentry.
-			var openness: float = state.countries[province.owner].effect("become_" + best)
+			var openness: float = state.countries[province.owner].effect("become_" + best) * state.countries[province.owner].effect("change_class")
 			var chance: float = openness * min(rules.max_chance_yearly, rules.chance_yearly * best_gap) / 12.0
 			if state.rng.randf() < chance:
+				if best == ClerisyMechanic.CLASS:
+					joining.append(pop)
+					outlook[best] = 0.0   ## One group a month.
+					continue
 				pop.pop_class = best
 				pop.job = ""
+		for pop in joining:
+			ClerisyMechanic.join(state, pop)

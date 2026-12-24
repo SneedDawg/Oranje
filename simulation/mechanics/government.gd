@@ -17,7 +17,8 @@ static func collect_taxes(state: GameState) -> void:
 					continue   ## Its owner is taxed on what it earned.
 				if tax_free and TreatyMechanic.protects(province, pop):
 					continue
-				var owed := country.tax_on(pop.pop_class) * MomentMechanic.tax_share(state, country, pop)
+				var owed := country.tax_on(pop.pop_class) * StandingMechanic.tax_share(state, country, pop) * CharterMechanic.tax_share(state, country, pop) + FaithMechanic.extra_tax(state, country, pop)
+				owed *= RebellionMechanic.tax_share(state, province)
 				if pop.revolt != 0 or not state.class_works(pop.pop_class):
 					owed *= UnrestMechanic.effort(state, pop)   ## Rebels pay nothing, and angry gentry and merchants hold some back.
 				province.taxable += pop.income * pop.size * owed

@@ -91,6 +91,8 @@ static func _best_clearing(state: GameState, country: Country, id: String) -> Di
 	## Where its own members live, land is short and there is still some to clear. The land will be theirs.
 	var best := {}
 	var most := 0.0
+	if not LandMechanic.may_pay(state, country):
+		return best
 	for province in country.provinces:
 		if province.people_in(id) <= 0.0 or not _can_clear(state, province):
 			continue

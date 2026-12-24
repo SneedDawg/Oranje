@@ -15,6 +15,7 @@ var _portrait := Style.portrait(Portraits.SIZE)
 var _toggle: PortraitToggle
 var _details := Style.wrapped("", Style.TEXT)
 var _foraging := CheckButton.new()
+var _garrison := CheckButton.new()
 var _patrol := CheckButton.new()
 var _to_rally: Button
 var _disband: Button
@@ -61,6 +62,11 @@ func _init() -> void:
 	_foraging.toggled.connect(func(on: bool) -> void:
 		_order_units(func(unit: int) -> String: return Commands.set_foraging(state, state.player, unit, on)))
 	add_child(_foraging)
+	_garrison.text = "Man the fort"
+	_garrison.focus_mode = Control.FOCUS_NONE
+	_garrison.toggled.connect(func(on: bool) -> void:
+		_order_units(func(unit: int) -> String: return Commands.set_garrison(state, state.player, unit, on)))
+	add_child(_garrison)
 	_patrol.text = "Patrol: raise presence, blockade enemies, wear down slowly"
 	_patrol.focus_mode = Control.FOCUS_NONE
 	_patrol.toggled.connect(func(on: bool) -> void:
@@ -82,7 +88,7 @@ func chosen_units() -> Array[int]:
 	if chosen == null:
 		return result
 	for unit in state.units_of(state.player):
-		if unit == chosen or (move_together and unit.province() == chosen.province() and unit.at_sea == chosen.at_sea and unit.tile == chosen.tile):
+		if unit == chosen or (move_together and unit.province() == chosen.province() and unit.at_sea == chosen.at_sea and unit.tile == chosen.tile and unit.garrison == chosen.garrison):
 			result.append(unit.id)
 	return result
 
@@ -123,6 +129,7 @@ func refresh() -> void:
 	for control: Control in [_portrait, _foraging, _to_rally, _disband]:
 		control.visible = chosen != null
 	_details.text = "No unit chosen." if chosen == null else _describe(chosen)
+	_garrison.visible = chosen != null and (chosen.garrison or FortMechanic.problem_with_garrison(state, chosen) == "")
 	var ship := chosen != null and NavyMechanic.is_ship(state, chosen)
 	_patrol.visible = ship
 	if ship:
@@ -133,6 +140,7 @@ func refresh() -> void:
 		_portrait.texture = Portraits.of_pop(state, chosen.pop)
 		_toggle.woman = "Show a woman of the camp"
 		_toggle.shows_woman = Portraits.is_woman(chosen.pop)
+		_garrison.set_pressed_no_signal(chosen.garrison)
 		_foraging.set_pressed_no_signal(chosen.foraging)
 		_to_rally.disabled = points.is_empty() or chosen.at_sea
 		_disband.disabled = chosen.at_sea and not ship or state.provinces[chosen.province()].owner != state.player
@@ -147,8 +155,12 @@ func _doing(unit: ArmyUnit) -> String:
 		return "Sailing" if not unit.voyage.is_empty() else "On patrol" if unit.patrol else "Repairing" if unit.hull < 1.0 else "At rest"
 	if BattleMechanic.in_battle(state, unit):
 		return "Fighting"
+	if unit.garrison:
+		return "Surrounded" if FortMechanic.is_surrounded(state, unit) else "In the fort"
 	if unit.at_sea:
 		return "Sailing"
+	if unit.boarding > 0:
+		return "Boarding"
 	if unit.waiting != "":
 		return "Waiting"
 	if not unit.route.is_empty():
@@ -166,6 +178,8 @@ func _describe(unit: ArmyUnit) -> String:
 		lines.append("Hull %d%%. Home port: %s. Right-click any sea tile to sail there. It is repaired at rest in a tile with your docks." % [roundi(unit.hull * 100.0), state.provinces[unit.province()].name])
 	else:
 		lines.append("Morale %d%%." % roundi(unit.morale * 100.0))
+	if unit.garrison:
+		lines.append("Inside the fort of %s, which has food for %d days if it is surrounded." % [state.provinces[unit.province()].name, FortMechanic.food_days(state, state.provinces[unit.province()])])
 	if unit.waiting != "":
 		lines.append(unit.waiting)
 	if not unit.route.is_empty():

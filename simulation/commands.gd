@@ -21,6 +21,8 @@ static func set_tax(state: GameState, country: String, estate: String, rate: flo
 			return problem
 		if not payer.assembly.is_empty() and not payer.assembly.war_taxes.has(estate):
 			payer.assembly.war_taxes[estate] = payer.tax_on(estate)
+	if rate > payer.tax_on(estate) + 0.001:
+		RevoltMechanic.spark(state, payer, "hunger")
 	payer.taxes[estate] = snappedf(rate, 0.01)
 	return ""
 
@@ -33,6 +35,11 @@ static func change_law(state: GameState, country: String, kind: String, law: Str
 	var ruler: Country = state.countries[country]
 	if PoliticsMechanic.current(state, ruler, kind) == law:
 		return "That is the law already."
+	var custom := PoliticsMechanic.problem_with_law(state, ruler, kind, law)
+	if custom != "":
+		return custom
+	if PoliticsMechanic.is_by_order(state, kind):   ## The government sets it alone, whenever it likes.
+		return decree_law(state, country, kind, law)
 	if AssemblyMechanic.exists(ruler):
 		return "Only the %s can change this. Bring it there." % ruler.assembly_name
 	var refusal := EstateDeals.refusal(state, ruler, kind)
@@ -46,6 +53,18 @@ static func change_law(state: GameState, country: String, kind: String, law: Str
 
 # --- The assembly ---
 
+static func problem_with_bringing(state: GameState, country: String) -> String:
+	## Why the ruler cannot bring a new issue to the assembly now, or "".
+	var ruler: Country = state.countries[country]
+	if not AssemblyMechanic.exists(ruler) or ruler.assembly.is_empty():
+		return "There is no assembly to bring it to."
+	if ruler.assembly.opened and PoliticsMechanic.months(state) >= ruler.assembly.until - 1:
+		return "It is too late for this meeting. Bring it when the vote is over."
+	if not ruler.assembly.yours.is_empty():
+		return "You already bring an issue to the next meeting: %s." % AssemblyMechanic.title(state, ruler.assembly.yours)
+	return ""
+
+
 static func bring_issue(state: GameState, country: String, issue: Dictionary) -> String:
 	## The one issue a ruler may bring to the next meeting: a law {asks: law, kind, law} or higher taxes
 	## {asks: rise, rates: {estate: rate}}. Tax rises are gathered into one issue.
@@ -58,8 +77,13 @@ static func bring_issue(state: GameState, country: String, issue: Dictionary) ->
 	if not before.is_empty() and not before.deals.is_empty():
 		return "You have already made deals for the issue you brought."
 	if issue.asks == "law":
+		if PoliticsMechanic.is_by_order(state, issue.kind):
+			return "This needs no vote. Change it in the Laws tab."
 		if PoliticsMechanic.current(state, ruler, issue.kind) == issue.law:
 			return "That is the law already."
+		var custom := PoliticsMechanic.problem_with_law(state, ruler, issue.kind, issue.law)
+		if custom != "":
+			return custom
 		issue.from = PoliticsMechanic.current(state, ruler, issue.kind)
 	elif issue.asks == "rise":
 		if before.get("asks", "") == "rise":
@@ -71,12 +95,13 @@ static func bring_issue(state: GameState, country: String, issue: Dictionary) ->
 				return "Their tax cannot rise to that."
 		if issue.rates.is_empty():
 			return "That is not a rise."
-	else:
+	elif not issue.asks in ["primary", "standing"]:   ## Checked by change_standing, events and decisions.
 		return "You cannot bring that."
 	for raised: Dictionary in ruler.assembly.issues:
 		if PoliticsMechanic.demand_key(raised) == PoliticsMechanic.demand_key(issue):
 			return "The %s already raise this." % EstateMechanic.name_of(state, raised.by)
 	ruler.assembly.yours = AssemblyMechanic.with_votes(issue, 1)
+	EventMechanic.lost_vote(state, ruler, before)   ## What it replaces will not be voted on.
 	return ""
 
 
@@ -86,7 +111,9 @@ static func withdraw_issue(state: GameState, country: String) -> String:
 		return "You have brought nothing."
 	if not ruler.assembly.yours.deals.is_empty():
 		return "You have already made deals for it."
+	var brought: Dictionary = ruler.assembly.yours
 	ruler.assembly.yours = {}
+	EventMechanic.lost_vote(state, ruler, brought)
 	return ""
 
 
@@ -173,6 +200,9 @@ static func set_meeting_law(state: GameState, country: String, law: String) -> S
 
 static func decree_law(state: GameState, country: String, kind: String, law: String, compensate := false) -> String:
 	## Changes a law at once, as after a vote or when rebels force it. People and estates react.
+	var custom := PoliticsMechanic.problem_with_law(state, state.countries[country], kind, law)
+	if custom != "":
+		return custom
 	var facts := PoliticsMechanic.context(state, country)
 	var opinions := AssemblyMechanic.opinions(state, state.countries[country], {"asks": "law", "kind": kind, "law": law, "compensate": compensate})
 	var before := PoliticsMechanic.feelings(state, facts, kind, law)
@@ -219,20 +249,80 @@ static func answer_petition(state: GameState, country: String, yes: bool) -> Str
 	return ""
 
 
-static func answer_moment(state: GameState, country: String, choice: String) -> String:
-	## Answers the hard choice that waits in Country.moment.
-	var problem := MomentMechanic.problem_with(state, state.countries[country], choice)
+static func answer_event(state: GameState, country: String, choice: String) -> String:
+	## Answers the choice that waits in Country.event.
+	var problem := EventMechanic.problem_with(state, state.countries[country], choice)
 	if problem == "":
-		MomentMechanic.answer(state, state.countries[country], choice)
+		EventMechanic.answer(state, state.countries[country], choice)
 	return problem
 
 
-static func break_answer(state: GameState, country: String, moment: String) -> String:
-	## Goes back on an earlier answer, such as an oath.
+static func take_decision(state: GameState, country: String, id: String, subject: String) -> String:
+	## Takes a decision of data/decisions.json about one people or old custom.
 	var owner: Country = state.countries[country]
-	if not owner.answers.has(moment) or not state.moments.moments[moment].answers[owner.answers[moment].answer].has("breaks"):
-		return "There is nothing to break."
-	MomentMechanic.break_answer(state, owner, moment)
+	for scope in DecisionMechanic.listed(state, owner):
+		if scope.id == id and DecisionMechanic.subject(scope) == subject:
+			var problem := DecisionMechanic.problem_with(state, owner, scope)
+			if problem == "":
+				DecisionMechanic.take(state, owner, scope)
+			return problem
+	return "That is not open to you now."
+
+
+# --- Peoples ---
+
+static func change_standing(state: GameState, country: String, culture: String, standing: String) -> String:
+	## Names one people in the law, above or below what the law of peoples gives it. An assembly has to vote on it.
+	var owner: Country = state.countries[country]
+	if not state.standing.standings.has(standing) or standing == "primary" or culture == owner.first_people:
+		return "The primary people only changes through an event or a decision."
+	if StandingMechanic.of(state, country, culture) == standing:
+		return "That is their standing already."
+	var about: Dictionary = StandingMechanic.shares(state, owner).get(culture, {})
+	if about.is_empty() or not StandingMechanic.can_be_named(state, about, culture):
+		return "They are too few to be named. A people needs %d%% of the country or half of a province." % roundi(state.standing.rules.named_from * 100.0)
+	if AssemblyMechanic.exists(owner):
+		var problem := problem_with_bringing(state, country)
+		return problem if problem != "" else bring_issue(state, country, {"asks": "standing", "culture": culture, "standing": standing})
+	StandingMechanic.set_exception(state, owner, culture, standing)
+	return ""
+
+
+static func grant_charter(state: GameState, country: String, culture: String, province: String, rights: Array, duty: String) -> String:
+	var owner: Country = state.countries[country]
+	var charter := CharterMechanic.draft(state, owner, culture, province, rights, duty)
+	var problem := CharterMechanic.problem_with(state, owner, culture, charter)
+	if problem == "":
+		CharterMechanic.grant(state, owner, culture, charter)
+	return problem
+
+
+static func break_charter(state: GameState, country: String, culture: String) -> String:
+	if not state.countries[country].charters.has(culture):
+		return "They have no charter."
+	CharterMechanic.break_it(state, state.countries[country], culture)
+	return ""
+
+
+static func send_people(state: GameState, country: String, culture: String, province: String, people: float, forced := false) -> String:
+	## Sends farmers and labourers of one people to a province, by invitation or by force.
+	var owner: Country = state.countries[country]
+	var problem := ResettleMechanic.problem_with(state, owner, culture, province, people, forced)
+	if problem == "":
+		ResettleMechanic.begin(state, owner, culture, province, people, forced)
+	return problem
+
+
+static func stop_sending(state: GameState, country: String, culture: String) -> String:
+	if not state.countries[country].resettling.erase(culture):
+		return "They are not being sent anywhere."
+	return ""
+
+
+static func set_peoples_law(state: GameState, country: String, law: String) -> String:
+	if not state.laws.peoples.has(law):
+		return "There is no law of peoples called %s." % law
+	StandingMechanic.set_law(state, state.countries[country], law)
 	return ""
 
 
@@ -306,8 +396,25 @@ static func offer_terms(state: GameState, country: String, province: String) -> 
 		return "You need %d coins." % ceili(cost)
 	if cost > 0.0:
 		state.countries[country].note_money("Paid to rebels", -cost)
+	var name: String = state.provinces[province].name
+	if state.revolts[province].demand.asks == "freedom":
+		RevoltMechanic.settle(state, state.provinces[province])
+		state.log_event(country, "The rising in %s has ended in terms." % name)
+		return ""
+	var party := RebellionMechanic.party_of(state, state.provinces[province])
+	var prize := RebellionMechanic.prize_text(state, state.countries[country], party, party.scale, false)
 	RevoltMechanic.settle(state, state.provinces[province])
-	state.log_event(country, "The rising in %s has ended in terms." % state.provinces[province].name)
+	state.log_event(country, "The revolt in %s has ended in terms: %s." % [name, prize])
+	return ""
+
+
+static func end_liberties(state: GameState, country: String, province: String) -> String:
+	## Takes back what rebels won for one province.
+	var place: Province = state.provinces[province]
+	if place.owner != country or place.liberties.is_empty():
+		return "%s has no local liberties to end." % place.name
+	RebellionMechanic.end_liberties(state, state.countries[country], place)
+	state.log_event(country, "The state has ended the local liberties of %s." % place.name, "routine", province)
 	return ""
 
 
@@ -327,6 +434,14 @@ static func set_land_law(state: GameState, country: String, law: String) -> Stri
 	return ""
 
 
+static func set_border_law(state: GameState, country: String, law: String) -> String:
+	## Whether people may settle land without a state. Trust beyond the border follows slowly.
+	if not state.laws.border.has(law):
+		return "There is no border law called %s." % law
+	state.countries[country].border_law = law
+	return ""
+
+
 static func set_caste_law(state: GameState, country: String, law: String) -> String:
 	if not state.laws.castes.has(law):
 		return "There is no caste law called %s." % law
@@ -341,6 +456,40 @@ static func set_slavery_law(state: GameState, country: String, law: String) -> S
 	state.countries[country].slavery_law = law
 	if not SlaveryMechanic.is_allowed(state, country):
 		SlaveryMechanic.free_everyone(state, country)
+	return ""
+
+
+static func forbid_slavery_in(state: GameState, country: String, id: String, forbid: bool) -> String:
+	## An order for one province, so no assembly votes on it. Nobody is freed: owners sell to other provinces.
+	var province: Province = state.provinces[id]
+	if province.owner != country:
+		return "You can only do this in your own provinces."
+	if not SlaveryMechanic.is_allowed(state, country):
+		return "Slavery is already forbidden in the whole country."
+	if province.no_slavery == forbid:
+		return ""
+	var ruler: Country = state.countries[country]
+	if forbid and province.pops.any(func(pop: Pop) -> bool: return SlaveryMechanic.is_owned(state, pop)):
+		if province.occupier != "" or state.revolts.has(id):
+			return "%s must be at peace before its owners can sell." % province.name
+		if SlaveTradeMechanic.buyer_elsewhere(ruler, province) == null:
+			return "No gentry in your other provinces can take the enslaved people of %s." % province.name
+		var people := SlaveTradeMechanic.sell_off(state, ruler, province)
+		EstateMechanic.remember(state, ruler.estates.gentry, "Made to sell people in %s" % province.name, state.rules.slavery.ban_forced_sale)
+		state.log_event(country, "Slavery is forbidden in %s. Its owners sold %d people to other provinces." % [province.name, roundi(people)])
+	province.no_slavery = forbid
+	return ""
+
+
+static func set_faith_law(state: GameState, country: String, law: String) -> String:
+	if not state.laws.faith.has(law):
+		return "There is no faith law called %s." % law
+	var ruler: Country = state.countries[country]
+	if ruler.faith_law != law:
+		ruler.faith_law = law
+		RevoltMechanic.spark(state, ruler, "religious")
+		RevoltMechanic.spark(state, ruler, "zealot")
+		state.log_event(country, "The faith law is now: %s." % state.laws.faith[law].name, "faith")
 	return ""
 
 
@@ -411,6 +560,14 @@ static func set_granary(state: GameState, country: String, open: bool) -> String
 	return ""
 
 
+static func set_learning(state: GameState, country: String, level: String) -> String:
+	## How many learned people the state pays.
+	if not state.clerisy_rules.learning.has(level):
+		return "There is no such level."
+	state.countries[country].learning = level
+	return ""
+
+
 static func set_settlement(state: GameState, country: String, province: String) -> String:
 	## An empty province stops the settlement policy.
 	if province != "" and state.provinces[province].owner != country:
@@ -423,6 +580,8 @@ static func build(state: GameState, country: String, province: String, job: Stri
 	var place: Province = state.provinces[province]
 	if place.owner != country:
 		return "You can only build in your own provinces."
+	if RebellionMechanic.is_held(state, province):
+		return "Rebels hold %s." % place.name
 	if state.jobs[job].get("field", false):
 		return "Fields are cleared, not built."
 	if not can_build(state, place, job):
@@ -457,12 +616,43 @@ static func build_harbour(state: GameState, country: String, province: String) -
 	return _begin_work(state, country, province, "harbour")
 
 
+static func build_defences(state: GameState, country: String, province: String) -> String:
+	## Begins the next step of a province's defences: stockade, bunkhouses, fort.
+	return _begin_work(state, country, province, "defences")
+
+
+static func set_garrison(state: GameState, country: String, unit_id: int, on: bool) -> String:
+	## Sends a unit into the fort of the province it stands in, or out of it. Out of a surrounded fort it comes out fighting.
+	var unit: ArmyUnit = state.units.get(unit_id)
+	if unit == null or unit.country != country:
+		return "That unit is not yours."
+	if on:
+		var problem := FortMechanic.problem_with_garrison(state, unit)
+		if problem != "":
+			return problem
+	elif BattleMechanic.in_battle(state, unit):
+		return "%s is in battle." % unit.name
+	unit.garrison = on
+	return ""
+
+
+static func storm_fort(state: GameState, country: String, province: String) -> String:
+	## Everyone outside attacks the garrison. It ends when one side's morale breaks.
+	var place: Province = state.provinces[province]
+	var problem := FortMechanic.problem_with_storm(state, country, place)
+	if problem == "":
+		place.storm_by = country
+	return problem
+
+
 static func clear_land(state: GameState, country: String, province: String) -> String:
 	## Pays for one great clearing at once. Local people then do the work over several years.
 	var place: Province = state.provinces[province]
 	var owner: Country = state.countries[country]
 	if place.owner != country:
 		return "You can only clear your own provinces."
+	if RebellionMechanic.is_held(state, province):
+		return "Rebels hold %s." % place.name
 	var problem := LandMechanic.problem_with_clearing(state, owner, place)
 	if problem != "":
 		return problem
@@ -483,14 +673,20 @@ static func _begin_work(state: GameState, country: String, province: String, kin
 	var owner: Country = state.countries[country]
 	if place.owner != country:
 		return "You can only build in your own provinces."
+	if RebellionMechanic.is_held(state, province):
+		return "Rebels hold %s." % place.name
 	if not place.public_work.is_empty():
-		return "%s can only work on one road, harbour, clearing or governor's seat at a time." % place.name
+		return "%s can only work on one road, harbour, defence, clearing or governor's seat at a time." % place.name
 	if kind == "governor":
 		var problem := GovernorMechanic.problem_with_seat(state, owner, place)
 		if problem != "":
 			return problem
 	elif kind == "harbour":
 		var problem := PublicWorksMechanic.problem_with_harbour(state, place)
+		if problem != "":
+			return problem
+	elif kind == "defences":
+		var problem := FortMechanic.problem_with_defences(state, place)
 		if problem != "":
 			return problem
 	else:
@@ -578,10 +774,10 @@ static func break_treaty(state: GameState, country: String, province: String) ->
 	return ""
 
 
-static func raise_unit(state: GameState, country: String, pop_id: int, type := "company") -> String:
+static func raise_unit(state: GameState, country: String, pop_id: int, type := "company", own_weapons := false) -> String:
 	## Takes 100 people out of work. They need time to muster before they can move.
 	var rules: Dictionary = state.rules.armies
-	if not state.unit_types.has(type):
+	if not state.unit_types.has(type) or type == "rebels":
 		return "There is no unit called %s." % type
 	var kind: Dictionary = state.unit_types[type]
 	var pop: Pop = null
@@ -595,6 +791,8 @@ static func raise_unit(state: GameState, country: String, pop_id: int, type := "
 		return "They have risen against you."
 	if not state.classes[pop.pop_class].can_serve:
 		return "%s do not serve as soldiers." % state.classes[pop.pop_class].name
+	if CharterMechanic.refuses_service(state, pop):
+		return "Their charter frees them from army service."
 	if kind.weapons_per_man > 0 and WaysMechanic.refuses_weapons(state, pop):
 		return "They will not carry weapons for anyone. They would go as porters."
 	var men: float = rules.men
@@ -611,7 +809,7 @@ static func raise_unit(state: GameState, country: String, pop_id: int, type := "
 	if matching < men:
 		return "A unit needs %d people of the same culture and class." % men
 	var owner: Country = state.countries[country]
-	var weapons: float = men * kind.weapons_per_man
+	var weapons: float = 0.0 if own_weapons else men * kind.weapons_per_man
 	var cost: float = weapons * owner.market.prices.weapons * owner.effect("weapons")
 	if owner.market.stock.weapons < weapons:
 		owner.market.demand.weapons += weapons
@@ -674,6 +872,8 @@ static func move_unit(state: GameState, country: String, unit_id: int, target: S
 		return sail(state, country, unit_id, Seas.port(state, target))
 	if unit.retreating or BattleMechanic.in_battle(state, unit):
 		return "%s is %s." % [unit.name, "retreating" if unit.retreating else "in battle"]
+	if FortMechanic.is_surrounded(state, unit):
+		return "%s is surrounded in the fort of %s. Order it out to fight first." % [unit.name, state.provinces[unit.province()].name]
 	if not MarchingMechanic.may_enter(state, country, target):
 		return "%s belongs to %s. Their land is closed to our army." % [state.provinces[target].name, state.countries[state.provinces[target].owner].name]
 	if unit.at_sea and unit.tile != "":
@@ -705,8 +905,8 @@ static func set_patrol(state: GameState, country: String, unit_id: int, on: bool
 	return ""
 
 
-static func declare_war(state: GameState, country: String, other: String, aim: String, province := "") -> String:
-	var problem := WarMechanic.problem(state, country, other)
+static func declare_war(state: GameState, country: String, other: String, aim: String, province := "", break_truce := false) -> String:
+	var problem := WarMechanic.problem(state, country, other, break_truce)
 	if problem != "":
 		return problem
 	if aim == "province" and not WarMechanic.targets(state, country, other).any(func(place: Province) -> bool: return place.id == province):
@@ -715,20 +915,23 @@ static func declare_war(state: GameState, country: String, other: String, aim: S
 	return ""
 
 
-static func offer_peace(state: GameState, country: String, war_id: int, terms: String) -> String:
-	## Ends the war at once if the terms can be imposed or the other side agrees. A player is asked.
+static func offer_peace(state: GameState, country: String, war_id: int, terms: Dictionary) -> String:
+	## Ends the war at once if the terms can be imposed or the other side agrees. A player is asked. See PeaceMechanic.
 	var war: Dictionary = state.wars.get(war_id, {})
-	if war.is_empty() or not country in [war.attacker, war.defender]:
-		return "You are not in that war."
+	if war.is_empty() or not WarMechanic.leads(war, country):
+		return "Only the leader of a side can make peace for it."
 	var other := WarMechanic.foe(war, country)
-	if WarMechanic.can_dictate(state, war, country, terms):
-		WarMechanic.end(state, war, terms)
+	var problem := PeaceMechanic.problem(state, war, terms, terms.winner == other)
+	if problem != "":
+		return problem
+	if PeaceMechanic.can_impose(state, war, country, terms):
+		PeaceMechanic.end(state, war, terms)
 	elif other == state.player:
 		if war.offer.is_empty() and PoliticsMechanic.months(state) >= war.get("quiet_until", 0):
 			war.offer = {"from": country, "terms": terms, "month": PoliticsMechanic.months(state)}
-			state.log_event(other, "%s offers peace: %s. Answer in the Nations tab." % [state.countries[country].name, WarMechanic.terms_text(state, war, terms)], "peace")
-	elif WarMechanic.would_accept(state, war, other, terms):
-		WarMechanic.end(state, war, terms)
+			state.log_event(other, "%s offers peace: %s. Answer in the Nations tab." % [state.countries[country].name, PeaceMechanic.terms_text(state, terms)], "peace")
+	elif PeaceMechanic.would_accept(state, war, other, terms):
+		PeaceMechanic.end(state, war, terms)
 	else:
 		return "%s will not agree to that yet." % state.countries[other].name
 	return ""
@@ -736,13 +939,204 @@ static func offer_peace(state: GameState, country: String, war_id: int, terms: S
 
 static func answer_peace(state: GameState, country: String, war_id: int, yes: bool) -> String:
 	var war: Dictionary = state.wars.get(war_id, {})
-	if war.is_empty() or war.offer.is_empty() or war.offer.from == country:
+	if war.is_empty() or war.offer.is_empty() or war.offer.from == country or not WarMechanic.leads(war, country):
 		return "There is no offer to answer."
-	if yes:
-		WarMechanic.end(state, war, war.offer.terms)
+	if yes and PeaceMechanic.problem(state, war, war.offer.terms, true) == "":
+		PeaceMechanic.end(state, war, war.offer.terms)
+		return ""
+	war.offer = {}
+	war.quiet_until = PoliticsMechanic.months(state) + 6
+	return "The war has moved on and the offer no longer stands." if yes else ""
+
+
+static func leave_war(state: GameState, country: String, war_id: int) -> String:
+	## An ally makes its own peace. The leader of a side has to make peace for everyone.
+	var war: Dictionary = state.wars.get(war_id, {})
+	if war.is_empty() or WarMechanic.side_of(war, country) == "" or WarMechanic.leads(war, country):
+		return "Only an ally can leave a war on its own."
+	PeaceMechanic.leave(state, war, country)
+	return ""
+
+
+# --- Diplomacy ---
+
+static func offer_agreement(state: GameState, country: String, other: String, kind: String, good := "", target := "") -> String:
+	## Signs at once if a computer nation agrees. A player finds the offer in the Nations tab.
+	var problem := DiplomacyMechanic.problem(state, country, other, kind, good, target)
+	if problem != "":
+		return problem
+	if other == state.player and not state.diplomacy_rules.pacts[kind].get("free", false):
+		if not state.offers.any(func(offer: Dictionary) -> bool: return offer.from == country and offer.kind == kind):
+			state.offers.append({"id": state.next_pact, "from": country, "kind": kind, "good": good, "target": target, "month": PoliticsMechanic.months(state)})
+			state.next_pact += 1
+			state.log_event(other, "%s offers us %s. The offer stands for %d months in the Nations tab." % [state.countries[country].name, state.diplomacy_rules.pacts[kind].words, state.diplomacy_rules.rulers.offer_months], "diplomacy", String(state.countries[country].capital))
+		return ""
+	if not DiplomacyMechanic.agrees(state, country, other, kind, good, target):
+		return "%s will not agree to that." % state.countries[other].name
+	DiplomacyMechanic.sign_pact(state, kind, country, other, good, target)
+	return ""
+
+
+static func answer_offer(state: GameState, country: String, offer_id: int, yes: bool) -> String:
+	for offer: Dictionary in state.offers:
+		if offer.id != offer_id or country != state.player:
+			continue
+		state.offers.erase(offer)
+		if not yes:
+			state.refusals["%s>%s>%s" % [offer.from, country, offer.kind]] = PoliticsMechanic.months(state)
+			return ""
+		var problem := DiplomacyMechanic.problem(state, offer.from, country, offer.kind, offer.good, offer.target)
+		if problem != "":
+			return "This can no longer be signed."
+		DiplomacyMechanic.sign_pact(state, offer.kind, offer.from, country, offer.good, offer.target)
+		return ""
+	return "That offer is gone."
+
+
+static func end_agreement(state: GameState, country: String, pact_id: int, at_once: bool) -> String:
+	## Giving notice costs nothing. Ending it at once costs trust.
+	var pact: Dictionary = state.pacts.get(pact_id, {})
+	if pact.is_empty() or not country in [pact.a, pact.b]:
+		return "You have no such agreement."
+	var kind: Dictionary = state.diplomacy_rules.pacts[pact.kind]
+	var other := DiplomacyMechanic.partner(pact, country)
+	if kind.get("subject", false):
+		return "An overlord sets a subject free, and a subject demands its freedom."
+	if kind.notice == 0 or at_once:
+		DiplomacyMechanic.end_pact(state, pact)
+		if kind.breaks > 0:
+			DiplomacyMechanic.lose_trust(state, country, kind.breaks, "broke %s with %s" % [kind.words, state.countries[other].name])
+			DiplomacyMechanic.remember(state, other, country, "Broken agreement", -state.diplomacy_rules.standing.ended_early)
+		else:
+			state.log_event(other, "%s has ended %s with us." % [state.countries[country].name, kind.words], "diplomacy")
+		return ""
+	if pact.ends >= 0:
+		return "Notice has been given already."
+	pact.ends = PoliticsMechanic.months(state) + int(kind.notice)
+	state.log_event(other, "%s will end %s with us in %d months." % [state.countries[country].name, kind.words, kind.notice], "diplomacy")
+	return ""
+
+
+static func demand_freedom(state: GameState, country: String) -> String:
+	## A tributary stops paying. A protectorate is let go or goes to war with its overlord.
+	var pact := SubjectMechanic.bond(state, country)
+	if pact.is_empty():
+		return "You have no overlord."
+	if not WarMechanic.wars_of(state, country).is_empty():
+		return "Wait until your war is over."
+	SubjectMechanic.demand_freedom(state, pact)
+	return ""
+
+
+static func answer_freedom(state: GameState, country: String, pact_id: int, free: bool) -> String:
+	## An overlord sets a subject free, asked or not, or refuses a demand.
+	var pact: Dictionary = state.pacts.get(pact_id, {})
+	if pact.is_empty() or pact.a != country or not SubjectMechanic.is_subject_kind(state, pact.kind):
+		return "That is not your subject."
+	if not free and not pact.has("demand"):
+		return "It has not asked for its freedom."
+	SubjectMechanic.answer(state, pact, free)
+	return ""
+
+
+static func ask_for_help(state: GameState, country: String, war_id: int, friend: String) -> String:
+	## The leader of a side asks an ally to join.
+	var war: Dictionary = state.wars.get(war_id, {})
+	if war.is_empty() or not WarMechanic.leads(war, country) or not DiplomacyMechanic.has_pact(state, country, friend, "alliance"):
+		return "Only the leader of a side can ask its allies for help."
+	var problem := DiplomacyMechanic.call_problem(state, war, country, friend)
+	if problem != "":
+		return problem
+	if friend != state.player and not DiplomacyMechanic.joins(state, war, country, friend):
+		return "%s will not join now." % state.countries[friend].name
+	DiplomacyMechanic.call_up(state, war, country, friend)
+	return ""
+
+
+static func answer_call(state: GameState, country: String, war_id: int, yes: bool) -> String:
+	for call: Dictionary in state.calls:
+		if call.war == war_id and call.friend == country:
+			DiplomacyMechanic.answer_call(state, call, yes)
+			return ""
+	return "Nobody is calling you to that war."
+
+
+static func send_gift(state: GameState, country: String, other: String) -> String:
+	var amount: float = state.diplomacy_rules.actions.gift
+	if country == other or WarMechanic.at_war(state, country, other):
+		return "You cannot send gifts there."
+	if state.countries[country].treasury < amount:
+		return "You need %d coins." % int(amount)
+	state.countries[country].note_money("Gifts", -amount)
+	state.countries[other].note_money("Gifts from nations", amount)
+	DiplomacyMechanic.remember(state, other, country, "Gifts", state.diplomacy_rules.standing.gift, state.diplomacy_rules.standing.gifts_most)
+	state.log_event(other, "%s sent us a gift of %d coins." % [state.countries[country].name, int(amount)], "diplomacy")
+	return ""
+
+
+static func threaten(state: GameState, country: String, other: String, demand: Dictionary) -> String:
+	## Asks for a province or a payment under threat of war. Demands are described in PeaceMechanic.
+	var problem := DiplomacyMechanic.threat_problem(state, country, other)
+	if problem != "":
+		return problem
+	state.threats[country + ">" + other] = PoliticsMechanic.months(state)
+	var points: float = state.diplomacy_rules.standing.threat
+	DiplomacyMechanic.remember(state, other, country, "Threats", -points)
+	if not DiplomacyMechanic.gives_in(state, country, other, demand):
+		return "%s refuses. Its standing with you falls by %d." % [state.countries[other].name, int(points)]
+	var text := "%s has given in to a threat from %s: %s." % [state.countries[other].name, state.countries[country].name, PeaceMechanic.demand_text(state, demand, country)]
+	if demand.kind == "province":
+		var worth := PeaceMechanic.province_cost(state, {}, country, state.provinces[demand.province])
+		PeaceMechanic.apply(state, country, demand)
+		DiplomacyMechanic.alarm(state, country, other, worth)
 	else:
-		war.offer = {}
-		war.quiet_until = PoliticsMechanic.months(state) + 6
+		PeaceMechanic.apply(state, country, demand)
+	state.truces[WarMechanic.pair(country, other)] = PoliticsMechanic.months(state) + int(state.war_rules.peace.truce_years) * 12
+	for id: String in [country, other]:
+		state.log_event(id, text, "diplomacy")
+	return ""
+
+
+static func buy_province(state: GameState, country: String, province_id: String) -> String:
+	var province: Province = state.provinces[province_id]
+	var problem := DiplomacyMechanic.sale_problem(state, country, province)
+	if problem != "":
+		return problem
+	var owner: String = province.owner
+	if DiplomacyMechanic.total(DiplomacyMechanic.sale_parts(state, country, province)) < state.diplomacy_rules.actions.sale_needs:
+		return "%s will not sell %s." % [state.countries[owner].name, province.name]
+	var price := DiplomacyMechanic.price_of(state, province)
+	state.countries[country].note_money("Land bought and sold", -price)
+	state.countries[owner].note_money("Land bought and sold", price)
+	PeaceMechanic.hand_over(state, province, country, owner)
+	province.lost_by.erase(owner)   ## Sold, so it leaves no grievance.
+	for id: String in [country, owner]:
+		state.log_event(id, "%s has bought %s from %s for %d coins." % [state.countries[country].name, province.name, state.countries[owner].name, price], "diplomacy", province_id)
+	return ""
+
+
+static func give_up_claims(state: GameState, country: String, other: String) -> String:
+	## Accepts the loss of every province the other nation took.
+	var given := 0
+	for province in state.countries[other].provinces:
+		given += int(province.lost_by.erase(country))
+	if given == 0:
+		return "They hold nothing that was yours."
+	DiplomacyMechanic.remember(state, other, country, "Claim given up", state.diplomacy_rules.standing.claim_dropped)
+	state.log_event(other, "%s has given up its claim to land we hold." % state.countries[country].name, "diplomacy")
+	return ""
+
+
+static func mediate(state: GameState, country: String, war_id: int) -> String:
+	var war: Dictionary = state.wars.get(war_id, {})
+	if war.is_empty():
+		return "That war is over."
+	var problem := DiplomacyMechanic.mediation_problem(state, country, war)
+	if problem != "":
+		return problem
+	for id: String in [war.attacker, war.defender]:
+		DiplomacyMechanic.remember(state, id, country, "Made peace for us", state.diplomacy_rules.standing.mediated)
+	PeaceMechanic.end(state, war, PeaceMechanic.even())
 	return ""
 
 
@@ -750,9 +1144,13 @@ static func _send(state: GameState, unit: ArmyUnit, target: String, ways: Dictio
 	var route := MarchingMechanic.route_to(ways, target)
 	if route.is_empty() and target != unit.province():
 		return "There is no way there."
+	if route != unit.route:
+		MarchingMechanic.cancel_ship(unit)
 	unit.route = route
 	unit.days_left = 0
 	unit.waiting = ""
+	if not route.is_empty():
+		unit.garrison = false
 	return ""
 
 
@@ -764,6 +1162,8 @@ static func _cannot_order(state: GameState, country: String, unit_id: int) -> St
 		return "%s is at sea. It can take new orders when it lands." % unit.name
 	if unit.retreating or BattleMechanic.in_battle(state, unit):
 		return "%s is %s." % [unit.name, "retreating" if unit.retreating else "in battle"]
+	if FortMechanic.is_surrounded(state, unit):
+		return "%s is surrounded." % unit.name
 	return ""
 
 
@@ -801,7 +1201,8 @@ static func rally_everyone(state: GameState, country: String) -> String:
 	if state.countries[country].rally_points.is_empty():
 		return "There is no rally point. Choose a province and set one."
 	for unit in state.units_of(country):
-		rally_unit(state, country, unit.id)   ## Units at sea carry on.
+		if not unit.garrison:
+			rally_unit(state, country, unit.id)   ## Units at sea carry on.
 	return ""
 
 

@@ -50,24 +50,43 @@ var roads := {}          ## "province+province" -> {from, to, level, neglect}. U
 var hospital_rules := {} ## From data/hospital.json.
 var claims_rules := {}   ## From data/claims.json.
 var ways := {}           ## From data/ways.json.
-var moments := {}        ## From data/moments.json.
+var standing := {}       ## From data/standing.json.
+var events := {}         ## From data/events.json.
+var decisions := {}      ## From data/decisions.json.
+var customs := {}        ## From data/customs.json.
 var war_rules := {}      ## From data/war.json.
 var wars := {}           ## id -> war. See WarMechanic.
 var next_war := 1
+var diplomacy_rules := {}   ## From data/diplomacy.json.
+var pacts := {}          ## id -> agreement between two nations. See DiplomacyMechanic.
+var next_pact := 1
+var trust := {}          ## Country id -> how well it keeps its word, 0 to 100.
+var rivals := {}         ## Country id -> the nation it sees as its rival. Only computer nations have one.
+var memories := {}       ## "a>b" -> {cause -> {points, month}}: what a remembers of b.
+var offers: Array = []   ## Agreements offered to the player: {id, from, kind, good, target, month}.
+var refusals := {}       ## "from>to>kind" -> month the offer was refused.
+var threats := {}        ## "from>to" -> month of the last threat.
+var calls: Array = []    ## Calls to war waiting for the player: {war, from, friend, side, month}.
 var truces := {}         ## "country+country" -> month the truce ends.
 var battles := {}        ## Province id -> the battle there. See BattleMechanic.
 var blockades := {}      ## country -> {tile -> {enemy: true}}. See NavyMechanic.
 var claims := {}         ## Country id -> the claim on stateless land it is working on. See ClaimMechanic.
 var estate_rules := {}   ## From data/estates.json.
 var assembly_rules := {}   ## From data/assembly.json.
+var settling_rules := {}   ## From data/settling.json.
 var land_rules := {}     ## From data/land.json.
+var faith_rules := {}     ## From data/faiths.json.
+var clerisy_rules := {}   ## From data/clerisy.json.
+var revolt_rules := {}    ## From data/revolts.json.
 var rulers := {}      ## From data/rulers.json.
 var unit_types := {}  ## From data/units.json.
 var player := ""
 var rng := RandomNumberGenerator.new()
 
 var known_distances := {}     ## "country culture" -> distance to its first people, worked out once. See CasteMechanic.
+var known_faiths := {}        ## "country culture" -> faith -> share, worked out once. See FaithMechanic.
 var known_kin := {}           ## "country culture" -> whether it is kin to the first people.
+var known_standings := {}     ## "country culture" -> how the state treats it. See StandingMechanic.
 var _working_classes := {}
 var known_contact := {}       ## class -> class -> [attention, closeness], worked out once. See ContactMechanic.
 var _next_pop := 1
@@ -85,6 +104,7 @@ func add_pop(culture: String, genes: String, pop_class: String, province: String
 	pop.pop_class = pop_class
 	pop.way = cultures[culture].get("way", "")
 	pop.province = province
+	pop.faith = FaithMechanic.usual_of(self, culture, provinces[province].owner, pop.id)
 	pop.size = size
 	provinces[province].pops.append(pop)
 	return pop
@@ -120,6 +140,7 @@ func give_province(province: Province, country: String) -> void:
 		province.control = 0.0
 		province.public_work = {}
 		province.has_seat = false
+		province.no_slavery = false   ## A new ruler starts without the old one's orders.
 		for pop in province.pops:
 			pop.governs = false
 		for id in province.neighbours:   ## Nobody goes on building a road into another country.
@@ -198,7 +219,7 @@ func caste_law_in(country: String) -> Dictionary:
 
 func log_event(country: String, text: String, kind := "routine", province := "", culture := "") -> void:
 	## kind is one of those in data/news.json. Land without a state has nobody to send the news to.
-	if country == "":
+	if not countries.has(country):   ## Nor do rebels.
 		return
 	var events: Array[Dictionary] = countries[country].events
 	var event := {"date": calendar.text(), "text": text, "kind": kind, "province": province, "culture": culture}

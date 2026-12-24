@@ -1,0 +1,35 @@
+{
+  "_help": "Settling: free people who leave for new land by themselves. One rule covers every people. Each month some look around, and they go if life on the new land looks better than life at home. The border law in laws.json decides what happens beyond the border. The rules are in simulation/mechanics/settling.gd.",
+  "looking_help": "yearly: the share of a kind that would go in a year if the new land looked much better. full_gap: how much better, in living standard, for all of them to want it. journey: what the way there takes off. rough_way: the same for each day beyond the first over hard ground.",
+  "looking": {"yearly": 0.12, "full_gap": 0.6, "journey": 0.1, "rough_way": 0.004},
+  "kinds_help": "Who settles. classes: which pops. least_left: how many of a group must stay behind, for kinds that only send some. people: how many go at once. savings: coins each of them must have, which the start uses up. workers: labour they take along, first people without work and then those they own. yearly: replaces the one above.",
+  "kinds": {
+    "families": {"classes": ["farmers", "labourers"]},
+    "sons": {"classes": ["gentry"], "people": 25, "least_left": 50, "savings": 4, "workers": 100, "yearly": 0.06},
+    "traders": {"classes": ["merchants"], "people": 25, "least_left": 50, "yearly": 0.08, "town_from": 400, "settlers_from": 100}
+  },
+  "ways_help": "Ways of life that make people keener. eager: multiplies their chance. likes_edge: what thinly settled land is worth to them on top, even in good times.",
+  "ways": {"squatting": {"eager": 2.5, "likes_edge": 0.6}},
+  "home_help": "no_land: how much worse life feels to a farmer without land or a labourer without steady work, in living standard.",
+  "home": {"no_land": 0.35},
+  "place_help": "What a place offers besides wages, in living standard. The same is counted for home. empty: when no land there is taken yet. rich_soil: for each point of soil above 1. way_in: a road or harbour. kin: others of their people live there. tenants: taken off where none of the land belongs to those who farm it. hoped_beyond: the living standard people expect on land without a state. hated: taken off where people are very angry, or a quarrel with settlers is at its worst. protected: added if the border law protects them. least_room: farmers a place must have room for.",
+  "place": {"empty": 0.4, "rich_soil": 0.4, "way_in": 0.1, "kin": 0.1, "tenants": 0.4, "hoped_beyond": 1.0, "hated": 0.4, "protected": 0.1, "least_room": 200},
+  "arriving_help": "fields: share of the newcomers for whom fields are cleared as they come. The land law decides who owns them. together: how many pops go at once where land is granted to whole towns.",
+  "arriving": {"fields": 0.8, "together": 3},
+  "trust_help": "How native peoples beyond the border see a nation, in points of welcome when it claims land. It moves by monthly towards what the border law gives, and answers to a quarrel move it at once, up to most either way.",
+  "trust": {"monthly": 0.17, "most": 25},
+  "forbidden_help": "Forbidding needs soldiers. without_soldiers and most: the share of settlers turned back. soldiers_per_province: men needed for each border province to turn back the most.",
+  "forbidden": {"without_soldiers": 0.25, "most": 0.95, "soldiers_per_province": 25},
+  "own_laws_help": "Where the border law only tolerates them, settlers who number people in one province for years write laws of their own. They stop counting as yours, and the welcome there changes by welcome.",
+  "own_laws": {"people": 200, "years": 10, "welcome": -20},
+  "quarrel_help": "Between settlers and the peoples who were there first, 0 to 100 in each province without a state. rises: points a month once settlers are full_at of the people there. It rises faster as the land fills up. Natives of the settlers' own people do not mind them. calms: points a month it always loses. fight_at: when it comes to a fight. years_between: the least time between two decisions put to one nation. In between, the border law decides. close_at: when the province panel warns of it.",
+  "quarrel": {"rises": 1.1, "full_at": 0.25, "calms": 0.3, "fight_at": 100, "close_at": 70, "years_between": 10},
+  "answers_help": "How a fight ends. protect: you back the settlers. home: you call them back. leave: they fight it out. settlers_die and natives_die: shares. go_home: share of the settlers who return. trust: points of trust. price: coins. quarrel: where it stands afterwards. militancy: what settlers who return feel.",
+  "answers": {
+    "protect": {"settlers_die": 0.03, "natives_die": 0.06, "go_home": 0.0, "trust": -12, "price": 500, "quarrel": 50, "militancy": 0},
+    "home": {"settlers_die": 0.0, "natives_die": 0.0, "go_home": 0.8, "trust": 10, "price": 0, "quarrel": 0, "militancy": 2.5},
+    "leave": {"settlers_die": 0.12, "natives_die": 0.06, "go_home": 0.35, "trust": -3, "price": 0, "quarrel": 40, "militancy": 1}
+  },
+  "war_help": "presses_from: with this many settlers beside a neighbour's land under a border law that protects them, the neighbour has a just cause for war.",
+  "war": {"presses_from": 200}
+}

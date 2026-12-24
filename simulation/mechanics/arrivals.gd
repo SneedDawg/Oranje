@@ -17,7 +17,7 @@ static func run(state: GameState) -> void:
 			continue
 		var appeal := 0.0
 		for host in hosts:
-			appeal += _appeal(state, host) * host.effect("arrivals") * MomentMechanic.ships(state, host, wave.culture) / hosts.size()
+			appeal += _appeal(state, host) * host.effect("arrivals") * EffectMechanic.ships(state, host, wave.culture) * FaithMechanic.welcome(state, host, FaithMechanic.usual_of(state, wave.culture, host.id)) / hosts.size()
 		if wave.get("vowed", false):
 			appeal *= HospitalMechanic.vows_kept(state)
 		state.waiting_to_sail[i] = state.waiting_to_sail.get(i, 0.0) + wave.yearly / 12.0 * appeal
@@ -36,7 +36,8 @@ static func _hosts(state: GameState, wave: Dictionary) -> Array[Country]:
 		var law: Dictionary = state.laws.immigration[country.immigration_law]
 		var welcome: bool = law.welcomes != "nobody" if wave.get("sponsored", false) \
 			else MigrationMechanic.may_settle(state, country, wave.culture, MigrationMechanic.peoples_in(country))
-		if MomentMechanic.ships(state, country, wave.culture) == 0.0:
+		if EffectMechanic.ships(state, country, wave.culture) == 0.0 or not StandingMechanic.entry(state, country.id, wave.culture).enters \
+				or FaithMechanic.welcome(state, country, FaithMechanic.usual_of(state, wave.culture, country.id)) == 0.0:
 			continue
 		if welcome and (not wave.get("open_countries_only", false) or law.welcomes == "anyone"):
 			hosts.append(country)

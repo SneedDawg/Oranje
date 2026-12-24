@@ -39,6 +39,7 @@ var _notices := Notices.new()
 var _news_settings := NewsSettings.new()
 var _paused_by_notice := false
 var _saves := SavePanel.new()
+var _music_panel := MusicPanel.new()
 var _was_paused := true       ## Before the list of saves was opened.
 var _saved_at := 0            ## Milliseconds, when the game was last saved or loaded.
 var _saved_date := ""
@@ -88,6 +89,7 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
+	_map.show_time(state != null and not paused, clampf(_day_progress, 0.0, 1.0))
 	if state == null or (paused and not simulation.is_busy()):
 		return
 	if not paused:
@@ -125,15 +127,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_saves.close()
 	elif _saves.visible:
 		return
+	elif event.keycode == KEY_ESCAPE and _music_panel.visible:
+		_music_panel.hide()
 	elif event.keycode == KEY_ESCAPE:
 		_pop_window.hide()
 		_ledger.hide()
 	elif event.keycode == KEY_L:
 		_toggle_ledger()
 	elif event.keycode == KEY_SPACE:
-		if paused and _notices.visible:
-			_notices.next()
-		else:
+		if not (paused and _notices.visible):   ## A card is only closed with its own buttons.
 			_set_paused(not paused)
 	elif event.keycode >= KEY_1 and event.keycode <= KEY_5:
 		_set_speed(event.keycode - KEY_1)
@@ -165,6 +167,12 @@ func _build_layout() -> void:
 	over_map.add_child(_pop_window)
 	add_child(over_map)
 	add_child(over_everything)
+	_music_panel.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
+	_music_panel.grow_horizontal = GROW_DIRECTION_BEGIN
+	_music_panel.offset_right = -8
+	_music_panel.offset_top = 58
+	add_child(_music_panel)
+	_music_panel.setup(Music.player(get_tree()))
 
 	var middle := HBoxContainer.new()
 	middle.size_flags_vertical = SIZE_EXPAND_FILL
@@ -242,6 +250,10 @@ func _make_top_bar() -> Control:
 	var ledger := Style.button("Ledger", _toggle_ledger)
 	ledger.tooltip_text = "Graphs and figures of your people (key L)"
 	row.add_child(ledger)
+	var music := Style.button("", func() -> void: _music_panel.visible = not _music_panel.visible)
+	music.icon = Style.sized("icons/music_light", Vector2i(22, 22))
+	music.tooltip_text = "Music"
+	row.add_child(music)
 	var saves := Style.button("Save and load", _open_saves)
 	saves.tooltip_text = "F5 saves quickly. F9 goes back to the quick save."
 	row.add_child(saves)
@@ -359,11 +371,14 @@ func _connect_panels() -> void:
 	_notices.laws_chosen.connect(func(assembly: bool) -> void:
 		_laws_panel.open_page("Assembly" if assembly else "Laws")
 		_open(_laws_panel))
+	_notices.nations_wanted.connect(func() -> void:
+		_nations.selected = state.player
+		_open(_nations))
 	_notices.culture_chosen.connect(_show_people)
-	_notices.moment_answered.connect(func(choice: String) -> void:
-		_give_order(func() -> String: return Commands.answer_moment(state, state.player, choice)))
-	_state_panel.moment_opened.connect(func() -> void:
-		_notices.add([MomentMechanic.card(state, state.countries[state.player])] as Array[Dictionary]))
+	_notices.event_answered.connect(func(choice: String) -> void:
+		_give_order(func() -> String: return Commands.answer_event(state, state.player, choice)))
+	_state_panel.event_opened.connect(func() -> void:
+		_notices.add([EventMechanic.card(state, state.countries[state.player])] as Array[Dictionary]))
 	for panel in [_province_panel, _trade_panel, _state_panel, _laws_panel, _estates, _army_panel, _nations]:
 		panel.order.connect(_give_order)
 
@@ -549,7 +564,7 @@ func _show_notices() -> void:
 	if stop and not paused:
 		_set_paused(true)
 		_paused_by_notice = true
-		_message.text = "Paused by the news. Space continues."
+		_message.text = "Paused by the news. Close the card to continue."
 	_notices.stopped_game = _paused_by_notice
 	_notices.add(fresh)
 

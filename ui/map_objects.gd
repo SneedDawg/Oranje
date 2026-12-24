@@ -61,6 +61,12 @@ func update() -> void:
 		_chunks[spot].over.queue_redraw()
 
 
+func anchor_of(province: String) -> Vector2:
+	## Where the furthest ship off a coast lies, or Vector2.INF.
+	var anchors: Array = _places[province].anchors if _places.has(province) else []
+	return Vector2.INF if anchors.is_empty() else Vector2(anchors[-1][0], anchors[-1][1])
+
+
 # --- What a province looks like ---
 
 func _home_of(province: Province) -> String:

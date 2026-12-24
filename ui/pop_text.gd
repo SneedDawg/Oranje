@@ -18,6 +18,9 @@ static func way(state: GameState, pop: Pop) -> String:
 static func job(state: GameState, pop: Pop) -> String:
 	if pop.governs:
 		return "Governor's household"
+	if pop.pop_class == ClerisyMechanic.CLASS and state.provinces[pop.province].owner != "":
+		var held := roundi(ClerisyMechanic.filled(state.provinces[pop.province]) * 100.0)
+		return "Learned posts" if held >= 95 else "Learned posts for %d%%" % held
 	if pop.job != "":
 		return state.jobs[pop.job].name + (" (%d%% on roads)" % roundi(pop.crew_share * 100.0) if pop.crew_share >= 0.005 else "")
 	if pop.crew_share >= 0.005:

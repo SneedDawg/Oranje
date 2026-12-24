@@ -33,11 +33,19 @@ func new_game() -> GameState:
 	state.public_works = _read("public_works.json")
 	state.claims_rules = _read("claims.json")
 	state.ways = _read("ways.json")
-	state.moments = _read("moments.json")
+	state.standing = _read("standing.json")
+	state.events = _read("events.json")
+	state.decisions = _section("decisions.json", "decisions")
+	state.customs = _read("customs.json")
 	state.war_rules = _read("war.json")
+	state.diplomacy_rules = _read("diplomacy.json")
 	state.estate_rules = _read("estates.json")
 	state.land_rules = _read("land.json")
+	state.settling_rules = _read("settling.json")
 	state.assembly_rules = _read("assembly.json")
+	state.faith_rules = _read("faiths.json")
+	state.clerisy_rules = _read("clerisy.json")
+	state.revolt_rules = _read("revolts.json")
 	state.hospital_rules = _read("hospital.json")
 	state.gene_slots = _read("portraits.json").get("slots", [])
 	var sea_tiles := _section("sea_tiles.json", "tiles")
@@ -52,6 +60,7 @@ func new_game() -> GameState:
 		_check_trade(state, countries, sea)
 		_check_roads(state, provinces, roads)
 		_check_histories(state, countries)
+		_check_faiths(state, countries)
 		_need(countries, state.hospital_rules.get("country", ""), "hospital.json", "country")
 	if not problems.is_empty():
 		return null
@@ -78,10 +87,12 @@ func new_game() -> GameState:
 			country.market.stock[good] *= country.market.size
 	for id: String in state.provinces:
 		LandMechanic.begin(state, state.provinces[id], state.land_rules.provinces[id])
+	DiplomacyMechanic.begin(state)
 	SlaveryMechanic.run(state)   ## Gives everyone enslaved at the start an owner.
 	_fill_granaries_from_last_harvest(state)
 	PresenceMechanic.settle(state)
 	ControlMechanic.settle(state)
+	StandingMechanic.find_headmen(state)
 	UnrestMechanic.begin(state)
 	OwnersMechanic.begin(state)
 	EstateMechanic.begin(state)
@@ -102,14 +113,24 @@ func _add_country(state: GameState, id: String, entry: Dictionary) -> void:
 	country.treasury = float(entry.treasury)
 	for estate: String in state.estate_rules.estates:
 		country.taxes[estate] = float(entry.get("taxes", {}).get(estate, entry.tax))
+	country.peoples_law = entry.peoples_law
 	country.marriage_law = entry.marriage_law
 	country.caste_law = entry.caste_law
 	country.slavery_law = entry.slavery_law
 	country.immigration_law = entry.immigration_law
 	country.slave_trade_law = entry.slave_trade_law
 	country.tariff = entry.tariff
+	country.society = entry.get("society", "")
+	for custom: String in entry.get("customs", []):
+		country.customs.append(custom)
+	CustomMechanic.add_effects(state, country, country.effects)   ## From the first day, before the estates are counted.
 	country.land_law = entry.land_law
+	country.learning = entry.get("learning", "few")
+	country.border_law = entry.border_law
+	country.trust = float(state.laws.border[entry.border_law].trust)
 	country.meeting_law = entry.meeting_law
+	country.faith_law = entry.faith_law
+	country.faith = state.faith_rules.states.get(id, {}).get("faith", "")
 	if entry.has("assembly"):
 		country.assembly_name = entry.assembly.name
 		country.seats = entry.assembly.seats
@@ -155,6 +176,7 @@ func _add_province(state: GameState, id: String, entry: Dictionary) -> void:
 	for thing: String in entry.known_for:
 		province.known_for.append(thing)
 	province.harbour = int(entry.get("harbour", 2 if province.known_for.has("harbour") else 0))
+	province.defences = int(entry.get("defences", 0))
 	for job: String in entry.slots:
 		province.slots[job] = int(entry.slots[job])
 	state.provinces[id] = province
@@ -233,6 +255,15 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 	for country: String in countries:
 		for kind: String in state.laws.get("menu", {}):
 			_need(state.laws.get(kind, {}), countries[country].get(state.laws.menu[kind].field, ""), "countries.json", country)
+		var society: String = countries[country].get("society", "")
+		if society != "":
+			_need(state.laws.get("societies", {}), society, "countries.json", country)
+			var keeps: Dictionary = state.laws.get("societies", {}).get(society, {}).get("keeps", {})
+			for kind: String in keeps:
+				if countries[country].get(state.laws.menu[kind].field, "") != keeps[kind]:
+					problems.append("countries.json: %s is a %s society, so its %s law must be \"%s\"." % [country, society, kind, keeps[kind]])
+		for custom: String in countries[country].get("customs", []):
+			_need(state.customs.get("customs", {}), custom, "countries.json", country)
 		for kind: String in countries[country].get("beliefs", {}):
 			_need(state.laws.get(kind, {}), countries[country].beliefs[kind], "countries.json", country)
 		if countries[country].get("first_people", "") != "":
@@ -249,6 +280,8 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 		_need(state.land_rules.get("provinces", {}), province, "land.json", "provinces")
 	for estate: String in state.estate_rules.get("estates", {}):
 		_need(state.classes, estate, "estates.json", "estates")
+	for country: String in countries:
+		_need(state.clerisy_rules.get("learning", {}), countries[country].get("learning", "few"), "countries.json", country)
 	for kind: String in state.laws.get("views", {}):
 		for group: String in state.laws.views[kind]:
 			for law: String in state.laws.views[kind][group]:
@@ -284,16 +317,14 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 	for culture: String in state.cultures:
 		if state.cultures[culture].has("way"):
 			_need(ways, state.cultures[culture].way, "cultures.json", culture)
-	for id: String in state.moments.get("moments", {}):
-		var moment: Dictionary = state.moments.moments[id]
-		if moment.has("culture"):
-			_need(state.cultures, moment.culture, "moments.json", id)
-		else:
-			_need(ways, moment.get("way", ""), "moments.json", id)
-		_need(moment.answers, moment.otherwise, "moments.json", id)
-		for choice: String in moment.answers:
-			if moment.answers[choice].has("breaks"):
-				_need(moment.answers, moment.answers[choice].breaks, "moments.json", id)
+	_check_happenings(state, ways)
+	for kind: String in state.settling_rules.get("kinds", {}):
+		for pop_class: String in state.settling_rules.kinds[kind].classes:
+			_need(state.classes, pop_class, "settling.json", kind)
+	for way: String in state.settling_rules.get("ways", {}):
+		_need(ways, way, "settling.json", "ways")
+	for law: String in state.laws.get("border", {}):
+		_need(state.settling_rules.get("answers", {}), state.laws.border[law].answer, "laws.json", law)
 	for job: String in state.jobs:
 		var entry: Dictionary = state.jobs[job]
 		if entry.has("needs_way"):
@@ -316,7 +347,7 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 		if not taste.is_empty():
 			_need(state.claims_rules.get("terms", {}), taste.get("terms", ""), "rulers.json", ruler)
 			_need(state.claims_rules.get("how", {}), taste.get("how", ""), "rulers.json", ruler)
-	for road: Dictionary in state.public_works.get("roads", []) + state.public_works.get("harbours", []) + [state.public_works.get("governor", {"goods": {}})]:
+	for road: Dictionary in state.public_works.get("roads", []) + state.public_works.get("harbours", []) + state.public_works.get("defences", []) + [state.public_works.get("governor", {"goods": {}})]:
 		for good: String in road.goods:
 			_need(state.goods, good, "public_works.json", road.name)
 	for pop_class: String in state.public_works.get("crews", {}).get("classes", []):
@@ -407,6 +438,68 @@ func _check_histories(state: GameState, countries: Dictionary) -> void:
 			if event.year < before or event.year >= state.rules.start.year:
 				problems.append("histories.json: %s has %d in the wrong place. Years go from oldest to newest and end before %d." % [country, int(event.year), int(state.rules.start.year)])
 			before = event.year
+
+
+func _check_faiths(state: GameState, countries: Dictionary) -> void:
+	var faiths: Dictionary = state.faith_rules.get("faiths", {})
+	for faith: String in faiths:
+		for other: String in faiths[faith].related:
+			_need(faiths, other, "faiths.json", faith)
+	for list: String in ["by_people", "by_family"]:
+		var followers: Dictionary = state.faith_rules.followers[list]
+		for who: String in followers:
+			_need(state.cultures if list == "by_people" else state.families, who, "faiths.json", list)
+			for faith: String in followers[who] if followers[who] is Dictionary else [followers[who]]:
+				_need(faiths, faith, "faiths.json", who)
+	for country: String in state.faith_rules.states:
+		_need(countries, country, "faiths.json", "states")
+		_need(faiths, state.faith_rules.states[country].faith, "faiths.json", country)
+	for kind: String in state.laws.menu:
+		_need(state.revolt_rules.get("kinds", {}), state.laws.menu[kind].get("cause", "rights"), "laws.json", kind)
+
+
+func _check_happenings(state: GameState, ways: Dictionary) -> void:
+	## Events and decisions share their conditions and effects.
+	var events: Dictionary = state.events.get("events", {})
+	for id: String in events:
+		var event: Dictionary = events[id]
+		if event.about.has("way"):
+			_need(ways, event.about.way, "events.json", id)
+		_need(event.answers, event.otherwise, "events.json", id)
+		_check_conditions(event.when, "events.json", id)
+		if event.has("at_once"):
+			_check_effects(state, event.at_once, "events.json", id)
+			continue
+		if event.answers.size() < 2:
+			problems.append("events.json: %s needs at least two answers." % id)
+		for choice: String in event.answers:
+			_check_effects(state, event.answers[choice].effects, "events.json", id)
+	for custom: String in state.customs.get("customs", {}):
+		_need(state.estate_rules.get("estates", {}), state.customs.customs[custom].estate, "customs.json", custom)
+		for effect: String in state.customs.customs[custom].effects:
+			_need(state.customs.get("words", {}), effect, "customs.json", custom)
+	for id: String in state.decisions:
+		_check_conditions(state.decisions[id].shown, "decisions.json", id)
+		_check_conditions(state.decisions[id].needs, "decisions.json", id)
+		_check_effects(state, state.decisions[id].effects, "decisions.json", id)
+
+
+func _check_conditions(conditions: Dictionary, file: String, id: String) -> void:
+	for what: String in conditions:
+		if not ConditionMechanic.is_known(what):
+			problems.append("%s: %s has an unknown condition \"%s\"." % [file, id, what])
+
+
+func _check_effects(state: GameState, effects: Array, file: String, id: String) -> void:
+	if effects.is_empty():
+		problems.append("%s: %s has an answer without an effect." % [file, id])
+	for effect: Dictionary in effects:
+		if not effect.type in EffectMechanic.KNOWN:
+			problems.append("%s: %s has an unknown effect \"%s\"." % [file, id, effect.type])
+		if effect.type == "quarrel":
+			_need(state.settling_rules.get("answers", {}), effect.answer, file, id)
+		for estate: String in effect.get("estates", []):
+			_need(state.estate_rules.estates, estate, file, id)
 
 
 func _need(known: Dictionary, key: String, file: String, where: String) -> void:
