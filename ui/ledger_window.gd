@@ -5,6 +5,7 @@ extends MapWindow
 const MOST_LINES := 7          ## Peoples with their own colour. The rest are counted together.
 const REST := Color("8c8375")
 const PROVINCES := "Provinces"
+const SCALES := {"1 year": 12, "5 years": 60, "10 years": 120, "Whole game": 0}   ## Months shown.
 
 ## series: what is drawn, in order. all: every series that starts with this, stacked. figure: how numbers are written.
 ## flow: counted over a month or a year, so that the table adds them up instead of comparing two dates.
@@ -25,13 +26,13 @@ const SUBJECTS := {
 var country := ""              ## Empty for land without a state.
 var province := ""             ## Empty for the whole country.
 var subject := "Population"
-var yearly := false
+var scale_shown := "5 years"
 var as_shares := false
 var _countries := OptionButton.new()
 var _provinces := OptionButton.new()
 var _subjects := HFlowContainer.new()
-var _monthly_button: Button
-var _yearly_button: Button
+var _scale_buttons := {}       ## Name in SCALES -> its button.
+var _spans := HBoxContainer.new()
 var _shares_button: Button
 var _chart := RecordChart.new()
 var _note := Style.wrapped("")
@@ -68,13 +69,13 @@ func _init() -> void:
 		button.toggle_mode = true
 		_subjects.add_child(button)
 	body.add_child(_subjects)
-	var spans := HBoxContainer.new()
-	_monthly_button = _choice("By month, last 5 years", func() -> void: yearly = false)
-	_yearly_button = _choice("By year, since the start", func() -> void: yearly = true)
+	for title: String in SCALES:
+		_scale_buttons[title] = _choice(title, func() -> void: scale_shown = title)
+		_spans.add_child(_scale_buttons[title])
 	_shares_button = _choice("As shares", func() -> void: as_shares = not as_shares)
-	for button: Button in [_monthly_button, _yearly_button, _shares_button]:
-		spans.add_child(button)
-	body.add_child(spans)
+	_spans.add_child(Style.spacer(12))
+	_spans.add_child(_shares_button)
+	body.add_child(_spans)
 	body.add_child(_note)
 	_chart.pointed_at.connect(func(moment: int) -> void:
 		_moment = moment
@@ -132,20 +133,19 @@ func refresh() -> void:
 	_list.visible = subject == PROVINCES
 	_table.visible = not _list.visible
 	_chart.visible = not _list.visible
-	for button: Button in [_monthly_button, _yearly_button, _shares_button]:
-		button.visible = not _list.visible
+	_spans.visible = not _list.visible
 	if _list.visible:
 		_note.visible = false
 		_show_list()
 		return
 	_shares_button.visible = SUBJECTS[subject].has("all")
-	_monthly_button.set_pressed_no_signal(not yearly)
-	_yearly_button.set_pressed_no_signal(yearly)
+	for title: String in _scale_buttons:
+		_scale_buttons[title].set_pressed_no_signal(title == scale_shown)
 	_shares_button.set_pressed_no_signal(as_shares)
 	_read()
 	_note.visible = _dates.size() < 2
 	_chart.visible = not _note.visible
-	_note.text = "Figures are written down %s. The graph starts after the second time." % ("every 1 January" if yearly else "at the end of every month")
+	_note.text = "Figures are written down at the end of every month. The graph starts after two months."
 	_draw_chart()
 	_show_table()
 
@@ -189,15 +189,26 @@ func _record(span: String) -> Dictionary:
 	return book.get(province if province != "" else country, {}).get(span, {})
 
 
+func _by_year() -> bool:
+	## The whole game is shown by month until its first months are no longer kept, and by year from then on.
+	var records := state.records
+	return SCALES[scale_shown] == 0 and not records.is_empty() and records.years >= 2 \
+		and (records.recent >= RecordsMechanic.MONTHS_KEPT or records.years * 12 > records.recent + 1)
+
+
 func _read() -> void:
 	## Fills _lines and _dates for the subject and place on show.
 	_lines.clear()
 	_dates.clear()
+	var yearly := _by_year()
 	var record := _record("yearly" if yearly else "recent")
 	if record.is_empty():
 		return
+	var flow: bool = SUBJECTS[subject].has("flow")
+	if SCALES[scale_shown] > 0:   ## Changes are measured from the month before. Births and moves are counted month by month.
+		record = _latest(record, SCALES[scale_shown] + (0 if flow else 1))
 	var count: int = record.people.size()
-	var back := 1 if SUBJECTS[subject].has("flow") else 0   ## Births counted on 1 January 1651 are those of 1650.
+	var back := 1 if flow else 0   ## Births counted on 1 January 1651 are those of 1650.
 	if yearly:
 		for i in count:
 			_dates.append(str(state.records.last / 12 - back - count + 1 + i))
@@ -213,6 +224,13 @@ func _read() -> void:
 				_lines.append({"name": state.classes[pop_class].name, "color": Color(state.classes[pop_class].color), "values": record[many + pop_class]})
 	elif many == "culture/":
 		_read_peoples(record, count)
+
+
+static func _latest(record: Dictionary, months: int) -> Dictionary:
+	var result := {}
+	for id: String in record:
+		result[id] = record[id].slice(maxi(0, record[id].size() - months))
+	return result
 
 
 static func _values(record: Dictionary, id: String, count: int) -> PackedFloat32Array:

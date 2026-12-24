@@ -47,7 +47,7 @@ Godot makes a hidden `.godot` folder when you first open the project. It is not 
 
 - **Details of a pop:** double-click it in the list of pops, or choose it and press **Details**. The window shows its portrait, how it lives, how it has grown, and the births and deaths to expect in the next 12 months. Escape closes it.
 - **Available workforce**, at the top of the Buildings page of a province, shows the unemployed, people on odd jobs and farmers without fields.
-- **Ledger** (key **L**, or the button at the top): graphs of population, classes, peoples, births and deaths, migration, living standard, food, workforce, unrest, soldiers and height, for any country or province. Point at a graph to see the figures of that date in the table. Months are kept for five years and years for the whole game. **Provinces** lists all provinces of a country side by side.
+- **Ledger** (key **L**, or the button at the top): graphs of population, classes, peoples, births and deaths, migration, living standard, food, workforce, unrest, soldiers and height, for any country or province. Point at a graph to see the figures of that date in the table. Choose a scale of 1 year, 5 years, 10 years or the whole game. The first three go month by month. The whole game goes year by year once it is longer than ten years. **Provinces** lists all provinces of a country side by side.
 
 - **Encyclopedia:** the last tab describes every people, class and nation. Under **Where they live**, **+** divides a place by class, and the buttons above show one class only. **Classes**, at the top, shows where a class lives whatever its people. **Nations** tells how each came to be before 1650. Their histories fill in as you play. **About this people**, beside a chosen pop, opens its entry.
 

@@ -11,7 +11,7 @@ extends RefCounted
 ## Series: people, soldiers, class/<id>, culture/<id>, living, living/<class> (countries only), food, militancy,
 ## consciousness, height, idle/unemployed, idle/odd_jobs, idle/farmers, and the FLOWS.
 
-const MONTHS_KEPT := 60
+const MONTHS_KEPT := 121   ## Ten years, with the month before them to compare with.
 const FLOWS := ["born", "died", "came", "left"]   ## Counted over a month, or a year in the yearly lists.
 
 
