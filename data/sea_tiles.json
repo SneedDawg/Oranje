@@ -1,5 +1,5 @@
 {
-"_help": "The tiles of the sea. number: the red amount of a tile in map/seas.png. neighbours and coasts: distance from the middle of the tile, in map units. A coast sails from the tile that lists it. Made by make_seas.py from map/provinces.png; names can be changed freely.",
+"_help": "The tiles of the sea. number: red + 256 * green of a tile in map/seas.png. neighbours and coasts: distance from the middle of the tile, in map units. A coast sails from the tile that lists it. Made by make_seas.py from map/provinces.png; names can be changed freely.",
 "tiles": {
 "the_outer_ocean": {"name": "The Outer Ocean", "number": 0, "center": [113, 193], "neighbours": {"the_western_ocean": 406, "schapen_banks": 303, "the_grey_ocean": 293}, "coasts": {}},
 "the_southern_deep": {"name": "The Southern Deep", "number": 1, "center": [139, 1117], "neighbours": {"the_homeward_passage": 271, "desolation_sea": 266}, "coasts": {}},

@@ -7,7 +7,7 @@ var description: String
 var owner: String             ## Country id. Empty for land without a state. Change it with GameState.give_province.
 var fertility: float
 var neighbours: Array[String] = []
-var number := 0               ## Its red amount in map/provinces.png.
+var number := 0               ## Red + 256 * green of its colour in map/provinces.png.
 var center := Vector2.ZERO    ## Where its name is written on the map.
 var worth := ""               ## Poor, Fair, Good or Rich. For the map only.
 var known_for: Array[String] = []   ## Goods and features the map shows.

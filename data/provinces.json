@@ -1,5 +1,5 @@
 {
-  "_help": "harbour (optional): level of its harbour works at the start, 0 to 3. Provinces known for a harbour start at 2. number: the red amount of this province in map/provinces.png. owner: a country, or empty for land without a state. center: where its name is written, in map units (the map is 2000 by 1250). worth and known_for: what the map shows. ground: how hard it is to cross, listed in public_works.json. fertility: multiplies the grain harvest. slots: how many pops can work each job. pops: number of pops of each class, by culture.",
+  "_help": "harbour (optional): level of its harbour works at the start, 0 to 3. Provinces known for a harbour start at 2. number: red + 256 * green of this province's colour in map/provinces.png. owner: a country, or empty for land without a state. center: where its name is written, in map units (the map is 2000 by 1250). worth and known_for: what the map shows. ground: how hard it is to cross, listed in public_works.json. fertility: multiplies the grain harvest. slots: how many pops can work each job. pops: number of pops of each class, by culture.",
   "provinces": {
     "port_merrow": {
       "name": "Port Merrow", "number": 0, "ground": "grassland", "owner": "merrow", "center": [673, 593],
