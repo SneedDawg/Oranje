@@ -12,6 +12,9 @@ A strategy game set in the 1650s. You rule the Commonwealth of Merrow: five prov
 | `map`, `portraits` | Pictures the game draws with |
 | `music` | The tracks and their credits |
 | `tests` | The automatic tests |
+| `docs/look` | Pictures of the approved style, for whoever draws new ones |
+
+Another AI that makes pictures or data for this game follows `PROJECT_SPEC.md`. This repository is the only current copy of the game.
 
 Godot makes a hidden `.godot` folder when you first open the project. It is not kept on GitHub.
 
@@ -74,9 +77,19 @@ godot --headless --path . -s res://tests/run_headless.gd
 
 The first line is only needed once after downloading.
 
+To check only the data files and pictures, in a few seconds:
+
+```
+godot --headless --path . -s res://tests/check_files.gd
+```
+
+GitHub runs this check on every pull request.
+
 ## Change the game
 
-Everything is in the `data` folder, much like Victoria 2's `common` folder. Any text editor works. Save, then press F5 again.
+Everything is in the `data` folder, much like Victoria 2's `common` folder. Any text editor works. Save, then press F5 again. If there is a mistake, such as a missing or misspelled key, the game does not start and says what is wrong, in which file and where.
+
+What every entry must hold is listed in `simulation/data_shapes.gd`. After adding a single setting, such as a new number in `rules.json`, or changing the size of a picture, run `tests/write_shapes.gd` so that the check knows about it.
 
 | File | What is in it |
 | --- | --- |
@@ -304,7 +317,7 @@ A way is a habit, not a trait in the blood. A people starts with the one named u
 
 Computer-run nations answer by how far they listen (`listens` in `rulers.json`), and look at the decisions once a year.
 
-To add an event, copy one in `events.json`. The help lines at the top name every condition and effect.
+To add an event, copy one in `events.json`. The help lines at the top name every condition and effect. An event can have a picture: save a PNG of 900 by 600 pixels in `ui/events` and give its name as `picture`. Without one, the card shows a face of the people.
 
 ### Old customs
 

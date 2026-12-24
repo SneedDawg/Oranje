@@ -1,0 +1,101 @@
+# Project Hughes: rulebook for a second AI
+
+Grand strategy game set from 1650, in the spirit of EU5, Victoria 2 and Colonization. Godot **4.8**, GDScript only, **Compatibility renderer** (no Forward+ features).
+Claude is the lead engineer and puts everything into the game. You deliver pictures, data entries, or a review.
+
+## 1. How to deliver
+- Work from the `main` branch of the GitHub repository. No other copy counts.
+- One pull request for each task, or a zip with the same folder paths. Touch only the files the task names.
+- Return **only new or changed entries** of a data file, never a whole file rebuilt from memory.
+- Never rename or remove an id, a file, a key, a signal or a function.
+- Before delivering, run `godot --headless --path . --import`, then `godot --headless --path . -s res://tests/check_files.gd`. It must say "The files are in order." GitHub runs the same check on every pull request.
+- If something you need is missing, ask. Do not invent a key, an effect or a condition. The game refuses to start on unknown ones.
+
+## 2. Folders
+| Path | What it is | You may |
+|---|---|---|
+| `data/*.json` | All definitions. `_help` lines explain each file | Add or change entries when asked |
+| `ui/events/` | Event pictures | Add |
+| `ui/skin/ledger/`, `ui/skin/ledger/icons/` | Frames and icons | Add icons, replace frames at the same size |
+| `simulation/`, `simulation/mechanics/` | Rules, one file each. Know nothing of the interface | Rewrite one file, only when asked |
+| `ui/*.gd` | Map and panels, built in code | Not without a task |
+| `map/`, `portraits/` | Pictures that hold **data** | **Never touch** |
+| `docs/look/` | Pictures of the approved style | Look |
+
+Off limits: `simulation/simulation.gd`, `save_game.gd`, `data_loader.gd`, `data_shapes.gd`, `rule_shapes.json`, `data/portraits.json`, `data/sea.json`, `data/sea_tiles.json`, `project.godot`, every `.import` and `.uid` file.
+
+## 3. Data files
+Plain JSON: no comments, no trailing commas, UTF-8, tabs or two spaces as the file already does. Ids are `lower_snake_case`, ASCII, and never change.
+The exact keys, types and limits of every entry are in `simulation/data_shapes.gd`. `?` marks an optional key. Main ones:
+
+- **provinces**: name, number, ground, owner (`""` = no state), center `[x 0-2000, y 0-1250]`, description, worth (Poor, Fair, Good, Rich), known_for (goods, `harbour`, `canal`), fertility 0-2, neighbours, slots `{job: places}`, pops `[{culture, class: count}]`, harbour? 0-3, defences? 0-3.
+  - One pop is 100 people, so counts are whole numbers. Neighbours must name each other. Enslaved pops need gentry in the same province.
+  - **Do not add, remove or renumber provinces.** Their numbers are painted into the map, and saves break. Text, fertility, slots and pops are fine to change.
+- **countries**: name, capital, map_name, color, treasury, tax 0-1, one id from `laws.json` for each law, tariff, first_people, style (native, colonizer), ruler. Do not add or remove countries: saves break.
+- **goods**: name, type (Agricultural, Mineral, Manufactured, Artisan, Luxury), base_price, bulk, spoilage 0-1, reserve, start_stock. A new good needs a job that makes it and a use.
+- **jobs**: name, class, makes, amount, uses `{good: amount}`, building, and optional field, gang_work, wears_out, needs_way, building_name, shares.
+- **cultures**: names, family, color, 16-character genes, varies, prizes, inspired_by, origins, character, reasons, way?.
+- **news kinds**: name, title, setting (pause, show, list), important, color.
+
+There is **no modifiers file**. Lasting changes come from event and decision effects, laws, charters and customs.
+These ids are named in code and must keep their meaning: all classes, all news kinds, all units, `grain`, `weapons`, `gunpowder`, `timber`, `lamp_oil`, `grain_farm`, `forest`.
+
+### Events
+Events name **conditions, never a country**. Never write an event for one nation only. `decisions.json` shares the conditions and effects.
+```json
+"example_id": {
+  "title": "Smoke over {place}",
+  "picture": "example_id",
+  "about": {"people": true, "them": "{who}"},
+  "when": {"has_primary": true, "is_primary": false, "angry_over": 4, "for_years": 2},
+  "usual_wait_months": 24, "again_after_years": 20, "otherwise": "refuse",
+  "text": "Two or three plain sentences.",
+  "answers": {
+    "grant": {"label": "Grant it", "suits": [0.5, 1.0], "done": "News afterwards.", "effects": [{"type": "standing", "steps": 1}]},
+    "refuse": {"label": "Refuse", "suits": [0.0, 0.5], "done": "News afterwards.", "effects": [{"type": "militancy", "whose": "them", "points": 1.0, "years": 5, "why": "You refused them"}]}
+  }
+}
+```
+- `about` needs exactly one of `people: true`, `quarrel: true` or `way: "<id>"`, and always `them`.
+- `suits` is the range of a computer ruler's `listens` (0-1) that picks the answer. The ranges together cover 0 to 1. `otherwise` names the default answer.
+- Two or three answers, each with an effect and a real cost. `urgent` events are set off by code only. `picture` may be left out.
+- **Conditions:** for_years, people_over, share_of_country_over (0-1), has_primary, is_primary, mostly_enslaved, standing_in [ids], can_be_named, has_charter, primary_settled, leads_faith_over (0-1), angry_over (0-10), aware_over (0-10), burned_timber, years_since_custom.
+- **Effects:** militancy (whose them|neighbours, points, years?, why), consciousness (whose them, monthly, why), estates (estates [ids], points, why), leave (share, to stateless|abroad), burning (rule stop|wild_only), upkeep (coins, label), price (coins for each person, least), ships (times, years?), serve, primary (old?, by_force?), standing (steps, by_force?), charter (rights_less?), end_charter, faith, quarrel (answer), calm_enslaved, end_custom (points).
+- **Words in texts:** {who} {place} {people} {share} {primary} {country} always work. {custom} and {faith} are for decisions; {before} {after} {damage} are filled by code. No others.
+
+### Writing
+Plain, direct English. Say the effect, then before and after. No moods, teasers or "x, not y". The player is the guiding spirit of the state, not a king. Peoples are invented: never use real nations or tribes. Choices should be rare and matter.
+
+## 4. Pictures
+PNG, 8-bit RGBA, sRGB, no text, no watermark. File names are `lower_snake_case`.
+
+| What | File | Size | Notes |
+|---|---|---|---|
+| Event picture | `ui/events/<picture>.png` | **900 x 600** | Opaque, no frame (the game draws one), shown at 300 x 200 units, so keep it readable when small |
+| Tab icon | `ui/skin/ledger/icons/<tab>_light.png` and `<tab>_ink.png` | **144 x 144** | See-through ground. `light` is ivory for dark wood, `ink` is dark for paper. Always both |
+| Other icon | `ui/skin/ledger/icons/<name>_light.png` or `_ink.png` | **144 x 144** | Nothing shows it until Claude wires it in |
+| Frame | `ui/skin/ledger/<name>.png` | **same as now** | Sizes are listed in `tests/picture_sizes.json` |
+
+**Frames are nine-patches at 3 pixels to the unit.** The corner never stretches; the edges and middle **repeat**, so they must join without a seam. Corners in pixels:
+`window`, `card` 66. `box`, `table`, `field`, `tip`, `heading`, `button*`, `well` 36. `picture` 27. `rim`, `track`, `grabber*` 12. `bar_*` 18 at top and bottom only. `band`, `wood`, `row_*` 0, the whole picture repeats.
+
+### Style (see `docs/look/`)
+- A well-used government ledger of the 17th to 19th century. Tarnished carved gold, wine damask, dark wood, pale stained paper. Matte and worn: no shine, no glow, few shadows, nothing too smooth.
+- Event pictures are small **oil paintings** with visible brushwork. Clothes, ships and tools of about 1650, not later. Neutral colour balance, full colour, no yellow or sepia wash. No visible pixels.
+- Icons are **official stamps**: serious symbols, hand-cut and slightly uneven lines, patchy ink, a thin wash of colour. One symbol, one meaning.
+- Colours: ivory `#ece8df`, ink `#1f150c`, wine `#6d1a3c`, gold `#d9ab4a`, good `#2f5722`, bad `#8f2016`, dark wood `#2a1b10`.
+
+## 5. Code, only for a named rewrite
+- **No autoloads.** One scene, `ui/main.tscn`, holds one node with `ui/main.gd`. All else is built in code. Do not add scenes, autoloads or plugins.
+- `GameState` holds the world and no rules. A mechanic is a `class_name XMechanic extends RefCounted` with **static functions** that take `state: GameState`. Keep every public function's name, arguments and return type.
+- The monthly order is the list in `simulation.gd`. It matters. Never call one mechanic's `run` from another.
+- Orders go through `Commands`: each returns `""` when it worked, or the reason in plain words. Computer rulers use the same orders.
+- Panels never change the world. They emit `order(action: Callable)`, and `main.gd` calls it and refreshes. Other signals: `province_clicked(String)`, `unit_clicked(int)`, `province_chosen(String)`, `culture_chosen(String)`, `country_chosen(String)`, `event_answered(String)`. All are connected in `main.gd`.
+- Chance comes only from `state.rng`. World state never lives in static variables, panels or closures: it would not be saved.
+- News: `state.log_event(country, text, kind, province, culture)`, with a kind from `news.json`.
+- `simulation/` never mentions `ui/`. Numbers belong in `data/`, not in code. Typed GDScript, tabs, `##` comments in plain words.
+- Never rebuild a `Tree` inside its own `item_selected` handler. Use `call_deferred`. This crashed on Windows.
+- There are 240 provinces and thousands of pops: no loops over all pops inside loops over all pops.
+
+## 6. Reviews
+Give the file and line, what goes wrong in play, how to make it happen, and the smallest fix. Say what you ran and what you only read. Do not send style changes.

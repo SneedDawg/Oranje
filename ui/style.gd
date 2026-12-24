@@ -390,7 +390,21 @@ static func portrait(side: int) -> TextureRect:
 	node.size_flags_vertical = Control.SIZE_SHRINK_BEGIN   ## Never stretched by tall text beside it.
 	node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if side % Portraits.SIZE == 0 else CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	# The frame reaches a little outside the picture.
+	return _framed(node)
+
+
+static func painting(size: Vector2) -> TextureRect:
+	## A frame for a painted scene.
+	var node := TextureRect.new()
+	node.custom_minimum_size = size
+	node.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return _framed(node)
+
+
+static func _framed(node: TextureRect) -> TextureRect:
+	## The frame reaches a little outside the picture.
 	var frame := Panel.new()
 	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE

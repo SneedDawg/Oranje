@@ -311,7 +311,11 @@ func _make_cards() -> Control:
 
 
 func _show_problems(problems: Array[String]) -> void:
-	var text := Style.wrapped("The game could not start because of a mistake in the data folder:\n\n" + "\n".join(problems), Style.LIGHT)
+	print("\n".join(problems))   ## The whole list, for the Output panel of Godot.
+	var shown := "\n".join(problems.slice(0, 20))
+	if problems.size() > 20:
+		shown += "\n\nAnd %d more. Godot lists them all under Output." % (problems.size() - 20)
+	var text := Style.wrapped("The game could not start because of mistakes in the data folder:\n\n" + shown, Style.LIGHT)
 	text.set_anchors_preset(PRESET_FULL_RECT)
 	text.offset_left = 40
 	text.offset_top = 40

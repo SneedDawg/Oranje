@@ -5,6 +5,8 @@ extends RefCounted
 
 const FOLDER := "res://data/"
 
+const FEATURES := ["harbour", "canal"]   ## What a province can be known for besides goods.
+
 var problems: Array[String] = []
 var only_country := ""   ## For tests: leaves out all land that this country does not own.
 
@@ -237,13 +239,16 @@ func _read(file: String) -> Dictionary:
 	if not json.data is Dictionary:
 		problems.append("%s should start with { and end with }." % file)
 		return {}
+	for problem in DataShapes.check_file(file, json.data):
+		if not problem in problems:   ## Some files are read twice.
+			problems.append(problem)
 	return json.data
 
 
 func _section(file: String, key: String) -> Dictionary:
 	var data := _read(file)
-	if data.is_empty():
-		return {}
+	if data.is_empty() or DataShapes.ENTRIES.get(file, {}).has(key) and not data.get(key) is Dictionary:
+		return {}   ## Already told.
 	if not data.get(key) is Dictionary:
 		problems.append("%s should contain a section called \"%s\"." % [file, key])
 		return {}
@@ -367,6 +372,9 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 			if provinces.has(neighbour) and not id in provinces[neighbour].neighbours:
 				problems.append("provinces.json: %s lists %s as a neighbour, but not the other way round." % [id, neighbour])
 		_need(state.public_works.get("travel", {}).get("ground", {}), entry.get("ground", ""), "provinces.json", id)
+		for thing: String in entry.known_for:
+			if not thing in FEATURES:
+				_need(state.goods, thing, "provinces.json", id)
 		for job: String in entry.slots:
 			_need(state.jobs, job, "provinces.json", id)
 		for group: Dictionary in entry.pops:
@@ -468,7 +476,10 @@ func _check_happenings(state: GameState, ways: Dictionary) -> void:
 		if event.about.has("way"):
 			_need(ways, event.about.way, "events.json", id)
 		_need(event.answers, event.otherwise, "events.json", id)
-		_check_conditions(event.when, "events.json", id)
+		for culture: String in event.get("wordings", {}):
+			_need(state.cultures, culture, "events.json", id)
+		for standing: String in event.when.get("standing_in", []):
+			_need(state.standing.standings, standing, "events.json", id)
 		if event.has("at_once"):
 			_check_effects(state, event.at_once, "events.json", id)
 			continue
@@ -481,23 +492,19 @@ func _check_happenings(state: GameState, ways: Dictionary) -> void:
 		for effect: String in state.customs.customs[custom].effects:
 			_need(state.customs.get("words", {}), effect, "customs.json", custom)
 	for id: String in state.decisions:
-		_check_conditions(state.decisions[id].shown, "decisions.json", id)
-		_check_conditions(state.decisions[id].needs, "decisions.json", id)
+		if state.decisions[id].has("news"):
+			_need(state.news, state.decisions[id].news, "decisions.json", id)
+		for standing: String in state.decisions[id].shown.get("standing_in", []) + state.decisions[id].needs.get("standing_in", []):
+			_need(state.standing.standings, standing, "decisions.json", id)
 		_check_effects(state, state.decisions[id].effects, "decisions.json", id)
-
-
-func _check_conditions(conditions: Dictionary, file: String, id: String) -> void:
-	for what: String in conditions:
-		if not ConditionMechanic.is_known(what):
-			problems.append("%s: %s has an unknown condition \"%s\"." % [file, id, what])
 
 
 func _check_effects(state: GameState, effects: Array, file: String, id: String) -> void:
 	if effects.is_empty():
 		problems.append("%s: %s has an answer without an effect." % [file, id])
 	for effect: Dictionary in effects:
-		if not effect.type in EffectMechanic.KNOWN:
-			problems.append("%s: %s has an unknown effect \"%s\"." % [file, id, effect.type])
+		if effect.has("old"):
+			_need(state.standing.standings, effect.old, file, id)
 		if effect.type == "quarrel":
 			_need(state.settling_rules.get("answers", {}), effect.answer, file, id)
 		for estate: String in effect.get("estates", []):

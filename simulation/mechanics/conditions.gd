@@ -76,11 +76,6 @@ static func words(state: GameState, country: Country, scope: Dictionary, what: S
 	return what.replace("_", " ").capitalize()
 
 
-static func is_known(what: String) -> bool:
-	return what in ["for_years", "people_over", "share_of_country_over", "has_primary", "is_primary", "mostly_enslaved", "standing_in", "can_be_named",
-		"has_charter", "primary_settled", "leads_faith_over", "angry_over", "burned_timber", "aware_over", "years_since_custom"]
-
-
 static func _lost_timber(state: GameState, province: Province) -> bool:
 	return province.burns.any(func(burn: Dictionary) -> bool: return burn.timber and PoliticsMechanic.months(state) - burn.month < 12)
 

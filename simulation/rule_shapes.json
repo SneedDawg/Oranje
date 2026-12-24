@@ -1,0 +1,1355 @@
+{
+	"assembly.json": {
+		"seats": {
+			"families": {
+				"name": "any_text",
+				"by": "any_text",
+				"without": "list"
+			},
+			"owners": {
+				"name": "any_text",
+				"by": "any_text",
+				"without": "list"
+			},
+			"householders": {
+				"name": "any_text",
+				"by": "any_text",
+				"without": "list"
+			}
+		},
+		"rules": {
+			"sits_months": "number",
+			"notice_months": "number",
+			"first_in_months": "number",
+			"call_months": "number",
+			"floor": "number",
+			"ask_again_years": "number",
+			"angry_weight": "number",
+			"privilege_asked": "number",
+			"least_points": "number",
+			"law": "number",
+			"habit": "number",
+			"point": "number",
+			"empty_treasury": "number",
+			"others_cut": "number",
+			"below_average": "number",
+			"privilege": "number",
+			"rival_privilege": "number",
+			"other_privilege": "number",
+			"policy": "number",
+			"deal": "number",
+			"coins_of_income": "number",
+			"law_shock": "number",
+			"lost": "number",
+			"vetoed": "number",
+			"backs_from": "number",
+			"dissolve": {
+				"backers": "number",
+				"others": "number",
+				"militancy": "number",
+				"twice_within_years": "number",
+				"patience_months": "number",
+				"angry_yearly": "number",
+				"rebels_months": "number",
+				"raise_share": "number"
+			},
+			"stops_on": "list",
+			"stops_on_laws": "list",
+			"small_tax_cut": "number"
+		}
+	},
+	"claims.json": {
+		"control_needed": "number",
+		"refused_years": "number",
+		"how": {
+			"settlers": {
+				"name": "any_text",
+				"people_per_inhabitant": "number",
+				"months": "number",
+				"outfit": "number",
+				"monthly_cost": "number",
+				"most_of_country": "number",
+				"refund_if_refused": "number",
+				"deaths_if_refused": "number",
+				"description": "any_text"
+			},
+			"soldiers": {
+				"name": "any_text",
+				"people_per_inhabitant": "number",
+				"months": "number",
+				"description": "any_text"
+			}
+		},
+		"terms": {
+			"treaty": {
+				"name": "any_text",
+				"welcome": "number",
+				"description": "any_text"
+			},
+			"seizure": {
+				"name": "any_text",
+				"welcome": "number",
+				"description": "any_text"
+			}
+		},
+		"welcome": {
+			"start": "number",
+			"kin": "number",
+			"kin_within": "number",
+			"better_living": "number",
+			"better_by": "number",
+			"gift": "number",
+			"most_gifts": "number",
+			"gift_coins_per_person": "number",
+			"soldiers": "number",
+			"foraging": "number",
+			"castes": "number",
+			"exclusion": "number",
+			"enslaved": "number",
+			"broken_treaty": "number",
+			"broken_treaty_years": "number",
+			"broken_treaty_reach": "number",
+			"squatters": "number",
+			"uninvited": "number",
+			"uninvited_full_at": "number",
+			"uninvited_anger": "number"
+		},
+		"answers": {
+			"willing_from": "number",
+			"protest_from": "number",
+			"protest_militancy": "number",
+			"force_militancy": "number",
+			"force_deaths": "number",
+			"force_soldier_deaths": "number",
+			"most_flee": "number"
+		},
+		"treaty": {
+			"tax_free_years": "number",
+			"land_kept": "number",
+			"broken_militancy": "number"
+		},
+		"lost_land": {
+			"militancy": "number",
+			"fades_over_years": "number"
+		},
+		"rulers": {
+			"rest_years": "number",
+			"spare_coins": "number",
+			"gives_up_after": "number",
+			"garrison_months": "number",
+			"worth": {
+				"Poor": "number",
+				"Fair": "number",
+				"Good": "number",
+				"Rich": "number"
+			},
+			"wanted_goods": "number",
+			"kin": "number",
+			"next_door": "number"
+		}
+	},
+	"clerisy.json": {
+		"pay": {
+			"offerings": "number",
+			"fees": {
+				"artisans": "number",
+				"merchants": "number",
+				"gentry": "number"
+			},
+			"patrons": {
+				"gentry": "number",
+				"merchants": "number"
+			},
+			"post_pay": "number",
+			"most_pay": "number"
+		},
+		"learning": {
+			"none": {
+				"name": "any_text",
+				"posts": "number"
+			},
+			"few": {
+				"name": "any_text",
+				"posts": "number"
+			},
+			"some": {
+				"name": "any_text",
+				"posts": "number"
+			},
+			"many": {
+				"name": "any_text",
+				"posts": "number"
+			}
+		},
+		"joining": {
+			"group": "number",
+			"never_in": "list"
+		},
+		"leaning": {
+			"paid_by": {
+				"church": "number",
+				"gentry": "number",
+				"merchants": "number",
+				"fees": "number"
+			},
+			"state_paid": {
+				"one": "number",
+				"taxed": "number",
+				"free": "number"
+			},
+			"faith_law": {
+				"one": "number",
+				"taxed": "number",
+				"free": "number"
+			},
+			"drift": "number",
+			"clerical_below": "number",
+			"secular_above": "number"
+		},
+		"effects": {
+			"full_share": "number",
+			"comfort": "number",
+			"quiets": "number",
+			"wakes": "number",
+			"no_post": "number",
+			"no_post_awareness": "number"
+		}
+	},
+	"diplomacy.json": {
+		"standing": {
+			"trade": "number",
+			"trade_most": "number",
+			"kin": "number",
+			"pact": "number",
+			"pacts_most": "number",
+			"common_enemy": "number",
+			"at_war": "number",
+			"rivals": "number",
+			"embargo": "number",
+			"slavery": "number",
+			"lost_land": "number",
+			"lost_most": "number",
+			"memory_years": "number",
+			"past_war": "number",
+			"conquest_near": "number",
+			"conquest_far": "number",
+			"conquest_most": "number",
+			"gift": "number",
+			"gifts_most": "number",
+			"stood_by": "number",
+			"abandoned": "number",
+			"left_war": "number",
+			"threat": "number",
+			"claim_dropped": "number",
+			"mediated": "number",
+			"beaten_to_land": "number",
+			"ended_early": "number",
+			"set_free": "number",
+			"stopped_tribute": "number"
+		},
+		"trust": {
+			"start": "number",
+			"yearly": "number",
+			"least": "number",
+			"truce": "number",
+			"ignored_call": "number",
+			"left_war": "number",
+			"gave_away_ally": "number"
+		},
+		"answers": {
+			"trust": "number",
+			"shared_danger": "number",
+			"strength": "number",
+			"each_ally": "number",
+			"their_wars": "number",
+			"wants_land": "number",
+			"fear": "number",
+			"trade": "number",
+			"high_tariff": "number",
+			"other_buyers": "number",
+			"premium": "number",
+			"target_trade": "number",
+			"union_ally": "number",
+			"freedom": "number"
+		},
+		"calls": {
+			"promise": "number",
+			"standing": "number",
+			"odds": "number",
+			"empty_treasury": "number",
+			"own_war": "number",
+			"attack_needs": "number",
+			"months": "number"
+		},
+		"actions": {
+			"gift": "number",
+			"price_per_point": "number",
+			"sale_needs": "number",
+			"threat_payment": "number",
+			"threat_province": "number",
+			"threat_tributary": "number",
+			"threat_rest_years": "number",
+			"mediator_trust": "number",
+			"mediate_after": "number",
+			"mediate_within": "number"
+		},
+		"liberty": {
+			"consciousness": "number",
+			"consciousness_with_assembly": "number",
+			"militancy": "number",
+			"tribute": "number",
+			"standing": "number",
+			"strength": "number",
+			"danger": "number",
+			"monthly": "number",
+			"start_most": "number",
+			"restless": "number",
+			"demands_freedom": "number",
+			"fights_from": "number",
+			"rulers_most": "number"
+		},
+		"rivals": {
+			"lost_land": "number",
+			"wanted_good": "number",
+			"needs": "number",
+			"apart": "number",
+			"ends_apart": "number"
+		},
+		"rulers": {
+			"danger": "number",
+			"offer_months": "number",
+			"again_years": "number",
+			"trade_share": "number",
+			"ends_below": "number",
+			"guarantee_standing": "number",
+			"guarantee_strength": "number",
+			"leaves_after": "number",
+			"leaves_below": "number"
+		}
+	},
+	"encyclopedia.json": {
+		"names": {
+			"weights": {
+				"joined": "number",
+				"place": "number",
+				"land": "number"
+			},
+			"letters_apart": "number",
+			"settler_ending": "any_text",
+			"native_ending": "any_text",
+			"coast": "any_text",
+			"land": {
+				"pine_forest": "any_text",
+				"forest": "any_text",
+				"jungle": "any_text",
+				"grassland": "any_text",
+				"steppe": "any_text",
+				"mountains": "any_text",
+				"hills": "any_text",
+				"marsh": "any_text",
+				"desert": "any_text"
+			}
+		},
+		"mixed": {
+			"origins": "any_text",
+			"character": "any_text"
+		},
+		"caste": {
+			"origins": "any_text",
+			"character": "any_text"
+		},
+		"offshoot": {
+			"origins": "any_text",
+			"character": "any_text"
+		},
+		"laws": {
+			"separation": "any_text",
+			"tolerance": "any_text",
+			"encouraged": "any_text",
+			"stateless": "any_text"
+		},
+		"reasons": {
+			"from_parent": "any_text",
+			"shared": "any_text",
+			"new_dye": "any_text",
+			"drifted": "any_text"
+		}
+	},
+	"estates.json": {
+		"rules": {
+			"exists_at": "number",
+			"tax_neutral": "number",
+			"tax_least": "number",
+			"tax_most": "number",
+			"tax_cut_asked": "number",
+			"tax_above": "number",
+			"tax_below": "number",
+			"tax_points": "list",
+			"living_normal": "number",
+			"living_level": "number",
+			"living_change": "number",
+			"living_points": "list",
+			"share_points": "list",
+			"rival_from": "number",
+			"rival_points": "number",
+			"privilege_first": "number",
+			"privilege_next": "number",
+			"privilege_most": "number",
+			"privilege_years": "number",
+			"law_points": "number",
+			"policy_points": "number",
+			"memory_points": "list",
+			"state_control": "number",
+			"state_soldiers": "number",
+			"privilege_weight": "number",
+			"satisfaction_drift": "number",
+			"dues": "number",
+			"purse_upkeep": "number",
+			"starting_purse_months": "number",
+			"granted": "number",
+			"refused": "number",
+			"leader_dies_yearly_from": "number",
+			"leader_ages": "list",
+			"full_reach_at": "number",
+			"helps_above": "number",
+			"harms_below": "number",
+			"full_within": "number",
+			"can_refuse_above": "number",
+			"worth_asking": "number",
+			"ultimatum_below": "number",
+			"ultimatum_power": "number",
+			"ultimatum_chance_monthly": "number",
+			"ultimatum_refused": "number",
+			"furious_months": "number",
+			"bargain_share": "number",
+			"promise_years": "number",
+			"promise_holds_months": "number",
+			"promise_kept": "number",
+			"promise_broken": "number",
+			"revoked": "number",
+			"loan_share": "number",
+			"loan_months": "number",
+			"loan_interest": "number",
+			"missed_payment": "number",
+			"rulers_give_monthly": "number",
+			"first_project_months": "list",
+			"next_project_months": "list",
+			"gives_up_after_months": "number",
+			"hungry_below": "number",
+			"bread_per_person": "number",
+			"memory_years": "number",
+			"memories": {
+				"promise_kept": "number",
+				"promise_broken": "number",
+				"revoked": "number",
+				"ultimatum_refused": "number",
+				"road_stopped": "number"
+			},
+			"rival_loses": "number"
+		},
+		"effect_words": {
+			"control": "any_text",
+			"trade": "any_text",
+			"building": "any_text",
+			"crews": "any_text",
+			"muster": "any_text",
+			"work_artisans": "any_text",
+			"work_labourers": "any_text",
+			"work_gentry": "any_text",
+			"clearing": "any_text",
+			"odd_jobs": "any_text",
+			"farmers_move": "any_text",
+			"become_artisans": "any_text",
+			"soldier_pay": "any_text",
+			"road_upkeep": "any_text",
+			"officials": "any_text",
+			"arrivals": "any_text"
+		}
+	},
+	"events.json": {
+		"rules": {
+			"first_after_months": "number",
+			"gap_months": "number",
+			"answer_within_months": "number"
+		}
+	},
+	"faiths.json": {
+		"rules": {
+			"yearly": "number",
+			"from_related": "number",
+			"ruled_by": "number",
+			"rare_below": "number"
+		}
+	},
+	"homeland.json": {
+		"grows_yearly": "number",
+		"share_of_merchants": "number",
+		"price_bends": "number",
+		"memory": "number",
+		"freight": "number",
+		"freight_per_map_unit": "number",
+		"buys_price_range": "list",
+		"sells_price_range": "list"
+	},
+	"hospital.json": {
+		"oil_monthly": "number",
+		"country": "any_text",
+		"detour": "number",
+		"dues": "number",
+		"gifts_yearly": "number",
+		"vows": {
+			"no_slavery": "number",
+			"no_embargo": "number"
+		},
+		"wards": {
+			"least": "number",
+			"share_of_income": "number",
+			"staff": {
+				"gentry": "number",
+				"artisans": "number",
+				"labourers": "number"
+			}
+		},
+		"patience_months": "number",
+		"dark_below": "number",
+		"lit_above": "number",
+		"dark_freight": "number",
+		"physicians": {
+			"chance": "number",
+			"at_once": "number",
+			"cost": "number",
+			"months_shorter": "number",
+			"deaths_left": "number"
+		},
+		"gift": "number",
+		"rescue": {
+			"savings": "number",
+			"chance": "number"
+		}
+	},
+	"land.json": {
+		"fields": {
+			"typical_size": "number",
+			"people_per_province": "number",
+			"improved_adds": "number",
+			"never_farmed": "number",
+			"steep_loses": "number",
+			"spare_at_start": "number",
+			"spare_people": "number",
+			"most_improved_at_start": "number"
+		},
+		"clearing": {
+			"wanted_spare": "number",
+			"rate_yearly": "number",
+			"idle_work": "number",
+			"open_ease": "number",
+			"old_ease": "number",
+			"wood_ease": "number",
+			"steep_slows": "number",
+			"improve_yearly": "number",
+			"landlord_improves": "number"
+		},
+		"upkeep": {
+			"coins": "number",
+			"can_pay_above": "number",
+			"gives_up_months": "number",
+			"improved_lost_years": "number",
+			"fields_lost_years": "number",
+			"idle_from": "number",
+			"woods_return_years": "number"
+		},
+		"soil": {
+			"base": "number",
+			"rest": "number",
+			"manure": "number",
+			"rain_washes": "number",
+			"least": "number",
+			"most": "number",
+			"settles_years": "number"
+		},
+		"works": {
+			"share": "number",
+			"coins_per_place": "number",
+			"no_road": "number",
+			"labour_per_place": "number",
+			"months": "number",
+			"crews": "number",
+			"town_law": "any_text",
+			"town_crew": "number",
+			"least_places": "number",
+			"estate_places": "number",
+			"estate_days": "number"
+		},
+		"owners": {
+			"trades_yearly": "number",
+			"national_money": "number",
+			"national_money_for_new_land": "number",
+			"lives_on": "number",
+			"in_need_sells": "number",
+			"rent": "number",
+			"no_lord_here": "number",
+			"expects_years": "number",
+			"power": "number",
+			"land_points": "list",
+			"less_than_expected": {
+				"gentry": "number",
+				"farmers": "number",
+				"merchants": "number",
+				"clerisy": "number"
+			},
+			"more_than_expected": "number",
+			"too_much_points": "number",
+			"too_much_militancy": "number",
+			"no_land_no_work": "number",
+			"crisis_above": "number",
+			"crisis_months": "number",
+			"crisis_times": "number",
+			"sale_price": "number"
+		},
+		"names": {
+			"gentry": "any_text",
+			"merchants": "any_text",
+			"clerisy": "any_text",
+			"farmers": "any_text",
+			"kept": "any_text",
+			"state": "any_text"
+		},
+		"colors": {
+			"gentry": "any_text",
+			"merchants": "any_text",
+			"clerisy": "any_text",
+			"farmers": "any_text",
+			"kept": "any_text",
+			"state": "any_text"
+		}
+	},
+	"public_works.json": {
+		"travel": {
+			"land_a_day": "number",
+			"ordinary_step_days": "number",
+			"ground": {
+				"grassland": "number",
+				"steppe": "number",
+				"forest": "number",
+				"desert": "number",
+				"pine_forest": "number",
+				"hills": "number",
+				"marsh": "number",
+				"jungle": "number",
+				"mountains": "number"
+			}
+		},
+		"roads": "list",
+		"harbours": "list",
+		"defences": "list",
+		"crews": {
+			"wage": "number",
+			"most_of_a_pop": "number",
+			"classes": "list"
+		},
+		"neglect_months": "number",
+		"control": {
+			"full_within_days": "number",
+			"fades_over_days": "number",
+			"lowest": "number",
+			"when_officials_unpaid": "number",
+			"monthly_change": "number",
+			"to_raise_soldiers": "number"
+		},
+		"governor": {
+			"name": "any_text",
+			"fee": "number",
+			"labour": "number",
+			"most_workers": "number",
+			"control": "number",
+			"salary": "number",
+			"gentry_for_each": "number",
+			"days_apart": "number"
+		}
+	},
+	"revolts.json": {
+		"slave": {
+			"quiet_yearly": "number",
+			"spark_yearly": "number",
+			"spreads_from": "number",
+			"works": "number",
+			"fields": "number",
+			"improved": "number",
+			"savings": "number",
+			"stores": "number",
+			"deaths_in_defeat": "number",
+			"calms_to": "number"
+		},
+		"rules": {
+			"quiet_yearly": "number",
+			"spark_yearly": "number",
+			"spark_months": "number",
+			"spark_weighs": "number",
+			"fellows_anger": "number",
+			"no_say_above": "number",
+			"no_say": "number",
+			"conquered": "number",
+			"conquered_years": "number",
+			"estate_below": "number",
+			"estate_power": "number",
+			"restoration_below": "number",
+			"restoration_years": "number",
+			"lost_order": "number",
+			"estate_control": "number",
+			"divided": "number",
+			"divide_from": "number",
+			"leave_share": "number",
+			"law_gain": "number"
+		},
+		"scale": {
+			"regional_provinces": "number",
+			"regional_share": "number",
+			"overthrow_provinces": "number",
+			"overthrow_share": "number",
+			"months": "number",
+			"leaves_alone_months": "number",
+			"next_door": "number",
+			"liberties_tax": "number",
+			"liberties_control": "number",
+			"still_angers": "list"
+		},
+		"march": {
+			"least_men": "number",
+			"stronger_by": "number",
+			"prepare_days": "number",
+			"stay_home": "number",
+			"equal_months": "number",
+			"least_months": "number",
+			"gives_up_below": "number",
+			"loss_per_province": "number",
+			"homeless_loss": "number",
+			"rest_months": "number",
+			"beaten_months": "number",
+			"each_step": "number"
+		}
+	},
+	"rules.json": {
+		"start": {
+			"year": "number",
+			"month": "number",
+			"day": "number",
+			"seed": "number",
+			"stocks_are_for_people": "number"
+		},
+		"pops": {
+			"normal_size": "number",
+			"split_above": "number",
+			"merge_below": "number"
+		},
+		"births_and_deaths": {
+			"births_yearly": "number",
+			"births_change_with_living_standard": "number",
+			"deaths_yearly": "number",
+			"hunger_deaths_yearly": "number",
+			"jobless_deaths_yearly": "number"
+		},
+		"disease": {
+			"chance_yearly": "number",
+			"extra_chance_when_crowded": "number",
+			"spread_chance_monthly": "number",
+			"months": "number",
+			"kills_min": "number",
+			"kills_max": "number",
+			"immunity_months": "number"
+		},
+		"harvest": {
+			"month": "number",
+			"rolls": "list"
+		},
+		"work": {
+			"odd_jobs_pay": "number",
+			"odd_jobs_for_share": "number",
+			"odd_jobs_crowding": "number",
+			"monthly_switch_chance": "number",
+			"switch_if_pay_better_by": "number"
+		},
+		"market": {
+			"price_reacts": "number",
+			"price_speed": "number",
+			"lowest_price": "number",
+			"highest_price": "number",
+			"stock_months_wanted": "number",
+			"savings_months": "number",
+			"income_memory_months": "number"
+		},
+		"merchants": {
+			"trade_value_per_person": "number"
+		},
+		"trade": {
+			"sea_freight": "number",
+			"sea_freight_per_map_unit": "number",
+			"land_freight": "number",
+			"land_freight_per_province": "number",
+			"fills_gap": "number"
+		},
+		"migration": {
+			"chance_yearly": "number",
+			"max_chance_yearly": "number",
+			"settlement_bonus": "number",
+			"across_border": "number",
+			"for_strangers": "number",
+			"by_sea": "number",
+			"distance_halves": "number",
+			"appeal_power": "number",
+			"appeal_range": "list"
+		},
+		"class_change": {
+			"chance_yearly": "number",
+			"max_chance_yearly": "number",
+			"must_be_better_by": "number"
+		},
+		"contact": {
+			"between_ranks": "list",
+			"status_weight": "number",
+			"farm_work": "number",
+			"works_and_crafts": "number",
+			"garrison": "number",
+			"veteran_years": "number"
+		},
+		"assimilation": {
+			"chance_yearly": "number",
+			"newcomer_effect": "number",
+			"rooted_effect": "number",
+			"years_to_root": "number"
+		},
+		"blending": {
+			"rate_yearly": "number",
+			"familiar_after_years": "number",
+			"min_share": "number",
+			"hungry_below": "number",
+			"culture_people": "number",
+			"culture_share": "number",
+			"culture_years": "number",
+			"distance_slows": "number",
+			"blends_directly_within": "number"
+		},
+		"castes": {
+			"close_distance": "number",
+			"joins_parent_at": "number",
+			"leans_above": "number",
+			"strangers_join": "number"
+		},
+		"drift": {
+			"copy_chance_yearly": "number",
+			"admired_spread": "number",
+			"from_neighbours": "number",
+			"taste_strength": "number",
+			"famous_above": "number",
+			"famous_after_years": "number",
+			"forgotten_below": "number",
+			"others_below": "number",
+			"min_people": "number",
+			"apart_years": "number",
+			"newcomer_sets_back_years": "number"
+		},
+		"body": {
+			"for_living": "number",
+			"for_hunger": "number",
+			"most_gained": "number",
+			"most_lost": "number",
+			"grows_yearly": "number"
+		},
+		"beauty": {
+			"chance_yearly": "number",
+			"settled_years": "number",
+			"min_people": "number",
+			"most": "number",
+			"hungry_below": "number",
+			"pride": "number"
+		},
+		"slavery": {
+			"overseers_per_person": "number",
+			"price_of_freedom": "number",
+			"freedom_group": "number",
+			"compensation_per_person": "number",
+			"ban_anger": "list",
+			"ban_full_gain": "number",
+			"ban_next_door": "number",
+			"ban_satisfaction": "list",
+			"ban_satisfaction_most": "number",
+			"ban_forced_sale": "number"
+		},
+		"laws": {
+			"swing": "number",
+			"indifferent_below": "number",
+			"compensation_calms": "number",
+			"belief": "number"
+		},
+		"petitions": {
+			"chance_yearly": "number",
+			"consciousness": "number",
+			"militancy": "number",
+			"min_share": "number",
+			"law_must_be_better_by": "number",
+			"taxes_hurt_at": "number",
+			"months_to_answer": "number",
+			"years_before_asking_again": "number",
+			"granted_calms": "number",
+			"refused_angers": "number",
+			"refused_wakes": "number"
+		},
+		"unrest": {
+			"everyday": "number",
+			"slight_least": "number",
+			"slight_full": "number",
+			"headmen": "number",
+			"headmen_share": "number",
+			"headmen_tax": "number",
+			"headmen_faith": "number",
+			"headmen_tax_most": "number",
+			"poor_below": "number",
+			"poverty": "number",
+			"good_living": "number",
+			"good_living_most": "number",
+			"hunger": "number",
+			"falling": "number",
+			"deadly_work": "number",
+			"aware_of_bondage": "number",
+			"rank_gap": "number",
+			"law": "number",
+			"tax": "number",
+			"tax_above": "number",
+			"tax_below": "number",
+			"tax_calms_most": "number",
+			"angers_monthly": "number",
+			"enslaved_angers_monthly": "number",
+			"calms_monthly": "number",
+			"learns_monthly": "number",
+			"forgets_monthly": "number",
+			"living_memory_months": "number",
+			"settling_months": "number",
+			"town_awareness": "number",
+			"veteran_awareness": "number",
+			"free_land_awareness": "number",
+			"news_here": "number",
+			"news_next_door": "number",
+			"slow_work_above": "number",
+			"slow_work_most": "number",
+			"soldiers_deter": "number",
+			"riot_above": "number",
+			"riot_when_food_below": "number",
+			"riot_chance_monthly": "number",
+			"riot_relief": "number",
+			"flight_above": "number",
+			"flight_yearly": "number",
+			"flight_group": "number",
+			"flight_reach": "number"
+		},
+		"revolts": {
+			"militancy": "number",
+			"min_people": "number",
+			"min_share": "number",
+			"years_of_quiet": "number",
+			"joins_above": "number",
+			"warning_days": "number",
+			"prevented_by": "number",
+			"prevented_by_least": "number",
+			"quiet_months_if_prevented": "number",
+			"arms_share": "number",
+			"least_in_band": "number",
+			"most_bands": "number",
+			"rebel_weapons": "number",
+			"gentry_fight": "number",
+			"militia": "number",
+			"calm_below": "number",
+			"pace": "number",
+			"luck": "number",
+			"ends_at": "number",
+			"battle_won": "number",
+			"deaths_monthly": "number",
+			"deaths_in_defeat": "number",
+			"militancy_after_defeat": "number",
+			"terms_calm": "number",
+			"owners_anger_at_terms": "number",
+			"coins_per_rebel": "number"
+		},
+		"government": {
+			"officials_patience_months": "number",
+			"tax_kept_honest_when_unpaid": "number",
+			"administration_per_person": "number",
+			"granary_months": "number",
+			"settlement_monthly_cost": "number"
+		},
+		"rulers": {
+			"rise_again_years": "number",
+			"tax_step": "number",
+			"build_every_months": "number",
+			"projects_per_10000_people": "number",
+			"law_every_years": "number",
+			"minority_below": "number",
+			"secure_above": "number",
+			"pays_better_by": "number",
+			"road_pays_back_years": "number",
+			"governor_pays_back_years": "number",
+			"governor_when_rich": "number",
+			"loosely_held_below": "number",
+			"answers_chance_monthly": "number",
+			"terms_chance_monthly": "number",
+			"terms_when_marching": "number",
+			"slavery_banned_control": "number",
+			"slavery_allowed_control": "number",
+			"slavery_banned_people": "number"
+		},
+		"stateless": {
+			"appeal": "number",
+			"marriage_law": "any_text",
+			"caste_law": "any_text",
+			"feeds": "number",
+			"living_standard": "number"
+		},
+		"seas": {
+			"any_coast": "number",
+			"per_1000_people": "number",
+			"per_100_merchants": "number",
+			"most_from_people": "number",
+			"halves_over": "number",
+			"contest": "number",
+			"slowest": "number",
+			"monthly_change": "number"
+		},
+		"travel": {
+			"sea_units_a_day": "number"
+		},
+		"building": {
+			"land_cost": "number",
+			"land_days": "number",
+			"works_cost": "number",
+			"works_days": "number"
+		},
+		"armies": {
+			"men": "number",
+			"muster_days": "number",
+			"days_per_march": "number",
+			"monthly_loss_without_supply": "number",
+			"gunpowder_shortage_effect": "number",
+			"weapons_wear_monthly": "number",
+			"deaths_yearly": "number",
+			"disband_below": "number",
+			"marching_food": "number",
+			"full_supply_within": "number",
+			"supply_lost_per_province": "number",
+			"sea_supply_least": "number",
+			"stores_filled_monthly": "number",
+			"larder_per_person": "number",
+			"larder_from_land": "number",
+			"larder_recovers_monthly": "number",
+			"shipping_cost": "number",
+			"shipping_cost_a_day": "number",
+			"gather_ships_days": "number",
+			"lost_a_day_at_sea": "number",
+			"ship_carries_months": "number",
+			"sea_worth_saving_days": "number"
+		}
+	},
+	"settling.json": {
+		"looking": {
+			"yearly": "number",
+			"full_gap": "number",
+			"journey": "number",
+			"rough_way": "number"
+		},
+		"home": {
+			"no_land": "number"
+		},
+		"place": {
+			"empty": "number",
+			"rich_soil": "number",
+			"way_in": "number",
+			"kin": "number",
+			"tenants": "number",
+			"hoped_beyond": "number",
+			"hated": "number",
+			"protected": "number",
+			"least_room": "number"
+		},
+		"arriving": {
+			"fields": "number",
+			"together": "number"
+		},
+		"trust": {
+			"monthly": "number",
+			"most": "number"
+		},
+		"forbidden": {
+			"without_soldiers": "number",
+			"most": "number",
+			"soldiers_per_province": "number"
+		},
+		"own_laws": {
+			"people": "number",
+			"years": "number",
+			"welcome": "number"
+		},
+		"quarrel": {
+			"rises": "number",
+			"full_at": "number",
+			"calms": "number",
+			"fight_at": "number",
+			"close_at": "number",
+			"years_between": "number"
+		},
+		"war": {
+			"presses_from": "number"
+		}
+	},
+	"slave_trade.json": {
+		"only_colonies": "yes_no",
+		"price": "number",
+		"normal_yearly": "number",
+		"price_bends": "number",
+		"price_range": "list",
+		"group": "number",
+		"crossing_deaths": "list",
+		"suited_above": "number",
+		"repaid_within_months": "number",
+		"paid_at_once": "number",
+		"months_to_repay": "number",
+		"most_debt_months": "number",
+		"most_of_income": "number",
+		"months_behind_before_sale": "number",
+		"idle_months": "number"
+	},
+	"standing.json": {
+		"rules": {
+			"named_from": "number",
+			"step_up": "number",
+			"step_down": "number",
+			"raised": "number",
+			"raised_years": "number",
+			"raised_classes": "list",
+			"primary_again_years": "number"
+		},
+		"vote": {
+			"themselves": "number",
+			"old_primary": "number",
+			"primary": "number",
+			"others": "number"
+		},
+		"charters": {
+			"duty_required": "yes_no",
+			"most_rights": "number",
+			"trade_from": "number",
+			"any": "number",
+			"poor_below": "number",
+			"poor_times": "number",
+			"done_years": "number",
+			"done_times": "number",
+			"custom_years": "number",
+			"custom_times": "number",
+			"most": "number",
+			"lapses_below": "number",
+			"broken": "number",
+			"broken_years": "number",
+			"broken_leave": "number",
+			"no_ships_years": "number",
+			"ships": "number",
+			"joins": "number",
+			"service_by_rights": "list",
+			"home_years": "number",
+			"home_people": "number",
+			"home_share": "number",
+			"not_protected": "number",
+			"precedent": "number"
+		},
+		"resettling": {
+			"most_orders": "number",
+			"invited_yearly": "number",
+			"forced_yearly": "number",
+			"least_yearly": "number",
+			"invited_coins": "number",
+			"forced_coins": "number",
+			"grant_draws": "number",
+			"forced_standings": "list",
+			"forced_deaths": "number",
+			"forced_savings": "number",
+			"forced_angers": "number",
+			"forced_angers_kin": "number",
+			"forced_years": "number",
+			"held_years": "number",
+			"gives_up_months": "number"
+		}
+	},
+	"war.json": {
+		"land": {
+			"fights": {
+				"soldiers": "number",
+				"supply": "number",
+				"ships": "number"
+			},
+			"ground": {
+				"grassland": "number",
+				"steppe": "number",
+				"desert": "number",
+				"forest": "number",
+				"pine_forest": "number",
+				"marsh": "number",
+				"jungle": "number",
+				"hills": "number",
+				"mountains": "number"
+			},
+			"deaths_daily": "number",
+			"morale_daily": "number",
+			"most_deaths_daily": "number",
+			"retreat_below": "number",
+			"morale_recovers_daily": "number",
+			"luck": "number"
+		},
+		"sea": {
+			"hull_daily": "number",
+			"flees_below": "number",
+			"repairs_daily": "number",
+			"wear_monthly": "number",
+			"catches_daily": "number",
+			"presence": "number",
+			"blockaded_trade": "number",
+			"blockaded_slowness": "number"
+		},
+		"occupation": {
+			"men_per_inhabitant": "number",
+			"least_men": "number",
+			"days": "number",
+			"control_left": "number"
+		},
+		"landing": {
+			"gather_ships_days": "number",
+			"fare_times": "number",
+			"morale": "number"
+		},
+		"score": {
+			"occupied": "number",
+			"aim_held": "number",
+			"aim_monthly": "number",
+			"aim_most": "number",
+			"per_100_dead": "number",
+			"ship": "number",
+			"battles_most": "number",
+			"blockade": "number",
+			"defender_monthly": "number",
+			"patience_months": "number",
+			"hold_months": "number"
+		},
+		"peace": {
+			"truce_years": "number",
+			"truce_points_per_year": "number",
+			"imposed_at": "number",
+			"land_from": "number",
+			"gives_in": "number",
+			"gives_in_tired": "number",
+			"stronger_shifts": "number",
+			"without_land": "number",
+			"enough": "number",
+			"tired_months": "number",
+			"even_within": "number",
+			"even_after_months": "number",
+			"conquered_militancy": "number",
+			"offer_months": "number"
+		},
+		"demands": {
+			"province": {
+				"base": "number",
+				"value": "number",
+				"weights": {
+					"people": "number",
+					"land": "number",
+					"buildings": "number"
+				},
+				"harbour_or_seat": "number",
+				"capital": "number",
+				"aim": "number",
+				"just": "number",
+				"not_held": "number",
+				"least": "number",
+				"most": "number"
+			},
+			"payment": "number",
+			"payment_most": "number",
+			"commercial": "number",
+			"passage": "number",
+			"end_embargo": "number",
+			"give_up_claim": "number",
+			"end_pact": "number",
+			"free_subject": "number",
+			"protectorate": "number",
+			"tributary": "number",
+			"end_imports": "number"
+		},
+		"anger": {
+			"war_yearly": "number",
+			"war_most": "number",
+			"unjust": "number",
+			"unjust_at_once": "number",
+			"broke_truce": "number"
+		},
+		"garrison": {
+			"people": "number",
+			"most": "number",
+			"months_saved": "number"
+		},
+		"rulers": {
+			"peaceful_years": "number",
+			"treasury": "number",
+			"stronger_by": "number",
+			"draft": "number",
+			"draft_raised": "number",
+			"least_companies": "number",
+			"most_companies": "number",
+			"frigates": "number",
+			"raise_monthly": "number",
+			"against_rebels": "number",
+			"least_control": "number",
+			"rival_eager": "number",
+			"garrison": "number",
+			"garrison_in_war": "number",
+			"garrison_months": "number",
+			"garrison_sent_home": "number",
+			"provinces_per_fort": "number",
+			"fort_spare": "number",
+			"stockade_spare": "number",
+			"storms_at": "number"
+		},
+		"weighing": {
+			"least": "number",
+			"worth": "number",
+			"next_door": "number",
+			"cause": "number",
+			"wanted_good": "number",
+			"control": "number",
+			"control_expected": "number",
+			"month_away": "number",
+			"their_strength": "number",
+			"money": "number",
+			"war_months": "number",
+			"their_ships": "number",
+			"strange_water": "number",
+			"last_landing": "number",
+			"rest_years": "number",
+			"ten_standing": "number",
+			"rival": "number",
+			"embargo": "number",
+			"ten_trust": "number",
+			"weak_alone": "number",
+			"weak_by": "number",
+			"payment_least": "number",
+			"fort": "number"
+		},
+		"expedition": {
+			"least_companies": "number",
+			"stronger_by": "number",
+			"load_months": "number",
+			"rest_months": "number"
+		}
+	},
+	"ways.json": {
+		"learning": {
+			"learn_yearly": "number",
+			"rare_below": "number",
+			"forget_yearly": "number",
+			"own_forget_yearly": "number"
+		}
+	}
+}
