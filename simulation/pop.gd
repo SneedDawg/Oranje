@@ -3,6 +3,8 @@ extends RefCounted
 ## About 100 people who share one culture, one class and one province.
 ## A pop serving in an army is the same object with "unit" set.
 
+const MONTHS_REMEMBERED := 25
+
 var id: int
 var culture: String
 var genes: String          ## Code for its portrait. Assimilation changes the customs in it, never the body.
@@ -34,11 +36,13 @@ var revolt := 0            ## The rising it takes part in, or 0. See RevoltMecha
 var settles := ""         ## The country it is settling stateless land for, while the claim lasts. See ClaimMechanic.
 var way := ""            ## A habit of living it follows, or empty. See WaysMechanic.
 var came_from := ""      ## The nation it left to squat on land without a state.
+var past := PackedFloat32Array()   ## How many its people were at the end of each of the last months, oldest first.
 
 
 func absorb(other: Pop, people: float) -> void:
 	## Takes people, and their savings, from another pop.
 	var total := size + people
+	_add_past(other, people / maxf(other.size, 0.001))
 	savings = (savings * size + other.savings * people) / total
 	militancy = (militancy * size + other.militancy * people) / total
 	consciousness = (consciousness * size + other.consciousness * people) / total
@@ -54,6 +58,11 @@ func absorb(other: Pop, people: float) -> void:
 
 func split_off(people: float, twin: Pop) -> void:
 	## Moves people into a new pop that is the same in every other way.
+	var share := clampf(people / maxf(size, 0.001), 0.0, 1.0)
+	twin.past = past.duplicate()
+	for i in past.size():
+		twin.past[i] *= share
+		past[i] *= 1.0 - share
 	size -= people
 	twin.size = people
 	twin.ancestry = ancestry.duplicate()
@@ -78,6 +87,29 @@ func split_off(people: float, twin: Pop) -> void:
 	twin.settles = settles
 	twin.way = way
 	twin.came_from = came_from
+
+
+func remember_size() -> void:
+	past.append(size)
+	if past.size() > MONTHS_REMEMBERED:
+		past = past.slice(past.size() - MONTHS_REMEMBERED)
+
+
+func size_before(months: int) -> float:
+	## How many these people were some months ago. Those who joined from another pop bring their own past along,
+	## so joining and dividing do not look like growth. Returns -1 when it is not known.
+	return past[past.size() - 1 - months] if past.size() > months else -1.0
+
+
+func _add_past(other: Pop, share: float) -> void:
+	if other.past.size() > past.size():
+		var older := PackedFloat32Array()
+		older.resize(other.past.size() - past.size())
+		past = older + past
+	var gap := past.size() - other.past.size()
+	for i in other.past.size():
+		past[gap + i] += other.past[i] * share
+		other.past[i] *= 1.0 - share
 
 
 func matches(other: Pop) -> bool:

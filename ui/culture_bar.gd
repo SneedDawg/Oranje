@@ -1,6 +1,6 @@
 class_name CultureBar
 extends Control
-## A horizontal bar split by culture, in a gilt rim.
+## A horizontal bar split by culture, or into any other shares, in a gilt rim.
 
 var _rim := SkinBox.make("rim", Vector2(4, 4), Vector2.ZERO)
 var parts: Array[Dictionary] = []   ## Each: {share, color}
@@ -18,6 +18,12 @@ func show_people(people: Dictionary, cultures: Dictionary) -> void:
 	for culture: String in cultures:
 		if people.get(culture, 0.0) > 0.0:
 			parts.append({"share": people[culture] / total, "color": Color(cultures[culture].color)})
+	queue_redraw()
+
+
+func show_shares(shares: Array[Dictionary]) -> void:
+	## Each: {share, color}. Together they should make 1.
+	parts = shares
 	queue_redraw()
 
 

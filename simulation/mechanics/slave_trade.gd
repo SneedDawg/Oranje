@@ -137,6 +137,7 @@ static func land(state: GameState, country: Country, harbour: Province, buyer: P
 	pop.consciousness = state.classes.enslaved.awareness
 	pop.militancy = minf(UnrestMechanic.total(UnrestMechanic.causes(state, facts, pop)), UnrestMechanic.MOST)
 	openings.erase(home.id)
+	RecordsMechanic.count_landing(state, home, people)
 	MigrationMechanic.note_movement(state, country.id, "by_force", culture, people)
 	MigrationMechanic.note_movement(state, country.id, "died_crossing", culture, died)
 	state.log_event(country.id, "A slave ship reached %s. %d %s people died on the crossing. %d survived and are held on an estate in %s." % [

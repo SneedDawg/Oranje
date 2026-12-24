@@ -2881,3 +2881,72 @@ func test_settlers_left_alone_write_their_own_laws() -> void:
 	MomentMechanic._watch_settlers(state, country)
 	_check(WaysMechanic.squatter_share("merrow", place.pops) == 0.0, "they still count as ours")
 	_check(MomentMechanic.welcome(state, country, place).size() == 1, "nothing changed for a claim")
+
+
+# --- Records and the ledger ---
+
+func test_records_count_births_deaths_and_moves() -> void:
+	var state := _new_game()
+	var simulation := Simulation.new(state)
+	simulation.advance_months(1)
+	var before := state.population_of("merrow")
+	simulation.advance_months(12)
+	var record: Dictionary = state.records.countries.merrow
+	_check(record.recent.people.size() == 13, "wrong number of months")
+	_check(record.yearly.people.size() == 1, "wrong number of years")
+	_close(record.recent.people[-1], state.population_of("merrow"), "people written down", 0.5)
+	var born := 0.0
+	var died := 0.0
+	for i in range(1, 13):
+		born += record.recent.born[i]
+		died += record.recent.died[i]
+	_check(born > 0.0 and died > 0.0, "nobody was born or died")
+	_check(absf(record.recent.people[0] - before) < 0.5, "the first month is wrong")
+	var classes := 0.0
+	for series: String in record.recent:
+		_check(record.recent[series].size() == 13, "%s has the wrong length" % series)
+		if series.begins_with("class/"):
+			classes += record.recent[series][-1]
+	_close(classes, record.recent.people[-1], "all classes together", 0.5)
+
+
+func test_records_survive_saving() -> void:
+	var state := _new_game()
+	Simulation.new(state).advance_months(3)
+	var loader := DataLoader.new()
+	loader.only_country = "merrow"
+	var other := loader.new_game()
+	_check(SaveGame.unpack(bytes_to_var(var_to_bytes(SaveGame.pack(state))), other) == "", "could not load")
+	_check(other.records == state.records, "the records changed")
+	_check(other.provinces.port_merrow.pops[0].past == state.provinces.port_merrow.pops[0].past, "a pop lost its past")
+
+
+func test_pops_keep_their_past_when_they_divide_and_join() -> void:
+	var state := _new_game()
+	var home: Province = state.provinces.port_merrow
+	home.pops.clear()
+	_people_of(state, home.id, "tamrin", "labourers", 2)
+	var pop := home.pops[0]
+	pop.past = PackedFloat32Array([80.0, 90.0])
+	home.pops[1].past = PackedFloat32Array([50.0])
+	var twin := Pop.new()
+	pop.split_off(pop.size / 4.0, twin)
+	_close(twin.past[1], 22.5, "the part that left", 0.01)
+	_close(pop.past[0], 60.0, "the part that stayed", 0.01)
+	pop.absorb(home.pops[1], home.pops[1].size)
+	_close(pop.size_before(0), 117.5, "together", 0.01)
+	_close(pop.size_before(1), 60.0, "together a month earlier", 0.01)
+
+
+func test_spare_hands() -> void:
+	var state := _new_game()
+	var home: Province = state.provinces.port_merrow
+	home.pops.clear()
+	_people_of(state, home.id, "tamrin", "labourers", 4)
+	home.pops[0].job = "salt_pan"
+	var people := home.population()
+	home.odd_jobs_share = 300.0 / people
+	var hands := WorkMechanic.spare_hands(state, home)
+	_close(hands.odd_jobs.labourers + hands.unemployed.labourers, people - home.pops[0].size, "without a job", 0.5)
+	_check(hands.unemployed.labourers > 0.0, "casual work should not be enough for everyone")
+	_check(hands.farmers.is_empty(), "there are no farmers")

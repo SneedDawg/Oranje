@@ -4,6 +4,8 @@ extends VBoxContainer
 
 signal order(action: Callable)
 signal culture_chosen(culture: String)
+signal pop_opened(id: int)          ## The player wants the details of a pop.
+signal ledger_opened(province: String)
 
 var state: GameState
 var province_id := ""
@@ -30,11 +32,13 @@ var _legend := Style.wrapped("", Style.TEXT)
 var _ways := Style.wrapped("", Style.TEXT)
 var _classes := GridContainer.new()
 var _jobs := GridContainer.new()
+var _hands := WorkforceBox.new()
 var _pops := Tree.new()
 var _portrait := Style.portrait(Portraits.SIZE)
 var _toggle: PortraitToggle
 var _about := Style.wrapped("", Style.TEXT)
 var _read_more: Button
+var _details: Button
 var _shown_culture := ""
 var _raise := {}      ## Kind of unit -> its button
 var _raise_row := HFlowContainer.new()
@@ -103,6 +107,10 @@ func _init() -> void:
 	_classes.columns = 4
 	Style.ledger(_classes)
 	_pages.People.add_child(_classes)
+	var ledger := Style.small(Style.button("Graphs of this province", func() -> void: ledger_opened.emit(province_id)))
+	ledger.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	_pages.People.add_child(ledger)
+	_pages.Buildings.add_child(_hands)
 	_pages.Buildings.add_child(Style.heading("Work and buildings"))
 	_jobs.columns = 4
 	Style.ledger(_jobs)
@@ -127,6 +135,8 @@ func _init() -> void:
 		_pops.set_column_expand(i, false)
 		_pops.set_column_custom_minimum_width(i, 50 if i != 3 else 58)
 	_pops.item_selected.connect(_show_chosen)
+	_pops.item_activated.connect(func() -> void: pop_opened.emit.call_deferred(_selected_pop()))   ## A double click.
+	_pops.tooltip_text = "Double-click a pop for its details."
 	_pages.People.add_child(Style.rule_columns(_pops))
 	var chosen := HBoxContainer.new()
 	chosen.add_child(_portrait)
@@ -134,8 +144,12 @@ func _init() -> void:
 	_about.size_flags_horizontal = SIZE_EXPAND_FILL
 	chosen.add_child(_about)
 	_read_more = Style.button("About this people", func() -> void: culture_chosen.emit(_shown_culture))
-	_read_more.size_flags_vertical = SIZE_SHRINK_CENTER
-	chosen.add_child(_read_more)
+	_details = Style.button("Details", func() -> void: pop_opened.emit(_selected_pop()))
+	var about_it := VBoxContainer.new()
+	about_it.size_flags_vertical = SIZE_SHRINK_CENTER
+	about_it.add_child(_details)
+	about_it.add_child(_read_more)
+	chosen.add_child(about_it)
 	_pages.People.add_child(chosen)
 	_pages.People.add_child(_raise_title)
 	_pages.People.add_child(_raise_row)
@@ -208,6 +222,8 @@ func refresh() -> void:
 	_show_page()
 	_show_realm(province, mine)
 	_show_classes(province)
+	_hands.visible = province.owner != ""
+	_hands.show_province(state, province)
 	_show_jobs(province, mine)
 	_show_pops(province)
 	for type: String in state.unit_types:
@@ -428,7 +444,7 @@ func _show_pops(province: Province) -> void:
 		item.set_icon(0, Portraits.icon_of_pop(state, pop))
 		item.set_custom_color(0, Style.on_paper(Color(state.cultures[pop.culture].color)))
 		item.set_text(1, state.classes[pop.pop_class].name)
-		item.set_text(2, _job_name(pop))
+		item.set_text(2, PopText.job(state, pop))
 		item.set_text(3, str(roundi(pop.size)))
 		item.set_text(4, "%.2f" % pop.living_standard)
 		item.set_custom_color(4, Style.living_color(pop.living_standard))
@@ -461,13 +477,15 @@ func _show_chosen() -> void:
 		_toggle.shows_woman = Portraits.is_woman(pop)
 	_read_more.visible = pop != null and not AssimilationMechanic.is_mixed(state, pop.culture)
 	_shown_culture = pop.culture if pop != null else ""
-	_about.text = "Choose a pop from the list to see it here." if pop == null else "%d %s %s\nAncestry: %s\nGenes: %s" % [
-		roundi(pop.size), state.cultures[pop.culture].name, state.classes[pop.pop_class].name.to_lower(), Ancestry.words(state, pop.ancestry), Genes.drawn(state.gene_slots, pop.genes) + " · " + Genes.described(state.gene_slots, pop.genes)]
-	if pop != null:
-		if WaysMechanic.lives_by_it(state, pop):
-			_about.text += "\nWay: %s. %s" % [state.ways.ways[pop.way].name, state.ways.ways[pop.way].description]
-		_about.text += "\n" + BodyMechanic.describe(state, pop)
-		_about.text += _ownership(pop) + _mood(pop)
+	_details.visible = pop != null
+	if pop == null:
+		_about.text = "Choose a pop from the list to see it here. Double-click it for its details."
+		return
+	var lines: Array[String] = [PopText.title(state, pop), "Ancestry: " + Ancestry.words(state, pop.ancestry)]
+	for line: String in [PopText.ownership(state, pop), PopText.mood(state, pop)]:
+		if line != "":
+			lines.append(line)
+	_about.text = "\n".join(lines)
 
 
 func _ways_text(province: Province) -> String:
@@ -481,56 +499,6 @@ func _ways_text(province: Province) -> String:
 	if not province.burns.is_empty():
 		lines.append("Burned woods: %d. The soil gives %d%% of its normal grain." % [province.burns.size(), roundi(WaysMechanic.soil(state, province) * 100.0)])
 	return "\n".join(lines)
-
-
-func _ownership(pop: Pop) -> String:
-	for other: Pop in state.provinces[province_id].pops:
-		if other.id == pop.owner:
-			return "\nOwned by the %s gentry here" % state.cultures[other.culture].name
-	var people := 0.0
-	for other in SlaveryMechanic.people_of(state, pop):
-		people += other.size
-	var text := "\nOwns %s enslaved people" % Style.number(people) if people > 0.0 else ""
-	if pop.debt > 0.0:
-		text += "\nOwes %s coins for people it bought" % Style.number(pop.debt * pop.size)
-	if pop.months_behind > 0:
-		text += ", and is %d months behind" % pop.months_behind
-	return text
-
-
-func _mood(pop: Pop) -> String:
-	## Why the pop is as angry as it is, the strongest cause first.
-	var owner: String = state.provinces[province_id].owner
-	if owner == "":
-		return ""
-	var causes := UnrestMechanic.causes(state, PoliticsMechanic.context(state, owner), pop)
-	var names := causes.keys()
-	names.sort_custom(func(a: String, b: String) -> bool: return absf(causes[a]) > absf(causes[b]))
-	var parts: Array[String] = []
-	for cause: String in names:
-		if absf(causes[cause]) >= 0.05:
-			parts.append("%s %+.1f" % [cause, causes[cause]])
-	var text := "\nMilitancy %.1f, heading for %.1f: %s" % [pop.militancy, UnrestMechanic.total(causes), ", ".join(parts)]
-	if pop.revolt != 0:
-		return text + "\nIn revolt"
-	var effort := UnrestMechanic.effort(state, pop)
-	if effort < 0.995:
-		text += "\nThey hold back %d%% of their %s" % [roundi((1.0 - effort) * 100.0), "work" if state.class_works(pop.pop_class) or SlaveryMechanic.is_owned(state, pop) else "taxes"]
-	if pop.freedom_fund > 0.0:
-		text += "\nSaved %d of the %d coins it costs to free one person" % [roundi(pop.freedom_fund * pop.size), roundi(state.rules.slavery.price_of_freedom)]
-	return text
-
-
-func _job_name(pop: Pop) -> String:
-	if pop.governs:
-		return "Governor's household"
-	if pop.job != "":
-		return state.jobs[pop.job].name + (" (%d%% on roads)" % roundi(pop.crew_share * 100.0) if pop.crew_share >= 0.005 else "")
-	if pop.crew_share >= 0.005:
-		return "Public works"
-	if state.provinces[pop.province].owner == "":
-		return "Settling" if pop.settles != "" else "Lives off the land"
-	return "Odd jobs" if PopulationMechanic.is_jobless(state, pop) else ""
 
 
 func _selected_pop() -> int:

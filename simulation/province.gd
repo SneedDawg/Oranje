@@ -33,6 +33,7 @@ var owners := {}              ## Who owns the land: class -> share by worth. Emp
 var pops: Array[Pop] = []     ## Civilians only. Soldiers are held by their unit.
 var construction: Array[Dictionary] = []  ## Each: {job, days_left}
 
+var counts := {}              ## Births, deaths and moves so far this month. See RecordsMechanic.
 var burns: Array[Dictionary] = []   ## Woods burned for farmland. Each: {month, timber, share}. See WaysMechanic.
 
 var familiarity := {}         ## "culture+culture" -> 0 to 1, how used to each other two peoples are.

@@ -176,6 +176,8 @@ static func unpack(saved: Dictionary, state: GameState) -> String:
 				return "the good \"%s\" is gone from goods.json." % good
 		for list: String in ["prices", "stock", "made", "demand", "sold", "exported", "imported", "spare"]:
 			country.market.get(list).merge(starting.get(list))   ## Goods added to goods.json since.
+	if not saved.world.has("records"):
+		state.records = {}   ## Saves from before the ledger. It starts writing now.
 	if not saved.world.has("roads"):
 		_join_old_roads(saved, state)
 	state.units.clear()

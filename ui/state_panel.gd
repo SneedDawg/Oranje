@@ -4,6 +4,7 @@ extends VBoxContainer
 
 signal order(action: Callable)
 signal estates_opened
+signal ledger_opened
 signal moment_opened   ## The player wants to see the hard choice that is waiting.
 
 var state: GameState
@@ -55,6 +56,9 @@ func _init() -> void:
 	_people.columns = 3
 	Style.ledger(_people, false)
 	add_child(_people)
+	var ledger := Style.small(Style.button("Graphs of the country", func() -> void: ledger_opened.emit()))
+	ledger.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	add_child(ledger)
 	_breaking.confirmed.connect(func() -> void:
 		var id := _broken
 		order.emit(func() -> String: return Commands.break_answer(state, state.player, id)))

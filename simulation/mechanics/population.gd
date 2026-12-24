@@ -17,6 +17,8 @@ static func live_and_die(state: GameState, first := 0, last := 1 << 30) -> void:
 			if births > 0.0 and SlaveryMechanic.is_owned(state, pop) and SlaveryMechanic.law_at(state, pop).get("children_free", false):
 				province.born_free[pop.culture] = province.born_free.get(pop.culture, 0.0) + pop.size * births
 				births = 0.0
+			RecordsMechanic.count(province, "born", pop.size * births)
+			RecordsMechanic.count(province, "died", minf(pop.size, pop.size * deaths))
 			pop.size = max(0.0, pop.size * (1.0 + births - deaths))
 
 
@@ -32,13 +34,37 @@ static func birth_rate(state: GameState, pop: Pop) -> float:
 
 static func death_rate(state: GameState, pop: Pop) -> float:
 	## Share of the pop that dies this month, before any outbreak.
-	var rules: Dictionary = state.rules.births_and_deaths
-	var yearly: float = rules.deaths_yearly + rules.hunger_deaths_yearly * (1.0 - pop.food)
-	if pop.job != "" and SlaveryMechanic.is_owned(state, pop):
-		yearly += state.jobs[pop.job].get("wears_out", 0.0) * SlaveryMechanic.law_at(state, pop).get("deadly_work", 1.0)
-	if is_jobless(state, pop):
-		yearly += rules.jobless_deaths_yearly
+	var yearly := 0.0
+	var causes := death_causes(state, pop)
+	for cause: String in causes:
+		yearly += causes[cause]
 	return yearly / 12.0
+
+
+static func death_causes(state: GameState, pop: Pop) -> Dictionary:
+	## Cause -> share of the pop it kills in a year, before any outbreak.
+	var rules: Dictionary = state.rules.births_and_deaths
+	var causes := {"Age and illness": rules.deaths_yearly, "Hunger": rules.hunger_deaths_yearly * (1.0 - pop.food)}
+	if pop.job != "" and SlaveryMechanic.is_owned(state, pop):
+		causes["Dangerous work"] = state.jobs[pop.job].get("wears_out", 0.0) * SlaveryMechanic.law_at(state, pop).get("deadly_work", 1.0)
+	if is_jobless(state, pop):
+		causes["No steady work"] = rules.jobless_deaths_yearly
+	return causes
+
+
+static func outlook(state: GameState, pop: Pop) -> Dictionary:
+	## {born, died}: people expected over the next twelve months if life stays as it is now. died is by cause.
+	var province: Province = state.provinces[pop.province]
+	var births := birth_rate(state, pop) * 12.0
+	if births > 0.0 and SlaveryMechanic.is_owned(state, pop) and SlaveryMechanic.law_at(state, pop).get("children_free", false):
+		births = 0.0   ## Their children are free, and join another pop.
+	var died := {}
+	var causes := death_causes(state, pop)
+	for cause: String in causes:
+		died[cause] = causes[cause] * pop.size
+	if province.sick_months > 0:
+		died["Outbreak of disease"] = province.outbreak_severity * mini(province.sick_months, 12) * pop.size
+	return {"born": births * pop.size, "died": died}
 
 
 static func is_jobless(state: GameState, pop: Pop) -> bool:

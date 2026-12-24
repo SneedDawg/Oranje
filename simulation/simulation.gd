@@ -116,6 +116,9 @@ func _monthly_rules() -> Array[Callable]:
 		PoliticsMechanic.run,
 		MomentMechanic.run,
 		_by_country(RulerMechanic.run_country),
+		RecordsMechanic.open_page,
+		_by_province(RecordsMechanic.note_provinces),
+		_by_country(RecordsMechanic.note_country),
 	].reduce(func(all: Array, rule: Variant) -> Array:
 		if rule is Array:
 			all.append_array(rule)

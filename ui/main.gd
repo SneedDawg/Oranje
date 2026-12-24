@@ -25,6 +25,8 @@ var _army_panel := ArmyPanel.new()
 var _sea_panel := SeaPanel.new()
 var _encyclopedia := EncyclopediaPanel.new()
 var _nations := NationsPanel.new()
+var _pop_window := PopWindow.new()
+var _ledger := LedgerWindow.new()
 var _date := Style.label("", Style.LIGHT)
 var _treasury := Style.label("", Style.LIGHT)
 var _population := Style.label("", Style.LIGHT)
@@ -59,7 +61,7 @@ func _ready() -> void:
 	_saved_at = Time.get_ticks_msec()
 	_saved_date = state.calendar.text()
 	simulation = Simulation.new(state)
-	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings]:
+	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _pop_window, _ledger]:
 		panel.state = state
 	_map.setup()
 	_news_settings.setup()
@@ -123,6 +125,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_saves.close()
 	elif _saves.visible:
 		return
+	elif event.keycode == KEY_ESCAPE:
+		_pop_window.hide()
+		_ledger.hide()
+	elif event.keycode == KEY_L:
+		_toggle_ledger()
 	elif event.keycode == KEY_SPACE:
 		if paused and _notices.visible:
 			_notices.next()
@@ -149,6 +156,14 @@ func _build_layout() -> void:
 	over_everything.set_anchors_preset(PRESET_FULL_RECT)
 	over_everything.mouse_filter = MOUSE_FILTER_IGNORE
 	over_everything.add_child(_saves)
+	var over_map := CenterContainer.new()
+	over_map.set_anchors_preset(PRESET_FULL_RECT)
+	over_map.offset_right = -600   ## The width of the panels.
+	over_map.offset_top = 50
+	over_map.mouse_filter = MOUSE_FILTER_IGNORE
+	over_map.add_child(_ledger)
+	over_map.add_child(_pop_window)
+	add_child(over_map)
 	add_child(over_everything)
 
 	var middle := HBoxContainer.new()
@@ -224,6 +239,9 @@ func _make_top_bar() -> Control:
 	var room := Control.new()
 	room.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(room)
+	var ledger := Style.button("Ledger", _toggle_ledger)
+	ledger.tooltip_text = "Graphs and figures of your people (key L)"
+	row.add_child(ledger)
 	var saves := Style.button("Save and load", _open_saves)
 	saves.tooltip_text = "F5 saves quickly. F9 goes back to the quick save."
 	row.add_child(saves)
@@ -323,6 +341,10 @@ func _connect_panels() -> void:
 	_province_panel.culture_chosen.connect(func(culture: String) -> void:
 		_encyclopedia.show_people(culture)
 		_open(_encyclopedia))
+	_province_panel.pop_opened.connect(_open_pop)
+	_province_panel.ledger_opened.connect(func(id: String) -> void: _open_ledger(state.provinces[id].owner, id))
+	_state_panel.ledger_opened.connect(func() -> void: _open_ledger(state.player))
+	_pop_window.culture_chosen.connect(_show_people)
 	_laws_panel.province_chosen.connect(func(id: String) -> void:
 		_select_province(id)
 		_map.look_at_province(id)
@@ -348,6 +370,23 @@ func _connect_panels() -> void:
 
 func _open(panel: Control) -> void:
 	_tabs.current_tab = panel.get_parent().get_index()
+
+
+func _open_pop(id: int) -> void:
+	_ledger.hide()
+	_pop_window.open(id)
+
+
+func _open_ledger(country: String, province := "") -> void:
+	_pop_window.hide()
+	_ledger.open(country, province)
+
+
+func _toggle_ledger() -> void:
+	if _ledger.visible:
+		_ledger.hide()
+	else:
+		_open_ledger(state.player)
 
 
 func _move_units(target: String) -> void:
@@ -553,6 +592,7 @@ func _refresh_all() -> void:
 	_population.text = "%s people" % Style.number(state.population_of(state.player))
 	_map.refresh()
 	_refresh_panels()
+	_refresh_windows()
 	_show_news()
 	_show_notices()
 
@@ -560,3 +600,8 @@ func _refresh_all() -> void:
 func _refresh_panels() -> void:
 	## Only the panel on show.
 	_tabs.get_current_tab_control().get_child(0).refresh()
+
+
+func _refresh_windows() -> void:
+	_pop_window.refresh()
+	_ledger.refresh()
