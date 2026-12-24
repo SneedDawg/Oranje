@@ -4,8 +4,8 @@ extends Node2D
 ## Where each may stand was worked out beforehand (map/places.json). This only decides which of them are there, from the
 ## state of each province: houses follow its people, fields its cleared land, trees its woods. It changes nothing in the game.
 
-const DRAWN_AT := 1.4          ## Map units for one unit of the drawings. The same as S in places.py.
-const PLOT := 100.0            ## Map area that one drawn plot stands for.
+const DRAWN_AT := 1.0          ## Map units for one unit of the drawings. S divided by K in tools/map/places.py.
+const PLOT := 51.0             ## Map area that one drawn plot stands for.
 const PER_HOUSE := 280.0       ## People for one house.
 const WOODED := 0.7            ## How much of a province is drawn under trees when all of it is wooded.
 const CHUNK := 125.0           ## The map is drawn in squares of this size, so that only what is in view is drawn.
@@ -88,6 +88,8 @@ func _houses(province: Province) -> int:
 
 
 func _plots(province: Province) -> int:
+	if province.population() <= 0.0:
+		return 0
 	return ceili(province.land.fields * province.land.size * state.land_rules.fields.typical_size / PLOT - 0.3)
 
 
@@ -121,7 +123,7 @@ func _place(province: Province, home: String, roads: Array, changed: Dictionary)
 		var style: String = styles[0] if i % 3 != 2 else styles[-1]
 		if home == "" and houses >= 14 and i < 5:
 			style = "gable"
-		if _clear_of(ways, place.lots[i], 1.5):
+		if _clear_of(ways, place.lots[i], 1.1):
 			put.call(style, place.lots[i][0], place.lots[i][1])
 
 	var plots := mini(_plots(province), place.plots.size())
@@ -137,7 +139,7 @@ func _place(province: Province, home: String, roads: Array, changed: Dictionary)
 		match site[0]:
 			"wool":
 				for i in 7:
-					put.call("sheep", site[1] + dice.randf_range(-7.0, 7.0), site[2] - dice.randf_range(0.0, 6.0))
+					put.call("sheep", site[1] + dice.randf_range(-5.0, 5.0), site[2] - dice.randf_range(0.0, 4.3))
 			"mill":
 				if home == "" and plots >= 5:
 					put.call("mill", site[1], site[2])
@@ -160,7 +162,7 @@ func _place(province: Province, home: String, roads: Array, changed: Dictionary)
 			plant = trees[i + 3]
 		elif int(trees[i + 2]) % 5 == 0:
 			plant = trees[i + 4]
-		if plant >= 0 and _clear_of(ways, [trees[i], trees[i + 1]], 2.2):
+		if plant >= 0 and _clear_of(ways, [trees[i], trees[i + 1]], 1.6):
 			put.call(PLANTS[plant], trees[i], trees[i + 1])
 	_place_harbour(province, place, home, put)
 
@@ -168,7 +170,7 @@ func _place(province: Province, home: String, roads: Array, changed: Dictionary)
 func _place_harbour(province: Province, place: Dictionary, home: String, put: Callable) -> void:
 	var level := province.harbour
 	if level == 0 or place.wharf.is_empty():
-		for spot: Array in place.canoes:
+		for spot: Array in (place.canoes if province.population() > 0.0 else []):
 			put.call("canoe" if home != "" else "boat", spot[0], spot[1])
 		return
 	var picture: String = place.wharf[0]

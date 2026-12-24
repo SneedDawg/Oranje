@@ -4,15 +4,15 @@
   "control_needed": 0.25,
   "refused_years": 5,
   "how": {
-    "settlers": {"name": "Settlers", "people_per_inhabitant": 0.5, "months": 48, "outfit": 2000, "monthly_cost": 150, "most_of_country": 0.08, "refund_if_refused": 0.5, "deaths_if_refused": 0.1, "description": "Farmers and labourers leave for good and settle among the people there."},
-    "soldiers": {"name": "Soldiers", "people_per_inhabitant": 0.334, "months": 12, "description": "March companies there yourself and keep them there. Fewer soldiers take longer. They can take the province by force if the people refuse."}
+    "settlers": {"name": "Settlers", "people_per_inhabitant": 0.5, "months": 24, "outfit": 800, "monthly_cost": 100, "most_of_country": 0.08, "refund_if_refused": 0.5, "deaths_if_refused": 0.1, "description": "Farmers and labourers leave for good and settle among the people there."},
+    "soldiers": {"name": "Soldiers", "people_per_inhabitant": 0.334, "months": 6, "description": "March companies there yourself and keep them there. Fewer soldiers take longer. They can take the province by force if the people refuse."}
   },
   "terms": {
     "treaty": {"name": "Treaty", "welcome": 25, "description": "The people keep part of the land for themselves and pay no tax for ten years."},
     "seizure": {"name": "Seizure", "welcome": -25, "description": "All the land is yours to give out, and tax starts at once. They will not forget it for decades."}
   },
   "welcome_help": "Points of welcome, from 0 to 100. Kin and enslaved count in proportion to how many of the inhabitants they concern. squatters: families who left your nation to live there, in proportion to their share. uninvited: what their neighbours think of that, in full once they are uninvited_full_at of the people. uninvited_anger: militancy those neighbours feel when you then take the land.",
-  "welcome": {"start": 25, "kin": 20, "kin_within": 0.2, "better_living": 10, "better_by": 0.1, "gift": 10, "most_gifts": 2, "gift_coins_per_person": 3, "soldiers": -20, "foraging": -10, "castes": -15, "exclusion": -30, "enslaved": -30, "broken_treaty": -20, "broken_treaty_years": 20, "broken_treaty_reach": 3, "squatters": 40, "uninvited": -15, "uninvited_full_at": 0.2, "uninvited_anger": 3},
+  "welcome": {"start": 25, "kin": 20, "kin_within": 0.2, "better_living": 10, "better_by": 0.1, "gift": 10, "most_gifts": 2, "gift_coins_per_person": 3, "soldiers": -20, "foraging": -10, "castes": -15, "exclusion": -30, "enslaved": -30, "broken_treaty": -20, "broken_treaty_years": 20, "broken_treaty_reach": 5, "squatters": 40, "uninvited": -15, "uninvited_full_at": 0.2, "uninvited_anger": 3},
   "answers_help": "willing_from and protest_from: the welcome needed. Below protest_from they refuse. The other numbers are what force does.",
   "answers": {"willing_from": 60, "protest_from": 30, "protest_militancy": 5, "force_militancy": 8, "force_deaths": 0.08, "force_soldier_deaths": 0.05, "most_flee": 0.334},
   "treaty_help": "land_kept: share of the fields, pastures and mines that newcomers may not use.",

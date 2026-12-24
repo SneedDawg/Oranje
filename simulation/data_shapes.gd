@@ -34,9 +34,11 @@ const ENTRIES := {
 		"slavery_law": "text", "slave_trade_law": "text", "immigration_law": "text", "tariff": "text", "first_people": "any_text", "style": "one_of native|colonizer",
 		"ruler": "text", "assembly?": "object", "privileges?": "object", "homeland?": "yes_no", "beliefs?": "object", "taxes?": "amounts", "customs?": "texts",
 		"society?": "text", "learning?": "text"}},
-	"provinces.json": {"provinces": {"name": "text", "number": "whole 0 32510", "ground": "text", "owner": "any_text", "center": "spot", "description": "any_text",
+	"provinces.json": {"provinces": {"name": "text", "number": "whole 0 32510", "area": "text", "ground": "text", "owner": "any_text", "center": "spot", "description": "any_text",
 		"worth": "one_of Poor|Fair|Good|Rich", "known_for": "texts", "fertility": "number 0 2", "neighbours": "texts", "slots": "amounts", "pops": "list",
 		"harbour?": "whole 0 3", "defences?": "whole 0 3"}},
+	"areas.json": {"areas": {"name": "text", "region": "text"}},
+	"regions.json": {"regions": {"name": "text"}},
 	"land.json": {"provinces": {"size": "number 1", "trees": "number 0 1", "wet": "number 0 1", "steep": "number 0 1", "rain": "number 0 2"}},
 	"sea_tiles.json": {"tiles": {"name": "text", "number": "whole 0 32510", "center": "spot", "neighbours": "object", "coasts": "object"}},
 	"histories.json": {"nations": {"called": "text", "government": "text", "story": "text", "timeline": "list", "neighbours": "object"}},
@@ -209,8 +211,8 @@ static func problem_with(value: Variant, kind: String) -> String:
 		"amounts":
 			return "" if value is Dictionary and value.values().all(func(one: Variant) -> bool: return _is_number(one) and one >= 0) else "should be names with a number from 0 up for each, such as {\"grain\": 1}"
 		"spot":
-			return "" if _are_numbers(value, 2) and value[0] >= 0 and value[0] <= 2000 and value[1] >= 0 and value[1] <= 1250 \
-				else "should be a spot on the map, [0 to 2000, 0 to 1250]"
+			return "" if _are_numbers(value, 2) and value[0] >= 0 and value[0] <= 3000 and value[1] >= 0 and value[1] <= 2150 \
+				else "should be a spot on the map, [0 to 3000, 0 to 2150]"
 		"range":
 			return "" if _are_numbers(value, 2) and value[0] >= 0 and value[0] <= value[1] and value[1] <= 1 else "should be two numbers from 0 to 1, the smaller one first"
 	var least := float(parts[1]) if parts.size() > 1 else -INF

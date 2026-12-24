@@ -268,28 +268,28 @@
 		1280
 	],
 	"map/height.png": [
-		500,
-		313
+		750,
+		537
 	],
 	"map/objects.png": [
 		4096,
 		1024
 	],
 	"map/provinces.png": [
-		4000,
-		2500
+		3000,
+		2150
 	],
 	"map/raised.png": [
-		8000,
-		5000
+		12000,
+		8600
 	],
 	"map/seas.png": [
-		1000,
-		625
+		1500,
+		1075
 	],
 	"map/seas_fine.png": [
-		4000,
-		2500
+		6000,
+		4300
 	],
 	"map/shadows.png": [
 		4096,

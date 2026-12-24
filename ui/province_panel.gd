@@ -210,13 +210,16 @@ func refresh() -> void:
 	_summary.text = "%s. %s land" % [province.description, province.worth]
 	if not province.known_for.is_empty():
 		_summary.text += ", known for %s" % Chronicle.join_words(province.known_for.map(func(thing: String) -> String: return thing.replace("_", " ")))
-	if province.owner == "":
+	if province.population() <= 0.0 and province.owner == "":
+		_summary.text += ".\nNobody lives here. The land could feed about %s people." % Style.number(SubsistenceMechanic.feeds(state, province))
+	elif province.owner == "":
 		_summary.text += ".\nNo state rules here. Its %s people live off the land, which could feed about %s." % [
 			Style.number(province.population()), Style.number(SubsistenceMechanic.feeds(state, province))]
 		_summary.text += _settlers_text(province)
 	else:
 		_summary.text += ".\nPart of %s. %s people. Last harvest: %s." % [state.countries[province.owner].name,
 			Style.number(province.population()), province.last_harvest]
+	_summary.text += "\nArea: %s. Region: %s." % [state.areas[province.area].name, state.regions[state.areas[province.area].region].name]
 	if province.occupier != "":
 		_summary.text += "\nOccupied by %s. It pays no tax and raises no soldiers." % state.countries[province.occupier].name
 	var manned := FortMechanic.garrison_of(state, province)

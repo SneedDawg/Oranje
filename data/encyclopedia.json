@@ -6,7 +6,7 @@
     "letters_apart": 3,
     "settler_ending": "er", "native_ending": "i",
     "coast": "Shorefolk",
-    "land": {"pine_forest": "Pinefolk", "forest": "Woodfolk", "jungle": "Junglefolk", "grassland": "Meadowfolk", "steppe": "Plainsfolk", "mountains": "Mountainfolk", "hills": "Hillfolk", "marsh": "Marshfolk", "desert": "Dunefolk"}
+    "land": {"pine_forest": "Pinefolk", "forest": "Woodfolk", "jungle": "Junglefolk", "grassland": "Meadowfolk", "steppe": "Plainsfolk", "mountains": "Mountainfolk", "hills": "Hillfolk", "marsh": "Marshfolk", "desert": "Dunefolk", "tundra": "Mossfolk", "ice": "Icefolk"}
   },
   "mixed": {
     "origins": "The {name} emerged in {province} around {year}, from families that were part {a} and part {b}. Most of the founders were {class}. The first mixed marriages there were about {years} years old by then, and the children raised in them no longer thought of themselves as either.",

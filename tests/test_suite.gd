@@ -35,6 +35,17 @@ func _new_game() -> GameState:
 	return _load("merrow")
 
 
+func _touching(state: GameState) -> GameState:
+	## Lets five provinces of Merrow border on each other and on nothing else, for tests of marches and roads.
+	var links := {"port_merrow": ["aldermoor", "saltreach", "wendlow"], "aldermoor": ["port_merrow", "highfell", "wendlow"],
+		"highfell": ["aldermoor", "wendlow"], "saltreach": ["port_merrow", "wendlow"], "wendlow": ["port_merrow", "aldermoor", "highfell", "saltreach"]}
+	for id: String in links:
+		state.provinces[id].neighbours.assign(links[id])
+	state.revolt_rules.scale.regional_provinces = 2
+	state.revolt_rules.scale.regional_share = 0.1
+	return state
+
+
 func _whole_world() -> GameState:
 	return _load("")
 
@@ -885,7 +896,7 @@ func test_gentry_do_not_serve() -> void:
 
 
 func test_units_march_day_by_day_and_settle() -> void:
-	var state := _new_game()
+	var state := _touching(_new_game())
 	_player(state).treasury = 100000.0
 	var pop := _first_pop(state, "port_merrow", "farmers")
 	Commands.raise_unit(state, state.player, pop.id)
@@ -1982,6 +1993,8 @@ func test_headmen_calm_any_people_that_fills_a_province_of_another() -> void:
 		var country: Country = state.countries[province.owner]
 		_check(province.headmen != country.first_people, "the first people has headmen")
 		var pop: Pop = province.pops.filter(func(other: Pop) -> bool: return other.culture == province.headmen and other.owner == 0)[0]
+		if country.faith != "" and pop.faith != country.faith and FaithMechanic.law_of(state, country).has("push"):
+			continue   ## A state that pushes its own faith does not listen to them.
 		country.taxes[pop.pop_class] = 0.1
 		_check(UnrestMechanic.causes(state, PoliticsMechanic.context(state, country.id), pop).has("Led by their own headmen"), "no calm in %s" % province.name)
 		country.taxes[pop.pop_class] = 0.3
@@ -2160,7 +2173,7 @@ func test_rebels_in_one_province_win_only_local_liberties() -> void:
 
 
 func test_connected_rebels_win_what_a_region_is_worth() -> void:
-	var state := _new_game()
+	var state := _touching(_new_game())
 	var country := _player(state)
 	var demand := {"asks": "seats", "seats": "householders"}
 	_held(state, "aldermoor", "rights", demand)
@@ -2195,7 +2208,7 @@ func _days(state: GameState, days: int) -> void:
 
 
 func test_rebels_march_on_the_capital_and_take_it() -> void:
-	var state := _new_game()
+	var state := _touching(_new_game())
 	var revolt := _march(state)
 	_check(revolt.target == "port_merrow" and revolt.leaving == 30, "they march on '%s' in %d days" % [revolt.target, revolt.leaving])
 	_check(RebelMarchMechanic.text(state, revolt).contains("They leave in 30 days"), RebelMarchMechanic.text(state, revolt))
@@ -2211,7 +2224,7 @@ func test_rebels_march_on_the_capital_and_take_it() -> void:
 
 
 func test_rebels_beaten_on_the_road_go_home() -> void:
-	var state := _new_game()
+	var state := _touching(_new_game())
 	var revolt := _march(state)
 	_days(state, 31)
 	var pop: Pop = state.provinces.wendlow.pops[0]
@@ -2231,7 +2244,7 @@ func test_rebels_beaten_on_the_road_go_home() -> void:
 
 
 func test_an_army_that_loses_its_home_fights_on_and_melts_away() -> void:
-	var state := _new_game()
+	var state := _touching(_new_game())
 	var revolt := _march(state)
 	_days(state, 70)
 	RevoltMechanic._crush(state, state.provinces.aldermoor)
@@ -2333,7 +2346,7 @@ func test_every_province_can_be_governed_from_its_capital() -> void:
 
 
 func test_roads_shorten_the_way_and_raise_control() -> void:
-	var state := _new_game()
+	var state := _touching(_new_game())
 	var country := _player(state)
 	var days := Travel.step_days(state, "aldermoor", "highfell")
 	var before := ControlMechanic.targets_of(state, country)
@@ -2344,7 +2357,7 @@ func test_roads_shorten_the_way_and_raise_control() -> void:
 
 
 func test_a_road_joins_only_its_two_ends() -> void:
-	var state := _whole_world()
+	var state := _touching(_whole_world())
 	var other_way := Travel.step_days(state, "highfell", "wendlow")
 	PublicWorksMechanic.set_road(state, "highfell", "aldermoor", 1)
 	_close(Travel.step_days(state, "highfell", "wendlow"), other_way, "a way without a road")
@@ -2357,7 +2370,7 @@ func test_a_road_joins_only_its_two_ends() -> void:
 
 
 func test_older_saves_keep_their_roads() -> void:
-	var state := _new_game()
+	var state := _touching(_new_game())
 	var saved := SaveGame.pack(state)
 	saved.world.erase("roads")
 	saved.provinces.port_merrow.province.road = 1
@@ -2366,7 +2379,7 @@ func test_older_saves_keep_their_roads() -> void:
 	saved.provinces.wendlow.province.public_work = PublicWorksMechanic.plan(state, state.provinces.wendlow, "governor")
 	saved.provinces.wendlow.province.public_work.merge({"kind": "road", "level": 1}, true)
 	saved.provinces.wendlow.province.public_work.erase("to")
-	var loaded := _new_game()
+	var loaded := _touching(_new_game())
 	_check(SaveGame.unpack(saved, loaded) == "", "the save could not be used")
 	_check(Travel.road_level(loaded, "port_merrow", "aldermoor") == 2, "the road to the capital is lost")
 	_check(Travel.road_level(loaded, "highfell", "aldermoor") == 1, "the road to the hills is lost")
@@ -2447,7 +2460,7 @@ func test_unpaid_officials_weaken_control_and_tax() -> void:
 
 
 func test_a_road_takes_goods_coins_and_labour() -> void:
-	var state := _new_game()
+	var state := _touching(_new_game())
 	_road_fund(state)
 	var place: Province = state.provinces.wendlow
 	var country := _player(state)
@@ -2470,7 +2483,7 @@ func test_a_road_takes_goods_coins_and_labour() -> void:
 
 
 func test_no_road_without_materials() -> void:
-	var state := _new_game()
+	var state := _touching(_new_game())
 	_road_fund(state)
 	_player(state).market.stock.tools = 0.0
 	Commands.build_road(state, state.player, "wendlow", "aldermoor")
@@ -2492,9 +2505,9 @@ func test_neglected_roads_decay() -> void:
 	var state := _new_game()
 	_player(state).treasury = 0.0
 	for i in int(state.public_works.neglect_months):
-		_check(Travel.road_level(state, "port_merrow", "aldermoor") == 1, "the road fell apart too soon")
+		_check(Travel.road_level(state, "port_merrow", "fairlow") == 1, "the road fell apart too soon")
 		PublicWorksMechanic.pay_upkeep(state)
-	_check(Travel.road_level(state, "port_merrow", "aldermoor") == 0, "the road needs no upkeep")
+	_check(Travel.road_level(state, "port_merrow", "fairlow") == 0, "the road needs no upkeep")
 
 
 func test_governors_are_limited() -> void:
@@ -3118,7 +3131,7 @@ func test_demands_cannot_pass_the_war_score() -> void:
 	var price := func(id: String) -> float: return PeaceMechanic.province_cost(state, {}, "", state.provinces[id])
 	_check(price.call("aldermoor") > price.call("wendlow"), "a poor province costs as much as a rich one")
 	for province: Province in state.provinces.values():
-		_check(province.owner == "" or price.call(province.id) >= 33.0, "four provinces fit in one war")
+		_check(province.owner == "" or price.call(province.id) >= 11.0, "ten provinces fit in one war")
 	var before: float = price.call("wendlow")
 	state.provinces.wendlow.harbour = 3
 	_check(price.call("wendlow") > before, "new buildings do not raise the price")

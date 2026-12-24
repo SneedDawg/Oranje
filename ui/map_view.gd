@@ -11,15 +11,15 @@ signal tile_clicked(tile: String)
 signal tile_right_clicked(tile: String)
 signal unit_clicked(unit: int)
 
-const MAP_SIZE := Vector2(2000, 1250)   ## Map units. The pictures may be any size of the same shape.
+const MAP_SIZE := Vector2(3000, 2150)   ## Map units. The pictures may be any size of the same shape.
 const MODES := ["Nations", "Diplomacy", "Terrain", "Land worth", "Fields", "Landowners", "Settlers", "Culture", "Faith", "Living standard", "Population", "Control", "Sea presence", "Militancy", "Consciousness"]
 const WORTH_COLORS := {"Poor": Color("b4b6b8"), "Fair": Color("e6e2c4"), "Good": Color("9cc47c"), "Rich": Color("f0bb3c")}
-const CLOSEST := 6.0
-const NAMES_FROM := 1.35     ## Zoom at which province names replace country names.
-const MARKS_FROM := 0.85     ## Zoom at which seats and other small marks appear.
+const CLOSEST := 8.0
+const NAMES_FROM := 2.1      ## Zoom at which province names replace country names.
+const MARKS_FROM := 1.1      ## Zoom at which seats and other small marks appear.
 const SEA_LANE := Color("1f4e79")
-const ROADS_FROM := 0.85
-const ROAD_WIDTHS := [0.9, 1.3, 1.9]   ## In map units, by level.
+const ROADS_FROM := 1.1
+const ROAD_WIDTHS := [0.7, 1.0, 1.4]   ## In map units, by level.
 const ROAD_COLOR := Color("ddcfa9")
 const HEIGHT_STEPS := 30.0    ## Steps of map/height.png in one map unit.
 const INK := Color("26201f")
@@ -33,13 +33,15 @@ var selected_province := ""
 var selected_tile := ""
 var selected_unit := 0
 
-var _zoom := 1.6                      ## Screen pixels for one map unit.
+var _zoom := 2.2                      ## Screen pixels for one map unit.
 var _middle := MAP_SIZE / 2.0         ## The map point in the middle of the view.
 var _pressed_at := Vector2.ZERO
 var _dragged := false
 var _picture := ColorRect.new()
 var _painter := SubViewport.new()     ## Paints the picture only when something changed. It is slow to paint.
 var _painted := TextureRect.new()
+var _hover := ColorRect.new()         ## Lights up the province under the pointer. Cheap, so it is not part of the painting.
+var _hovered := -1
 var _land := Node2D.new()             ## Roads and objects, in map units, painted together with the ground.
 var _roads := Node2D.new()
 var _objects := MapObjects.new()
@@ -53,6 +55,7 @@ var _tile_by_number := {}
 var _sea_colors: Image           ## Two rows for every 256 numbers, as in map.gdshader.
 var _sea_texture: ImageTexture
 var _by_number := {}                  ## number -> province id
+var _area_numbers := {}               ## Area id -> number, so that the shader can draw the borders of areas.
 var _colors: Image
 var _colors_texture: ImageTexture
 static var _heights: Image
@@ -73,7 +76,7 @@ func _init() -> void:
 	add_child(_painter)
 	_painted.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_painted.texture = _painter.get_texture()
-	for layer: Control in [_painted, _names, _words, _troops]:
+	for layer: Control in [_painted, _hover, _names, _words, _troops]:
 		layer.mouse_filter = MOUSE_FILTER_IGNORE
 		add_child(layer)
 	_roads.draw.connect(_draw_roads)
@@ -97,6 +100,8 @@ func setup() -> void:
 		_tile_by_number[int(state.sea_tiles[tile].number)] = tile
 	for province: Province in state.provinces.values():
 		_by_number[province.number] = province.id
+	for area: String in state.areas:
+		_area_numbers[area] = _area_numbers.size()
 	_sea_colors = _color_list(_tile_by_number)
 	_sea_texture = ImageTexture.create_from_image(_sea_colors)
 	_colors = _color_list(_by_number)
@@ -111,6 +116,12 @@ func setup() -> void:
 	paint.set_shader_parameter("sea_colors", _sea_texture)
 	paint.set_shader_parameter("colors", _colors_texture)
 	_picture.material = paint
+	var glow := ShaderMaterial.new()
+	glow.shader = load("res://ui/map_hover.gdshader")
+	glow.set_shader_parameter("provinces", provinces)
+	_hover.material = glow
+	_hover.visible = false
+	mouse_exited.connect(_hover_over.bind(-1))
 	resized.connect(_place)
 
 
@@ -175,6 +186,9 @@ func _place() -> void:
 	_land.scale = Vector2.ONE * _zoom * sharpness
 	## Far out the colours of the nations matter most, so the woods and hills step back. So they do where colours measure something.
 	_objects.modulate.a = lerpf(0.35, 1.0 if mode in ["Nations", "Terrain"] else 0.6, smoothstep(0.55, 1.3, _zoom))
+	_hover.size = MAP_SIZE * _zoom
+	_hover.position = to_screen(Vector2.ZERO)
+	(_hover.material as ShaderMaterial).set_shader_parameter("pixel", _numbers.get_width() / _picture.size.x)
 	_names.size = size
 	_troops.size = size
 	var paint: ShaderMaterial = _picture.material
@@ -220,7 +234,7 @@ func _zoom_by(factor: float, around: Vector2) -> void:
 func _process(delta: float) -> void:
 	var way := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
 	if way != Vector2.ZERO and state != null and get_viewport().gui_get_focus_owner() == null:
-		_middle += way * delta * 700.0 / _zoom
+		_middle += way * delta * 900.0 / _zoom
 		_place()
 
 
@@ -232,6 +246,9 @@ func _gui_input(event: InputEvent) -> void:
 			_dragged = true
 			_middle -= event.relative / _zoom
 			_place()
+	elif event is InputEventMouseMotion:
+		var province := province_at(to_map(event.position))
+		_hover_over(state.provinces[province].number if province != "" else -1)
 	elif event is InputEventMagnifyGesture:
 		_zoom_by(event.factor, event.position)
 	elif event is InputEventMouseButton:
@@ -244,6 +261,14 @@ func _gui_input(event: InputEvent) -> void:
 			_dragged = false
 		elif not _dragged:
 			_click(event.position, event.button_index)
+
+
+func _hover_over(number: int) -> void:
+	if number == _hovered:
+		return
+	_hovered = number
+	_hover.visible = number >= 0
+	(_hover.material as ShaderMaterial).set_shader_parameter("hovered", number)
 
 
 func _click(point: Vector2, button: MouseButton) -> void:
@@ -384,8 +409,9 @@ func _paint_provinces() -> void:
 				## Each step doubles the people, so thinly settled land still shows differences.
 				color = Color("e9e3cf").lerp(Color("8c2f1f"), clampf(log(maxf(province.population(), 50.0) / 50.0) / log(200.0), 0.0, 1.0))
 		_colors.set_pixelv(_place_in_list(province.number, 0), color)
-		_colors.set_pixelv(_place_in_list(province.number, 1), Color8(owners.find(province.owner) + 1, style,
-			int(province.sick_months > 0), int(province.id == selected_province)))
+		var area: int = _area_numbers[province.area]
+		_colors.set_pixelv(_place_in_list(province.number, 1), Color8(owners.find(province.owner) + 1,
+			style + 8 * int(province.sick_months > 0) + 16 * int(province.id == selected_province), area % 256, area / 256))
 	_colors_texture.update(_colors)
 
 
@@ -523,6 +549,7 @@ func _draw_names() -> void:
 		for country: Country in state.countries.values():
 			if not country.provinces.is_empty():
 				_draw_country(country)
+		_draw_regions()
 
 
 func _draw_fort(spot: Vector2, surrounded: bool, manned: bool) -> void:
@@ -541,13 +568,13 @@ func _draw_province(province: Province, spot: Vector2) -> void:
 	var named := _zoom >= NAMES_FROM
 	if province.owner != "" and province.defences >= FortMechanic.fort_level(state):
 		var manned := not FortMechanic.garrison_of(state, province).is_empty()
-		_draw_fort(spot + Vector2(0, 0 if not named else 12 if _zoom < 1.9 else 26), manned and province.siege_by != "", manned)
+		_draw_fort(spot + Vector2(0, 0 if not named else 26), manned and province.siege_by != "", manned)
 	if province.has_seat or (province.owner != "" and state.countries[province.owner].capital == province.id):
 		_draw_seat(spot + Vector2(0, -26 if named else -16), not province.has_seat)
 	if named:
-		var font_size := 17 if province.owner != "" else 14
+		var font_size := (17 if province.owner != "" else 14) - (3 if _zoom < 3.2 else 0)
 		_write(_font, spot + Vector2(0, -7), province.name, font_size)
-		if _zoom >= 1.9:
+		if province.population() > 0.0:
 			_write(get_theme_default_font(), spot + Vector2(0, 10), Style.number(province.population()), 12)
 
 
@@ -616,6 +643,36 @@ func _draw_country(country: Country) -> void:
 	if land.size() == 1:
 		shift = 18.0 + 8.0 * _zoom   ## Too small to write on, so the name goes underneath.
 	_write(_caps, to_screen(lifted(middle)) + Vector2(0, shift), words, font_size)
+
+
+func _draw_regions() -> void:
+	## Wild regions are named in the middle of their land without a state, unless most of the region is settled
+	## or another name is in the way.
+	var spots := {}
+	var settled := {}
+	for province: Province in state.provinces.values():
+		var region: String = state.areas[province.area].region
+		if province.owner == "":
+			spots.get_or_add(region, []).append(province.center)
+		else:
+			settled[region] = settled.get(region, 0) + 1
+	for region: String in spots:
+		if settled.get(region, 0) * 2 > spots[region].size():
+			continue
+		var middle := Vector2.ZERO
+		for spot: Vector2 in spots[region]:
+			middle += spot / spots[region].size()
+		var font_size := clampi(int(17.0 * _zoom), 11, 20)
+		var start := to_screen(lifted(middle)) + Vector2(-200, font_size * 0.33)
+		var box := _box_of(_font, start, state.regions[region].name, 400, font_size)
+		if not _written.any(func(line: Array) -> bool: return box.intersects(_box_of(line[0], line[1], line[2], line[3], line[4]))):
+			_written.append([_font, start, state.regions[region].name, 400, font_size, 4, Color(PAPER, 0.6), Color(INK, 0.72)])
+
+
+static func _box_of(font: Font, start: Vector2, text: String, width: float, font_size: int) -> Rect2:
+	## The room that a line of centred lettering takes on screen.
+	var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	return Rect2(start + Vector2((width - wide) / 2.0, -font_size), Vector2(wide, font_size * 1.3))
 
 
 func _largest_part(country: Country) -> Array[Province]:

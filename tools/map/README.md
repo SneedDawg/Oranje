@@ -1,0 +1,17 @@
+# How the map is made
+
+Needs Python with numpy, scipy, pillow and opencv-python-headless. WORK is any empty folder outside the game. From the game folder:
+
+1. `python3 tools/map/land.py WORK` shapes the land, rivers and climate and divides it into provinces and areas.
+2. `python3 tools/map/provinces.py . WORK` numbers the provinces, writes `map/provinces.png`, and brings `center`, `neighbours` and `data/land.json` up to date.
+3. `python3 tools/map/seas.py .` divides the sea into tiles and measures the ways of ships.
+4. `python3 tools/map/ground.py . WORK` draws the engraved ground.
+5. `python3 tools/map/places.py . WORK` works out where houses, fields, trees and ships may stand. Run it again after changing `known_for` or the starting people.
+
+Then open the project once in Godot, or run `godot --headless --path . --import`, and run `tests/write_shapes.gd` if a picture changed size.
+
+- One map unit is about 4.6 km. The map is 3000 by 2150 units, from 78 degrees north to 11 degrees south.
+- The same seeds always give the same map. A change to the shape of the land can change which number a new province has (240 and up), and then `data/provinces.json` no longer fits. Provinces 0 to 239 keep their numbers.
+- `ground.jpg` has 4 dots for a unit. Graphics cards take pictures up to 16,384 dots wide, so a map wider than 4,000 units has to be cut into several pictures. `ground.py` already works in blocks.
+- `base.npz` is the first map of 240 provinces, which `land.py` bends and adds to. `harbours.json` lists provinces that have to touch the sea.
+- `objects.png`, `shadows.png` and `troops.png` come from `atlas.js` and `troops.js` in the project files (`interface/cabinet/map/world`).
