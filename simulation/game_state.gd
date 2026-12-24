@@ -44,6 +44,7 @@ var countries := {}   ## id -> Country
 var provinces := {}   ## id -> Province
 var units := {}       ## id -> ArmyUnit
 var revolts := {}     ## province id -> Revolt
+var records := {}        ## What the ledger shows of earlier months and years. See RecordsMechanic.
 var public_works := {}   ## From data/public_works.json.
 var roads := {}          ## "province+province" -> {from, to, level, neglect}. Use Travel.road_level and PublicWorksMechanic.set_road.
 var hospital_rules := {} ## From data/hospital.json.

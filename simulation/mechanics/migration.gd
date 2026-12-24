@@ -257,6 +257,7 @@ static func _bonus(state: GameState, country: Country, province: String) -> floa
 static func move(state: GameState, pop: Pop, from: Province, to: Province) -> void:
 	## The one place where a civilian pop changes province. Everyone a pop owns moves with it.
 	var owned := SlaveryMechanic.people_of(state, pop)
+	RecordsMechanic.count_move(state, from, to, pop.size)
 	from.pops.erase(pop)
 	pop.province = to.id
 	pop.job = ""

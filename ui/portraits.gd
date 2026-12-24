@@ -35,6 +35,14 @@ static func icon_of_pop(state: GameState, pop: Pop) -> ImageTexture:
 	return icon(pop.genes, _hat_of(pop), is_woman(pop), pop.id, ground_of(pop.province), wardrobes_of(state, pop.culture))
 
 
+static func large_of_pop(state: GameState, pop: Pop, side: int) -> ImageTexture:
+	## Bigger than it was painted, made in the screen's own pixels so that it stays smooth.
+	var picture := draw(pop.genes, _hat_of(pop), is_woman(pop), pop.id, ground_of(pop.province), wardrobes_of(state, pop.culture))
+	var pixels := roundi(side * Style.scale)
+	picture.resize(pixels, pixels, Image.INTERPOLATE_LANCZOS)
+	return ImageTexture.create_from_image(picture)
+
+
 static func of_culture(state: GameState, culture: String, pop_class := "") -> ImageTexture:
 	## The typical look of a people. Without a class it has no hat.
 	return texture(state.cultures[culture].genes, pop_class, culture_shows_woman(culture, pop_class), absi(hash(culture + pop_class)) if pop_class != "" else USUAL, STUDIO, wardrobes_of(state, culture))

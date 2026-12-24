@@ -188,6 +188,45 @@ static func jobless(state: GameState, province: Province, pop_class: String) -> 
 	return people
 
 
+static func spare_hands(state: GameState, province: Province) -> Dictionary:
+	## Free people who could take up new work, by class: {unemployed, odd_jobs, farmers}.
+	## odd_jobs have no job but found casual work last month, unemployed found none, and farmers have no field to work.
+	var result := {"unemployed": {}, "odd_jobs": {}, "farmers": {}}
+	if province.owner == "":
+		return result
+	var needed := province.odd_jobs_share * province.population()
+	var casual := minf(1.0, casual_work(state, province) / maxf(needed, 1.0))   ## Share of those who need it that find it.
+	var farming := 0.0
+	for pop in province.pops:
+		if PopulationMechanic.is_jobless(state, pop):
+			if pop.pop_class == "farmers":
+				result.farmers.farmers = result.farmers.get("farmers", 0.0) + pop.size
+			else:
+				result.odd_jobs[pop.pop_class] = result.odd_jobs.get(pop.pop_class, 0.0) + pop.size * casual
+				result.unemployed[pop.pop_class] = result.unemployed.get(pop.pop_class, 0.0) + pop.size * (1.0 - casual)
+		elif pop.pop_class == "farmers":
+			farming += pop.size
+	var crowded := clampf(_in_fields(state, workers_by_site(state, province)) - LandMechanic.room(state, province), 0.0, farming)
+	if crowded >= 1.0:
+		result.farmers.farmers = result.farmers.get("farmers", 0.0) + crowded
+	return result
+
+
+static func open_places(state: GameState, province: Province) -> float:
+	## People that the works, mines and forests here could still hire. Fields are not counted.
+	var open := 0.0
+	for job: String in state.jobs:
+		var entry: Dictionary = state.jobs[job]
+		if entry.building != "none" and not entry.get("field", false) and not entry.has("shares"):
+			open += maxf(0.0, free_places(state, province, job))
+	return open
+
+
+static func casual_work(state: GameState, province: Province) -> float:
+	## People who can live on odd jobs here at full pay.
+	return province.population() * state.rules.work.odd_jobs_for_share * state.countries[province.owner].effect("odd_jobs")
+
+
 static func assign_jobs(state: GameState, first := 0, last := 1 << 30) -> void:
 	## first and last pick a run of provinces, so that the work can be spread over several frames.
 	var rules: Dictionary = state.rules.work
@@ -397,7 +436,7 @@ static func _add_odd_jobs(state: GameState, country: Country) -> void:
 		for pop in province.pops:
 			if pop.income < best and not SlaveryMechanic.is_owned(state, pop):
 				needed += pop.size * (1.0 - pop.income / best)
-		var room: float = province.population() * state.rules.work.odd_jobs_for_share * country.effect("odd_jobs")
+		var room := casual_work(state, province)
 		province.odd_jobs_share = needed / maxf(province.population(), 1.0)
 		province.odd_jobs_pay = best * pow(minf(1.0, room / maxf(needed, 1.0)), state.rules.work.odd_jobs_crowding)
 		for pop in province.pops:

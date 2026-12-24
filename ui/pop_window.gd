@@ -1,0 +1,171 @@
+class_name PopWindow
+extends MapWindow
+## Everything about one pop: its portrait, how it lives, how it has grown and how it should grow.
+
+signal culture_chosen(culture: String)
+
+const FACE := 240
+
+var pop_id := 0
+var _portrait := Style.portrait(FACE)
+var _toggle: PortraitToggle
+var _who := Style.wrapped("", Style.TEXT)
+var _life := GridContainer.new()
+var _growth := GridContainer.new()
+var _chart := RecordChart.new()
+var _chart_note := Style.wrapped("")
+var _about := VBoxContainer.new()
+var _shown := ""              ## The people of the pop on show.
+
+
+func _init() -> void:
+	super()
+	custom_minimum_size = Vector2(790, 700)
+	var page := VBoxContainer.new()
+	var scroll := Style.scroller(page, "Pop")
+	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	body.add_child(scroll)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 18)
+	page.add_child(top)
+	var left := VBoxContainer.new()
+	left.custom_minimum_size.x = FACE
+	top.add_child(left)
+	_portrait.texture_filter = TEXTURE_FILTER_LINEAR
+	left.add_child(_portrait)
+	_toggle = PortraitToggle.add_to(_portrait, func() -> void:
+		Portraits.swap(_find())
+		refresh())
+	left.add_child(_who)
+	var people := Style.small(Style.button("About this people", func() -> void: culture_chosen.emit(_shown)))
+	people.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	left.add_child(people)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = SIZE_EXPAND_FILL
+	top.add_child(right)
+	right.add_child(Style.heading("How they live"))
+	_life.columns = 4
+	Style.ledger(_life, false)
+	right.add_child(_life)
+	right.add_child(Style.heading("Growth"))
+	_growth.columns = 2
+	Style.ledger(_growth, false)
+	right.add_child(_growth)
+	page.add_child(Style.heading("People over the last two years"))
+	_chart.custom_minimum_size.y = 150
+	page.add_child(_chart)
+	page.add_child(_chart_note)
+	page.add_child(_about)
+
+
+func open(id: int) -> void:
+	pop_id = id
+	if _find() != null:
+		show()
+		refresh()
+
+
+func refresh() -> void:
+	if not visible:
+		return
+	var pop := _find()
+	if pop == null:
+		hide()   ## It joined another pop, or nobody of it is left.
+		return
+	var place: Province = state.provinces[pop.province]
+	_shown = pop.culture
+	_heading.text = PopText.title(state, pop)
+	_portrait.texture = Portraits.large_of_pop(state, pop, FACE)
+	_toggle.shows_woman = Portraits.is_woman(pop)
+	var job := "Soldiers" if pop.unit != 0 else PopText.job(state, pop)
+	_who.text = place.name + (", " + state.countries[place.owner].name if place.owner != "" else "") + ("\n" + job if job != "" else "")
+	_show_life(pop, place)
+	_show_growth(pop)
+	_show_past(pop)
+	_show_about(pop)
+
+
+func _find() -> Pop:
+	for province: Province in state.provinces.values():
+		for pop in province.pops:
+			if pop.id == pop_id:
+				return pop
+	for unit: ArmyUnit in state.units.values():
+		if unit.pop.id == pop_id:
+			return unit.pop
+	return null
+
+
+func _show_life(pop: Pop, place: Province) -> void:
+	Style.clear(_life)
+	var ruled := place.owner != ""
+	_pair("Living standard", "%.2f" % pop.living_standard, "Income divided by the cost of everything they want. 1.00 buys all of it.", Style.living_color(pop.living_standard))
+	_pair("Food", "%d%%" % roundi(pop.food * 100.0), "Share of the food they need that they had last month.", Style.BAD if pop.food < 0.9 else Style.TEXT)
+	_pair("Income", "%.2f" % pop.income if ruled else "None", "Coins for each person last month, after tax.")
+	_pair("Savings", "%.2f" % pop.savings if ruled else "None", "Coins kept by each person.")
+	_pair("Militancy", "%.1f" % pop.militancy if ruled else "None", "0 to 10: how angry they are.", Style.anger_color(pop.militancy) if ruled else Style.TEXT)
+	_pair("Consciousness", "%.1f" % pop.consciousness if ruled else "None", "0 to 10: how clearly they see a cause and a remedy.")
+	_pair("Height", "%d cm" % roundi(BodyMechanic.height(state, pop)), "A grown man.")
+	_pair("Years here", str(pop.months_here / 12), "Years since they came to this province.")
+
+
+func _pair(name: String, value: String, help: String, color := Style.TEXT) -> void:
+	for text: String in [name, value]:
+		var cell := Style.label(text, Style.QUIET if text == name else color)
+		cell.tooltip_text = help
+		cell.mouse_filter = MOUSE_FILTER_PASS
+		_life.add_child(cell)
+		cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if text == name else HORIZONTAL_ALIGNMENT_RIGHT
+
+
+func _show_growth(pop: Pop) -> void:
+	Style.clear(_growth)
+	for span: Array in [[1, "Change last month"], [12, "Change in the last 12 months"]]:
+		var before := pop.size_before(span[0])
+		_growth.add_child(Style.label(span[1]))
+		_growth.add_child(Style.label("Not known yet", Style.QUIET) if before < 0.0 else _change(pop.size - before, 1))
+	if pop.unit != 0:
+		return
+	var next := PopulationMechanic.outlook(state, pop)
+	var total: float = next.born
+	_growth.add_child(Style.label("Expected in the next 12 months: births"))
+	_growth.add_child(_change(next.born, 1))
+	for cause: String in next.died:
+		if next.died[cause] >= 0.05:
+			total -= next.died[cause]
+			_growth.add_child(Style.label("    Deaths: " + cause.to_lower()))
+			_growth.add_child(_change(-next.died[cause], 1))
+	var sum := Style.label("Expected change")
+	sum.add_theme_font_override("font", Style.title_font())
+	_growth.add_child(sum)
+	var result := _change(total, 1)
+	result.text += "  (%s%%)" % Style.signed(100.0 * total / maxf(pop.size, 1.0), 1)
+	result.add_theme_font_override("font", Style.title_font())
+	_growth.add_child(result)
+
+
+static func _change(value: float, decimals: int) -> Label:
+	var text := Style.signed(value, decimals)
+	return Style.label(text, Style.TEXT if text == "0" else (Style.GOOD if value > 0.0 else Style.BAD))
+
+
+func _show_past(pop: Pop) -> void:
+	_chart.visible = pop.past.size() > 1
+	_chart_note.visible = not _chart.visible
+	_chart_note.text = "The graph starts after two months."
+	if not _chart.visible:
+		return
+	var line: Array[Dictionary] = [{"name": "People", "color": Style.ACCENT, "values": pop.past}]
+	_chart.show_series(line, LedgerWindow.month_names(state.records.last, pop.past.size()))
+
+
+func _show_about(pop: Pop) -> void:
+	Style.clear(_about)
+	for part: Array in [
+			["What moves them", PopText.mood(state, pop)],
+			["Property and debt", PopText.ownership(state, pop)],
+			["Ancestry and looks", "Ancestry: " + Ancestry.words(state, pop.ancestry) + "\nGenes: " + PopText.look(state, pop) + "\n" + BodyMechanic.describe(state, pop)],
+			["Way of life", PopText.way(state, pop)]]:
+		if part[1] != "":
+			_about.add_child(Style.heading(part[0]))
+			_about.add_child(Style.wrapped(part[1], Style.TEXT))

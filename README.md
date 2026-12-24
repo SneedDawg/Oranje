@@ -45,7 +45,11 @@ Godot makes a hidden `.godot` folder when you first open the project. It is not 
 - **Nations** tab: any country's people, laws, treasury and recent news. Clicking a province chooses its country.
 - Hover over a job's name to see what it makes and uses.
 
-- **Encyclopedia:** the last tab describes every people and every nation. **Nations**, at the top, tells how each came to be before 1650. Their histories fill in as you play. **About this people**, beside a chosen pop, opens its entry.
+- **Details of a pop:** double-click it in the list of pops, or choose it and press **Details**. The window shows its portrait, how it lives, how it has grown, and the births and deaths to expect in the next 12 months. Escape closes it.
+- **Available workforce**, at the top of the Buildings page of a province, shows the unemployed, people on odd jobs and farmers without fields.
+- **Ledger** (key **L**, or the button at the top): graphs of population, classes, peoples, births and deaths, migration, living standard, food, workforce, unrest, soldiers and height, for any country or province. Point at a graph to see the figures of that date in the table. Months are kept for five years and years for the whole game. **Provinces** lists all provinces of a country side by side.
+
+- **Encyclopedia:** the last tab describes every people, class and nation. Under **Where they live**, **+** divides a place by class, and the buttons above show one class only. **Classes**, at the top, shows where a class lives whatever its people. **Nations** tells how each came to be before 1650. Their histories fill in as you play. **About this people**, beside a chosen pop, opens its entry.
 
 ### Save and load
 
@@ -76,7 +80,7 @@ Everything is in the `data` folder, much like Victoria 2's `common` folder. Any 
 | --- | --- |
 | `goods.json` | The 24 goods and their base prices |
 | `jobs.json` | Production: what each job makes and uses. Wool, fiber crops and cotton can all be woven in the same cloth works |
-| `classes.json` | The six classes, what they buy and what they make at home |
+| `classes.json` | The six classes, their colours in graphs, what they buy and what they make at home |
 | `cultures.json` | Names, colours, gene codes, prized traits and encyclopedia text |
 | `ways.json` | Habits of living that peoples bring, teach and forget |
 | `moments.json` | The hard choice each settler people brings, and what every answer changes |

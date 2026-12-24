@@ -412,6 +412,49 @@ static func number(value: float) -> String:
 	return ("-" if roundi(value) < 0 else "") + digits + result
 
 
+static func share(part: float, whole: float) -> String:
+	## A percentage. Small shares keep a decimal, so that they do not read as nothing.
+	var percent := 100.0 * part / maxf(whole, 1.0)
+	return "%.1f%%" % percent if percent < 10.0 and percent > 0.0 else "%d%%" % roundi(percent)
+
+
+static func signed(value: float, decimals := 0) -> String:
+	## A change: +12, -3 or 0.
+	var step := pow(0.1, decimals)
+	if absf(value) < step * 0.5:
+		return "0"
+	if decimals == 0:
+		return ("+" if value > 0.0 else "") + number(value)
+	return "%+.*f" % [decimals, value]
+
+
+static func swatch(color: Color, text: String) -> HBoxContainer:
+	## A small square of colour with its meaning, for bars and graphs.
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 7)
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	var square := Panel.new()
+	var box := StyleBoxFlat.new()
+	box.bg_color = color
+	box.border_color = LINE
+	box.set_border_width_all(1)
+	square.add_theme_stylebox_override("panel", box)
+	square.custom_minimum_size = Vector2(13, 13)
+	square.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	square.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(spacer(1))
+	row.add_child(square)
+	row.add_child(label(text))
+	return row
+
+
+static func spacer(width: float) -> Control:
+	var node := Control.new()
+	node.custom_minimum_size.x = width
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return node
+
+
 static func clear(node: Node) -> void:
 	for child in node.get_children():
 		node.remove_child(child)

@@ -1,15 +1,17 @@
 class_name EncyclopediaPanel
 extends VBoxContainer
-## Describes every people, and every nation through its NationPage.
+## Describes every people, every class through its ClassPage and every nation through its NationPage.
 ## The history since the start and the numbers come from the running game.
 
 var state: GameState
 var selected := ""            ## The people being shown.
-var showing_nations := false
+var part := "Peoples"        ## Peoples, Classes or Nations.
+var class_page := ClassPage.new()
 var nation_page := NationPage.new()
 var _peoples := VBoxContainer.new()
-var _peoples_button := Style.button("Peoples", _show_part.bind(false))
-var _nations_button := Style.button("Nations", _show_part.bind(true))
+var _part_buttons := {}       ## Part -> its button.
+var _homes := HomesTable.new()
+var _homes_of := ""           ## The class whose homes are listed, or empty for everyone.
 var _list := VBoxContainer.new()
 var _title := Style.label("", Style.TEXT, 22)
 var _summary := Style.wrapped("")
@@ -19,12 +21,15 @@ var _entry := VBoxContainer.new()
 
 func _init() -> void:
 	var parts := HBoxContainer.new()
-	for button: Button in [_peoples_button, _nations_button]:
+	for title: String in ["Peoples", "Classes", "Nations"]:
+		var button := Style.button(title, _show_part.bind(title))
+		_part_buttons[title] = button
 		button.toggle_mode = true
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		parts.add_child(button)
 	add_child(parts)
 	add_child(_peoples)
+	add_child(class_page)
 	add_child(nation_page)
 	for part: Control in [_list, HSeparator.new(), _title, _summary, _faces, _entry]:
 		_peoples.add_child(part)
@@ -33,27 +38,29 @@ func _init() -> void:
 
 func show_people(culture: String) -> void:
 	selected = culture
-	_show_part(false)
+	_show_part("Peoples")
 
 
 func show_nation(country: String) -> void:
 	nation_page.selected = country
-	_show_part(true)
+	_show_part("Nations")
 
 
-func _show_part(nations: bool) -> void:
-	showing_nations = nations
+func _show_part(title: String) -> void:
+	part = title
 	refresh()
 
 
 func refresh() -> void:
-	_peoples_button.set_pressed_no_signal(not showing_nations)
-	_nations_button.set_pressed_no_signal(showing_nations)
-	_peoples.visible = not showing_nations
-	nation_page.visible = showing_nations
-	if showing_nations:
-		nation_page.state = state
-		nation_page.refresh()
+	for title: String in _part_buttons:
+		_part_buttons[title].set_pressed_no_signal(title == part)
+	_peoples.visible = part == "Peoples"
+	class_page.visible = part == "Classes"
+	nation_page.visible = part == "Nations"
+	if part != "Peoples":
+		var page: Control = class_page if part == "Classes" else nation_page
+		page.state = state
+		page.refresh()
 		return
 	if selected == "":
 		selected = state.cultures.keys()[0]
@@ -63,6 +70,8 @@ func refresh() -> void:
 	var pops := Chronicle.pops_of(state, selected)
 	_summary.text = _summary_of(pops)
 	_show_faces()
+	if _homes.get_parent() != null:   ## Kept, because it remembers which places are open.
+		_homes.get_parent().remove_child(_homes)
 	Style.clear(_entry)
 	_section("Family", _family_of(selected))
 	_section("Origins", culture.get("origins", ""))
@@ -71,7 +80,7 @@ func refresh() -> void:
 	_section("Beauty", BeautyMechanic.describe(state, selected))
 	_section("Customs", _customs(culture) + "\n" + culture.get("reasons", ""))
 	_section("Way of life", _way_of(culture))
-	_section("Where they live", _homes(pops))
+	_show_homes(pops)
 	_show_history(culture.get("history", []))
 
 
@@ -195,17 +204,29 @@ func _way_of(culture: Dictionary) -> String:
 	return "\n".join(lines)
 
 
-func _homes(pops: Array[Pop]) -> String:
-	var homes := {}
+func _show_homes(pops: Array[Pop]) -> void:
+	_entry.add_child(Style.heading("Where they live"))
+	var here := {}
 	for pop in pops:
-		homes[pop.province] = homes.get(pop.province, 0.0) + pop.size
-	var order := homes.keys()
-	order.sort_custom(func(a: String, b: String) -> bool: return homes[a] > homes[b])
-	var lines: Array[String] = []
-	for home: String in order:
-		var total := DriftMechanic.people_in(state.provinces[home].pops + state.soldiers_in(home))
-		lines.append("%s: %s, %d%% of the people there" % [state.provinces[home].name, Style.number(homes[home]), roundi(100.0 * homes[home] / total)])
-	return "\n".join(lines)
+		here[pop.pop_class] = true
+	if not here.has(_homes_of):
+		_homes_of = ""
+	var row := HFlowContainer.new()
+	for pop_class: String in [""] + state.classes.keys():
+		if pop_class != "" and not here.has(pop_class):
+			continue
+		var button := Style.small(Style.button("Everyone" if pop_class == "" else state.classes[pop_class].name, func() -> void:
+			_homes_of = pop_class
+			refresh()))
+		button.toggle_mode = true
+		button.button_pressed = pop_class == _homes_of
+		row.add_child(button)
+	_entry.add_child(row)
+	_entry.add_child(_homes)
+	if _homes_of == "":
+		_homes.show_homes(state, pops, "Of all " + state.cultures[selected].name, "pop_class")
+	else:
+		_homes.show_homes(state, pops.filter(func(pop: Pop) -> bool: return pop.pop_class == _homes_of), "Of all these")
 
 
 func _show_history(history: Array) -> void:

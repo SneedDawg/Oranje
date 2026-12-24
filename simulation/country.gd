@@ -10,6 +10,7 @@ var style := "colonizer"       ## colonizer or native. For the map only.
 var ruler := ""                ## How the computer runs it. See data/rulers.json.
 var color: Color
 var treasury: float
+var counts := {}                 ## Births, deaths and moves so far this month. See RecordsMechanic.
 var movement := no_movement()    ## This year's newcomers and leavers. See MigrationMechanic.note_movement.
 var movement_last_year := no_movement()
 var market := Market.new()
