@@ -222,6 +222,11 @@ static func text(state: GameState, country: Country) -> String:
 	return EffectMechanic.fill(state, country, country.event, _worded(state, country.event).text)
 
 
+static func picture(state: GameState, scope: Dictionary) -> String:
+	## The name of its picture, or "". A wording for one people can have its own.
+	return _worded(state, scope).get("picture", state.events.events[scope.id].get("picture", ""))
+
+
 static func _worded(state: GameState, scope: Dictionary) -> Dictionary:
 	var event: Dictionary = state.events.events[scope.id]
 	return event.get("wordings", {}).get(scope.culture, event)

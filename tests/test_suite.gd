@@ -66,6 +66,36 @@ func test_data_files_load() -> void:
 	_check(state.total_population() > 0.0, "nobody lives here")
 
 
+func test_the_files_are_in_order() -> void:
+	_check(FileCheck.run().is_empty(), "run tests/check_files.gd to see what is wrong")
+
+
+func test_mistakes_in_data_are_told() -> void:
+	var goods: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/goods.json"))
+	goods.goods.wool.erase("base_price")
+	goods.goods.salt.bulk = "heavy"
+	goods.goods.fish["spoilige"] = 0.1
+	var told := "\n".join(DataShapes.check_file("goods.json", goods))
+	for what: String in ["\"wool\" has no \"base_price\"", "\"bulk\" of \"salt\"", "Did you mean \"spoilage\""]:
+		_check(told.contains(what), "did not say: " + what)
+	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rules.json"))
+	rules.harvest.erase("rolls")
+	_check(not DataShapes.check_file("rules.json", rules).is_empty(), "did not miss a setting")
+	_check(FileCheck.repeated_keys('{"a": {"x": 1, "x": 2}, "b": {"x": 3}}').size() == 1, "did not see a name that stands twice")
+
+
+func test_every_condition_and_effect_is_known() -> void:
+	var help: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/events.json"))
+	for what: String in DataShapes.CONDITIONS:
+		_check(help.when_help.contains(what), what + " is not explained in events.json")
+	for what: String in DataShapes.EFFECTS:
+		_check((help.effects_help + _decisions_help()).contains(what), what + " is not explained")
+
+
+func _decisions_help() -> String:
+	return FileAccess.get_file_as_string("res://data/decisions.json")
+
+
 func test_cloth_works_share_their_places() -> void:
 	var state := _new_game()
 	var home: Province = state.provinces.port_merrow

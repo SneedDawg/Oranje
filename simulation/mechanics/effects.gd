@@ -2,10 +2,10 @@ class_name EffectMechanic
 extends RefCounted
 ## What the answers to events and the decisions do. Both use the same effects, described in events.json.
 ## Effects at once are carried out by apply(). Lasting ones are looked up each time from Country.answers, so that
-## changes to the data files also reach saved games. To add one, write it in apply() or active(), and in lines().
+## changes to the data files also reach saved games. To add one, write it in apply() or active(), in lines(),
+## and in DataShapes.EFFECTS.
 
-const KNOWN := ["militancy", "consciousness", "estates", "leave", "burning", "upkeep", "price", "ships", "serve",
-	"primary", "standing", "charter", "end_charter", "faith", "quarrel", "calm_enslaved", "end_custom"]
+const WORDS := ["who", "custom", "place", "people", "share", "faith", "before", "after", "damage", "country", "primary"]   ## What fill() can fill in.
 
 
 static func of(state: GameState, record: Dictionary) -> Array:

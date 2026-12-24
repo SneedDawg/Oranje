@@ -137,6 +137,9 @@ static func cost(state: GameState, war: Dictionary, winner: String, demand: Dict
 			return roundi(province_cost(state, war, winner, state.provinces[demand.province]))
 		"payment":
 			return int(rules.payment * demand.halves)
+		"end_pact":
+			if state.pacts.has(demand.pact) and SubjectMechanic.is_subject_kind(state, state.pacts[demand.pact].kind):
+				return int(rules.free_subject)
 	return int(rules[demand.kind])
 
 
@@ -173,6 +176,8 @@ static func demand_text(state: GameState, demand: Dictionary, winner: String) ->
 			return "%s ends its embargo" % from
 		"end_pact":
 			var pact: Dictionary = state.pacts.get(demand.pact, {})
+			if not pact.is_empty() and SubjectMechanic.is_subject_kind(state, pact.kind):
+				return "%s is free of %s" % [state.countries[pact.b].map_name, state.countries[pact.a].map_name]
 			return "%s ends its pact" % from if pact.is_empty() else "%s ends %s with %s" % [from, state.diplomacy_rules.pacts[pact.kind].words, state.countries[DiplomacyMechanic.partner(pact, demand.from)].map_name]
 		"give_up_claim":
 			return "%s gives up its claim to %s" % [from, state.provinces[demand.province].name]

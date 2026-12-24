@@ -9,12 +9,16 @@ signal laws_chosen(assembly: bool)
 signal nations_wanted
 signal event_answered(choice: String)
 
+const PICTURES := "res://ui/events/"        ## A picture named in events.json, 900 by 600 pixels.
+const PICTURE_SIZE := Vector2(300, 200)     ## How large it is shown, in interface units.
+
 var state: GameState
 var stopped_game := false   ## Whether the game is paused because of these cards.
 var _waiting: Array[Dictionary] = []   ## The first is the one on show.
 var _title := Style.label("", Style.ACCENT, 24)
 var _count := Style.label("", Style.QUIET, 13)
 var _date := Style.label("", Style.QUIET, 13)
+var _picture := Style.painting(PICTURE_SIZE)   ## The scene of an event, if it has one.
 var _face := Style.portrait(Portraits.SIZE)
 var _text := Style.wrapped("", Style.TEXT)
 var _more := Style.wrapped("")
@@ -38,8 +42,15 @@ func _init() -> void:
 	_title.size_flags_horizontal = SIZE_EXPAND_FILL
 	top.add_child(_title)
 	top.add_child(_count)
-	column.add_child(top)
-	column.add_child(_date)
+	var head := HBoxContainer.new()   ## The picture of an event stands beside all the words, to keep the card low.
+	head.add_theme_constant_override("separation", 14)
+	head.add_child(_picture)
+	var beside := VBoxContainer.new()
+	beside.size_flags_horizontal = SIZE_EXPAND_FILL
+	beside.add_child(top)
+	beside.add_child(_date)
+	head.add_child(beside)
+	column.add_child(head)
 	var middle := HBoxContainer.new()
 	middle.add_child(_face)
 	var words := VBoxContainer.new()
@@ -48,7 +59,7 @@ func _init() -> void:
 	words.add_child(_text)
 	words.add_child(_more)
 	middle.add_child(words)
-	column.add_child(middle)
+	beside.add_child(middle)
 	column.add_child(_choices)
 	column.add_child(_deadline)
 	var buttons := HFlowContainer.new()
@@ -114,6 +125,7 @@ func _show_choices(event: Dictionary) -> void:
 	_choices.visible = event.kind == "event" and not country.event.is_empty()
 	_deadline.visible = _choices.visible
 	custom_minimum_size.x = clampf(get_parent_control().size.x - 8.0, 540.0, 860.0) if _choices.visible else 540.0   ## The map can be narrow.
+	_show_picture(EventMechanic.picture(state, country.event) if _choices.visible else "")
 	_face.custom_minimum_size = Vector2.ONE * (Portraits.SIZE * 0.55 if _choices.visible else float(Portraits.SIZE))
 	if not _choices.visible:
 		return
@@ -138,6 +150,14 @@ func _show_choices(event: Dictionary) -> void:
 	_deadline.text = "You can also decide later in the State tab. Without an answer within %d months, the choice is: %s." % [
 		int(state.events.rules.answer_within_months) - PoliticsMechanic.months(state) + int(country.event.month),
 		EventMechanic.label(state, country, country.event, state.events.events[country.event.id].otherwise)]
+
+
+func _show_picture(name: String) -> void:
+	var path := PICTURES + name + ".png"
+	_picture.texture = load(path) if name != "" and custom_minimum_size.x >= 700.0 and ResourceLoader.exists(path) else null   ## A narrow map has no room for it.
+	_picture.visible = _picture.texture != null
+	if _picture.visible:   ## The scene shows what happens, so the face makes room for it.
+		_face.visible = false
 
 
 func _choose(choice: String) -> void:

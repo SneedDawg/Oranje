@@ -1,0 +1,302 @@
+{
+	"ui/skin/ledger/band.png": [
+		162,
+		162
+	],
+	"ui/skin/ledger/bar_bottom.png": [
+		162,
+		194
+	],
+	"ui/skin/ledger/bar_top.png": [
+		162,
+		194
+	],
+	"ui/skin/ledger/box.png": [
+		558,
+		558
+	],
+	"ui/skin/ledger/button.png": [
+		234,
+		234
+	],
+	"ui/skin/ledger/button_hover.png": [
+		234,
+		234
+	],
+	"ui/skin/ledger/button_off.png": [
+		234,
+		234
+	],
+	"ui/skin/ledger/button_on.png": [
+		234,
+		234
+	],
+	"ui/skin/ledger/card.png": [
+		900,
+		900
+	],
+	"ui/skin/ledger/check_off.png": [
+		60,
+		60
+	],
+	"ui/skin/ledger/check_off_dim.png": [
+		60,
+		60
+	],
+	"ui/skin/ledger/check_on.png": [
+		60,
+		60
+	],
+	"ui/skin/ledger/check_on_dim.png": [
+		60,
+		60
+	],
+	"ui/skin/ledger/field.png": [
+		558,
+		558
+	],
+	"ui/skin/ledger/grabber.png": [
+		36,
+		66
+	],
+	"ui/skin/ledger/grabber_hover.png": [
+		36,
+		66
+	],
+	"ui/skin/ledger/heading.png": [
+		234,
+		234
+	],
+	"ui/skin/ledger/knob.png": [
+		66,
+		66
+	],
+	"ui/skin/ledger/picture.png": [
+		216,
+		216
+	],
+	"ui/skin/ledger/rim.png": [
+		72,
+		72
+	],
+	"ui/skin/ledger/row_hover.png": [
+		24,
+		24
+	],
+	"ui/skin/ledger/row_on.png": [
+		162,
+		162
+	],
+	"ui/skin/ledger/rule.png": [
+		600,
+		16
+	],
+	"ui/skin/ledger/seal.png": [
+		240,
+		234
+	],
+	"ui/skin/ledger/switch_off.png": [
+		114,
+		60
+	],
+	"ui/skin/ledger/switch_off_dim.png": [
+		114,
+		60
+	],
+	"ui/skin/ledger/switch_on.png": [
+		114,
+		60
+	],
+	"ui/skin/ledger/switch_on_dim.png": [
+		114,
+		60
+	],
+	"ui/skin/ledger/table.png": [
+		558,
+		558
+	],
+	"ui/skin/ledger/tip.png": [
+		558,
+		558
+	],
+	"ui/skin/ledger/track.png": [
+		36,
+		66
+	],
+	"ui/skin/ledger/well.png": [
+		234,
+		234
+	],
+	"ui/skin/ledger/window.png": [
+		1284,
+		1284
+	],
+	"ui/skin/ledger/wood.png": [
+		162,
+		162
+	],
+	"ui/skin/ledger/icons/armies_ink.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/armies_light.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/date_light.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/encyclopedia_ink.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/encyclopedia_light.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/estates_ink.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/estates_light.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/laws_ink.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/laws_light.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/market_ink.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/market_light.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/music_light.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/nations_ink.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/nations_light.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/pause.png": [
+		72,
+		72
+	],
+	"ui/skin/ledger/icons/people_light.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/play.png": [
+		72,
+		72
+	],
+	"ui/skin/ledger/icons/province_ink.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/province_light.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/seas_ink.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/seas_light.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/state_ink.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/state_light.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/trade_ink.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/trade_light.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/treasury_light.png": [
+		144,
+		144
+	],
+	"portraits/clerisy.png": [
+		1280,
+		320
+	],
+	"portraits/faces.png": [
+		1280,
+		960
+	],
+	"portraits/hair.png": [
+		1280,
+		1280
+	],
+	"portraits/headwear.png": [
+		1280,
+		960
+	],
+	"portraits/lands.png": [
+		1280,
+		320
+	],
+	"portraits/outfits.png": [
+		1280,
+		1760
+	],
+	"portraits/settlers.png": [
+		1280,
+		1280
+	],
+	"map/height.png": [
+		500,
+		313
+	],
+	"map/objects.png": [
+		4096,
+		1024
+	],
+	"map/provinces.png": [
+		4000,
+		2500
+	],
+	"map/raised.png": [
+		8000,
+		5000
+	],
+	"map/seas.png": [
+		1000,
+		625
+	],
+	"map/seas_fine.png": [
+		4000,
+		2500
+	],
+	"map/shadows.png": [
+		4096,
+		1024
+	],
+	"map/troops.png": [
+		2048,
+		1850
+	]
+}
