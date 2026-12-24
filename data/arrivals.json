@@ -1,0 +1,22 @@
+{
+  "_help": "Who comes by ship from the Old World. yearly: people in a year when living standards are normal. to: countries they go to. Leave it out for any country that lets them in. never: countries they avoid. from and until: years. sponsored: a homeland sends them, so they come unless the country is closed. vowed: recruits for the hospital, fewer when it breaks its vows (hospital.json). open_countries_only: they go only where the immigration law is Open. classes: how common each class is among them.",
+  "waves": [
+    {"culture": "tamrin", "to": ["merrow"], "from": 1650, "yearly": 200, "sponsored": true, "classes": {"farmers": 5, "labourers": 3, "artisans": 1.5, "merchants": 0.3, "gentry": 0.2}},
+    {"culture": "brannoch", "to": ["merrow", "concord"], "from": 1650, "yearly": 27, "sponsored": true, "classes": {"farmers": 4, "labourers": 6}},
+    {"culture": "dunmar", "to": ["merrow", "concord"], "from": 1650, "yearly": 24, "sponsored": true, "classes": {"farmers": 5, "labourers": 3, "artisans": 1, "merchants": 0.5}},
+    {"culture": "cawryn", "to": ["merrow", "concord"], "from": 1650, "yearly": 16, "sponsored": true, "classes": {"farmers": 5, "labourers": 4, "artisans": 1}},
+    {"culture": "ostren", "to": ["karsholm"], "from": 1650, "yearly": 85, "sponsored": true, "classes": {"farmers": 5, "labourers": 3, "artisans": 1.5, "merchants": 0.3, "gentry": 0.2}},
+    {"culture": "hvalder", "to": ["karsholm"], "from": 1650, "yearly": 15, "sponsored": true, "classes": {"farmers": 7, "labourers": 3}},
+    {"culture": "haverin", "to": ["verhaven"], "from": 1650, "yearly": 100, "sponsored": true, "classes": {"farmers": 4, "labourers": 3, "artisans": 2, "merchants": 0.8, "gentry": 0.2}},
+    {"culture": "armancel", "to": ["new_armance"], "from": 1650, "yearly": 100, "sponsored": true, "classes": {"farmers": 5, "labourers": 3, "artisans": 1.5, "merchants": 0.2, "gentry": 0.3}},
+    {"culture": "armancel", "to": ["lantern"], "from": 1650, "yearly": 12, "sponsored": true, "vowed": true, "classes": {"gentry": 2, "artisans": 4, "labourers": 4}},
+    {"culture": "haverin", "to": ["lantern"], "from": 1650, "yearly": 10, "sponsored": true, "vowed": true, "classes": {"gentry": 2, "artisans": 4, "labourers": 4}},
+    {"culture": "ostren", "to": ["lantern"], "from": 1650, "yearly": 8, "sponsored": true, "vowed": true, "classes": {"gentry": 2, "artisans": 4, "labourers": 4}},
+    {"culture": "tamrin", "to": ["lantern"], "from": 1650, "yearly": 6, "sponsored": true, "vowed": true, "classes": {"gentry": 2, "artisans": 4, "labourers": 4}},
+    {"culture": "kedmar", "open_countries_only": true, "from": 1654, "yearly": 30, "classes": {"merchants": 5, "artisans": 4, "labourers": 1}},
+    {"culture": "revane", "open_countries_only": true, "never": ["new_armance"], "from": 1685, "until": 1715, "yearly": 200, "classes": {"artisans": 6, "merchants": 2, "farmers": 2}},
+    {"culture": "metsalen", "to": ["karsholm"], "from": 1650, "yearly": 20, "sponsored": true, "classes": {"farmers": 8, "labourers": 2}},
+    {"culture": "arrazti", "to": ["merrow", "concord", "karsholm", "verhaven"], "from": 1650, "yearly": 15, "classes": {"labourers": 7, "farmers": 1, "artisans": 1, "merchants": 1}},
+    {"culture": "halmric", "to": ["merrow", "concord", "karsholm", "verhaven"], "from": 1651, "until": 1690, "yearly": 60, "classes": {"farmers": 8, "artisans": 2}}
+  ]
+}

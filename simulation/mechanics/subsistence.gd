@@ -1,0 +1,20 @@
+class_name SubsistenceMechanic
+extends RefCounted
+## People on land without a state feed themselves from it. They have no market, taxes or jobs.
+## When there are more of them than the land can feed, some go hungry and their numbers fall back.
+
+
+static func run(state: GameState) -> void:
+	var rules: Dictionary = state.rules.stateless
+	for province: Province in state.provinces.values():
+		if province.owner != "":
+			continue
+		var fed: float = min(1.0, feeds(state, province) / max(province.population(), 1.0))
+		for pop in province.pops:
+			pop.job = ""
+			pop.food = fed
+			pop.living_standard = rules.living_standard * fed
+
+
+static func feeds(state: GameState, province: Province) -> float:
+	return state.rules.stateless.feeds * province.fertility

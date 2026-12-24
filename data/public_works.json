@@ -1,0 +1,30 @@
+{
+  "_help": "Roads and governor's seats: what they cost, and how far a capital's control reaches. travel: how fast people move overland, in map units a day (the map is 2000 wide). Ships are in rules.json. ordinary_step_days: a step this long counts as one ordinary march for armies, supply and freight. ground: how much slower each kind of land is, by the \"ground\" of a province. roads: the levels of a road between two provinces, from the lowest to the highest. speed: how many times faster than open country. goods: bought from the country's own market as the work goes on. labour: months of work by one person. For a road this is for a way of ordinary_step_days, and a longer or rougher way takes more. most_workers: the largest crew. upkeep: coins a month. harbours: the levels of harbour works. presence: what they add to a nation's presence in the sea tile there, loads: army units that can leave by ship in a month, loading_days: before a ship sails. Provinces known for a harbour start with Docks.",
+  "travel": {
+    "land_a_day": 5.0,
+    "ordinary_step_days": 19,
+    "ground": {"grassland": 1.0, "steppe": 1.0, "forest": 1.3, "desert": 1.4, "pine_forest": 1.4, "hills": 1.6, "marsh": 1.7, "jungle": 1.8, "mountains": 2.2}
+  },
+  "roads": [
+    {"name": "Track", "speed": 1.5, "goods": {"timber": 200, "tools": 40}, "labour": 400, "most_workers": 200, "upkeep": 8},
+    {"name": "Road", "speed": 2.2, "goods": {"timber": 500, "tools": 150, "bar_iron": 100}, "labour": 1500, "most_workers": 300, "upkeep": 25},
+    {"name": "Highway", "speed": 3.0, "goods": {"timber": 1200, "tools": 500, "bar_iron": 500}, "labour": 5000, "most_workers": 500, "upkeep": 70}
+  ],
+  "harbours": [
+    {"name": "Open beach", "presence": 0, "loads": 1, "loading_days": 10, "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
+    {"name": "Wharf", "presence": 0.2, "loads": 2, "loading_days": 5, "goods": {"timber": 300, "tools": 60}, "labour": 600, "most_workers": 200, "upkeep": 10},
+    {"name": "Docks", "presence": 0.45, "loads": 5, "loading_days": 0, "goods": {"timber": 800, "tools": 200, "bar_iron": 150}, "labour": 2000, "most_workers": 300, "upkeep": 25},
+    {"name": "Naval yard", "presence": 0.8, "loads": 8, "loading_days": 0, "goods": {"timber": 2000, "tools": 600, "bar_iron": 600}, "labour": 6000, "most_workers": 500, "upkeep": 80}
+  ],
+  "crews": {"_help": "wage: coins for a month of work. most_of_a_pop: the largest share of any one pop that can be called away from its usual work. classes: who can be called up, and the jobless always go first.", "wage": 1.5, "most_of_a_pop": 0.2, "classes": ["labourers", "farmers"]},
+  "neglect_months": 24,
+  "control": {
+    "_help": "Control falls with the days of travel from the capital or a governor. full_within_days: no loss this close. fades_over_days: after that, from full to nothing over this many days. lowest: never less than this. when_officials_unpaid: how much of the hold is left once officials have gone unpaid for months. monthly_change: how fast it moves toward its new level. to_raise_soldiers: least control needed to raise a unit.",
+    "full_within_days": 5, "fades_over_days": 60, "lowest": 0.1, "when_officials_unpaid": 0.4, "monthly_change": 0.02, "to_raise_soldiers": 0.25
+  },
+  "governor": {
+    "_help": "fee: coins paid when work begins. control: how strong a governor's own hold is, next to 1 for the capital. salary: coins a month to the household. gentry_for_each: a country needs this many gentry for every governor. days_apart: least travel between a new seat and the capital or another governor.",
+    "name": "Governor's seat", "fee": 10000, "goods": {"timber": 1500, "tools": 500, "furniture": 300, "weapons": 200}, "labour": 8000, "most_workers": 500,
+    "control": 0.9, "salary": 300, "gentry_for_each": 1000, "days_apart": 20
+  }
+}

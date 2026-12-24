@@ -1,0 +1,37 @@
+{
+  "_help": "Ways: habits of living that a people brings with it, that neighbours pick up and descendants can lose. A people starts with the way named under way in cultures.json. The rules are in simulation/mechanics/ways.gd.",
+  "learning_help": "learn_yearly: a pop's chance each year of taking up a way, times the share of the province that already lives by it and the way's own catches. rare_below: where fewer than this share live by a way, it starts to be forgotten. forget_yearly: chance each year for those who learned it. own_forget_yearly: the same for the people it came from.",
+  "learning": {"learn_yearly": 0.15, "rare_below": 0.1, "forget_yearly": 0.05, "own_forget_yearly": 0.005},
+  "ways_help": "classes: who lives by it. catches: how easily others take it up, next to the normal rate.",
+  "ways": {
+    "squatting": {
+      "name": "Squatting", "classes": ["farmers", "labourers"], "catches": 0.4,
+      "description": "They settle on land without a state whenever there is room, and ask nobody.",
+      "learned": "{people} in {province} have started to move out and squat on empty land.",
+      "_help": "moves_yearly: each year, the share of them that moves to land next door without a state, while it can feed more people.",
+      "moves_yearly": 0.05
+    },
+    "common_purse": {
+      "name": "Common purse", "classes": ["farmers", "labourers", "artisans"], "catches": 0.2,
+      "description": "Their village pools what it earns, so nobody goes short and nobody grows rich. Farms share good tools. The village owns its land as one, so none of it is sold. They will not carry weapons.",
+      "learned": "{people} in {province} have joined a common purse.",
+      "_help": "farm_work: what farmers produce next to others. highest_rank: the highest class rank they rise to, from classes.json.",
+      "farm_work": 1.1, "highest_rank": 1
+    },
+    "ash_farming": {
+      "name": "Ash farming", "classes": ["farmers"], "catches": 0.6,
+      "description": "They burn woods and sow the ashes. The first harvests are rich, the soil tires, and timber is lost for a generation.",
+      "learned": "{people} in {province} have learned to burn woods and farm the ashes.",
+      "_help": "Once a year a province with enough of them may burn one place. burns_in: the month. people_per_field: ash farmers for each fresh field. places: hundreds of farmers each fire makes room for. keeps_trees: they leave this share of a province under trees. fresh_yield and tired_yield: grain on that land next to normal soil. It is fresh for fresh_years and fully tired at tired_years, and the wood is back after regrows_years.",
+      "burns_in": 4, "people_per_field": 100, "places": 2, "keeps_trees": 0.15,
+      "fresh_yield": 1.6, "tired_yield": 0.5, "fresh_years": 3, "tired_years": 7, "regrows_years": 25
+    },
+    "shore_whaling": {
+      "name": "Shore whaling", "classes": ["farmers", "labourers"], "catches": 0.4,
+      "description": "They row out to whales and boil the blubber into lamp oil. A coast needs them before it can have a whaling station.",
+      "learned": "{people} in {province} have taken to the whaleboats.",
+      "_help": "hands: people each of them can keep at work in the stations, counting themselves.",
+      "hands": 2
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "_help": "needs: what one person wants each month, bought in the order food, everyday, luxury. can_become: classes a pop may move into. rank: standing in society, which decides who mixes with whom. can_serve: whether a pop can be raised as an army unit. home_goods: what each worker also makes at home in a month. owned: held as property by gentry. births: multiplies the birth rate. measured_by: judge this class's living standard by what another class needs, not by the little it is given. awareness: the consciousness its life brings, before towns and news.",
+  "classes": {
+    "farmers": {"name": "Farmers", "awareness": 1.5, "home_goods": {"clothes": 0.02, "rum": 0.015, "tools": 0.005}, "rank": 0, "can_serve": true, "can_become": ["labourers", "artisans"], "needs": {"food": {"grain": 1}, "everyday": {"salt": 0.1, "clothes": 0.1, "tools": 0.04, "rum": 0.05}, "luxury": {}}},
+    "labourers": {"name": "Labourers", "awareness": 2.5, "rank": 0, "can_serve": true, "can_become": ["farmers", "artisans"], "needs": {"food": {"grain": 1}, "everyday": {"salt": 0.1, "clothes": 0.1, "tools": 0.04, "rum": 0.05}, "luxury": {}}},
+    "artisans": {"name": "Craftsmen", "awareness": 4, "rank": 1, "can_serve": true, "can_become": ["labourers", "merchants"], "needs": {"food": {"grain": 1}, "everyday": {"salt": 0.1, "clothes": 0.12, "tools": 0.04, "rum": 0.06}, "luxury": {"lamp_oil": 0.01, "tobacco": 0.05, "furniture": 0.02}}},
+    "merchants": {"name": "Merchants", "awareness": 5, "rank": 2, "can_serve": false, "can_become": ["artisans", "gentry"], "needs": {"food": {"grain": 1}, "everyday": {"salt": 0.1, "clothes": 0.1, "rum": 0.05, "tobacco": 0.08, "furniture": 0.04}, "luxury": {"lamp_oil": 0.04, "fine_clothes": 0.05, "refined_sugar": 0.06}}},
+    "gentry": {"name": "Gentry", "awareness": 5, "rank": 3, "can_serve": false, "can_become": ["merchants"], "needs": {"food": {"grain": 1}, "everyday": {"salt": 0.15, "clothes": 0.15, "tobacco": 0.1, "furniture": 0.08}, "luxury": {"lamp_oil": 0.08, "fine_clothes": 0.2, "refined_sugar": 0.15, "silverware": 0.08}}},
+    "enslaved": {"name": "Enslaved", "awareness": 2, "rank": -1, "owned": true, "births": 0.95, "measured_by": "farmers", "can_serve": false, "can_become": [], "needs": {"food": {"grain": 1}, "everyday": {"salt": 0.1, "clothes": 0.05}, "luxury": {}}}
+  }
+}

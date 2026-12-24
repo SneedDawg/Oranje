@@ -1,0 +1,35 @@
+{
+  "_help": "Sentences the encyclopedia writes for peoples born during a game. Words in braces are filled in: {name}, {a} and {b} for the parent peoples, {parent}, {province}, {place}, {year}, {years}, {class}, {law}. Keep the ones you want filled.",
+  "names_help": "How a people born from two others gets its name. weights: how often a name joins both parents' names, comes from the province or comes from the land. letters_apart: a name must differ from every existing people by at least this many letters. land: a word for each kind of ground. coast: also possible on a coast. settler_ending and native_ending: added to a province's name when it ends in a consonant, the first when a parent people comes from the Old World.",
+  "names": {
+    "weights": {"joined": 3, "place": 3, "land": 1},
+    "letters_apart": 3,
+    "settler_ending": "er", "native_ending": "i",
+    "coast": "Shorefolk",
+    "land": {"pine_forest": "Pinefolk", "forest": "Woodfolk", "jungle": "Junglefolk", "grassland": "Meadowfolk", "steppe": "Plainsfolk", "mountains": "Mountainfolk", "hills": "Hillfolk", "marsh": "Marshfolk", "desert": "Dunefolk"}
+  },
+  "mixed": {
+    "origins": "The {name} emerged in {province} around {year}, from families that were part {a} and part {b}. Most of the founders were {class}. The first mixed marriages there were about {years} years old by then, and the children raised in them no longer thought of themselves as either.",
+    "character": "They grew up between two sets of relatives, and it shows. {a} and {b} neighbours each find them half familiar. {law}"
+  },
+  "caste": {
+    "origins": "The {name} began as a legal caste in {province}, a box that clerks ticked for families part {a} and part {b}. Most of the founders were {class}. After {years} years of living, working and marrying under the same label, they made it their own. By {year} it was the name of a people.",
+    "character": "They know the law books better than the lawyers do, since the law books decided who they were. Outsiders ask how much {a} and how much {b} they are. Among themselves the question is considered rude."
+  },
+  "offshoot": {
+    "origins": "The {name} are descended from {parent} who settled in {province}. About {years} years passed with few newcomers from the old communities. By {year} their speech and dress had drifted far enough that visiting {parent} took them for foreigners.",
+    "character": "They remember being {parent} and tell the story often, usually to explain why they are not any more."
+  },
+  "laws": {
+    "separation": "They exist in spite of a law that forbids such marriages.",
+    "tolerance": "The law allowed such marriages but did nothing to help them.",
+    "encouraged": "The state favoured such marriages, and officials like to claim the credit.",
+    "stateless": "No state was there to allow such marriages or forbid them."
+  },
+  "reasons": {
+    "from_parent": "From the {parent} side they keep {customs}.",
+    "shared": "Both sides already had {customs}.",
+    "new_dye": "Their {dye} cloth began as {a_dye} and {b_dye} dyed in the same vats.",
+    "drifted": "They gave up {old} for {new}, and nobody agrees on who started it."
+  }
+}

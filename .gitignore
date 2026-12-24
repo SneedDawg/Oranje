@@ -1,0 +1,28 @@
+# Godot's own cache, made again when the project is opened
+.godot/
+*.translation
+
+# Exported games
+/build/
+/export/
+/exports/
+export_credentials.cfg
+*.exe
+*.pck
+*.apk
+*.zip
+
+# Android build template and C# leftovers
+/android/
+.mono/
+data_*/
+mono_crash.*.json
+
+# Crash dumps, logs and editor or system clutter
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

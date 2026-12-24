@@ -1,0 +1,108 @@
+class_name Province
+extends RefCounted
+
+var id: String
+var name: String
+var description: String
+var owner: String             ## Country id. Empty for land without a state. Change it with GameState.give_province.
+var fertility: float
+var neighbours: Array[String] = []
+var number := 0               ## Its red amount in map/provinces.png.
+var center := Vector2.ZERO    ## Where its name is written on the map.
+var worth := ""               ## Poor, Fair, Good or Rich. For the map only.
+var known_for: Array[String] = []   ## Goods and features the map shows.
+var ground := "grassland"     ## How hard it is to cross. See travel in public_works.json.
+var occupier := ""            ## The enemy that holds it in a war, or empty. See BattleMechanic.
+var siege_by := ""            ## The country that is taking it now.
+var siege := 0.0              ## 0 to 1, how far that has come.
+var control_before := 0.0     ## Control before it was occupied.
+var lost_by := {}             ## Country id -> month it lost this province in a war.
+var harbour := 0              ## Level of its harbour works, 0 for an open beach. See Seas.harbour.
+var harbour_neglect := 0      ## Months its upkeep went unpaid.
+var public_work := {}         ## The road, seat or harbour being built. See PublicWorksMechanic.
+var has_seat := false         ## A governor's seat stands here.
+var governor_paid := 1.0      ## Share of the governor's salary paid last month.
+var control := 0.0            ## 0 to 1, how firmly the owner holds it. See ControlMechanic.
+var control_target := 0.0     ## Where control is heading.
+var taxable := 0.0            ## Last month's tax on its people, if the state could collect all of it.
+var odd_jobs_share := 0.0     ## Share of its people who needed odd jobs last month.
+var odd_jobs_pay := 0.0       ## What a month of odd jobs paid. It falls when many need them.
+var slots := {}               ## job id -> how many pops of 100 can work there. For crops, how much of the first fields suited them.
+var land := {}                ## Woods, fields and soil. See LandMechanic.begin.
+var owners := {}              ## Who owns the land: class -> share by worth. Empty without a state. See OwnersMechanic.
+var pops: Array[Pop] = []     ## Civilians only. Soldiers are held by their unit.
+var construction: Array[Dictionary] = []  ## Each: {job, days_left}
+
+var burns: Array[Dictionary] = []   ## Woods burned for farmland. Each: {month, timber, share}. See WaysMechanic.
+
+var familiarity := {}         ## "culture+culture" -> 0 to 1, how used to each other two peoples are.
+var born_free := {}           ## culture -> children of enslaved parents, born free and still too few to be a pop.
+var quiet_until := 0          ## Month before which nobody dares another rising. See RevoltMechanic.
+var treaty := {}              ## What the owner promised the people here, or empty. See TreatyMechanic.
+var lost_land := {}           ## Whose land was taken and when, or empty. See TreatyMechanic.
+var refusals := {}            ## Country id -> month these people last refused it.
+var courtships := {}          ## Mixed families still too few to be a pop. See BlendingMechanic.
+var mixed_since := {}         ## Mixed people's id -> month their first pop appeared here.
+
+var leading_culture := ""     ## The largest people at the last yearly count.
+var years_apart := {}         ## culture -> years with few newcomers of that culture.
+
+var grain_labour := 0.0       ## Worker-months spent on grain since the last harvest.
+var harvest_share := 0.0      ## Share of the country's last harvest grown here.
+var last_harvest := "normal"
+var ships_loaded := 0         ## Units that left by ship this month.
+var plundered := 0.0          ## Share of its larder armies have taken, 0 to 1. It recovers. See SupplyMechanic.
+var taken_by_army := 0.0      ## Grain foraged here this month.
+var sick_months := 0
+var immune_months := 0
+var outbreak_severity := 0.0
+
+
+func population() -> float:
+	var total := 0.0
+	for pop in pops:
+		total += pop.size
+	return total
+
+
+func people_by(property: String) -> Dictionary:
+	## People grouped by "culture", "pop_class" or "job".
+	var result := {}
+	for pop in pops:
+		var key: String = pop.get(property)
+		result[key] = result.get(key, 0.0) + pop.size
+	return result
+
+
+func people_in(pop_class: String) -> float:
+	var total := 0.0
+	for pop in pops:
+		if pop.pop_class == pop_class:
+			total += pop.size
+	return total
+
+
+func largest_culture() -> String:
+	var best := ""
+	var most := -1.0
+	var groups := people_by("culture")
+	for culture: String in groups:
+		if groups[culture] > most:
+			most = groups[culture]
+			best = culture
+	return best
+
+
+func has_class(pop_class: String) -> bool:
+	for pop in pops:
+		if pop.pop_class == pop_class:
+			return true
+	return false
+
+
+func workers_in(job: String) -> float:
+	var total := 0.0
+	for pop in pops:
+		if pop.job == job:
+			total += pop.size
+	return total

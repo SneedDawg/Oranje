@@ -1,0 +1,23 @@
+{
+	"_help": "Assemblies. The rules are in simulation/mechanics/assembly.gd. Which nation has one, what it is called, who sits in it and whether the ruler can veto are in countries.json. How often it meets is a law in laws.json.",
+	"seats_help": "Who has seats. by: power (an estate's share of all power) or people (its numbers). without: estates that have no seats.",
+	"seats": {
+		"families": {"name": "The great families", "by": "power", "without": ["artisans", "farmers", "labourers"]},
+		"owners": {"name": "Those who own land or money", "by": "power", "without": ["labourers"]},
+		"householders": {"name": "Every householder", "by": "people", "without": []}
+	},
+	"rules_help": "sits_months: how long a meeting lasts. notice_months: how long before it people know what will be raised. first_in_months: the first meeting of a new game. call_months: notice for a meeting you call yourself. floor: how many issues the estates bring. ask_again_years: how long the estates leave a matter alone after a vote on it. angry_weight: how much an unsatisfied estate pushes its issues, next to one that is content.",
+	"opinion_help": "Opinions run from -100 to 100. law: opinion for each point by which a law is better or worse in laws.json. point: opinion for each point of satisfaction that a tax would change. habit: everyone's doubt about any new law. others_cut: what the rest think of a tax cut for one estate, and below_average more for each point it would then pay below their average. privilege, rival_privilege, other_privilege: what the one who gains it, its rivals and the rest think of a privilege. policy: tariffs and granary. deal: what a deal adds.",
+	"deals_help": "coins_of_income: price of buying support, in months of everything the estate earns. promise uses promise_years from estates.json.",
+	"results_help": "law_shock: jump in satisfaction for an estate that wanted a new law with all its heart. lost: for the estate whose issue fails. vetoed: for its backers when the ruler vetoes it. backs_from: opinion from which an estate counts as a backer.",
+	"dissolve_help": "backers and others: satisfaction lost. militancy: gained by all free people. twice_within_years: a second time costs double. patience_months: without a meeting for this long, militancy rises by angry_yearly each year. rebels_months: how long a rebellion may break out. raise_share: soldiers the backers could raise, as a share of their people. If you have more, the chance is halved.",
+	"stops_help": "The game stops before an estate's issue of these kinds passes, unless you support it. stops_on_laws: kinds of law that count. small_tax_cut: a cut that costs less than this share of all taxes does not stop the game.",
+	"rules": {
+		"sits_months": 4, "notice_months": 12, "first_in_months": 24, "call_months": 6, "floor": 2, "ask_again_years": 10, "angry_weight": 2.0, "privilege_asked": 0.5, "least_points": 1.5,
+		"law": 100, "habit": -12, "point": 5, "empty_treasury": 20, "others_cut": -12, "below_average": -6, "privilege": 50, "rival_privilege": -50, "other_privilege": -10, "policy": 80, "deal": 20,
+		"coins_of_income": 0.3,
+		"law_shock": 12, "lost": -4, "vetoed": -15, "backs_from": 20,
+		"dissolve": {"backers": -30, "others": -10, "militancy": 1.0, "twice_within_years": 20, "patience_months": 24, "angry_yearly": 0.5, "rebels_months": 12, "raise_share": 0.03},
+		"stops_on": ["taxes", "privilege", "end_privilege", "law"], "stops_on_laws": ["land", "slavery"], "small_tax_cut": 0.1
+	}
+}

@@ -1,0 +1,120 @@
+{
+  "_help": "mixing: how fast different cultures marry into mixed families. 0 stops it and 1 is the normal rate.",
+  "marriage": {
+    "separation": {"name": "Separation", "mixing": 0, "description": "Marriage between cultures is forbidden. Peoples stay strangers."},
+    "tolerance": {"name": "Tolerance", "mixing": 1, "description": "Mixed marriages are allowed."},
+    "encouraged": {"name": "Encouraged", "mixing": 2, "description": "The state favours mixed marriages. They are twice as common."}
+  },
+  "castes_help": "What the law makes of families from distant peoples. sorting: families (one group), bands (three castes) or lower (they count as the lower people). Ranks run from 0, strangers to the first people, to 4, the first people and its close kin. highest_class_rank and marriage_by_rank_gap are lists read by that rank or gap. Class ranks are in classes.json. passing: how easily a pop may join a people of higher rank.",
+  "castes": {
+    "open": {"name": "Open", "sorting": "families", "description": "Ancestry has no legal weight. Mixed families join a parent people or become a new one."},
+    "castes": {"name": "Caste system", "sorting": "bands", "highest_class_rank": [0, 0, 1, 2, 3], "marriage_by_rank_gap": [1, 0.9, 0.8, 0.7, 0.6], "passing": 0.1, "description": "Mixed families fall into three ranked castes. Rank limits which classes they can rise to and slows marriage across ranks."},
+    "exclusion": {"name": "Exclusion", "sorting": "lower", "highest_class_rank": [0, 0, 0, 0, 3], "marriage_by_rank_gap": [1, 0.7, 0.5, 0.3, 0.2], "passing": 0.02, "description": "Anyone of mixed ancestry counts as the lower people and cannot rise above farmer or labourer."}
+  },
+  "slavery_help": "allowed: whether gentry may hold people as property. Where it is false, enslaved people are free at once. anger: points of militancy from being held. deadly_work: multiplies the extra deaths of dangerous work. output: what gangs produce next to the Property law. own_earnings: coins each person can save a month towards freedom. children_free: children of enslaved people are born free.",
+  "slavery": {
+    "property": {"name": "Property", "allowed": true, "anger": 4.5, "description": "Gentry may hold people as property, and so are their children. Owners may punish and work people as they like."},
+    "regulated": {"name": "Regulated", "allowed": true, "anger": 3.7, "deadly_work": 0.6, "output": 0.93, "own_earnings": 0.05, "description": "People can still be owned, but the law limits work and punishment. They may sell what they grow on their own plots and buy their freedom."},
+    "free_births": {"name": "Children born free", "allowed": true, "anger": 3.2, "deadly_work": 0.6, "output": 0.93, "own_earnings": 0.05, "children_free": true, "description": "As Regulated, and every child is born free. Slavery ends within a lifetime."},
+    "forbidden": {"name": "Forbidden", "allowed": false, "description": "Nobody can be held as property. Everyone enslaved is free at once, as are people who reach this country."}
+  },
+  "slave_trade_help": "The import law: whether captives may be brought from overseas for sale. It matters only where slavery is allowed. price: multiplies what a buyer pays. duty: coins the state takes for each arrival, paid by the buyer. gets_through: share of purchases that reach the country. Prices and deaths are in slave_trade.json.",
+  "slave_trade": {
+    "open": {"name": "Open", "description": "Gentry may buy captives from overseas ships."},
+    "taxed": {"name": "Taxed", "duty": 10, "description": "Gentry may buy captives, and pay the state 10 coins for each one landed. Fewer are bought."},
+    "banned": {"name": "Banned", "price": 2, "gets_through": 0.33, "description": "Ships may not land captives. Some are smuggled in at about twice the price. People already held stay enslaved, and owners may still sell them to each other."}
+  },
+  "immigration_help": "Who may settle from abroad. welcomes: nobody, kindred or anyone. kindred_within: how different from the first people (0 to 1, see cultures.json) still counts as kindred. Any people that already lives in the country also counts.",
+  "immigration": {
+    "closed": {"name": "Closed", "welcomes": "nobody", "description": "Nobody from abroad may settle here."},
+    "kindred": {"name": "Kindred", "welcomes": "kindred", "kindred_within": 0.2, "description": "Close kin of the first people may settle, and so may any people already living here."},
+    "open": {"name": "Open", "welcomes": "anyone", "description": "Anyone may settle here."}
+  },
+  "land_help": "Who gets newly cleared land. Each setting but none is also a privilege of one estate: estate and privilege name it in estates.json. favours: multiplies a class's pull on new land. clearing and improving: how fast people do either. wanted_spare: they clear until fields have this much more room than there are farmers. sold: the state sells the land. Numbers for the sale are in land.json.",
+  "meetings": {
+    "call": {"name": "Only when you call it", "years": 0, "control": 0.05, "description": "The assembly meets when you call it, and never otherwise."},
+    "eight": {"name": "Every eight years", "years": 8, "control": 0.02, "description": "The assembly meets every eight years for four months."},
+    "four": {"name": "Every four years", "years": 4, "control": 0.0, "description": "The assembly meets every four years for four months."},
+    "two": {"name": "Every two years", "years": 2, "control": -0.02, "description": "The assembly meets every two years for four months."},
+    "year": {"name": "Every year", "years": 1, "control": -0.04, "description": "The assembly meets every year for four months."}
+  },
+  "land": {
+    "towns": {"name": "Grants to whole towns", "privilege": "town_grants", "estate": "farmers", "favours": {"farmers": 5.0}, "clearing": 0.7, "improving": 0.8, "wanted_spare": 0.06, "description": "Land is granted to a whole town, which shares it out among its families. Clearing is slow, because everyone lives close together."},
+    "clears": {"name": "Whoever clears it owns it", "privilege": "free_clearing", "estate": "farmers", "favours": {"farmers": 3.0}, "clearing": 1.5, "improving": 1.0, "wanted_spare": 0.3, "description": "A family that clears land owns it. Settling is fast and thin, with many small owners."},
+    "none": {"name": "No land law", "favours": {}, "clearing": 1.0, "improving": 1.0, "wanted_spare": 0.1, "description": "Custom decides. New land goes to whoever has the people and the money to hold it."},
+    "sale": {"name": "Sale to anyone", "privilege": "land_sale", "estate": "merchants", "favours": {"merchants": 5.0, "gentry": 1.5}, "clearing": 1.0, "improving": 1.1, "wanted_spare": 0.12, "sold": true, "description": "New land is sold to whoever pays. The state earns from every sale."},
+    "grants": {"name": "Large grants for bringing settlers", "privilege": "large_grants", "estate": "gentry", "favours": {"gentry": 6.0, "merchants": 1.5}, "clearing": 1.3, "improving": 0.8, "wanted_spare": 0.2, "description": "Whoever brings settlers receives a large estate. The new land is worked by tenants or enslaved people."}
+  },
+  "menu_help": "The laws shown in the Laws tab. needs_slavery: hidden where slavery is forbidden. field: the name of the setting in countries.json. To add a law, give it a section in this file and a line here. List its settings from one end of the scale to the other, because estates ask for one step at a time. With no_scale the order means nothing. needs_assembly: hidden where there is none. calm: it moves the satisfaction of estates and nobody's militancy.",
+  "menu": {
+    "meetings": {"name": "Meetings", "field": "meeting_law", "needs_assembly": true, "calm": true},
+    "land": {"name": "Land", "field": "land_law", "no_scale": true},
+    "marriage": {"name": "Marriage", "field": "marriage_law"},
+    "castes": {"name": "Mixed ancestry", "field": "caste_law"},
+    "slavery": {"name": "Slavery", "field": "slavery_law"},
+    "slave_trade": {"name": "Slave trade", "field": "slave_trade_law", "needs_slavery": true},
+    "immigration": {"name": "Immigration", "field": "immigration_law"}
+  },
+  "views_help": "What each group thinks of each setting, from -1 (hates it) to 1 (wants it). Settings left out count as 0. A pop adds up every group it belongs to: its class (or owners, for gentry who own people), first_people or others (not kin of the first people), and kin_of_enslaved (free people whose own people are held in this country). Enslaved pops only count as enslaved.",
+  "views": {
+    "meetings": {
+      "gentry": {"call": -1, "eight": -0.3, "two": 0.3, "year": 0.5},
+      "owners": {"call": -1, "eight": -0.3, "two": 0.3, "year": 0.5},
+      "merchants": {"call": -1, "eight": -0.3, "two": 0.3, "year": 0.5},
+      "artisans": {"call": -1, "eight": -0.3, "two": 0.3, "year": 0.5},
+      "farmers": {"call": -1, "eight": -0.3, "two": 0.3, "year": 0.5},
+      "labourers": {"call": -1, "eight": -0.3, "two": 0.3, "year": 0.5}
+    },
+    "marriage": {
+      "first_people": {"separation": 0.1, "tolerance": 0.1, "encouraged": -0.1},
+      "others": {"separation": -0.5, "tolerance": 0.1, "encouraged": 0.3},
+      "gentry": {"separation": 0.3, "encouraged": -0.4},
+      "owners": {"separation": 0.3, "encouraged": -0.4},
+      "enslaved": {"separation": -0.2, "encouraged": 0.1}
+    },
+    "castes": {
+      "first_people": {"castes": 0.05, "exclusion": 0.05},
+      "others": {"open": 0.5, "castes": -0.4, "exclusion": -1},
+      "gentry": {"open": -0.1, "castes": 0.2},
+      "owners": {"open": -0.1, "castes": 0.2, "exclusion": 0.1},
+      "merchants": {"open": 0.1, "exclusion": -0.2}
+    },
+    "slavery": {
+      "owners": {"property": 1, "regulated": 0.2, "free_births": -0.5, "forbidden": -1},
+      "gentry": {"property": 0.2, "regulated": 0.2, "forbidden": -0.3},
+      "merchants": {"property": 0.3, "regulated": 0.2, "forbidden": -0.3},
+      "farmers": {"property": -0.2, "free_births": 0.2, "forbidden": 0.1},
+      "labourers": {"property": -0.3, "regulated": -0.1, "free_births": 0.2, "forbidden": 0.2},
+      "artisans": {"regulated": 0.1, "free_births": 0.1},
+      "kin_of_enslaved": {"property": -1, "regulated": -0.4, "free_births": 0.3, "forbidden": 1},
+      "enslaved": {"property": -1, "regulated": -0.4, "free_births": 0.2, "forbidden": 1}
+    },
+    "land": {
+      "gentry": {"grants": 0.6, "sale": 0.1, "towns": -0.3, "clears": -0.5},
+      "owners": {"grants": 0.7, "sale": 0.1, "towns": -0.4, "clears": -0.5},
+      "merchants": {"sale": 0.6, "grants": -0.1, "towns": -0.2},
+      "farmers": {"clears": 0.5, "towns": 0.5, "sale": -0.3, "grants": -0.5},
+      "labourers": {"clears": 0.3, "towns": 0.2, "grants": -0.2},
+      "enslaved": {}
+    },
+    "slave_trade": {
+      "owners": {"open": 0.8, "taxed": 0.3, "banned": -0.6},
+      "gentry": {"open": 0.3, "taxed": 0.1, "banned": -0.1},
+      "merchants": {"open": 0.4, "taxed": 0.1, "banned": -0.3},
+      "farmers": {"open": -0.2, "banned": 0.2},
+      "labourers": {"open": -0.3, "banned": 0.3},
+      "artisans": {"open": -0.1, "banned": 0.1},
+      "kin_of_enslaved": {"open": -1, "taxed": -0.8, "banned": 0.5},
+      "enslaved": {"open": -0.8, "taxed": -0.7, "banned": 0.4}
+    },
+    "immigration": {
+      "first_people": {"kindred": 0.2, "open": -0.1},
+      "others": {"closed": -0.2, "open": 0.3},
+      "owners": {"closed": -0.2, "open": 0.2},
+      "gentry": {"closed": -0.2, "open": 0.2},
+      "merchants": {"closed": -0.2, "open": 0.2},
+      "artisans": {"closed": 0.1, "open": -0.1},
+      "labourers": {"closed": 0.1, "open": -0.2}
+    }
+  }
+}

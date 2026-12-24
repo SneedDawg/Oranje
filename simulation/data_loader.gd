@@ -1,0 +1,414 @@
+class_name DataLoader
+extends RefCounted
+## Reads the files in res://data and builds a new game from them.
+## Mistakes in the files are collected in "problems" in plain words.
+
+const FOLDER := "res://data/"
+
+var problems: Array[String] = []
+var only_country := ""   ## For tests: leaves out all land that this country does not own.
+
+
+func new_game() -> GameState:
+	## Returns null if the data files have mistakes. See "problems".
+	var state := GameState.new()
+	state.goods = _section("goods.json", "goods")
+	state.jobs = _section("jobs.json", "jobs")
+	state.classes = _section("classes.json", "classes")
+	state.cultures = _section("cultures.json", "cultures")
+	state.families = _section("cultures.json", "families")
+	state.distances = _section("cultures.json", "distance")
+	state.caste_names = _section("castes.json", "names")
+	state.rules = _read("rules.json")
+	state.laws = _read("laws.json")
+	state.unit_types = _section("units.json", "units")
+	state.homeland = _read("homeland.json")
+	state.arrivals = _read("arrivals.json").get("waves", [])
+	state.slave_trade = _read("slave_trade.json")
+	var sea := _read("sea.json")
+	state.texts = _read("encyclopedia.json")
+	state.histories = _section("histories.json", "nations")
+	state.rulers = _section("rulers.json", "rulers")
+	state.news = _section("news.json", "kinds")
+	state.public_works = _read("public_works.json")
+	state.claims_rules = _read("claims.json")
+	state.ways = _read("ways.json")
+	state.moments = _read("moments.json")
+	state.war_rules = _read("war.json")
+	state.estate_rules = _read("estates.json")
+	state.land_rules = _read("land.json")
+	state.assembly_rules = _read("assembly.json")
+	state.hospital_rules = _read("hospital.json")
+	state.gene_slots = _read("portraits.json").get("slots", [])
+	var sea_tiles := _section("sea_tiles.json", "tiles")
+	var countries_file := _read("countries.json")
+	var countries: Dictionary = countries_file.get("countries", {})
+	var provinces := _section("provinces.json", "provinces")
+	if only_country != "":
+		_keep_only(provinces, only_country)
+	var roads: Array = _read("roads.json").get("roads", [])
+	if problems.is_empty():
+		_check_links(state, countries, provinces, countries_file.get("player", ""))
+		_check_trade(state, countries, sea)
+		_check_roads(state, provinces, roads)
+		_check_histories(state, countries)
+		_need(countries, state.hospital_rules.get("country", ""), "hospital.json", "country")
+	if not problems.is_empty():
+		return null
+
+	state.player = countries_file.player
+	var start: Dictionary = state.rules.start
+	state.calendar.year = int(start.year)
+	state.calendar.month = int(start.month)
+	state.calendar.day = int(start.day)
+	state.landed_last_year = float(state.slave_trade.normal_yearly)
+	state.rng.seed = int(start.seed)
+	_add_sea(state, provinces, sea)
+	Seas.begin(state, sea_tiles)
+	for id: String in countries:
+		_add_country(state, id, countries[id])
+	for id: String in provinces:
+		_add_province(state, id, provinces[id])
+	for road: Dictionary in roads:
+		if provinces.has(road.from) and provinces.has(road.to):
+			PublicWorksMechanic.set_road(state, road.from, road.to, int(road.level))
+	for country: Country in state.countries.values():
+		country.market.size = state.population_of(country.id) / start.stocks_are_for_people
+		for good: String in state.goods:
+			country.market.stock[good] *= country.market.size
+	for id: String in state.provinces:
+		LandMechanic.begin(state, state.provinces[id], state.land_rules.provinces[id])
+	SlaveryMechanic.run(state)   ## Gives everyone enslaved at the start an owner.
+	_fill_granaries_from_last_harvest(state)
+	PresenceMechanic.settle(state)
+	ControlMechanic.settle(state)
+	UnrestMechanic.begin(state)
+	OwnersMechanic.begin(state)
+	EstateMechanic.begin(state)
+	HospitalMechanic.begin(state)
+	Chronicle.begin(state)
+	return state
+
+
+func _add_country(state: GameState, id: String, entry: Dictionary) -> void:
+	var country := Country.new()
+	country.id = id
+	country.name = entry.name
+	country.map_name = entry.get("map_name", entry.name)
+	country.style = entry.get("style", "colonizer")
+	country.ruler = entry.ruler
+	country.law_changed = state.calendar.year
+	country.color = Color(entry.color)
+	country.treasury = float(entry.treasury)
+	for estate: String in state.estate_rules.estates:
+		country.taxes[estate] = float(entry.get("taxes", {}).get(estate, entry.tax))
+	country.marriage_law = entry.marriage_law
+	country.caste_law = entry.caste_law
+	country.slavery_law = entry.slavery_law
+	country.immigration_law = entry.immigration_law
+	country.slave_trade_law = entry.slave_trade_law
+	country.tariff = entry.tariff
+	country.land_law = entry.land_law
+	country.meeting_law = entry.meeting_law
+	if entry.has("assembly"):
+		country.assembly_name = entry.assembly.name
+		country.seats = entry.assembly.seats
+		country.veto = entry.assembly.veto
+	country.starting_privileges = entry.get("privileges", {}).duplicate(true)
+	country.usual_immigration_law = entry.immigration_law
+	country.usual_tariff = entry.tariff
+	country.homeland = entry.get("homeland", false)
+	country.usual_marriage_law = entry.marriage_law
+	country.usual_caste_law = entry.caste_law
+	country.first_people = entry.first_people
+	country.capital = entry.capital
+	country.beliefs = entry.get("beliefs", {})
+	country.market.setup(state.goods)
+	state.countries[id] = country
+
+
+func _add_sea(state: GameState, provinces: Dictionary, sea: Dictionary) -> void:
+	## Distances between the coasts of the provinces in this game.
+	for i: int in sea.coasts.size():
+		var id: String = sea.coasts[i]
+		if not provinces.has(id):
+			continue
+		state.to_west_edge[id] = float(sea.to_west_edge[i])
+		state.sea[id] = {}
+		for j: int in sea.coasts.size():
+			if j != i and provinces.has(sea.coasts[j]):
+				state.sea[id][sea.coasts[j]] = float(sea.distance[i][j])
+
+
+func _add_province(state: GameState, id: String, entry: Dictionary) -> void:
+	var province := Province.new()
+	province.id = id
+	province.name = entry.name
+	province.description = entry.description
+	province.fertility = float(entry.fertility)
+	for neighbour: String in entry.neighbours:
+		province.neighbours.append(neighbour)
+	province.number = int(entry.number)
+	province.center = Vector2(entry.center[0], entry.center[1])
+	province.worth = entry.worth
+	province.ground = entry.ground
+	for thing: String in entry.known_for:
+		province.known_for.append(thing)
+	province.harbour = int(entry.get("harbour", 2 if province.known_for.has("harbour") else 0))
+	for job: String in entry.slots:
+		province.slots[job] = int(entry.slots[job])
+	state.provinces[id] = province
+	state.give_province(province, entry.owner)
+	for group: Dictionary in entry.pops:
+		for pop_class: String in state.classes:
+			for i in int(group.get(pop_class, 0)):
+				var genes := Genes.vary(state, state.cultures[group.culture].genes, state.cultures[group.culture].get("varies", {}))
+				var pop := state.add_pop(group.culture, genes, pop_class, id,
+					float(state.rules.pops.normal_size))
+				pop.months_here = int(state.rules.assimilation.years_to_root * 12)
+				if province.owner == "":
+					pop.living_standard = state.rules.stateless.living_standard
+					continue
+				var needs := MarketMechanic.needs_cost(state, state.market_at(province), pop_class)
+				pop.usual_income = needs
+				if not SlaveryMechanic.is_owned(state, pop):
+					pop.savings = needs * state.rules.market.savings_months / 2.0
+
+
+func _fill_granaries_from_last_harvest(state: GameState) -> void:
+	## Works out what a normal harvest would have been and how much of it is left by the start date.
+	WorkMechanic.assign_jobs(state)
+	var months_since := posmod(state.calendar.month - int(state.rules.harvest.month), 12)
+	for country: Country in state.countries.values():
+		var total := 0.0
+		var amounts := {}
+		for province in state.provinces_of(country.id):
+			var workers: float = WorkMechanic.work_done(state, province).get("grain_farm", 0.0)
+			amounts[province] = workers * 12.0 * state.jobs.grain_farm.amount * province.fertility * LandMechanic.soil(province)
+			total += amounts[province]
+			province.grain_labour = workers * months_since
+		for province: Province in amounts:
+			province.harvest_share = amounts[province] / max(total, 1.0)
+		var eaten := state.population_of(country.id) * months_since
+		country.market.stock.grain = max(0.0, total - eaten)
+		country.market.grain_revenue = state.population_of(country.id) * country.market.prices.grain
+
+
+static func _keep_only(provinces: Dictionary, country: String) -> void:
+	for id: String in provinces.keys():
+		if provinces[id].owner != country:
+			provinces.erase(id)
+	for id: String in provinces:
+		provinces[id].neighbours = provinces[id].neighbours.filter(func(other: String) -> bool: return provinces.has(other))
+
+
+func _read(file: String) -> Dictionary:
+	var text := FileAccess.get_file_as_string(FOLDER + file)
+	if text.is_empty():
+		problems.append("%s is missing or empty." % file)
+		return {}
+	var json := JSON.new()
+	if json.parse(text) != OK:
+		problems.append("%s has a typing mistake near line %d: %s. Look for a missing comma, quote or bracket."
+			% [file, json.get_error_line() + 1, json.get_error_message()])
+		return {}
+	if not json.data is Dictionary:
+		problems.append("%s should start with { and end with }." % file)
+		return {}
+	return json.data
+
+
+func _section(file: String, key: String) -> Dictionary:
+	var data := _read(file)
+	if data.is_empty():
+		return {}
+	if not data.get(key) is Dictionary:
+		problems.append("%s should contain a section called \"%s\"." % [file, key])
+		return {}
+	return data[key]
+
+
+func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary, player: String) -> void:
+	_need(countries, player, "countries.json", "player")
+	for country: String in countries:
+		for kind: String in state.laws.get("menu", {}):
+			_need(state.laws.get(kind, {}), countries[country].get(state.laws.menu[kind].field, ""), "countries.json", country)
+		for kind: String in countries[country].get("beliefs", {}):
+			_need(state.laws.get(kind, {}), countries[country].beliefs[kind], "countries.json", country)
+		if countries[country].get("first_people", "") != "":
+			_need(state.cultures, countries[country].first_people, "countries.json", country)
+		_need(state.rulers, countries[country].get("ruler", ""), "countries.json", country)
+		if countries[country].has("assembly"):
+			_need(state.assembly_rules.get("seats", {}), countries[country].assembly.get("seats", ""), "countries.json", country)
+		var capital: String = countries[country].get("capital", "")
+		if only_country in ["", country]:
+			_need(provinces, capital, "countries.json", country)
+			if provinces.has(capital) and provinces[capital].owner != country:
+				problems.append("countries.json: the capital of %s is %s, which belongs to someone else." % [country, capital])
+	for province: String in provinces:
+		_need(state.land_rules.get("provinces", {}), province, "land.json", "provinces")
+	for estate: String in state.estate_rules.get("estates", {}):
+		_need(state.classes, estate, "estates.json", "estates")
+	for kind: String in state.laws.get("views", {}):
+		for group: String in state.laws.views[kind]:
+			for law: String in state.laws.views[kind][group]:
+				_need(state.laws.get(kind, {}), law, "laws.json", "views of %s" % group)
+	for pair: String in state.distances:
+		if pair != "_help":
+			for culture in pair.split("+"):
+				_need(state.cultures, culture, "cultures.json", "distance")
+	for pair: String in state.caste_names:
+		for culture in pair.split("+"):
+			_need(state.cultures, culture, "castes.json", pair)
+			_need(state.caste_names[pair], culture, "castes.json", pair)
+		_need(state.caste_names[pair], "middle", "castes.json", pair)
+	for family: String in state.families:
+		if state.families[family].has("within"):
+			_need(state.families, state.families[family].within, "cultures.json", family)
+	for culture: String in state.cultures:
+		if state.cultures[culture].has("family"):
+			_need(state.families, state.cultures[culture].family, "cultures.json", culture)
+		_check_varies(state, culture)
+		var problem := Genes.problem_with(state.gene_slots, state.cultures[culture].genes)
+		if problem != "":
+			problems.append("cultures.json: the genes of %s have a mistake. %s." % [culture, problem])
+		for trait_name: String in state.cultures[culture].get("prizes", {}):
+			if Genes.slot_index(state, trait_name) < 0:
+				problems.append("cultures.json: %s prizes \"%s\", which is not a trait in portraits.json." % [culture, trait_name])
+			elif Genes.problem_with(state.gene_slots, Genes.with_letter(state.cultures[culture].genes, Genes.slot_index(state, trait_name), state.cultures[culture].prizes[trait_name])) != "":
+				problems.append("cultures.json: %s prizes a %s that portraits.json does not list." % [culture, trait_name])
+	var ways: Dictionary = state.ways.get("ways", {})
+	for way: String in ways:
+		for pop_class: String in ways[way].classes:
+			_need(state.classes, pop_class, "ways.json", way)
+	for culture: String in state.cultures:
+		if state.cultures[culture].has("way"):
+			_need(ways, state.cultures[culture].way, "cultures.json", culture)
+	for id: String in state.moments.get("moments", {}):
+		var moment: Dictionary = state.moments.moments[id]
+		if moment.has("culture"):
+			_need(state.cultures, moment.culture, "moments.json", id)
+		else:
+			_need(ways, moment.get("way", ""), "moments.json", id)
+		_need(moment.answers, moment.otherwise, "moments.json", id)
+		for choice: String in moment.answers:
+			if moment.answers[choice].has("breaks"):
+				_need(moment.answers, moment.answers[choice].breaks, "moments.json", id)
+	for job: String in state.jobs:
+		var entry: Dictionary = state.jobs[job]
+		if entry.has("needs_way"):
+			_need(ways, entry.needs_way, "jobs.json", job)
+		_need(state.goods, entry.makes, "jobs.json", job)
+		_need(state.classes, entry["class"], "jobs.json", job)
+		if entry.has("shares"):
+			_need(state.jobs, entry.shares, "jobs.json", job)
+		for good: String in entry.uses:
+			_need(state.goods, good, "jobs.json", job)
+	for pop_class: String in state.classes:
+		var entry: Dictionary = state.classes[pop_class]
+		for other: String in entry.can_become:
+			_need(state.classes, other, "classes.json", pop_class)
+		for tier: String in entry.needs:
+			for good: String in entry.needs[tier]:
+				_need(state.goods, good, "classes.json", pop_class)
+	for ruler: String in state.rulers:
+		var taste: Dictionary = state.rulers[ruler].get("claims", {})
+		if not taste.is_empty():
+			_need(state.claims_rules.get("terms", {}), taste.get("terms", ""), "rulers.json", ruler)
+			_need(state.claims_rules.get("how", {}), taste.get("how", ""), "rulers.json", ruler)
+	for road: Dictionary in state.public_works.get("roads", []) + state.public_works.get("harbours", []) + [state.public_works.get("governor", {"goods": {}})]:
+		for good: String in road.goods:
+			_need(state.goods, good, "public_works.json", road.name)
+	for pop_class: String in state.public_works.get("crews", {}).get("classes", []):
+		_need(state.classes, pop_class, "public_works.json", "crews")
+	var numbers := {}   ## number -> province
+	for id: String in provinces:
+		var entry: Dictionary = provinces[id]
+		if entry.owner != "":
+			_need(countries, entry.owner, "provinces.json", id)
+		if numbers.has(entry.number):
+			problems.append("provinces.json: %s and %s have the same number." % [id, numbers[entry.number]])
+		numbers[entry.number] = id
+		for neighbour: String in entry.neighbours:
+			_need(provinces, neighbour, "provinces.json", id)
+			if provinces.has(neighbour) and not id in provinces[neighbour].neighbours:
+				problems.append("provinces.json: %s lists %s as a neighbour, but not the other way round." % [id, neighbour])
+		_need(state.public_works.get("travel", {}).get("ground", {}), entry.get("ground", ""), "provinces.json", id)
+		for job: String in entry.slots:
+			_need(state.jobs, job, "provinces.json", id)
+		for group: Dictionary in entry.pops:
+			_need(state.cultures, group.culture, "provinces.json", id)
+			for key: String in group:
+				if key != "culture":
+					_need(state.classes, key, "provinces.json", id)
+				if state.classes.get(key, {}).get("owned", false) and not entry.pops.any(func(other: Dictionary) -> bool: return other.has("gentry")):
+					problems.append("provinces.json: %s has enslaved people but no gentry to own them." % id)
+
+
+func _check_roads(state: GameState, provinces: Dictionary, roads: Array) -> void:
+	for road: Dictionary in roads:
+		var from: String = road.get("from", "")
+		var to: String = road.get("to", "")
+		if only_country == "":
+			_need(provinces, from, "roads.json", "from")
+			_need(provinces, to, "roads.json", "to")
+		if provinces.has(from) and provinces.has(to) and not to in provinces[from].neighbours:
+			problems.append("roads.json: %s and %s are not neighbours." % [from, to])
+		if road.get("level", 0) < 1 or road.get("level", 0) > state.public_works.get("roads", []).size():
+			problems.append("roads.json: the road from %s to %s has a level that public_works.json does not list." % [from, to])
+
+
+func _check_varies(state: GameState, culture: String) -> void:
+	var varies: Dictionary = state.cultures[culture].get("varies", {})
+	for trait_name: String in varies:
+		var slot := Genes.slot_index(state, trait_name)
+		if slot < 0 or state.gene_slots[slot].part != "body":
+			problems.append("cultures.json: %s varies in \"%s\", which is not a body trait in portraits.json." % [culture, trait_name])
+			continue
+		for letter: String in varies[trait_name]:
+			var problem := Genes.problem_with(state.gene_slots, Genes.with_letter(state.cultures[culture].genes, slot, letter))
+			if problem != "":
+				problems.append("cultures.json: %s varies in %s. %s." % [culture, trait_name, problem])
+
+
+func _check_trade(state: GameState, countries: Dictionary, sea: Dictionary) -> void:
+	for country: String in countries:
+		_need(state.rules.get("tariffs", {}), countries[country].get("tariff", ""), "countries.json", country)
+	for side: String in ["buys", "sells"]:
+		for good: String in state.homeland.get(side, {}):
+			_need(state.goods, good, "homeland.json", side)
+	for type: String in state.unit_types:
+		for good: String in state.unit_types[type].get("carries", {}):
+			_need(state.goods, good, "units.json", type)
+	for wave: Dictionary in state.arrivals:
+		_need(state.cultures, wave.get("culture", ""), "arrivals.json", "waves")
+		for country: String in wave.get("to", []) + wave.get("never", []):
+			_need(countries, country, "arrivals.json", wave.get("culture", ""))
+		for pop_class: String in wave.get("classes", {}):
+			_need(state.classes, pop_class, "arrivals.json", wave.get("culture", ""))
+	for culture: String in state.slave_trade.get("peoples", {}):
+		_need(state.cultures, culture, "slave_trade.json", "peoples")
+	for good: String in state.goods:
+		if not state.goods[good].has("bulk"):
+			problems.append("goods.json: %s has no bulk." % good)
+	for list: String in ["to_west_edge", "distance"]:
+		if sea.get(list, []).size() != sea.get("coasts", []).size():
+			problems.append("sea.json: %s should have one entry for each coast." % list)
+
+
+func _check_histories(state: GameState, countries: Dictionary) -> void:
+	for country: String in state.histories:
+		_need(countries, country, "histories.json", "nations")
+		var history: Dictionary = state.histories[country]
+		for other: String in history.get("neighbours", {}):
+			_need(countries, other, "histories.json", country)
+		var before := -INF
+		for event: Dictionary in history.get("timeline", []):
+			if event.year < before or event.year >= state.rules.start.year:
+				problems.append("histories.json: %s has %d in the wrong place. Years go from oldest to newest and end before %d." % [country, int(event.year), int(state.rules.start.year)])
+			before = event.year
+
+
+func _need(known: Dictionary, key: String, file: String, where: String) -> void:
+	if not known.has(key):
+		problems.append("%s: \"%s\" mentions \"%s\", which does not exist." % [file, where, key])

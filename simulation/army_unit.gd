@@ -1,0 +1,44 @@
+class_name ArmyUnit
+extends RefCounted
+## One pop taken out of the workforce, as soldiers or to carry supplies. See data/units.json.
+
+var id: int
+var name: String
+var type := "company"
+var country: String
+var pop: Pop
+
+var mustering := 0              ## Days until it is ready to move.
+var route: Array[String] = []   ## Provinces still to pass through. A step to one that is no neighbour goes by sea.
+var days_left := 0              ## Days until it reaches route[0]. 0 means it has not set out yet.
+var at_sea := false             ## Aboard ship. Its province is the coast it left.
+var tile := ""                  ## The sea tile it is in while at sea.
+var voyage: Array[String] = []  ## The tiles of the crossing, from first to last.
+var voyage_days := 0            ## Days the whole crossing takes.
+var waiting := ""               ## Why it cannot set out, for the interface.
+var days_marched := 0           ## On the road this month.
+
+var morale := 1.0               ## 0 to 1. A side whose morale breaks retreats.
+var retreating := false         ## Falling back. It cannot fight or take orders until it arrives.
+var hull := 1.0                 ## Ships only. 0 to 1.
+var patrol := true              ## Ships only. Whether it patrols the tile it is in.
+
+var stores := {}                ## good -> amount. Only supply units have any.
+var rations := 0.0              ## Months of food for each man, loaded for a sea crossing.
+var foraging := false           ## Whether it lives off the province it is in.
+var foraged := 0.0              ## Grain taken from the province this month.
+var line := 1.0                 ## How well its own country can reach it, 0 to 1.
+var extra_food := 0.0           ## Grain the state bought this month for marching.
+
+var paid := 1.0                 ## Share of its pay received last month.
+var gunpowder := 1.0            ## Share of its gunpowder received last month.
+var weapons := 1.0              ## Share of its men who still have a usable weapon.
+var supply := 1.0               ## The lowest of pay, food, gunpowder and weapons.
+
+
+func province() -> String:
+	return pop.province
+
+
+func by_sea_next(state: GameState) -> bool:
+	return not route.is_empty() and not state.provinces[pop.province].neighbours.has(route[0])

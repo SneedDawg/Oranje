@@ -1,0 +1,185 @@
+class_name SupplyMechanic
+extends RefCounted
+## Feeds and arms the army. A unit eats, in this order: what it forages, if it has been told to;
+## what reaches it from its country's market; the stores of supply units beside it; and its ship's rations.
+## Marching makes everyone eat more.
+
+
+static func run(state: GameState) -> void:
+	## Before the market opens. What soldiers buy for themselves follows in MarketMechanic.
+	for province: Province in state.provinces.values():
+		province.ships_loaded = 0
+		province.taken_by_army = 0.0
+		province.plundered = maxf(0.0, province.plundered - state.rules.armies.larder_recovers_monthly)
+	for country: Country in state.countries.values():
+		var units := state.units_of(country.id)
+		if units.is_empty():
+			continue
+		var reach := supply_lines(state, country.id)
+		for unit in units:
+			unit.line = NavyMechanic.supply_line(state, unit) if NavyMechanic.is_ship(state, unit) else 0.0 if unit.at_sea else reach.get(unit.province(), 0.0)
+			_forage(state, unit)
+			_buy_marching_food(state, country, unit)
+		for unit in units:
+			_arm(state, country, unit)
+
+
+static func feed(state: GameState) -> void:
+	## After the market. Fills what is missing from stores and rations, and then fills up the stores.
+	_hurt_locals(state)
+	for country: Country in state.countries.values():
+		var units := state.units_of(country.id)
+		for unit in units:
+			var needed := food_needed(state, unit)
+			var eaten := unit.pop.food * unit.pop.size + unit.foraged + unit.extra_food
+			eaten += take_from_stores(state, unit, "grain", needed - eaten)
+			var from_ship := clampf(needed - eaten, 0.0, unit.rations * unit.pop.size)
+			unit.rations -= from_ship / unit.pop.size
+			unit.pop.food = clampf((eaten + from_ship) / needed, 0.0, 1.0)
+		for unit in units:
+			_fill_stores(state, country, unit)
+			unit.days_marched = 0
+
+
+# --- Reaching the army ---
+
+static func supply_lines(state: GameState, country: String) -> Dictionary:
+	## Province -> share of its supplies that can get there overland. Full near home, less further out.
+	var rules: Dictionary = state.rules.armies
+	var steps := Routes.steps_from(state, country, func(id: String) -> bool: return MarchingMechanic.may_enter(state, country, id))
+	var result := {}
+	for id: String in steps:
+		result[id] = clampf(1.0 - (steps[id] - rules.full_supply_within) * rules.supply_lost_per_province, 0.0, 1.0)
+	_supply_by_sea(state, country, result)
+	return result
+
+
+static func _supply_by_sea(state: GameState, country: String, lines: Dictionary) -> void:
+	## Ships land supplies on any coast that is not blockaded, the more the better it knows the water.
+	## The provinces behind that coast get a little less.
+	var rules: Dictionary = state.rules.armies
+	if not state.provinces_of(country).any(func(place: Province) -> bool: return Seas.port(state, place.id) != "" and not NavyMechanic.is_blockaded(state, country, Seas.port(state, place.id))):
+		return
+	for coast: String in state.ports:
+		var tile := Seas.port(state, coast)
+		if NavyMechanic.is_blockaded(state, country, tile) or not MarchingMechanic.may_enter(state, country, coast):
+			continue
+		var landed: float = lerpf(rules.sea_supply_least, 1.0, PresenceMechanic.of(state, country, tile))
+		lines[coast] = maxf(lines.get(coast, 0.0), landed)
+		for next in state.provinces[coast].neighbours:
+			if MarchingMechanic.may_enter(state, country, next):
+				lines[next] = maxf(lines.get(next, 0.0), landed - rules.supply_lost_per_province)
+
+
+static func food_needed(state: GameState, unit: ArmyUnit) -> float:
+	## Grain for this month, with more for days on the road.
+	return unit.pop.size * (1.0 + state.rules.armies.marching_food * minf(1.0, unit.days_marched / 30.0))
+
+
+static func market_share(unit: ArmyUnit) -> float:
+	## Share of its ordinary food a unit still has to buy, and can get, from the market.
+	return minf(unit.line, 1.0 - minf(1.0, unit.foraged / unit.pop.size))
+
+
+static func _buy_marching_food(state: GameState, country: Country, unit: ArmyUnit) -> void:
+	## Soldiers buy ordinary food out of their pay. The state pays for the extra that marching takes.
+	var extra := (food_needed(state, unit) - maxf(unit.pop.size, unit.foraged)) * unit.line
+	unit.extra_food = buy(country, "grain", extra)
+
+
+static func buy(country: Country, good: String, amount: float) -> float:
+	## Buys for the army as far as the market and the treasury can go.
+	var price: float = country.market.prices[good]
+	var got := country.market.take(good, minf(amount, maxf(0.0, country.treasury) / price))
+	if got > 0.0:
+		country.note_money("Army supplies", -got * price)
+	return got
+
+
+static func _arm(state: GameState, country: Country, unit: ArmyUnit) -> void:
+	## Gunpowder is used up each month and weapons wear out slowly.
+	var kind := ArmyMechanic.kind(state, unit)
+	var powder: float = kind.gunpowder_per_man * unit.pop.size
+	unit.gunpowder = 1.0 if powder <= 0.0 else _issue(state, country, unit, "gunpowder", powder) / powder
+	var arms: float = kind.weapons_per_man * unit.pop.size
+	if arms > 0.0:
+		unit.weapons -= state.rules.armies.weapons_wear_monthly
+		unit.weapons += _issue(state, country, unit, "weapons", (1.0 - unit.weapons) * arms) / arms
+
+
+static func _issue(state: GameState, country: Country, unit: ArmyUnit, good: String, amount: float) -> float:
+	var got := buy(country, good, amount * unit.line)
+	return got + take_from_stores(state, unit, good, amount - got)
+
+
+# --- Supply units ---
+
+static func take_from_stores(state: GameState, unit: ArmyUnit, good: String, amount: float) -> float:
+	## Supply units share with every unit of their country in the same province. Aboard ship each has only its own.
+	var got := 0.0
+	if amount <= 0.0:
+		return 0.0
+	for other: ArmyUnit in state.units.values():
+		if other.stores.is_empty() or other.country != unit.country:
+			continue
+		if other != unit and (other.province() != unit.province() or other.at_sea or unit.at_sea):
+			continue
+		var part: float = minf(amount - got, other.stores.get(good, 0.0))
+		other.stores[good] = other.stores.get(good, 0.0) - part
+		got += part
+	return got
+
+
+static func room_for(state: GameState, unit: ArmyUnit, good: String) -> float:
+	return ArmyMechanic.kind(state, unit).get("carries", {}).get(good, 0.0) * unit.pop.size
+
+
+static func _fill_stores(state: GameState, country: Country, unit: ArmyUnit) -> void:
+	for good: String in ArmyMechanic.kind(state, unit).get("carries", {}):
+		var missing: float = room_for(state, unit, good) - unit.stores.get(good, 0.0)
+		if missing > 0.0:
+			unit.stores[good] = unit.stores.get(good, 0.0) + buy(country, good, missing * unit.line * state.rules.armies.stores_filled_monthly)
+		else:
+			unit.stores[good] = room_for(state, unit, good)   ## Fewer men can carry less.
+
+
+static func load_rations(state: GameState, unit: ArmyUnit) -> void:
+	## Food for a voyage, bought at the coast it leaves or taken from the stores there.
+	var wanted: float = maxf(0.0, state.rules.armies.ship_carries_months - unit.rations) * unit.pop.size
+	var place: Province = state.provinces[unit.province()]
+	var got := buy(state.countries[unit.country], "grain", wanted) if place.owner == unit.country else 0.0
+	if ArmyMechanic.kind(state, unit).category != "supply":
+		got += take_from_stores(state, unit, "grain", wanted - got)
+	unit.rations += got / unit.pop.size
+
+
+# --- Foraging ---
+
+static func larder(state: GameState, province: Province) -> float:
+	## Grain an army could still take here. It fills up again over the following months.
+	var rules: Dictionary = state.rules.armies
+	return (province.population() * rules.larder_per_person + province.fertility * rules.larder_from_land) * (1.0 - province.plundered)
+
+
+static func _forage(state: GameState, unit: ArmyUnit) -> void:
+	unit.foraged = 0.0
+	if not unit.foraging or unit.at_sea or unit.mustering > 0:
+		return
+	var place: Province = state.provinces[unit.province()]
+	var left := larder(state, place)
+	if left <= 0.0:
+		return
+	unit.foraged = minf(food_needed(state, unit), left)
+	place.plundered += (1.0 - place.plundered) * unit.foraged / left
+	place.taken_by_army += unit.foraged
+
+
+static func _hurt_locals(state: GameState) -> void:
+	## What an army forages comes off the tables of the people who live there.
+	for province: Province in state.provinces.values():
+		if province.taken_by_army <= 0.0:
+			continue
+		var share := minf(1.0, province.taken_by_army / maxf(province.population(), 1.0))
+		for pop in province.pops:
+			pop.food *= 1.0 - share
+		state.log_event(province.owner, "Our people in %s went short after an army foraged there." % province.name, "trouble", province.id)

@@ -1,0 +1,30 @@
+{
+	"_help": "Kinds of news. setting is what happens until the player chooses otherwise under News settings: pause (stop the game and show a notice), show (a notice without stopping), list (only in the news list) or hide. important keeps it when the list shows important news only, and for longer.",
+	"kinds": {
+		"rising": {"name": "Risings", "title": "Rising!", "setting": "pause", "important": true, "color": "e07a5f"},
+		"rising_over": {"name": "Risings ending", "title": "The rising is over", "setting": "pause", "important": true, "color": "e07a5f"},
+		"freedom": {"name": "The end of slavery", "title": "Slavery has ended", "setting": "pause", "important": true, "color": "8fbf7f"},
+		"people": {"name": "New peoples", "title": "A new people", "setting": "pause", "important": true, "color": "e0b050"},
+		"petition": {"name": "Petitions", "title": "A petition", "setting": "show", "important": true, "color": "d9c98a"},
+		"claim": {"name": "Your claims to land", "title": "A claim to land", "setting": "show", "important": true, "color": "b9a3d6"},
+		"rival_claim": {"name": "Claims by other nations", "title": "A rival claim", "setting": "list", "important": true, "color": "a594bd"},
+		"assembly": {"name": "Meetings of the assembly", "title": "The assembly", "setting": "show", "important": true, "color": "c9a86a"},
+		"assembly_vote": {"name": "Votes you may not want", "title": "A vote is near", "setting": "pause", "important": true, "color": "e07a5f"},
+		"assembly_news": {"name": "What the assembly decides", "title": "The assembly has voted", "setting": "list", "important": true, "color": "c9a86a"},
+		"estates": {"name": "The estates", "title": "The estates", "setting": "list", "important": true, "color": "c9a86a"},
+		"project": {"name": "What the estates build", "title": "The estates build", "setting": "list", "important": false, "color": "c9a86a"},
+		"land": {"name": "New fields", "title": "New fields", "setting": "list", "important": true, "color": "9cb86a"},
+		"ultimatum": {"name": "Ultimatums and broken promises", "title": "An ultimatum", "setting": "pause", "important": true, "color": "e07a5f"},
+		"war": {"name": "Your wars", "title": "War!", "setting": "pause", "important": true, "color": "e07a5f"},
+		"battle": {"name": "Battles, ships and occupations", "title": "News from the war", "setting": "show", "important": true, "color": "d98a5f"},
+		"peace": {"name": "Peace and offers of peace", "title": "Peace", "setting": "pause", "important": true, "color": "8fbf7f"},
+		"war_abroad": {"name": "Wars between other nations", "title": "War abroad", "setting": "list", "important": true, "color": "c79a86"},
+		"trouble": {"name": "Hunger, disease and flight", "title": "Trouble", "setting": "list", "important": true, "color": "d99a7c"},
+		"abroad": {"name": "Great events in other lands", "title": "News from abroad", "setting": "list", "important": true, "color": "8fb4cf"},
+		"hospital": {"name": "The light and the physicians", "title": "Saint Orlane", "setting": "show", "important": true, "color": "d8d3bd"},
+		"moment": {"name": "Hard choices", "title": "A decision", "setting": "pause", "important": true, "color": "e0b050"},
+		"squatters": {"name": "Families settling outside your land", "title": "Cabins across the border", "setting": "show", "important": true, "color": "b9a3d6"},
+		"culture": {"name": "Changes among your peoples", "title": "Your peoples", "setting": "list", "important": false, "color": "c3bfae"},
+		"routine": {"name": "Everything else", "title": "News", "setting": "list", "important": false, "color": "a7a698"}
+	}
+}

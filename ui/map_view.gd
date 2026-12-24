@@ -1,0 +1,593 @@
+class_name MapView
+extends Control
+## Draws the map and army units, and reports clicks. Changes nothing in the game itself.
+## The picture has three layers: the painted map, names, and units. The painted map is the ground (map.gdshader), the roads
+## and everything that stands on the land (MapObjects). The land is drawn with height, tipped towards the viewer, so a place
+## appears a little further up than on a flat map: see lifted().
+
+signal province_clicked(province: String)
+signal province_right_clicked(province: String)
+signal tile_clicked(tile: String)
+signal tile_right_clicked(tile: String)
+signal unit_clicked(unit: int)
+
+const MAP_SIZE := Vector2(2000, 1250)   ## Map units. The pictures may be any size of the same shape.
+const MODES := ["Nations", "Terrain", "Land worth", "Fields", "Landowners", "Culture", "Living standard", "Population", "Control", "Sea presence", "Militancy", "Consciousness"]
+const WORTH_COLORS := {"Poor": Color("b4b6b8"), "Fair": Color("e6e2c4"), "Good": Color("9cc47c"), "Rich": Color("f0bb3c")}
+const SEA := 255
+const CLOSEST := 6.0
+const NAMES_FROM := 1.35     ## Zoom at which province names replace country names.
+const MARKS_FROM := 0.85     ## Zoom at which seats and other small marks appear.
+const SEA_LANE := Color("1f4e79")
+const ROADS_FROM := 0.85
+const ROAD_WIDTHS := [0.9, 1.3, 1.9]   ## In map units, by level.
+const ROAD_COLOR := Color("ddcfa9")
+const HEIGHT_STEPS := 30.0    ## Steps of map/height.png in one map unit.
+const INK := Color("26201f")
+const PAPER := Color(0.98, 0.97, 0.92, 0.85)
+
+enum { NO_COLOR, NATIVE, SOLID, MEASURE }   ## How the shader paints a province.
+
+var state: GameState
+var mode := "Nations"
+var selected_province := ""
+var selected_tile := ""
+var selected_unit := 0
+
+var _zoom := 1.6                      ## Screen pixels for one map unit.
+var _middle := MAP_SIZE / 2.0         ## The map point in the middle of the view.
+var _pressed_at := Vector2.ZERO
+var _dragged := false
+var _picture := ColorRect.new()
+var _painter := SubViewport.new()     ## Paints the picture only when something changed. It is slow to paint.
+var _painted := TextureRect.new()
+var _land := Node2D.new()             ## Roads and objects, in map units, painted together with the ground.
+var _roads := Node2D.new()
+var _objects := MapObjects.new()
+var _names := Control.new()
+var _words := Control.new()   ## Only the lettering, which is drawn pixel for pixel to stay crisp.
+var _written: Array[Array] = []   ## What _words shows: font, start, text, width, size, edge, edge colour, ink.
+var _units := Control.new()
+var _numbers: Image                   ## map/raised.png, which province shows at each spot of the picture.
+var _seas: Image                      ## map/seas_fine.png, the same for the sea.
+var _tile_by_number := {}
+var _sea_colors := Image.create_empty(256, 2, false, Image.FORMAT_RGBA8)
+var _sea_texture := ImageTexture.create_from_image(_sea_colors)
+var _by_number := {}                  ## number -> province id
+var _colors := Image.create_empty(256, 2, false, Image.FORMAT_RGBA8)
+var _colors_texture := ImageTexture.create_from_image(_colors)
+var _unit_spots := {}                 ## unit id -> Rect2 on screen
+static var _heights: Image
+var _font: Font = preload("res://ui/fonts/ledger_bold.ttf")
+var _caps: Font = preload("res://ui/fonts/ledger_bold.ttf")
+
+
+func _init() -> void:
+	clip_contents = true
+	texture_filter = TEXTURE_FILTER_LINEAR
+	_painter.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_painter.disable_3d = true
+	_painter.transparent_bg = true
+	_painter.add_child(_picture)
+	_painter.add_child(_land)
+	_land.add_child(_roads)
+	_land.add_child(_objects)
+	add_child(_painter)
+	_painted.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_painted.texture = _painter.get_texture()
+	for layer: Control in [_painted, _names, _words, _units]:
+		layer.mouse_filter = MOUSE_FILTER_IGNORE
+		add_child(layer)
+	_roads.draw.connect(_draw_roads)
+	_names.draw.connect(_draw_names)
+	_words.draw.connect(_draw_words)
+	_words.texture_filter = TEXTURE_FILTER_NEAREST
+	_units.draw.connect(_draw_units)
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color("9cbed4"))   ## Open sea beyond the edge of the map.
+
+
+func setup() -> void:
+	## Call once, after setting the state.
+	var provinces: Texture2D = load("res://map/raised.png")
+	_numbers = provinces.get_image()
+	var seas: Texture2D = load("res://map/seas_fine.png")
+	_seas = seas.get_image()
+	for tile: String in state.sea_tiles:
+		_tile_by_number[int(state.sea_tiles[tile].number)] = tile
+	for province: Province in state.provinces.values():
+		_by_number[province.number] = province.id
+	_objects.state = state
+	var paint := ShaderMaterial.new()
+	paint.shader = load("res://ui/map.gdshader")
+	paint.set_shader_parameter("terrain", load("res://map/ground.jpg"))
+	paint.set_shader_parameter("provinces", provinces)
+	paint.set_shader_parameter("seas", seas)
+	paint.set_shader_parameter("sea_colors", _sea_texture)
+	paint.set_shader_parameter("colors", _colors_texture)
+	_picture.material = paint
+	resized.connect(_place)
+
+
+func refresh() -> void:
+	## Call when the world or the map mode has changed.
+	_paint_provinces()
+	_paint_seas()
+	_objects.update()
+	if is_inside_tree():
+		_place()
+	_painter.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_roads.queue_redraw()
+	_names.queue_redraw()
+	_units.queue_redraw()
+
+
+func refresh_units() -> void:
+	_units.queue_redraw()
+
+
+func look_at_province(id: String) -> void:
+	_middle = lifted(state.provinces[id].center)
+	_place()
+
+
+func look_at_tile(tile: String) -> void:
+	_middle = tile_middle(tile)
+	_place()
+
+
+func keep_view(other: MapView) -> void:
+	## Looks at the same place as another map. Call before setup.
+	mode = other.mode
+	selected_province = other.selected_province
+	_zoom = other._zoom
+	_middle = other._middle
+
+
+# --- Moving around ---
+
+func _place() -> void:
+	## Keeps the map inside the view and puts every layer in its place.
+	var furthest := minf(size.x / MAP_SIZE.x, size.y / MAP_SIZE.y)
+	_zoom = clampf(_zoom, furthest, CLOSEST)
+	var half := size / _zoom / 2.0
+	_middle = _middle.clamp(half.min(MAP_SIZE / 2.0), (MAP_SIZE - half).max(MAP_SIZE / 2.0))
+	# The window may be stretched to fit the screen. Painting at the screen's own size keeps the map sharp.
+	var sharpness := get_screen_transform().get_scale().x
+	_painter.size = Vector2i((size * sharpness).ceil())
+	_painted.size = size
+	_picture.size = MAP_SIZE * _zoom * sharpness
+	_picture.position = to_screen(Vector2.ZERO) * sharpness
+	_land.position = _picture.position
+	_land.scale = Vector2.ONE * _zoom * sharpness
+	## Far out the colours of the nations matter most, so the woods and hills step back. So they do where colours measure something.
+	_objects.modulate.a = lerpf(0.35, 1.0 if mode in ["Nations", "Terrain"] else 0.6, smoothstep(0.55, 1.3, _zoom))
+	_names.size = size
+	_units.size = size
+	var paint: ShaderMaterial = _picture.material
+	paint.set_shader_parameter("pixel", _numbers.get_width() / _picture.size.x)
+	paint.set_shader_parameter("plain", 1.0 - smoothstep(0.6, 1.5, _zoom))
+	paint.set_shader_parameter("close", smoothstep(1.2, 3.5, _zoom))
+	_painter.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_roads.queue_redraw()
+	_names.queue_redraw()
+	_units.queue_redraw()
+
+
+func to_screen(point: Vector2) -> Vector2:
+	return (point - _middle) * _zoom + size / 2.0
+
+
+func to_map(point: Vector2) -> Vector2:
+	return (point - size / 2.0) / _zoom + _middle
+
+
+static func lifted(point: Vector2) -> Vector2:
+	## Where a place on the flat map appears on the picture, because of the height of its ground.
+	if _heights == null:
+		_heights = (load("res://map/height.png") as Texture2D).get_image()
+	var spot := Vector2i((point / MAP_SIZE * Vector2(_heights.get_size())).clamp(Vector2.ZERO, Vector2(_heights.get_size()) - Vector2.ONE))
+	return point - Vector2(0, _heights.get_pixelv(spot).r8 / HEIGHT_STEPS)
+
+
+func middle_of(province: Province) -> Vector2:
+	## Where its name goes, on screen.
+	return to_screen(lifted(province.center))
+
+
+func _zoom_by(factor: float, around: Vector2) -> void:
+	var before := to_map(around)
+	_zoom *= factor
+	_place()
+	_middle += before - to_map(around)
+	_place()
+
+
+func _process(delta: float) -> void:
+	var way := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
+	if way != Vector2.ZERO and state != null and get_viewport().gui_get_focus_owner() == null:
+		_middle += way * delta * 700.0 / _zoom
+		_place()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if state == null:
+		return
+	if event is InputEventMouseMotion and event.button_mask & (MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_MIDDLE):
+		if _dragged or event.position.distance_to(_pressed_at) > 6.0:
+			_dragged = true
+			_middle -= event.relative / _zoom
+			_place()
+	elif event is InputEventMagnifyGesture:
+		_zoom_by(event.factor, event.position)
+	elif event is InputEventMouseButton:
+		if event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_zoom_by(1.15, event.position)
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_zoom_by(1.0 / 1.15, event.position)
+		elif event.pressed:
+			_pressed_at = event.position
+			_dragged = false
+		elif not _dragged:
+			_click(event.position, event.button_index)
+
+
+func _click(point: Vector2, button: MouseButton) -> void:
+	if button == MOUSE_BUTTON_LEFT:
+		for unit: int in _unit_spots:
+			if _unit_spots[unit].has_point(point):
+				unit_clicked.emit(unit)
+				return
+	var province := province_at(to_map(point))
+	if province == "":
+		var tile := tile_at(to_map(point))
+		if tile != "" and button == MOUSE_BUTTON_LEFT:
+			tile_clicked.emit(tile)
+		elif tile != "" and button == MOUSE_BUTTON_RIGHT:
+			tile_right_clicked.emit(tile)
+		return
+	if button == MOUSE_BUTTON_LEFT:
+		province_clicked.emit(province)
+	elif button == MOUSE_BUTTON_RIGHT:
+		province_right_clicked.emit(province)
+
+
+func province_at(point: Vector2) -> String:
+	## The province at a point in map units, or "" at sea.
+	var spot := Vector2i(point / MAP_SIZE * Vector2(_numbers.get_size()))
+	if spot.x < 0 or spot.y < 0 or spot.x >= _numbers.get_width() or spot.y >= _numbers.get_height():
+		return ""
+	return _by_number.get(_numbers.get_pixelv(spot).r8, "")
+
+
+func tile_at(point: Vector2) -> String:
+	## The sea tile at a point in map units. "" for lakes and beyond the edge.
+	var spot := Vector2i(point / MAP_SIZE * Vector2(_seas.get_size()))
+	if spot.x < 0 or spot.y < 0 or spot.x >= _seas.get_width() or spot.y >= _seas.get_height():
+		return ""
+	return _tile_by_number.get(_seas.get_pixelv(spot).r8, "")
+
+
+func tile_middle(tile: String) -> Vector2:
+	return Vector2(state.sea_tiles[tile].center[0], state.sea_tiles[tile].center[1])
+
+
+# --- Colours ---
+
+func _paint_seas() -> void:
+	for tile: String in state.sea_tiles:
+		var color := Color(0, 0, 0, 0)
+		if mode == "Sea presence":
+			## The leading nation's colour, stronger the more presence it has.
+			var leader := SeaPanel.leader(state, tile)
+			if leader != "":
+				color = state.countries[leader].color
+				color.a = clampf(PresenceMechanic.of(state, leader, tile) * 1.1 + 0.05, 0.0, 0.85)
+		_sea_colors.set_pixel(int(state.sea_tiles[tile].number), 0, color)
+		_sea_colors.set_pixel(int(state.sea_tiles[tile].number), 1, Color.WHITE if tile == selected_tile else Color.BLACK)
+	_sea_texture.update(_sea_colors)
+
+
+
+func _paint_provinces() -> void:
+	var owners := state.countries.keys()
+	for province: Province in state.provinces.values():
+		var style := MEASURE
+		var color := Color.WHITE
+		match mode:
+			"Nations", "Sea presence":
+				style = NO_COLOR
+				if province.owner != "":
+					color = state.countries[province.owner].color
+					style = NATIVE if state.countries[province.owner].style == "native" else SOLID
+				if province.occupier != "":   ## Stripes in the colour of the enemy that holds it.
+					color = state.countries[province.occupier].color
+					style = NATIVE
+			"Terrain":
+				style = NO_COLOR
+			"Land worth":
+				color = WORTH_COLORS.get(province.worth, Color.WHITE)
+			"Fields":   ## Woods to pale fields to gold where they are improved.
+				color = Color("5d7a55").lerp(Color("eadfa6"), clampf(province.land.fields * 1.3, 0.0, 1.0)).lerp(Color("cf9a1f"), clampf(province.land.improved * 1.5, 0.0, 1.0))
+			"Landowners":
+				if province.owners.is_empty():
+					style = NO_COLOR
+				else:
+					color = Color.BLACK
+					for owner: String in province.owners:
+						color += Color(state.land_rules.colors[owner]) * province.owners[owner]
+					color.a = 1.0
+			"Culture":
+				color = _culture_color(province)
+			"Living standard":
+				color = _living_color(province)
+			"Militancy":
+				color = Color("e9e3cf").lerp(Color("a3241d"), clampf(_average(province, "militancy") / 8.0, 0.0, 1.0))
+			"Consciousness":
+				color = Color("e9e3cf").lerp(Color("2b5c8a"), clampf(_average(province, "consciousness") / 8.0, 0.0, 1.0))
+			"Control":
+				if province.owner == "":
+					style = NO_COLOR
+				else:
+					color = Color("a8433a").lerp(Color("e6d9a0"), clampf(province.control * 2.0, 0.0, 1.0)) if province.control < 0.5 \
+						else Color("e6d9a0").lerp(Color("3f7f5a"), province.control * 2.0 - 1.0)
+			"Population":
+				## Each step doubles the people, so thinly settled land still shows differences.
+				color = Color("e9e3cf").lerp(Color("8c2f1f"), clampf(log(maxf(province.population(), 50.0) / 50.0) / log(200.0), 0.0, 1.0))
+		_colors.set_pixel(province.number, 0, color)
+		_colors.set_pixel(province.number, 1, Color8(owners.find(province.owner) + 1, style,
+			int(province.sick_months > 0), int(province.id == selected_province)))
+	_colors_texture.update(_colors)
+
+
+func _living_color(province: Province) -> Color:
+	var total := 0.0
+	for pop in province.pops:
+		total += pop.living_standard * pop.size
+	var average: float = total / max(province.population(), 1.0)
+	return Color("a8433a").lerp(Color("5f9c58"), clampf((average - 0.5) / 1.0, 0.0, 1.0))
+
+
+func _average(province: Province, property: String) -> float:
+	var total := 0.0
+	for pop in province.pops:
+		total += pop.get(property) * pop.size
+	return total / maxf(province.population(), 1.0)
+
+
+func _culture_color(province: Province) -> Color:
+	## The colours of everyone living here, mixed by their numbers.
+	var mixed := Color.BLACK
+	var groups := province.people_by("culture")
+	for culture: String in groups:
+		mixed += Color(state.cultures[culture].color) * (groups[culture] / max(province.population(), 1.0))
+	mixed.a = 1.0
+	return mixed
+
+
+# --- Roads ---
+
+func _draw_roads() -> void:
+	## Each road runs from one province to another: pale earth between two lines of ink. One that is still being built is dashed.
+	if state == null or _zoom < ROADS_FROM:
+		return
+	var least := 1.6 / _zoom   ## Never too thin to see.
+	for edge: bool in [true, false]:
+		for road: Dictionary in state.roads.values():
+			var width: float = maxf(ROAD_WIDTHS[mini(road.level, ROAD_WIDTHS.size()) - 1], least)
+			var line := way(state.provinces[road.from], state.provinces[road.to])
+			_roads.draw_polyline(line, INK if edge else ROAD_COLOR, width + maxf(0.4, 1.4 / _zoom) if edge else width, true)
+	for country: Country in state.countries.values():
+		for province in country.provinces:
+			if province.public_work.get("kind", "") == "road":
+				var line := way(province, state.provinces[province.public_work.to])
+				for i in range(0, line.size() - 1, 2):
+					_roads.draw_line(line[i], line[i + 1], INK, maxf(0.7, least), true)
+
+
+static func way(from: Province, to: Province) -> PackedVector2Array:
+	## A gentle bend between two provinces, the same in both directions, in map units and following the ground.
+	var a := from.center if from.number < to.number else to.center
+	var b := to.center if from.number < to.number else from.center
+	var bend := (a + b) / 2.0 + (b - a).orthogonal() * (0.12 if (from.number + to.number) % 2 == 0 else -0.12)
+	var points := PackedVector2Array()
+	for i in 25:
+		var t := i / 24.0
+		points.append(lifted(a.lerp(bend, t).lerp(bend.lerp(b, t), t)))
+	return points
+
+
+func _draw_seat(spot: Vector2, capital: bool) -> void:
+	## A star for a capital and a square for a governor.
+	var points := PackedVector2Array()
+	if capital:
+		for i in 10:
+			points.append(spot + Vector2.UP.rotated(TAU * i / 10.0) * (9.0 if i % 2 == 0 else 4.0))
+	else:
+		points = PackedVector2Array([spot + Vector2(-6, -6), spot + Vector2(6, -6), spot + Vector2(6, 6), spot + Vector2(-6, 6)])
+	_names.draw_colored_polygon(points, Color("f0bb3c"))
+	points.append(points[0])
+	_names.draw_polyline(points, INK, 1.5, true)
+
+
+# --- Names ---
+
+func _draw_names() -> void:
+	_written.clear()
+	_words.queue_redraw()
+	if state == null:
+		return
+	var view := Rect2(Vector2.ZERO, size).grow(80.0)
+	if _zoom >= MARKS_FROM:
+		for province: Province in state.provinces.values():
+			var spot := middle_of(province)
+			if view.has_point(spot):
+				_draw_province(province, spot)
+	if _zoom >= NAMES_FROM or mode == "Sea presence":
+		for tile: String in state.sea_tiles:
+			var spot := to_screen(tile_middle(tile))
+			if view.has_point(spot):
+				_draw_tile(tile, spot)
+	for id: String in state.claims:
+		_draw_claim(middle_of(state.provinces[state.claims[id].province]), state.countries[id].color, state.claims[id].progress)
+	for id: String in state.battles:
+		_draw_swords(middle_of(state.provinces[id]) + Vector2(0, -66))
+	for id: String in state.revolts:
+		_draw_rising(middle_of(state.provinces[id]) + Vector2(0, -12))
+	if _zoom < NAMES_FROM:
+		for country: Country in state.countries.values():
+			if not country.provinces.is_empty():
+				_draw_country(country)
+
+
+func _draw_province(province: Province, spot: Vector2) -> void:
+	var named := _zoom >= NAMES_FROM
+	if province.has_seat or (province.owner != "" and state.countries[province.owner].capital == province.id):
+		_draw_seat(spot + Vector2(0, -26 if named else -16), not province.has_seat)
+	if named:
+		var font_size := 17 if province.owner != "" else 14
+		_write(_font, spot + Vector2(0, -7), province.name, font_size)
+		if _zoom >= 1.9:
+			_write(get_theme_default_font(), spot + Vector2(0, 10), Style.number(province.population()), 12)
+
+
+func _draw_tile(tile: String, spot: Vector2) -> void:
+	var start := spot + Vector2(-150, 5)
+	_written.append([_font, start, state.sea_tiles[tile].name, 300, 15, 4, Color(0.86, 0.94, 0.98, 0.6), SEA_LANE])
+
+
+func _draw_swords(middle: Vector2) -> void:
+	## A battle.
+	_names.draw_circle(middle, 13.0, PAPER)
+	_names.draw_arc(middle, 13.0, 0.0, TAU, 32, Color("c8281e"), 2.0, true)
+	for side: float in [-1.0, 1.0]:
+		_names.draw_line(middle + Vector2(7 * side, -7), middle + Vector2(-7 * side, 7), INK, 2.5, true)
+		_names.draw_line(middle + Vector2(-6 * side, 1), middle + Vector2(-1 * side, 6), INK, 2.0, true)
+
+
+func _draw_rising(foot: Vector2) -> void:
+	## A red flag over a province in revolt.
+	_names.draw_line(foot, foot + Vector2(0, -30), INK, 3.0)
+	_names.draw_colored_polygon(PackedVector2Array([foot + Vector2(1, -30), foot + Vector2(27, -23), foot + Vector2(1, -14)]), Color("c8281e"))
+	_names.draw_polyline(PackedVector2Array([foot + Vector2(1, -30), foot + Vector2(27, -23), foot + Vector2(1, -14)]), INK, 1.5)
+
+
+func _draw_claim(spot: Vector2, color: Color, progress: float) -> void:
+	## A ring in the colours of the nation that claims this land. It closes as the claim nears its end.
+	var middle := spot + Vector2(-34, -10)
+	_names.draw_circle(middle, 10.0, PAPER)
+	_names.draw_arc(middle, 9.0, 0.0, TAU, 32, INK, 6.0, true)
+	_names.draw_arc(middle, 9.0, -TAU / 4.0, -TAU / 4.0 + TAU * clampf(progress, 0.03, 1.0), 32, color, 4.0, true)
+
+
+func _draw_country(country: Country) -> void:
+	## Written across the largest connected part of the country.
+	var land := _largest_part(country)
+	var middle := Vector2.ZERO
+	var box := Rect2(land[0].center, Vector2.ZERO)
+	for province in land:
+		middle += province.center / land.size()
+		box = box.expand(province.center)
+	var words := country.map_name
+	var font_size := clampi(int((box.size.x + 90.0) * _zoom / words.length() * 1.9), 15, 34)
+	var shift := -12.0 if _zoom >= MARKS_FROM else 0.0
+	if land.size() == 1:
+		shift = 18.0 + 8.0 * _zoom   ## Too small to write on, so the name goes underneath.
+	_write(_caps, to_screen(lifted(middle)) + Vector2(0, shift), words, font_size)
+
+
+func _largest_part(country: Country) -> Array[Province]:
+	var seen := {}
+	var best: Array[Province] = []
+	for start in country.provinces:
+		if seen.has(start):
+			continue
+		var part: Array[Province] = [start]
+		seen[start] = true
+		var next := 0
+		while next < part.size():
+			for neighbour in part[next].neighbours:
+				var place: Province = state.provinces[neighbour]
+				if place.owner == country.id and not seen.has(place):
+					seen[place] = true
+					part.append(place)
+			next += 1
+		if part.size() > best.size():
+			best = part
+	return best
+
+
+func _write(font: Font, middle: Vector2, text: String, font_size: int) -> void:
+	var start := middle + Vector2(-200, font_size * 0.33)
+	_written.append([font, start, text, 400, font_size, 5, PAPER, INK])
+
+
+func _draw_words() -> void:
+	for line in _written:
+		_words.draw_string_outline(line[0], line[1], line[2], HORIZONTAL_ALIGNMENT_CENTER, line[3], line[4], line[5], line[6])
+		_words.draw_string(line[0], line[1], line[2], HORIZONTAL_ALIGNMENT_CENTER, line[3], line[4], line[7])
+
+
+# --- Units ---
+
+func _draw_units() -> void:
+	_unit_spots.clear()
+	if state == null:
+		return
+	for id in state.countries[state.player].rally_points:
+		_draw_flag(middle_of(state.provinces[id]))
+	var totals := {}
+	for unit: ArmyUnit in state.units.values():
+		totals[_place_of(unit)] = totals.get(_place_of(unit), 0) + 1
+	var here := {}   ## province or sea tile -> units already drawn there
+	for unit: ArmyUnit in state.units.values():
+		var place := _place_of(unit)
+		var count: int = here.get(place, 0)
+		here[place] = count + 1
+		var middle := to_screen(tile_middle(place)) if unit.tile != "" else middle_of(state.provinces[place])
+		var corner := middle + Vector2(-mini(totals[place], 5) * 18 + (count % 5) * 36, -50 - floori(count / 5.0) * 26)
+		var spot := Rect2(corner, Vector2(32, 22))
+		if unit.tile != "":
+			_draw_hull(spot)
+		_unit_spots[unit.id] = spot
+		if not unit.route.is_empty():
+			var target := middle_of(state.provinces[unit.route[0]])
+			_units.draw_dashed_line(spot.get_center(), target, SEA_LANE if unit.at_sea or unit.by_sea_next(state) else INK, 2.0, 8.0)
+			if not unit.at_sea:
+				var whole := MarchingMechanic.days_between(state, unit.province(), unit.route[0])
+				var progress: float = 1.0 - unit.days_left / float(whole) if unit.days_left > 0 else 0.0
+				_units.draw_circle(spot.get_center().lerp(target, progress), 6.0, INK)
+				_units.draw_circle(spot.get_center().lerp(target, progress), 4.0, Color.WHITE)
+		_units.draw_rect(spot, Color(state.cultures[unit.pop.culture].color).darkened(0.25))
+		_units.draw_rect(spot, Color.WHITE if unit.id == selected_unit else Color.BLACK, false, 3.0 if unit.id == selected_unit else 1.5)
+		_units.draw_string(get_theme_default_font(), spot.position + Vector2(0, 16), str(roundi(unit.pop.size)), HORIZONTAL_ALIGNMENT_CENTER, spot.size.x, 13)
+		if ArmyMechanic.kind(state, unit).category == "supply":   ## A band along the top marks supply units.
+			_units.draw_rect(Rect2(spot.position, Vector2(spot.size.x, 5)), Color("d9b45b"))
+		if unit.country != state.player:   ## A bar in the nation's colour, with a red edge for enemies.
+			_units.draw_rect(Rect2(spot.position + Vector2(0, 17), Vector2(spot.size.x, 5)), state.countries[unit.country].color)
+			if WarMechanic.at_war(state, unit.country, state.player):
+				_units.draw_rect(spot, Color("e02b20"), false, 2.5)
+		if unit.tile != "" and NavyMechanic.is_ship(state, unit) and not unit.voyage.is_empty():
+			_units.draw_dashed_line(spot.get_center(), to_screen(tile_middle(unit.voyage.back())), SEA_LANE, 2.0, 8.0)
+		if unit.mustering > 0:
+			_units.draw_rect(spot, Color(1, 1, 1, 0.45))
+
+
+func _place_of(unit: ArmyUnit) -> String:
+	return unit.tile if unit.tile != "" else unit.province()
+
+
+func _draw_hull(spot: Rect2) -> void:
+	## A ship under everything at sea.
+	var left := spot.position + Vector2(-5, 23)
+	_units.draw_colored_polygon(PackedVector2Array([left, left + Vector2(42, 0), left + Vector2(35, 10), left + Vector2(7, 10)]), Color("6b4423"))
+	_units.draw_polyline(PackedVector2Array([left, left + Vector2(42, 0), left + Vector2(35, 10), left + Vector2(7, 10), left]), INK, 1.5)
+
+
+func _draw_flag(spot: Vector2) -> void:
+	## A rally point.
+	var foot := spot + Vector2(26, 2)
+	_units.draw_line(foot, foot + Vector2(0, -26), INK, 2.5)
+	_units.draw_colored_polygon(PackedVector2Array([foot + Vector2(0, -26), foot + Vector2(18, -20), foot + Vector2(0, -13)]), Color("c03a2b"))

@@ -1,0 +1,17 @@
+{
+  "_help": "The roads that stand when a new game begins. from and to: two provinces that are neighbours. level: 1 for the lowest road in public_works.json, and so on. Any province can have roads to several neighbours.",
+  "roads": [
+    {"from": "port_merrow", "to": "aldermoor", "level": 1},
+    {"from": "port_merrow", "to": "saltreach", "level": 1},
+    {"from": "veshkar", "to": "tamavesh", "level": 2},
+    {"from": "veshkar", "to": "suravel", "level": 1},
+    {"from": "veshkar", "to": "vesharat", "level": 1},
+    {"from": "tamavesh", "to": "suravel", "level": 1},
+    {"from": "tolum", "to": "matlapan", "level": 1},
+    {"from": "tolum", "to": "itzamel", "level": 2},
+    {"from": "itzamel", "to": "quetzin", "level": 1},
+    {"from": "port_royan", "to": "belle_indigue", "level": 1},
+    {"from": "ikarra_fires", "to": "kanoweh", "level": 1},
+    {"from": "nahura", "to": "canuri", "level": 1}
+  ]
+}

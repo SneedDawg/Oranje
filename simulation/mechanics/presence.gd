@@ -1,0 +1,144 @@
+class_name PresenceMechanic
+extends RefCounted
+## How much of the traffic, charts and pilots in each sea tile belong to each nation, from 0 to 1.
+## It comes from harbour works, coastal people, merchants and patrols, fades with distance and is cut by rivals.
+## A nation's control crosses its own waters quickly and strange waters slowly. See "seas" in rules.json.
+
+
+static func run(state: GameState) -> void:
+	var strengths := strengths_of_all(state)
+	var step: float = state.rules.seas.monthly_change
+	for country: String in state.countries:
+		var targets := targets_of(state, country, strengths)
+		var now: Dictionary = state.presence.get_or_add(country, {})
+		for tile: String in state.sea_tiles:
+			now[tile] = move_toward(now.get(tile, 0.0), targets.get(tile, 0.0), step)
+	state.sea_days.clear()
+
+
+static func settle(state: GameState) -> void:
+	## At the start of a game every nation already has its proper presence.
+	var strengths := strengths_of_all(state)
+	for country: String in state.countries:
+		state.presence[country] = targets_of(state, country, strengths)
+	state.sea_days.clear()
+
+
+static func of(state: GameState, country: String, tile: String) -> float:
+	return state.presence.get(country, {}).get(tile, 0.0)
+
+
+# --- Where it comes from ---
+
+static func strengths_of_all(state: GameState) -> Dictionary:
+	var result := {}
+	for country: Country in state.countries.values():
+		result[country.id] = strengths(state, country)
+	return result
+
+
+static func strengths(state: GameState, country: Country) -> Dictionary:
+	## Tile -> strength before rivals are counted. It can pass 1: more works always help to outweigh a rival.
+	var result := {}
+	var fade: float = state.rules.seas.halves_over
+	for province in country.provinces:
+		var port := Seas.port(state, province.id)
+		if port == "":
+			continue
+		var source := from_coast(state, province)
+		for tile: String in state.sea_far[port]:
+			var share: float = source * pow(0.5, state.sea_far[port][tile] / fade)
+			if share >= 0.005:
+				result[tile] = result.get(tile, 0.0) + share
+	for unit in state.units_of(country.id):
+		if NavyMechanic.on_patrol(state, unit):
+			for tile: String in state.sea_far[unit.tile]:
+				var share: float = state.war_rules.sea.presence * unit.hull * pow(0.5, state.sea_far[unit.tile][tile] / fade)
+				if share >= 0.005:
+					result[tile] = result.get(tile, 0.0) + share
+	return result
+
+
+static func from_coast(state: GameState, province: Province) -> float:
+	## What one coastal province adds in its own tile.
+	var rules: Dictionary = state.rules.seas
+	var merchants := 0.0
+	for pop in province.pops:
+		if pop.pop_class == "merchants":
+			merchants += pop.size
+	return rules.any_coast + Seas.harbour(state, province.id).presence \
+		+ minf(rules.most_from_people, province.population() / 1000.0 * rules.per_1000_people + merchants / 100.0 * rules.per_100_merchants)
+
+
+static func targets_of(state: GameState, country: String, strengths_by_country: Dictionary) -> Dictionary:
+	## Tile -> where presence is heading once rivals have taken their part.
+	var own: Dictionary = strengths_by_country[country]
+	var result := {}
+	for tile: String in own:
+		var rivals := 0.0
+		for other: String in strengths_by_country:
+			if other != country:
+				rivals += strengths_by_country[other].get(tile, 0.0) * contest(state, country, other)
+		result[tile] = minf(own[tile], 1.0) * own[tile] / maxf(own[tile] + rivals, 0.001)
+	return result
+
+
+static func contest(state: GameState, country: String, other: String) -> float:
+	## How much a rival's strength counts against you. An enemy counts twice.
+	return state.rules.seas.contest * (2.0 if WarMechanic.at_war(state, country, other) else 1.0)
+
+
+# --- What it does ---
+
+static func slowness(state: GameState, country: String, tile: String) -> float:
+	## How many times longer than an ordinary voyage it takes officials to cross.
+	var slow: float = lerpf(state.rules.seas.slowest, 1.0, of(state, country, tile))
+	return slow * state.war_rules.sea.blockaded_slowness if NavyMechanic.is_blockaded(state, country, tile) else slow
+
+
+static func days_between(state: GameState, country: String, from: String, to: String) -> float:
+	## Days for officials to sail between two coasts, without loading.
+	var start := Seas.port(state, from)
+	var end := Seas.port(state, to)
+	var units := Seas.to_port(state, from) * slowness(state, country, start) + Seas.to_port(state, to) * slowness(state, country, end)
+	units += _easiest_ways(state, country, start).get(end, INF)
+	# Ships do not really pass through the middle of every tile, so this is measured against the true distance.
+	var by_tiles := Seas.to_port(state, from) + Seas.far(state, start, end) + Seas.to_port(state, to)
+	return units * minf(1.0, Routes.at_sea(state, from, to) / maxf(by_tiles, 1.0)) / state.rules.travel.sea_units_a_day
+
+
+static func _easiest_ways(state: GameState, country: String, start: String) -> Dictionary:
+	## Tile -> map units from the start, with strange waters counted as longer. Kept until presence changes.
+	var known: Dictionary = state.sea_days.get_or_add(country, {})
+	if known.has(start):
+		return known[start]
+	var units := {start: 0.0}
+	var open := {start: true}
+	while not open.is_empty():
+		var here := ""
+		for tile: String in open:
+			if here == "" or units[tile] < units[here]:
+				here = tile
+		open.erase(here)
+		var slow := slowness(state, country, here)
+		for next: String in state.sea_tiles[here].neighbours:
+			var total: float = units[here] + state.sea_tiles[here].neighbours[next] * (slow + slowness(state, country, next)) / 2.0
+			if total < units.get(next, INF):
+				units[next] = total
+				open[next] = true
+	known[start] = units
+	return units
+
+
+static func with_harbour(state: GameState, country: Country, province: Province) -> Dictionary:
+	## The control every province would come to have if the harbour here were one level better.
+	var before: Dictionary = state.presence[country.id]
+	var known: Dictionary = state.sea_days
+	state.sea_days = {}
+	province.harbour += 1
+	state.presence[country.id] = targets_of(state, country.id, strengths_of_all(state))
+	var control := ControlMechanic.targets_of(state, country)
+	province.harbour -= 1
+	state.presence[country.id] = before
+	state.sea_days = known
+	return control

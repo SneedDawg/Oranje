@@ -1,0 +1,467 @@
+{
+  "_help": "What the encyclopedia says about each nation before the game begins. One entry for each country in countries.json. called: its other name. government: how it is ruled. story: how it came to be. timeline: years before the game starts, oldest first. neighbours: what its people say about other countries. Changing any of this changes only what players read.",
+  "nations": {
+    "merrow": {
+      "called": "the Commonwealth",
+      "government": "A Council of twenty-four, chosen by those who own land or money, sits in Port Merrow under a charter from the crown of Estmere. Charter and Council disagree on who may overrule whom. So far each side has been careful not to find out.",
+      "story": "Merrow began as a debt. The Estmere merchants who paid for the first three ships expected silver, got mud and grain, and spent thirty years trying to be paid back. The settlers learned to keep very good accounts. When the lowland farms outgrew the port, the two quarrelled over who should feed whom, and settled it by founding a government neither side liked. Highfell joined for the protection of its silver roads. Saltreach did not join at all: it was added.",
+      "timeline": [
+        {
+          "year": 1592,
+          "text": "Three ships from Estmere land at a river mouth on the Wennatok coast. Of 310 passengers, 140 live through the winter, most of them on Wennatok fish."
+        },
+        {
+          "year": 1598,
+          "text": "A fever that the settlers barely notice empties the Wennatok villages from the river to the forest. Aldermoor is ploughed on what had been their gardens."
+        },
+        {
+          "year": 1607,
+          "text": "Ostren prospectors, too late for river land, climb into Highfell and find iron. Silver follows two years later, and lawyers a year after that."
+        },
+        {
+          "year": 1621,
+          "text": "The Port and the farms agree to share one Council and one granary. This is the founding of the Commonwealth, and the first recorded argument about the granary."
+        },
+        {
+          "year": 1628,
+          "text": "Saltreach, Veshari land since before anyone counted, is annexed after a dispute over salt duties. Its headmen are promised their estates and their courts. They keep the estates."
+        },
+        {
+          "year": 1633,
+          "text": "The first ship of Kassenka captives is sold at Saltreach. The Council taxes the sale and records no debate."
+        },
+        {
+          "year": 1641,
+          "text": "Civil war in Estmere. Merrow sells grain to both armies and declares its deepest concern for each."
+        },
+        {
+          "year": 1649,
+          "text": "The Council votes that the Commonwealth is old enough to govern itself in everything but name, and leaves a blank in the minutes for what the name should be."
+        }
+      ],
+      "neighbours": {
+        "concord": "They call us cousins and mean it as an accusation.",
+        "new_armance": "They have more forts than wells. One should ask what the forts are for.",
+        "ikarra": "They sent a belt of beads when the Council was founded. Nobody wrote down what we promised in return.",
+        "vesh": "They still list Saltreach among their provinces."
+      }
+    },
+    "concord": {
+      "called": "the Common Accord",
+      "government": "Every town meets yearly, and every householder may speak and most do. The towns send speakers to a common Assembly. Land is granted to whole towns, which share it out among their families. There are no lords, and the word is an insult.",
+      "story": "Concord is what was left of an army. In Estmere's civil war the regiments that beat the king's men asked what they had fought for, printed the answer, and were crushed by the generals they had made. The survivors were offered pardon or exile. They chose exile, took the printing press, and sailed past every colony that would have hanged them until the sea ran out of flags. The Ikarran village at the landing place asked them who their chief was. It took the Assembly nine days to answer that there was none, by which time the Ikarrans had stopped worrying about them.",
+      "timeline": [
+        {
+          "year": 1641,
+          "text": "War begins in Estmere between the crown and its parliament. The common soldiers begin electing speakers."
+        },
+        {
+          "year": 1645,
+          "text": "The crown is brought to terms. The soldiers' demand for an end to lords is read aloud, admired for its spelling, and refused."
+        },
+        {
+          "year": 1646,
+          "text": "The last regiments to hold out are broken at Harrow Down. Their pamphlets outlive them and are burned in four towns."
+        },
+        {
+          "year": 1647,
+          "text": "Eleven ships leave with 900 people, one press and no charter. They pass the Narrows at night without paying Merrow or Verhaven."
+        },
+        {
+          "year": 1647,
+          "text": "New Accord is founded on land lent by an Ikarran village. The loan has no end date, which both sides consider a courtesy."
+        },
+        {
+          "year": 1648,
+          "text": "The first runaway servants arrive from Merrow. The Assembly votes that nobody can be owned, then votes on whether that needed a vote."
+        },
+        {
+          "year": 1649,
+          "text": "Estmere declares Concord an unlawful gathering. Concord prints the declaration and sells it."
+        }
+      ],
+      "neighbours": {
+        "merrow": "Good people with bad landlords.",
+        "new_armance": "A prison with a cathedral.",
+        "ikarra": "They lent us the ground we stand on. We try to deserve it.",
+        "verhaven": "They would sell us the rope and ask what it was for."
+      }
+    },
+    "karsholm": {
+      "called": "the King's Northern Colony",
+      "government": "A governor from Karsholm holds the king's seal. Everything that matters is decided at the spring meeting of the shareholding families, which he is invited to attend.",
+      "story": "Karsholm sent its colony for ship timber, because Karsholm had already burned most of its own. The first governor built a wharf, a church and a sawmill, in the order he was told, and then froze to death waiting for a roof. His successors learned to begin with the roof. The colony has grown a farm at a time ever since, pays its debts early, and is so quiet that the king once forgot it for six years. Those are remembered as the good years.",
+      "timeline": [
+        {
+          "year": 1350,
+          "text": "By their own account, Hvalder whalers winter on the outer islands. Karsholm accepts this story when it helps a land claim and doubts it otherwise."
+        },
+        {
+          "year": 1611,
+          "text": "The king's ships land at Kongshavn with axes, saws and no spare blankets."
+        },
+        {
+          "year": 1612,
+          "text": "Ikarran traders sell the survivors furs at a price the colony still calls robbery and the Ikarrans call mercy."
+        },
+        {
+          "year": 1619,
+          "text": "The sawmill at Nordvik cuts its first mast. Half the masts in the Northsea will come from here within twenty years."
+        },
+        {
+          "year": 1626,
+          "text": "War in the Old World. No ship comes from Karsholm for six years. The families set up the spring meeting and find they manage well."
+        },
+        {
+          "year": 1632,
+          "text": "A new governor arrives, apologises for the delay and asks for the back taxes. He is given dinner."
+        },
+        {
+          "year": 1644,
+          "text": "Grauskov is cleared on the ridge. Neighbouring Wennatok villages, already half empty, move south without a treaty."
+        }
+      ],
+      "neighbours": {
+        "merrow": "They have our cousins in their mines and pay them late.",
+        "ikarra": "Hard bargains, kept exactly. The best neighbours in the world.",
+        "verhaven": "They buy our timber, build ships, and use them to undercut our timber.",
+        "new_armance": "Too warm. It affects the judgement."
+      }
+    },
+    "verhaven": {
+      "called": "the Honourable Company",
+      "government": "Seventeen directors in Verhaven, elected by shareholders, appoint a Factor-General. He may make war, coin and treaties, as long as they appear in the accounts under the right heading.",
+      "story": "The Verhaven Company is not a country and says so whenever a country might be blamed. Its charter lets it hold land only where trade requires it, and trade has required a string of islands and one bank of the Narrows. The Taruay who lived on the islands were paid for the first, partly paid for the second, and not consulted on the rest. Shareholders were told of empty isles with excellent soil. The Company welcomes any faith and any flag, and buys captives by the shipload to cut its cane. Its own preachers have noticed the difficulty. The directors have thanked them for their letters.",
+      "timeline": [
+        {
+          "year": 1602,
+          "text": "Verhaven's merchants pool their ships under one charter, chiefly to stop sinking one another."
+        },
+        {
+          "year": 1609,
+          "text": "The Company buys Schapeneiland from its Taruay headmen for tools and cloth, and builds Nieuw Verhaven on the next island south without buying it. The headmen believe they have rented out a beach."
+        },
+        {
+          "year": 1614,
+          "text": "Zoutmonde is built on the south bank of the Narrows. Every ship into the Middle Sea now passes the Company's guns, and most stop to buy something."
+        },
+        {
+          "year": 1617,
+          "text": "The Taruay rise on Suikerbaai. The Company's report calls it a labour shortage."
+        },
+        {
+          "year": 1623,
+          "text": "A trading post on the Denkari coast begins to supply captives for the cane fields. The dividend that year is 22 parts in the hundred."
+        },
+        {
+          "year": 1631,
+          "text": "Kedmar families expelled from Castara are allowed to settle and build a school. Their cousins in other ports are worth more than a fleet."
+        },
+        {
+          "year": 1646,
+          "text": "Eleven unlit ships slip past the fort by night. The gunner's explanation, that they looked poor, is accepted."
+        }
+      ],
+      "neighbours": {
+        "merrow": "A sound customer with an inflated idea of charters.",
+        "vesh": "The king will not sell. Everyone sells. It is only a question of the year.",
+        "sahvar": "They own the most valuable ditch in the world and refuse to dig it.",
+        "concord": "No credit."
+      }
+    },
+    "new_armance": {
+      "called": "the Crown's Province Overseas",
+      "government": "The King of Armance rules through a governor, a bishop and an intendant, who are chosen so that they will spy on each other. It works well, and little else gets done.",
+      "story": "Armance came late and came with a map. The best harbours were marked as blanks labelled 'to be granted', and the Veshari farming them were not marked at all. In four summers the governor's regiments took five provinces' worth of coast from Vesh, and in the fifth they discovered that the sugar would not plant itself. The answer was to seize labour from the Veshari, then to buy it from across the ocean. Fewer than one person in four here is Armancel. The law is written by people who know that number and never say it.",
+      "timeline": [
+        {
+          "year": 1618,
+          "text": "Governor de Royan lands with 600 soldiers and names the harbour after himself, pending the king's approval."
+        },
+        {
+          "year": 1627,
+          "text": "The War of the Burnt Cane begins. Vesh fires its own coastal fields so that the regiments will find nothing to eat."
+        },
+        {
+          "year": 1631,
+          "text": "The Peace of Belle Indigue. Vesh gives up the coast. Its envoy signs with the date and the words 'for now'."
+        },
+        {
+          "year": 1636,
+          "text": "The Ordinance of Persons sorts the whole population into ranks by descent. It has 61 articles, 40 of them exceptions for particular families."
+        },
+        {
+          "year": 1639,
+          "text": "The islands are planted with sugar and cotton. The Taruay leave by night for the steep islands, taking the pilots with them."
+        },
+        {
+          "year": 1643,
+          "text": "Mavundi soldiers sold after a lost battle seize Sainte-Aure for eleven days. The governor's report says three."
+        },
+        {
+          "year": 1648,
+          "text": "Work starts on a cathedral meant to be seen from the sea. The treasury can be seen through already."
+        }
+      ],
+      "neighbours": {
+        "vesh": "A defeated enemy that has not been told.",
+        "merrow": "Shopkeepers. One does not hate them, one merely owes them money.",
+        "concord": "Their pamphlets are worth forty lashes here, and sell out.",
+        "verhaven": "They sell us captives, sugar moulds and advice. We need two of the three."
+      }
+    },
+    "lantern": {
+      "called": "the Hospital",
+      "government": "Knights and physicians of every Old World nation elect a Grand Master for life. They swear off marriage, property and their former kings. The third oath is the one that gets tested.",
+      "story": "The Order is four centuries old and has lost every home it ever had. It began as a hospital on a pilgrim road in the Old World, took up arms because the road was dangerous, grew rich because pilgrims left it money, and was thrown out by three kings in turn because it had grown rich. Its last house fell to creditors. In 1609, Estmere, Verhaven, Karsholm and Armance found that none of them would let another hold the rock in the middle of the Middle Sea. So they gave it to the only people all four had already ruined. The Brothers lit the tower, opened a hospital and have treated the wounded of every side since. Every ship that steers by the tower pays a fiftieth of its cargo, every Old World court sends a little money and its least useful sons, and a surprising number of the sons turn out to be useful.",
+      "timeline": [
+        {
+          "year": 1248,
+          "text": "Nine knights and a physician open a hospital beside a pilgrim road. The physician, a woman, does most of the work and is left out of the paintings."
+        },
+        {
+          "year": 1301,
+          "text": "The physician, whose name was Orlane, is declared a saint and the hospital is named after her, by way of apology."
+        },
+        {
+          "year": 1390,
+          "text": "The Order holds forty castles and lends money to kings. This is generally agreed to have been the mistake."
+        },
+        {
+          "year": 1562,
+          "text": "The last of its Old World houses is seized for debt. The library is saved. The silver is not."
+        },
+        {
+          "year": 1609,
+          "text": "By the Treaty of the Four Flags the Order receives the rock, on condition that it keep a light for all ships and make war on none of the signatories."
+        },
+        {
+          "year": 1617,
+          "text": "Taruay families fleeing Suikerbaai are sheltered in the hospital. The Company sends a bill. It is framed."
+        },
+        {
+          "year": 1631,
+          "text": "The wounded of both sides of the War of the Burnt Cane lie in one ward. Two of them later become Brothers."
+        },
+        {
+          "year": 1645,
+          "text": "No recruits come during Estmere's civil war. For the first time the Order buries more knights than it swears in."
+        }
+      ],
+      "neighbours": {
+        "verhaven": "They ask each year what the rock would cost.",
+        "new_armance": "Half of our officers were born there. None of them wish to go back.",
+        "sahvar": "The only other people here who live by being needed."
+      }
+    },
+    "vesh": {
+      "called": "the Salt Throne",
+      "government": "The crown rules from Veshkar with a council of river lords, whose sons are educated at court, where the crown can see them.",
+      "story": "Vesh was a kingdom when Estmere was a ford. Its kings rose by controlling salt, then the granaries that salt fish filled, then everyone who ate. Twice they have seen strangers land with flags. The Castaran colony they watched, taxed and at last pushed into the sea, and concluded that settlers were a problem that time would solve. They were slow to notice that the next ones brought ploughs. In 1631 King Oravesh the Fourth signed away the western coast to New Armance to save the river valleys, and is said to have read the list of lost villages aloud every new year until he died. His granddaughter has continued the reading. She has also begun buying muskets.",
+      "timeline": [
+        {
+          "year": 1120,
+          "text": "By the king lists, Vesh the First unites the salt towns. The lists give him a reign of ninety years and three deaths."
+        },
+        {
+          "year": 1385,
+          "text": "The royal granaries are founded after a six-year drought. No king has dared to leave them empty since."
+        },
+        {
+          "year": 1494,
+          "text": "Castaran ships land on the southern shore looking for silver. The court receives them politely and doubles the price of fish."
+        },
+        {
+          "year": 1524,
+          "text": "The last Castaran fort surrenders for want of food. Many of its people are allowed to stay, and their horses are not returned."
+        },
+        {
+          "year": 1601,
+          "text": "A plague carried from the ports kills a quarter of Veshkar, the crown prince among them."
+        },
+        {
+          "year": 1627,
+          "text": "New Armance attacks the western coast. The crown burns its own cane and holds the rivers for four years."
+        },
+        {
+          "year": 1631,
+          "text": "The Peace of Belle Indigue. The coast is lost, the valleys are kept, and the river lords have been asked for new taxes ever since."
+        },
+        {
+          "year": 1647,
+          "text": "Queen Tamaresh takes the throne at nineteen and has the war maps brought up from the cellar."
+        }
+      ],
+      "neighbours": {
+        "new_armance": "They are living in our house. We have not forgotten the address.",
+        "merrow": "They took Saltreach with paper instead of cannon. It is still taken.",
+        "sahvar": "Our younger brothers. They charge us for the visit.",
+        "nahuri": "They steal horses that we stole first."
+      }
+    },
+    "tolume": {
+      "called": "the Five Councils",
+      "government": "Five cities, five councils and one treaty, which each city has carved in stone with small differences. A shared council meets in Tolum to argue about them.",
+      "story": "There were once nineteen Tolume cities, and the five that remain all have a theory about the other fourteen. Drought is mentioned, and war, and pride, usually another city's. What survived was a habit of balance: whenever one city grows too strong, the other four discover a common heritage. They have applied the same method to foreigners. Merrow holds a trading right in Itzamel that Verhaven believes it bought in Tolum, and both hold a document promising that Armance will get neither. All three documents are genuine.",
+      "timeline": [
+        {
+          "year": 410,
+          "text": "The oldest dated stone in Tolum records a ball game, its score and a complaint about the score."
+        },
+        {
+          "year": 1080,
+          "text": "The dry century begins. Over four generations, fourteen cities are left to the forest."
+        },
+        {
+          "year": 1260,
+          "text": "The League of Five is sworn at Tolum. The oath forbids any city to call itself first. All five use a different word for it."
+        },
+        {
+          "year": 1498,
+          "text": "A Castaran captain demands gold from Itzamel. He is shown the drains instead, at length, and leaves."
+        },
+        {
+          "year": 1583,
+          "text": "Fever crosses the northern shore. Xochitar loses half its people and has never refilled its terraces."
+        },
+        {
+          "year": 1615,
+          "text": "Verhaven and Merrow both win exclusive trading rights. The celebrations are held on the same day in different cities."
+        },
+        {
+          "year": 1638,
+          "text": "A dispute over a ball court closes the road between Tolum and Quetzin for two years. Foreign merchants pay to reopen it."
+        }
+      ],
+      "neighbours": {
+        "verhaven": "They think that they are the clever ones. We encourage it.",
+        "merrow": "They read contracts carefully. This is new, and tiring.",
+        "ikarra": "They sent word of every ship before the ship arrived.",
+        "vesh": "A kingdom is what happens to people who have only one city."
+      }
+    },
+    "ikarra": {
+      "called": "the Seven Fires",
+      "government": "Clan mothers name the chiefs of seven nations, and the chiefs sit together at the great fire. A decision needs every nation's consent. This is slow, and has never been reversed.",
+      "story": "The seven nations of Ikarra fought one another for so long that nobody could remember the first injury. The story says that a woman named Senowe walked between the camps, collected a burning stick from each, and refused to let anyone cook until they had sat down around the one fire she made. That fire has not gone out. The Confederacy was built to stop its own wars and proved good at stopping others. When ships came, runners had already described them. Ikarra has sold the newcomers furs, taught them maize and taken in their runaways, and it has noticed that every treaty line moves inland and never back.",
+      "timeline": [
+        {
+          "year": 1451,
+          "text": "The seven fires are joined, in the year when the sun went dark at midday. All seven nations agree on that, if on nothing else in the story."
+        },
+        {
+          "year": 1599,
+          "text": "Fever from the coast reaches the lakes. Villages adopt the orphans of other nations until few can say which nation they were born to."
+        },
+        {
+          "year": 1612,
+          "text": "Ikarran traders find the Karsholm settlers starving and sell them food. The elders debate the decision for forty years."
+        },
+        {
+          "year": 1621,
+          "text": "A belt of white and purple beads is sent to Merrow's new Council: two boats, side by side, neither steering the other."
+        },
+        {
+          "year": 1634,
+          "text": "Settlers clear Wendlow, on the Ikarran side of what the belt was meant to show."
+        },
+        {
+          "year": 1647,
+          "text": "One village lends the Concord exiles its spare land, on the ground that people with no chief could do little harm."
+        },
+        {
+          "year": 1649,
+          "text": "The great fire asks for the first time whether the seven nations should answer the settlers with one voice, and with how many muskets."
+        }
+      ],
+      "neighbours": {
+        "merrow": "They keep the belt in a glass case. It was meant to be read.",
+        "karsholm": "They pay what they owe and stay where they are.",
+        "concord": "They talk before deciding. Someone must have raised them well.",
+        "tolume": "They sell the same field to three buyers. We admire it from a distance."
+      }
+    },
+    "nahuri": {
+      "called": "the Autumn Meeting",
+      "government": "For most of the year each band governs itself. At the autumn meeting in Nahura they settle quarrels, choose a speaker and renew the League, or do not.",
+      "story": "The Nahuri tell their history by winters, and each winter is named for the one thing worth remembering. They followed the herds on foot until the Winter of Large Dogs, when Castaran horses came up from the south coast. Within one lifetime the plains were a third of the size they had been. Bands that had never met now quarrelled every month, so they began to meet on purpose, once a year, to get it over with. Vesh has claimed the plains four times and sent surveyors twice. The second party came home on foot, well fed, and without its instruments.",
+      "timeline": [
+        {
+          "year": 1190,
+          "text": "The oldest painted hide shows the Winter of No Snow. It is still used to win arguments about the weather."
+        },
+        {
+          "year": 1420,
+          "text": "The mountain empire of the Illacan builds a road to the edge of the plains, looks at them, and stops."
+        },
+        {
+          "year": 1526,
+          "text": "The Winter of Large Dogs. Horses from the ruined Castaran colony reach the plains."
+        },
+        {
+          "year": 1571,
+          "text": "The first autumn meeting is held at Nahura after a year in which eleven bands fought over one river."
+        },
+        {
+          "year": 1603,
+          "text": "The Winter of Empty Tents. Sickness comes with traded blankets, and three bands join into one."
+        },
+        {
+          "year": 1622,
+          "text": "Saltpetre is found at Saltpan Nahur. Foreigners who had never heard of the League send it presents."
+        },
+        {
+          "year": 1640,
+          "text": "A Veshari tax collector is adopted by the Red Creek band and declines to be rescued."
+        }
+      ],
+      "neighbours": {
+        "vesh": "They count the grass and call it theirs.",
+        "sahvar": "Good prices, small portions.",
+        "new_armance": "They build walls and then wonder what is outside.",
+        "verhaven": "They asked who owns the saltpetre. We said winter does."
+      }
+    },
+    "sahvar": {
+      "called": "the Gate",
+      "government": "A Harbour Council of the carrying families, led by a Gatekeeper who holds the keys to the toll house. There is no gate. There has never been a gate, and the key is very large.",
+      "story": "Three days' walk separates the Middle Sea from the eastern ocean, and for eight hundred years Sahvari porters have been those three days. Every empire has wanted the crossing and none has kept it, because an occupied road carries nothing. Vesh ruled Sahvar for sixty years and gave it up as a bad investment. Since the ships came the packs have grown heavier and the questions stranger. Engineers from Verhaven and Armance arrive dressed as botanists. Sahvar shows them the swamp, the fever ward and the hardest rock on the isthmus, and sends word to the other about who has been asking.",
+      "timeline": [
+        {
+          "year": 860,
+          "text": "The first toll is recorded, on a string of knots: eleven loads of salt, one of feathers, and a fine for shouting."
+        },
+        {
+          "year": 1310,
+          "text": "Vesh conquers Sahvar and orders the porters to carry for free. Trade across the isthmus stops within the month."
+        },
+        {
+          "year": 1370,
+          "text": "Vesh withdraws. The withdrawal treaty charges it for the use of the road home."
+        },
+        {
+          "year": 1506,
+          "text": "Castaran explorers cross the isthmus and announce the discovery of an ocean. Their porters are too polite to comment."
+        },
+        {
+          "year": 1605,
+          "text": "The coast fever kills one carrier in five. Families that had been rivals for centuries merge their mule trains."
+        },
+        {
+          "year": 1629,
+          "text": "A Verhaven botanist is found with a level, a chain and forty sketches of the ground. He is sent home with a basket of flowers."
+        },
+        {
+          "year": 1644,
+          "text": "Armance offers a fortress to protect the isthmus. The Council asks from whom, and waits politely for an answer."
+        }
+      ],
+      "neighbours": {
+        "vesh": "Elder brothers remember lending. Younger brothers remember being borrowed from.",
+        "verhaven": "They dream of a ditch. We wish them sweet dreams.",
+        "tolume": "Fair customers. They count twice, and so do we.",
+        "nahuri": "They come once a year, buy everything, and pay in horses."
+      }
+    }
+  }
+}

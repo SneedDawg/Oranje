@@ -1,0 +1,220 @@
+class_name GameState
+extends RefCounted
+## Everything that is true about the world right now. Holds no rules of its own.
+
+const NEWS_KEPT := 150
+
+var goods := {}
+var jobs := {}
+var classes := {}
+var cultures := {}
+var rules := {}
+var laws := {}
+var families := {}           ## Groups of related peoples, from close kin to broad families. See Ancestry.
+var distances := {}          ## "culture+culture" -> 0 to 1. Exceptions to the family distances.
+var homeland := {}           ## From data/homeland.json.
+var arrivals: Array = []     ## From data/arrivals.json.
+var slave_trade := {}        ## From data/slave_trade.json.
+var landed_last_year := 0.0  ## Captives landed in all countries in about the last 12 months. It sets their price.
+var waiting_to_sail := {}    ## Number of a wave in arrivals -> people gathering in the Old World.
+var sea := {}                ## coastal province -> {coastal province -> distance}. See Routes.
+var sea_tiles := {}          ## From data/sea_tiles.json. See Seas.
+var ports := {}              ## coastal province -> its sea tile.
+var sea_ways := {}           ## tile -> {tile -> the next tile on the way there}.
+var sea_far := {}            ## tile -> {tile -> distance}.
+var sea_days := {}           ## Ways across the sea for each country, worked out when needed. See PresenceMechanic.
+var presence := {}           ## country -> {tile -> 0 to 1}. See PresenceMechanic.
+var to_west_edge := {}       ## coastal province -> distance to the ships from the Old World.
+var freight := {}            ## "country+country" -> cost of carrying. Worked out when needed. See Routes.
+var voyages := {}            ## "country+country" -> the shortest voyage between them. Worked out when needed. See Routes.
+var land_ways := {}          ## country -> {province -> steps overland}. Worked out when needed. See Routes.
+var open_days := {}          ## province -> {neighbour -> days without a road}. The ground never changes. See Travel.
+var passing := {}            ## "country+country" -> whether ships between them pass the light. Worked out when needed.
+var hospital := {}           ## How the light and the hospital are doing. See HospitalMechanic.
+var caste_names := {}        ## From data/castes.json.
+var texts := {}              ## Sentences from data/encyclopedia.json.
+var histories := {}          ## Each country before the game starts, from data/histories.json.
+var gene_slots: Array = []   ## What each character of a gene code means. See Genes.
+
+var news := {}                ## Kinds of news, from data/news.json.
+var notices: Array[Dictionary] = []   ## News for the player that the interface has not looked at yet.
+
+var calendar := Calendar.new()
+var countries := {}   ## id -> Country
+var provinces := {}   ## id -> Province
+var units := {}       ## id -> ArmyUnit
+var revolts := {}     ## province id -> Revolt
+var public_works := {}   ## From data/public_works.json.
+var roads := {}          ## "province+province" -> {from, to, level, neglect}. Use Travel.road_level and PublicWorksMechanic.set_road.
+var hospital_rules := {} ## From data/hospital.json.
+var claims_rules := {}   ## From data/claims.json.
+var ways := {}           ## From data/ways.json.
+var moments := {}        ## From data/moments.json.
+var war_rules := {}      ## From data/war.json.
+var wars := {}           ## id -> war. See WarMechanic.
+var next_war := 1
+var truces := {}         ## "country+country" -> month the truce ends.
+var battles := {}        ## Province id -> the battle there. See BattleMechanic.
+var blockades := {}      ## country -> {tile -> {enemy: true}}. See NavyMechanic.
+var claims := {}         ## Country id -> the claim on stateless land it is working on. See ClaimMechanic.
+var estate_rules := {}   ## From data/estates.json.
+var assembly_rules := {}   ## From data/assembly.json.
+var land_rules := {}     ## From data/land.json.
+var rulers := {}      ## From data/rulers.json.
+var unit_types := {}  ## From data/units.json.
+var player := ""
+var rng := RandomNumberGenerator.new()
+
+var known_distances := {}     ## "country culture" -> distance to its first people, worked out once. See CasteMechanic.
+var known_kin := {}           ## "country culture" -> whether it is kin to the first people.
+var _working_classes := {}
+var known_contact := {}       ## class -> class -> [attention, closeness], worked out once. See ContactMechanic.
+var _next_pop := 1
+var _next_unit := 1
+var _next_revolt := 1
+
+
+func add_pop(culture: String, genes: String, pop_class: String, province: String, size: float) -> Pop:
+	var pop := Pop.new()
+	pop.id = _next_pop
+	_next_pop += 1
+	pop.culture = culture
+	pop.genes = genes
+	pop.ancestry = Ancestry.of_culture(self, culture).duplicate()
+	pop.pop_class = pop_class
+	pop.way = cultures[culture].get("way", "")
+	pop.province = province
+	pop.size = size
+	provinces[province].pops.append(pop)
+	return pop
+
+
+func class_works(pop_class: String) -> bool:
+	## True for classes that take jobs. Merchants and gentry do not.
+	if _working_classes.is_empty():
+		for job: String in jobs:
+			_working_classes[jobs[job]["class"]] = true
+	return _working_classes.has(pop_class)
+
+
+func new_unit_id() -> int:
+	_next_unit += 1
+	return _next_unit - 1
+
+
+func new_revolt_id() -> int:
+	_next_revolt += 1
+	return _next_revolt - 1
+
+
+func provinces_of(country: String) -> Array[Province]:
+	return countries[country].provinces
+
+
+func give_province(province: Province, country: String) -> void:
+	## An empty country leaves the land without a state.
+	if countries.has(province.owner):
+		countries[province.owner].provinces.erase(province)
+	if province.owner != country:
+		province.control = 0.0
+		province.public_work = {}
+		province.has_seat = false
+		for pop in province.pops:
+			pop.governs = false
+		for id in province.neighbours:   ## Nobody goes on building a road into another country.
+			var other: Province = provinces.get(id)
+			if other != null and other.public_work.get("to", "") == province.id and country != "" and other.owner != country:
+				other.public_work = {}
+	for changed in [province.owner, country]:
+		Routes.forget(self, changed)
+	province.owner = country
+	if country != "":
+		countries[country].provinces.append(province)
+
+
+func units_of(country: String) -> Array[ArmyUnit]:
+	var result: Array[ArmyUnit] = []
+	for unit: ArmyUnit in units.values():
+		if unit.country == country:
+			result.append(unit)
+	return result
+
+
+func units_in(province: String) -> Array[ArmyUnit]:
+	var result: Array[ArmyUnit] = []
+	for unit: ArmyUnit in units.values():
+		if unit.pop.province == province:
+			result.append(unit)
+	return result
+
+
+func population_of(country: String) -> float:
+	## Civilians and soldiers.
+	var total := 0.0
+	for province in provinces_of(country):
+		total += province.population()
+	for unit in units_of(country):
+		total += unit.pop.size
+	return total
+
+
+func total_population() -> float:
+	var total := 0.0
+	for province: Province in provinces.values():
+		total += province.population()
+	for unit: ArmyUnit in units.values():
+		total += unit.pop.size
+	return total
+
+
+func soldiers_in(province: String) -> Array[Pop]:
+	var result: Array[Pop] = []
+	for unit in units_in(province):
+		result.append(unit.pop)
+	return result
+
+
+func everyone_in(province: Province) -> Array[Pop]:
+	## Civilians, then soldiers standing there.
+	if units.is_empty():
+		return province.pops
+	var result: Array[Pop] = province.pops.duplicate()
+	result.append_array(soldiers_in(province.id))
+	return result
+
+
+func market_at(province: Province) -> Market:
+	return countries[province.owner].market
+
+
+func marriage_law_in(country: String) -> Dictionary:
+	return laws.marriage[countries[country].marriage_law if country != "" else rules.stateless.marriage_law]
+
+
+func caste_law_in(country: String) -> Dictionary:
+	return laws.castes[countries[country].caste_law if country != "" else rules.stateless.caste_law]
+
+
+func log_event(country: String, text: String, kind := "routine", province := "", culture := "") -> void:
+	## kind is one of those in data/news.json. Land without a state has nobody to send the news to.
+	if country == "":
+		return
+	var events: Array[Dictionary] = countries[country].events
+	var event := {"date": calendar.text(), "text": text, "kind": kind, "province": province, "culture": culture}
+	events.append(event)
+	if events.size() > NEWS_KEPT:
+		# Great events are remembered longer than routine ones.
+		var oldest := events.find_custom(func(old: Dictionary) -> bool: return not news.get(old.kind, {}).get("important", false))
+		events.remove_at(maxi(oldest, 0))
+	if country == player and kind != "routine":
+		notices.append(event)
+		if notices.size() > NEWS_KEPT:
+			notices.pop_front()
+
+
+func log_abroad(country: String, text: String, province := "", culture := "") -> void:
+	## Tells the player of a great event in someone else's land.
+	if country == player:
+		return
+	var place: String = countries[country].name if country != "" else "the lands without a state"
+	log_event(player, "News from %s. %s" % [place, text], "abroad", province, culture)

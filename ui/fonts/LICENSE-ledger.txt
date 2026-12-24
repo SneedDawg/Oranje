@@ -1,0 +1,3 @@
+ledger.ttf and ledger_bold.ttf are Crimson Pro, weights 500 and 700.
+Copyright 2018 The Crimson Pro Project Authors (https://github.com/Fonthausen/CrimsonPro)
+Licensed under the SIL Open Font License, Version 1.1: https://scripts.sil.org/OFL

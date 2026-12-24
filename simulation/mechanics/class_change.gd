@@ -1,0 +1,32 @@
+class_name ClassMechanic
+extends RefCounted
+## Pops move into another class when it is clearly better off.
+
+
+static func run(state: GameState, first := 0, last := 1 << 30) -> void:
+	## first and last pick a run of provinces, so that the work can be spread over several frames.
+	var rules: Dictionary = state.rules.class_change
+	var offered := {}
+	for province: Province in state.provinces.values().slice(first, last):
+		if province.owner == "":
+			continue
+		if not offered.has(province.owner):
+			offered[province.owner] = WorkMechanic.offers(state, state.countries[province.owner])
+		var outlook := MigrationMechanic.prospects(state, province, offered[province.owner])
+		for pop in province.pops:
+			if pop.revolt != 0 or pop.governs:
+				continue   ## Rebels stay together.
+			var best := ""
+			var best_gap: float = rules.must_be_better_by
+			for other: String in state.classes[pop.pop_class].can_become:
+				var gap: float = outlook[other] - pop.living_standard
+				if gap > best_gap and CasteMechanic.may_enter(state, province.owner, pop.culture, pop.pop_class, other) and WaysMechanic.may_enter(state, pop, other):
+					best_gap = gap
+					best = other
+			if best == "" or not SlaveryMechanic.people_of(state, pop).is_empty():
+				continue   ## Gentry who own people stay gentry.
+			var openness: float = state.countries[province.owner].effect("become_" + best)
+			var chance: float = openness * min(rules.max_chance_yearly, rules.chance_yearly * best_gap) / 12.0
+			if state.rng.randf() < chance:
+				pop.pop_class = best
+				pop.job = ""

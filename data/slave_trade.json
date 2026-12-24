@@ -1,0 +1,9 @@
+{
+  "_help": "Captives sold from overseas to gentry. only_colonies: true if the ships call only at countries with an Old World homeland. price: coins for one person when normal_yearly people a year are landed in the whole world. price_bends: how strongly the price follows the number bought in the last 12 months (1 doubles it when twice as many are bought). price_range: the lowest and highest price, next to the normal one. group: people in one purchase. crossing_deaths: the lowest and highest share of those taken aboard who die on the way. suited_above: owners buy only for work with at least this much gang_work in jobs.json. repaid_within_months: the work must repay the price in this time. paid_at_once: share of the price paid at the sale. months_to_repay: how long the rest may take. most_debt_months: nobody may owe more than this many months of their usual income. most_of_income: the largest share of a month's income that goes to debts before savings are touched. months_behind_before_sale: after this many missed payments, lenders sell the people an owner holds. idle_months: people without work for this long may be sold to another owner. The import law is slave_trade in laws.json. peoples: whom the overseas wars make captive, and how common each people is among them.",
+  "only_colonies": true,
+  "price": 30, "normal_yearly": 200, "price_bends": 1.0, "price_range": [0.5, 3.0],
+  "group": 50, "crossing_deaths": [0.07, 0.21],
+  "suited_above": 0.8, "repaid_within_months": 72,
+  "paid_at_once": 0.334, "months_to_repay": 60, "most_debt_months": 18, "most_of_income": 0.5, "months_behind_before_sale": 12, "idle_months": 3,
+  "peoples": {"mavundi": 4, "iyelu": 3, "denkari": 2, "kassenka": 1}
+}

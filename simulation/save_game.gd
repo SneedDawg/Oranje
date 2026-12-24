@@ -1,0 +1,306 @@
+class_name SaveGame
+extends RefCounted
+## Writes the whole world to a file and builds it again.
+## Every variable of the classes that hold the world is saved by itself, so a new one needs nothing here.
+## A variable that is missing from an older save keeps the value it has in a new game.
+
+const FOLDER := "user://saves/"
+const ENDING := ".save"
+const VERSION := 3   ## Raise it only when older saves can no longer be read.
+
+## What comes from the data folder and never changes in play. It is read again from there when a
+## game is loaded, so changes to the data files also reach saved games.
+const FROM_DATA := {
+	"GameState": ["goods", "jobs", "classes", "rules", "laws", "families", "distances", "homeland", "arrivals",
+		"slave_trade", "sea", "sea_tiles", "ports", "sea_ways", "sea_far", "sea_days", "voyages", "land_ways", "open_days", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "ways", "moments", "hospital_rules", "rulers", "estate_rules", "land_rules", "assembly_rules",
+		"unit_types", "news", "_working_classes", "known_contact"],
+	"Country": ["name", "map_name", "style", "ruler", "color"],
+	"Province": ["name", "description", "fertility", "neighbours", "number", "center", "worth", "known_for", "ground"],
+}
+## What holds other objects. These are packed and unpacked by name below.
+const BY_HAND := {
+	"GameState": ["calendar", "countries", "provinces", "units", "revolts", "rng", "cultures"],
+	"Country": ["market", "provinces"],
+	"Province": ["pops"],
+	"ArmyUnit": ["pop"],
+}
+
+
+# --- Files ---
+
+static func write(state: GameState, name: String) -> String:
+	## Saves under a name, replacing an older save of that name. Returns what went wrong, or "".
+	DirAccess.make_dir_recursive_absolute(FOLDER)
+	var path := path_of(name)
+	# Written beside the old save first, so that a crash or a full disk cannot ruin it.
+	var file := FileAccess.open_compressed(path + ".new", FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	if file == null:
+		return "The game could not be saved: %s." % error_string(FileAccess.get_open_error())
+	file.store_var({"version": VERSION, "country": state.countries[state.player].name, "date": state.calendar.text(),
+		"people": state.population_of(state.player), "treasury": state.countries[state.player].treasury})
+	var complete := file.store_var(pack(state))
+	file.close()
+	if not complete or DirAccess.rename_absolute(path + ".new", path) != OK:
+		return "The game could not be saved. Is the disk full, or the file open elsewhere?"
+	return ""
+
+
+static func read(name: String, problems: Array[String]) -> GameState:
+	## Returns null, and adds to problems, if the save cannot be used.
+	var file := _open(name)
+	var header := _header(file)
+	if header.is_empty():
+		problems.append("%s is missing or damaged." % name)
+		return null
+	if header.version != VERSION:
+		problems.append("%s was made by a version of the game that this one cannot read." % name)
+		return null
+	var saved: Variant = file.get_var()
+	if not saved is Dictionary:
+		problems.append("%s is damaged." % name)
+		return null
+	var loader := DataLoader.new()
+	var state := loader.new_game()
+	if state == null:
+		problems.append_array(loader.problems)
+		return null
+	var problem := unpack(saved, state)
+	if problem != "":
+		problems.append("%s does not fit the data folder any more: %s" % [name, problem])
+		return null
+	return state
+
+
+static func list() -> Array[Dictionary]:
+	## Every save, newest first. Each: {name, saved_at, country, date, people, treasury}.
+	var saves: Array[Dictionary] = []
+	if not DirAccess.dir_exists_absolute(FOLDER):
+		return saves
+	for file_name in DirAccess.get_files_at(FOLDER):
+		if file_name.ends_with(ENDING):
+			var name := file_name.trim_suffix(ENDING)
+			var header := _header(_open(name))
+			if not header.is_empty():
+				header.name = name
+				header.saved_at = FileAccess.get_modified_time(path_of(name))
+				saves.append(header)
+	saves.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.saved_at > b.saved_at)
+	return saves
+
+
+static func exists(name: String) -> bool:
+	return FileAccess.file_exists(path_of(name))
+
+
+static func delete(name: String) -> void:
+	DirAccess.remove_absolute(path_of(name))
+
+
+static func autosave(state: GameState) -> String:
+	## Keeps the last three. "Autosave 1" is the newest.
+	for i: int in [2, 1]:
+		if exists("Autosave %d" % i):
+			DirAccess.rename_absolute(path_of("Autosave %d" % i), path_of("Autosave %d" % (i + 1)))
+	return write(state, "Autosave 1")
+
+
+static func path_of(name: String) -> String:
+	return FOLDER + name.strip_edges().validate_filename() + ENDING
+
+
+static func _open(name: String) -> FileAccess:
+	return FileAccess.open_compressed(path_of(name), FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+
+
+static func _header(file: FileAccess) -> Dictionary:
+	if file == null or file.get_length() == 0:
+		return {}
+	var header: Variant = file.get_var()
+	return header if header is Dictionary and header.has("version") else {}
+
+
+# --- The world as plain values ---
+
+static func pack(state: GameState) -> Dictionary:
+	var saved := {"world": _values(state), "calendar": _values(state.calendar),
+		"random": [state.rng.seed, state.rng.state], "cultures": _changed_cultures(state),
+		"countries": {}, "provinces": {}, "units": [], "revolts": []}
+	for country: Country in state.countries.values():
+		saved.countries[country.id] = {"country": _values(country), "market": _values(country.market),
+			"provinces": country.provinces.map(func(province: Province) -> String: return province.id)}
+	for province: Province in state.provinces.values():
+		saved.provinces[province.id] = {"province": _values(province), "pops": province.pops.map(_values)}
+	for unit: ArmyUnit in state.units.values():
+		saved.units.append({"unit": _values(unit), "pop": _values(unit.pop)})
+	for province: String in state.revolts:
+		saved.revolts.append({"province": province, "revolt": _values(state.revolts[province])})
+	return saved
+
+
+static func unpack(saved: Dictionary, state: GameState) -> String:
+	## Turns a new game into the saved one. Returns why it cannot, or "".
+	if not _same_keys(saved.provinces, state.provinces):
+		return "the list of provinces has changed."
+	if not _same_keys(saved.countries, state.countries):
+		return "the list of countries has changed."
+	_restore(state, saved.world)
+	_restore(state.calendar, saved.calendar)
+	state.rng.seed = saved.random[0]
+	state.rng.state = saved.random[1]
+	for culture: String in saved.cultures:
+		state.cultures.get_or_add(culture, {}).merge(saved.cultures[culture], true)
+		if not state.cultures[culture].has("genes"):
+			return "the people \"%s\" is gone from cultures.json." % culture
+
+	for id: String in saved.provinces:
+		var province: Province = state.provinces[id]
+		var new_slots := province.slots
+		_restore(province, saved.provinces[id].province)
+		province.slots.merge(new_slots)   ## Job places added to provinces.json since.
+		province.pops.clear()
+		for values: Dictionary in saved.provinces[id].pops:
+			province.pops.append(_restore(Pop.new(), values))
+	for id: String in saved.countries:
+		var country: Country = state.countries[id]
+		_restore(country, saved.countries[id].country)
+		for estate: Dictionary in country.estates.values():
+			estate.merge(EstateMechanic.new_estate())   ## Keys added since the save.
+		country.provinces.clear()
+		for province: String in saved.countries[id].provinces:
+			country.provinces.append(state.provinces[province])
+		var starting := Market.new()
+		starting.setup(state.goods)
+		_restore(country.market, saved.countries[id].market)
+		for good: String in country.market.prices:
+			if not state.goods.has(good):
+				return "the good \"%s\" is gone from goods.json." % good
+		for list: String in ["prices", "stock", "made", "demand", "sold", "exported", "imported", "spare"]:
+			country.market.get(list).merge(starting.get(list))   ## Goods added to goods.json since.
+	if not saved.world.has("roads"):
+		_join_old_roads(saved, state)
+	state.units.clear()
+	for entry: Dictionary in saved.units:
+		var unit: ArmyUnit = _restore(ArmyUnit.new(), entry.unit)
+		unit.pop = _restore(Pop.new(), entry.pop)
+		state.units[unit.id] = unit
+	state.sea_days.clear()
+	state.voyages.clear()
+	state.land_ways.clear()
+	state.revolts.clear()
+	for entry: Dictionary in saved.revolts:
+		state.revolts[entry.province] = _restore(Revolt.new(), entry.revolt)
+	return _missing(state)
+
+
+static func _join_old_roads(saved: Dictionary, state: GameState) -> void:
+	## Saves from before roads ran between two provinces gave each province one road level. Neighbours that
+	## both had one are joined, and every other road leads one step along the way to the capital.
+	state.roads.clear()
+	var old := {}
+	for id: String in saved.provinces:
+		old[id] = int(saved.provinces[id].province.get("road", 0))
+	for country: Country in state.countries.values():
+		if country.provinces.is_empty() or not state.provinces.has(country.capital):
+			continue
+		var days := Travel.days_from(state, state.provinces[country.capital])
+		var new := {}   ## Kept apart, so that the first roads do not change the way for the rest.
+		for province in country.provinces:
+			var inward := ""
+			var joined := false
+			for id in province.neighbours:
+				if state.provinces[id].owner != country.id:
+					continue
+				if inward == "" or days.get(id, INF) + Travel.step_days(state, id, province.id) < days.get(inward, INF) + Travel.step_days(state, inward, province.id):
+					inward = id
+				if mini(old[province.id], old[id]) > 0:
+					joined = true
+					new[Travel.road_key(province.id, id)] = [province.id, id, mini(old[province.id], old[id])]
+			if inward != "" and old[province.id] > 0:
+				var key := Travel.road_key(province.id, inward)
+				if (not joined or province.id != country.capital) and (not new.has(key) or new[key][2] < old[province.id]):
+					new[key] = [province.id, inward, old[province.id]]
+			if province.public_work.get("kind", "") == "road" and not province.public_work.has("to"):
+				if inward == "":
+					province.public_work = {}
+				else:
+					province.public_work.to = inward
+		for way: Array in new.values():
+			PublicWorksMechanic.set_road(state, way[0], way[1], way[2])
+
+
+static func _missing(state: GameState) -> String:
+	## Says what living people still need that the data files no longer have.
+	var pops: Array[Pop] = []
+	for province: Province in state.provinces.values():
+		pops.append_array(province.pops)
+		for job: String in province.slots:
+			if not state.jobs.has(job):
+				return "the job \"%s\" is gone from jobs.json." % job
+	for unit: ArmyUnit in state.units.values():
+		pops.append(unit.pop)
+		if not state.unit_types.has(unit.type):
+			return "the unit \"%s\" is gone from units.json." % unit.type
+	for pop in pops:
+		if not state.cultures.has(pop.culture):
+			return "the people \"%s\" is gone from cultures.json." % pop.culture
+		if not state.classes.has(pop.pop_class):
+			return "the class \"%s\" is gone from classes.json." % pop.pop_class
+	return ""
+
+
+static func _changed_cultures(state: GameState) -> Dictionary:
+	## New peoples whole, and for the others only what has changed since the start.
+	var starting := DataLoader.new()._section("cultures.json", "cultures")
+	var result := {}
+	for culture: String in state.cultures:
+		var before: Dictionary = starting.get(culture, {})
+		var changes := {}
+		for key: String in state.cultures[culture]:
+			if not before.has(key) or before[key] != state.cultures[culture][key]:
+				changes[key] = state.cultures[culture][key]
+		result[culture] = changes
+	return result
+
+
+static func _same_keys(a: Dictionary, b: Dictionary) -> bool:
+	return a.size() == b.size() and a.has_all(b.keys())
+
+
+static func _values(object: RefCounted) -> Dictionary:
+	var result := {}
+	for name in _names(object):
+		result[name] = object.get(name)
+	return result
+
+
+static var _known_names := {}   ## Class -> names of what is saved. Looked up once, because there are thousands of pops.
+
+
+static func _names(object: RefCounted) -> Array:
+	var kind: String = object.get_script().get_global_name()
+	if not _known_names.has(kind):
+		var left_out: Array = FROM_DATA.get(kind, []) + BY_HAND.get(kind, [])
+		var names := []
+		for property in object.get_property_list():
+			if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and not property.name in left_out:
+				if property.type == TYPE_OBJECT:
+					push_error("SaveGame cannot save %s.%s. Pack it by hand." % [kind, property.name])
+				else:
+					names.append(property.name)
+		_known_names[kind] = names
+	return _known_names[kind]
+
+
+static func _restore(object: RefCounted, values: Dictionary) -> RefCounted:
+	for name: String in _names(object):
+		if not values.has(name):
+			continue
+		var value: Variant = values[name]
+		var now: Variant = object.get(name)
+		if now is Array and value is Array or now is Dictionary and value is Dictionary:
+			var copy: Variant = now.duplicate()   ## Keeps the type of what is inside.
+			copy.assign(value)
+			object.set(name, copy)
+		elif typeof(now) == typeof(value) or (typeof(now) in [TYPE_INT, TYPE_FLOAT] and typeof(value) in [TYPE_INT, TYPE_FLOAT]):
+			object.set(name, value)
+	return object

@@ -1,0 +1,655 @@
+{
+ "_help": ["How a gene code becomes a portrait. This changes looks only, never how a pop performs.", "slots: the characters of a gene code, in order. ramp: a digit choosing a colour, light to dark or dark to light. ring: a capital letter choosing a colour around a colour wheel. pick: a small letter choosing a picture. Mixed pops land between their parents on a ramp or ring, and copy one parent for a pick. takes_after_parent: on a ramp or ring, the chance of copying one parent's colour instead of landing between them. part: body stays when a pop assimilates, custom changes. drawn: false for traits that are only described, in the pop's details and the encyclopedia, and never painted. height counts from shortest_cm in steps of step_cm.", "sheets: the pictures. Each name in sheets.hair is one square of portraits/hair.png, read left to right and then down, eight to a row, each 160 by 160 pixels. To add a haircut, paint it in the next free square and add its name at the end of the list.", "A square does not hold colours but materials: the red of a pixel is the number of a material in ramps, and its green is the step of tone, from 0 for the darkest. Blue is not used. See-through pixels leave what lies beneath. This is how one haircut serves every hair colour. Squares whose names begin with shade are ordinary dark, half see-through pictures laid on top at the end.", "ramps: the materials. colors run from dark to light and are spread evenly over the steps. A colour is either fixed, or taken from the pop: of names one of its own colours (skin, hair, dye or trim), toward and by mix in another colour, and times makes red, green and blue darker.", "layers: pictures laid from back to front. A layer with a slot uses the picture that ends in that slot's letter, such as haircut_c. class is the pop's class, or soldier for army units. dress is the same, but a face without a class wears farmers' clothes. ground is the kind of land where the pop lives now. follows: use the picture that goes with the one another layer chose, so trim_labourers_b is dotted hems on outfit_labourers. If there is no such picture, nothing is drawn. men_only: never drawn on women. A name ending in _woman is used for women, and the plain name when there is none.", "wardrobes: the class decides the outfit and the hat. For the clothes of a gentry pop of the Ostren, the game takes the first of these that has a picture: outfit_ostren_gentry (its own people), outfit_low_coast_gentry, outfit_northsea_gentry and outfit_old_world_gentry (its families in cultures.json, smallest first), then the styles for its garment letter, such as outfit_forest_gentry and outfit_native_gentry, and last outfit_gentry. Hats work the same way with hat_. So to give a people or a family clothes of its own, only add pictures with such names. They can go in a sheet of their own: add the PNG to the portraits folder and list its names under sheets.", "tucks_hair: headwear that hides the hair, with only one of the pictures listed in tucked beneath it. presses_hair: headwear that flattens the hair beneath it, and the picture that shows where hair may still be seen.", "fashions: how pops of one people differ. The first line that fits what the pop wears, and its skin and ornament if listed, gives it one of the haircuts or beards in men or women. own is the share that keep the usual one of their people. instead_of: only change these. not_on_men: what men wear instead of a cut that is only for women."],
+ "slots": [
+  {
+   "name": "skin",
+   "part": "body",
+   "kind": "ramp",
+   "famous_for": "%s skin",
+   "never_famous": ["1", "2", "4", "5", "7", "8"],
+   "names": ["porcelain", "pale", "fair", "olive", "tan", "light brown", "bronze", "brown", "deep brown", "ebony"],
+   "colors": ["#fbdcc4", "#f5cba8", "#ecb98f", "#d6a76e", "#cc9163", "#b87b50", "#9f6540", "#865234", "#7a4a31", "#6a412d"]
+  },
+  {
+   "name": "hair",
+   "part": "body",
+   "kind": "ramp",
+   "takes_after_parent": 0.8,
+   "famous_for": "%s hair",
+   "names": ["black", "dark brown", "brown", "chestnut", "light brown", "auburn", "copper", "golden", "blond", "silver"],
+   "rare": ["9"],
+   "colors": ["#2b2430", "#3d2b2e", "#553629", "#704528", "#8e5a2c", "#a94f2a", "#c56a30", "#d9984a", "#e8bf6c", "#cfd6e2"]
+  },
+  {
+   "name": "face",
+   "part": "body",
+   "kind": "pick",
+   "famous_for": "%s",
+   "letters": {
+    "a": "round faces",
+    "b": "square faces",
+    "c": "long faces"
+   }
+  },
+  {
+   "name": "eyes",
+   "part": "body",
+   "kind": "pick",
+   "famous_for": "%s",
+   "letters": {
+    "a": "wide, dark eyes",
+    "b": "heavy-lidded eyes",
+    "c": "bright eyes",
+    "d": "blue eyes",
+    "e": "amber eyes"
+   },
+   "rare": ["e"]
+  },
+  {
+   "name": "nose",
+   "part": "body",
+   "kind": "pick",
+   "famous_for": "%s",
+   "never_famous": ["a"],
+   "letters": {
+    "a": "small noses",
+    "b": "broad noses",
+    "c": "aquiline noses",
+    "d": "freckled noses"
+   }
+  },
+  {
+   "name": "dye",
+   "part": "custom",
+   "kind": "ring",
+   "names": ["blue", "teal", "green", "lime", "yellow", "amber", "orange", "vermilion", "red", "magenta", "purple", "indigo"],
+   "colors": ["#3f7fe0", "#2fa3b8", "#3fae5a", "#97bf3a", "#f2c632", "#f2a02e", "#ee7d2c", "#e25a34", "#d43b3f", "#c03b7c", "#8d4fc4", "#5f63d8"],
+   "trims": ["#fff2d8", "#fff2d8", "#fff2d8", "#5a2a30", "#7a3222", "#5a2430", "#fff2d8", "#fff2d8", "#ffe08a", "#ffe08a", "#ffe08a", "#fff2d8"]
+  },
+  {
+   "name": "haircut",
+   "part": "custom",
+   "kind": "pick",
+   "letters": {
+    "a": "cropped hair",
+    "b": "bobbed hair",
+    "c": "long, loose hair",
+    "d": "topknots",
+    "e": "long braids",
+    "f": "crests",
+    "g": "heavy curls",
+    "h": "side buns",
+    "i": "beaded locks"
+   }
+  },
+  {
+   "name": "garment",
+   "part": "custom",
+   "kind": "pick",
+   "letters": {
+    "a": "tunics",
+    "b": "coats",
+    "c": "wraps",
+    "d": "wide-collared coats",
+    "e": "fringed hides",
+    "f": "feather cloaks",
+    "g": "ponchos",
+    "h": "wraps under shell collars"
+   }
+  },
+  {
+   "name": "trim",
+   "part": "custom",
+   "kind": "pick",
+   "letters": {
+    "a": "plain hems",
+    "b": "dotted hems",
+    "c": "zigzag hems",
+    "d": "stepped hems"
+   }
+  },
+  {
+   "name": "ornament",
+   "part": "custom",
+   "kind": "pick",
+   "letters": {
+    "a": "no ornaments",
+    "b": "gold earrings",
+    "c": "full beards",
+    "d": "red face paint",
+    "e": "inked chins and cheeks",
+    "f": "moustaches",
+    "g": "shell necklaces",
+    "h": "white face stripes",
+    "i": "chin beards"
+   }
+  },
+  {
+   "name": "height", "part": "body", "kind": "ramp", "drawn": false,
+   "famous_for": "%s stature",
+   "never_famous": ["3", "4", "5", "6"],
+   "names": ["very short", "very short", "short", "short", "middling", "middling", "tall", "tall", "very tall", "very tall"],
+   "shortest_cm": 158, "step_cm": 2
+  },
+  {
+   "name": "build", "part": "body", "kind": "pick", "drawn": false,
+   "famous_for": "%s",
+   "never_famous": ["b"],
+   "letters": {"a": "slender builds", "b": "lean builds", "c": "sturdy builds", "d": "stocky builds", "e": "full builds", "f": "broad shoulders"}
+  },
+  {
+   "name": "mark", "part": "body", "kind": "pick", "drawn": false,
+   "famous_for": "%s",
+   "never_famous": ["a"],
+   "letters": {"a": "no common mark", "b": "dimples", "c": "gap teeth", "d": "beauty spots", "e": "cleft chins", "f": "strong brows", "g": "long lashes", "h": "widow's peaks"}
+  },
+  {
+   "name": "table", "part": "custom", "kind": "pick", "drawn": false,
+   "letters": {"a": "wheat bread and ale", "b": "herring, butter and rye", "c": "oatcakes and mutton", "d": "smoked fish and barley", "e": "mushrooms and rye porridge", "f": "white bread, wine and stews", "g": "chickpeas, garlic and olives", "h": "braided bread and pickled fish", "i": "maize, beans and squash", "j": "venison and berries", "k": "dried buffalo and wild turnips", "l": "salt fish and hot peppers", "m": "potatoes and roasted maize", "n": "cassava bread and crab", "o": "rice and river fish", "p": "yams and palm soup", "q": "pale roots and cave trout", "r": "seaweed and raw fish", "s": "sausage and cabbage", "t": "salt cod and cider", "u": "corn mush and bacon"}
+  },
+  {
+   "name": "music", "part": "custom", "kind": "pick", "drawn": false,
+   "letters": {"a": "fiddles and country dances", "b": "street organs and tavern songs", "c": "bagpipes", "d": "miners' choirs", "e": "long sung histories", "f": "harps and laments", "g": "singing in four parts", "h": "lutes and court dances", "i": "plain sung psalms", "j": "guitars and handclaps", "k": "clarinets and wedding songs", "l": "water drums and rattles", "m": "flutes and ball-court horns", "n": "great drums and high singing", "o": "conch shells and paddling songs", "p": "panpipes", "q": "echoes and stone chimes", "r": "call and answer over drums", "s": "talking drums and gold bells", "t": "thumb pianos and choirs", "u": "zithers and slow songs", "v": "drum and pipe marches"}
+  },
+  {
+   "name": "homes", "part": "custom", "kind": "pick", "drawn": false,
+   "letters": {"a": "timber-framed houses", "b": "brick houses with stepped gables", "c": "low stone cottages", "d": "tarred plank houses", "e": "turf-roofed longhouses", "f": "whitewashed cabins", "g": "shuttered plaster houses", "h": "houses around a courtyard", "i": "narrow houses on one street", "j": "bark longhouses", "k": "bark lodges", "l": "terraced town houses of plaster", "m": "round earth lodges", "n": "hide tents", "o": "palm-thatched houses on posts", "p": "felt and brushwood tents", "q": "stone houses on terraces", "r": "round thatched halls", "s": "rooms cut into the rock", "t": "huts on rafts", "u": "clay houses around a yard", "v": "log houses with a bathhouse", "w": "stone farmhouses named after the family", "x": "log cabins"}
+  }
+ ],
+ "fashions": [
+  {
+   "slot": "haircut",
+   "garment": ["b", "c", "d"],
+   "ornament": ["i"],
+   "own": 0.3,
+   "men": ["bowl", "side", "a", "parted"],
+   "women": ["lowbun", "crownbraid"]
+  },
+  {
+   "slot": "haircut",
+   "garment": ["b", "c", "d"],
+   "skin": ["0", "1", "2", "3", "4", "5"],
+   "own": 0.15,
+   "men": ["swept", "peak", "bowl", "bald", "curly", "parted", "side", "cavalier", "lovelock", "queue", "wig", "a"],
+   "women": ["ringlets", "crownbraid", "lowbun", "highbun", "waves", "sidebraid", "sweep", "net", "a"],
+   "not_on_men": {
+    "e": "swept"
+   }
+  },
+  {
+   "slot": "haircut",
+   "garment": ["b", "c", "d"],
+   "skin": ["6", "7", "8", "9"],
+   "own": 0.25,
+   "men": ["coils_short", "coils_round", "rows", "twists", "bald"],
+   "women": ["coils_short", "coils_round", "rows", "twists", "puffs"],
+   "not_on_men": {
+    "e": "rows"
+   }
+  },
+  {
+   "slot": "haircut",
+   "garment": ["a", "e", "f", "g", "h"],
+   "own": 0.6,
+   "men": ["c", "b", "e"],
+   "women": ["c", "e", "h", "sidebraid"]
+  },
+  {
+   "slot": "ornament",
+   "garment": ["b", "c", "d"],
+   "instead_of": ["a", "c", "f"],
+   "own": 0.35,
+   "men": ["a", "c", "f", "vandyke", "goatee", "short", "pencil"]
+  }
+ ],
+ "tucked": ["tucked", "tucked_side", "tucked_curls", "tucked_fringe"],
+ "layers": [
+  {
+   "picture": "background",
+   "slot": "ground"
+  },
+  {
+   "picture": "haircut_back",
+   "slot": "haircut"
+  },
+  {
+   "picture": "neck"
+  },
+  {
+   "picture": "outfit",
+   "slot": "dress",
+   "styles": {
+    "slot": "garment",
+    "a": ["shore", "forest", "native"],
+    "e": ["forest", "native"],
+    "f": ["native"],
+    "g": ["plains", "forest", "native"],
+    "h": ["island", "native"]
+   }
+  },
+  {
+   "picture": "trim",
+   "follows": "outfit",
+   "slot": "trim"
+  },
+  {
+   "picture": "face",
+   "slot": "face"
+  },
+  {
+   "picture": "eyes",
+   "slot": "eyes"
+  },
+  {
+   "picture": "nose",
+   "slot": "nose"
+  },
+  {
+   "picture": "mouth",
+   "slot": "face"
+  },
+  {
+   "picture": "ornament",
+   "slot": "ornament",
+   "men_only": ["ornament_c", "ornament_f", "ornament_i"]
+  },
+  {
+   "picture": "haircut",
+   "slot": "haircut"
+  },
+  {
+   "picture": "jewellery",
+   "slot": "ornament"
+  },
+  {
+   "picture": "hat",
+   "slot": "class",
+   "styles": {
+    "slot": "garment",
+    "a": ["shore", "forest", "native"],
+    "e": ["forest", "native"],
+    "f": ["native"],
+    "g": ["plains", "forest", "native"],
+    "h": ["island", "native"]
+   },
+   "tucks_hair": ["hat_farmers_woman", "hat_labourers_woman", "hat_artisans_woman", "hat_merchants_woman", "hat_enslaved_woman", "hat_metsalen_farmers_woman", "hat_metsalen_labourers_woman", "hat_arrazti_farmers_woman", "hat_arrazti_labourers_woman", "hat_arrazti_artisans_woman", "hat_halmric_farmers_woman", "hat_halmric_labourers_woman", "hat_halmric_artisans_woman", "hat_halmric_merchants_woman", "hat_halmric_gentry_woman"],
+   "presses_hair": {
+    "hat_farmers": "press_brim",
+    "hat_labourers": "press_cap",
+    "hat_artisans": "press_cap",
+    "hat_merchants": "press_brim",
+    "hat_gentry": "press_brim",
+    "hat_soldier": "press_brim",
+    "hat_soldier_woman": "press_brim",
+    "hat_native_farmers": "press_brim",
+    "hat_native_artisans": "press_cap",
+    "hat_native_artisans_woman": "press_cap",
+    "hat_native_merchants": "press_cap",
+    "hat_native_soldier": "press_cap",
+    "hat_native_merchants_woman": "press_cap",
+    "hat_metsalen_farmers": "press_cap",
+    "hat_metsalen_labourers": "press_cap",
+    "hat_arrazti_farmers": "press_cap",
+    "hat_arrazti_labourers": "press_cap",
+    "hat_arrazti_artisans": "press_cap",
+    "hat_halmric_farmers": "press_brim",
+    "hat_halmric_labourers": "press_brim",
+    "hat_halmric_artisans": "press_brim",
+    "hat_halmric_merchants": "press_brim",
+    "hat_halmric_gentry": "press_brim",
+    "hat_wendlower_farmers": "press_brim",
+    "hat_wendlower_labourers": "press_brim"
+   }
+  }
+ ],
+ "sheets": {
+  "faces": ["neck", "neck_woman", "face_a", "face_a_woman", "face_b", "face_b_woman", "face_c", "face_c_woman", "eyes_a", "eyes_a_woman", "eyes_b", "eyes_b_woman", "eyes_c", "eyes_c_woman", "eyes_d", "eyes_d_woman", "eyes_e", "eyes_e_woman", "nose_a", "nose_a_woman", "nose_b", "nose_b_woman", "nose_c", "nose_c_woman", "mouth_a", "mouth_a_woman", "mouth_b", "mouth_b_woman", "mouth_c", "mouth_c_woman", "ornament_c", "ornament_f", "ornament_vandyke", "ornament_goatee", "ornament_short", "ornament_pencil", "ornament_d", "ornament_d_woman", "ornament_e", "ornament_e_woman", "ornament_h", "ornament_h_woman", "jewellery_b", "jewellery_b_woman", "jewellery_g", "jewellery_g_woman"],
+  "hair": ["haircut_a", "haircut_a_woman", "haircut_swept", "haircut_peak", "haircut_bowl", "haircut_b", "haircut_b_woman", "haircut_bald", "haircut_curly", "haircut_parted", "haircut_c", "haircut_c_woman", "haircut_side", "haircut_cavalier", "haircut_waves_woman", "haircut_lovelock", "haircut_queue", "haircut_wig", "haircut_d", "haircut_d_woman", "haircut_e", "haircut_e_woman", "haircut_f", "haircut_f_woman", "haircut_g", "haircut_g_woman", "haircut_h", "haircut_h_woman", "haircut_i", "haircut_i_woman", "haircut_ringlets_woman", "haircut_crownbraid_woman", "haircut_lowbun_woman", "haircut_highbun_woman", "haircut_sidebraid_woman", "haircut_sweep_woman", "haircut_net_woman", "haircut_coils_short", "haircut_coils_short_woman", "haircut_coils_round", "haircut_coils_round_woman", "haircut_rows", "haircut_rows_woman", "haircut_twists", "haircut_twists_woman", "haircut_puffs_woman", "haircut_tucked", "haircut_tucked_side", "haircut_tucked_fringe", "haircut_tucked_curls", "haircut_back_c", "haircut_back_c_woman", "haircut_back_parted", "haircut_back_cavalier", "haircut_back_waves_woman", "haircut_back_g", "haircut_back_wig", "haircut_back_b_woman", "haircut_back_side", "haircut_back_lovelock", "haircut_back_i", "haircut_back_lowbun_woman"],
+  "outfits": ["outfit_farmers", "outfit_farmers_woman", "outfit_labourers", "outfit_labourers_woman", "outfit_artisans", "outfit_artisans_woman", "outfit_merchants", "outfit_merchants_woman", "outfit_gentry", "outfit_gentry_woman", "outfit_soldier", "outfit_soldier_woman", "outfit_enslaved", "outfit_enslaved_woman", "outfit_native_labourers", "outfit_native_labourers_woman", "outfit_native_artisans", "outfit_native_artisans_woman", "outfit_native_merchants", "outfit_native_merchants_woman", "outfit_native_farmers", "outfit_native_farmers_woman", "outfit_forest_farmers", "outfit_forest_farmers_woman", "outfit_plains_farmers", "outfit_plains_farmers_woman", "outfit_island_farmers", "outfit_island_farmers_woman", "outfit_shore_farmers", "outfit_shore_farmers_woman", "outfit_native_gentry", "outfit_native_gentry_woman", "outfit_forest_gentry", "outfit_forest_gentry_woman", "outfit_plains_gentry", "outfit_plains_gentry_woman", "outfit_island_gentry", "outfit_island_gentry_woman", "outfit_shore_gentry", "outfit_shore_gentry_woman", "outfit_native_soldier", "outfit_native_soldier_woman", "outfit_forest_soldier", "outfit_forest_soldier_woman", "trim_labourers_a", "trim_labourers_b", "trim_labourers_c", "trim_labourers_d", "trim_labourers_a_woman", "trim_labourers_b_woman", "trim_labourers_c_woman", "trim_labourers_d_woman", "trim_soldier_a", "trim_soldier_b", "trim_soldier_c", "trim_soldier_d", "trim_native_farmers_a", "trim_native_farmers_b", "trim_native_farmers_c", "trim_native_farmers_d", "trim_native_farmers_a_woman", "trim_native_farmers_b_woman", "trim_native_farmers_c_woman", "trim_native_farmers_d_woman", "trim_shore_farmers_a", "trim_shore_farmers_b", "trim_shore_farmers_c", "trim_shore_farmers_d", "trim_shore_farmers_a_woman", "trim_shore_farmers_b_woman", "trim_shore_farmers_c_woman", "trim_shore_farmers_d_woman", "trim_island_farmers_a", "trim_island_farmers_b", "trim_island_farmers_c", "trim_island_farmers_d", "trim_island_farmers_a_woman", "trim_island_farmers_b_woman", "trim_island_farmers_c_woman", "trim_island_farmers_d_woman", "trim_forest_farmers_a", "trim_forest_farmers_b", "trim_forest_farmers_c", "trim_forest_farmers_d", "trim_forest_farmers_a_woman", "trim_forest_farmers_b_woman", "trim_forest_farmers_c_woman", "trim_forest_farmers_d_woman"],
+  "headwear": ["hat_farmers", "hat_farmers_woman", "hat_labourers", "hat_labourers_woman", "hat_artisans", "hat_artisans_woman", "hat_merchants", "hat_merchants_woman", "hat_gentry", "hat_gentry_woman", "hat_soldier", "hat_soldier_woman", "hat_enslaved_woman", "hat_native_farmers", "hat_native_farmers_woman", "hat_native_labourers", "hat_native_labourers_woman", "hat_native_artisans", "hat_native_artisans_woman", "hat_native_merchants", "hat_native_merchants_woman", "hat_native_soldier", "hat_native_soldier_woman", "hat_native_gentry", "hat_native_gentry_woman", "hat_forest_gentry", "hat_forest_gentry_woman", "hat_plains_gentry", "hat_plains_gentry_woman", "hat_island_gentry", "hat_island_gentry_woman", "hat_shore_gentry", "hat_shore_gentry_woman", "shade_farmers", "shade_farmers_woman", "shade_labourers", "shade_artisans", "shade_merchants", "shade_gentry", "shade_soldier", "shade_native_farmers", "shade_native_labourers", "shade_native_labourers_woman", "shade_native_soldier", "press_brim", "press_cap"],
+  "lands": ["background_grassland", "background_forest", "background_pine_forest", "background_hills", "background_mountains", "background_steppe", "background_jungle", "background_marsh", "background_desert", "background_studio"],
+  "settlers": ["outfit_metsalen_farmers", "outfit_metsalen_farmers_woman", "outfit_metsalen_labourers", "outfit_metsalen_labourers_woman", "outfit_arrazti_farmers", "outfit_arrazti_farmers_woman", "outfit_arrazti_labourers", "outfit_arrazti_labourers_woman", "outfit_arrazti_artisans", "outfit_arrazti_artisans_woman", "outfit_halmric_farmers", "outfit_halmric_farmers_woman", "outfit_halmric_labourers", "outfit_halmric_labourers_woman", "outfit_halmric_artisans", "outfit_halmric_artisans_woman", "outfit_halmric_merchants", "outfit_halmric_merchants_woman", "outfit_halmric_gentry", "outfit_halmric_gentry_woman", "outfit_wendlower_farmers", "outfit_wendlower_farmers_woman", "outfit_wendlower_labourers", "outfit_wendlower_labourers_woman", "hat_metsalen_farmers", "hat_metsalen_farmers_woman", "hat_metsalen_labourers", "hat_metsalen_labourers_woman", "hat_arrazti_farmers", "hat_arrazti_farmers_woman", "hat_arrazti_labourers", "hat_arrazti_labourers_woman", "hat_arrazti_artisans", "hat_arrazti_artisans_woman", "hat_halmric_farmers", "hat_halmric_farmers_woman", "hat_halmric_labourers", "hat_halmric_labourers_woman", "hat_halmric_artisans", "hat_halmric_artisans_woman", "hat_halmric_merchants", "hat_halmric_merchants_woman", "hat_halmric_gentry", "hat_halmric_gentry_woman", "hat_wendlower_farmers", "hat_wendlower_labourers", "shade_metsalen_farmers", "shade_metsalen_labourers", "shade_arrazti_farmers", "shade_arrazti_labourers", "shade_arrazti_artisans", "shade_halmric_farmers", "shade_halmric_labourers", "shade_halmric_artisans", "shade_halmric_merchants", "shade_halmric_gentry", "shade_wendlower_farmers", "shade_wendlower_labourers", "ornament_i", "nose_d", "nose_d_woman"]
+ },
+ "ramps": [
+  {
+   "name": "skin",
+   "number": 1,
+   "steps": 18,
+   "colors": [
+    {"of": "skin", "times": [0.17, 0.11, 0.1]},
+    {"of": "skin", "times": [0.37, 0.23, 0.2]},
+    {"of": "skin", "times": [0.58, 0.42, 0.37]},
+    {"of": "skin", "times": [0.76, 0.63, 0.56]},
+    {"of": "skin", "times": [0.88, 0.8, 0.75]},
+    {"of": "skin", "times": [0.96, 0.945, 0.93]},
+    {"of": "skin", "toward": "#ffe6c0", "by": 0.16},
+    {"of": "skin", "toward": "#fff0d8", "by": 0.36}
+   ]
+  },
+  {
+   "name": "hair",
+   "number": 2,
+   "steps": 14,
+   "colors": [
+    {"of": "hair", "times": [0.12, 0.1, 0.1]},
+    {"of": "hair", "times": [0.3, 0.24, 0.2]},
+    {"of": "hair", "times": [0.55, 0.46, 0.38]},
+    {"of": "hair", "times": [0.8, 0.74, 0.68]},
+    {"of": "hair", "toward": "#c08a50", "by": 0.06},
+    {"of": "hair", "toward": "#ffe0a8", "by": 0.17},
+    {"of": "hair", "toward": "#ffecc4", "by": 0.38}
+   ]
+  },
+  {
+   "name": "dye",
+   "number": 3,
+   "steps": 12,
+   "colors": [
+    {"of": "dye", "toward": "#5a4a40", "by": 0.25, "times": [0.13, 0.12, 0.15]},
+    {"of": "dye", "toward": "#5a4a40", "by": 0.22, "times": [0.3, 0.28, 0.32]},
+    {"of": "dye", "toward": "#5a4a40", "by": 0.2, "times": [0.52, 0.5, 0.52]},
+    {"of": "dye", "toward": "#6a5848", "by": 0.2, "times": [0.74, 0.72, 0.72]},
+    {"of": "dye", "toward": "#7a6a58", "by": 0.18, "times": [0.92, 0.9, 0.9]},
+    {"of": "dye", "toward": "#c8a888", "by": 0.22},
+    {"of": "dye", "toward": "#f0d8b8", "by": 0.38}
+   ]
+  },
+  {
+   "name": "trim",
+   "number": 4,
+   "steps": 6,
+   "colors": [
+    {"of": "trim", "times": [0.25, 0.22, 0.24]},
+    {"of": "trim", "times": [0.6, 0.55, 0.55]},
+    {"of": "trim", "times": [0.86, 0.84, 0.8]},
+    {"of": "trim", "times": [1, 1, 1]}
+   ]
+  },
+  {
+   "name": "linen",
+   "number": 5,
+   "steps": 9,
+   "colors": ["#2c2626", "#5e544e", "#93887a", "#c4b9a2", "#e8dfc8", "#fdf8e8"]
+  },
+  {
+   "name": "coat",
+   "number": 6,
+   "steps": 8,
+   "colors": ["#0a090c", "#17161c", "#28262e", "#3f3c46", "#625d66"]
+  },
+  {
+   "name": "iron",
+   "number": 7,
+   "steps": 6,
+   "colors": ["#121216", "#363a42", "#6c747c", "#aab2b4", "#f2f4ee"]
+  },
+  {
+   "name": "eye",
+   "number": 8,
+   "steps": 7,
+   "colors": ["#1c1010", "#6c564a", "#b5a08a", "#e6d8c0", "#fbf4e2"]
+  },
+  {
+   "name": "dark",
+   "number": 9,
+   "steps": 5,
+   "colors": ["#080506", "#1c100c", "#3a2214", "#6a4226"]
+  },
+  {
+   "name": "grey",
+   "number": 10,
+   "steps": 5,
+   "colors": ["#0c0a0a", "#2c2a28", "#5c6058", "#8e9484"]
+  },
+  {
+   "name": "hazel",
+   "number": 11,
+   "steps": 5,
+   "colors": ["#0a0806", "#2c2414", "#5e5228", "#98884a"]
+  },
+  {
+   "name": "blue",
+   "number": 12,
+   "steps": 5,
+   "colors": ["#080a10", "#1e3044", "#46708e", "#8ab0c4"]
+  },
+  {
+   "name": "amber",
+   "number": 13,
+   "steps": 5,
+   "colors": ["#120a04", "#5a300a", "#b4701c", "#f0b850"]
+  },
+  {
+   "name": "lip",
+   "number": 14,
+   "steps": 8,
+   "colors": [
+    {"of": "skin", "toward": "#a83c3c", "by": 0.62, "times": [0.17, 0.1, 0.1]},
+    {"of": "skin", "toward": "#a83c3c", "by": 0.62, "times": [0.45, 0.32, 0.3]},
+    {"of": "skin", "toward": "#a83c3c", "by": 0.62, "times": [0.74, 0.62, 0.58]},
+    {"of": "skin", "toward": "#b84a44", "by": 0.55},
+    {"of": "skin", "toward": "#e89080", "by": 0.42}
+   ]
+  },
+  {
+   "name": "shell",
+   "number": 15,
+   "steps": 6,
+   "colors": ["#4a3c38", "#94867a", "#d6cab4", "#f4ecd8", "#fffdf2"]
+  },
+  {
+   "name": "purple",
+   "number": 16,
+   "steps": 5,
+   "colors": ["#160c1c", "#36203e", "#5c3a66", "#8a6494"]
+  },
+  {
+   "name": "copper",
+   "number": 17,
+   "steps": 6,
+   "colors": ["#2c120a", "#74341a", "#b8622e", "#e89a56", "#ffd89c"]
+  },
+  {
+   "name": "gold",
+   "number": 18,
+   "steps": 6,
+   "colors": ["#2e1a08", "#7a4c14", "#c08a2c", "#ecc45c", "#fff0b0"]
+  },
+  {
+   "name": "hide",
+   "number": 19,
+   "steps": 10,
+   "colors": ["#22140c", "#4a2e1a", "#7c5430", "#ab7e4c", "#d2aa74", "#efd4a2"]
+  },
+  {
+   "name": "fur",
+   "number": 20,
+   "steps": 8,
+   "colors": ["#17100c", "#33241a", "#59412e", "#866648", "#b8946c"]
+  },
+  {
+   "name": "felt",
+   "number": 21,
+   "steps": 8,
+   "colors": ["#0e0c0d", "#1f1a1a", "#36302e", "#524a46", "#7a7068"]
+  },
+  {
+   "name": "straw",
+   "number": 22,
+   "steps": 8,
+   "colors": ["#3a2612", "#7a5526", "#b48a44", "#d8b468", "#f2dc9c"]
+  },
+  {
+   "name": "wool",
+   "number": 23,
+   "steps": 8,
+   "colors": ["#1c0c0c", "#46181a", "#7a2a28", "#a8443a", "#cc7058"]
+  },
+  {
+   "name": "green",
+   "number": 24,
+   "steps": 8,
+   "colors": ["#0c120e", "#1c2c20", "#344a34", "#56704c", "#86986c"]
+  },
+  {
+   "name": "feather",
+   "number": 25,
+   "steps": 8,
+   "colors": ["#4c4640", "#8c8478", "#c6bca8", "#ece4d0", "#fffcf0"]
+  },
+  {
+   "name": "paint",
+   "number": 26,
+   "steps": 4,
+   "colors": ["#5a1512", "#a02a1e", "#c84430"]
+  },
+  {
+   "name": "ink",
+   "number": 27,
+   "steps": 4,
+   "colors": ["#141c24", "#26343e", "#40525c"]
+  },
+  {
+   "name": "sky",
+   "number": 28,
+   "steps": 13,
+   "colors": ["#4c5a66", "#6a7a86", "#8d9ba0", "#b3b8b0", "#d6d0ba", "#eee4c8"]
+  },
+  {
+   "name": "dusk",
+   "number": 29,
+   "steps": 11,
+   "colors": ["#6a6a70", "#8e8a86", "#b4a894", "#d8c6a2", "#f0dfb8"]
+  },
+  {
+   "name": "far",
+   "number": 30,
+   "steps": 9,
+   "colors": ["#4a5660", "#64727a", "#84908f", "#b4bab2", "#dcdccf"]
+  },
+  {
+   "name": "moor",
+   "number": 31,
+   "steps": 10,
+   "colors": ["#23261f", "#3a3c2c", "#53523c", "#6e6a4c", "#8c8462"]
+  },
+  {
+   "name": "heath",
+   "number": 32,
+   "steps": 7,
+   "colors": ["#1e1a1a", "#352a2a", "#534040", "#6f5a50"]
+  },
+  {
+   "name": "fir",
+   "number": 33,
+   "steps": 6,
+   "colors": ["#10150f", "#1e271c", "#33402c", "#4c5a3a"]
+  },
+  {
+   "name": "grass",
+   "number": 34,
+   "steps": 10,
+   "colors": ["#1f2616", "#3a4426", "#5c6636", "#828648", "#aca868"]
+  },
+  {
+   "name": "wheat",
+   "number": 35,
+   "steps": 8,
+   "colors": ["#4a3818", "#7e6430", "#b0924c", "#d6bc78"]
+  },
+  {
+   "name": "leaf",
+   "number": 36,
+   "steps": 10,
+   "colors": ["#141c10", "#28361c", "#45562a", "#6a7a3a", "#98a058"]
+  },
+  {
+   "name": "trunk",
+   "number": 37,
+   "steps": 6,
+   "colors": ["#14100c", "#2e241c", "#544436", "#80705c"]
+  },
+  {
+   "name": "water",
+   "number": 38,
+   "steps": 9,
+   "colors": ["#28363c", "#465a60", "#6c8284", "#9cacA6", "#ccd0c0"]
+  },
+  {
+   "name": "reed",
+   "number": 39,
+   "steps": 8,
+   "colors": ["#2a2412", "#54492a", "#867646", "#b4a26c"]
+  },
+  {
+   "name": "sand",
+   "number": 40,
+   "steps": 10,
+   "colors": ["#5a3e28", "#8a6440", "#b48c5c", "#d2b080", "#ecd4a8"]
+  },
+  {
+   "name": "rock",
+   "number": 41,
+   "steps": 9,
+   "colors": ["#2c2624", "#544a44", "#7e7268", "#aaa090", "#d0c8b4"]
+  },
+  {
+   "name": "jungle",
+   "number": 42,
+   "steps": 10,
+   "colors": ["#0a1410", "#142a1e", "#24462e", "#40663c", "#6c8a50"]
+  },
+  {
+   "name": "studio",
+   "number": 43,
+   "steps": 11,
+   "colors": ["#2e2a26", "#4b443b", "#6d6455", "#8f8570", "#aca089"]
+  },
+  {
+   "name": "blush 1",
+   "number": 100,
+   "steps": 18,
+   "colors": [
+    {"of": "skin", "times": [0.17, 0.104, 0.093]},
+    {"of": "skin", "times": [0.37, 0.217, 0.186]},
+    {"of": "skin", "times": [0.58, 0.396, 0.344]},
+    {"of": "skin", "times": [0.76, 0.594, 0.521]},
+    {"of": "skin", "times": [0.88, 0.755, 0.698]},
+    {"of": "skin", "times": [0.96, 0.891, 0.865]},
+    {"of": "skin", "toward": "#ffe6c0", "by": 0.16, "times": [1, 0.943, 0.93]},
+    {"of": "skin", "toward": "#fff0d8", "by": 0.36, "times": [1, 0.943, 0.93]}
+   ]
+  },
+  {
+   "name": "blush 2",
+   "number": 101,
+   "steps": 18,
+   "colors": [
+    {"of": "skin", "times": [0.17, 0.098, 0.086]},
+    {"of": "skin", "times": [0.37, 0.204, 0.172]},
+    {"of": "skin", "times": [0.58, 0.372, 0.318]},
+    {"of": "skin", "times": [0.76, 0.559, 0.482]},
+    {"of": "skin", "times": [0.88, 0.709, 0.645]},
+    {"of": "skin", "times": [0.96, 0.838, 0.8]},
+    {"of": "skin", "toward": "#ffe6c0", "by": 0.16, "times": [1, 0.887, 0.86]},
+    {"of": "skin", "toward": "#fff0d8", "by": 0.36, "times": [1, 0.887, 0.86]}
+   ]
+  },
+  {
+   "name": "blush 3",
+   "number": 102,
+   "steps": 18,
+   "colors": [
+    {"of": "skin", "times": [0.17, 0.091, 0.079]},
+    {"of": "skin", "times": [0.37, 0.191, 0.158]},
+    {"of": "skin", "times": [0.58, 0.349, 0.292]},
+    {"of": "skin", "times": [0.76, 0.523, 0.442]},
+    {"of": "skin", "times": [0.88, 0.664, 0.593]},
+    {"of": "skin", "times": [0.96, 0.784, 0.735]},
+    {"of": "skin", "toward": "#ffe6c0", "by": 0.16, "times": [1, 0.83, 0.79]},
+    {"of": "skin", "toward": "#fff0d8", "by": 0.36, "times": [1, 0.83, 0.79]}
+   ]
+  }
+ ],
+ "everyday_dress": "farmers"
+}

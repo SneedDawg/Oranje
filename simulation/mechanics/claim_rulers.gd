@@ -1,0 +1,111 @@
+class_name ClaimRulerMechanic
+extends RefCounted
+## How computer-run nations claim land. They use Commands and pay like the player.
+## What each kind of ruler likes is under "claims" in data/rulers.json, and the pace is under "rulers" in data/claims.json.
+
+
+static func run(state: GameState, country: Country, ruler: Dictionary, yearly: bool) -> void:
+	if not ruler.has("claims"):
+		return
+	if state.claims.has(country.id):
+		_work_on(state, country, state.claims[country.id])
+	elif yearly:
+		_consider(state, country, ruler)
+	_stand_down(state, country)
+
+
+static func _consider(state: GameState, country: Country, ruler: Dictionary) -> void:
+	var rules: Dictionary = state.claims_rules.rulers
+	var taste: Dictionary = ruler.claims
+	if PoliticsMechanic.months(state) - country.last_claim < rules.rest_years * 12 or state.rng.randf() > taste.eager:
+		return
+	if country.treasury < rules.spare_coins + RulerMechanic.monthly_costs(country) * 3.0:
+		return
+	var seats := ClaimMechanic.seats_of(state, country)
+	var best: Province = null
+	var most := 0.0
+	for province: Province in state.provinces.values():
+		if province.owner != "" or province.refusals.has(country.id) or not ClaimMechanic.is_near(state, country, province):
+			continue
+		var next_door := province.neighbours.any(func(id: String) -> bool: return state.provinces[id].owner == country.id)
+		if not next_door and not taste.get("by_sea", false):
+			continue
+		var control := ClaimMechanic.expected_control(state, province, seats)
+		if control < state.claims_rules.control_needed or (taste.how == "settlers" and ClaimMechanic.settlers_problem(state, country, province) != ""):
+			continue
+		var reasons := ClaimMechanic.welcome_reasons(state, country, province, taste.terms, taste.how, int(state.claims_rules.welcome.most_gifts))
+		if taste.how == "settlers" and ClaimMechanic.answer(state, ClaimMechanic.welcome(reasons)) == "refuse":
+			continue   ## Nobody sends settlers to be driven out.
+		var score: float = rules.worth[province.worth] + (rules.next_door if next_door else 0.0)
+		for good: String in taste.get("wants", []):
+			if province.known_for.has(good):
+				score += rules.wanted_goods
+		if taste.get("kin_first", false) and reasons.has("Their people already live in your nation"):
+			score += rules.kin
+		score *= control
+		if score > most:
+			most = score
+			best = province
+	if best != null:
+		Commands.claim_land(state, country.id, best.id, taste.terms, taste.how)
+
+
+static func _work_on(state: GameState, country: Country, claim: Dictionary) -> void:
+	var rules: Dictionary = state.claims_rules
+	if claim.idle >= rules.rulers.gives_up_after:
+		Commands.abandon_claim(state, country.id)
+		return
+	var province: Province = state.provinces[claim.province]
+	if claim.progress > 0.5 and claim.gifts < rules.welcome.most_gifts:
+		var points := ClaimMechanic.welcome(ClaimMechanic.welcome_reasons(state, country, province, claim.terms, claim.how, claim.gifts))
+		var now := ClaimMechanic.answer(state, points)
+		if now != "willing" and ClaimMechanic.answer(state, points + rules.welcome.gift * (rules.welcome.most_gifts - claim.gifts)) != now:
+			Commands.give_gifts(state, country.id)
+	if claim.how == "soldiers":
+		_send_soldiers(state, country, claim)
+
+
+static func _send_soldiers(state: GameState, country: Country, claim: Dictionary) -> void:
+	## Raises one company a month until there are enough, and marches them there.
+	var men := 0.0
+	var known := {}
+	for unit in state.units_of(country.id):
+		if NavyMechanic.is_ship(state, unit):
+			continue
+		men += unit.pop.size
+		if unit.province() != claim.province and unit.route.is_empty():
+			Commands.move_unit(state, country.id, unit.id, claim.province, known)   ## Companies still mustering set out when ready.
+	if men >= claim.needed or country.treasury < 500.0:
+		return
+	var ways := MarchingMechanic.ways_from(state, country.id, claim.province)
+	var places := country.provinces.filter(func(place: Province) -> bool: return ways.has(place.id) and not state.revolts.has(place.id))
+	places.sort_custom(func(a: Province, b: Province) -> bool: return ways[a.id].days < ways[b.id].days)
+	for place: Province in places:
+		for pop in place.pops:
+			if pop.pop_class in ["farmers", "labourers"] and not SlaveryMechanic.is_owned(state, pop) \
+					and Commands.raise_unit(state, country.id, pop.id) == "":
+				return
+
+
+static func _stand_down(state: GameState, country: Country) -> void:
+	## Soldiers with nothing left to do settle down where they are, or go home first.
+	if not WarMechanic.wars_of(state, country.id).is_empty():
+		return
+	if state.claims.has(country.id):
+		if state.claims[country.id].how == "soldiers":
+			return
+	elif PoliticsMechanic.months(state) - country.last_claim < state.claims_rules.rulers.garrison_months:
+		for unit in state.units_of(country.id):
+			if state.provinces[unit.province()].owner != country.id and unit.route.is_empty() and not unit.at_sea:
+				_go_home(state, country, unit)
+		return
+	for unit in state.units_of(country.id):
+		if unit.at_sea or not unit.route.is_empty() or NavyMechanic.is_ship(state, unit):
+			continue
+		if Commands.disband_unit(state, country.id, unit.id) != "":
+			_go_home(state, country, unit)
+
+
+static func _go_home(state: GameState, country: Country, unit: ArmyUnit) -> void:
+	if Commands.move_unit(state, country.id, unit.id, country.capital) != "":
+		ArmyMechanic.break_up(state, unit)   ## Cut off, they stay where they are.

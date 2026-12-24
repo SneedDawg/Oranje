@@ -1,0 +1,697 @@
+{
+ "_help": "The five estates: gentry, merchants, craftsmen, farmers and labourers. Together they are every free person in a country, sorted by class. Each has power, satisfaction and its own tax rate. The rules are in simulation/mechanics/estates.gd, estate_deals.gd and estate_projects.gd. The starting tax rates are in countries.json.",
+ "tax_help": "All rates are shares of income. tax_neutral pleases and angers nobody. Each point (0.01) above it costs tax_above satisfaction and each point below gives tax_below, within tax_points. tax_cut_asked: the cut that petitions, bargains and rebels ask for.",
+ "satisfaction_help": "Satisfaction starts at 50. living_normal is the living standard that counts as 0. living_level multiplies the distance from it, and living_change how much better or worse life is than people are used to. share_points: a point lost for each point of tax above the average of the other estates, and rival_points for each point of power a rival holds above rival_from. privilege_first is what the first privilege is worth, each later one privilege_next times the one before, up to privilege_most, fading over privilege_years. law_points and policy_points multiply opinions from -1 to 1. Laws, policies and memories together stay within memory_points. satisfaction_drift: share of the way it moves each month.",
+ "power_help": "An estate weighs its numbers times wealth times awareness, and privilege_weight times that for each privilege. Its land adds more: see owners in land.json. The state weighs state_control of all the estates together, times control and paid officials, and state_soldiers for each soldier's worth.",
+ "deals_help": "full_reach_at: power at which an estate can help or harm at full strength. helps_above, harms_below and full_within: the satisfaction where that starts, and how much further to full strength. ultimatum_: how unsatisfied and strong an estate must be, and the chance each month. furious_months: how long a refused ultimatum or broken promise is punished. can_refuse_above: an estate with more power than this cannot be made to give up a privilege. dues, purse_: what members pay into a common purse and what its upkeep costs. bargain_share: share of the purse paid for a promise. loan_: share of the purse lent, months to repay, and interest on the whole. rulers_give_monthly: chance that a computer ruler buys off an angry estate.",
+ "effects_help": "gifts apply above helps_above and threats below harms_below, both growing with power. A privilege applies in full. Effects are added to 1. effect_words are how the Estates tab names them.",
+ "projects_help": "What an estate pays for from its own purse, tried in this order: farm (clearing land for itself), works, road or bread for the hungry. It builds where its own members live. first_ and next_project_months: how long it waits between two.",
+ "rules": {
+  "exists_at": 50,
+  "tax_neutral": 0.1,
+  "tax_least": 0.0,
+  "tax_most": 0.3,
+  "tax_cut_asked": 0.03,
+  "tax_above": 3,
+  "tax_below": 2,
+  "tax_points": [
+   -30,
+   15
+  ],
+  "living_normal": 0.9,
+  "living_level": 25,
+  "living_change": 40,
+  "living_points": [
+   -25,
+   20
+  ],
+  "share_points": [
+   -15,
+   0
+  ],
+  "rival_from": 0.4,
+  "rival_points": 0.5,
+  "privilege_first": 10,
+  "privilege_next": 0.6,
+  "privilege_most": 20,
+  "privilege_years": 20,
+  "law_points": 10,
+  "policy_points": 6,
+  "memory_points": [
+   -15,
+   15
+  ],
+  "state_control": 0.3,
+  "state_soldiers": 2.0,
+  "privilege_weight": 1.2,
+  "satisfaction_drift": 0.08,
+  "dues": 0.03,
+  "purse_upkeep": 0.02,
+  "starting_purse_months": 12,
+  "granted": 12,
+  "refused": -15,
+  "leader_dies_yearly_from": 50,
+  "leader_ages": [
+   32,
+   58
+  ],
+  "full_reach_at": 0.2,
+  "helps_above": 55,
+  "harms_below": 40,
+  "full_within": 25,
+  "can_refuse_above": 0.5,
+  "worth_asking": 1.0,
+  "ultimatum_below": 28,
+  "ultimatum_power": 0.12,
+  "ultimatum_chance_monthly": 0.06,
+  "ultimatum_refused": -10,
+  "furious_months": 24,
+  "bargain_share": 0.6,
+  "promise_years": 5,
+  "promise_holds_months": 24,
+  "promise_kept": 18,
+  "promise_broken": -35,
+  "revoked": -28,
+  "loan_share": 0.7,
+  "loan_months": 36,
+  "loan_interest": 0.12,
+  "missed_payment": -3,
+  "rulers_give_monthly": 0.03,
+  "first_project_months": [
+   3,
+   18
+  ],
+  "next_project_months": [
+   20,
+   44
+  ],
+  "gives_up_after_months": 36,
+  "hungry_below": 0.9,
+  "bread_per_person": 3,
+  "memory_years": 10,
+  "memories": {
+   "promise_kept": 8,
+   "promise_broken": -16,
+   "revoked": -10,
+   "ultimatum_refused": -8,
+   "road_stopped": -14
+  },
+  "rival_loses": 0.5
+ },
+ "effect_words": {
+  "control": "Control everywhere",
+  "trade": "Goods merchants can carry",
+  "building": "Price of workshops and of clearing land",
+  "crews": "Work of road crews",
+  "muster": "Time to muster soldiers",
+  "work_artisans": "Work of craftsmen",
+  "work_labourers": "Work of labourers",
+  "work_gentry": "Taxes the gentry hand over",
+  "clearing": "Speed at which people clear land",
+  "odd_jobs": "Casual work for the poor",
+  "farmers_move": "Farmers who move away",
+  "become_artisans": "People who become craftsmen",
+  "soldier_pay": "Pay of your soldiers",
+  "road_upkeep": "Upkeep of roads",
+  "officials": "Cost of officials",
+  "arrivals": "Settlers from the Old World"
+ },
+ "estates_help": "The key is the class. bodies: what the estate calls its own assembly in each country. policies: what it thinks of other policies, from -1 to 1. embargo: the same for each embargo in force.",
+ "estates": {
+  "gentry": {
+   "name": "gentry",
+   "color": "#b5893a",
+   "about": "The families who live from land that others work, and the people held on it.",
+   "bodies": {
+    "default": "Landed Families",
+    "merrow": "Landed Families",
+    "karsholm": "Odal Families",
+    "verhaven": "Estate Holders",
+    "new_armance": "Seigneurs",
+    "lantern": "Knights of Saint Orlane",
+    "vesh": "Great Houses",
+    "tolume": "Mound Lineages",
+    "ikarra": "Elder Lodges",
+    "nahuri": "Herd Lords",
+    "sahvar": "Gate Families"
+   },
+   "policies": {
+    "tariff": {
+     "none": 0.2,
+     "high": -0.3
+    }
+   },
+   "gifts": {
+    "text": "Their stewards keep order.",
+    "effects": {
+     "control": 0.12
+    }
+   },
+   "threats": {
+    "text": "They keep back taxes, and their provinces stop listening.",
+    "effects": {
+     "control": -0.25,
+     "work_gentry": -0.5
+    }
+   },
+   "lends": true,
+   "projects": [
+    "farm"
+   ],
+   "privileges": {
+    "large_grants": {
+     "name": "Large grants",
+     "law": "grants",
+     "rivals": [
+      "farmers"
+     ],
+     "effects": {
+      "arrivals": 0.25
+     },
+     "description": "New land goes mostly to large owners."
+    },
+    "undivided_estates": {
+     "name": "Undivided estates",
+     "keeps_land": true,
+     "keeps_up": true,
+     "rivals": [
+      "merchants",
+      "farmers"
+     ],
+     "effects": {},
+     "description": "Their land cannot be split or sold for debt. They keep it up through bad years. What others sell, they can still buy."
+    },
+    "manor_courts": {
+     "name": "Manor courts",
+     "land_pull": 2.0,
+     "rivals": [
+      "farmers"
+     ],
+     "effects": {
+      "officials": -0.15,
+      "control": -0.08,
+      "farmers_move": -0.5
+     },
+     "description": "They judge their own tenants."
+    },
+    "free_from_tax": {
+     "name": "Freedom from tax",
+     "no_tax": true,
+     "land_pull": 1.4,
+     "rivals": [
+      "merchants",
+      "artisans",
+      "farmers"
+     ],
+     "effects": {
+      "soldier_pay": -0.3,
+      "muster": -0.3
+     },
+     "description": "They pay no tax, and raise and arm troops instead."
+    }
+   }
+  },
+  "merchants": {
+   "name": "merchants",
+   "color": "#3f8fa8",
+   "about": "Shippers, brokers and lenders.",
+   "bodies": {
+    "default": "Merchants' Exchange",
+    "concord": "Factors' Meeting",
+    "verhaven": "Shareholders' Bench",
+    "new_armance": "Chamber of Commerce",
+    "vesh": "Salt Road Partners",
+    "tolume": "Market Wardens",
+    "ikarra": "River Traders",
+    "nahuri": "Trail Partners",
+    "sahvar": "Caravan Table"
+   },
+   "policies": {
+    "tariff": {
+     "none": 0.7,
+     "low": 0.4,
+     "normal": -0.2,
+     "high": -0.9
+    }
+   },
+   "embargo": -0.3,
+   "gifts": {
+    "text": "They lend to the state, and their ships carry more.",
+    "effects": {
+     "trade": 0.15
+    }
+   },
+   "threats": {
+    "text": "They send their money abroad, and trade shrinks.",
+    "effects": {
+     "trade": -0.4
+    }
+   },
+   "lends": true,
+   "projects": [
+    "road",
+    "works"
+   ],
+   "privileges": {
+    "land_sale": {
+     "name": "Sale of land",
+     "law": "sale",
+     "rivals": [
+      "farmers"
+     ],
+     "effects": {},
+     "description": "New land is sold, and merchants have the ready money."
+    },
+    "trading_charter": {
+     "name": "Trading charter",
+     "land_pull": 1.3,
+     "rivals": [
+      "artisans"
+     ],
+     "effects": {
+      "trade": 0.2,
+      "work_artisans": -0.06
+     },
+     "description": "Only chartered houses may trade overseas."
+    },
+    "seize_for_debt": {
+     "name": "Right to seize for debt",
+     "land_pull": 3.0,
+     "rivals": [
+      "gentry",
+      "farmers"
+     ],
+     "effects": {
+      "building": -0.2
+     },
+     "description": "Credit is cheap, because lenders can take the land of those who do not pay."
+    }
+   }
+  },
+  "artisans": {
+   "name": "craftsmen",
+   "color": "#a8553f",
+   "about": "Masters and journeymen of every trade.",
+   "bodies": {
+    "default": "Guilds",
+    "concord": "Fellowship of Trades",
+    "new_armance": "Sworn Guilds",
+    "vesh": "Palace Workshops",
+    "tolume": "Painted Workshops",
+    "ikarra": "Makers' Circle",
+    "nahuri": "Weavers and Smiths"
+   },
+   "policies": {
+    "tariff": {
+     "none": -0.7,
+     "low": -0.3,
+     "normal": 0.2,
+     "high": 0.6
+    }
+   },
+   "gifts": {
+    "text": "Masters lend their best hands. Workshops cost less to build.",
+    "effects": {
+     "building": -0.2
+    }
+   },
+   "threats": {
+    "text": "They shut their workshops, and craftsmen do far less.",
+    "effects": {
+     "work_artisans": -0.4,
+     "building": 0.2
+    }
+   },
+   "projects": [
+    "works"
+   ],
+   "privileges": {
+    "closed_shops": {
+     "name": "Closed shops",
+     "rivals": [
+      "labourers"
+     ],
+     "effects": {
+      "work_artisans": 0.08,
+      "building": 0.15,
+      "become_artisans": -0.5
+     },
+     "description": "Nobody may open a workshop without their leave."
+    }
+   }
+  },
+  "farmers": {
+   "name": "farmers",
+   "color": "#6f9a4a",
+   "about": "Everyone who works the soil and is free.",
+   "bodies": {
+    "default": "Smallholders' League",
+    "concord": "Freeholders' Meeting",
+    "new_armance": "Parish Farmers",
+    "vesh": "Village Elders",
+    "tolume": "Field Councils",
+    "ikarra": "Longfield Council",
+    "nahuri": "Valley Growers"
+   },
+   "policies": {
+    "granary_open": {
+     "true": 0.3,
+     "false": -0.2
+    }
+   },
+   "gifts": {
+    "text": "Volunteers come forward. New units muster faster.",
+    "effects": {
+     "muster": -0.5
+    }
+   },
+   "threats": {
+    "text": "They hide grain and turn the tax collector away.",
+    "effects": {
+     "control": -0.2,
+     "muster": 0.5
+    }
+   },
+   "projects": [
+    "farm"
+   ],
+   "privileges": {
+    "town_grants": {
+     "name": "Town grants",
+     "law": "towns",
+     "rivals": [
+      "gentry"
+     ],
+     "effects": {
+      "odd_jobs": 0.5
+     },
+     "description": "Every town has a common where the poor can keep a cow."
+    },
+    "free_clearing": {
+     "name": "Free clearing",
+     "law": "clears",
+     "rivals": [
+      "gentry"
+     ],
+     "effects": {},
+     "description": "What a family clears is its own."
+    },
+    "village_assemblies": {
+     "name": "Village assemblies",
+     "land_pull": 1.3,
+     "rivals": [
+      "gentry"
+     ],
+     "effects": {
+      "road_upkeep": -0.4,
+      "control": -0.06
+     },
+     "description": "Villages settle their own affairs and keep up their own roads."
+    }
+   }
+  },
+  "labourers": {
+   "name": "labourers",
+   "color": "#7d6ba8",
+   "about": "Dockers, diggers, miners and day labourers.",
+   "bodies": {
+    "default": "Working Brotherhoods",
+    "new_armance": "Companions of the Road",
+    "vesh": "Bearers' Bands",
+    "tolume": "Carriers' Bands",
+    "ikarra": "Work Lodges",
+    "nahuri": "Drovers' Bands"
+   },
+   "policies": {
+    "granary_open": {
+     "true": 0.6,
+     "false": -0.4
+    }
+   },
+   "gifts": {
+    "text": "Road crews work faster.",
+    "effects": {
+     "crews": 0.3
+    }
+   },
+   "threats": {
+    "text": "They walk off the job.",
+    "effects": {
+     "work_labourers": -0.3,
+     "crews": -0.5
+    }
+   },
+   "projects": [
+    "bread",
+    "works"
+   ],
+   "privileges": {
+    "right_to_assemble": {
+     "name": "Right to assemble",
+     "wakes": 0.01,
+     "effects": {
+      "work_labourers": -0.04
+     },
+     "description": "They may meet and stop work, and grow more conscious."
+    }
+   }
+  }
+ },
+ "temperaments_help": "What the leader changes. swing: multiplies jumps in satisfaction. wakes: consciousness members gain each month. paid: multiplies what a deal does to its votes. opposes: multiplies its opinion of an issue it is against. saves: multiplies the upkeep of the purse. bargains: multiplies what it pays for a promise.",
+ "temperaments": {
+  "firebrand": {
+   "name": "Firebrand",
+   "swing": 1.5,
+   "wakes": 0.01,
+   "description": "Satisfaction swings further, and the estate grows more conscious."
+  },
+  "dealmaker": {
+   "name": "Dealmaker",
+   "opposes": 0.5,
+   "description": "Pays more for a promise, and votes half as hard against what it dislikes.",
+   "bargains": 1.4
+  },
+  "miser": {
+   "name": "Miser",
+   "saves": 0.5,
+   "paid": 1.5,
+   "description": "Hoards the purse. A deal wins it over half as much again."
+  },
+  "grandee": {
+   "name": "Grandee",
+   "swing": 1.2,
+   "description": "Takes defeat badly."
+  }
+ },
+ "people_help": "Names for leaders by family of peoples (cultures.json). A people without its own list uses the wider family's. All are placeholders.",
+ "people": {
+  "low_coast": {
+   "women": [
+    "Elspeth",
+    "Griet",
+    "Margery",
+    "Annis",
+    "Judith"
+   ],
+   "men": [
+    "Tobias",
+    "Pieter",
+    "Godfrey",
+    "Hendrik",
+    "Walter",
+    "Ralph"
+   ],
+   "last": [
+    "Marr",
+    "Vandersloot",
+    "Aldous",
+    "Coppen",
+    "Thorne",
+    "Wick",
+    "Haverkamp",
+    "Lisle"
+   ]
+  },
+  "skerry": {
+   "women": [
+    "Sigrun",
+    "Ingrith",
+    "Asta",
+    "Maren"
+   ],
+   "men": [
+    "Eskil",
+    "Torvald",
+    "Rasmus",
+    "Halvar",
+    "Anders"
+   ],
+   "last": [
+    "Holm",
+    "Skaar",
+    "Brandt",
+    "Lund",
+    "Vik",
+    "Osterby"
+   ]
+  },
+  "old_hill": {
+   "women": [
+    "Nesta",
+    "Orla",
+    "Maired",
+    "Gwenlian"
+   ],
+   "men": [
+    "Cormac",
+    "Emrys",
+    "Declan",
+    "Ithel",
+    "Fintan"
+   ],
+   "last": [
+    "Keogh",
+    "Pryce",
+    "Dunleary",
+    "Madoc",
+    "Garrow"
+   ]
+  },
+  "sunward": {
+   "women": [
+    "Beatriz",
+    "Ines",
+    "Leonor"
+   ],
+   "men": [
+    "Alonso",
+    "Rodrigo",
+    "Mateo",
+    "Diego"
+   ],
+   "last": [
+    "Valdera",
+    "Quiroga",
+    "Santerra",
+    "Montal"
+   ]
+  },
+  "armance": {
+   "women": [
+    "Isabeau",
+    "Clemence",
+    "Madeleine"
+   ],
+   "men": [
+    "Gaspard",
+    "Etienne",
+    "Honore",
+    "Lucien"
+   ],
+   "last": [
+    "Delacourt",
+    "Rochefer",
+    "Marchand",
+    "Beaulac",
+    "Valmont"
+   ]
+  },
+  "old_road": {
+   "women": [
+    "Miriam",
+    "Reina",
+    "Esther"
+   ],
+   "men": [
+    "Isaac",
+    "Baruch",
+    "Menahem",
+    "Asher"
+   ],
+   "last": [
+    "Pardo",
+    "Levin",
+    "Cardoza",
+    "Almosni"
+   ]
+  },
+  "northern": {
+   "women": [
+    "Onatah",
+    "Wenona",
+    "Tamsa"
+   ],
+   "men": [
+    "Garonde",
+    "Tekaro",
+    "Mishawe",
+    "Okwari"
+   ],
+   "last": [
+    "of the Bend",
+    "of the Pines",
+    "Two Rivers",
+    "of the Long Field"
+   ]
+  },
+  "southern": {
+   "women": [
+    "Nayeli",
+    "Ashira",
+    "Quilla",
+    "Maru"
+   ],
+   "men": [
+    "Itzan",
+    "Tarek",
+    "Sayri",
+    "Kaveh",
+    "Huenu"
+   ],
+   "last": [
+    "of the Salt",
+    "Ferran",
+    "of the High Gate",
+    "Ammari",
+    "of the Reeds"
+   ]
+  },
+  "far_coast": {
+   "women": [
+    "Adjoa",
+    "Nzinga",
+    "Folami"
+   ],
+   "men": [
+    "Kwabe",
+    "Mpanzu",
+    "Adisa",
+    "Sorie"
+   ],
+   "last": [
+    "Boaten",
+    "Mbemba",
+    "Okanla",
+    "Sanha"
+   ]
+  },
+  "default": {
+   "women": [
+    "Sela",
+    "Ovie",
+    "Maro"
+   ],
+   "men": [
+    "Tavi",
+    "Oren",
+    "Ulan"
+   ],
+   "last": [
+    "Asha",
+    "Veil",
+    "Dorran"
+   ]
+  }
+ },
+ "privileges_help": "Under privileges of each estate. effects: what it changes for the country. rivals: estates that resent it. land_pull: multiplies the estate's pull when land changes hands. keeps_land: its land is never sold. keeps_up: its land is kept up even in bad years. no_tax: it pays no tax. A privilege that a land law brings with it has law, the setting in laws.json, and comes and goes with it. rival_loses: share of what the first privilege is worth that each rival loses."
+}

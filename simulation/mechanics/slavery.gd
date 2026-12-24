@@ -1,0 +1,223 @@
+class_name SlaveryMechanic
+extends RefCounted
+## Some peoples are held as property by gentry. Every enslaved pop has one owner, a gentry pop in the same
+## province, and never moves unless its owner does. The owner decides its work, keeps what the work earns,
+## and has to feed and clothe it. Buying and selling is in SlaveTradeMechanic. See "slavery" in laws.json and "owned" in classes.json.
+
+
+static func is_owned(state: GameState, pop: Pop) -> bool:
+	return state.classes[pop.pop_class].get("owned", false)
+
+
+static func is_allowed(state: GameState, country: String) -> bool:
+	## Land without a state has no owners.
+	return country != "" and state.laws.slavery[state.countries[country].slavery_law].allowed
+
+
+static func law_at(state: GameState, pop: Pop) -> Dictionary:
+	## The slavery law where this pop lives. Empty on land without a state.
+	var country: String = state.provinces[pop.province].owner
+	return state.laws.slavery[state.countries[country].slavery_law] if country != "" else {}
+
+
+static func people_of(state: GameState, owner: Pop) -> Array[Pop]:
+	if owner.pop_class != "gentry":
+		return []
+	return state.provinces[owner.province].pops.filter(func(pop: Pop) -> bool: return pop.owner == owner.id)
+
+
+static func run(state: GameState) -> void:
+	## Frees people where the law no longer allows slavery. Where an owner has died out, an heir takes over.
+	for province: Province in state.provinces.values():
+		var owners := {}
+		for pop in province.pops:
+			if pop.pop_class == "gentry":
+				owners[pop.id] = true
+		for pop: Pop in province.pops.duplicate():
+			if not is_owned(state, pop):
+				continue
+			if not is_allowed(state, province.owner):
+				set_free(state, pop)
+			elif not owners.has(pop.owner) and pop.revolt == 0:
+				_find_heir(state, province, pop)
+			else:
+				_buy_freedom(state, province, pop)
+		_free_children_grow_up(state, province)
+
+
+static func set_free(state: GameState, pop: Pop) -> void:
+	pop.owner = 0
+	pop.pop_class = "farmers"
+	pop.job = ""
+	pop.freedom_fund = 0.0
+
+
+static func free_everyone(state: GameState, country: String) -> void:
+	var people := 0.0
+	for province in state.provinces_of(country):
+		for pop in province.pops:
+			if is_owned(state, pop):
+				people += pop.size
+				set_free(state, pop)
+	if people > 0.0:
+		var news := "Slavery has ended. %d people are free." % roundi(people)
+		state.log_event(country, news, "freedom")
+		state.log_abroad(country, news)
+
+
+static func compensation(state: GameState, country: String) -> float:
+	## What it would cost to pay every owner.
+	var people := 0.0
+	for province in state.provinces_of(country):
+		for pop in province.pops:
+			if is_owned(state, pop):
+				people += pop.size
+	return people * state.rules.slavery.compensation_per_person
+
+
+static func compensate(state: GameState, country: String) -> void:
+	## Pays every owner. The people who were owned get nothing.
+	state.countries[country].note_money("Paid to owners", -compensation(state, country))
+	for province in state.provinces_of(country):
+		for pop in province.pops:
+			for held in people_of(state, pop):
+				pop.savings += held.size * state.rules.slavery.compensation_per_person / pop.size
+
+
+static func _buy_freedom(state: GameState, province: Province, pop: Pop) -> void:
+	## Where the law lets people sell what they grow on their own plots, they save it and buy themselves free
+	## a few at a time. The price goes to the owner.
+	var own_earnings: float = law_at(state, pop).get("own_earnings", 0.0)
+	if own_earnings <= 0.0 or pop.revolt != 0:
+		return
+	var rules: Dictionary = state.rules.slavery
+	pop.freedom_fund += own_earnings * (0.5 + pop.consciousness / UnrestMechanic.MOST)
+	var people := minf(rules.freedom_group, pop.size)
+	var price: float = people * rules.price_of_freedom
+	if pop.freedom_fund * pop.size < price:
+		return
+	pop.freedom_fund -= price / pop.size
+	redeem(state, province, pop, people)
+
+
+static func redeem(state: GameState, province: Province, pop: Pop, people: float) -> void:
+	## Frees some or all of a pop. The owner gets the price, which the caller has already taken from whoever pays it.
+	people = minf(people, pop.size)
+	for other in province.pops:
+		if other.id == pop.owner:
+			other.savings += people * state.rules.slavery.price_of_freedom / other.size
+	var freed := pop
+	if people < pop.size:
+		freed = state.add_pop(pop.culture, pop.genes, pop.pop_class, province.id, 0.0)
+		pop.split_off(people, freed)
+	set_free(state, freed)
+
+
+static func _free_children_grow_up(state: GameState, province: Province) -> void:
+	for culture: String in province.born_free.keys():
+		if province.born_free[culture] >= state.rules.slavery.freedom_group:
+			var pop := state.add_pop(culture, Genes.vary(state, state.cultures[culture].genes, state.cultures[culture].get("varies", {})), "farmers", province.id, province.born_free[culture])
+			pop.living_standard = 0.8
+			pop.used_to = 0.8
+			province.born_free.erase(culture)
+
+
+static func pass_on(state: GameState, from: Pop, to: Pop) -> void:
+	for pop in people_of(state, from):
+		pop.owner = to.id
+
+
+static func divide(state: GameState, from: Pop, to: Pop) -> void:
+	## When a gentry pop splits in two, so does its property.
+	var mine := true
+	for pop in people_of(state, from):
+		if not mine:
+			pop.owner = to.id
+		mine = not mine
+
+
+static func _find_heir(state: GameState, province: Province, pop: Pop) -> void:
+	## The gentry pop with the fewest people, here if there is one and otherwise elsewhere in the country.
+	var places: Array[Province] = [province]
+	if not province.has_class("gentry"):
+		places = state.provinces_of(province.owner)
+	var heir: Pop = null
+	var fewest := INF
+	for place in places:
+		for other in place.pops:
+			if other.pop_class == "gentry":
+				var held := people_of(state, other).size()
+				if held < fewest:
+					fewest = held
+					heir = other
+	if heir == null:
+		set_free(state, pop)
+		state.log_event(province.owner, "No owner is left to claim %d people in %s. They are free." % [roundi(pop.size), province.name])
+		return
+	pop.owner = heir.id
+	if heir.province != province.id:
+		MigrationMechanic.move(state, pop, province, state.provinces[heir.province])
+
+
+# --- Work and money ---
+
+static func best_job(state: GameState, province: Province, pop: Pop, free_places: Dictionary) -> String:
+	## Owners send people wherever the work earns most, if gang work can do it at all.
+	var market := state.market_at(province)
+	var best := pop.job
+	var most := 0.0
+	var crops := WorkMechanic.fields(state)
+	if best != "":
+		most = earns(state, province, market, best) * (1.0 + state.rules.work.switch_if_pay_better_by)
+	for job: String in state.jobs:
+		if job != pop.job and state.jobs[job].get("gang_work", 0.0) > 0.0 and _has_room(state, free_places, crops, pop, job):
+			var earned := earns(state, province, market, job)
+			if earned > most:
+				most = earned
+				best = job
+	return best
+
+
+static func _has_room(state: GameState, free: Dictionary, crops: Dictionary, pop: Pop, job: String) -> bool:
+	## Whoever is in the fields already can sow something else there.
+	var room: float = free[WorkMechanic.site(state, job)]
+	if crops.has(job):
+		room = minf(room, free[WorkMechanic.FIELDS] + (pop.size if crops.has(pop.job) else 0.0))
+	return room >= 0.5 * pop.size
+
+
+static func earns(state: GameState, province: Province, market: Market, job: String) -> float:
+	var entry: Dictionary = state.jobs[job]
+	return entry.amount * (province.fertility * WaysMechanic.soil(state, province) if entry.makes == "grain" else 1.0) * market.prices[entry.makes] * entry.gang_work
+
+
+static func settle_estates(state: GameState, country: Country) -> void:
+	## Until now each enslaved pop's income is what its work earned. The owner takes that and pays for its keep.
+	## When a crop fails to cover the keep, the owner pays from other income and savings, as far as they go.
+	for province in state.provinces_of(country.id):
+		var held := {}   ## Owner id -> enslaved pops
+		for pop in province.pops:
+			if is_owned(state, pop) and pop.revolt != 0:
+				pop.income = country.market.cost_of(state.classes[pop.pop_class].needs.food)   ## They eat what they seize.
+			elif is_owned(state, pop):
+				held.get_or_add(pop.owner, []).append(pop)
+		if held.is_empty():
+			continue
+		for owner in province.pops:
+			if not held.has(owner.id):
+				continue
+			var earned := 0.0
+			var keep := 0.0
+			var overseers := 0.0
+			for pop: Pop in held[owner.id]:
+				earned += pop.income * pop.size
+				keep += MarketMechanic.needs_cost(state, country.market, pop.pop_class) * pop.size
+				overseers += state.rules.slavery.overseers_per_person * pop.size
+			var purse := (owner.income + owner.savings) * owner.size + earned
+			var share := clampf(purse / maxf(keep, 0.001), 0.0, 1.0)
+			for pop: Pop in held[owner.id]:
+				pop.income = MarketMechanic.needs_cost(state, country.market, pop.pop_class) * share
+			owner.income += (earned - keep * share - overseers) / owner.size
+			if owner.income < 0.0:
+				owner.savings = maxf(0.0, owner.savings + owner.income)
+				owner.income = 0.0

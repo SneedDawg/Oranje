@@ -1,0 +1,29 @@
+{
+  "_help": "base_price: normal price in coins. bulk: how costly one unit is to carry. Freight prices are for bulk 1. spoilage: share of stock lost each month. reserve: stock the market tries to keep on hand. start_stock: amount when the game begins. Starting grain comes from the last harvest.",
+  "goods": {
+    "grain": {"name": "Grain", "type": "Agricultural", "base_price": 0.7, "bulk": 3, "spoilage": 0.01, "reserve": 0, "start_stock": 0},
+    "wool": {"name": "Wool", "type": "Agricultural", "base_price": 0.5, "bulk": 0.8, "spoilage": 0.05, "reserve": 0, "start_stock": 4000},
+    "fiber": {"name": "Fiber crops", "type": "Agricultural", "base_price": 0.55, "bulk": 0.8, "spoilage": 0.03, "reserve": 0, "start_stock": 1200},
+    "cotton": {"name": "Cotton", "type": "Agricultural", "base_price": 0.9, "bulk": 0.6, "spoilage": 0.03, "reserve": 0, "start_stock": 800},
+    "timber": {"name": "Timber", "type": "Agricultural", "base_price": 0.5, "bulk": 1.5, "spoilage": 0.05, "reserve": 0, "start_stock": 1500},
+    "sugar_cane": {"name": "Sugar cane", "type": "Agricultural", "base_price": 0.6, "bulk": 1.5, "spoilage": 0.05, "reserve": 0, "start_stock": 2000},
+    "tobacco": {"name": "Tobacco", "type": "Agricultural", "base_price": 1.1, "bulk": 0.4, "spoilage": 0.05, "reserve": 0, "start_stock": 500},
+    "indigo": {"name": "Indigo", "type": "Agricultural", "base_price": 2.2, "bulk": 0.15, "spoilage": 0.05, "reserve": 0, "start_stock": 250},
+    "iron_ore": {"name": "Iron ore", "type": "Mineral", "base_price": 0.5, "bulk": 1.5, "spoilage": 0.02, "reserve": 0, "start_stock": 900},
+    "salt": {"name": "Salt", "type": "Mineral", "base_price": 0.4, "bulk": 0.8, "spoilage": 0.02, "reserve": 0, "start_stock": 3000},
+    "saltpetre": {"name": "Saltpetre", "type": "Mineral", "base_price": 1.1, "bulk": 0.5, "spoilage": 0.02, "reserve": 300, "start_stock": 300},
+    "silver": {"name": "Silver", "type": "Mineral", "base_price": 4.5, "bulk": 0.05, "spoilage": 0.01, "reserve": 0, "start_stock": 120},
+    "bar_iron": {"name": "Bar iron", "type": "Manufactured", "base_price": 1.6, "bulk": 0.8, "spoilage": 0.02, "reserve": 0, "start_stock": 700},
+    "cloth": {"name": "Cloth", "type": "Manufactured", "base_price": 0.95, "bulk": 0.3, "spoilage": 0.03, "reserve": 0, "start_stock": 3500},
+    "gunpowder": {"name": "Gunpowder", "type": "Manufactured", "base_price": 2.0, "bulk": 0.4, "spoilage": 0.02, "reserve": 600, "start_stock": 600},
+    "rum": {"name": "Rum", "type": "Manufactured", "base_price": 1.2, "bulk": 0.6, "spoilage": 0.03, "reserve": 0, "start_stock": 1200},
+    "tools": {"name": "Tools", "type": "Artisan", "base_price": 2.0, "bulk": 0.4, "spoilage": 0.02, "reserve": 0, "start_stock": 1000},
+    "weapons": {"name": "Weapons", "type": "Artisan", "base_price": 4.8, "bulk": 0.4, "spoilage": 0.01, "reserve": 400, "start_stock": 400},
+    "furniture": {"name": "Furniture", "type": "Artisan", "base_price": 3.3, "bulk": 1.5, "spoilage": 0.02, "reserve": 0, "start_stock": 250},
+    "lamp_oil": {"name": "Lamp oil", "type": "Agricultural", "base_price": 1.5, "bulk": 0.6, "spoilage": 0.02, "reserve": 0, "start_stock": 60},
+    "clothes": {"name": "Clothes", "type": "Artisan", "base_price": 1.7, "bulk": 0.3, "spoilage": 0.03, "reserve": 0, "start_stock": 2600},
+    "fine_clothes": {"name": "Fine clothes", "type": "Luxury", "base_price": 6, "bulk": 0.2, "spoilage": 0.03, "reserve": 0, "start_stock": 300},
+    "silverware": {"name": "Silverware", "type": "Luxury", "base_price": 12.5, "bulk": 0.1, "spoilage": 0.01, "reserve": 0, "start_stock": 110},
+    "refined_sugar": {"name": "Refined sugar", "type": "Luxury", "base_price": 2.4, "bulk": 0.5, "spoilage": 0.03, "reserve": 0, "start_stock": 280}
+  }
+}

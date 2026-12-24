@@ -1,0 +1,27 @@
+class_name BuildingMechanic
+extends RefCounted
+## Construction advances every day.
+
+
+static func cost(state: GameState, job: String, country: Country) -> float:
+	## Guilds and lenders can make workshops cheaper or dearer.
+	var kind: String = state.jobs[job].building
+	return state.rules.building[kind + "_cost"] * (country.effect("building") if kind == "works" else 1.0)
+
+
+static func days(state: GameState, job: String) -> int:
+	return int(state.rules.building[state.jobs[job].building + "_days"])
+
+
+static func run_day(state: GameState) -> void:
+	for province: Province in state.provinces.values():
+		for project: Dictionary in province.construction.duplicate():
+			project.days_left -= 1
+			if project.days_left <= 0 and project.job == "clearing":   ## An estate cleared new land. See EstateProjects.
+				province.construction.erase(project)
+				var made := LandMechanic.add_fields(state, state.countries[province.owner], province, project.places, project.estate)
+				state.log_event(province.owner, "The %s have cleared land in %s for %d farmers. It is theirs." % [EstateMechanic.name_of(state, project.estate), province.name, roundi(made)], "land", province.id)
+			elif project.days_left <= 0:
+				province.slots[project.job] = province.slots.get(project.job, 0) + 1
+				province.construction.erase(project)
+				state.log_event(province.owner, "%s finished in %s." % [state.jobs[project.job].get("building_name", state.jobs[project.job].name), province.name])

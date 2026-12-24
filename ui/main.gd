@@ -1,0 +1,562 @@
+extends Control
+## The game window. Runs the clock, shows the state and passes the player's orders on.
+## It never changes the game state itself: orders go through Commands, time through Simulation.
+
+const DAYS_PER_SECOND := [2.0, 6.0, 15.0, 40.0, 120.0]
+const WORK_PER_FRAME := 8000   ## Microseconds of simulation in one frame, so that the map stays smooth.
+const AUTOSAVE_MINUTES := 5.0  ## Of play. The save happens at the next turn of the month.
+const QUICK_SAVE := "Quick save"
+
+var state: GameState
+var simulation: Simulation
+var paused := true
+var speed := 2
+var _day_progress := 0.0
+
+var _map := MapView.new()
+var _tabs := TabContainer.new()
+var _province_panel := ProvincePanel.new()
+var _market_panel := MarketPanel.new()
+var _trade_panel := TradePanel.new()
+var _state_panel := StatePanel.new()
+var _laws_panel := LawsPanel.new()
+var _estates := EstatesPanel.new()
+var _army_panel := ArmyPanel.new()
+var _sea_panel := SeaPanel.new()
+var _encyclopedia := EncyclopediaPanel.new()
+var _nations := NationsPanel.new()
+var _date := Style.label("", Style.LIGHT)
+var _treasury := Style.label("", Style.LIGHT)
+var _population := Style.label("", Style.LIGHT)
+var _pause: Button
+var _speed_buttons: Array[Button] = []
+var _message := Style.label("", Style.LIGHT)
+var _events := RichTextLabel.new()
+var _listed: Array[Dictionary] = []   ## The news in the list, so that a click finds its place.
+var _notices := Notices.new()
+var _news_settings := NewsSettings.new()
+var _paused_by_notice := false
+var _saves := SavePanel.new()
+var _was_paused := true       ## Before the list of saves was opened.
+var _saved_at := 0            ## Milliseconds, when the game was last saved or loaded.
+var _saved_date := ""
+var _greeting := "Paused. Press Space or the play button to begin. Drag the map to move it and use the mouse wheel to zoom."
+
+
+func _ready() -> void:
+	_fit_screen()
+	get_viewport().size_changed.connect(_fit_screen)
+	theme = Style.make_theme()
+	texture_filter = TEXTURE_FILTER_NEAREST   ## Letters and frames are drawn pixel for pixel. See Style.
+	RenderingServer.set_default_clear_color(Style.BACKGROUND)
+	if state == null:   ## A loaded game arrives with its state. See _load_game.
+		var loader := DataLoader.new()
+		state = loader.new_game()
+		if state == null:
+			_show_problems(loader.problems)
+			return
+	get_tree().auto_accept_quit = false   ## So that closing the window can save first.
+	_saved_at = Time.get_ticks_msec()
+	_saved_date = state.calendar.text()
+	simulation = Simulation.new(state)
+	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings]:
+		panel.state = state
+	_map.setup()
+	_news_settings.setup()
+	_build_layout()
+	_trade_panel.setup()
+	_laws_panel.setup()
+	_nations.setup()
+	_connect_panels()
+	if state.provinces.has(_map.selected_province):
+		_select_province(_map.selected_province)
+	else:
+		_select_province(state.provinces.keys()[0] if state.provinces_of(state.player).is_empty() else state.provinces_of(state.player)[0].id)
+		_map.look_at_province.call_deferred(_map.selected_province)
+	_message.text = _greeting
+	_refresh_all()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if state != null and state.calendar.text() != _saved_date:
+			_finish_month()
+			SaveGame.autosave(state)
+		get_tree().quit()
+
+
+func _process(delta: float) -> void:
+	if state == null or (paused and not simulation.is_busy()):
+		return
+	if not paused:
+		_day_progress = min(_day_progress + delta * DAYS_PER_SECOND[speed], 5.0)
+	# The monthly turn is a lot of work. It is done one rule at a time, over as many frames as it needs.
+	var started := Time.get_ticks_usec()
+	var days := 0
+	var new_month := false
+	while Time.get_ticks_usec() - started < WORK_PER_FRAME:
+		if simulation.is_busy():
+			simulation.run_step()
+			new_month = new_month or not simulation.is_busy()
+		elif not paused and _day_progress >= 1.0:
+			_day_progress -= 1.0
+			days += 1
+			simulation.begin_day()
+		else:
+			break
+	if new_month:
+		if Time.get_ticks_msec() - _saved_at > AUTOSAVE_MINUTES * 60000.0:
+			_note_saved(SaveGame.autosave(state), "Autosaved.")
+		_refresh_all()
+	elif days > 0:
+		_refresh_day()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if state == null or not event.pressed or event.is_echo():
+		return
+	if event.keycode == KEY_F5:
+		_save_game(QUICK_SAVE)
+	elif event.keycode == KEY_F9:
+		_load_game(QUICK_SAVE)
+	elif event.keycode == KEY_ESCAPE and _saves.visible:
+		_saves.close()
+	elif _saves.visible:
+		return
+	elif event.keycode == KEY_SPACE:
+		if paused and _notices.visible:
+			_notices.next()
+		else:
+			_set_paused(not paused)
+	elif event.keycode >= KEY_1 and event.keycode <= KEY_5:
+		_set_speed(event.keycode - KEY_1)
+
+
+# --- Layout ---
+
+func _fit_screen() -> void:
+	if Style.set_scale(get_viewport().get_stretch_transform().get_scale().x):
+		propagate_call("queue_redraw")
+
+
+func _build_layout() -> void:
+	var page := VBoxContainer.new()
+	page.set_anchors_preset(PRESET_FULL_RECT)
+	page.add_theme_constant_override("separation", 0)
+	add_child(page)
+	page.add_child(_make_top_bar())
+	var over_everything := CenterContainer.new()
+	over_everything.set_anchors_preset(PRESET_FULL_RECT)
+	over_everything.mouse_filter = MOUSE_FILTER_IGNORE
+	over_everything.add_child(_saves)
+	add_child(over_everything)
+
+	var middle := HBoxContainer.new()
+	middle.size_flags_vertical = SIZE_EXPAND_FILL
+	middle.add_theme_constant_override("separation", 0)
+	page.add_child(middle)
+
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = SIZE_EXPAND_FILL
+	left.add_theme_constant_override("separation", 0)
+	middle.add_child(left)
+	_map.size_flags_vertical = SIZE_EXPAND_FILL
+	left.add_child(_map)
+	var frame := Panel.new()
+	frame.set_anchors_preset(PRESET_FULL_RECT)
+	frame.mouse_filter = MOUSE_FILTER_IGNORE
+	frame.add_theme_stylebox_override("panel", SkinBox.make("picture", Vector2(9, 9), Vector2.ZERO))
+	_map.add_child(frame)
+	_map.add_child(_make_cards())
+	left.add_child(_make_bottom_bar())
+
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 0)
+	middle.add_child(right)
+	var shelf := PanelContainer.new()
+	shelf.add_theme_stylebox_override("panel", SkinBox.make("wood", Vector2.ZERO, Vector2(6, 5)))
+	right.add_child(shelf)
+	var medallions := Medallions.new()
+	shelf.add_child(medallions)
+	_tabs.custom_minimum_size.x = 600
+	_tabs.size_flags_vertical = SIZE_EXPAND_FILL
+	_tabs.focus_mode = FOCUS_NONE
+	right.add_child(_tabs)
+	_tabs.add_child(Style.scroller(_province_panel, "Province"))
+	_tabs.add_child(Style.scroller(_market_panel, "Market"))
+	_tabs.add_child(Style.scroller(_trade_panel, "Trade"))
+	_tabs.add_child(Style.scroller(_state_panel, "State"))
+	_tabs.add_child(Style.scroller(_laws_panel, "Laws"))
+	_tabs.add_child(Style.scroller(_estates, "Estates"))
+	_tabs.add_child(Style.scroller(_army_panel, "Armies"))
+	_tabs.add_child(Style.scroller(_sea_panel, "Seas"))
+	_tabs.add_child(Style.scroller(_nations, "Nations"))
+	_tabs.add_child(Style.scroller(_encyclopedia, "Encyclopedia"))
+	_tabs.tab_changed.connect(func(_tab: int) -> void: _refresh_panels())
+	medallions.setup(_tabs)   ## After the last tab, because it makes one medallion for each.
+
+
+func _make_top_bar() -> Control:
+	var bar := PanelContainer.new()
+	bar.add_theme_stylebox_override("panel", Style.bar("bar_top"))
+	var row := HBoxContainer.new()
+	bar.add_child(row)
+	for number: Label in [_date, _treasury, _population]:
+		number.add_theme_font_override("font", Style.title_font())
+		number.add_theme_font_size_override("font_size", 18)
+	_date.custom_minimum_size.x = 160
+	row.add_child(Style.plaque([Style.icon("date_light"), _date]))
+	_pause = Style.button("Play", func() -> void: _set_paused(not paused))
+	_pause.custom_minimum_size.x = 92
+	_show_pause()
+	row.add_child(_pause)
+	for i in DAYS_PER_SECOND.size():
+		var button := Style.button(["I", "II", "III", "IV", "V"][i], func() -> void: _set_speed(i))
+		button.toggle_mode = true
+		button.custom_minimum_size.x = 38
+		button.button_pressed = i == speed
+		button.tooltip_text = "Speed %d (key %d)" % [i + 1, i + 1]
+		_speed_buttons.append(button)
+		row.add_child(button)
+	_treasury.custom_minimum_size.x = 105
+	row.add_child(Style.plaque([Style.icon("treasury_light"), _treasury]))
+	row.add_child(Style.plaque([Style.icon("people_light"), _population]))
+	var room := Control.new()
+	room.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(room)
+	var saves := Style.button("Save and load", _open_saves)
+	saves.tooltip_text = "F5 saves quickly. F9 goes back to the quick save."
+	row.add_child(saves)
+	return bar
+
+
+func _make_bottom_bar() -> Control:
+	var bar := PanelContainer.new()
+	bar.add_theme_stylebox_override("panel", Style.bar("bar_bottom"))
+	var column := VBoxContainer.new()
+	bar.add_child(column)
+	var row := HFlowContainer.new()
+	column.add_child(row)
+	row.add_child(Style.label("Map", Style.LIGHT_QUIET))
+	var group := ButtonGroup.new()
+	for mode: String in MapView.MODES:
+		var button := Style.small(Style.button(mode, func() -> void:
+			_map.mode = mode
+			_map.refresh()))
+		button.toggle_mode = true
+		button.button_group = group
+		button.button_pressed = mode == _map.mode
+		row.add_child(button)
+	var news_row := HBoxContainer.new()
+	column.add_child(news_row)
+	news_row.add_child(_message)
+	_message.clip_text = true
+	_message.size_flags_horizontal = SIZE_EXPAND_FILL
+	var important := Style.button("Important news only", func() -> void: _news_settings.set_important_only(not _news_settings.important_only))
+	Style.small(important)
+	important.toggle_mode = true
+	important.button_pressed = _news_settings.important_only
+	news_row.add_child(important)
+	news_row.add_child(Style.small(Style.button("News settings", func() -> void: _news_settings.visible = not _news_settings.visible)))
+	_events.bbcode_enabled = true
+	_events.meta_underlined = false
+	_events.meta_clicked.connect(_open_news)
+	_events.custom_minimum_size.y = 96
+	_events.scroll_following = true
+	_events.focus_mode = FOCUS_NONE
+	column.add_child(_events)
+	return bar
+
+
+func _make_cards() -> Control:
+	## Notices and news settings lie over the top of the map. Clicks beside them still reach the map.
+	var column := VBoxContainer.new()
+	column.set_anchors_preset(PRESET_FULL_RECT)
+	column.offset_top = 16
+	column.mouse_filter = MOUSE_FILTER_IGNORE
+	for card: Control in [_notices, _news_settings]:
+		card.size_flags_horizontal = SIZE_SHRINK_CENTER
+		column.add_child(card)
+	return column
+
+
+func _show_problems(problems: Array[String]) -> void:
+	var text := Style.wrapped("The game could not start because of a mistake in the data folder:\n\n" + "\n".join(problems), Style.LIGHT)
+	text.set_anchors_preset(PRESET_FULL_RECT)
+	text.offset_left = 40
+	text.offset_top = 40
+	text.offset_right = -40
+	add_child(text)
+
+
+# --- Player actions ---
+
+func _connect_panels() -> void:
+	_map.province_clicked.connect(func(id: String) -> void:
+		_select_province(id)
+		_open(_province_panel))
+	_map.tile_clicked.connect(func(tile: String) -> void:
+		_select_tile(tile)
+		_open(_sea_panel))
+	_map.tile_right_clicked.connect(func(tile: String) -> void:
+		if state.units.has(_map.selected_unit):
+			_sail_to(tile))
+	_sea_panel.tile_chosen.connect(func(tile: String) -> void:
+		_select_tile(tile)
+		_map.look_at_tile(tile))
+	_sea_panel.unit_chosen.connect(func(id: int) -> void:
+		_select_unit(id)
+		_open(_army_panel))
+	_map.unit_clicked.connect(func(id: int) -> void:
+		_select_unit(id)
+		_open(_army_panel))
+	_map.province_right_clicked.connect(func(id: String) -> void:
+		if state.units.has(_map.selected_unit):
+			_move_units(id))
+	_army_panel.unit_chosen.connect(_select_unit)
+	_nations.country_chosen.connect(func(country: String) -> void:
+		if not state.countries[country].provinces.is_empty():
+			_map.look_at_province(state.countries[country].provinces[0].id))
+	_nations.history_wanted.connect(func(country: String) -> void:
+		_encyclopedia.show_nation(country)
+		_open(_encyclopedia))
+	_province_panel.culture_chosen.connect(func(culture: String) -> void:
+		_encyclopedia.show_people(culture)
+		_open(_encyclopedia))
+	_laws_panel.province_chosen.connect(func(id: String) -> void:
+		_select_province(id)
+		_map.look_at_province(id)
+		_open(_province_panel))
+	_saves.save_wanted.connect(_save_game)
+	_saves.load_wanted.connect(_load_game)
+	_saves.closed.connect(func() -> void: _set_paused(_was_paused))
+	_news_settings.changed.connect(_show_news)
+	_notices.finished.connect(_on_notices_finished)
+	_notices.province_chosen.connect(_show_place)
+	_state_panel.estates_opened.connect(func() -> void: _open(_estates))
+	_notices.laws_chosen.connect(func(assembly: bool) -> void:
+		_laws_panel.open_page("Assembly" if assembly else "Laws")
+		_open(_laws_panel))
+	_notices.culture_chosen.connect(_show_people)
+	_notices.moment_answered.connect(func(choice: String) -> void:
+		_give_order(func() -> String: return Commands.answer_moment(state, state.player, choice)))
+	_state_panel.moment_opened.connect(func() -> void:
+		_notices.add([MomentMechanic.card(state, state.countries[state.player])] as Array[Dictionary]))
+	for panel in [_province_panel, _trade_panel, _state_panel, _laws_panel, _estates, _army_panel, _nations]:
+		panel.order.connect(_give_order)
+
+
+func _open(panel: Control) -> void:
+	_tabs.current_tab = panel.get_parent().get_index()
+
+
+func _move_units(target: String) -> void:
+	var units := _army_panel.chosen_units()
+	_give_order(func() -> String:
+		var problem := ""
+		for unit in units:
+			var answer := Commands.move_unit(state, state.player, unit, target)
+			if answer != "":
+				problem = answer
+		if units.is_empty():
+			return "Choose one of your own units first."
+		if problem != "" or state.units[units[0]].route.is_empty():
+			return problem
+		return "%s will reach %s in about %d days." % ["The army" if units.size() > 1 else state.units[units[0]].name,
+			state.provinces[target].name, MarchingMechanic.days_to_go(state, state.units[units[0]])])
+
+
+func _sail_to(tile: String) -> void:
+	var units := _army_panel.chosen_units()
+	_give_order(func() -> String:
+		for unit in units:
+			var problem := Commands.sail(state, state.player, unit, tile)
+			if problem != "":
+				return problem
+		return "Setting sail for %s." % state.sea_tiles[tile].name)
+
+
+func _give_order(action: Callable) -> void:
+	_message.text = action.call()
+	_refresh_all()
+
+
+func _select_tile(tile: String) -> void:
+	_map.selected_tile = tile
+	_sea_panel.tile = tile
+	_sea_panel.refresh()
+	_map.refresh()
+
+
+func _select_province(id: String) -> void:
+	_map.selected_tile = ""
+	_map.selected_province = id
+	_province_panel.show_province(id)
+	if state.provinces[id].owner != "":
+		_nations.selected = state.provinces[id].owner
+	_map.refresh()
+
+
+func _select_unit(id: int) -> void:
+	_map.selected_unit = id
+	_army_panel.selected = id
+	_army_panel.refresh()
+	_map.refresh_units()
+
+
+func _set_paused(value: bool) -> void:
+	paused = value
+	_paused_by_notice = false
+	_show_pause()
+	_message.text = "Paused." if paused else ""
+
+
+func _show_pause() -> void:
+	_pause.text = "Play" if paused else "Pause"
+	_pause.icon = Style.sized("icons/play" if paused else "icons/pause", Vector2i(18, 18))
+
+
+func _set_speed(value: int) -> void:
+	speed = value
+	for i in _speed_buttons.size():
+		_speed_buttons[i].set_pressed_no_signal(i == speed)
+
+
+# --- Saving and loading ---
+
+func _open_saves() -> void:
+	if _saves.visible:
+		_saves.close()
+		return
+	_was_paused = paused
+	_set_paused(true)
+	_saves.open("%s %s" % [state.countries[state.player].map_name.capitalize(), state.calendar.text()])
+
+
+func _save_game(name: String) -> void:
+	_finish_month()
+	_note_saved(SaveGame.write(state, name), "Saved as \"%s\"." % name.strip_edges())
+	if _saves.visible:
+		_saves.refresh()
+
+
+func _note_saved(problem: String, text: String) -> void:
+	_saved_at = Time.get_ticks_msec()   ## Also after a failure, so that it does not try again every month.
+	if problem == "":
+		_saved_date = state.calendar.text()
+	_message.text = text if problem == "" else problem
+	_saves.tell(_message.text)
+
+
+func _load_game(name: String) -> void:
+	## Opens a fresh window on the loaded world, so that nothing of the old game stays behind.
+	var problems: Array[String] = []
+	var loaded: GameState = null
+	if SaveGame.exists(name):
+		loaded = SaveGame.read(name, problems)
+	else:
+		problems.append("There is no save called \"%s\" yet." % name)
+	if loaded == null:
+		_message.text = " ".join(problems)
+		_saves.tell(_message.text)
+		return
+	var next: Control = load("res://ui/main.tscn").instantiate()
+	next.state = loaded
+	next.speed = speed
+	next._greeting = "Loaded \"%s\". Paused." % name
+	next._map.keep_view(_map)
+	var tree := get_tree()
+	tree.root.add_child(next)
+	next._tabs.current_tab = _tabs.current_tab
+	tree.current_scene = next
+	queue_free()
+
+
+func _finish_month() -> void:
+	## A month can only be saved whole.
+	if simulation.is_busy():
+		while simulation.is_busy():
+			simulation.run_step()
+		_refresh_all()
+
+
+# --- News ---
+
+func _show_news() -> void:
+	_listed.assign(state.countries[state.player].events.filter(_news_settings.lists).slice(-60))
+	var lines: Array[String] = []
+	for i in _listed.size():
+		var event := _listed[i]
+		var line := "%s: %s" % [event.date, event.text.replace("[", "[lb]")]
+		if event.get("province", "") != "" or event.get("culture", "") != "":
+			line = "[url=%d]%s[/url]" % [i, line]
+		var kind: Dictionary = state.news.get(event.get("kind", ""), state.news.routine)
+		lines.append("[color=#%s]%s[/color]" % [Style.on_paper(Color(kind.color)).to_html(false), line])
+	_events.text = "\n".join(lines)
+
+
+func _show_notices() -> void:
+	## Takes the news that has come in since last time and shows what the player asked to be told of.
+	var fresh: Array[Dictionary] = []
+	var stop := false
+	for event in state.notices:
+		var setting := _news_settings.setting(event.kind)
+		if setting in ["pause", "show"]:
+			fresh.append(event)
+			stop = stop or setting == "pause"
+	state.notices.clear()
+	if fresh.is_empty():
+		return
+	if stop and not paused:
+		_set_paused(true)
+		_paused_by_notice = true
+		_message.text = "Paused by the news. Space continues."
+	_notices.stopped_game = _paused_by_notice
+	_notices.add(fresh)
+
+
+func _on_notices_finished(stay_paused: bool) -> void:
+	if _paused_by_notice:
+		_set_paused(stay_paused)
+
+
+func _open_news(meta: Variant) -> void:
+	var event := _listed[int(meta)]
+	if event.province != "":
+		_show_place(event.province)
+	else:
+		_show_people(event.culture)
+
+
+func _show_place(province: String) -> void:
+	_select_province(province)
+	_map.look_at_province(province)
+	_open(_province_panel)
+
+
+func _show_people(culture: String) -> void:
+	_encyclopedia.show_people(culture)
+	_open(_encyclopedia)
+
+
+# --- Display ---
+
+func _refresh_day() -> void:
+	_date.text = state.calendar.text()
+	if not state.units.is_empty():
+		_map.refresh_units()
+
+
+func _refresh_all() -> void:
+	_refresh_day()
+	_treasury.text = "%s coins" % Style.number(state.countries[state.player].treasury)
+	_population.text = "%s people" % Style.number(state.population_of(state.player))
+	_map.refresh()
+	_refresh_panels()
+	_show_news()
+	_show_notices()
+
+
+func _refresh_panels() -> void:
+	## Only the panel on show.
+	_tabs.get_current_tab_control().get_child(0).refresh()

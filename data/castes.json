@@ -1,0 +1,9 @@
+{
+  "_help": "Names for the three castes between two distant peoples. middle: about half and half. The other two lean toward the people they are listed under. Pairs that are not listed get plain names such as Half-Tamrin.",
+  "names": {
+    "tamrin+veshari": {"tamrin": "Shorekin", "middle": "Saltborn", "veshari": "Reedkin"},
+    "ostren+veshari": {"ostren": "Fellkin", "middle": "Emberborn", "veshari": "Tidekin"},
+    "armancel+veshari": {"armancel": "Courtkin", "middle": "Caneborn", "veshari": "Fieldkin"},
+    "haverin+veshari": {"haverin": "Quaykin", "middle": "Dockborn", "veshari": "Palmkin"}
+  }
+}

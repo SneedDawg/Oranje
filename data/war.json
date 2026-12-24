@@ -1,0 +1,20 @@
+{
+  "_help": "War on land and at sea. Every number can be changed.",
+  "land_help": "fights: how much one man of each kind of unit counts. ground: how much better the defender fights there. deaths_daily and morale_daily: what each side loses in a day against an equal enemy. most_deaths_daily: a cap. retreat_below: morale at which a side gives way. morale_recovers_daily: when out of battle. luck: how far a day can go either way.",
+  "land": {
+    "fights": {"soldiers": 1.0, "supply": 0.25, "ships": 0}, "ground": {"grassland": 1.0, "steppe": 1.0, "desert": 1.1, "forest": 1.2, "pine_forest": 1.2, "marsh": 1.25, "jungle": 1.3, "hills": 1.35, "mountains": 1.6},
+    "deaths_daily": 0.015, "morale_daily": 0.04, "most_deaths_daily": 0.06, "retreat_below": 0.25, "morale_recovers_daily": 0.02, "luck": 0.5
+  },
+  "sea_help": "hull_daily: damage in a day against an equal enemy. flees_below: a ship this badly damaged makes for home. repairs_daily: in a tile with docks of its own. wear_monthly: what patrolling costs a ship. catches_daily: chance each day that one patrolling frigate catches a troopship without an escort. presence: what a patrolling frigate adds to its nation's presence. blockaded_trade: share of trade a full blockade stops. blockaded_slowness: how many times slower control crosses blockaded water.",
+  "sea": {"hull_daily": 0.05, "flees_below": 0.35, "repairs_daily": 0.01, "wear_monthly": 0.01, "catches_daily": 0.12, "presence": 0.2, "blockaded_trade": 0.8, "blockaded_slowness": 2.0},
+  "occupation_help": "men_per_inhabitant: soldiers needed for full speed. days: how long it takes then. least_men: never fewer. control_left: share of its control the owner has when it gets a province back.",
+  "occupation": {"men_per_inhabitant": 0.04, "least_men": 100, "days": 75, "control_left": 0.6},
+  "score_help": "From -100 to 100. occupied: for all of the enemy's people under occupation. aim_held and aim_monthly: for holding the province that was claimed, and for each month of it, up to aim_most. per_100_dead: for the enemy's dead beyond your own. ship: for each ship lost. battles_most: a cap on both. blockade: for shutting all the enemy's harbours. defender_monthly: what the defender gains once the war has lasted patience_months. dictate: the score at which peace can be imposed. hold_months: how long a claimed province must be held first.",
+  "score": {"occupied": 55, "aim_held": 25, "aim_monthly": 2, "aim_most": 25, "per_100_dead": 3, "ship": 5, "battles_most": 40, "blockade": 15, "defender_monthly": 1, "patience_months": 24, "dictate": 60, "hold_months": 3},
+  "peace_help": "truce_years: before either may attack again. payment_per_person: size of a payment, for each inhabitant of the loser, as far as its treasury goes. gives_in and gives_in_tired: score against it at which a computer nation gives in, at first and after tired_months. conquered_militancy: anger in a province that changes hands. offer_months: how long an offer stands.",
+  "peace": {"truce_years": 5, "payment_per_person": 0.25, "gives_in": 45, "gives_in_tired": 25, "tired_months": 24, "even_within": 12, "even_after_months": 12, "conquered_militancy": 2.5, "offer_months": 3},
+  "anger_help": "Militancy from war. war_yearly: for each year of war, up to war_most. unjust: when their own country attacked without a cause.",
+  "anger": {"war_yearly": 0.5, "war_most": 1.5, "unjust": 1.0, "unjust_at_once": 0.5},
+  "rulers_help": "How computer nations make war. Their appetite is war in rulers.json. peaceful_years: at the start of the game. treasury: what they must have before attacking. stronger_by: how much stronger they must look. draft: share of the people counted as possible soldiers. most_companies, least_companies and draft_raised: the army they raise. frigates: how many they want in a war.",
+  "rulers": {"peaceful_years": 3, "treasury": 3000, "stronger_by": 1.25, "draft": 0.05, "draft_raised": 0.05, "least_companies": 3, "most_companies": 14, "frigates": 2, "raise_monthly": 2}
+}

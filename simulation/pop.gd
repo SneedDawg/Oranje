@@ -1,0 +1,87 @@
+class_name Pop
+extends RefCounted
+## About 100 people who share one culture, one class and one province.
+## A pop serving in an army is the same object with "unit" set.
+
+var id: int
+var culture: String
+var genes: String          ## Code for its portrait. Assimilation changes the customs in it, never the body.
+var ancestry := {}         ## Where its forebears came from, in eighths. See Ancestry.
+var pop_class: String
+var province: String
+var size: float
+var job := ""              ## Empty when jobless, and for merchants, gentry and soldiers.
+var months_here := 0       ## Months since it came to this province.
+var veteran := false       ## Settled here from an army.
+var owner := 0             ## The gentry pop that holds an enslaved pop as property, or 0. See SlaveryMechanic.
+var governs := false       ## Staffs a governor's seat and lives on its salary. See GovernorMechanic.
+var crew_share := 0.0      ## Share of this month spent on roads and other public works.
+var unit := 0              ## Army unit id, or 0 for a civilian pop.
+var income := 0.0          ## Coins per person this month, after tax.
+var usual_income := 0.0    ## Income averaged over recent months. Steadier than income.
+var savings := 0.0         ## Coins per person kept for lean months.
+var living_standard := 1.0 ## Usual income divided by the cost of everything it wants.
+var food := 1.0            ## Share of its food needs met this month.
+var used_to := 1.0         ## The living standard it has been used to over recent years.
+var militancy := 0.0       ## How angry it is, 0 to 10. See UnrestMechanic.
+var consciousness := 0.0   ## How clearly it sees a cause and a remedy, 0 to 10.
+var debt := 0.0            ## Coins per person that gentry still owe for people they bought. See SlaveTradeMechanic.
+var debt_payment := 0.0    ## Coins per person due each month until the debt is gone.
+var growth := 0.0           ## Centimetres that food and comfort added to or took from its height. See BodyMechanic.
+var months_behind := 0     ## Payments missed and not yet made up.
+var freedom_fund := 0.0    ## Coins per person an enslaved pop has saved to buy its freedom.
+var revolt := 0            ## The rising it takes part in, or 0. See RevoltMechanic.
+var settles := ""         ## The country it is settling stateless land for, while the claim lasts. See ClaimMechanic.
+var way := ""            ## A habit of living it follows, or empty. See WaysMechanic.
+var came_from := ""      ## The nation it left to squat on land without a state.
+
+
+func absorb(other: Pop, people: float) -> void:
+	## Takes people, and their savings, from another pop.
+	var total := size + people
+	savings = (savings * size + other.savings * people) / total
+	militancy = (militancy * size + other.militancy * people) / total
+	consciousness = (consciousness * size + other.consciousness * people) / total
+	freedom_fund = (freedom_fund * size + other.freedom_fund * people) / total
+	debt = (debt * size + other.debt * people) / total
+	debt_payment = (debt_payment * size + other.debt_payment * people) / total
+	months_behind = maxi(months_behind, other.months_behind) if debt > 0.0 else 0
+	growth = (growth * size + other.growth * people) / total
+	used_to = (used_to * size + other.used_to * people) / total
+	size = total
+	other.size -= people
+
+
+func split_off(people: float, twin: Pop) -> void:
+	## Moves people into a new pop that is the same in every other way.
+	size -= people
+	twin.size = people
+	twin.ancestry = ancestry.duplicate()
+	twin.job = job
+	twin.owner = owner
+	twin.income = income
+	twin.usual_income = usual_income
+	twin.savings = savings
+	twin.living_standard = living_standard
+	twin.food = food
+	twin.months_here = months_here
+	twin.veteran = veteran
+	twin.used_to = used_to
+	twin.growth = growth
+	twin.militancy = militancy
+	twin.consciousness = consciousness
+	twin.freedom_fund = freedom_fund
+	twin.debt = debt
+	twin.debt_payment = debt_payment
+	twin.months_behind = months_behind
+	twin.revolt = revolt
+	twin.settles = settles
+	twin.way = way
+	twin.came_from = came_from
+
+
+func matches(other: Pop) -> bool:
+	## Small pops of one people and class can join up. The larger one's looks remain.
+	return culture == other.culture and pop_class == other.pop_class \
+		and province == other.province and owner == other.owner and governs == other.governs and revolt == other.revolt and settles == other.settles \
+		and way == other.way and came_from == other.came_from and unit == 0 and other.unit == 0
