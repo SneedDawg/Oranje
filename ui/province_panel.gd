@@ -252,6 +252,8 @@ func refresh() -> void:
 			Style.number(province.population()), province.last_harvest]
 	if province.owner != "":
 		_summary.text += "\n" + FoodMechanic.text(state, province)
+		_summary.text += "\n" + HeatingMechanic.text(state, province)
+	_summary.text += HeatingMechanic.field_text(state, province)
 	_summary.text += "\nArea: %s. Region: %s." % [state.areas[province.area].name, state.regions[state.areas[province.area].region].name]
 	if province.occupier != "":
 		_summary.text += "\nOccupied by %s. It pays no tax and raises no soldiers." % state.countries[province.occupier].name
@@ -626,6 +628,8 @@ func _recipe(entry: Dictionary) -> String:
 		text += " Only a coast where people live by %s can have one, and they can lead only so many others." % state.ways.ways[entry.needs_way].name.to_lower()
 	if entry.has("shares"):
 		text += " Shares its places with %s. Build that to make room." % state.jobs[entry.shares].name
+	if entry.has("deepens"):
+		text += " Every 100 places in %s add %d here." % [state.jobs[entry.deepens].name.to_lower(), int(entry.times) * int(state.rules.pops.normal_size)]
 	return text
 
 
@@ -635,6 +639,8 @@ func _show_jobs(province: Province, mine: bool) -> void:
 		var workers := province.workers_in(job)
 		var limited: bool = state.jobs[job].building != "none"
 		var visible_row: bool = workers > 0.0 or (limited and (province.slots.has(WorkMechanic.site(state, job)) or (state.jobs[job].building == "works" and province.owner != "") or (mine and state.jobs[job].has("needs_way") and Commands.can_build(state, province, job))))
+		if state.jobs[job].has("opened_by"):
+			visible_row = workers > 0.0 or (province.owner != "" and WorkMechanic.places(state, province, job) > 0.0 and WorkMechanic.is_open(state, state.countries[province.owner], state.jobs[job]))
 		for cell: Control in row.values():
 			cell.visible = visible_row
 		if not visible_row:
@@ -643,7 +649,7 @@ func _show_jobs(province: Province, mine: bool) -> void:
 		if limited:
 			row.places.text += " / " + Style.number(WorkMechanic.places(state, province, job))
 		row.pay.text = "" if province.owner == "" else "%.2f" % WorkMechanic.pay_for(state, province, job)
-		if limited and mine and not state.jobs[job].get("field", false) and not state.jobs[job].has("shares") and (not state.jobs[job].has("needs_way") or Commands.can_build(state, province, job)):
+		if limited and mine and not state.jobs[job].get("field", false) and not state.jobs[job].has("shares") and Commands.can_build(state, province, job):
 			row.build.text = "+100 (%s)" % Style.number(BuildingMechanic.cost(state, job, state.countries[state.player]))
 			row.build.disabled = state.countries[state.player].treasury < BuildingMechanic.cost(state, job, state.countries[state.player])
 			row.build.flat = false

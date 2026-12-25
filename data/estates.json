@@ -129,6 +129,7 @@
   "outbreaks": "Deaths in an outbreak of disease",
   "deaths": "Deaths from age and illness",
   "ship_speed": "Speed of ships",
+  "home_fuel": "Fuel burned at home",
   "loan_interest": "Interest on loans"
  },
  "estates_help": "The key is the class. bodies: what the estate calls its own assembly in each country. policies: what it thinks of other policies, from -1 to 1. embargo: the same for each embargo in force.",

@@ -100,7 +100,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | --- | --- |
 | `music.json` | Tracks and their credits. To add one, put an .ogg file in the `music` folder and add its entry here |
 | `sounds.json` | Which file in the `sounds` folder plays for each action of the interface. Empty means silent |
-| `goods.json` | The 25 goods and their base prices |
+| `goods.json` | The 28 goods and their base prices |
 | `jobs.json` | Production: what each job makes and uses. Wool, fiber crops and cotton can all be woven in the same cloth works |
 | `classes.json` | The seven classes, their colours in graphs, what they buy and what they make at home |
 | `cultures.json` | Names, colours, gene codes, prized traits and encyclopedia text |
@@ -133,6 +133,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `rulers.json` | How each computer-run country behaves |
 | `markets.json` | Where market centers stand, what carrying and dues cost, and when provinces change markets |
 | `food.json` | How much food provinces store, what hunger and full stores do to births, and the food subsidies |
+| `fuel.json` | What homes burn, what woods and bogs give, what cold does, and where coal lies |
 | `homeland.json` | What the Old World buys and sells, its prices, and how fast it grows |
 | `arrivals.json` | Who comes by ship from the Old World, where and when |
 | `slave_trade.json` | The price, credit and deaths in the trade in captives, and which peoples are sold |
@@ -186,7 +187,7 @@ All the numbers are in `public_works.json`.
 
 - **Travel:** every trip is counted in days, from the distance on the map, the `ground` of each province and the road between them. A country's own coasts are also joined by sea. An army takes `days_per_march` in `rules.json` for a step that a traveller makes in `ordinary_step_days`. Supply lines and trade overland get easier in the same way.
 - **Control** runs from 0% to 100% and fades with the days from the capital or from a governor, whichever is better. Only that share of the tax arrives, and people keep the rest. Below `to_raise_soldiers`, no units can be raised. It moves slowly, and new land starts at nothing. `capital` in `countries.json` sets the capital.
-- **Roads** run from one province to a neighbouring one, and a province can have roads to several neighbours. Each road has three levels of its own. You can build between your own provinces, or out into land without a state. For a longer route, build it province by province. Each level needs goods from your market, coins, and months of labour by the labourers and farmers of the province you build from. A longer or rougher way takes more labour. The roads at the start of a game are in `data/roads.json`. The jobless go first. Everyone else gives up to `most_of_a_pop` of their month and makes less of their usual goods. Without goods, work stops. Enslaved people are not called up.
+- **Roads** run from one province to a neighbouring one, and a province can have roads to several neighbours. Each road has four levels of its own. The last is the railway, which needs its tech and burns fuel every month. You can build between your own provinces, or out into land without a state. For a longer route, build it province by province. Each level needs goods from your market, coins, and months of labour by the labourers and farmers of the province you build from. A longer or rougher way takes more labour. The roads at the start of a game are in `data/roads.json`. The jobless go first. Everyone else gives up to `most_of_a_pop` of their month and makes less of their usual goods. Without goods, work stops. Enslaved people are not called up.
 - **Upkeep** is paid every month for each road, by the country it was built from. After `neglect_months` unpaid, a road loses a level.
 - **Governors** hold a distant province almost as well as a capital, and their control spreads from there. They are limited in three ways: the price, `gentry_for_each` gentry in the country for every governor, and `days_apart` from any other seat. One real gentry pop leaves its estates to govern and lives on a salary. If it dies out, another takes over. An unpaid governor has no hold.
 - Computer-run countries build a road or a seat when the extra tax repays its price within the years set under `rulers` in `rules.json`. A very rich ruler also seats a governor simply to hold a distant province.
@@ -233,6 +234,17 @@ All the numbers are in `claims.json`.
 - **Food subsidy** (State tab): Relief pays half the price for labourers and craftsmen where grain costs more than 150% of usual. Cheap bread pays a quarter for them, always. Bread for all pays half for every free person. Those who lose a subsidy, or are not paid it, are angry for up to three years.
 - The **Food** map mode shows months in store: red is empty, yellow is two months and green is half a year or more. The game warns you when an area that cannot feed itself runs out.
 - The numbers are in `food.json`, and granaries are in `public_works.json`.
+
+### Fuel and heating
+
+- **Need:** everyone burns fuel at home. It rises with every degree north, and in hills and mountains. January takes 80% more than an average month and July 80% less.
+- **Who buys:** farmers and enslaved people gather theirs, up to what the woods of the province grow back. Everyone else buys it right after food. The market keeps a store for winter, so the price does not jump with the season.
+- **Cold:** in a place like Port Merrow, people without any fuel have 5 points more yearly deaths. Farther north it rises to 10. Cold also brings more disease. The numbers are under `cold`.
+- **Making it:** fuel works turn timber or coal into fuel, and peat bogs give it directly. Workers go where the pay is best, so the trade moves from timber to coal by itself as wood gets dear. Salt, sugar and rum works burn fuel too. Iron works burn timber until coke smelting is known.
+- **Woods and bogs:** timber cut or gathered beyond what grows back turns woods into scrub. Cutting peat drains the marsh, and the places shrink once less than 10% of it is left.
+- **Coal** lies in the provinces under `coal_fields`, large in the Skatic Uplands and the Dry Coast hills, small elsewhere. Pit places stop at that number. Deep shafts, from the steam pump, add four times as many. Their pumps burn some of the coal they dig.
+- **Techs:** closed stoves lower the need by 20%, coke smelting makes bar iron with coal, the railway is the fourth level of road, and steamships are faster.
+- The numbers are in `fuel.json`, and the rules in `simulation/mechanics/heating.gd`.
 
 ### Trade
 
@@ -632,7 +644,7 @@ The Learning tab has a page for techs. All numbers and texts are in `research.js
 - **Choosing:** up to five techs wait in a queue. With an empty queue, the Clerisy work on the one that takes the fewest points. Computer-run nations always do.
 - **Spread:** each neighbour or trade partner who knows a tech teaches 1% of it a year, up to 2%. The Old World teaches its colonies from the date of the tech. War and embargoes stop this.
 - **Foreign masters:** 20 years after the date of a tech, a nation can pay for masters who teach half of it over ten years.
-- **Not in the game yet:** 18 of the 33 techs have `waits_for`, because fuel, new production methods or Naval Thought are still to come. Take it out once their part exists.
+- **Not in the game yet:** 12 of the 33 techs have `waits_for`, because new production methods, Naval Thought or new goods are still to come. Take it out once their part exists.
 
 To add a tech, give it an entry under `techs`. Its `effects` are listed under `effect_words` in `estates.json`. Techs can also open a building or a method, by naming it under `opens`; other rules ask with `ResearchMechanic.opened(state, country, thing)`.
 

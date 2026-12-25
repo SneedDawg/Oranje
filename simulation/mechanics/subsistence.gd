@@ -13,6 +13,7 @@ static func run(state: GameState) -> void:
 		for pop in province.pops:
 			pop.job = ""
 			pop.food = fed
+			pop.warmth = 1.0   ## They live by their own fires.
 			pop.living_standard = rules.living_standard * fed * (1.0 if province.barter.is_empty() else 1.0 + state.market_rules.barter.living)
 
 
