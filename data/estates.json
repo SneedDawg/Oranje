@@ -151,6 +151,7 @@
     "upper_storehouses": "Terrace Lineages"
    },
    "policies": {
+    "food_subsidy": {"none": 0, "relief": 0, "cheap": -0.3, "all": -0.6},
     "tariff": {
      "none": 0.2,
      "high": -0.3
@@ -246,6 +247,7 @@
     "upper_storehouses": "Pass Carriers"
    },
    "policies": {
+    "food_subsidy": {"none": 0, "relief": 0, "cheap": -0.2, "all": -0.5},
     "tariff": {
      "none": 0.7,
      "low": 0.4,
@@ -325,6 +327,7 @@
     "upper_storehouses": "Knot Makers"
    },
    "policies": {
+    "food_subsidy": {"none": 0, "relief": 0.2, "cheap": 0.4, "all": 0.5},
     "tariff": {
      "none": -0.7,
      "low": -0.3,
@@ -381,6 +384,7 @@
     "upper_storehouses": "Labour Day Villages"
    },
    "policies": {
+    "food_subsidy": {"none": 0, "relief": 0, "cheap": 0, "all": 0.3},
     "granary_open": {
      "true": 0.3,
      "false": -0.2
@@ -453,6 +457,7 @@
     "samber": "Porters of Both Winds"
    },
    "policies": {
+    "food_subsidy": {"none": 0, "relief": 0.2, "cheap": 0.6, "all": 0.7},
     "granary_open": {
      "true": 0.6,
      "false": -0.4

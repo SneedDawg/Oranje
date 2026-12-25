@@ -13,7 +13,8 @@ static func run(state: GameState) -> void:
 	for id: String in state.markets:
 		books[id] = _open_book(state, state.markets[id])
 	var cargoes := _find_cargoes(state, books)
-	cargoes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.profit_share > b.profit_share)
+	cargoes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:   ## Food for a hungry market goes before everything else.
+		return a.urgent if a.urgent != b.urgent else a.profit_share > b.profit_share)
 	for cargo in cargoes:
 		_carry(state, books, cargo)
 	for country: Country in state.countries.values():
@@ -63,8 +64,9 @@ static func _open_book(state: GameState, market: Market) -> Dictionary:
 		"spare": {}, "lacks": {}, "homeland_sold": {}, "homeland_bought": {}, "sent": {}, "missed": 0.0, "missed_profit": 0.0}
 	for good: String in state.goods:
 		var wants := MarketMechanic.stock_wanted(state, market, good)
-		book.spare[good] = maxf(0.0, market.stock[good] - MarketMechanic.stock_kept(state, market, good))
-		book.lacks[good] = maxf(0.0, wants - market.stock[good]) * state.rules.trade.fills_gap
+		var held: float = market.stock[good] if good != "grain" else MarketMechanic.grain_held(market)
+		book.spare[good] = clampf(held - MarketMechanic.stock_kept(state, market, good), 0.0, market.stock[good])
+		book.lacks[good] = maxf(0.0, wants - held) * state.rules.trade.fills_gap
 	return book
 
 
@@ -144,6 +146,7 @@ static func _consider(cargoes: Array[Dictionary], from: Market, to: Market, good
 	worth -= cost * (ways.get("light", 0.0) + ways.get("dues", 0.0) + ways.get("premium", 0.0))
 	if worth > cost:
 		cargoes.append({"from": from, "to": to, "good": good, "cost": cost, "profit": worth - cost, "profit_share": worth / cost,
+			"urgent": good == "grain" and to != null and MarketMechanic.grain_held(to) < to.demand.grain * 2.0,
 			"light": cost * ways.get("light", 0.0), "dues": ways.get("dues", 0.0), "toll": ways.get("toll", 0.0), "premium": cost * ways.get("premium", 0.0)})
 
 

@@ -212,7 +212,7 @@ static func join(state: GameState, province: Province, id: String) -> void:
 			old.stock[good] -= moved
 			market.stock[good] += moved
 			if good == "grain" and moved > 0.0:
-				_add_harvest(market, province, moved)
+				add_harvest(market, province, moved)
 	market.provinces.append(province)
 	province.market = id
 	province.haul = haul_to(state, market, province)
@@ -232,12 +232,14 @@ static func leave(state: GameState, province: Province) -> void:
 			other.harvest_share /= rest
 
 
-static func _add_harvest(market: Market, province: Province, grain: float) -> void:
+static func add_harvest(market: Market, province: Province, grain: float) -> void:
 	## Everyone's part in the sales of grain follows from what each brought to the store.
-	var share: float = grain / market.stock.grain
+	if grain <= 0.0 or market.stock.grain <= 0.0:
+		return
+	var share: float = minf(1.0, grain / market.stock.grain)
 	for other in market.provinces:
 		other.harvest_share *= 1.0 - share
-	province.harvest_share = share
+	province.harvest_share += share
 
 
 static func _change(state: GameState, province: Province, id: String, moves: Dictionary) -> void:

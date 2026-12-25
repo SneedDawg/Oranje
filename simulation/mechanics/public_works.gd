@@ -1,6 +1,6 @@
 class_name PublicWorksMechanic
 extends RefCounted
-## Roads, harbours, defences and governor's seats under construction. The state buys materials from the market of the province and hires
+## Roads, harbours, granaries, defences and governor's seats under construction. The state buys materials from the market of the province and hires
 ## crews from the pops of the province, who are away from their usual work for that part of the month.
 ## A road joins two neighbouring provinces. The province it is built from supplies the crews.
 ## A province works on one project at a time: {kind, to, level, goods, labour, labour_total, months}.
@@ -33,6 +33,12 @@ static func plan(state: GameState, province: Province, kind: String, to := "") -
 			return {}
 		rules = state.public_works.defences[level]
 		labour = rules.labour
+	elif kind == "granary":
+		level = province.granary + 1
+		if level >= state.public_works.granaries.size():
+			return {}
+		rules = state.public_works.granaries[level]
+		labour = rules.labour
 	return {"kind": kind, "to": to, "level": level, "goods": rules.goods.duplicate(),
 		"labour": labour, "labour_total": labour, "months": 0}
 
@@ -51,6 +57,8 @@ static func rules_of(state: GameState, project: Dictionary) -> Dictionary:
 			return state.public_works.harbours[project.level]
 		"defences":
 			return state.public_works.defences[project.level]
+		"granary":
+			return state.public_works.granaries[project.level]
 		"land":   ## Paid for in full when it begins, so it needs no goods and no wages later.
 			return {"name": project.title, "goods": {}, "most_workers": project.labour_total / state.land_rules.works.months}
 	return state.public_works.roads[project.level - 1]
@@ -93,6 +101,7 @@ static func pay_crews(state: GameState) -> void:
 static func pay_upkeep(state: GameState) -> void:
 	## A road or harbour that goes unpaid for too long loses a level.
 	_pay_harbours(state)
+	_pay_granaries(state)
 	FortMechanic.pay_upkeep(state)
 	for key: String in state.roads.keys():
 		var road: Dictionary = state.roads[key]
@@ -128,6 +137,23 @@ static func _pay_harbours(state: GameState) -> void:
 				province.harbour -= 1
 				province.harbour_neglect = 0
 				state.log_event(country.id, "Without upkeep, the harbour of %s has silted up. It is now only: %s." % [province.name, state.public_works.harbours[province.harbour].name])
+
+
+static func _pay_granaries(state: GameState) -> void:
+	for country: Country in state.countries.values():
+		for province in country.provinces:
+			if province.granary == 0:
+				continue
+			var rules: Dictionary = state.public_works.granaries[province.granary]
+			if country.treasury >= rules.upkeep:
+				country.note_money("Granary upkeep", -rules.upkeep)
+				province.granary_neglect = maxi(0, province.granary_neglect - 1)
+				continue
+			province.granary_neglect += 1
+			if province.granary_neglect >= state.public_works.neglect_months:
+				province.granary -= 1
+				province.granary_neglect = 0
+				state.log_event(country.id, "Without upkeep, the %s of %s has fallen into ruin." % [rules.name.to_lower(), province.name])
 
 
 static func problem_with_harbour(state: GameState, province: Province) -> String:
@@ -236,6 +262,11 @@ static func _finish(state: GameState, country: Country, province: Province) -> v
 		province.harbour = project.level
 		province.harbour_neglect = 0
 		state.log_event(country.id, "%s finished in %s." % [state.public_works.harbours[project.level].name, province.name])
+		return
+	if project.kind == "granary":
+		province.granary = project.level
+		province.granary_neglect = 0
+		state.log_event(country.id, "%s finished in %s." % [state.public_works.granaries[project.level].name, province.name])
 		return
 	if project.kind == "defences":
 		province.defences = project.level

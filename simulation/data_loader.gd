@@ -26,6 +26,7 @@ func new_game() -> GameState:
 	state.unit_types = _section("units.json", "units")
 	state.homeland = _read("homeland.json")
 	state.market_rules = _read("markets.json")
+	state.food_rules = _read("food.json")
 	state.arrivals = _read("arrivals.json").get("waves", [])
 	state.slave_trade = _read("slave_trade.json")
 	var sea := _read("sea.json")
@@ -200,6 +201,7 @@ func _add_province(state: GameState, id: String, entry: Dictionary) -> void:
 	for thing: String in entry.known_for:
 		province.known_for.append(thing)
 	province.harbour = int(entry.get("harbour", 2 if province.known_for.has("harbour") else 0))
+	province.granary = int(entry.get("granary", 0))
 	province.defences = int(entry.get("defences", 0))
 	for job: String in entry.slots:
 		province.slots[job] = int(entry.slots[job])
@@ -232,11 +234,21 @@ func _fill_granaries_from_last_harvest(state: GameState) -> void:
 			var workers: float = WorkMechanic.work_done(state, province).get("grain_farm", 0.0)
 			amounts[province] = workers * 12.0 * state.jobs.grain_farm.amount * province.fertility * LandMechanic.soil(province)
 			province.grain_labour = workers * months_since
-		HarvestMechanic.bring_in(state, market, amounts)
+		FoodMechanic.bring_in(state, market, amounts)
 		market.made.grain = 0.0
 		var people := MarketAreaMechanic.people_of(market)
+		for province in market.provinces:   ## Each has eaten from its own store since.
+			var eaten := minf(province.store, province.population() * months_since)
+			province.store_own *= 1.0 - eaten / maxf(province.store, 1.0)
+			province.store -= eaten
+			people -= eaten / maxf(months_since, 1)
+			province.bread_sales = province.population() * province.bread_grown * market.prices.grain
 		market.stock.grain = maxf(0.0, market.stock.grain - people * months_since)
-		market.grain_revenue = people * market.prices.grain
+		market.grain_revenue = maxf(0.0, people) * market.prices.grain
+		for province in market.provinces:   ## The towns have filled their stores.
+			var short := minf(market.stock.grain, maxf(0.0, province.population() * state.food_rules.stores.town_months - province.store))
+			province.store += short
+			market.stock.grain -= short
 
 
 static func _keep_only(provinces: Dictionary, country: String) -> void:
@@ -376,7 +388,7 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 		if not taste.is_empty():
 			_need(state.claims_rules.get("terms", {}), taste.get("terms", ""), "rulers.json", ruler)
 			_need(state.claims_rules.get("how", {}), taste.get("how", ""), "rulers.json", ruler)
-	for road: Dictionary in state.public_works.get("roads", []) + state.public_works.get("harbours", []) + state.public_works.get("defences", []) + [state.public_works.get("governor", {"goods": {}})]:
+	for road: Dictionary in state.public_works.get("roads", []) + state.public_works.get("harbours", []) + state.public_works.get("defences", []) + state.public_works.get("granaries", []) + [state.public_works.get("governor", {"goods": {}})]:
 		for good: String in road.goods:
 			_need(state.goods, good, "public_works.json", road.name)
 	for pop_class: String in state.public_works.get("crews", {}).get("classes", []):

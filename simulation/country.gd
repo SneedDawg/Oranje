@@ -74,7 +74,7 @@ var last_war := 0               ## Last month it was at war, or the month the ga
 var land_law := "none"          ## Who gets newly cleared land. Each setting also counts as a privilege of the class it favours.
 var embargoes := {}             ## Country id -> true. Trade stops in both directions.
 var export_bans := {}           ## good -> true.
-var granary_open := false
+var granary_open := false        ## The state keeps grain in every province for the hungry.
 var learning := "few"           ## How many learned people the state pays. See clerisy.json.
 var leaning := -1.0             ## Its clerisy: 0 clerical to 100 secular, or -1 where there is none.
 var petition := {}              ## The petition waiting for an answer, or empty. See PoliticsMechanic.
@@ -108,7 +108,11 @@ var broken_treaties := {}       ## Province id -> month it broke its treaty ther
 
 var rally_points: Array[String] = []   ## Provinces where new units gather.
 
-var granary := 0.0
+var food_subsidy := "none"      ## What the state pays towards food. See food.json.
+var food_aid := 0.0             ## Coins it owes for food this month.
+var aid_paid := 1.0             ## Share of the subsidy it could pay last month.
+var aid_cut := {}               ## A subsidy it took away: {month, losses: class -> part of the price}.
+var food_warnings := {}         ## Area -> month the player was last warned that its food runs out.
 var budget := {}                ## Last month's money in and out, for display.
 
 

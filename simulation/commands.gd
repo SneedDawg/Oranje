@@ -591,6 +591,18 @@ static func set_granary(state: GameState, country: String, open: bool) -> String
 	return ""
 
 
+static func set_food_subsidy(state: GameState, country: String, level: String) -> String:
+	## What the state pays towards the price of food. The levels are in food.json.
+	var here: Country = state.countries[country]
+	if not state.food_rules.subsidies.has(level):
+		return "There is no food subsidy called %s." % level
+	if level == "none" and here.assembly.get("held", {}).has("subsidy"):
+		return "The %s wants a food subsidy. It stays until the next meeting." % here.assembly_name
+	if level != here.food_subsidy:
+		FoodMechanic.change_subsidy(state, here, level)
+	return ""
+
+
 static func set_learning(state: GameState, country: String, level: String) -> String:
 	## How many learned people the state pays.
 	if not state.clerisy_rules.learning.has(level):
@@ -652,6 +664,11 @@ static func build_defences(state: GameState, country: String, province: String) 
 	return _begin_work(state, country, province, "defences")
 
 
+static func build_granary(state: GameState, country: String, province: String) -> String:
+	## Begins a granary, or its next level.
+	return _begin_work(state, country, province, "granary")
+
+
 static func set_garrison(state: GameState, country: String, unit_id: int, on: bool) -> String:
 	## Sends a unit into the fort of the province it stands in, or out of it. Out of a surrounded fort it comes out fighting.
 	var unit: ArmyUnit = state.units.get(unit_id)
@@ -707,7 +724,7 @@ static func _begin_work(state: GameState, country: String, province: String, kin
 	if RebellionMechanic.is_held(state, province):
 		return "Rebels hold %s." % place.name
 	if not place.public_work.is_empty():
-		return "%s can only work on one road, harbour, defence, clearing or governor's seat at a time." % place.name
+		return "%s can only work on one road, harbour, granary, defence, clearing or governor's seat at a time." % place.name
 	if kind == "governor":
 		var problem := GovernorMechanic.problem_with_seat(state, owner, place)
 		if problem != "":
@@ -716,6 +733,9 @@ static func _begin_work(state: GameState, country: String, province: String, kin
 		var problem := PublicWorksMechanic.problem_with_harbour(state, place)
 		if problem != "":
 			return problem
+	elif kind == "granary":
+		if place.granary + 1 >= state.public_works.granaries.size():
+			return "The granary of %s cannot get any larger." % place.name
 	elif kind == "defences":
 		var problem := FortMechanic.problem_with_defences(state, place)
 		if problem != "":

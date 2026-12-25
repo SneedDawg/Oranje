@@ -80,6 +80,7 @@ func _describe(market: Market) -> void:
 		_about.text += " It is a local market, opened by people whom an embargo or the distance keeps from every other market. It closes when a better one has been within reach for a year."
 	_about.text += "\nGoods sold to a market of another nation pay %d%% market dues to the owner of each center, and the tariff of the nation they enter. Between two centers of one nation %d%% is lost." % [
 		roundi(state.market_rules.dues * 100.0), roundi(state.market_rules.own_centers * 100.0)]
+	_about.text += "\nIts provinces hold %s grain in stores of their own. The price of grain follows all of it." % Style.number(FoodMechanic.in_stores(market))
 	_about.text += "\nIts merchants earned %s coins last month." % Style.number(market.merchant_income)
 	if market.missed_trade > 1.0:
 		_about.text += " Cargoes worth %s coins stayed behind because there were too few merchants to carry them." % Style.number(market.missed_trade)

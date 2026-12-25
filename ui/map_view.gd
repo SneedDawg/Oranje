@@ -12,7 +12,7 @@ signal tile_right_clicked(tile: String)
 signal unit_clicked(unit: int)
 
 const MAP_SIZE := Vector2(3000, 2150)   ## Map units. The pictures may be any size of the same shape.
-const MODES := ["Nations", "Diplomacy", "Terrain", "Land worth", "Markets", "Fields", "Landowners", "Settlers", "Culture", "Faith", "Living standard", "Population", "Control", "Sea presence", "Militancy", "Consciousness", "Institutions"]
+const MODES := ["Nations", "Diplomacy", "Terrain", "Land worth", "Markets", "Food", "Fields", "Landowners", "Settlers", "Culture", "Faith", "Living standard", "Population", "Control", "Sea presence", "Militancy", "Consciousness", "Institutions"]
 const WORTH_COLORS := {"Poor": Color("b4b6b8"), "Fair": Color("e6e2c4"), "Good": Color("9cc47c"), "Rich": Color("f0bb3c")}
 const CLOSEST := 8.0
 const NAMES_FROM := 2.1      ## Zoom at which province names replace country names.
@@ -381,6 +381,12 @@ func _paint_provinces() -> void:
 					color = Color("efe9d6").lerp(_market_color(province.market), 0.15 + 0.85 * MarketAreaMechanic.access(state, province))
 					if province.market == province.id:
 						color = color.darkened(0.25)
+			"Food":   ## Months in store: red when empty, yellow at two, green from half a year.
+				if province.owner == "":
+					style = NO_COLOR
+				else:
+					var months := FoodMechanic.months_stored(state, province)
+					color = Color("b8452f").lerp(Color("e8cf6a"), clampf(months / 2.0, 0.0, 1.0)).lerp(Color("4d7a3a"), clampf((months - 2.0) / 5.0, 0.0, 1.0))
 			"Fields":   ## Woods to pale fields to gold where they are improved.
 				color = Color("5d7a55").lerp(Color("eadfa6"), clampf(province.land.fields * 1.3, 0.0, 1.0)).lerp(Color("cf9a1f"), clampf(province.land.improved * 1.5, 0.0, 1.0))
 			"Settlers":   ## At home, green where people came for land this year. Beyond the border, the colour of the nation they left.

@@ -486,12 +486,10 @@ static func _copy_laws(state: GameState, owner: Country, client: Country) -> voi
 
 
 static func _share_goods(state: GameState, owner: Country, client: Country, share: float) -> void:
-	## The treasury and the granary are divided by the number of people.
+	## The treasury is divided by the number of people. Grain stays in the provinces where it lies.
 	var coins := maxf(0.0, owner.treasury) * share
 	owner.note_money("Clients", -coins)
 	client.treasury = maxf(0.0, client.treasury) + coins
-	client.granary = owner.granary * share
-	owner.granary -= client.granary
 	client.granary_open = owner.granary_open
 
 
@@ -607,8 +605,6 @@ static func take_back(state: GameState, pact: Dictionary) -> void:
 	var coins := maxf(0.0, client.treasury)
 	client.note_money("Clients", -coins)
 	owner.note_money("Clients", coins)
-	owner.granary += client.granary
-	client.granary = 0.0
 	for province: Province in client.provinces.duplicate():
 		var control := province.control
 		PeaceMechanic.hand_over(state, province, owner.id, client.id, true)

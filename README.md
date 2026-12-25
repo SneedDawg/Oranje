@@ -44,7 +44,7 @@ Godot makes a hidden `.godot` folder when you first open the project. It is not 
 - **Laws** have their own tab. Choose a setting to read what it does and who is for or against it, then bring it to the assembly. The **Assembly** page shows the next meeting, its issues and how the vote would go. Risings show up there too.
 - **Militancy and consciousness** are the last two columns of the pop list. Choose a pop to see what makes it angry. Both also have a map mode, as has **Faith**, and a red flag marks a province in revolt.
 - **Who came and left:** the Nations tab shows who came and left last year.
-- **The granary** is in the State tab, and taxes are in the Estates tab. Click a culture born during the game in the State tab to rename it.
+- **The state granary and the food subsidy** are in the State tab, and taxes are in the Estates tab. Click a culture born during the game in the State tab to rename it.
 - **Notices:** risings, the end of slavery and new peoples stop the game and show a card over the map. Petitions show a card without stopping it. **News settings**, above the news list, changes this for each kind of news, and **Important news only** hides the routine lines. Click a line of news to go to the place or people it is about.
 - **Music:** the note at the top right opens the player, with volume, track list and credits. It remembers the volume and the last track.
 - **Map modes** are under the map: nations, terrain, land worth, fields, landowners, culture, living standard, population and control. Stars are capitals and squares are governors. Colonizers are painted solid, native states are striped, and land without a state is bare.
@@ -125,6 +125,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `hospital.json` | The light and hospital of Saint Orlane: dues, gifts, wages and physicians |
 | `rulers.json` | How each computer-run country behaves |
 | `markets.json` | Where market centers stand, what carrying and dues cost, and when provinces change markets |
+| `food.json` | How much food provinces store, what hunger and full stores do to births, and the food subsidies |
 | `homeland.json` | What the Old World buys and sells, its prices, and how fast it grows |
 | `arrivals.json` | Who comes by ship from the Old World, where and when |
 | `slave_trade.json` | The price, credit and deaths in the trade in captives, and which peoples are sold |
@@ -209,6 +210,21 @@ All the numbers are in `claims.json`.
 - An **embargo** shuts provinces out of the other nation's markets from the next month. They go to the best market still open to them. If none gives more than 30% access, the largest town among them opens a local market, which closes once a better one has been open to it for a year. War alone does not stop trade.
 - The army buys in the market where it stands, and the government in the market of the capital.
 - The **Markets** map mode shows the areas, paler where access is poor. The **Market** tab has a page for every market.
+
+### Food
+
+- **Stores:** every province keeps its own grain, and its people eat from that first. At harvest a province keeps enough to eat until the next one and two months more. What is left over goes to provinces of the same area that grew too little, and then to the market center.
+- **Towns** that grow too little fill their store up to two months from the center. When people run short, they buy from their area first and then from the center.
+- **Hunger** comes when the store is empty and too little can be brought or paid for. Nothing can be brought into a province that is besieged or occupied, or whose goods come through a blockaded coast. Merchants carry grain to a hungry market before anything else.
+- **Dear grain** empties barns: farmers sell their reserve as the price rises, down to nothing at twice the usual price.
+- **Fish** takes the place of up to a quarter of people's grain, where it is cheaper and there is enough.
+- **Bad years** often strike a whole area or region at once (`shared` under `harvest` in `rules.json`).
+- **Growth:** each 1% of food that is missing costs 2% of the births and adds 0.24 points to yearly deaths. A store that never held less than four months in the past year adds 0.3 points to births, and one that ran empty takes 0.3 away. The price of food acts through living standards. A province with less than a month in store draws half as many newcomers.
+- **State granary** (State tab): the state keeps up to two more months in every province and gives it to the hungry there.
+- **Granaries** (Roads page of the Province tab) come in three levels. Each adds two months to what barns and towns hold, and halves what spoils.
+- **Food subsidy** (State tab): Relief pays half the price for labourers and craftsmen where grain costs more than 150% of usual. Cheap bread pays a quarter for them, always. Bread for all pays half for every free person. Those who lose a subsidy, or are not paid it, are angry for up to three years.
+- The **Food** map mode shows months in store: red is empty, yellow is two months and green is half a year or more. The game warns you when an area that cannot feed itself runs out.
+- The numbers are in `food.json`, and granaries are in `public_works.json`.
 
 ### Trade
 
@@ -333,7 +349,7 @@ A client is a nation you make out of your own provinces. Open the **Nations** ta
 - **Ships:** 100 coins a unit and 4 more for each day of sailing. Gathering the ships takes 10 days, and 0.15% of the men die each day at sea. Docks load 5 units a month and an open beach 1. A unit at sea moves from tile to tile. Give it a new order to turn it around. A ship carries food for 2 months.
 - **Food:** marching units eat up to half as much again, and the state pays for the extra. Supplies from home arrive in full within two provinces of your land. Each province further loses a fifth. Ships also land supplies on open coasts, more where you have presence.
 - **Supply units** carry grain, gunpowder and weapons, and share them with your units in the same province. They fill up where supplies from home can reach them.
-- **Foraging** takes food from the province a unit is in. The people there go short by the same amount. The land runs out, and recovers over about a year.
+- **Foraging** takes food from the store of the province a unit is in, and its people go hungry once that is empty. On land without a state they go short at once. The land runs out, and recovers over about a year.
 - **Weapons** wear out by 1% a month and are replaced from the market or from stores.
 - Kinds of unit are in `units.json`, and the rest is under `armies` in `rules.json`.
 

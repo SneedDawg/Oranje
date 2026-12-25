@@ -1,0 +1,17 @@
+{
+	"_help": "Every province keeps its own store of grain. barn_months: after the harvest a province keeps enough to eat until the next one and this many months more, and sells the rest. A barn is emptied as grain gets dear, down to nothing extra at twice the usual price. town_months: a store with less than this is filled up from the market center. state_months: what the state adds in every province when the state granary is open. A granary adds its own months to barns and towns: see granaries in public_works.json. lost_monthly: the share of a store that spoils. fish_most: the largest share of what people eat that can be fish. fish_from and fish_all: they begin to eat it when grain costs this many times as much as fish, and eat the most from fish_all on.",
+	"stores": {"barn_months": 2, "town_months": 2, "state_months": 2, "lost_monthly": 0.01, "fish_most": 0.25, "fish_from": 0.6, "fish_all": 1.6},
+	"growth_help": "The lowest point of a store in the past 12 months changes births. usual_months: no change. full_months: births_change more for each person in a year. The same less when it was empty. births_lost_to_hunger: for each part of their food that people miss, this many times that part of the births are lost. short_months: a province with less than this attracts only newcomers_when_short of the people who would come. leave_when_hungry: how much worse life looks to people who go without all their food.",
+	"growth": {"usual_months": 2, "full_months": 4, "births_change": 0.003, "births_lost_to_hunger": 2.0, "short_months": 1.0, "newcomers_when_short": 0.5, "leave_when_hungry": 1.0},
+	"warning_help": "The player hears of an area that lives on brought grain when it holds less than months and less than arrives of what it needed came in the past month. again_after_months: no second warning before that.",
+	"warning": {"months": 2, "arrives": 0.5, "again_after_months": 12},
+	"cut_help": "When a subsidy is lowered or the treasury cannot pay it, those who lose it grow angry: anger points of militancy for losing the whole price of their food, fading over months.",
+	"cut": {"anger": 12, "months": 36},
+	"subsidies_help": "What the state can pay towards food. share: the part of the price it pays. classes: who gets it. above: only where grain costs this many times its usual price.",
+	"subsidies": {
+		"none": {"name": "None", "share": 0, "classes": [], "above": 0, "text": "People pay for their own food."},
+		"relief": {"name": "Relief", "share": 0.5, "classes": ["labourers", "artisans"], "above": 1.5, "text": "Labourers and craftsmen pay 50% less for food where grain costs more than 150% of its usual price."},
+		"cheap": {"name": "Cheap bread", "share": 0.25, "classes": ["labourers", "artisans"], "above": 0, "text": "Labourers and craftsmen pay 25% less for food."},
+		"all": {"name": "Bread for all", "share": 0.5, "classes": ["farmers", "labourers", "artisans", "merchants", "gentry", "clerisy"], "above": 0, "text": "Every free person pays 50% less for food."}
+	}
+}

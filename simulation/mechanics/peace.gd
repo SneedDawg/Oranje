@@ -129,7 +129,7 @@ static func _value(state: GameState, province: Province) -> Dictionary:
 	return {
 		"people": float(province.population()),
 		"land": float(state.claims_rules.rulers.worth.get(province.worth, 1)),
-		"buildings": works + (province.harbour + province.defences + int(province.has_seat)) * state.war_rules.demands.province.harbour_or_seat,
+		"buildings": works + (province.harbour + province.granary + province.defences + int(province.has_seat)) * state.war_rules.demands.province.harbour_or_seat,
 	}
 
 

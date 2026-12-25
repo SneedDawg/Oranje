@@ -482,8 +482,11 @@ static func _pay_grain_farmers(state: GameState, market: Market, shares: Diction
 		for pop: Pop in farmers:
 			work += pop.size * shares[pop]
 		var sales := market.last_grain_revenue * province.harvest_share
-		market.note_seller(province.owner, sales)
-		_share_out(state, province, "grain_farm", sales * MarketMechanic.price_for_makers(state, province, "grain") / market.prices.grain, work, farmers, shares)
+		var carried: float = province.haul * state.goods.grain.bulk / state.goods.grain.base_price
+		province.last_bread_sales = province.bread_sales
+		province.bread_sales = 0.0
+		market.note_seller(province.owner, sales + province.last_bread_sales)
+		_share_out(state, province, "grain_farm", sales * maxf(0.0, 1.0 - carried) + province.last_bread_sales, work, farmers, shares)
 
 
 static func _share_out(state: GameState, province: Province, job: String, money: float, workers: float, hands: Array, shares: Dictionary) -> void:

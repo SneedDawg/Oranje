@@ -26,6 +26,7 @@ var spare := {}        ## Goods new workshops could count on: last month's surpl
 var input_supply := {} ## job id -> share of its inputs it could get last month.
 var grain_revenue := 0.0
 var last_grain_revenue := 0.0
+var usual_fish := 0.0  ## Fish people wanted last month for its own sake, besides what they ate in place of grain.
 var merchant_income := 0.0
 var merchant_room := 0.0 ## Value its merchants could still have carried last month.
 var missed_trade := 0.0  ## Value of cargoes that would have paid but had nobody to carry them.
