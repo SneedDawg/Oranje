@@ -108,6 +108,7 @@ var broken_treaties := {}       ## Province id -> month it broke its treaty ther
 
 var rally_points: Array[String] = []   ## Provinces where new units gather.
 
+var water_work := {}             ## The great water project being built, or empty. See WaterMechanic.
 var granary := 0.0
 var budget := {}                ## Last month's money in and out, for display.
 

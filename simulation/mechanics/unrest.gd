@@ -131,6 +131,7 @@ static func causes(state: GameState, context: Dictionary, pop: Pop) -> Dictionar
 	if not context.has("land"):
 		context.land = OwnersMechanic.too_much(state, country)
 	_sort(context, result, OwnersMechanic.militancy(state, country, pop, context.land), "land")
+	result.merge(WaterMechanic.militancy(state, country, pop))
 	_sort(context, result, StandingMechanic.militancy(state, context, pop), "national")
 	if pop.culture != country.first_people:
 		for cause: String in result:   ## Someone who knows only the village minds these little.

@@ -5,9 +5,11 @@ extends RefCounted
 
 
 static func step_days(state: GameState, from: String, to: String) -> float:
-	## Between two neighbours over land, along the road that joins them if there is one.
+	## Between two neighbours over land, along the road that joins them if there is one, or by river boat.
 	var level := road_level(state, from, to)
 	var speed: float = state.public_works.roads[level - 1].speed if level > 0 else 1.0
+	if state.boat_ways.has(road_key(from, to)):
+		speed = maxf(speed, state.water_rules.boats_speed)
 	return days_without_road(state, from, to) / speed
 
 

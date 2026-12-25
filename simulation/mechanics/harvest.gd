@@ -11,8 +11,10 @@ static func run(state: GameState) -> void:
 		var total := 0.0
 		for province in state.provinces_of(country.id):
 			var roll := _roll(state)
+			if roll.name == "failed" and state.rng.randf() < province.watered * state.water_rules.dry.protects:
+				roll = _named(state, "poor")   ## Water from the river saves what the sky does not give.
 			province.last_harvest = roll.name
-			var amount: float = province.grain_labour * state.jobs.grain_farm.amount * province.fertility * WaysMechanic.soil(state, province) * roll.multiplier
+			var amount: float = province.grain_labour * state.jobs.grain_farm.amount * province.fertility * WaysMechanic.soil(state, province) * roll.multiplier * (1.0 - WaterMechanic.harvest_lost(state, province))
 			province.grain_labour = 0.0
 			amounts[province] = amount
 			total += amount
@@ -37,6 +39,13 @@ static func bring_in(state: GameState, market: Market, amounts: Dictionary) -> v
 		province.grain_sent = clampf(1.0 - eaten / maxf(amounts[province], 1.0), 0.0, 1.0)
 	market.stock.grain += total
 	market.made.grain += total
+
+
+static func _named(state: GameState, name: String) -> Dictionary:
+	for roll: Dictionary in state.rules.harvest.rolls:
+		if roll.name == name:
+			return roll
+	return state.rules.harvest.rolls.back()
 
 
 static func _roll(state: GameState) -> Dictionary:
