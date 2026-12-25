@@ -1,6 +1,6 @@
 class_name TradeWorksMechanic
 extends RefCounted
-## Buildings for trade: market halls, warehouses, trading posts, the exchange, and new market centers.
+## Buildings for trade: market halls, warehouses, trading posts, the exchange, and new market centers. Universities use the same rules.
 ## They are public works like harbours, one level at a time. Merchants also pay for halls and warehouses themselves
 ## (see EstateProjects). Levels and prices are under "works" in data/markets.json.
 
@@ -31,6 +31,11 @@ static func problem(state: GameState, country: Country, province: Province, kind
 	if merchants < wanted.get("merchants", 0):
 		return "This needs %d merchants in %s. It has %d." % [int(wanted.merchants), province.name, roundi(merchants)]
 	match kind:
+		"university":
+			if not country.embraced.has(wanted.institution):
+				return "Your nation must first embrace %s." % String(state.institution_rules.institutions[wanted.institution].name).to_lower()
+			if province.population() < wanted.people:
+				return "This needs %d people in %s. It has %d." % [int(wanted.people), province.name, roundi(province.population())]
 		"hall":
 			for id: String in state.area_provinces[province.area]:
 				var other: Province = state.provinces[id]
@@ -71,7 +76,7 @@ static func pay_upkeep(state: GameState) -> void:
 			for kind: String in province.trade_works.keys():
 				var now := rules(state, province, kind)
 				if country.treasury >= now.upkeep:
-					country.note_money("Trade buildings", -now.upkeep)
+					country.note_money("Universities" if kind == "university" else "Trade buildings", -now.upkeep)
 					province.trade_neglect[kind] = maxi(0, province.trade_neglect.get(kind, 0) - 1)
 					continue
 				province.trade_neglect[kind] = province.trade_neglect.get(kind, 0) + 1

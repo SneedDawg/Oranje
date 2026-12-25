@@ -26,7 +26,7 @@ static func sail_one_day(state: GameState, unit: ArmyUnit) -> void:
 				state.log_event(unit.country, "%s is fully repaired." % unit.name)
 		return
 	if unit.days_left <= 0:
-		unit.days_left = Seas.days(state, Seas.far(state, unit.tile, unit.voyage[0]))
+		unit.days_left = Seas.days(state, Seas.far(state, unit.tile, unit.voyage[0]), unit.country)
 	unit.days_left -= 1
 	if unit.days_left <= 0:
 		unit.tile = unit.voyage.pop_front()

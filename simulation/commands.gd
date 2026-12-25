@@ -61,6 +61,56 @@ static func embrace(state: GameState, country: String, institution: String) -> S
 	return problem
 
 
+static func set_scholars(state: GameState, country: String, work: String) -> String:
+	## Whether the learned people the state pays teach or do research.
+	if not state.research_rules.work.has(work):
+		return "There is no such work."
+	state.countries[country].scholars = work
+	return ""
+
+
+static func queue_tech(state: GameState, country: String, tech: String, first := false) -> String:
+	## Puts a tech at the end of the line, or at the front of it.
+	var learner: Country = state.countries[country]
+	if not state.research_rules.techs.has(tech):
+		return "There is no such tech."
+	var problem := ResearchMechanic.problem(state, learner, tech, learner.queue)
+	if problem != "":
+		return problem
+	if first:
+		problem = ResearchMechanic.problem(state, learner, tech)
+		if problem != "":
+			return problem
+		learner.queue.erase(tech)
+	elif learner.queue.has(tech):
+		return "It is in the queue already."
+	if learner.queue.size() >= int(state.research_rules.costs.queue):
+		return "%d techs can wait in the queue. Take one out first." % int(state.research_rules.costs.queue)
+	if first:
+		learner.queue.push_front(tech)
+	else:
+		learner.queue.append(tech)
+	return ""
+
+
+static func unqueue_tech(state: GameState, country: String, tech: String) -> String:
+	## What was learned of it is kept. Techs that wait for it leave the queue too.
+	var learner: Country = state.countries[country]
+	learner.queue.erase(tech)
+	ResearchMechanic.tidy_queue(state, learner)
+	return ""
+
+
+static func hire_masters(state: GameState, country: String, tech: String) -> String:
+	## Foreigners who know a tech come and teach it.
+	if not state.research_rules.techs.has(tech):
+		return "There is no such tech."
+	var problem := ResearchMechanic.problem_with_masters(state, state.countries[country], tech)
+	if problem == "":
+		ResearchMechanic.hire(state, state.countries[country], tech)
+	return problem
+
+
 # --- The assembly ---
 
 static func problem_with_bringing(state: GameState, country: String) -> String:
@@ -391,7 +441,7 @@ static func borrow(state: GameState, country: String, estate_id: String) -> Stri
 	if coins < 1.0:
 		return "They will not lend now."
 	estate.purse -= coins
-	estate.loan = coins * (1.0 + state.estate_rules.rules.loan_interest)
+	estate.loan = coins * (1.0 + EstateDeals.loan_interest(state, ruler))
 	estate.loan_payment = estate.loan / state.estate_rules.rules.loan_months
 	ruler.note_money("Loans", coins)
 	return ""

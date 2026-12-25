@@ -57,6 +57,7 @@ var boats := {}            ## Coast -> {coast of another area -> days in a small
 var held := {}             ## Area -> {institution -> 0 to 1, the share of its people who live with it}.
 var lessons := {}          ## Area -> {institution -> what it learns in a year, and from where}.
 var places_know := {}      ## Place off the map -> {institution: true}.
+var research_rules := {}      ## From data/research.json. See ResearchMechanic and LiteracyMechanic.
 var began := {}            ## Institution -> year it began, anywhere.
 var possible_until := {}   ## Institution -> last year in which some nation could have begun it.
 var ways := {}           ## From data/ways.json.
@@ -128,6 +129,7 @@ func add_pop(culture: String, genes: String, pop_class: String, province: String
 	pop.province = province
 	pop.faith = FaithMechanic.usual_of(self, culture, provinces[province].owner, pop.id)
 	pop.size = size
+	pop.literacy = LiteracyMechanic.usual(self, provinces[province].owner, pop_class)
 	provinces[province].pops.append(pop)
 	return pop
 

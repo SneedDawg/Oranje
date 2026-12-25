@@ -4321,6 +4321,69 @@ func test_clerisy_lean_toward_who_pays_them() -> void:
 	_check(armance < verhaven, "tithes and one faith should make them more clerical than colleges and trade")
 
 
+# --- Reading, research and techs ---
+
+func test_the_clerisy_research_a_tech() -> void:
+	var state := _new_game()
+	var merrow: Country = state.countries.merrow
+	Simulation.new(state).advance_months(1)
+	_check(Commands.queue_tech(state, "merrow", "bayonet_drill") != "", "bayonets need the flintlock first")
+	_check(Commands.queue_tech(state, "merrow", "flintlock") == "", "the flintlock should be open")
+	_check(Commands.queue_tech(state, "merrow", "steam_pump") != "", "nothing uses the steam pump yet")
+	var fights := merrow.effect("fights")
+	ResearchMechanic.run_country(state, "merrow")
+	_check(merrow.researched.points > 0.0 and merrow.research.flintlock > 0.0, "nobody worked on the flintlock")
+	merrow.research.flintlock = 0.99999
+	ResearchMechanic.run_country(state, "merrow")
+	_check(merrow.techs.has("flintlock") and merrow.queue.is_empty(), "the flintlock was not learned")
+	_close(merrow.effect("fights") - fights, 0.15, "effect on fights")
+
+
+func test_early_and_known_techs_change_the_cost() -> void:
+	var state := DataLoader.new().new_game()
+	var merrow: Country = state.countries.merrow
+	state.calendar.year = 1690
+	merrow.contacts.assign([])
+	merrow.homeland = false
+	var alone := ResearchMechanic.cost(state, merrow, "newspapers")
+	state.countries.verhaven.techs.newspapers = 0
+	merrow.contacts.assign(["verhaven"])
+	_close(ResearchMechanic.cost(state, merrow, "newspapers") / alone, 0.9, "cost with one teacher")
+	state.calendar.year = 1670
+	merrow.contacts.assign([])
+	_close(ResearchMechanic.cost(state, merrow, "newspapers") / alone, 2.0, "cost twenty years early")
+
+
+func test_foreign_masters_teach_half() -> void:
+	var state := _new_game()
+	var merrow: Country = state.countries.merrow
+	merrow.treasury = 100000.0
+	merrow.homeland = true
+	_check(Commands.hire_masters(state, "merrow", "fodder_crops") != "", "nobody could teach it in 1650")
+	state.calendar.year = 1710
+	_check(Commands.hire_masters(state, "merrow", "fodder_crops") == "", "masters should come")
+	_check(Commands.hire_masters(state, "merrow", "flintlock") != "", "one group at a time")
+	for month in 120:
+		ResearchMechanic._learn_from_masters(state, merrow)
+	_close(merrow.research.fodder_crops, 0.5, "what they taught", 0.001)
+	_check(merrow.masters.is_empty(), "they should have gone home")
+
+
+func test_reading_follows_the_clerisy() -> void:
+	var state := _new_game()
+	var merrow: Country = state.countries.merrow
+	_check(merrow.literacy > 0.25 and merrow.literacy < 0.4, "a quarter of ordinary people should read, and most of the rich")
+	Simulation.new(state).advance_months(1)
+	Commands.set_scholars(state, "merrow", "inquire")
+	var idle: float = LiteracyMechanic.support(state, merrow)["Teachers the state pays"]
+	Commands.set_scholars(state, "merrow", "teach")
+	_close(idle, 0.0, "teaching by those who inquire")
+	_check(LiteracyMechanic.support(state, merrow)["Teachers the state pays"] > 0.0, "teachers should support reading")
+	for province in merrow.provinces:
+		for pop in province.pops:
+			_check(pop.literacy == 0.0 or not SlaveryMechanic.is_owned(state, pop), "nobody teaches the enslaved")
+
+
 # --- Institutions and the law of rank ---
 
 func test_an_institution_passes_on_and_is_embraced() -> void:

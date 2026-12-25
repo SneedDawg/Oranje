@@ -128,6 +128,8 @@ func _monthly_rules() -> Array[Callable]:
 		func(world: GameState) -> void: InstitutionMechanic.look_around(world, lands),
 		_by_area(func(world: GameState, first: int, last: int) -> void: InstitutionMechanic.learn(world, lands, first, last)),
 		func(world: GameState) -> void: InstitutionMechanic.run(world, lands),
+		_by_country(LiteracyMechanic.run_country),
+		_by_country(ResearchMechanic.run_country),
 		_by_country(LawEffectMechanic.run_country),
 		_by_country(EstateMechanic.run_country),
 		EstateDeals.run,

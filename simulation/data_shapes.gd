@@ -67,6 +67,8 @@ const ENTRIES := {
 		"institutions": {"name": "text", "from": "whole", "feeds": "object", "feeds_text": "text", "effects": "object", "about": "text", "starts_in?": "texts", "needs?": "object",
 			"born?": "text", "objects?": "text", "militancy?": "object", "consciousness?": "number", "waits_for?": "text"},
 		"places": {"name": "text", "holds": "texts", "beyond": "number 0", "ports": "one_of homelands|all", "edge?": "one_of west", "spot?": "spot", "fallback?": "yes_no"}},
+	"research.json": {"techs": {"name": "text", "age": "whole 1 4", "year": "whole", "about": "text", "institution?": "text", "after?": "texts", "effects?": "object", "literacy?": "number", "consciousness?": "number",
+		"need?": "object", "opens?": "texts", "waits_for?": "text"}},
 	"decisions.json": {"decisions": {"title": "text", "about": "object", "shown": "object", "needs": "object", "text": "any_text", "done": "any_text", "effects": "list",
 		"ruler?": "object", "again_after_years?": "number 0", "news?": "text"}},
 	"customs.json": {"customs": {"name": "text", "estate": "text", "effects": "object", "about": "text", "ended": "text"}},
@@ -131,7 +133,7 @@ const RULES := "res://simulation/rule_shapes.json"
 const RULE_FILES := {
 	"assembly.json": [], "claims.json": [], "clerisy.json": ["leaning/faith"], "clients.json": ["origins", "types"], "diplomacy.json": ["pacts"], "encyclopedia.json": [],
 	"estates.json": ["estates", "temperaments", "people"], "events.json": ["events"], "faiths.json": ["faiths", "followers", "states"], "homeland.json": ["buys", "sells"], "institutions.json": ["institutions", "places"],
-	"hospital.json": [], "markets.json": [], "food.json": ["subsidies"], "land.json": ["starts", "provinces"], "public_works.json": ["governor/goods"], "revolts.json": ["kinds"], "rules.json": ["tariffs"],
+	"hospital.json": [], "markets.json": [], "food.json": ["subsidies"], "land.json": ["starts", "provinces"], "public_works.json": ["governor/goods"], "revolts.json": ["kinds"], "research.json": ["techs", "ages", "work", "literacy/faiths", "literacy/starts", "literacy/always"], "rules.json": ["tariffs"],
 	"settling.json": ["kinds", "ways", "answers"], "slave_trade.json": ["peoples"], "standing.json": ["standings", "rights", "duties"], "nations.json": [], "war.json": [], "water.json": [], "ways.json": ["ways"],
 }
 static var _rules := {}

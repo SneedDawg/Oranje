@@ -75,7 +75,7 @@ static func run_country(state: GameState, id: String) -> void:
 	if not WarMechanic.wars_of(state, id).is_empty():
 		country.last_war = PoliticsMechanic.months(state)
 	country.wakes = feelings(state, country).consciousness
-	country.wakes.everyone = country.wakes.get("everyone", 0.0) + InstitutionMechanic.consciousness(state, country)
+	country.wakes.everyone = country.wakes.get("everyone", 0.0) + InstitutionMechanic.consciousness(state, country) + ResearchMechanic.consciousness(state, country)
 	var share: float = state.laws.rank[country.rank_law].get("heirs_pay", 0.0)
 	if share > 0.0:
 		country.note_money("Heirs renewing their rank", heirs_pay(country, share, true))
@@ -141,6 +141,20 @@ static func _base(state: GameState, effect: String) -> Array:
 	match effect:
 		"trade":
 			return [state.rules.merchants.trade_value_per_person, " coins of goods for each merchant"]
+		"muster":
+			return [state.rules.armies.muster_days, " days"]
+		"grain":
+			return [state.jobs.grain_farm.amount, " a month on ordinary soil"]
+		"outbreaks":
+			return [state.rules.disease.kills_max * 100.0, "% in the worst outbreaks"]
+		"deaths":
+			return [state.rules.births_and_deaths.deaths_yearly * 100.0, "% a year"]
+		"ship_speed":
+			return [state.rules.travel.sea_units_a_day, " map units a day"]
+		"loan_interest":
+			return [state.estate_rules.rules.loan_interest * 100.0, "%"]
+		"officials":
+			return [state.rules.government.administration_per_person, " coins for each person"]
 		"soldier_pay":
 			return [state.unit_types.company.pay_per_man, " coins a month for each soldier"]
 		"control_reach":

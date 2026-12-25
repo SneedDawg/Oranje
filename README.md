@@ -610,18 +610,32 @@ The Clerisy are clergy, teachers, printers, lawyers and physicians. They make no
 - **Joining:** well-off farmers, artisans, merchants and gentry join in groups of 50 where the pay would support them. Someone who cannot live from it becomes an artisan or a merchant. Tribal societies have no Clerisy.
 - **Clerical or secular:** a scale from 0 (clerical) to 100 (secular). It follows who pays them, the faith law, the faith of the state and their privileges, and moves slowly. A clerical Clerisy calms the state's faithful and lowers consciousness. A secular one raises consciousness. Their opinion of laws follows the same scale.
 - **Privileges:** Protected endowments keep church land from being sold, Tithes give the church a share of the harvest, and Chartered colleges make the Clerisy more secular.
-- **For later research:** `ClerisyMechanic.posts(country)` returns how many people are in posts, by who pays them. Nothing uses it for research yet.
+- **Research and reading:** both come from the people in posts, which `ClerisyMechanic.posts(country)` counts by who pays them. Only people who can read join the Clerisy. See the next section.
+
+## Reading, research and techs
+
+The Learning tab has a page for techs. All numbers and texts are in `research.json`; the rules are `simulation/mechanics/literacy.gd` and `research.gd`.
+
+- **Reading:** each pop has a share who can read. It moves 4% of the way each year to what the Clerisy in posts support, and state-paid teachers support twice as much as others. Without print culture this halves. Some faiths ask everyone to read, and merchants, gentry and Clerisy nearly always do. Readers raise research, grow conscious sooner, and are the only ones who join the Clerisy.
+- **Points:** Clerisy in posts make them, each month, by who pays them. The learned people the state pays can teach, do research, or half of each. A university gives 100 people better places. Nations without print culture make half.
+- **Cost:** a tech costs more in later ages, for larger nations, and for each year before its date. It costs less when neighbours or trade partners know it, when the nation has a need for it, and when it belongs to an earlier age. A nation keeps the share it has learned.
+- **Choosing:** up to five techs wait in a queue. With an empty queue, the Clerisy work on the one that takes the fewest points. Computer-run nations always do.
+- **Spread:** each neighbour or trade partner who knows a tech teaches 1% of it a year, up to 2%. The Old World teaches its colonies from the date of the tech. War and embargoes stop this.
+- **Foreign masters:** 20 years after the date of a tech, a nation can pay for masters who teach half of it over ten years.
+- **Not in the game yet:** 18 of the 33 techs have `waits_for`, because fuel, new production methods or Naval Thought are still to come. Take it out once their part exists.
+
+To add a tech, give it an entry under `techs`. Its `effects` are listed under `effect_words` in `estates.json`. Techs can also open a building or a method, by naming it under `opens`; other rules ask with `ResearchMechanic.opened(state, country, thing)`.
 
 ## Institutions
 
-Institutions are ways of doing things, such as print culture, that pass from place to place. The Learning tab lists them, and the Institutions map shows how many people of each area live with the one chosen there. All numbers and texts are in `institutions.json`; the rule is `simulation/mechanics/institutions.gd`.
+Institutions are ways of doing things, such as print culture, that pass from place to place. The Learning tab has a page for them, and the Institutions map shows how many people of each area live with the one chosen there. All numbers and texts are in `institutions.json`; the rule is `simulation/mechanics/institutions.gd`.
 
 - **Areas hold them:** each area has 0 to 100% of each institution, and teaches others from 50%. An area learns from the three nearest areas that have it, by days of travel, from the best port its ships call at, and from its own state once that has embraced it. Settlers bring what they live with. Each area works this out once a year, in its own month.
 - **Pace:** faster where there is plenty of what the institution feeds on, where many Clerisy have posts, between related peoples, and under free worship and a free press. Slower in tribal societies, under one faith or censorship, and where a strong estate objects.
 - **Embracing:** possible once 25% of a nation's people live with it. The price is 0.4 coins for each person who does not. Computer-run nations do it when they can keep six months of costs.
 - **New ones:** six more can begin between 1720 and 1850, wherever a nation qualifies, with a chance of 5% a year. After ten years in which nobody could, they begin in the Old World.
 - **Lands off the map:** `places` holds the Old World, which teaches by sea. Take it out once it stands on the map as real provinces.
-- **Not in the game yet:** natural philosophy, public schooling and industrial science spread but cannot be embraced (`waits_for`), because research and literacy are still to come.
+- **What the later ones do:** natural philosophy, public schooling and industrial science open techs. Public schooling doubles what state teachers do, and industrial science raises the points of universities by half.
 
 To add an institution, give it an entry under `institutions`. Its `effects` are the same words that privileges and laws use, listed under `effect_words` in `estates.json`.
 

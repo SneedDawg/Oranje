@@ -29,7 +29,7 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 				openness *= state.countries[province.owner].effect("rise_" + pop.pop_class)
 			var chance: float = openness * min(rules.max_chance_yearly, rules.chance_yearly * best_gap) / 12.0
 			if best == ClerisyMechanic.CLASS:
-				if state.rng.randf() < chance * pop.size / state.rules.pops.normal_size:
+				if state.rng.randf() < chance * pop.size / state.rules.pops.normal_size * LiteracyMechanic.can_join_clerisy(state, pop):
 					joining.append(pop)
 					outlook[best] = 0.0   ## One group a month.
 				continue

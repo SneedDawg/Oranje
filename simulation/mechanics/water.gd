@@ -596,7 +596,7 @@ static func possible(state: GameState, country: Country) -> Array[Dictionary]:
 static func yearly_worth(state: GameState, country: Country, project: Dictionary) -> float:
 	## Coins that people and the state could gain in a year. A rough guess, for rulers only.
 	var total := 0.0
-	var grain: float = state.jobs.grain_farm.amount * state.home_market(country).prices.grain * 12.0
+	var grain: float = WorkMechanic.made_by(country, state.jobs.grain_farm) * state.home_market(country).prices.grain * 12.0
 	for id: String in project.provinces:
 		var province: Province = state.provinces[id]
 		match project.kind:

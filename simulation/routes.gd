@@ -17,9 +17,14 @@ static func at_sea(state: GameState, from: String, to: String) -> float:
 	return state.sea.get(from, {}).get(to, INF)
 
 
-static func sailing_days(state: GameState, from: String, to: String) -> int:
-	## Time on the water, without loading.
-	return maxi(1, ceili(at_sea(state, from, to) / state.rules.travel.sea_units_a_day))
+static func sailing_days(state: GameState, from: String, to: String, country := "") -> int:
+	## Time on the water, without loading. country: whose ships.
+	return maxi(1, ceili(at_sea(state, from, to) / ship_speed(state, country)))
+
+
+static func ship_speed(state: GameState, country := "") -> float:
+	## Map units a day. Without a country, for ships that have learned nothing new.
+	return state.rules.travel.sea_units_a_day * (state.countries[country].effect("ship_speed") if state.countries.has(country) else 1.0)
 
 
 static func step(state: GameState, from: String, to: String) -> float:

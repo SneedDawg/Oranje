@@ -20,6 +20,8 @@
 		"assembly_news": {"name": "What the assembly decides", "title": "The assembly has voted", "setting": "list", "important": true, "color": "c9a86a"},
 		"institution": {"name": "Institutions you can embrace, or that begin in your land", "title": "An institution", "setting": "pause", "important": true, "color": "c9a86a"},
 		"institution_news": {"name": "Institutions in other lands", "title": "An institution", "setting": "list", "important": true, "color": "c9a86a"},
+		"tech": {"name": "Techs", "title": "A tech", "setting": "list", "important": true, "color": "c9a86a"},
+		"tech_abroad": {"name": "Techs in other lands", "title": "A tech abroad", "setting": "list", "important": false, "color": "c9a86a"},
 		"estates": {"name": "The estates", "title": "The estates", "setting": "list", "important": true, "color": "c9a86a"},
 		"project": {"name": "What the estates build", "title": "The estates build", "setting": "list", "important": false, "color": "c9a86a"},
 		"food": {"name": "Areas running out of food", "title": "Food runs short", "setting": "pause", "important": true, "color": "e07a5f"},

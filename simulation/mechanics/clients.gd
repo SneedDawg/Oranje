@@ -478,7 +478,7 @@ static func _copy_laws(state: GameState, owner: Country, client: Country) -> voi
 		client.set(field, owner.get(field))
 	for field: String in ["tariff", "learning", "society", "faith", "assembly_name", "seats", "veto", "trust", "officials_paid"]:
 		client.set(field, owner.get(field))
-	for field: String in ["taxes", "beliefs", "embraced", "told_of"]:
+	for field: String in ["taxes", "beliefs", "embraced", "told_of", "techs", "research"]:
 		client.set(field, owner.get(field).duplicate(true))
 	client.customs.assign(owner.customs)
 	client.usual_marriage_law = client.marriage_law

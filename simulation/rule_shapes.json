@@ -514,7 +514,12 @@
 			"gentry_sells": "any_text",
 			"patrons": "any_text",
 			"fees_artisans": "any_text",
-			"works_output": "any_text"
+			"works_output": "any_text",
+			"grain": "any_text",
+			"outbreaks": "any_text",
+			"deaths": "any_text",
+			"ship_speed": "any_text",
+			"loan_interest": "any_text"
 		}
 	},
 	"events.json": {
@@ -647,7 +652,8 @@
 			"hall": "list",
 			"warehouse": "list",
 			"post": "list",
-			"exchange": "list"
+			"exchange": "list",
+			"university": "list"
 		},
 		"foreign_post": {
 			"merchants": "number",
@@ -921,6 +927,52 @@
 			"rest_months": "number",
 			"beaten_months": "number",
 			"each_step": "number"
+		}
+	},
+	"research.json": {
+		"literacy": {
+			"drift_yearly": "number",
+			"posts": "number",
+			"state_posts": "number",
+			"public_schooling": "number",
+			"no_print": "number",
+			"most": "number",
+			"consciousness": "number"
+		},
+		"points": {
+			"church": "number",
+			"gentry": "number",
+			"merchants": "number",
+			"fees": "number",
+			"state": "number",
+			"university": "number",
+			"laboratory": "number",
+			"seats": "number",
+			"leaning": "number",
+			"no_print": "number",
+			"print": "any_text",
+			"schooling": "any_text",
+			"laboratories": "any_text"
+		},
+		"costs": {
+			"usual_people": "number",
+			"early_yearly": "number",
+			"partner": "number",
+			"partners_most": "number",
+			"need": "number",
+			"old": "number",
+			"queue": "number"
+		},
+		"spread": {
+			"partner_trade": "number",
+			"yearly": "number",
+			"most_yearly": "number"
+		},
+		"masters": {
+			"years_after": "number",
+			"share": "number",
+			"years": "number",
+			"saves_months": "number"
 		}
 	},
 	"rules.json": {

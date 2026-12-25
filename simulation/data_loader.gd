@@ -43,6 +43,7 @@ func new_game() -> GameState:
 	state.decisions = _section("decisions.json", "decisions")
 	state.customs = _read("customs.json")
 	state.institution_rules = _read("institutions.json")
+	state.research_rules = _read("research.json")
 	state.war_rules = _read("war.json")
 	state.diplomacy_rules = _read("diplomacy.json")
 	state.client_rules = _read("clients.json")
@@ -82,6 +83,7 @@ func new_game() -> GameState:
 		_check_clients(state)
 		_check_faiths(state, countries)
 		_check_institutions(state, countries)
+		_check_techs(state, countries)
 		if only_country == "":
 			_check_rivers(state, provinces)
 		_need(countries, state.hospital_rules.get("country", ""), "hospital.json", "country")
@@ -126,6 +128,8 @@ func new_game() -> GameState:
 	HospitalMechanic.begin(state)
 	Chronicle.begin(state)
 	InstitutionMechanic.begin_lessons(state)
+	LiteracyMechanic.begin(state)
+	ResearchMechanic.begin(state)
 	return state
 
 
@@ -671,3 +675,17 @@ func _trade_levels(state: GameState) -> Array:
 	for levels: Array in state.market_rules.get("works", {}).values():
 		result += levels
 	return result
+
+
+func _check_techs(state: GameState, countries: Dictionary) -> void:
+	var techs: Dictionary = state.research_rules.get("techs", {})
+	for tech: String in techs:
+		if techs[tech].has("institution") and not techs[tech].has("waits_for"):
+			_need(state.institution_rules.get("institutions", {}), techs[tech].institution, "research.json", tech)
+		for before: String in techs[tech].get("after", []):
+			_need(techs, before, "research.json", tech)
+		for effect: String in techs[tech].get("effects", {}):
+			_need(state.estate_rules.get("effect_words", {}), effect, "research.json", tech)
+	for country: String in state.research_rules.get("literacy", {}).get("starts", {}):
+		if country != "other":
+			_need(countries, country, "research.json", "starts")
