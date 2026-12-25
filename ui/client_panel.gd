@@ -58,7 +58,7 @@ func refresh() -> void:
 		add_child(open)
 		return
 	for id: String in marked.keys():   ## Land may have been lost since.
-		if state.provinces[id].owner != state.player:
+		if ClientMechanic.problem_with_province(state, state.player, id) != "":
 			marked.erase(id)
 	add_child(Style.wrapped("Click your provinces on the map to mark them.", Style.TEXT))
 	_show_formers()
@@ -132,12 +132,10 @@ func _show_land() -> void:
 func _show_types() -> void:
 	add_child(Style.label("Type", Style.ACCENT))
 	var row := HFlowContainer.new()
-	var reasons: Array[String] = []
 	for type: String in state.client_rules.types:
 		var entry: Dictionary = state.client_rules.types[type]
 		var problem := ClientMechanic.problem_with_type(state, state.player, marked.keys(), type)
 		if problem != "":
-			reasons.append("%s: %s" % [entry.name, problem])
 			if _type == type:
 				_type = ""
 		var button := Style.small(Style.button(entry.name, func() -> void:
@@ -146,17 +144,17 @@ func _show_types() -> void:
 		button.toggle_mode = true
 		button.set_pressed_no_signal(_type == type)
 		button.disabled = problem != ""
-		button.tooltip_text = entry.effect
+		button.tooltip_text = entry.effect if problem == "" else "%s\n%s" % [problem, entry.effect]
 		row.add_child(button)
 	add_child(row)
-	if not reasons.is_empty():
-		add_child(Style.wrapped("\n".join(reasons)))
+	add_child(Style.wrapped("Point at a type to read what it does. Grey types do not fit this land, and pointing at one says why."))
 
 
 func _show_plan() -> void:
 	var plan := _plan()
 	var type: Dictionary = state.client_rules.types[_type]
 	add_child(Style.wrapped(type.effect, Style.TEXT))
+	var payer := ClientTypeMechanic.payer(state, state.player, _type)
 	var effects := ClientMechanic.preview(state, state.player, plan)
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -166,11 +164,11 @@ func _show_plan() -> void:
 			["Control there", "%d%% → %d%%" % [roundi(effects.control[0] * 100.0), roundi(effects.control[1] * 100.0)]],
 			["Soldiers who stay with it", Style.number(effects.soldiers)],
 			["Liberty Desire at the start", "about %d of 100" % roundi(effects.liberty)],
-			["Price", "%s coins" % Style.number(effects.price)]]:
+			["Price", "%s coins%s" % [Style.number(effects.price), ", paid by the %s" % EstateMechanic.name_of(state, payer) if payer != "" else ""]]]:
 		grid.add_child(Style.label(line[0], Style.QUIET))
 		grid.add_child(Style.label(line[1]))
 	add_child(grid)
-	add_child(Style.wrapped("It also receives a share of your treasury and stores: %d%%, the same as its share of your people." % roundi(100.0 * effects.people / maxf(state.population_of(state.player), 1.0))))
+	add_child(Style.wrapped("It also receives a share of your treasury and stores: %d%%, the same as its share of your people." % roundi(100.0 * effects.our_people / maxf(state.population_of(state.player), 1.0))))
 	var row := HBoxContainer.new()
 	row.add_child(Style.label("Name", Style.QUIET))
 	_name_box = LineEdit.new()

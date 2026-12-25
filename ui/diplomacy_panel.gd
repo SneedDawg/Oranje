@@ -95,7 +95,7 @@ func _show_subject(pact: Dictionary) -> void:
 	var rules: Dictionary = state.diplomacy_rules.liberty
 	var ours: bool = pact.a == state.player
 	var led: bool = state.diplomacy_rules.pacts[pact.kind].get("led", false)
-	var coins: float = state.countries[pact.b].budget.get("Taxes", 0.0) * SubjectMechanic.tribute_share(state, pact)
+	var coins: float = SubjectMechanic.tribute(state, pact)
 	_text("%s is %s of %s. Tribute: %d coins a month." % [state.countries[pact.b].name, state.diplomacy_rules.pacts[pact.kind].words, state.countries[pact.a].name, roundi(coins)])
 	_text("Liberty Desire: %d of 100, moving toward %d. %s" % [roundi(pact.liberty), roundi(SubjectMechanic.target(state, pact)), reasons_text(SubjectMechanic.liberty_parts(state, pact))],
 		Style.BAD if pact.liberty >= rules.restless else Style.TEXT)

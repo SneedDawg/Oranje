@@ -152,6 +152,9 @@ func _show_table(war: Dictionary, score: float) -> void:
 			box.tooltip_text = PeaceMechanic.price_text(state, war, state.player, state.provinces[demand.province])
 			price.tooltip_text = box.tooltip_text
 			price.mouse_filter = MOUSE_FILTER_STOP
+		if demand.kind == "client":
+			var names: Array = demand.provinces.map(func(province: String) -> String: return state.provinces[province].name)
+			box.tooltip_text = "It would hold %s. %s" % [Chronicle.join_words(names), state.client_rules.types[demand.type].effect]
 		grid.add_child(price)
 	for text: String in picked.keys():
 		if not known.has(text):

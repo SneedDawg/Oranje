@@ -166,6 +166,8 @@ static func is_kindred(state: GameState, country: Country, culture: String, with
 
 
 static func may_settle(state: GameState, country: Country, culture: String, peoples: Dictionary) -> bool:
+	if not ClientTypeMechanic.lets_in(state, country, culture):
+		return false
 	if not StandingMechanic.entry(state, country.id, culture).enters:
 		return false
 	var law: Dictionary = state.laws.immigration[country.immigration_law]

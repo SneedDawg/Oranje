@@ -32,11 +32,12 @@ static func protector(state: GameState, country: String) -> String:
 	return pact.a if not pact.is_empty() and state.diplomacy_rules.pacts[pact.kind].get("led", false) else ""
 
 
-static func loyal(state: GameState, overlord: String, enemy := "") -> Array[String]:
-	## Protectorates that still follow it to war.
+static func loyal(state: GameState, overlord: String, enemy := "", attacks := false) -> Array[String]:
+	## Protectorates and clients that still follow it to war. attacks: the overlord begins it.
 	var result: Array[String] = []
 	for pact in subjects(state, overlord):
-		if state.diplomacy_rules.pacts[pact.kind].get("led", false) and (pact.liberty < state.diplomacy_rules.liberty.restless or state.diplomacy_rules.pacts[pact.kind].get("always_follows", false)) and pact.b != enemy:
+		if state.diplomacy_rules.pacts[pact.kind].get("led", false) and (pact.liberty < state.diplomacy_rules.liberty.restless or state.diplomacy_rules.pacts[pact.kind].get("always_follows", false)) and pact.b != enemy \
+				and ClientTypeMechanic.follows(state, pact, attacks, enemy):
 			result.append(pact.b)
 	return result
 
@@ -89,7 +90,7 @@ static func liberty_parts(state: GameState, pact: Dictionary) -> Dictionary:
 	if people > 0.0:
 		parts["Consciousness"] = aware / people * (rules.consciousness if not AssemblyMechanic.exists(country) else rules.consciousness_with_assembly)
 		parts["Militancy"] = anger / people * rules.militancy
-	parts["Tribute"] = state.diplomacy_rules.pacts[pact.kind].tribute * 100.0 * rules.tribute
+	parts["Tribute"] = ClientTypeMechanic.burden(state, pact) * 100.0 * rules.tribute
 	parts["Standing with the overlord"] = -DiplomacyMechanic.standing(state, pact.b, pact.a) * rules.standing
 	parts["Its own strength"] = rules.strength * clampf(WarRulerMechanic.power(state, pact.b) / maxf(WarRulerMechanic.power(state, pact.a), 1.0), 0.0, 1.0)
 	if state.diplomacy_rules.pacts[pact.kind].get("defends", false) and DiplomacyMechanic.greatest_danger(state, pact.b, pact.a) != "":
@@ -102,10 +103,9 @@ static func target(state: GameState, pact: Dictionary) -> float:
 	return clampf(DiplomacyMechanic.total(liberty_parts(state, pact)), 0.0, 100.0)
 
 
-static func tribute_share(state: GameState, pact: Dictionary) -> float:
-	## Share of the subject's taxes that it pays now. A restless one keeps half of what it owes.
-	var share: float = state.diplomacy_rules.pacts[pact.kind].tribute
-	return share * (0.5 if pact.liberty >= state.diplomacy_rules.liberty.restless else 1.0)
+static func tribute(state: GameState, pact: Dictionary) -> float:
+	## Coins the subject pays this month. A restless one keeps half of what it owes.
+	return ClientTypeMechanic.owed(state, pact) * (0.5 if pact.liberty >= state.diplomacy_rules.liberty.restless else 1.0)
 
 
 static func run(state: GameState) -> void:
@@ -116,7 +116,7 @@ static func run(state: GameState) -> void:
 			continue
 		var subject: Country = state.countries[pact.b]
 		var overlord: Country = state.countries[pact.a]
-		var coins: float = minf(subject.budget.get("Taxes", 0.0) * tribute_share(state, pact), maxf(0.0, subject.treasury))
+		var coins: float = minf(tribute(state, pact), maxf(0.0, subject.treasury))
 		if coins > 0.0:
 			subject.note_money("Tribute paid", -coins)
 			overlord.note_money("Tribute", coins)

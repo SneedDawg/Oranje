@@ -496,6 +496,16 @@ func _check_clients(state: GameState) -> void:
 		_need(state.rulers, types[type].ruler, "clients.json", type)
 		if types[type].has("becomes"):
 			_need(types, types[type].becomes, "clients.json", type)
+		if types[type].has("grows_from"):
+			_need(types, types[type].grows_from.type, "clients.json", type)
+		if types[type].has("seats"):
+			_need(state.assembly_rules.seats, types[type].seats, "clients.json", type)
+		if types[type].has("tariffs"):
+			_need(state.rules.tariffs, types[type].tariffs, "clients.json", type)
+		if types[type].has("learning"):
+			_need(state.clerisy_rules.learning, types[type].learning, "clients.json", type)
+		if types[type].where.has("institution"):
+			_need(state.institution_rules.institutions, types[type].where.institution, "clients.json", type)
 		if types[type].where.has("class"):
 			_need(state.classes, types[type].where["class"], "clients.json", type)
 		for kind: String in types[type].get("laws", {}):
@@ -503,11 +513,16 @@ func _check_clients(state: GameState) -> void:
 			_need(state.laws.get(kind, {}), types[type].laws[kind], "clients.json", type)
 		for effect: String in types[type].get("effects", {}):
 			_need(state.estate_rules.effect_words, effect, "clients.json", type)
+		for list: String in ["grudges", "taking_back"]:
+			for estate: String in types[type].get(list, {}):
+				_need(state.estate_rules.estates, estate, "clients.json", type)
 		for estate: String in types[type].estates:
 			_need(state.estate_rules.estates, estate, "clients.json", type)
 	for ruler: String in state.rulers:
-		if state.rulers[ruler].has("client"):
-			_need(types, state.rulers[ruler].client, "rulers.json", ruler)
+		for type: String in state.rulers[ruler].get("client", []):
+			_need(types, type, "rulers.json", ruler)
+	for type: String in state.client_rules.rulers.otherwise + state.war_rules.demands.client.types:
+		_need(types, type, "clients.json", "rulers")
 
 
 func _check_faiths(state: GameState, countries: Dictionary) -> void:
