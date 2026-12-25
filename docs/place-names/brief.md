@@ -1,6 +1,6 @@
 # Brief for the second AI: place names of the bigger map
 
-**Status: ready to start. The peoples and nations are in `main` since 25 December 2026.** J has accepted the peoples and nations, and their texts, looks, laws and numbers are in the game. What is left is the names of places.
+**Status: done. All names are in the game's data since 25 December 2026.** J has accepted the peoples and nations, and their texts, looks, laws and numbers are in the game.
 
 Read `PROJECT_SPEC.md` first, then the 17 newest entries of `data/cultures.json` and the 5 newest of `data/histories.json` in the `main` branch. They set the voice and hold the facts you must not contradict. You write **names and one line of text for each place**, in separate files. You do not edit any file in `data/`.
 
