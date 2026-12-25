@@ -33,7 +33,7 @@ static func garrison(state: GameState, country: Country) -> int:
 		for pop in province.pops:
 			if pop.owner != 0 or StandingMechanic.entry(state, country.id, pop.culture).militancy > 0.0:
 				people += pop.size
-	return mini(ceili(people / rules.people), int(rules.most))
+	return maxi(mini(ceili(people / rules.people), int(rules.most)), ClientMechanic.garrison_wanted(state, country))
 
 
 static func companies(state: GameState, country: Country) -> int:

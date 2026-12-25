@@ -193,8 +193,9 @@ static func pay_upkeep(state: GameState) -> void:
 			if province.defences == 0:
 				continue
 			var now := level(state, province)
-			if country.treasury >= now.upkeep:
-				country.note_money("Upkeep of defences", -now.upkeep)
+			var upkeep: float = now.upkeep * country.effect("fort_upkeep")
+			if country.treasury >= upkeep:
+				country.note_money("Upkeep of defences", -upkeep)
 				province.defences_neglect = maxi(0, province.defences_neglect - 1)
 				continue
 			province.defences_neglect += 1

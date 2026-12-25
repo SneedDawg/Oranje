@@ -3,6 +3,8 @@ extends RefCounted
 ## Mustering, pay, losses and disbanding. Movement is in marching.gd and food in supply.gd.
 ## Battles are in battles.gd and ships in navy.gd.
 
+const LEAST_GARRISON := 50.0   ## Fewer soldiers than this hold nothing for a military administration.
+
 
 static func kind(state: GameState, unit: ArmyUnit) -> Dictionary:
 	return state.unit_types[unit.type]

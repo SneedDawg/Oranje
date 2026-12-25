@@ -61,6 +61,9 @@ static func effects_of(state: GameState, country: Country) -> Dictionary:
 	CustomMechanic.add_effects(state, country, sum)
 	LawEffectMechanic.add_effects(state, country, sum)
 	InstitutionMechanic.add_effects(state, country, sum)
+	var given: Dictionary = ClientMechanic.type_of(state, country.id).get("effects", {})
+	for effect: String in given:
+		sum[effect] = sum.get(effect, 0.0) + given[effect]
 	return sum
 
 

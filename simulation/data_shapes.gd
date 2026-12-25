@@ -47,7 +47,14 @@ const ENTRIES := {
 	"news.json": {"kinds": {"name": "text", "title": "text", "setting": "one_of pause|show|list", "important": "yes_no", "color": "color"}},
 	"rulers.json": {"rulers": {"diplomacy": "object", "name": "text", "description": "text", "saves": "number 0", "lowest_tax": "number 0 1", "highest_tax": "number 0 1",
 		"land": "number 0", "works": "number 0", "granary": "one_of always|when_rich|never", "listens": "number 0 1", "strangers": "one_of ignore|welcome|guard",
-		"war?": "object", "claims?": "object", "neutral?": "yes_no"}},
+		"war?": "object", "claims?": "object", "neutral?": "yes_no", "client?": "text"}},
+	"former_nations.json": {"nations": {"name": "text", "map_name": "text", "areas": "texts", "people": "text", "ended": "whole", "style": "one_of native|colonizer", "color?": "color",
+		"government": "text", "story": "text", "lasting?": "yes_no"}},
+	"clients.json": {
+		"origins": {"name": "text", "militancy": "number -10 10", "liberty": "number", "words": "text"},
+		"types": {"name": "text", "words": "text", "title": "text", "effect": "text", "tribute": "number 0 1", "tariff?": "number 0", "ruler": "text", "where": "object", "laws?": "object",
+			"assembly?": "yes_no", "always_follows?": "yes_no", "effects?": "object", "copies_laws?": "yes_no", "grows?": "yes_no", "consciousness?": "number", "garrison_people?": "number 1",
+			"garrison_control?": "number 0 1", "ends_after?": "whole 1", "becomes?": "text", "estates": "object"}},
 	"events.json": {"events": {"title": "text", "about": "object", "when": "object", "otherwise": "text", "text": "text", "answers": "object", "usual_wait_months?": "number 1",
 		"again_after_years?": "number 0", "urgent?": "yes_no", "precedent?": "yes_no", "wordings?": "object", "at_once?": "list", "picture?": "text"}},
 	"institutions.json": {
@@ -109,7 +116,7 @@ const LISTS := {
 const RULES := "res://simulation/rule_shapes.json"
 ## Files with single settings. The value names the parts to leave alone, because they are lists of entries.
 const RULE_FILES := {
-	"assembly.json": [], "claims.json": [], "clerisy.json": ["leaning/faith"], "diplomacy.json": ["pacts"], "encyclopedia.json": [],
+	"assembly.json": [], "claims.json": [], "clerisy.json": ["leaning/faith"], "clients.json": ["origins", "types"], "diplomacy.json": ["pacts"], "encyclopedia.json": [],
 	"estates.json": ["estates", "temperaments", "people"], "events.json": ["events"], "faiths.json": ["faiths", "followers", "states"], "homeland.json": ["buys", "sells"], "institutions.json": ["institutions", "places"],
 	"hospital.json": [], "land.json": ["starts", "provinces"], "public_works.json": ["governor/goods"], "revolts.json": ["kinds"], "rules.json": ["tariffs"],
 	"settling.json": ["kinds", "ways", "answers"], "slave_trade.json": ["peoples"], "standing.json": ["standings", "rights", "duties"], "war.json": [], "ways.json": ["ways"],

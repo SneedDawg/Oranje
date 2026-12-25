@@ -105,7 +105,7 @@ static func bring_issue(state: GameState, country: String, issue: Dictionary) ->
 				return "Their tax cannot rise to that."
 		if issue.rates.is_empty():
 			return "That is not a rise."
-	elif not issue.asks in ["primary", "standing"]:   ## Checked by change_standing, events and decisions.
+	elif not issue.asks in ["primary", "standing", "client"]:   ## Checked by change_standing, create_client, events and decisions.
 		return "You cannot bring that."
 	for raised: Dictionary in ruler.assembly.issues:
 		if PoliticsMechanic.demand_key(raised) == PoliticsMechanic.demand_key(issue):
@@ -1046,6 +1046,55 @@ static func end_agreement(state: GameState, country: String, pact_id: int, at_on
 	pact.ends = PoliticsMechanic.months(state) + int(kind.notice)
 	state.log_event(other, "%s will end %s with us in %d months." % [state.countries[country].name, kind.words, kind.notice], "diplomacy")
 	return ""
+
+
+static func create_client(state: GameState, country: String, plan: Dictionary) -> String:
+	## Makes a client state out of its own provinces. See ClientMechanic for what a plan holds.
+	## Where there is an assembly, the plan goes to its next meeting.
+	var problem := ClientMechanic.problem(state, country, plan)
+	if problem != "":
+		return problem
+	if not AssemblyMechanic.exists(state.countries[country]):
+		ClientMechanic.found(state, country, plan)
+		return ""
+	problem = problem_with_bringing(state, country)
+	if problem != "":
+		return problem
+	return bring_issue(state, country, {"asks": "client", "plan": plan.duplicate(true), "name": ClientMechanic.identity(state, country, plan).name})
+
+
+static func change_client(state: GameState, country: String, pact_id: int, type: String) -> String:
+	## Turns a client into another type.
+	var problem := _not_a_client(state, country, pact_id)
+	if problem == "":
+		problem = ClientMechanic.problem_with_change(state, state.pacts[pact_id], type)
+	if problem == "":
+		ClientMechanic.set_type(state, state.pacts[pact_id], type)
+	return problem
+
+
+static func take_back_client(state: GameState, country: String, pact_id: int, by_force := false) -> String:
+	## Its land returns to the overlord. by_force: it is too early, so this ends the bond and begins a war for its capital.
+	var problem := _not_a_client(state, country, pact_id)
+	if problem != "":
+		return problem
+	var pact: Dictionary = state.pacts[pact_id]
+	problem = ClientMechanic.problem_with_taking_back(state, pact)
+	if problem == "":
+		ClientMechanic.take_back(state, pact)
+		return ""
+	if not by_force:
+		return problem
+	if not WarMechanic.wars_of(state, country).is_empty() or not WarMechanic.wars_of(state, pact.b).is_empty():
+		return "Wait until the war is over."
+	DiplomacyMechanic.end_pact(state, pact)
+	WarMechanic.begin(state, country, pact.b, "province", state.countries[pact.b].capital)
+	return ""
+
+
+static func _not_a_client(state: GameState, country: String, pact_id: int) -> String:
+	var pact: Dictionary = state.pacts.get(pact_id, {})
+	return "" if not pact.is_empty() and pact.a == country and ClientMechanic.is_client_kind(state, pact.kind) else "That is not your client."
 
 
 static func demand_freedom(state: GameState, country: String) -> String:

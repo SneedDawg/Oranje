@@ -1314,7 +1314,7 @@ func test_the_world_survives_ten_years() -> void:
 	Simulation.new(state).advance_months(120)
 	_check(state.total_population() > start * 0.9 and state.total_population() < start * 1.3, "the world went from %d to %d people" % [start, state.total_population()])
 	var built := 0
-	for id: String in state.countries:
+	for id: String in before:   ## Without the nations made since.
 		_check(state.population_of(id) > before[id] * 0.7, "%s fell from %d to %d" % [id, before[id], state.population_of(id)])
 		for event: Dictionary in state.countries[id].events:
 			built += int(id != state.player and event.text.contains("finished in"))
@@ -3206,6 +3206,72 @@ func test_grievances_give_reasons_for_war() -> void:
 	var parts := WarRulerMechanic._grievances(state, vesh, "new_armance")
 	for part: String in ["Their rival", "Trade dispute", "Broken promises", "Bad blood"]:
 		_check(parts.get(part, 0.0) > 0.0, "%s is no reason for war" % part)
+
+
+func _saltreach(state: GameState) -> Array:
+	return state.area_provinces.saltreach.filter(func(id: String) -> bool: return state.provinces[id].owner == "merrow")
+
+
+func test_a_former_nation_is_restored_and_saved() -> void:
+	var state := _whole_world()
+	var merrow: Country = state.countries.merrow
+	merrow.treasury = 50000.0
+	merrow.assembly = AssemblyMechanic.new_assembly(state)
+	var plan := {"provinces": _saltreach(state), "type": "vassal"}
+	_check(ClientMechanic.problem(state, "merrow", plan) == "", ClientMechanic.problem(state, "merrow", plan))
+	_check(ClientMechanic.identity(state, "merrow", plan).former == "saltreach", "Saltreach is not remembered")
+	_check(Commands.create_client(state, "merrow", plan) == "" and merrow.assembly.yours.get("asks", "") == "client", "the Council was not asked")
+	var people := state.total_population()
+	var here := ClientMechanic.people_in(ClientMechanic.places(state, plan.provinces))
+	var coins: float = merrow.treasury
+	AssemblyMechanic._enact(state, merrow, merrow.assembly.yours)
+	var id := "saltreach"
+	var client: Country = state.countries.get(id)
+	_check(client != null and client.first_people == "veshari" and client.provinces.size() == plan.provinces.size(), "it is not Saltreach")
+	_close(state.total_population(), people, "people")
+	_close(merrow.treasury + client.treasury, coins - here / 2.0, "coins", 0.1)
+	_check(SubjectMechanic.bond(state, id).get("kind", "") == "vassal" and WarMechanic.problem(state, id, "vesh") != "", "it is no vassal")
+	_check(SubjectMechanic.liberty_parts(state, SubjectMechanic.bond(state, id)).get("It ruled this land once", 0.0) == 10.0, "it forgot its past")
+	Simulation.new(state).advance_months(2)
+	_check(client.budget.get("Tribute paid", 0.0) < 0.0, "no tribute")
+	var loaded := _whole_world()
+	_check(SaveGame.unpack(SaveGame.pack(state), loaded) == "", "the save is refused")
+	var again: Country = loaded.countries.get(id)
+	_check(again != null and again.name == client.name and again.color == client.color and again.ruler == client.ruler and again.provinces.size() == client.provinces.size(), "it was not saved whole")
+
+
+func test_clients_change_type_and_come_home() -> void:
+	var state := _whole_world()
+	state.countries.new_armance.treasury = 50000.0
+	var land: Province = null
+	for province: Province in state.countries.new_armance.provinces:
+		if province.id != state.countries.new_armance.capital and province.population() > 300.0:
+			land = province
+	var plan := {"provinces": [land.id], "type": "military", "origin": "unit"}
+	_check(Commands.create_client(state, "new_armance", plan) == "", "a crown needs no vote")
+	var client: Country = state.countries[land.owner]
+	var pact := SubjectMechanic.bond(state, client.id)
+	_check(client.founding.origin == "unit" and client.seats == "" and client.rank_law == "martial", "no officer rules")
+	_check(Commands.change_client(state, "new_armance", pact.id, "march") != "", "it changed type at once")
+	pact.type_since = PoliticsMechanic.months(state) - 120
+	pact.since -= 400
+	pact.liberty = 10.0
+	SubjectMechanic.run(state)
+	_check(pact.kind == "vassal" and client.name.begins_with("Lordship"), "it did not become a vassal after ten years")
+	pact.liberty = 60.0
+	_check(Commands.take_back_client(state, "new_armance", pact.id) != "", "a restless client was taken back in peace")
+	pact.liberty = 10.0
+	_check(Commands.take_back_client(state, "new_armance", pact.id) == "" and land.owner == "new_armance" and state.pacts.get(pact.id) == null, "it did not come home")
+	Simulation.new(state).advance_months(1)
+	_check(ClientMechanic.formers(state).has(client.id), "it cannot be restored")
+
+
+func test_who_may_become_a_client() -> void:
+	var state := _whole_world()
+	_check(ClientMechanic.problem_with_land(state, "merrow", [state.countries.merrow.capital]) != "", "the capital was given away")
+	_check(ClientMechanic.problem_with_land(state, "merrow", [state.countries.vesh.capital]) != "", "foreign land was given away")
+	_check(ClientMechanic.problem_with_type(state, "merrow", _saltreach(state), "colony") != "", "a colony next door")
+	_check(DiplomacyMechanic.problem(state, "merrow", "vesh", "march") != "", "a nation was offered to become a march")
 
 
 func test_subjects_pay_follow_and_break_free() -> void:

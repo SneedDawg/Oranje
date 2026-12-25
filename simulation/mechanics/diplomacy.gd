@@ -179,7 +179,7 @@ static func pact_text(state: GameState, pact: Dictionary) -> String:
 
 static func may_pass(state: GameState, country: String, owner: String) -> bool:
 	## Whether an army may cross the land of another country in friendship.
-	return not state.pacts.is_empty() and (has_pact(state, country, owner, "passage") or has_pact(state, country, owner, "protectorate")) or not state.wars.is_empty() and WarMechanic.together(state, country, owner)
+	return not state.pacts.is_empty() and (has_pact(state, country, owner, "passage") or SubjectMechanic.protector(state, country) == owner or SubjectMechanic.protector(state, owner) == country) or not state.wars.is_empty() and WarMechanic.together(state, country, owner)
 
 
 static func allies(state: GameState, country: String) -> Array[String]:
@@ -236,6 +236,8 @@ static func problem(state: GameState, from: String, to: String, kind: String, go
 		if pact.kind == kind and (not rules.get("good", false) or pact.good == good) and (not rules.get("target", false) or pact.target == target) \
 				and not (rules.get("from_gives", false) and pact.a != from):
 			return "You already have this agreement."
+	if rules.get("client", false):
+		return "A client is made out of your own land."
 	if rules.get("subject", false):
 		var unfit := SubjectMechanic.problem(state, from, to, kind)
 		if unfit != "":

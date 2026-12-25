@@ -109,6 +109,26 @@ func _show_subject(pact: Dictionary) -> void:
 	else:
 		add_child(_action("Set it free. Standing +%d" % state.diplomacy_rules.standing.set_free, "", Commands.answer_freedom.bind(state, state.player, pact.id, true),
 			"At %d it pays half its tribute. At %d it demands its freedom." % [rules.restless, rules.demands_freedom]))
+		if ClientMechanic.is_client_kind(state, pact.kind):
+			_show_client(pact)
+
+
+func _show_client(pact: Dictionary) -> void:
+	## Turning a client into another type, and taking its land back.
+	var types: Dictionary = state.client_rules.types
+	_text(types[pact.kind].effect, Style.QUIET)
+	var row := HFlowContainer.new()
+	row.add_child(Style.label("Change it to", Style.QUIET))
+	for type: String in types:
+		if type != pact.kind:
+			row.add_child(Style.small(_action(types[type].name, ClientMechanic.problem_with_change(state, pact, type), Commands.change_client.bind(state, state.player, pact.id, type), types[type].effect)))
+	add_child(row)
+	var early := ClientMechanic.problem_with_taking_back(state, pact)
+	if early == "":
+		add_child(_action("Take its land back", "", Commands.take_back_client.bind(state, state.player, pact.id), "Its land, people, soldiers and treasury become yours again."))
+	else:
+		add_child(_action("Take its land back by force. This means war", "" if WarMechanic.wars_of(state, state.player).is_empty() else "Wait until your war is over.",
+			Commands.take_back_client.bind(state, state.player, pact.id, true), "%s\nThe war is for its capital, and your own people see it as unjust." % early))
 
 
 func _pair(yes: String, no: String, on_yes: Callable, on_no: Callable) -> void:
@@ -133,7 +153,7 @@ func _show_other() -> void:
 	for group: String in GROUPS:
 		add_child(Style.label(GROUPS[group], Style.ACCENT))
 		for kind: String in state.diplomacy_rules.pacts:
-			if state.diplomacy_rules.pacts[kind].group == group:
+			if state.diplomacy_rules.pacts[kind].group == group and not state.diplomacy_rules.pacts[kind].get("client", false):
 				_show_kind(kind)
 	var gift: int = int(state.diplomacy_rules.actions.gift)
 	add_child(_action("Send a gift of %d coins. Standing +%d" % [gift, state.diplomacy_rules.standing.gift], "" if state.countries[state.player].treasury >= gift else "You need %d coins." % gift,

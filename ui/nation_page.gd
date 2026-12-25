@@ -25,7 +25,7 @@ func refresh() -> void:
 	if not state.countries.has(selected):
 		selected = state.player
 	var country: Country = state.countries[selected]
-	var history: Dictionary = state.histories.get(selected, {})
+	var history: Dictionary = state.histories.get(selected, country.founding)   ## A nation made during play brings its own.
 	_show_list()
 	_title.text = country.name
 	_summary.text = _summary_of(country, history)

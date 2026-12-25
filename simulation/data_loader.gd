@@ -42,6 +42,8 @@ func new_game() -> GameState:
 	state.institution_rules = _read("institutions.json")
 	state.war_rules = _read("war.json")
 	state.diplomacy_rules = _read("diplomacy.json")
+	state.client_rules = _read("clients.json")
+	state.former_nations = _section("former_nations.json", "nations")
 	state.estate_rules = _read("estates.json")
 	state.land_rules = _read("land.json")
 	state.settling_rules = _read("settling.json")
@@ -68,12 +70,14 @@ func new_game() -> GameState:
 		if only_country == "":
 			_check_place_names(state, provinces)
 		_check_histories(state, countries)
+		_check_clients(state)
 		_check_faiths(state, countries)
 		_check_institutions(state, countries)
 		_need(countries, state.hospital_rules.get("country", ""), "hospital.json", "country")
 	if not problems.is_empty():
 		return null
 
+	ClientMechanic.bring_in_types(state)
 	state.player = countries_file.player
 	var start: Dictionary = state.rules.start
 	state.calendar.year = int(start.year)
@@ -478,6 +482,32 @@ func _check_histories(state: GameState, countries: Dictionary) -> void:
 			if event.year < before or event.year >= state.rules.start.year:
 				problems.append("histories.json: %s has %d in the wrong place. Years go from oldest to newest and end before %d." % [country, int(event.year), int(state.rules.start.year)])
 			before = event.year
+
+
+func _check_clients(state: GameState) -> void:
+	for id: String in state.former_nations:
+		_need(state.cultures, state.former_nations[id].people, "former_nations.json", id)
+		for area: String in state.former_nations[id].areas:
+			_need(state.areas, area, "former_nations.json", id)
+	var types: Dictionary = state.client_rules.types
+	for type: String in types:
+		if state.diplomacy_rules.pacts.has(type):
+			problems.append("clients.json: \"%s\" is the name of an agreement in diplomacy.json. Choose another." % type)
+		_need(state.rulers, types[type].ruler, "clients.json", type)
+		if types[type].has("becomes"):
+			_need(types, types[type].becomes, "clients.json", type)
+		if types[type].where.has("class"):
+			_need(state.classes, types[type].where["class"], "clients.json", type)
+		for kind: String in types[type].get("laws", {}):
+			_need(state.laws.menu, kind, "clients.json", type)
+			_need(state.laws.get(kind, {}), types[type].laws[kind], "clients.json", type)
+		for effect: String in types[type].get("effects", {}):
+			_need(state.estate_rules.effect_words, effect, "clients.json", type)
+		for estate: String in types[type].estates:
+			_need(state.estate_rules.estates, estate, "clients.json", type)
+	for ruler: String in state.rulers:
+		if state.rulers[ruler].has("client"):
+			_need(types, state.rulers[ruler].client, "rulers.json", ruler)
 
 
 func _check_faiths(state: GameState, countries: Dictionary) -> void:

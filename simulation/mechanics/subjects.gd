@@ -1,6 +1,6 @@
 class_name SubjectMechanic
 extends RefCounted
-## Protectorates and tributaries. Each is an agreement in GameState.pacts whose kind has "subject" in
+## Protectorates, tributaries and client states (see ClientMechanic). Each is an agreement in GameState.pacts whose kind has "subject" in
 ## data/diplomacy.json: a is the overlord and b the subject. Two more entries belong to it:
 ## liberty: 0 to 100, how much the subject wants to be free. demand: the month it asked an overlord who is the player.
 ## Numbers are under "liberty" in data/diplomacy.json.
@@ -36,7 +36,7 @@ static func loyal(state: GameState, overlord: String, enemy := "") -> Array[Stri
 	## Protectorates that still follow it to war.
 	var result: Array[String] = []
 	for pact in subjects(state, overlord):
-		if state.diplomacy_rules.pacts[pact.kind].get("led", false) and pact.liberty < state.diplomacy_rules.liberty.restless and pact.b != enemy:
+		if state.diplomacy_rules.pacts[pact.kind].get("led", false) and (pact.liberty < state.diplomacy_rules.liberty.restless or state.diplomacy_rules.pacts[pact.kind].get("always_follows", false)) and pact.b != enemy:
 			result.append(pact.b)
 	return result
 
@@ -94,6 +94,7 @@ static func liberty_parts(state: GameState, pact: Dictionary) -> Dictionary:
 	parts["Its own strength"] = rules.strength * clampf(WarRulerMechanic.power(state, pact.b) / maxf(WarRulerMechanic.power(state, pact.a), 1.0), 0.0, 1.0)
 	if state.diplomacy_rules.pacts[pact.kind].get("defends", false) and DiplomacyMechanic.greatest_danger(state, pact.b, pact.a) != "":
 		parts["Need for protection"] = rules.danger
+	parts.merge(ClientMechanic.liberty_parts(state, pact))
 	return parts
 
 
@@ -124,11 +125,14 @@ static func run(state: GameState) -> void:
 		if before < rules.restless and pact.liberty >= rules.restless:
 			for id: String in [pact.a, pact.b]:
 				state.log_event(id, "%s is restless. Liberty Desire has reached %d. It pays half its tribute%s." % [subject.name, rules.restless,
-					" and will not follow %s to war" % overlord.name if state.diplomacy_rules.pacts[pact.kind].get("led", false) else ""], "diplomacy", subject.capital)
+					" and will not follow %s to war" % overlord.name if state.diplomacy_rules.pacts[pact.kind].get("led", false) and not state.diplomacy_rules.pacts[pact.kind].get("always_follows", false) else ""], "diplomacy", subject.capital)
 		if pact.has("demand"):
 			if PoliticsMechanic.months(state) - pact.demand >= state.diplomacy_rules.calls.months:
 				answer(state, pact, false)
-		elif pact.liberty >= rules.demands_freedom and pact.b != state.player and WarMechanic.wars_of(state, pact.b).is_empty():
+				continue
+		if ClientMechanic.is_client_kind(state, pact.kind):
+			ClientMechanic.run(state, pact)
+		if not pact.has("demand") and pact.liberty >= rules.demands_freedom and pact.b != state.player and WarMechanic.wars_of(state, pact.b).is_empty():
 			demand_freedom(state, pact)
 
 
@@ -141,7 +145,7 @@ static func demand_freedom(state: GameState, pact: Dictionary) -> void:
 	if not state.diplomacy_rules.pacts[pact.kind].get("led", false):
 		DiplomacyMechanic.end_pact(state, pact)
 		DiplomacyMechanic.remember(state, pact.a, pact.b, "Stopped tribute", -state.diplomacy_rules.standing.stopped_tribute)
-		_tell(state, pact, "%s has stopped paying tribute to %s. That is a just cause for war." % [subject.name, overlord.name])
+		tell(state, pact, "%s has stopped paying tribute to %s. That is a just cause for war." % [subject.name, overlord.name])
 	elif pact.a == state.player:
 		pact.demand = PoliticsMechanic.months(state)
 		state.log_event(pact.a, "%s demands its freedom. Liberty Desire is %d. You have %d months to answer in the Nations tab. Refusing means war." % [subject.name, roundi(pact.liberty), state.diplomacy_rules.calls.months], "call", subject.capital)
@@ -167,10 +171,10 @@ static func answer(state: GameState, pact: Dictionary, free: bool) -> void:
 static func set_free(state: GameState, pact: Dictionary) -> void:
 	DiplomacyMechanic.end_pact(state, pact)
 	DiplomacyMechanic.remember(state, pact.b, pact.a, "Gave us our freedom", state.diplomacy_rules.standing.set_free)
-	_tell(state, pact, "%s has set %s free." % [state.countries[pact.a].name, state.countries[pact.b].name])
+	tell(state, pact, "%s has set %s free." % [state.countries[pact.a].name, state.countries[pact.b].name])
 
 
-static func _tell(state: GameState, pact: Dictionary, text: String) -> void:
+static func tell(state: GameState, pact: Dictionary, text: String) -> void:
 	for id: String in [pact.a, pact.b]:
 		state.log_event(id, text, "diplomacy", String(state.countries[pact.b].capital))
 	if not state.player in [pact.a, pact.b]:

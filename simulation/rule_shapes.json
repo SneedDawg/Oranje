@@ -215,6 +215,33 @@
 			"no_post_awareness": "number"
 		}
 	},
+	"clients.json": {
+		"rules": {
+			"price_per_1000": "number",
+			"least_people": "number",
+			"years_remembered": "number",
+			"majority": "number",
+			"change_years": "number",
+			"take_back_years": "number",
+			"take_back_below": "number",
+			"free": "number",
+			"each_more": "number",
+			"growth": "number",
+			"growth_most": "number",
+			"warned_months": "number",
+			"most_nations": "number"
+		},
+		"rulers": {
+			"weak_below": "number",
+			"weak_years": "number",
+			"most": "number",
+			"rest_years": "number",
+			"least_people": "number",
+			"most_provinces": "number",
+			"treasury_left": "number",
+			"most_nations": "number"
+		}
+	},
 	"diplomacy.json": {
 		"standing": {
 			"trade": "number",
@@ -464,6 +491,7 @@
 			"become_artisans": "any_text",
 			"soldier_pay": "any_text",
 			"road_upkeep": "any_text",
+			"fort_upkeep": "any_text",
 			"officials": "any_text",
 			"arrivals": "any_text",
 			"fights": "any_text",
