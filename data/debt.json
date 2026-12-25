@@ -8,6 +8,8 @@
 	},
 	"public_credit": {"institution": "public_credit", "without_months": 6, "interest": -0.02},
 	"officials_paid": 0.9,
+	"western_help": "What a native nation must have embraced before the bank or the hospital of a colonizer lends to it. Its own estates lend all the same. Which nations are native is their style in countries.json.",
+	"western": {"institutions": ["print_culture", "joint_stock"]},
 	"regular_help": "The lines of the budget that lenders count as regular income.",
 	"regular": {"Taxes": 1, "Tariffs": 1, "Market dues": 1, "Rent from state land": 1, "Tribute": 1, "Company trade": 1, "Trading posts": 1, "Light dues": 1, "Gifts from the Old World": 1, "Interest received": 1},
 	"estates_help": "share: the part of its common purse that a content estate lends to its own state. Which estates lend is lends in estates.json.",

@@ -3215,6 +3215,22 @@ func test_states_borrow_pay_and_refuse() -> void:
 	_check(WarMechanic.cause(state, "verhaven", "merrow", "payment", "") != "", "no just cause")
 
 
+func test_native_nations_need_institutions_for_western_loans() -> void:
+	var state := _whole_world()
+	Simulation.new(state).advance_months(1)
+	var vesh: Country = state.countries.vesh
+	vesh.debts = {}
+	var western := func() -> bool:
+		var offers := DebtMechanic.offers(state, vesh)
+		return offers.has("bank verhaven") or offers.has("hospital")
+	_check(not western.call(), "lent to a nation without institutions")
+	vesh.embraced.print_culture = 0
+	_check(not western.call() and DebtMechanic.shut_out(state, vesh).contains("Joint-stock"), "one institution was enough")
+	vesh.embraced.joint_stock = 0
+	_check(western.call() and DebtMechanic.shut_out(state, vesh) == "", "both institutions were not enough")
+	_check(DebtMechanic.shut_out(state, state.countries.merrow) == "", "a colonizer is shut out")
+
+
 func test_a_promise_has_to_last() -> void:
 	var state := _new_game()
 	var country := _player(state)

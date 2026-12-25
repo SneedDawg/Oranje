@@ -183,6 +183,9 @@ func _show_debt(country: Country) -> void:
 	if free >= 1.0:
 		lines.append("Lenders offer up to %s coins more. A nation with your income of %s coins a month can owe %s." % [
 			Style.number(free), Style.number(DebtMechanic.income(country)), Style.number(DebtMechanic.most(state, country))])
+	var shut_out := DebtMechanic.shut_out(state, country)
+	if shut_out != "":
+		lines.append(shut_out)
 	_debt.text = "\n".join(lines)
 	_debt_problem.text = DebtMechanic.problem(state, country)
 	if _debt_problem.text == "" and free < 1.0 and DebtMechanic.most(state, country) - owed < 1.0:

@@ -125,6 +125,33 @@ static func offers(state: GameState, country: Country) -> Dictionary:
 	return result
 
 
+static func missing_institutions(state: GameState, lender: Country, country: Country) -> Array:
+	## What a native nation has yet to embrace before a lender among the colonizers trusts it with coins.
+	if lender.style != "colonizer" or country.style != "native":
+		return []
+	return state.debt_rules.western.institutions.filter(func(id: String) -> bool: return not country.embraced.has(id))
+
+
+static func institutions_asked(state: GameState) -> String:
+	return Chronicle.join_words(state.debt_rules.western.institutions.map(func(id: String) -> String: return InstitutionMechanic.about(state, id).name))
+
+
+static func shut_out(state: GameState, country: Country) -> String:
+	## Which lenders wait for institutions, for the Debt part of the State tab, or "".
+	var names: Array[String] = []
+	for bank: String in state.banks:
+		if not missing_institutions(state, state.countries[bank], country).is_empty():
+			names.append("the " + bank_name(state, bank))
+	var keeper := HospitalMechanic.country(state)
+	if keeper != null and not missing_institutions(state, keeper, country).is_empty():
+		names.append("Saint Orlane")
+	if names.is_empty():
+		return ""
+	var missing := missing_institutions(state, keeper if keeper != null else state.countries[state.banks.keys()[0]], country)
+	return "To borrow from %s, embrace %s in the Learning tab." % [Chronicle.join_words(names),
+		Chronicle.join_words(missing.map(func(id: String) -> String: return InstitutionMechanic.about(state, id).name))]
+
+
 static func bank_problem(state: GameState, bank: String, country: Country) -> String:
 	## Why a bank does not lend to a country, or "".
 	var entry: Dictionary = state.banks[bank]
@@ -132,6 +159,8 @@ static func bank_problem(state: GameState, bank: String, country: Country) -> St
 		return "It is closed."
 	if bank == country.id:
 		return ""
+	if not missing_institutions(state, state.countries[bank], country).is_empty():
+		return "It lends to native nations once they have embraced %s." % institutions_asked(state)
 	if entry.policy == "nobody":
 		return "It lends to nobody abroad."
 	if WarMechanic.at_war(state, bank, country.id) or state.rivals.get(bank, "") == country.id or state.countries[bank].embargoes.has(country.id):
@@ -160,7 +189,7 @@ static func lent(state: GameState, lender: String) -> float:
 static func _hospital_lends_to(state: GameState, country: Country) -> bool:
 	## Never for a war of the borrower's own making, and never to those who attacked it or did not pay.
 	var keeper := HospitalMechanic.country(state)
-	if keeper == null or keeper == country or state.hospital.get("foes", {}).has(country.id):
+	if keeper == null or keeper == country or state.hospital.get("foes", {}).has(country.id) or not missing_institutions(state, keeper, country).is_empty():
 		return false
 	return not WarMechanic.wars_of(state, country.id).any(func(war: Dictionary) -> bool: return country.id in war.attackers)
 

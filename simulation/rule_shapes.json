@@ -602,6 +602,9 @@
 			"interest": "number"
 		},
 		"officials_paid": "number",
+		"western": {
+			"institutions": "list"
+		},
 		"estates": {
 			"share": "number"
 		},
