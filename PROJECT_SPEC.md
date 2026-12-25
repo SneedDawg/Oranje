@@ -16,6 +16,7 @@ Claude is the lead engineer and puts everything into the game. You deliver pictu
 |---|---|---|
 | `data/*.json` | All definitions. `_help` lines explain each file | Add or change entries when asked |
 | `ui/events/` | Event pictures | Add |
+| `sounds/` | Interface sounds, listed in `data/sounds.json` | Add when asked, with a line in `sounds/CREDITS.md`. Do not replace `ui_click.wav` without a task |
 | `ui/skin/ledger/`, `ui/skin/ledger/icons/` | Frames and icons | Add icons, replace frames at the same size |
 | `simulation/`, `simulation/mechanics/` | Rules, one file each. Know nothing of the interface | Rewrite one file, only when asked |
 | `ui/*.gd` | Map and panels, built in code | Not without a task |
@@ -37,6 +38,7 @@ The exact keys, types and limits of every entry are in `simulation/data_shapes.g
 - **goods**: name, type (Agricultural, Mineral, Manufactured, Artisan, Luxury), base_price, bulk, spoilage 0-1, reserve, start_stock. A new good needs a job that makes it and a use.
 - **jobs**: name, class, makes, amount, uses `{good: amount}`, building, and optional field, gang_work, wears_out, needs_way, building_name, shares.
 - **cultures**: names, family, color, 16-character genes, varies, prizes, inspired_by, origins, character, reasons, way?.
+- **sounds**: `{action: {name, file}}`. The actions are fixed: click, map, open, close, confirm, march, refused, news. Only change `file`: a name in `sounds/` without its ending, or `""` for silence. See "Sounds" below.
 - **news kinds**: name, title, setting (pause, show, list), important, color.
 
 There is **no modifiers file**. Lasting changes come from event and decision effects, laws, charters and customs.
@@ -80,6 +82,10 @@ Events name **conditions, never a country**. Never write an event for one nation
 - **Conditions:** for_years, people_over, share_of_country_over (0-1), has_primary, is_primary, mostly_enslaved, standing_in [ids], can_be_named, has_charter, primary_settled, leads_faith_over (0-1), angry_over (0-10), aware_over (0-10), burned_timber, years_since_custom.
 - **Effects:** militancy (whose them|neighbours, points, years?, why), consciousness (whose them, monthly, why), estates (estates [ids], points, why), leave (share, to stateless|abroad), burning (rule stop|wild_only), upkeep (coins, label), price (coins for each person, least), ships (times, years?), serve, primary (old?, by_force?), standing (steps, by_force?), charter (rights_less?), end_charter, faith, quarrel (answer), calm_enslaved, end_custom (points).
 - **Words in texts:** {who} {place} {people} {share} {primary} {country} always work. {custom} and {faith} are for decisions; {before} {after} {damage} are filled by code. No others.
+
+### Sounds
+`.wav` (44.1 kHz, 16-bit, mono) or `.ogg`, file names in `lower_snake_case`. Under 0.5 seconds, `news` up to 2 seconds. No silence at the start. About -20 LUFS like the music, measured on the sound repeated without gaps, and peaks no higher than -1 dBFS.
+Open licences only (CC0, CC BY, CC BY-SA) or made by you. Matte wood, paper, wax and pen, not electronic beeps. The game varies the pitch by 4% by itself.
 
 ### Writing
 Plain, direct English. Say the effect, then before and after. No moods, teasers or "x, not y". The player is the guiding spirit of the state, not a king. Peoples are invented: never use real nations or tribes. Choices should be rare and matter.

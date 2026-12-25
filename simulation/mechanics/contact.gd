@@ -37,6 +37,10 @@ static func top_rank(state: GameState) -> int:
 	return top
 
 
+static func fresh_veteran(state: GameState, pop: Pop) -> bool:
+	return pop.veteran and pop.months_here < state.rules.contact.veteran_years * 12
+
+
 static func pace(state: GameState, pop: Pop) -> float:
 	## How much a pop's daily life mixes it with strangers.
 	var rules: Dictionary = state.rules.contact
@@ -48,6 +52,6 @@ static func pace(state: GameState, pop: Pop) -> float:
 			result = rules.works_and_crafts
 		elif state.classes[pop.pop_class].rank <= 0 and state.jobs[pop.job]["class"] == "farmers":
 			result = rules.farm_work
-	if pop.veteran and pop.months_here < rules.veteran_years * 12:
+	if fresh_veteran(state, pop):
 		result = max(result, rules.garrison)
 	return result

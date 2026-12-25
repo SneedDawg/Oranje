@@ -35,13 +35,15 @@ static func appoint(state: GameState, country: Country, seat: Province) -> Pop:
 	var best: Pop = null
 	for province in country.provinces:
 		for pop in province.pops:
-			if pop.pop_class != "gentry" or pop.governs or pop.size < state.rules.pops.merge_below or not SlaveryMechanic.people_of(state, pop).is_empty() \
+			if pop.pop_class != "gentry" or pop.governs or pop.size < state.rules.pops.normal_size * 0.5 or not SlaveryMechanic.people_of(state, pop).is_empty() \
 					or not FaithMechanic.may_hold_office(state, country, pop):
 				continue
 			if best == null or _suits(pop, seat) > _suits(best, seat):
 				best = pop
 	if best == null:
 		return null
+	if best.size > state.rules.pops.normal_size * 1.5:   ## One household goes, not every family.
+		best = Portions.take(state, best, state.rules.pops.normal_size, best.province != seat.id)
 	if best.province != seat.id:
 		MigrationMechanic.move(state, best, state.provinces[best.province], seat)
 	best.governs = true

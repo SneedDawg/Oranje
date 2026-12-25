@@ -1,6 +1,6 @@
 class_name MusicPanel
 extends PanelContainer
-## The music player: volume, list of tracks and credits. Opened with the note in the top bar.
+## The music player: volume, list of tracks and credits, and the volume of the interface sounds. Opened with the note in the top bar.
 
 const WIDTH := 540
 
@@ -9,6 +9,9 @@ var _now := Style.label("", Style.ACCENT)
 var _play := Style.button("", func() -> void: _music.set_on(not _music.on))
 var _volume := HSlider.new()
 var _percent := Style.label("")
+var _sounds_on := CheckBox.new()
+var _sound_volume := HSlider.new()
+var _sound_percent := Style.label("")
 var _rows := GridContainer.new()
 var _list := Style.scroller(_rows, "Tracks")
 var _credits := RichTextLabel.new()
@@ -31,19 +34,24 @@ func _init() -> void:
 	row.add_child(_play)
 	row.add_child(Style.button("Next", func() -> void: _music.choose(_music.current + 1)))
 	row.add_child(Style.label("Volume"))
-	_volume.max_value = 100
-	_volume.size_flags_horizontal = SIZE_EXPAND_FILL
-	_volume.size_flags_vertical = SIZE_SHRINK_CENTER
-	_volume.focus_mode = FOCUS_NONE
-	_volume.add_theme_stylebox_override("slider", SkinBox.make("track", Vector2(4, 4), Vector2(6, 6)))
-	for area: String in ["grabber_area", "grabber_area_highlight"]:
-		_volume.add_theme_stylebox_override(area, StyleBoxEmpty.new())
-	for knob: String in ["grabber", "grabber_highlight", "grabber_disabled"]:
-		_volume.add_theme_icon_override(knob, Style.sized("knob", Vector2i(22, 22)))
+	_dress(_volume)
 	row.add_child(_volume)
 	_percent.custom_minimum_size.x = 46
 	_percent.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	row.add_child(_percent)
+
+	var sound_row := HBoxContainer.new()
+	column.add_child(sound_row)
+	_sounds_on.text = "Interface sounds"
+	_sounds_on.focus_mode = FOCUS_NONE
+	_sounds_on.size_flags_horizontal = SIZE_EXPAND_FILL
+	sound_row.add_child(_sounds_on)
+	sound_row.add_child(Style.label("Volume"))
+	_dress(_sound_volume)
+	sound_row.add_child(_sound_volume)
+	_sound_percent.custom_minimum_size.x = 46
+	_sound_percent.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	sound_row.add_child(_sound_percent)
 
 	_rows.columns = 4
 	Style.ledger(_rows, true, 3)
@@ -99,6 +107,31 @@ func setup(music: Music) -> void:
 	_credits.text = "\n\n".join(lines)
 	music.changed.connect(_refresh)
 	_refresh()
+
+
+func setup_sounds(sounds: Sounds) -> void:
+	_sounds_on.button_pressed = sounds.on
+	_sounds_on.toggled.connect(sounds.set_on)
+	_sound_volume.value = roundf(sounds.loudness * 100.0)
+	_sound_percent.text = "%d%%" % _sound_volume.value
+	_sound_volume.value_changed.connect(func(value: float) -> void:
+		_sound_percent.text = "%d%%" % value
+		sounds.set_loudness(value / 100.0))
+	_sound_volume.drag_ended.connect(func(_moved: bool) -> void:
+		sounds.save()
+		Sounds.play())   ## So that the player hears the new volume.
+
+
+static func _dress(slider: HSlider) -> void:
+	slider.max_value = 100
+	slider.size_flags_horizontal = SIZE_EXPAND_FILL
+	slider.size_flags_vertical = SIZE_SHRINK_CENTER
+	slider.focus_mode = FOCUS_NONE
+	slider.add_theme_stylebox_override("slider", SkinBox.make("track", Vector2(4, 4), Vector2(6, 6)))
+	for area: String in ["grabber_area", "grabber_area_highlight"]:
+		slider.add_theme_stylebox_override(area, StyleBoxEmpty.new())
+	for knob: String in ["grabber", "grabber_highlight", "grabber_disabled"]:
+		slider.add_theme_icon_override(knob, Style.sized("knob", Vector2i(22, 22)))
 
 
 func _choose(index: int) -> void:
