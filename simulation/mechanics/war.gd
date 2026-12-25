@@ -136,7 +136,10 @@ static func cause(state: GameState, country: String, other: String, aim: String,
 	if aim == "payment":
 		if state.countries[other].embargoes.has(country):
 			return "They have closed their markets to you"
-		return "They stopped paying you tribute" if DiplomacyMechanic.standing_parts(state, country, other).has("Stopped tribute") else ""
+		var parts := DiplomacyMechanic.standing_parts(state, country, other)
+		if parts.has("Refused to pay its debts"):
+			return "They refuse to pay what they owe you"
+		return "They stopped paying you tribute" if parts.has("Stopped tribute") else ""
 	var place: Province = state.provinces[province]
 	if place.lost_by.has(country):
 		return "It was once yours"

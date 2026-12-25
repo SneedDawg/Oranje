@@ -129,6 +129,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `histories.json` | What the encyclopedia tells about each nation before the game starts |
 | `households.json` | What paid work changes, which household each people thinks normal, and when women lead estates |
 | `clerisy.json` | Who pays the Clerisy, how many learned people the state can pay, and what makes them clerical or secular |
+| `debt.json` | What states can borrow, the interest, who lends, and what missed payments bring |
 | `hospital.json` | The light and hospital of Saint Orlane: dues, gifts, wages and physicians |
 | `rulers.json` | How each computer-run country behaves |
 | `markets.json` | Where market centers stand, what carrying and dues cost, and when provinces change markets; ports, roads, town works, quarantine stations and hospitals under `works` |
@@ -159,6 +160,18 @@ If you leave out a comma or misspell a name, the game says which file to look at
 - To give a province to another nation, change its `owner`. Leave it empty for land without a state.
 - `player` in `countries.json` can name any nation, though only Merrow has been balanced for play.
 
+### Debt and lending
+
+The numbers are in `debt.json` and the code is in `simulation/mechanics/debt.gd`. The Debt part of the State tab has the controls.
+
+- **One debt:** a nation pays interest every month, and the debt stays until it pays back. Up to 6 months of income cost 6% a year. Nations with public credit pay 2 points less, and can owe up to 12 months at 7% and 18 months at 10%.
+- **Lenders**, in the order they are asked: the nation's own gentry and merchants while content, Saint Orlane, and the Bank of Verhaven. They refuse a state that has paid its officials less than 90% over the last year. The bank and Saint Orlane lend to a native nation only once it has embraced print culture and joint-stock companies (`western` in `debt.json`).
+- **Bank of Verhaven:** starts with 30,000 coins and lends at most a third of what it owns to one nation. Half its interest goes to the Company and half stays in the bank. If it loses half of all it owns within five years it closes for five years. The player of Verhaven chooses whether it lends to all, to friends or to nobody.
+- **Saint Orlane** lends sailors' savings, 10,000 coins, at 6%, and never to a nation fighting a war it joined on the attacker's side. The interest pays for the light and the wards.
+- **Missed payments** are added to the debt. Six in a year bring a choice: new terms, handing over tariffs and market dues, or refusing to pay. Refusing ends all loans for ten years, costs trust, angers the estates that lent, and gives Verhaven a just cause for war.
+- **Public credit** is an institution. It begins in Verhaven and reaches an area only after joint-stock companies.
+- **Computer nations** borrow for war, hunger, or to build when their income is well above their costs, and pay back what they do not need.
+
 ### The Hospital of Saint Orlane
 
 One island nation keeps a lighthouse and a hospital for everyone. The numbers are in `hospital.json`, and the rule is `simulation/mechanics/hospital.gd`.
@@ -176,6 +189,7 @@ One island nation keeps a lighthouse and a hospital for everyone. The numbers ar
 ### Neglect and good rule
 
 - **Odd jobs:** pops without proper pay live on casual work. A province has enough of it for `odd_jobs_for_share` of its people. When more need it, everyone's pay falls, and some go hungry. New fields and works are the cure. The numbers are under `work` in `rules.json`.
+- **What officials cost:** each province pays for the share of its officials that its control plus 10% allows, so a state that loses its grip also pays less. Tribal nations pay half. Computer rulers with an empty treasury raise taxes up to 3 points above their usual limit. The state granary leaves three months of officials' pay in the treasury.
 - **Officials:** when the treasury cannot pay for administration, officials lose heart over six months. They then keep part of the taxes, and control falls everywhere. Pay them again and both recover. The numbers are under `government` in `rules.json`, with `when_officials_unpaid` in `public_works.json`.
 - **Living standards** decide how many children are born (`births_change_with_living_standard`) and how many ships come from the Old World (`appeal_power` and `appeal_range`). Hunger keeps newcomers away.
 - **Grain** is bulky, so shipping it is dear (`bulk` in `goods.json`). Imports ease a bad harvest but no longer cancel it.
@@ -543,7 +557,7 @@ The Estates tab shows them. Everything is in `data/estates.json`, with an explan
 - **Ultimatums:** a strong estate below 28 may send one. Refuse, or let it lapse, and it does its worst for two years.
 - **Land:** what an estate owns counts for its power. Each estate is content or not with its share next to what it is used to, and dislikes another estate that owns too much.
 - **Privileges:** each one does something for the country, something for the estate, and annoys its rivals. Nations begin with some, under `privileges` in `countries.json`. Gratitude fades over 20 years and the added power stays. An estate with more than 50% of all power refuses to give one back.
-- **Purse:** people pay 3% of their income into a common purse. The estate builds from it without asking you, spends it on fights over laws, and pays it for bargains and loans.
+- **Purse:** people pay 3% of their income into a common purse. The estate builds from it without asking you, spends it on fights over laws, and pays it for bargains and lends to the state.
 
 ### The assembly
 

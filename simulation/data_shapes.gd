@@ -67,7 +67,7 @@ const ENTRIES := {
 		"again_after_years?": "number 0", "urgent?": "yes_no", "precedent?": "yes_no", "wordings?": "object", "at_once?": "list", "picture?": "text"}},
 	"institutions.json": {
 		"institutions": {"name": "text", "from": "whole", "feeds": "object", "feeds_text": "text", "effects": "object", "about": "text", "starts_in?": "texts", "needs?": "object",
-			"born?": "text", "objects?": "text", "militancy?": "object", "consciousness?": "number", "waits_for?": "text", "coastal?": "yes_no", "pace?": "number 0"},
+			"born?": "text", "objects?": "text", "militancy?": "object", "consciousness?": "number", "waits_for?": "text", "coastal?": "yes_no", "pace?": "number 0", "after?": "texts"},
 		"places": {"name": "text", "holds": "texts", "beyond": "number 0", "ports": "one_of homelands|all", "edge?": "one_of west", "spot?": "spot", "fallback?": "yes_no"}},
 	"research.json": {"techs": {"name": "text", "age": "whole 1 4", "year": "whole", "about": "text", "institution?": "text", "after?": "texts", "effects?": "object", "literacy?": "number", "consciousness?": "number",
 		"need?": "object", "opens?": "texts", "changes?": "text", "starts_in?": "texts", "masters?": "object", "waits_for?": "text"}},
@@ -110,6 +110,7 @@ const EFFECTS := {
 	"end_charter": {},
 	"faith": {},
 	"quarrel": {"answer": "text"},
+	"debt": {"answer": "one_of terms|pledge|refuse"},
 	"town": {"close": "yes_no"},
 	"water": {"first": "one_of fields|boats|mills"},
 	"calm_enslaved": {},
@@ -137,6 +138,7 @@ const RULES := "res://simulation/rule_shapes.json"
 const RULE_FILES := {
 	"assembly.json": [], "claims.json": [], "clerisy.json": ["leaning/faith"], "clients.json": ["origins", "types"], "diplomacy.json": ["pacts"], "encyclopedia.json": [],
 	"estates.json": ["estates", "temperaments", "people"], "events.json": ["events"], "faiths.json": ["faiths", "followers", "states"], "homeland.json": ["buys", "sells"], "institutions.json": ["institutions", "places"],
+	"debt.json": ["banks/starts", "regular"],
 	"hospital.json": [], "households.json": ["reasons", "customs/by_people", "customs/by_faith", "customs/by_family", "anger"], "markets.json": [], "food.json": ["subsidies"], "fuel.json": ["coal_fields", "homes/ground"], "land.json": ["starts", "provinces"], "public_works.json": ["governor/goods"], "revolts.json": ["kinds"], "research.json": ["techs", "ages", "work", "literacy/faiths", "literacy/starts", "literacy/always"], "rules.json": ["tariffs"],
 	"settling.json": ["kinds", "ways", "answers"], "slave_trade.json": ["peoples"], "standing.json": ["standings", "rights", "duties"], "nations.json": [], "war.json": [], "water.json": [], "ways.json": ["ways"],
 }

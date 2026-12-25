@@ -207,6 +207,8 @@ static func work_out(state: GameState, view: Dictionary, area: String) -> Dictio
 	for institution: String in state.began:
 		if held.get(institution, 0.0) >= 1.0 or not can_live_in(state, area, institution):
 			continue
+		if about(state, institution).get("after", []).any(func(first: String) -> bool: return held.get(first, 0.0) < spread.passes_on_from):
+			continue
 		if not looked:
 			looked = true
 			near = areas_near(state, view, area)

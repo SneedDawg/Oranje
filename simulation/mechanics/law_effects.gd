@@ -19,6 +19,9 @@ static func add_effects(state: GameState, country: Country, sum: Dictionary) -> 
 		var effects: Dictionary = law.get("effects", {})
 		for effect: String in effects:
 			sum[effect] = sum.get(effect, 0.0) + effects[effect]
+	var society: Dictionary = state.laws.societies.get(country.society, {}).get("effects", {})
+	for effect: String in society:
+		sum[effect] = sum.get(effect, 0.0) + society[effect]
 
 
 static func spread(state: GameState, country: Country) -> float:
@@ -154,7 +157,7 @@ static func _base(state: GameState, effect: String) -> Array:
 		"home_fuel":
 			return [state.fuel_rules.cold.usual_need, " a month for each person in a mild land"]
 		"loan_interest":
-			return [state.estate_rules.rules.loan_interest * 100.0, "%"]
+			return [state.debt_rules.bands.values()[0].interest * 100.0, "%"]
 		"officials":
 			return [state.rules.government.administration_per_person, " coins for each person"]
 		"soldier_pay":

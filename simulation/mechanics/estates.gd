@@ -29,8 +29,6 @@ static func new_estate() -> Dictionary:
 		"privileges": {},       ## Privilege -> month it was given.
 		"memories": [],         ## Favours and grudges: {text, points, month, year}
 		"promise": {},          ## What it was promised: a demand, with "until" in months. See EstateDeals.
-		"loan": 0.0,            ## Coins the state still owes it.
-		"loan_payment": 0.0,
 		"furious_until": 0,     ## Month until which it does all the harm it can.
 		"project": {},          ## What it is saving for. See EstateProjects.
 		"next_project": 0,      ## Month in which it will think of the next one.

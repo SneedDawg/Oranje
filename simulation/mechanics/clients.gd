@@ -273,6 +273,7 @@ static func preview(state: GameState, country: String, plan: Dictionary) -> Dict
 	var seat := seat_of(land)
 	var days := Travel.days_from(state, seat) if seat.owner != "" else {seat.id: 0.0}
 	var our_people := 0.0
+	var governed := 0.0
 	var trade := 0.0
 	var taxes := 0.0
 	var minds := [0.0, 0.0]   ## Consciousness and militancy.
@@ -288,6 +289,7 @@ static func preview(state: GameState, country: String, plan: Dictionary) -> Dict
 		result.control[1] += control * share
 		if ours:
 			our_people += province.population()
+			governed += province.population() * GovernmentMechanic.officials_reach(state, province)
 			result.income[0] += province.taxable * province.control - FortMechanic.level(state, province).get("upkeep", 0.0)
 		taxes += province.taxable * control
 		if type.has("trade_tribute") and state.markets.has(province.market):
@@ -299,7 +301,7 @@ static func preview(state: GameState, country: String, plan: Dictionary) -> Dict
 		result.income[1] = trade * type.trade_tribute
 	else:
 		result.income[1] = taxes * type.get("fixed_tribute", type.tribute)
-	result.income[0] -= our_people * state.rules.government.administration_per_person * GovernmentMechanic.cost_of_living(state, owner) * owner.effect("officials")
+	result.income[0] -= governed * state.rules.government.administration_per_person * GovernmentMechanic.cost_of_living(state, owner) * owner.effect("officials")
 	result.our_people = our_people
 	var rules: Dictionary = state.diplomacy_rules.liberty
 	var origin: Dictionary = state.client_rules.origins[identity(state, country, plan).origin]
@@ -497,6 +499,7 @@ static func _share_goods(state: GameState, owner: Country, client: Country, shar
 	owner.note_money("Clients", -coins)
 	client.treasury = maxf(0.0, client.treasury) + coins
 	client.granary_open = owner.granary_open
+	DebtMechanic.share_out(owner, client, share)
 
 
 static func _main_faith(land: Array[Province], otherwise: String) -> String:
@@ -617,6 +620,7 @@ static func join(state: GameState, owner: Country, client: Country) -> void:
 	var coins := maxf(0.0, client.treasury)
 	client.note_money("Clients", -coins)
 	owner.note_money("Clients", coins)
+	DebtMechanic.join(client, owner)
 	for province: Province in client.provinces.duplicate():
 		var control := province.control
 		PeaceMechanic.hand_over(state, province, owner.id, client.id, true)

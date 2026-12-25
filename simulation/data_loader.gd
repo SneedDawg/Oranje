@@ -61,6 +61,7 @@ func new_game() -> GameState:
 	state.household_rules = _read("households.json")
 	state.revolt_rules = _read("revolts.json")
 	state.hospital_rules = _read("hospital.json")
+	state.debt_rules = _read("debt.json")
 	state.gene_slots = _read("portraits.json").get("slots", [])
 	state.areas = _section("areas.json", "areas")
 	state.regions = _section("regions.json", "regions")
@@ -90,6 +91,7 @@ func new_game() -> GameState:
 		if only_country == "":
 			_check_rivers(state, provinces)
 		_need(countries, state.hospital_rules.get("country", ""), "hospital.json", "country")
+		_need(state.institution_rules.institutions, state.debt_rules.public_credit.institution, "debt.json", "public_credit")
 	if not problems.is_empty():
 		return null
 
@@ -131,6 +133,7 @@ func new_game() -> GameState:
 	OwnersMechanic.begin(state)
 	EstateMechanic.begin(state)
 	HospitalMechanic.begin(state)
+	DebtMechanic.begin(state)
 	Chronicle.begin(state)
 	InstitutionMechanic.begin_lessons(state)
 	LiteracyMechanic.begin(state)
@@ -638,7 +641,7 @@ func _check_institutions(state: GameState, countries: Dictionary) -> void:
 		var entry: Dictionary = institutions[id]
 		for country: String in entry.get("starts_in", []):
 			_need(countries, country, "institutions.json", id)
-		for other: String in entry.get("needs", {}).get("holds", []):
+		for other: String in entry.get("needs", {}).get("holds", []) + entry.get("after", []):
 			_need(institutions, other, "institutions.json", id)
 		if entry.has("objects"):
 			_need(state.estate_rules.estates, entry.objects, "institutions.json", id)
