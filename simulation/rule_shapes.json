@@ -239,7 +239,9 @@
 			"least_people": "number",
 			"most_provinces": "number",
 			"treasury_left": "number",
-			"most_nations": "number"
+			"most_nations": "number",
+			"otherwise": "list",
+			"frees_at": "number"
 		}
 	},
 	"diplomacy.json": {
@@ -1367,6 +1369,10 @@
 			"free_subject": "number",
 			"protectorate": "number",
 			"tributary": "number",
+			"client": {
+				"share": "number",
+				"types": "list"
+			},
 			"end_imports": "number"
 		},
 		"anger": {

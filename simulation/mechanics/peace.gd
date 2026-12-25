@@ -4,7 +4,8 @@ extends RefCounted
 ## Costs are under "demands" and the rest under "peace" in data/war.json.
 ## Terms are {winner, demands}. The leader of the winning side gets what is demanded. No demands means nothing changes.
 ## A demand is {kind, from} and, by kind: province with province and to, payment with halves, end_pact with pact,
-## give_up_claim with province. protectorate and tributary make the loser a subject.
+## give_up_claim with province, client with provinces, type, origin and former: land that becomes a nation under the winner.
+## give_up_claim protectorate and tributary make the loser a subject.
 
 
 static func even() -> Dictionary:
@@ -25,6 +26,7 @@ static func options(state: GameState, war: Dictionary, winner: String) -> Array[
 			for third: String in province.lost_by:
 				if third != winner and third != enemy and not state.countries[third].provinces.is_empty():
 					result.append({"kind": "province", "from": enemy, "province": province.id, "to": third})
+	result.append_array(client_options(state, war, winner))
 	var worth := half_year(state, loser)
 	for halves in range(1, int(state.war_rules.demands.payment_most) + 1):
 		if worth > 1.0 and state.countries[loser].treasury >= worth * halves:
@@ -46,6 +48,40 @@ static func options(state: GameState, war: Dictionary, winner: String) -> Array[
 			result.append({"kind": "give_up_claim", "from": loser, "province": province.id})
 	if SlaveryMechanic.is_allowed(state, loser) and state.countries[loser].slave_trade_law != "banned" and state.countries[winner].beliefs.get("slavery", "") == "forbidden":
 		result.append({"kind": "end_imports", "from": loser})
+	return result
+
+
+static func client_options(state: GameState, war: Dictionary, winner: String) -> Array[Dictionary]:
+	## Nations that could rise from enemy land the winner's side holds: those of the past, and peoples who never had one.
+	var result: Array[Dictionary] = []
+	if winner == state.hospital_rules.country or not SubjectMechanic.bond(state, winner).is_empty():
+		return result
+	for enemy: String in WarMechanic.foes(war, winner):
+		var country: Country = state.countries[enemy]
+		var held := country.provinces.filter(func(province: Province) -> bool: return province.occupier in WarMechanic.friends(war, winner) and province.id != country.capital)
+		if held.is_empty() or ClientMechanic.living_nations(state) >= int(state.client_rules.rules.most_nations):
+			continue
+		var lands := {}   ## Nation or people -> the provinces it would have.
+		var past := ClientMechanic.formers(state)
+		for province: Province in held:
+			for id: String in past:
+				if past[id].land.has(province.id) and ClientMechanic.is_remembered(state, past[id]):
+					lands.get_or_add(id, []).append(province.id)
+			var people := ClientMechanic.leading_people(state, province)
+			if people != "":
+				lands.get_or_add("people " + people, []).append(province.id)
+		for key: String in lands:
+			var ids: Array = lands[key]
+			var land := ClientMechanic.places(state, ids)
+			if ClientMechanic.people_in(land) < state.client_rules.rules.least_people or not ClientMechanic.is_joined(state, land):
+				continue
+			for who in ClientMechanic.identities(state, enemy, ids):
+				if who.origin == "unit" or who.former != ("" if key.begins_with("people ") else key):
+					continue
+				for type: String in state.war_rules.demands.client.types:
+					if ClientTypeMechanic.problem(state, winner, ids, type) == "":
+						result.append({"kind": "client", "from": enemy, "provinces": ids, "type": type, "origin": who.origin, "former": who.former})
+						break
 	return result
 
 
@@ -135,6 +171,11 @@ static func cost(state: GameState, war: Dictionary, winner: String, demand: Dict
 	match demand.kind:
 		"province":
 			return roundi(province_cost(state, war, winner, state.provinces[demand.province]))
+		"client":
+			var sum := 0.0
+			for id: String in demand.provinces:
+				sum += province_cost(state, war, winner, state.provinces[id])
+			return roundi(sum * rules.client.share)
 		"payment":
 			return int(rules.payment * demand.halves)
 		"end_pact":
@@ -151,7 +192,7 @@ static func total(state: GameState, war: Dictionary, terms: Dictionary) -> int:
 
 
 static func takes_land(terms: Dictionary) -> bool:
-	return terms.demands.any(func(demand: Dictionary) -> bool: return demand.kind == "province")
+	return terms.demands.any(func(demand: Dictionary) -> bool: return demand.kind in ["province", "client"])
 
 
 static func truce_years(state: GameState, war: Dictionary, terms: Dictionary) -> int:
@@ -164,6 +205,9 @@ static func demand_text(state: GameState, demand: Dictionary, winner: String) ->
 	match demand.kind:
 		"province":
 			return "%s goes %sto %s" % [state.provinces[demand.province].name, "back " if state.provinces[demand.province].lost_by.has(demand.to) else "", state.countries[demand.to].map_name]
+		"client":
+			return "%s becomes %s of %s, with %s" % [ClientMechanic.identity(state, demand.from, demand).name, state.client_rules.types[demand.type].words, state.countries[winner].map_name,
+				"1 province" if demand.provinces.size() == 1 else "%d provinces" % demand.provinces.size()]
 		"payment":
 			return "%s pays %d coins" % [from, roundi(half_year(state, demand.from) * demand.halves)]
 		"commercial":
@@ -201,10 +245,14 @@ static func problem(state: GameState, war: Dictionary, terms: Dictionary, freely
 	for demand: Dictionary in terms.demands:
 		if not known.any(func(other: Dictionary) -> bool: return same(other, demand)):
 			return "%s is not possible now." % demand_text(state, demand, terms.winner)
-		var key: String = demand.kind + String(demand.get("province", "")) + str(demand.get("pact", ""))
+		var key: String = demand.kind + String(demand.get("province", "")) + str(demand.get("pact", "")) + str(demand.get("provinces", ""))
 		if seen.has(key):
 			return "The same thing is asked twice."
 		seen[key] = true
+		for id: String in demand.get("provinces", [demand.province] if demand.kind == "province" else []):
+			if seen.has("land " + id):
+				return "%s is asked for twice." % state.provinces[id].name
+			seen["land " + id] = true
 		if demand.kind in ["protectorate", "tributary"]:
 			if seen.has("subject"):
 				return "A nation is either a protectorate or a tributary."
@@ -281,6 +329,9 @@ static func choose(state: GameState, war: Dictionary, winner: String) -> Diction
 					value = 100.0
 				elif score >= state.war_rules.peace.land_from:
 					value = _land_value(state, winner, place, seats)
+			"client":   ## For a nation that could not hold the land itself.
+				if score >= state.war_rules.peace.land_from:
+					value = 9.0
 			"payment":
 				value = 6.0 + demand.halves + (90.0 if war.aim == "payment" and winner == war.attacker else 0.0)
 			"protectorate", "tributary":
@@ -302,14 +353,20 @@ static func choose(state: GameState, war: Dictionary, winner: String) -> Diction
 	var left := score
 	var paid := false
 	var bound := false
+	var taken := {}
 	for wish: Array in wishes:
 		var demand: Dictionary = wish[0]
 		var price := cost(state, war, winner, demand)
+		var land: Array = demand.get("provinces", [demand.province] if demand.kind == "province" else [])
+		if land.any(func(id: String) -> bool: return taken.has(id)):
+			continue
 		if price > left or paid and demand.kind == "payment" or bound and demand.kind in ["protectorate", "tributary"]:
 			continue
 		if demand.kind in ["protectorate", "tributary"]:
 			bound = true
 		terms.demands.append(demand)
+		for id: String in land:
+			taken[id] = true
 		left -= price
 		paid = paid or demand.kind == "payment"
 	return terms
@@ -334,13 +391,13 @@ static func end(state: GameState, war: Dictionary, terms: Dictionary) -> void:
 	state.wars.erase(war.id)
 	_give_all_back(state, war.attackers, war.defenders)
 	for demand: Dictionary in terms.demands:
-		if demand.kind == "province" and freely and demand.from != WarMechanic.foe(war, terms.winner) and demand.from != state.player:
+		if demand.kind in ["province", "client"] and freely and demand.from != WarMechanic.foe(war, terms.winner) and demand.from != state.player:
 			DiplomacyMechanic.lose_trust(state, WarMechanic.foe(war, terms.winner), state.diplomacy_rules.trust.gave_away_ally, "gave away land of its ally %s" % state.countries[demand.from].name)
 		apply(state, terms.winner, demand)
 	if terms.winner != "" and not terms.demands.is_empty():
 		RevoltMechanic.spark_all(state, state.countries[WarMechanic.foe(war, terms.winner)])
 	for i in terms.demands.size():
-		if terms.demands[i].kind == "province" and terms.demands[i].to == terms.winner:
+		if terms.demands[i].kind == "client" or terms.demands[i].kind == "province" and terms.demands[i].to == terms.winner:
 			DiplomacyMechanic.alarm(state, terms.winner, terms.demands[i].from, costs[i])
 	_make_truces(state, war.attackers, war.defenders, years)
 	_go_home(state, war.attackers + war.defenders)
@@ -390,6 +447,8 @@ static func apply(state: GameState, winner: String, demand: Dictionary) -> void:
 	match demand.kind:
 		"province":
 			hand_over(state, state.provinces[demand.province], demand.to, demand.from)
+		"client":
+			ClientMechanic.found(state, loser.id, demand, winner)
 		"payment":
 			var coins := minf(half_year(state, loser.id) * demand.halves, maxf(0.0, loser.treasury))
 			loser.note_money("War payments", -coins)

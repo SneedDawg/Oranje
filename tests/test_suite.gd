@@ -3329,6 +3329,125 @@ func test_who_may_become_a_client() -> void:
 	_check(DiplomacyMechanic.problem(state, "merrow", "vesh", "march") != "", "a nation was offered to become a march")
 
 
+func _client(state: GameState, country: String, type: String, ids := []) -> Country:
+	## Makes a client of this type out of the first land that can be one. Null where there is none.
+	var owner: Country = state.countries[country]
+	owner.treasury += 50000.0
+	owner.estates.gentry.purse += 50000.0
+	if ids.is_empty():
+		for province in owner.provinces:
+			if ClientMechanic.problem(state, country, {"provinces": [province.id], "type": type}) == "":
+				ids = [province.id]
+				break
+	var plan := {"provinces": ids, "type": type}
+	var problem := ClientMechanic.problem(state, country, plan) if not ids.is_empty() else "no land fits"
+	_check(problem == "", "%s: %s" % [type, problem])
+	return state.countries[ClientMechanic.found(state, country, plan)] if problem == "" else null
+
+
+func test_a_company_pays_from_its_trade_and_can_go_bankrupt() -> void:
+	var state := _whole_world()
+	_check(ClientMechanic.problem_with_type(state, "new_armance", ["val_remy"], "company").contains("embrace"), "a company before joint stock")
+	state.countries.new_armance.embraced.joint_stock = 0
+	Simulation.new(state).advance_months(1)
+	var company := _client(state, "new_armance", "company")
+	if company == null:
+		return
+	var kept := ClientTypeMechanic.trade_share(state, company, 100.0)
+	_close(kept, 50.0, "what the merchants keep")
+	var pact := SubjectMechanic.bond(state, company.id)
+	pact.liberty = 0.0
+	_close(SubjectMechanic.tribute(state, pact), 25.0, "tribute from trade")
+	company.treasury = 0.0
+	company.founding.broke = 11
+	var land: Province = company.provinces[0]
+	ClientTypeMechanic.run(state, pact)
+	_check(land.owner == "new_armance" and SubjectMechanic.bond(state, company.id).is_empty(), "a bankrupt company went on")
+
+
+func test_clients_that_choose_their_wars() -> void:
+	var state := _whole_world()
+	Simulation.new(state).advance_months(1)
+	var city := _client(state, "merrow", "free_city", ["aldermoor"])
+	if city == null:
+		return
+	var pact := SubjectMechanic.bond(state, city.id)
+	_check(city.tariff == "none" and AssemblyMechanic.exists(city) and city.provinces[0].owners.get("gentry", 0.0) < 0.001, "it is no free city")
+	_check(pact.sum > 0.0, "it pays nothing")
+	pact.liberty = 0.0
+	_check(SubjectMechanic.loyal(state, "merrow", "karsholm") == [city.id] and SubjectMechanic.loyal(state, "merrow", "karsholm", true).is_empty(), "it follows the wrong wars")
+	pact.kind = "order"
+	city.faith = state.countries.vesh.faith
+	_check(SubjectMechanic.loyal(state, "merrow", "vesh").is_empty(), "an order fought its own faith")
+
+
+func test_runaways_are_recognised() -> void:
+	var state := _whole_world()
+	Simulation.new(state).advance_months(1)
+	var refuge: Province = null
+	for province: Province in state.provinces.values():
+		if province.owner == "" and province.population() >= 150.0 and ClaimMechanic.is_near(state, state.countries.merrow, province):
+			refuge = province
+			break
+	_check(ClientMechanic.problem_with_province(state, "merrow", refuge.id) != "", "any stateless land can be a client")
+	refuge.freed = 150.0
+	_check(ClientMechanic.problem_with_type(state, "merrow", [refuge.id], "march") != "", "a march on such land")
+	var people := state.total_population()
+	var free := _client(state, "merrow", "freedmen", [refuge.id])
+	if free == null:
+		return
+	_check(refuge.owner == free.id and free.slavery_law == "forbidden" and free.first_people == refuge.largest_culture(), "they are not free")
+	_check(SubjectMechanic.loyal(state, "merrow", "vesh").is_empty(), "they went to war")
+	_close(state.total_population(), people, "people")
+	Simulation.new(state).advance_months(2)
+	_check(refuge.owner == free.id, "it did not last")
+
+
+func test_colonies_grow_into_dominions() -> void:
+	var state := _whole_world()
+	_check(ClientMechanic.problem_with_type(state, "merrow", ["aldermoor"], "dominion") != "", "a dominion from nothing")
+	Simulation.new(state).advance_months(1)
+	state.client_rules.types.colony.where = {}
+	var colony := _client(state, "merrow", "colony", ["highfell"])
+	if colony == null:
+		return
+	var pact := SubjectMechanic.bond(state, colony.id)
+	_check(Commands.change_client(state, "merrow", pact.id, "dominion") != "", "a dominion too soon")
+	pact.since -= 600
+	pact.type_since = pact.since
+	var before := SubjectMechanic.target(state, pact)
+	_check(Commands.change_client(state, "merrow", pact.id, "dominion") == "", "no dominion after 50 years")
+	_check(SubjectMechanic.target(state, pact) < before, "it is no calmer")
+	pact.liberty = 0.0
+	_check(Commands.take_back_client(state, "merrow", pact.id) != "" and ClientMechanic.problem_with_change(state, pact, "colony") != "", "a dominion was undone")
+
+
+func test_peace_can_free_a_nation_as_your_client() -> void:
+	var state := _whole_world()
+	Simulation.new(state).advance_months(1)
+	WarMechanic.begin(state, "vesh", "merrow", "payment", "")
+	var war := WarMechanic.between(state, "vesh", "merrow")
+	for id: String in _saltreach(state):
+		state.provinces[id].occupier = "vesh"
+	var asked := PeaceMechanic.client_options(state, war, "vesh").filter(func(demand: Dictionary) -> bool: return demand.former == "saltreach")
+	_check(asked.size() == 1, "Saltreach cannot be asked for")
+	if asked.is_empty():
+		return
+	var land: Array = asked[0].provinces
+	var alone := 0
+	for id: String in land:
+		alone += PeaceMechanic.cost(state, war, "vesh", {"kind": "province", "from": "merrow", "province": id, "to": "vesh"})
+	_check(PeaceMechanic.cost(state, war, "vesh", asked[0]) < alone, "it costs more than taking the land")
+	var twice := {"winner": "vesh", "demands": [asked[0], {"kind": "province", "from": "merrow", "province": land[0], "to": "vesh"}]}
+	_check(PeaceMechanic.problem(state, war, twice, true).contains("twice"), "land was asked for twice")
+	var coins: float = state.countries.vesh.treasury
+	PeaceMechanic.end(state, war, {"winner": "vesh", "demands": asked})
+	_check(SubjectMechanic.bond(state, "saltreach").get("a", "") == "vesh", "it is not the winner's client")
+	_check(land.all(func(id: String) -> bool: return state.provinces[id].owner == "saltreach" and state.provinces[id].lost_by.has("merrow")), "Merrow forgot its loss")
+	_close(state.countries.vesh.treasury, coins, "the winner's coins")
+	Simulation.new(state).advance_months(2)
+
+
 func test_subjects_pay_follow_and_break_free() -> void:
 	var state := _whole_world()
 	state.diplomacy_rules.pacts.protectorate.needs = -1000

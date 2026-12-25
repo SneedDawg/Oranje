@@ -155,6 +155,8 @@ static func identity(state: GameState, country: String, plan: Dictionary) -> Dic
 	for one in known:
 		if one.origin == plan.get("origin", "") and one.former == plan.get("former", ""):
 			chosen = one
+	if state.client_rules.types[plan.type].get("own_people", false):   ## Whoever fills the land rules it.
+		chosen.people = seat_of(places(state, plan.provinces)).largest_culture()
 	if chosen.name == "":
 		chosen.name = built_name(state, plan.type, places(state, plan.provinces))
 	chosen.typed = plan.get("name", "").strip_edges() != ""
@@ -178,7 +180,6 @@ static func built_name(state: GameState, type: String, land: Array[Province]) ->
 static func problem(state: GameState, country: String, plan: Dictionary) -> String:
 	## Why a country cannot make this client now, or "".
 	var rules: Dictionary = state.client_rules.rules
-	var owner: Country = state.countries[country]
 	if not state.client_rules.types.has(plan.get("type", "")):
 		return "Choose a type."
 	var trouble := problem_with_land(state, country, plan.provinces)
@@ -195,14 +196,13 @@ static func problem(state: GameState, country: String, plan: Dictionary) -> Stri
 	trouble = problem_with_type(state, country, plan.provinces, plan.type)
 	if trouble != "":
 		return trouble
-	var coins := price(state, places(state, plan.provinces))
-	if owner.treasury < coins:
-		return "You need %d coins." % ceili(coins)
-	return ""
+	return ClientTypeMechanic.problem_with_price(state, country, plan.type, price(state, places(state, plan.provinces)))
 
 
 static func problem_with_province(state: GameState, country: String, id: String) -> String:
 	var province: Province = state.provinces[id]
+	if province.owner == "" and province.freed >= 1.0 and ClaimMechanic.is_near(state, state.countries[country], province):
+		return ""   ## A community of runaways can be recognised where it is.
 	if province.owner != country:
 		return "%s is not yours." % province.name
 	if state.countries[country].capital == id:
@@ -230,19 +230,11 @@ static func problem_with_land(state: GameState, country: String, ids: Array) -> 
 
 
 static func problem_with_type(state: GameState, country: String, ids: Array, type: String) -> String:
-	## Why land cannot be of this type, or "". The land may still be the country's own or that of its client already.
-	var where: Dictionary = state.client_rules.types[type].where
-	var land := places(state, ids)
-	if where.has("class") and not land.any(func(province: Province) -> bool: return province.has_class(where["class"])):
-		return "No %s live there." % EstateMechanic.name_of(state, where["class"])
-	if where.get("border", false) and not land.any(func(province: Province) -> bool: return province.neighbours.any(func(id: String) -> bool:
-			return not id in ids and state.provinces[id].owner != country)):
-		return "It borders on no other nation and on no land without a state."
-	if where.has("far"):
-		var days := days_from_capital(state, country, seat_of(land))
-		if days < where.far:
-			return "It is %d days from your capital by land. A colony must be %d days away, or across the sea." % [roundi(days), int(where.far)]
-	return ""
+	## Why a new client cannot be of this type, or "".
+	var step: Dictionary = state.client_rules.types[type].get("grows_from", {})
+	if not step.is_empty():
+		return "Only %s can become one, after %d years." % [state.client_rules.types[step.type].words, int(step.years)]
+	return ClientTypeMechanic.problem(state, country, ids, type)
 
 
 static func days_from_capital(state: GameState, country: String, seat: Province) -> float:
@@ -278,7 +270,11 @@ static func preview(state: GameState, country: String, plan: Dictionary) -> Dict
 	var land := places(state, plan.provinces)
 	var people := people_in(land)
 	var result := {"people": people, "price": price(state, land), "soldiers": 0.0, "control": [0.0, 0.0], "income": [0.0, 0.0]}
-	var days := Travel.days_from(state, seat_of(land))
+	var seat := seat_of(land)
+	var days := Travel.days_from(state, seat) if seat.owner != "" else {seat.id: 0.0}
+	var our_people := 0.0
+	var traders := 0.0
+	var taxes := 0.0
 	var minds := [0.0, 0.0]   ## Consciousness and militancy.
 	for province in land:
 		var soldiers := RevoltMechanic.soldiers_in(state, province)
@@ -287,19 +283,29 @@ static func preview(state: GameState, country: String, plan: Dictionary) -> Dict
 			control = maxf(control, type.get("garrison_control", 0.0))
 		var share := province.population() / maxf(people, 1.0)
 		result.soldiers += soldiers
+		var ours := province.owner == country
 		result.control[0] += province.control * share
 		result.control[1] += control * share
-		result.income[0] += province.taxable * province.control - FortMechanic.level(state, province).get("upkeep", 0.0)
-		result.income[1] += province.taxable * control * type.tribute
+		if ours:
+			our_people += province.population()
+			result.income[0] += province.taxable * province.control - FortMechanic.level(state, province).get("upkeep", 0.0)
+		taxes += province.taxable * control
+		traders += province.people_in("merchants")
 		for pop in province.pops:
 			minds[0] += pop.consciousness * pop.size
 			minds[1] += pop.militancy * pop.size
-	result.income[0] -= people * state.rules.government.administration_per_person * GovernmentMechanic.cost_of_living(state, owner) * owner.effect("officials")
+	if type.has("trade_tribute"):
+		var all: float = owner.provinces.reduce(func(sum: float, province: Province) -> float: return sum + province.people_in("merchants"), 0.0)
+		result.income[1] = owner.market.merchant_income * traders / maxf(all, 1.0) * type.trade_tribute
+	else:
+		result.income[1] = taxes * type.get("fixed_tribute", type.tribute)
+	result.income[0] -= our_people * state.rules.government.administration_per_person * GovernmentMechanic.cost_of_living(state, owner) * owner.effect("officials")
+	result.our_people = our_people
 	var rules: Dictionary = state.diplomacy_rules.liberty
 	var origin: Dictionary = state.client_rules.origins[identity(state, country, plan).origin]
-	var seated: bool = AssemblyMechanic.exists(owner) and type.get("assembly", true)
+	var seated: bool = (AssemblyMechanic.exists(owner) or type.has("seats")) and type.get("assembly", true)
 	var sum: float = minds[0] / maxf(people, 1.0) * (rules.consciousness_with_assembly if seated else rules.consciousness) + maxf(0.0, minds[1] / maxf(people, 1.0) + origin.militancy) * rules.militancy
-	sum += type.tribute * 100.0 * rules.tribute + origin.liberty + crowd(state, clients_of(state, country).size() + 1)
+	sum += clampf(result.income[1] / maxf(taxes, 1.0), 0.0, 0.5) * 100.0 * rules.tribute + type.get("liberty", 0.0) + origin.liberty + crowd(state, clients_of(state, country).size() + 1)
 	sum += rules.strength * clampf(people / maxf(state.population_of(country) - people, 1.0), 0.0, 1.0)
 	result.liberty = clampf(sum, 0.0, rules.start_most)
 	return result
@@ -318,6 +324,8 @@ static func liberty_parts(state: GameState, pact: Dictionary) -> Dictionary:
 		return parts
 	var rules: Dictionary = state.client_rules.rules
 	var origin: Dictionary = state.client_rules.origins[client.founding.origin]
+	if state.client_rules.types[pact.kind].has("liberty"):
+		parts["It governs itself"] = float(state.client_rules.types[pact.kind].liberty)
 	if origin.liberty != 0:
 		parts[origin.words] = float(origin.liberty)
 	var crowded := crowd(state, clients_of(state, pact.a).size())
@@ -332,16 +340,27 @@ static func liberty_parts(state: GameState, pact: Dictionary) -> Dictionary:
 
 # --- Making it ---
 
-static func found(state: GameState, country: String, plan: Dictionary) -> String:
-	## Makes the client and returns its id. The plan must have no problem().
+static func found(state: GameState, country: String, plan: Dictionary, overlord := "") -> String:
+	## Makes the client and returns its id. The plan must have no problem(). overlord: who it answers to when a peace
+	## treaty takes the land from country, and then it costs nothing.
 	var owner: Country = state.countries[country]
+	var forced := overlord != ""
+	if not forced:
+		overlord = country
 	var land := places(state, plan.provinces)
 	var who := identity(state, country, plan)
 	var people := people_in(land)
-	owner.note_money("Clients", -price(state, land))
-	var share := people / maxf(state.population_of(country), 1.0)
+	var due: float = preview(state, country, plan).income[1]
+	if not forced:
+		var payer := ClientTypeMechanic.payer(state, country, plan.type)
+		if payer != "":
+			owner.estates[payer].purse -= price(state, land)
+		else:
+			owner.note_money("Clients", -price(state, land))
+	var ours: Array[Province] = land.filter(func(province: Province) -> bool: return province.owner == country)
+	var share := people_in(ours) / maxf(state.population_of(country), 1.0)
 	var client := _new_country(state, owner, who, land)
-	client.founding = {"origin": who.origin, "former": who.former, "by": country, "month": PoliticsMechanic.months(state), "type": plan.type, "people": people,
+	client.founding = {"origin": who.origin, "former": who.former, "by": overlord, "month": PoliticsMechanic.months(state), "type": plan.type, "people": people,
 		"typed": who.typed, "seats": owner.seats, "story": state.former_nations.get(who.former, {}).get("story", ""),
 		"government": state.former_nations.get(who.former, {}).get("government", "")}
 	client.first_people = who.people
@@ -357,10 +376,15 @@ static func found(state: GameState, country: String, plan: Dictionary) -> String
 			unit.route.clear()
 			unit.days_left = 0
 	for province in land:
+		if province.owner == "":
+			_recognise(state, client, province)
+			continue
 		var control := province.control
 		PeaceMechanic.hand_over(state, province, client.id, country, true)
-		province.lost_by.erase(country)   ## Given away, so it is no loss.
+		if not forced:
+			province.lost_by.erase(country)   ## Given away, so it is no loss.
 		province.control = control
+	ClientTypeMechanic.began(state, state.countries[overlord], client, land, plan.type)
 	if client.faith != "":
 		client.faith = _main_faith(land, client.faith)
 	var origin: Dictionary = state.client_rules.origins[who.origin]
@@ -375,8 +399,22 @@ static func found(state: GameState, country: String, plan: Dictionary) -> String
 	InstitutionMechanic.count(state, client)
 	EstateMechanic.run_country(state, client.id)
 	client.effects = EstateDeals.effects_of(state, client)
-	DiplomacyMechanic.sign_pact(state, plan.type, country, client.id)
+	DiplomacyMechanic.sign_pact(state, plan.type, overlord, client.id)
+	SubjectMechanic.bond(state, client.id).sum = due
 	return client.id
+
+
+static func _recognise(state: GameState, client: Country, province: Province) -> void:
+	## Land without a state joins the new nation, as when a claim succeeds.
+	SettlingMechanic.forget(province)
+	state.give_province(province, client.id)
+	ClaimMechanic.bring_food(state, client, province)
+	OwnersMechanic.join_nation(state, client, province)
+	LandMechanic.join_nation(state, province)
+	for id: String in state.claims.keys():
+		if state.claims[id].province == province.id:
+			state.log_event(id, "Our claim to %s has failed. It belongs to %s now." % [province.name, client.name], "claim", province.id)
+			ClaimMechanic.stop(state, state.countries[id])
 
 
 static func _new_country(state: GameState, owner: Country, who: Dictionary, land: Array[Province]) -> Country:
@@ -480,7 +518,7 @@ static func _govern(state: GameState, client: Country, type: String) -> void:
 	for kind: String in laws:
 		if PoliticsMechanic.problem_with_law(state, client, kind, laws[kind]) == "":
 			client.set(state.laws.menu[kind].field, laws[kind])
-	client.seats = client.founding.get("seats", "") if entry.get("assembly", true) else ""
+	ClientTypeMechanic.govern(state, client, type)
 	client.assembly = {}
 
 
@@ -491,10 +529,6 @@ static func run(state: GameState, pact: Dictionary) -> void:
 	var type: Dictionary = state.client_rules.types[pact.kind]
 	var client: Country = state.countries[pact.b]
 	var now := PoliticsMechanic.months(state)
-	if type.has("consciousness"):
-		for province in client.provinces:
-			for pop in province.pops:
-				UnrestMechanic.stir(pop, 0.0, type.consciousness)
 	if type.get("copies_laws", false) and state.calendar.month == 1:
 		_follow_laws(state, pact)
 	if type.has("ends_after"):
@@ -503,6 +537,7 @@ static func run(state: GameState, pact: Dictionary) -> void:
 			set_type(state, pact, type.becomes)
 		elif left == int(state.client_rules.rules.warned_months):
 			state.log_event(pact.a, "%s will stop being %s in %d months. It becomes %s unless you choose another type in the Nations tab." % [client.name, type.words, left, state.client_rules.types[type.becomes].words], "diplomacy", client.capital)
+	ClientTypeMechanic.run(state, pact)   ## Last, because a bankrupt company ends here.
 
 
 static func _follow_laws(state: GameState, pact: Dictionary) -> void:
@@ -522,6 +557,9 @@ static func problem_with_change(state: GameState, pact: Dictionary, type: String
 	## Why a client cannot become another type now, or "".
 	if pact.kind == type:
 		return "It is %s already." % state.client_rules.types[type].words
+	var step := ClientTypeMechanic.problem_with_step(state, pact, type)
+	if step != "":
+		return step
 	var since: int = PoliticsMechanic.months(state) - int(pact.get("type_since", pact.since))
 	var wait: int = int(state.client_rules.rules.change_years) * 12
 	var ending: bool = state.client_rules.types[pact.kind].has("ends_after")   ## Those that end can be changed in their last year.
@@ -529,13 +567,14 @@ static func problem_with_change(state: GameState, pact: Dictionary, type: String
 		return "A client keeps its type for %d years. Years left: %d." % [int(state.client_rules.rules.change_years), ceili((wait - since) / 12.0)]
 	if not WarMechanic.wars_of(state, pact.b).is_empty():
 		return "Wait until its war is over."
-	return problem_with_type(state, pact.a, state.countries[pact.b].provinces.map(func(province: Province) -> String: return province.id), type)
+	return ClientTypeMechanic.problem(state, pact.a, state.countries[pact.b].provinces.map(func(province: Province) -> String: return province.id), type)
 
 
 static func set_type(state: GameState, pact: Dictionary, type: String) -> void:
 	var client: Country = state.countries[pact.b]
 	var before := client.name
 	pact.kind = type
+	pact.sum = client.budget.get("Taxes", 0.0) * state.client_rules.types[type].get("fixed_tribute", 0.0)
 	pact.type_since = PoliticsMechanic.months(state)
 	client.founding.type = type
 	if client.founding.origin == "unit" and not client.founding.typed:
@@ -548,6 +587,8 @@ static func set_type(state: GameState, pact: Dictionary, type: String) -> void:
 static func problem_with_taking_back(state: GameState, pact: Dictionary) -> String:
 	## Why its land cannot be taken back in peace now, or "".
 	var rules: Dictionary = state.client_rules.rules
+	if state.client_rules.types[pact.kind].get("final", false):
+		return "%s governs itself for good." % state.countries[pact.b].name
 	var years := (PoliticsMechanic.months(state) - int(pact.since)) / 12
 	if years < int(rules.take_back_years):
 		return "It has been a client for %d years. Taking it back in peace needs %d." % [years, int(rules.take_back_years)]
@@ -565,6 +606,7 @@ static func take_back(state: GameState, pact: Dictionary) -> void:
 	var owner: Country = state.countries[pact.a]
 	var client: Country = state.countries[pact.b]
 	DiplomacyMechanic.end_pact(state, pact)
+	ClientTypeMechanic.ended(state, owner, client, pact.kind)
 	for other in DiplomacyMechanic.pacts_of(state, client.id):
 		DiplomacyMechanic.end_pact(state, other)
 	for unit in state.units_of(client.id):
@@ -600,6 +642,13 @@ static func rule(state: GameState, country: Country, ruler: Dictionary) -> void:
 	var rules: Dictionary = state.client_rules.rulers
 	for province in country.provinces:
 		province.weak_years = province.weak_years + 1 if maxf(province.control, province.control_target) < rules.weak_below else 0
+	if country.founding.is_empty():
+		for pact in clients_of(state, country.id):   ## A grown colony that wants more freedom gets some before it asks for all.
+			if pact.liberty >= rules.frees_at:
+				for type: String in state.client_rules.types:
+					if state.client_rules.types[type].has("grows_from") and problem_with_change(state, pact, type) == "":
+						set_type(state, pact, type)
+						return
 	if not ruler.has("client") or clients_of(state, country.id).size() >= int(rules.most) or living_nations(state) >= int(rules.most_nations) \
 			or PoliticsMechanic.months(state) - country.last_client < int(rules.rest_years) * 12 or not SubjectMechanic.bond(state, country.id).is_empty():
 		return
@@ -624,8 +673,8 @@ static func rule(state: GameState, country: Country, ruler: Dictionary) -> void:
 			best = land
 	if most < rules.least_people or country.treasury < price(state, places(state, best)) + rules.treasury_left * RulerMechanic.monthly_costs(country):
 		return
-	var types: Array = [ruler.client]
-	types.append_array(state.client_rules.types.keys().filter(func(type: String) -> bool: return type != ruler.client))
+	var types: Array = ruler.client.duplicate()
+	types.append_array(rules.otherwise.filter(func(type: String) -> bool: return not types.has(type)))
 	for type: String in types:
 		if Commands.create_client(state, country.id, {"provinces": best, "type": type}) == "":
 			country.last_client = PoliticsMechanic.months(state)
