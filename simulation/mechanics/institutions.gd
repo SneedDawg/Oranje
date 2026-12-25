@@ -23,20 +23,15 @@ static func about(state: GameState, institution: String) -> Dictionary:
 static func begin(state: GameState) -> void:
 	for id: String in state.provinces:
 		state.area_provinces.get_or_add(state.provinces[id].area, []).append(id)
+		if Routes.is_coast(state, id):
+			state.coastal_areas[state.provinces[id].area] = true
 	for place: String in rules(state).places:
 		state.places_know[place] = {}
 		for institution: String in rules(state).places[place].holds:
 			state.places_know[place][institution] = true
 			state.began[institution] = int(about(state, institution).from)
 	for institution: String in rules(state).institutions:
-		for id: String in about(state, institution).get("starts_in", []):
-			state.began[institution] = int(about(state, institution).from)
-			if not state.countries.has(id):
-				continue
-			state.countries[id].embraced[institution] = PoliticsMechanic.months(state)
-			for province: Province in state.countries[id].provinces:
-				if province.population() > 0.0:
-					state.held.get_or_add(province.area, {})[institution] = 1.0
+		_start(state, institution)
 	for country: Country in state.countries.values():
 		country.last_war = PoliticsMechanic.months(state)
 		count(state, country)
@@ -44,6 +39,53 @@ static func begin(state: GameState) -> void:
 		CustomMechanic.add_effects(state, country, country.effects)
 		LawEffectMechanic.add_effects(state, country, country.effects)
 		add_effects(state, country, country.effects)
+
+
+static func _start(state: GameState, institution: String) -> void:
+	## Gives an institution to the nations that have it from the start.
+	var entry := about(state, institution)
+	for id: String in entry.get("starts_in", []):
+		state.began[institution] = int(entry.from)
+		if not state.countries.has(id):
+			continue
+		state.countries[id].embraced[institution] = PoliticsMechanic.months(state)
+		for province: Province in state.countries[id].provinces:
+			if province.population() > 0.0 and (not is_coastal(state, institution) or Routes.is_coast(state, province.id) and Routes.is_harbour(state, province.id)):
+				state.held.get_or_add(province.area, {})[institution] = 1.0
+
+
+static func add_missing(state: GameState) -> void:
+	## A saved game from before an institution was added gets it now, with the techs that go with it.
+	for institution: String in rules(state).institutions:
+		if state.began.has(institution) or about(state, institution).get("starts_in", []).is_empty():
+			continue
+		_start(state, institution)
+		for place: String in rules(state).places:
+			if institution in rules(state).places[place].holds:
+				state.places_know.get_or_add(place, {})[institution] = true
+		for tech: String in state.research_rules.techs:
+			if state.research_rules.techs[tech].get("institution", "") == institution:
+				ResearchMechanic.start(state, tech)
+	for country: Country in state.countries.values():
+		count(state, country)
+
+
+static func is_coastal(state: GameState, institution: String) -> bool:
+	## Whether only coasts can live with it.
+	return about(state, institution).get("coastal", false)
+
+
+static func can_live_in(state: GameState, area: String, institution: String) -> bool:
+	return state.coastal_areas.has(area) or not is_coastal(state, institution)
+
+
+static func people_for(state: GameState, country: Country, institution: String) -> float:
+	## Those who count for its share and its price: everyone, or for a coastal one the people of coastal areas.
+	var people := 0.0
+	for province in country.provinces:
+		if can_live_in(state, province.area, institution):
+			people += province.population()
+	return people
 
 
 static func begin_lessons(state: GameState) -> void:
@@ -112,14 +154,17 @@ static func count(state: GameState, country: Country) -> void:
 	## Country.lives_with: institution -> share of its people who live with it.
 	var sums := {}
 	var people := 0.0
+	var on_coasts := 0.0
 	for province in country.provinces:
 		var here := province.population()
 		people += here
+		if state.coastal_areas.has(province.area):
+			on_coasts += here
 		var held: Dictionary = state.held.get(province.area, {})
 		for institution: String in held:
 			sums[institution] = sums.get(institution, 0.0) + held[institution] * here
 	for institution: String in sums:
-		sums[institution] /= maxf(people, 1.0)
+		sums[institution] /= maxf(on_coasts if is_coastal(state, institution) else people, 1.0)
 	country.lives_with = sums
 
 
@@ -143,8 +188,8 @@ static func _tell(state: GameState, country: Country) -> void:
 	for institution: String in country.lives_with:
 		if not country.told_of.has(institution) and problem_with_embracing(state, country, institution, false) == "":
 			country.told_of[institution] = true
-			state.log_event(country.id, "%s: %d%% of your people live with it, and the state can embrace it for %d coins. See the Learning tab." % [about(state, institution).name,
-				roundi(share(country, institution) * 100.0), ceili(price(state, country, institution))], "institution")
+			state.log_event(country.id, "%s: %d%% of your %s live with it, and the state can embrace it for %d coins. See the Learning tab." % [about(state, institution).name,
+				roundi(share(country, institution) * 100.0), people_word(state, institution), ceili(price(state, country, institution))], "institution")
 
 
 # --- How they spread ---
@@ -160,7 +205,7 @@ static func work_out(state: GameState, view: Dictionary, area: String) -> Dictio
 	var country: Country = state.countries.get(here.owner)
 	var usual := _pace(state, country, area)
 	for institution: String in state.began:
-		if held.get(institution, 0.0) >= 1.0:
+		if held.get(institution, 0.0) >= 1.0 or not can_live_in(state, area, institution):
 			continue
 		if about(state, institution).get("after", []).any(func(first: String) -> bool: return held.get(first, 0.0) < spread.passes_on_from):
 			continue
@@ -294,7 +339,7 @@ static func _own_pace(state: GameState, country: Country, area: String, institut
 	var pace: Dictionary = rules(state).pace
 	var entry := about(state, institution)
 	var plenty := clampf(inverse_lerp(entry.feeds.little, entry.feeds.much, measure(state, area, entry.feeds.what)), 0.0, 1.0)
-	var result: float = 1.0 + pace.feeds * (2.0 * plenty - 1.0)
+	var result: float = (1.0 + pace.feeds * (2.0 * plenty - 1.0)) * entry.get("pace", 1.0)
 	if country != null and objection(state, country, institution) >= pace.objects_from:
 		result *= 1.0 + pace.objects
 	return result
@@ -306,10 +351,12 @@ static func objection(state: GameState, country: Country, institution: String) -
 
 
 static func measure(state: GameState, area: String, what: String) -> float:
-	## The share of an area's people that something counts, or their consciousness.
+	## The share of an area's people that something counts, or their consciousness, or the level of its best harbour works.
 	var people := 0.0
 	var sum := 0.0
 	var classes := what.split("+")
+	if what == "harbours":
+		return state.area_provinces[area].reduce(func(best: int, id: String) -> int: return maxi(best, state.provinces[id].harbour), 0)
 	for id: String in state.area_provinces[area]:
 		var province: Province = state.provinces[id]
 		people += province.population()
@@ -372,6 +419,8 @@ static func bring(state: GameState, people: float, to: Province, knows: Dictiona
 		all += state.provinces[id].population()
 	var here: Dictionary = state.held.get_or_add(to.area, {})
 	for institution: String in knows:
+		if not can_live_in(state, to.area, institution):
+			continue
 		var before: float = here.get(institution, 0.0)
 		if knows[institution] > before:
 			here[institution] = lerpf(before, knows[institution], clampf(people / maxf(all, 1.0), 0.0, 1.0))
@@ -476,7 +525,7 @@ static func share(country: Country, institution: String) -> float:
 
 
 static func price(state: GameState, country: Country, institution: String) -> float:
-	return rules(state).embracing.price * state.population_of(country.id) * (1.0 - share(country, institution))
+	return rules(state).embracing.price * people_for(state, country, institution) * (1.0 - share(country, institution))
 
 
 static func problem_with_embracing(state: GameState, country: Country, institution: String, with_money := true) -> String:
@@ -485,7 +534,9 @@ static func problem_with_embracing(state: GameState, country: Country, instituti
 	if about(state, institution).has("waits_for"):
 		return "This needs %s, which is not in the game yet." % about(state, institution).waits_for
 	if share(country, institution) < rules(state).embracing.from:
-		return "%d%% of your people must live with it. %d%% do now." % [roundi(rules(state).embracing.from * 100.0), floori(share(country, institution) * 100.0)]
+		if is_coastal(state, institution) and people_for(state, country, institution) <= 0.0:
+			return "You have no coast."
+		return "%d%% of your %s must live with it. %d%% do now." % [roundi(rules(state).embracing.from * 100.0), people_word(state, institution), floori(share(country, institution) * 100.0)]
 	if with_money and country.treasury < price(state, country, institution):
 		return "You need %d coins." % ceili(price(state, country, institution))
 	return ""
@@ -545,12 +596,18 @@ static func consciousness(state: GameState, country: Country) -> float:
 
 # --- Words ---
 
+static func people_word(state: GameState, institution: String) -> String:
+	return "coastal people" if is_coastal(state, institution) else "people"
+
+
 static func routes(state: GameState, country: Country, institution: String) -> Array[Dictionary]:
 	## Where a nation learns it from, the strongest first: {how, place, points}. points is what the nation as a whole gains in a year.
 	var sums := {}
 	var people := 0.0
 	var seen := {}
 	for province in country.provinces:
+		if not can_live_in(state, province.area, institution):
+			continue
 		var here := province.population()
 		people += here
 		seen[province.area] = seen.get(province.area, 0.0) + here
@@ -594,4 +651,10 @@ static func effect_text(state: GameState, country: Country, institution: String)
 		lines.append("Consciousness of everyone %+.1f." % entry.consciousness)
 	if entry.has("militancy"):
 		lines.append("Militancy of classes with seats in the assembly %+.1f, and of everyone else %+.1f." % [entry.militancy.with_vote, entry.militancy.without_vote])
+	var techs := PackedStringArray()
+	for tech: String in state.research_rules.techs:
+		if state.research_rules.techs[tech].get("institution", "") == institution and not state.research_rules.techs[tech].has("waits_for"):
+			techs.append(state.research_rules.techs[tech].name)
+	if not techs.is_empty():
+		lines.append("Opens research: %s." % ", ".join(techs).to_lower())
 	return "\n".join(lines)

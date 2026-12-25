@@ -40,7 +40,7 @@ func refresh() -> void:
 		return
 	var country: Country = state.countries[state.player]
 	var embracing: Dictionary = state.institution_rules.embracing
-	_shown.add_child(Style.wrapped("Institutions pass from area to area by land and by sea. Once %d%% of your people live with one, the state can embrace it for %s coins for each person who does not." % [
+	_shown.add_child(Style.wrapped("Institutions pass from area to area by land and by sea. Once %d%% of your people live with one, the state can embrace it for %s coins for each person who does not. Naval Thought counts coastal people only." % [
 		roundi(embracing.from * 100.0), String.num(embracing.price, 2)]))
 	var known: Array = state.institution_rules.institutions.keys().filter(func(id: String) -> bool: return state.began.has(id))
 	known.sort_custom(func(a: String, b: String) -> bool: return _rank(country, a) > _rank(country, b))
@@ -89,7 +89,7 @@ func _show(country: Country, institution: String) -> void:
 
 func _spread_text(country: Country, institution: String) -> String:
 	## Such as "31% of your people live with it. It comes from Karsholm by sea: +1.9 points a year."
-	var text := "%d%% of your people live with it." % floori(InstitutionMechanic.share(country, institution) * 100.0)
+	var text := "%d%% of your %s live with it." % [floori(InstitutionMechanic.share(country, institution) * 100.0), InstitutionMechanic.people_word(state, institution)]
 	if InstitutionMechanic.share(country, institution) >= 0.995:
 		return text
 	var routes := InstitutionMechanic.routes(state, country, institution)

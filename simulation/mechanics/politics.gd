@@ -111,7 +111,7 @@ static func groups_of(context: Dictionary, pop: Pop) -> Array[String]:
 	groups.append("state_faith" if pop.faith == context.country.faith else "other_faith")
 	if context.enslaved.has(pop.culture):
 		groups.append("kin_of_enslaved")
-	if pop.way != "" and pop.pop_class in WaysMechanic.rules(context.state, pop.way).classes:
+	if WaysMechanic.lives_by_it(context.state, pop):
 		groups.append(pop.way)
 	return groups
 

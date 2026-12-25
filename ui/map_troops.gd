@@ -13,6 +13,7 @@ const FRAME := 1.0 / 30.0      ## Seconds between drawings.
 const CELL := 10.0             ## Map units for one square of the grid that ships find their way on.
 const LEAP := 80.0             ## Map units. Anything that moves further at once is simply put there.
 const FIGURE_HEIGHT := 10.0    ## Of one man, in units of the drawings.
+const SHIP_PICTURES := {"war_boats": "warboat", "ship_of_the_line": "liner"}   ## Kind of warship -> picture. The rest look like frigates.
 
 var state: GameState
 var map: MapView
@@ -96,7 +97,7 @@ func _is_boxed(army: Dictionary, box: Rect2, ships_only: bool) -> bool:
 
 static func _is_fleet(army: Dictionary) -> bool:
 	## Warships. Soldiers aboard troopships are not.
-	return army.get("picture", "") == "frigate"
+	return army.has("warship")
 
 
 func _process(delta: float) -> void:
@@ -156,7 +157,7 @@ func _key_of(unit: ArmyUnit) -> String:
 		next = ",".join(unit.voyage)
 	elif not unit.route.is_empty():
 		next = unit.route[0]
-	return "%s|%d|%s|%s|%s|%d|%d|%s|%s" % [unit.country, unit.stack, _place_of(unit), next, ship, unit.days_left, unit.voyage_days if unit.at_sea else 0,
+	return "%s|%d|%s|%s|%s|%d|%d|%s|%s" % [unit.country + unit.type if ship and unit.stack == 0 else unit.country, unit.stack, _place_of(unit), next, ship, unit.days_left, unit.voyage_days if unit.at_sea else 0,
 		_inside(unit), unit.mustering > 0]
 
 
@@ -184,7 +185,7 @@ func _make_army(units: Array) -> Dictionary:
 			army.porters += unit.pop.size
 	var look := "rebel" if rising else "warrior" if state.countries[first.country].style == "native" else "soldier"
 	if ship:
-		_put_frigate(army, first)
+		_put_warship(army, first)
 	elif first.at_sea and first.tile != "" and not first.route.is_empty():
 		army.doing = "march"
 		army.picture = "troopship"
@@ -210,8 +211,9 @@ func _pace(army: Dictionary, days_left: int, whole: int) -> void:
 	army.a_day = 1.0 / whole
 
 
-func _put_frigate(army: Dictionary, unit: ArmyUnit) -> void:
-	army.picture = "frigate"
+func _put_warship(army: Dictionary, unit: ArmyUnit) -> void:
+	army.warship = unit.type
+	army.picture = SHIP_PICTURES.get(unit.type, "frigate")
 	if unit.voyage.is_empty():
 		var docked := unit.tile == "" or not unit.patrol and Seas.port(state, unit.province()) == unit.tile
 		army.to = PackedVector2Array([_anchor(unit.province()) if docked else map.tile_middle(unit.tile)])
@@ -435,7 +437,7 @@ func _draw_way(army: Dictionary, chosen: bool) -> void:
 		_lines.draw_dashed_line(_foot_of(army), map.to_screen(_anchor(unit.route[0])), Color(MapView.SEA_LANE, ink.a), 2.0, 8.0)
 	if not chosen:
 		return
-	if army.has("picture") and army.picture == "frigate":
+	if army.has("warship"):
 		for i in unit.voyage.size() - 1:
 			_dash(PackedVector2Array([map.tile_middle(unit.voyage[i]), map.tile_middle(unit.voyage[i + 1])]), 0.0, ink)
 		return
@@ -521,10 +523,10 @@ func _pose(army: Dictionary, i: int, unarmed: bool) -> String:
 
 func _draw_ships(army: Dictionary, foot: Vector2, high: float, color: Color) -> void:
 	var units: int = army.units.size()
-	var count := mini(units, 3) if army.picture == "frigate" else mini(1 + floori(army.men / 600.0), 3)
+	var count := mini(units, 3) if army.has("warship") else mini(1 + floori(army.men / 600.0), 3)
 	if map._zoom < FAR:
 		count = 1
-	var wide := high * 1.7
+	var wide := high * (2.3 if army.picture == "liner" else 1.7)
 	## A fleet follows its first ship along the same way, so that it keeps to the water.
 	var length := 0.0
 	for i in army.to.size() - 1:
@@ -559,7 +561,7 @@ func _draw_labels() -> void:
 		if not army.has("box") or not army.has("facing"):
 			continue
 		var words := Style.number(army.men)
-		if army.has("picture") and army.picture == "frigate":
+		if army.has("warship"):
 			words = "%d ship%s" % [army.units.size(), "" if army.units.size() == 1 else "s"]
 		var wide := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 10.0
 		var plate := Rect2((_foot_of(army) + Vector2(-wide / 2.0, _height() * (0.42 if army.has("picture") or army.doing == "garrison" else 0.3))).round(), Vector2(wide, 15.0))
