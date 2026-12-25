@@ -77,6 +77,8 @@ static func apply_losses(state: GameState) -> void:
 		var losses: float = rules.deaths_yearly / 12.0 + rules.monthly_loss_without_supply * shortage
 		if not unit.at_sea:
 			losses += state.provinces[unit.province()].outbreak_severity
+		if not state.wars.is_empty():
+			WarRecordMechanic.lose(state, unit.country, "hardship", unit.pop.size * (losses - rules.deaths_yearly / 12.0))
 		unit.pop.size *= 1.0 - losses
 		if unit.pop.size < rules.disband_below:
 			state.log_event(unit.country, "%s was too weak to continue and has disbanded." % unit.name)

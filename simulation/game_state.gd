@@ -73,6 +73,7 @@ var customs := {}        ## From data/customs.json.
 var war_rules := {}      ## From data/war.json.
 var wars := {}           ## id -> war. See WarMechanic.
 var next_war := 1
+var war_history: Array = []   ## Records of the wars that are over, oldest first. See WarRecordMechanic.
 var diplomacy_rules := {}   ## From data/diplomacy.json, with the types of clients.json among its pacts.
 var client_rules := {}      ## From data/clients.json.
 var former_nations := {}    ## Nations of the past, from data/former_nations.json.
@@ -264,12 +265,14 @@ func caste_law_in(country: String) -> Dictionary:
 	return laws.castes[countries[country].caste_law if country != "" else rules.stateless.caste_law]
 
 
-func log_event(country: String, text: String, kind := "routine", province := "", culture := "") -> void:
-	## kind is one of those in data/news.json. Land without a state has nobody to send the news to.
+func log_event(country: String, text: String, kind := "routine", province := "", culture := "", war := 0) -> void:
+	## kind is one of those in data/news.json. war: whose record it opens. Land without a state has nobody to send the news to.
 	if not countries.has(country):   ## Nor do rebels.
 		return
 	var events: Array[Dictionary] = countries[country].events
 	var event := {"date": calendar.text(), "text": text, "kind": kind, "province": province, "culture": culture}
+	if war != 0:
+		event.war = war
 	events.append(event)
 	if events.size() > NEWS_KEPT:
 		# Great events are remembered longer than routine ones.

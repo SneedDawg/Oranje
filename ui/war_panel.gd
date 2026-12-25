@@ -4,6 +4,9 @@ extends VBoxContainer
 ## stands with you, and lets you attack it. Orders go out through the "order" signal.
 
 signal order(action: Callable)
+signal war_chosen(id: int)
+
+const CONDUCT := {"spare": "Spare the people", "loot": "Loot", "captives": "Loot and take captives"}
 
 var state: GameState
 var country := ""
@@ -58,6 +61,7 @@ func _show_war(war: Dictionary) -> void:
 			parts.append("%s %+d" % [part if who == side else "%s: %s" % [state.countries[who].map_name, part.to_lower()], roundi(points[part] if who == side else -points[part])])
 	_wars.add_child(Style.wrapped("War score for %s: %+d of 100.%s" % ["your side" if ours else state.countries[side].name, roundi(score), " " + ", ".join(parts) + "." if not parts.is_empty() else ""],
 		Style.GOOD if score > 5.0 else Style.BAD if score < -5.0 else Style.TEXT))
+	_wars.add_child(WarsPage.open_button("Record of this war", war.id, war_chosen))
 	if not ours:
 		var problem := DiplomacyMechanic.mediation_problem(state, state.player, war)
 		var button := Style.button("Mediate an even peace", _give.bind(Commands.mediate.bind(state, state.player, war.id)))
@@ -65,6 +69,7 @@ func _show_war(war: Dictionary) -> void:
 		button.tooltip_text = problem
 		_wars.add_child(button)
 		return
+	_show_conduct(war)
 	if WarMechanic.leads(war, state.player):
 		_show_help(war)
 		_show_offer(war)
@@ -73,6 +78,47 @@ func _show_war(war: Dictionary) -> void:
 		_wars.add_child(Style.wrapped("%s leads your side and makes the peace." % state.countries[WarMechanic.leader(war, state.player)].name))
 		var leave := Style.button("Make your own peace. Trust -%d" % state.diplomacy_rules.trust.left_war, _give.bind(Commands.leave_war.bind(state, state.player, war.id)))
 		_wars.add_child(Style.seal(leave))
+
+
+func _show_conduct(war: Dictionary) -> void:
+	## One order for the whole war: what your soldiers do to the people of enemy land.
+	_wars.add_child(Style.label("Your soldiers on enemy land", Style.QUIET))
+	var now := LootingMechanic.order_of(war, state.player)
+	var row := HFlowContainer.new()
+	for conduct: String in LootingMechanic.ORDERS:
+		var problem := LootingMechanic.problem(state, state.player, conduct)
+		var button := Style.small(Style.button(CONDUCT[conduct], _give.bind(Commands.set_conduct.bind(state, state.player, war.id, conduct))))
+		button.toggle_mode = true
+		button.button_pressed = conduct == now
+		button.disabled = problem != ""
+		button.tooltip_text = problem if problem != "" else _conduct_text(war, conduct)
+		row.add_child(button)
+	_wars.add_child(row)
+	_wars.add_child(Style.wrapped(_conduct_text(war, now)))
+
+
+func _conduct_text(war: Dictionary, conduct: String) -> String:
+	var rules: Dictionary = state.war_rules.looting
+	if conduct == "spare":
+		return "They leave people and their coins alone. They still take the food that your supply lines do not bring."
+	var text := "In a month, 1 soldier for every %d people strips a place: %d%% of its coins go to your treasury, %d%% of its people are killed" % [roundi(1.0 / rules.soldiers_per_inhabitant), roundi(rules.savings * 100.0), roundi(rules.dead * 100.0)]
+	if conduct == "captives":
+		text += " and %d%% are taken as slaves" % roundi(rules.captives_taken * 100.0)
+	text += ". Militancy there +%d. A place recovers over %d years." % [rules[conduct].militancy, rules.recovers_years]
+	var enemy: Country = state.countries[WarMechanic.foe(war, state.player)]
+	var place: Province = state.provinces.get(enemy.capital)
+	if place == null or place.owner != enemy.id:
+		if enemy.provinces.is_empty():
+			return text
+		place = enemy.provinces[0]
+	if conduct == "captives" and LootingMechanic.done(state, state.countries[state.player], place, conduct) != "captives":
+		text += " Your own people and their kin are never taken, so nobody in %s would be." % place.name
+	var costs := LootingMechanic.infamy(state, state.player, place, conduct)
+	var ids := costs.keys().filter(func(id: String) -> bool: return costs[id] >= 0.5)
+	ids.sort_custom(func(a: String, b: String) -> bool: return costs[a] > costs[b])
+	var parts := ids.map(func(id: String) -> String: return "%s -%d" % [state.countries[id].map_name, roundi(costs[id])])
+	return text + " Infamy lowers your standing for each place stripped. For a place like %s: %s. At most -%d with one nation, fading over %d years." % [
+		place.name, ", ".join(parts) if not parts.is_empty() else "nobody minds", rules.infamy_most, state.diplomacy_rules.standing.memory_years]
 
 
 func _give(action: Callable) -> void:

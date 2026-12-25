@@ -19,6 +19,7 @@ static func run(state: GameState, country: Country, ruler: Dictionary, yearly: b
 	_order_ships(state, country, wars)
 	_order_army(state, country, wars)
 	for war in wars:
+		Commands.set_conduct(state, country.id, war.id, LootingMechanic.choose(state, country, war))
 		if state.wars.has(war.id):
 			_seek_peace(state, country, war)
 

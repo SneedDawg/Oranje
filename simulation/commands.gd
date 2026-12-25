@@ -1204,6 +1204,17 @@ static func declare_war(state: GameState, country: String, other: String, aim: S
 	return ""
 
 
+static func set_conduct(state: GameState, country: String, war_id: int, conduct: String) -> String:
+	## How its soldiers treat the people of enemy land in one war: spare, loot or captives. See LootingMechanic.
+	var war: Dictionary = state.wars.get(war_id, {})
+	if war.is_empty() or WarMechanic.side_of(war, country) == "" or not conduct in LootingMechanic.ORDERS:
+		return "You are not in that war."
+	var problem := LootingMechanic.problem(state, country, conduct)
+	if problem == "":
+		war.get_or_add("conduct", {})[country] = conduct
+	return problem
+
+
 static func offer_peace(state: GameState, country: String, war_id: int, terms: Dictionary) -> String:
 	## Ends the war at once if the terms can be imposed or the other side agrees. A player is asked. See PeaceMechanic.
 	var war: Dictionary = state.wars.get(war_id, {})

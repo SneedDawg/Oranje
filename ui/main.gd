@@ -29,6 +29,7 @@ var _nations := NationsPanel.new()
 var _pop_window := PopWindow.new()
 var _ledger := LedgerWindow.new()
 var _battle_window := BattleWindow.new()
+var _war_window := WarWindow.new()
 var _date := Style.label("", Style.LIGHT)
 var _treasury := Style.label("", Style.LIGHT)
 var _population := Style.label("", Style.LIGHT)
@@ -69,7 +70,7 @@ func _ready() -> void:
 	_saved_date = state.calendar.text()
 	_guided = state.player
 	simulation = Simulation.new(state)
-	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _pop_window, _ledger, _battle_window]:
+	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _pop_window, _ledger, _battle_window, _war_window]:
 		panel.state = state
 	_map.setup()
 	_news_settings.setup()
@@ -141,6 +142,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_pop_window.hide()
 		_ledger.hide()
 		_battle_window.hide()
+		_war_window.hide()
+		_mark_battles({})
 	elif event.keycode == KEY_L:
 		_toggle_ledger()
 	elif event.keycode == KEY_G:
@@ -176,6 +179,7 @@ func _build_layout() -> void:
 	over_map.mouse_filter = MOUSE_FILTER_IGNORE
 	over_map.add_child(_ledger)
 	over_map.add_child(_pop_window)
+	over_map.add_child(_war_window)
 	add_child(over_map)
 	add_child(over_everything)
 	_music_panel.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
@@ -185,7 +189,7 @@ func _build_layout() -> void:
 	add_child(_music_panel)
 	_music_panel.setup(Music.player(get_tree()))
 	_music_panel.setup_sounds(Sounds.player(get_tree()))
-	for window: Control in [_ledger, _pop_window, _saves, _music_panel, _news_settings]:
+	for window: Control in [_ledger, _pop_window, _war_window, _saves, _music_panel, _news_settings]:
 		Sounds.watch(window)
 	Sounds.watch(_notices, "news")
 	Sounds.watch(_battle_window, "battle")
@@ -350,6 +354,7 @@ func _connect_panels() -> void:
 		if _picking_land():
 			_nations.clients.toggle(id)
 			return
+		_mark_battles({})
 		_select_province(id)
 		_open(_province_panel))
 	_map.tile_clicked.connect(func(tile: String) -> void:
@@ -417,6 +422,18 @@ func _connect_panels() -> void:
 	_province_panel.ledger_opened.connect(func(id: String) -> void: _open_ledger(state.provinces[id].owner, id))
 	_state_panel.ledger_opened.connect(func() -> void: _open_ledger(state.player))
 	_pop_window.culture_chosen.connect(_show_people)
+	_encyclopedia.war_chosen.connect(_open_war)
+	_nations.war_chosen.connect(_open_war)
+	_war_window.place_chosen.connect(func(id: String) -> void:
+		_war_window.hide()
+		_show_place(id))
+	_war_window.battles_wanted.connect(func(provinces: Dictionary) -> void:
+		_war_window.hide()
+		_mark_battles(provinces)
+		_map.look_at_province(provinces.keys()[0]))
+	_war_window.visibility_changed.connect(func() -> void:   ## Closing the record of a war that has just ended lets the game go on.
+		if not _war_window.visible and _paused_by_notice and not _notices.visible:
+			_set_paused(false))
 	_laws_panel.province_chosen.connect(func(id: String) -> void:
 		_select_province(id)
 		_map.look_at_province(id)
@@ -458,6 +475,7 @@ func _open(panel: Control) -> void:
 
 func _open_pop(id: int) -> void:
 	_ledger.hide()
+	_war_window.hide()
 	_pop_window.open(id)
 
 
@@ -467,8 +485,21 @@ func _open_battle(province: String) -> void:
 	_battle_window.open(province, _map.middle_of(state.provinces[province]).x < _map.size.x / 2.0)
 
 
+func _open_war(id: int) -> void:
+	_pop_window.hide()
+	_ledger.hide()
+	_war_window.open(id)
+
+
+func _mark_battles(provinces: Dictionary) -> void:
+	if _map.marked != provinces and not _picking_land():
+		_map.marked = provinces
+		_map.refresh()
+
+
 func _open_ledger(country: String, province := "") -> void:
 	_pop_window.hide()
+	_war_window.hide()
 	_ledger.open(country, province)
 
 
@@ -677,7 +708,7 @@ func _show_news() -> void:
 	for i in _listed.size():
 		var event := _listed[i]
 		var line := "%s: %s" % [event.date, event.text.replace("[", "[lb]")]
-		if event.get("province", "") != "" or event.get("culture", "") != "":
+		if event.get("province", "") != "" or event.get("culture", "") != "" or event.has("war"):
 			line = "[url=%d]%s[/url]" % [i, line]
 		var kind: Dictionary = state.news.get(event.get("kind", ""), state.news.routine)
 		lines.append("[color=#%s]%s[/color]" % [Style.on_paper(Color(kind.color)).to_html(false), line])
@@ -688,30 +719,39 @@ func _show_notices() -> void:
 	## Takes the news that has come in since last time and shows what the player asked to be told of.
 	var fresh: Array[Dictionary] = []
 	var stop := false
+	var ended := 0   ## A war of the player that has just ended. Its record is shown instead of a card.
 	for event in state.notices:
 		var setting := _news_settings.setting(event.kind)
 		if setting in ["pause", "show"]:
-			fresh.append(event)
+			if event.kind == "peace" and event.has("war") and not WarRecordMechanic.is_quiet(WarRecordMechanic.find(state, event.war)):
+				ended = event.war
+			else:
+				fresh.append(event)
 			stop = stop or setting == "pause"
 	state.notices.clear()
-	if fresh.is_empty():
+	if fresh.is_empty() and ended == 0:
 		return
 	if stop and not paused:
 		_set_paused(true)
 		_paused_by_notice = true
 		_message.text = "Paused by the news. Close the card to continue."
 	_notices.stopped_game = _paused_by_notice
-	_notices.add(fresh)
+	if not fresh.is_empty():
+		_notices.add(fresh)
+	if ended != 0:
+		_open_war(ended)
 
 
 func _on_notices_finished(stay_paused: bool) -> void:
-	if _paused_by_notice:
+	if _paused_by_notice and (stay_paused or not _war_window.visible):   ## Otherwise the record of the war is still to be read.
 		_set_paused(stay_paused)
 
 
 func _open_news(meta: Variant) -> void:
 	var event := _listed[int(meta)]
-	if event.province != "":
+	if event.has("war"):
+		_open_war(event.war)
+	elif event.province != "":
 		_show_place(event.province)
 	else:
 		_show_people(event.culture)
@@ -762,3 +802,4 @@ func _refresh_panels() -> void:
 func _refresh_windows() -> void:
 	_pop_window.refresh()
 	_ledger.refresh()
+	_war_window.refresh()

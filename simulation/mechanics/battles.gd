@@ -1,7 +1,7 @@
 class_name BattleMechanic
 extends RefCounted
 ## Fighting on land, day by day, and the occupation of provinces. Numbers are in data/war.json.
-## GameState.battles: province -> {country: {men, lost}} while a battle lasts.
+## GameState.battles: province -> {country: {men, lost, fled, days, start, day}} while a battle lasts.
 
 
 static func run_day(state: GameState) -> void:
@@ -25,6 +25,7 @@ static func run_day(state: GameState) -> void:
 		if not fighting.has(id):
 			_finish(state, state.provinces[id])
 	_occupy(state, here, inside, fighting)
+	LootingMechanic.run_day(state)
 	_rest(state, fighting)
 	FortMechanic.run_day(state)
 
@@ -99,6 +100,7 @@ static func _fight(state: GameState, province: Province, sides: Dictionary) -> b
 			opposed[country] += power[foe]
 	var battle: Dictionary = state.battles.get_or_add(province.id, {})
 	var repelled := false
+	var killed := 0.0
 	for country: String in sides:
 		if foes[country].is_empty():
 			continue
@@ -116,9 +118,12 @@ static func _fight(state: GameState, province: Province, sides: Dictionary) -> b
 			unit.pop.size *= 1.0 - deaths
 			unit.morale = clampf(unit.morale - share * rules.morale_daily, 0.0, 1.0)
 			morale += unit.morale * unit.pop.size
-		var record: Dictionary = battle.get_or_add(country, {"men": 0.0, "lost": 0.0, "fled": false})
+		var record: Dictionary = battle.get_or_add(country, {"men": 0.0, "lost": 0.0, "fled": false, "days": 0, "start": state.calendar.text(), "day": WarRecordMechanic.today(state)})
+		record.days = record.get("days", 0) + 1
 		record.men = maxf(record.men, men + record.lost)
 		record.lost += lost
+		killed += lost
+		WarRecordMechanic.lose_to(state, country, foes[country][0], "battle", lost)
 		if province.storm_by != "":
 			record.assault = true
 		WarMechanic.note_losses(state, country, foes[country], lost / 100.0 * state.war_rules.score.per_100_dead)
@@ -134,6 +139,8 @@ static func _fight(state: GameState, province: Province, sides: Dictionary) -> b
 				_retreat(state, province, sides[country])
 	if repelled:
 		province.storm_by = ""
+	if not state.wars.is_empty():
+		WarRecordMechanic.fighting_nearby(state, province, killed, sides.keys())
 	return true
 
 
@@ -156,6 +163,13 @@ static func _retreat(state: GameState, province: Province, units: Array) -> void
 	for unit: ArmyUnit in units:
 		if best == "" or unit.mustering > 0:
 			state.log_event(country, "%s was surrounded in %s and has laid down its arms." % [unit.name, province.name], "battle", province.id)
+			var record: Dictionary = state.battles.get(province.id, {}).get(country, {})
+			if not record.is_empty():
+				record.captured = record.get("captured", 0.0) + unit.pop.size
+				for foe: String in state.battles[province.id]:
+					if WarMechanic.at_war(state, country, foe):
+						WarRecordMechanic.lose_to(state, country, foe, "captured", unit.pop.size)
+						break
 			state.units.erase(unit.id)
 			continue
 		unit.route = [best] as Array[String]
@@ -169,12 +183,14 @@ static func _finish(state: GameState, province: Province) -> void:
 	var battle: Dictionary = state.battles[province.id]
 	state.battles.erase(province.id)
 	province.storm_by = ""
+	WarRecordMechanic.note_battle(state, province, battle)
 	if RevoltMechanic.after_battle(state, province, battle):
 		return
 	var words: Array[String] = []
 	var winner := ""
+	var decided := battle.values().any(func(record: Dictionary) -> bool: return record.fled)   ## Peace can end a battle that nobody has won.
 	for country: String in battle:
-		if not battle[country].fled:
+		if decided and not battle[country].fled:
 			winner = country
 		words.append("%s lost %d of %d men" % [_side_name(state, country), roundi(battle[country].lost), roundi(battle[country].men)])
 	var assault := battle.values().any(func(record: Dictionary) -> bool: return record.has("assault"))
@@ -184,6 +200,14 @@ static func _finish(state: GameState, province: Province) -> void:
 		state.log_event(country, text, "battle", province.id)
 	if not battle.has(state.player) and not battle.keys().any(RevoltMechanic.is_rising):
 		state.log_event(state.player, text, "war_abroad", province.id)
+
+
+static func break_off(state: GameState, ours: Array, theirs: Array) -> void:
+	## Peace between two sides ends their battles, which then still count for the war.
+	for id: String in state.battles.keys():
+		var fighting: Array = state.battles[id].keys()
+		if fighting.any(func(country: String) -> bool: return country in ours) and fighting.any(func(country: String) -> bool: return country in theirs):
+			_finish(state, state.provinces[id])
 
 
 static func _side_name(state: GameState, country: String) -> String:
@@ -245,6 +269,7 @@ static func _take(state: GameState, province: Province, country: String) -> void
 		province.occupier = ""
 		province.control = province.control_before * state.war_rules.occupation.control_left
 	else:
+		WarRecordMechanic.reach(state, WarMechanic.between(state, country, before), province)
 		if province.occupier == "":
 			province.control_before = province.control
 		province.occupier = country

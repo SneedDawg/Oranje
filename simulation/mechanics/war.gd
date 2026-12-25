@@ -1,7 +1,8 @@
 class_name WarMechanic
 extends RefCounted
 ## Who is at war, for what, and how the war stands. Fighting is in battles.gd and navy.gd, and peace in peace.gd.
-## GameState.wars: id -> {id, attacker, defender, attackers, defenders, aim, province, unjust, broke_truce, since, held, tally, offer}.
+## GameState.wars: id -> {id, attacker, defender, attackers, defenders, aim, province, unjust, broke_truce, since, held, tally, offer,
+## record, conduct}. record is what goes into the history, see WarRecordMechanic. conduct: country -> how its army treats enemy land, see LootingMechanic.
 ## attacker and defender lead their sides and make the peace. attackers and defenders list everyone, leaders first.
 ## aim is "province" or "payment". tally: country -> points from battles and ships. offer: {from, terms, month}. See PeaceMechanic.
 
@@ -159,6 +160,7 @@ static func begin(state: GameState, country: String, other: String, aim: String,
 		"since": PoliticsMechanic.months(state), "held": 0, "tally": {country: 0.0, other: 0.0}, "offer": {}}
 	state.next_war += 1
 	state.wars[war.id] = war
+	WarRecordMechanic.open(state, war)
 	for pair: Array in [[country, other], [other, country]]:   ## People who share the enemy's nation see their chance.
 		RevoltMechanic.spark(state, state.countries[pair[0]], "national", state.countries[pair[1]].first_people)
 	state.sea_days.clear()
@@ -181,6 +183,7 @@ static func join(state: GameState, war: Dictionary, country: String, side: Strin
 	var enemies: Array = war.defenders if side == "attackers" else war.attackers
 	war[side].append(country)
 	war.tally[country] = 0.0
+	WarRecordMechanic.add(state, war, country, side)
 	state.sea_days.clear()
 	for enemy: String in enemies:
 		_meet(state, country, enemy)
@@ -199,11 +202,12 @@ static func aim_text(state: GameState, war: Dictionary) -> String:
 	return state.provinces[war.province].name if war.aim == "province" else "its freedom" if war.aim == "freedom" else "a payment"
 
 
-static func tell(state: GameState, war: Dictionary, text: String, kind: String, province := "") -> void:
+static func tell(state: GameState, war: Dictionary, text: String, kind: String, province := "", record := 0) -> void:
+	## record: the war whose record a click on the news opens.
 	for id: String in war.attackers + war.defenders:
-		state.log_event(id, text, kind, province)
+		state.log_event(id, text, kind, province, "", record)
 	if side_of(war, state.player) == "":
-		state.log_event(state.player, text, "war_abroad", province)
+		state.log_event(state.player, text, "war_abroad", province, "", record)
 
 
 # --- How it stands ---

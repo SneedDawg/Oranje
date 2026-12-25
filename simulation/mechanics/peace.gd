@@ -388,6 +388,9 @@ static func end(state: GameState, war: Dictionary, terms: Dictionary) -> void:
 	var text := "%s and %s have made peace: %s. The truce lasts %d years." % [state.countries[war.attacker].name, state.countries[war.defender].name, terms_text(state, terms), years]
 	var freely: bool = terms.winner != "" and WarMechanic.score(state, war, terms.winner) < state.war_rules.peace.imposed_at
 	var costs: Array = terms.demands.map(func(demand: Dictionary) -> int: return cost(state, war, terms.winner, demand))
+	BattleMechanic.break_off(state, war.attackers, war.defenders)
+	LootingMechanic.settle(state, war)
+	WarRecordMechanic.close(state, war, terms_text(state, terms))
 	state.wars.erase(war.id)
 	_give_all_back(state, war.attackers, war.defenders)
 	for demand: Dictionary in terms.demands:
@@ -401,7 +404,7 @@ static func end(state: GameState, war: Dictionary, terms: Dictionary) -> void:
 			DiplomacyMechanic.alarm(state, terms.winner, terms.demands[i].from, costs[i])
 	_make_truces(state, war.attackers, war.defenders, years)
 	_go_home(state, war.attackers + war.defenders)
-	WarMechanic.tell(state, war, text, "peace", war.province if war.province != "" else String(state.countries[war.defender].capital))
+	WarMechanic.tell(state, war, text, "peace", war.province if war.province != "" else String(state.countries[war.defender].capital), war.id)
 
 
 static func leave(state: GameState, war: Dictionary, country: String) -> void:
@@ -409,6 +412,8 @@ static func leave(state: GameState, war: Dictionary, country: String) -> void:
 	var enemies := WarMechanic.foes(war, country)
 	var side := WarMechanic.side_of(war, country)
 	WarMechanic.tell(state, war, "%s has left the war and made its own peace." % state.countries[country].name, "peace", String(state.countries[country].capital))
+	BattleMechanic.break_off(state, [country], enemies)
+	LootingMechanic.settle(state, war)
 	war[side].erase(country)
 	_give_all_back(state, [country], enemies)
 	_make_truces(state, [country], enemies, int(state.war_rules.peace.truce_years))
