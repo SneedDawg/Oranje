@@ -75,12 +75,16 @@ static func rules_of(state: GameState, project: Dictionary) -> Dictionary:
 static func call_up(state: GameState) -> void:
 	## Before the month's work: buys materials and takes crews out of the workforce.
 	for country: Country in state.countries.values():
+		var sites: Array[Province] = []
 		for province in country.provinces:
 			for pop in province.pops:
 				pop.crew_share = 0.0
 			if not province.public_work.is_empty():
 				_buy_goods(state, country, province, province.public_work)
-				_hire(state, country, province)
+				sites.append(province)
+		StateSlaveryMechanic.send_gangs(state, country, sites)
+		for province in sites:
+			_hire(state, country, province)
 
 
 static func pay_crews(state: GameState) -> void:
@@ -92,7 +96,7 @@ static func pay_crews(state: GameState) -> void:
 				continue
 			var workers := 0.0
 			for pop in province.pops:
-				if pop.crew_share > 0.0:
+				if pop.crew_share > 0.0 and not SlaveryMechanic.is_owned(state, pop):
 					workers += pop.size * pop.crew_share
 					if pop.job == "":
 						pop.income *= 1.0 - pop.crew_share
@@ -100,8 +104,8 @@ static func pay_crews(state: GameState) -> void:
 			if province.public_work.kind != "land":
 				country.note_money("Public works", -workers * wage)
 			province.public_work.months += 1
-			province.public_work.crew = workers
-			province.public_work.labour -= workers * country.effect("crews")
+			province.public_work.crew = workers + province.public_work.get("gangs", 0.0)
+			province.public_work.labour -= (workers + province.public_work.get("gang_labour", 0.0)) * country.effect("crews")
 			if province.public_work.labour <= 0.5:
 				_finish(state, country, province)
 
@@ -234,10 +238,15 @@ static func labour_possible(state: GameState, project: Dictionary) -> float:
 	return maxf(0.0, project.labour - project.labour_total * (1.0 - delivered))
 
 
+static func places_left(state: GameState, project: Dictionary) -> float:
+	## Crews it can still use this month, next to the gangs of the state that are already there.
+	return maxf(0.0, minf(labour_possible(state, project) - project.get("gang_labour", 0.0), rules_of(state, project).most_workers - project.get("gangs", 0.0)))
+
+
 static func _hire(state: GameState, country: Country, province: Province) -> void:
 	var crews: Dictionary = state.public_works.crews
 	var project := province.public_work
-	var wanted: float = minf(labour_possible(state, project), rules_of(state, project).most_workers)
+	var wanted := places_left(state, project)
 	if project.kind != "land":
 		wanted = minf(wanted, maxf(0.0, country.treasury) / crews.wage)
 	# Those without a job first, then each class in turn. Each pop sends the same share.

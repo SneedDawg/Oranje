@@ -1,8 +1,10 @@
 class_name SlaveryMechanic
 extends RefCounted
-## Some peoples are held as property by gentry. Every enslaved pop has one owner, a gentry pop in the same
+## Some peoples are held as property by gentry or by the state (see StateSlaveryMechanic). Every other enslaved pop has one owner, a gentry pop in the same
 ## province, and never moves unless its owner does. The owner decides its work, keeps what the work earns,
 ## and has to feed and clothe it. Buying and selling is in SlaveTradeMechanic. See "slavery" in laws.json and "owned" in classes.json.
+
+const STATE := -1   ## Pop.owner of people the state holds.
 
 
 static func is_owned(state: GameState, pop: Pop) -> bool:
@@ -12,6 +14,11 @@ static func is_owned(state: GameState, pop: Pop) -> bool:
 static func is_allowed(state: GameState, country: String) -> bool:
 	## Land without a state has no owners.
 	return country != "" and state.laws.slavery[state.countries[country].slavery_law].allowed
+
+
+static func may_own(state: GameState, country: Country, who: String) -> bool:
+	## who: gentry or state.
+	return is_allowed(state, country.id) and state.laws.slave_owners[country.slave_owners_law].owners.has(who)
 
 
 static func is_allowed_in(state: GameState, province: Province) -> bool:
@@ -35,7 +42,7 @@ static func ban_anger(state: GameState, province: Province) -> float:
 
 static func anger_over_bans(state: GameState, province: Province) -> float:
 	## Gentry mind a ban where they live, and one next door a little, because that is where they would settle next.
-	if not is_allowed(state, province.owner):
+	if not is_allowed(state, province.owner) or not may_own(state, state.countries[province.owner], "gentry"):
 		return 0.0
 	if province.no_slavery:
 		return ban_anger(state, province)
@@ -54,7 +61,7 @@ static func ban_cost(state: GameState, province: Province) -> float:
 
 static func ban_points(state: GameState, country: Country) -> float:
 	## What all bans together take from the satisfaction of the gentry. 0 or below.
-	if not is_allowed(state, country.id):
+	if not may_own(state, country, "gentry"):
 		return 0.0
 	var points := 0.0
 	for province in country.provinces:
@@ -78,7 +85,12 @@ static func people_of(state: GameState, owner: Pop) -> Array[Pop]:
 static func run(state: GameState) -> void:
 	## Frees people where the law does not allow slavery. Where an owner has died out, an heir takes over.
 	for province: Province in state.provinces.values():
-		var owners := {}
+		var by_gentry := true
+		var by_state := false
+		if province.owner != "":
+			by_gentry = may_own(state, state.countries[province.owner], "gentry")
+			by_state = may_own(state, state.countries[province.owner], "state")
+		var owners := {STATE: true} if by_state else {}
 		for pop in province.pops:
 			if pop.pop_class == "gentry":
 				owners[pop.id] = true
@@ -87,6 +99,8 @@ static func run(state: GameState) -> void:
 				continue
 			if not is_allowed_in(state, province):
 				set_free(state, pop)
+			elif by_state and not by_gentry and pop.owner != STATE:   ## Newly conquered land, for one.
+				pop.owner = STATE
 			elif not owners.has(pop.owner) and pop.revolt == 0:
 				_find_heir(state, province, pop)
 			else:
@@ -115,11 +129,11 @@ static func free_everyone(state: GameState, country: String) -> void:
 
 
 static func compensation(state: GameState, country: String) -> float:
-	## What it would cost to pay every owner.
+	## What it would cost to pay every owner. The state does not pay itself.
 	var people := 0.0
 	for province in state.provinces_of(country):
 		for pop in province.pops:
-			if is_owned(state, pop):
+			if pop.owner > 0:
 				people += pop.size
 	return people * state.rules.slavery.compensation_per_person
 
@@ -154,6 +168,8 @@ static func _buy_freedom(state: GameState, province: Province, pop: Pop) -> void
 static func redeem(state: GameState, province: Province, pop: Pop, people: float) -> void:
 	## Frees some or all of a pop. The owner gets the price, which the caller has already taken from whoever pays it.
 	people = minf(people, pop.size)
+	if pop.owner == STATE:
+		state.countries[province.owner].note_money("Freedom bought", people * state.rules.slavery.price_of_freedom)
 	for other in province.pops:
 		if other.id == pop.owner:
 			other.savings += people * state.rules.slavery.price_of_freedom / other.size
@@ -250,7 +266,7 @@ static func settle_estates(state: GameState, country: Country) -> void:
 		for pop in province.pops:
 			if is_owned(state, pop) and pop.revolt != 0:
 				pop.income = MarketMechanic.cost_at(state, province, state.classes[pop.pop_class].needs.food)   ## They eat what they seize.
-			elif is_owned(state, pop):
+			elif is_owned(state, pop) and pop.owner != STATE:
 				held.get_or_add(pop.owner, []).append(pop)
 		if held.is_empty():
 			continue

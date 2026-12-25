@@ -232,6 +232,8 @@ static func awareness(state: GameState, pop: Pop, town: float, free_land_nearby:
 	level += ClerisyMechanic.awareness(state, pop) + LawEffectMechanic.awareness(state, pop) + LiteracyMechanic.awareness(state, pop)
 	if pop.veteran:
 		level += rules.veteran_awareness
+	if pop.owner == SlaveryMechanic.STATE:   ## Gangs from many estates work side by side.
+		level += state.rules.slavery.state_awareness
 	if free_land_nearby and SlaveryMechanic.is_owned(state, pop):
 		level += rules.free_land_awareness
 	return clampf(level, 0.0, MOST)

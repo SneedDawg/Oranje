@@ -1873,6 +1873,21 @@ func test_ending_slavery_frees_everyone() -> void:
 	_check(pops[1].owner == 0, "changing the law back enslaved someone")
 
 
+func test_the_state_can_own_people() -> void:
+	var state := _new_game()
+	var pops := _estate(state, 3)
+	var player := _player(state)
+	Commands.set_slave_owners_law(state, "merrow", "state")
+	_check(range(1, pops.size()).all(func(i: int) -> bool: return pops[i].owner == SlaveryMechanic.STATE), "the state did not take them")
+	SlaveryMechanic.run(state)
+	_check(StateSlaveryMechanic.held(player) >= 300.0, "the state lost people")
+	_check(SlaveryMechanic.compensation(state, "merrow") == 0.0, "the state would pay itself")
+	WorkMechanic.run(state)
+	_check(player.budget.get("Keep of enslaved people", 0.0) < 0.0, "the treasury does not feed them")
+	Commands.set_slave_owners_law(state, "merrow", "gentry")
+	_check(StateSlaveryMechanic.held(player) == 0.0 and pops[1].owner > 0, "they were not sold back")
+
+
 func test_forbidden_ground_frees_people_who_reach_it() -> void:
 	var state := _whole_world()
 	var pops := _estate(state, 1)

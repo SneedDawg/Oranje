@@ -36,12 +36,14 @@ static func kept_law(state: GameState, country: Country, kind: String) -> String
 
 
 static func problem_with_law(state: GameState, country: Country, kind: String, law: String) -> String:
-	## Why this country can never have this setting, however it is changed.
+	## Why this country cannot have this setting, however it is changed.
 	var kept := kept_law(state, country, kind)
 	if kept != "" and law != kept:
 		return state.laws.societies[country.society].why
 	if kept == "" and state.laws[kind][law].get("by_custom", false):
 		return "Only a society that lives by custom has this law."
+	if kind == "slave_owners" and law == "gentry" and country.slave_owners_law != law and StateSlaveryMechanic.months_barred(state, country) > 0:
+		return "The state took people without paying. It cannot sell them back for another %d months." % StateSlaveryMechanic.months_barred(state, country)
 	var institution: String = state.laws[kind][law].get("needs_institution", "")
 	if institution != "" and not country.embraced.has(institution) and current(state, country, kind) != law:
 		return "Your state must first embrace %s. See the Learning tab." % InstitutionMechanic.about(state, institution).name.to_lower()

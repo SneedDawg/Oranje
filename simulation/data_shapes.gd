@@ -32,7 +32,7 @@ const ENTRIES := {
 		"pay_per_man": "number 0", "description": "text", "carries?": "amounts", "harbour?": "whole 0 3", "muster_days?": "whole 0", "goods?": "amounts", "fights?": "number 0"}},
 	"countries.json": {"countries": {"name": "text", "capital": "text", "map_name": "any_text", "color": "color", "treasury": "number 0", "tax": "number 0 1",
 		"land_law": "text", "border_law": "text", "meeting_law": "text", "rank_law": "text", "press_law": "text", "trade_law": "text", "faith_law": "text", "peoples_law": "text", "marriage_law": "text", "caste_law": "text",
-		"slavery_law": "text", "slave_trade_law": "text", "immigration_law": "text", "tariff": "text", "first_people": "any_text", "style": "one_of native|colonizer",
+		"slavery_law": "text", "slave_trade_law": "text", "slave_owners_law": "text", "immigration_law": "text", "tariff": "text", "first_people": "any_text", "style": "one_of native|colonizer",
 		"ruler": "text", "assembly?": "object", "privileges?": "object", "homeland?": "yes_no", "beliefs?": "object", "taxes?": "amounts", "customs?": "texts",
 		"society?": "text", "learning?": "text"}},
 	"provinces.json": {"provinces": {"name": "text", "number": "whole 0 32510", "area": "text", "ground": "text", "owner": "any_text", "center": "spot", "description": "any_text",
@@ -83,7 +83,7 @@ const ENTRIES := {
 	"settling.json": {"answers": {"settlers_die": "number", "natives_die": "number", "go_home": "number", "trust": "number", "price": "number", "quarrel": "number", "militancy": "number"}},
 }
 ## Laws hold many settings of their own, so only what every law of a kind needs is checked.
-const LAWS := {"marriage": ["mixing"], "peoples": ["primary"], "castes": [], "slavery": [], "slave_trade": [], "immigration": [], "faith": ["conversion", "arrivals"], "rank": [], "press": [], "trade": ["pushes_away", "advantage"],
+const LAWS := {"marriage": ["mixing"], "peoples": ["primary"], "castes": [], "slavery": [], "slave_trade": [], "slave_owners": [], "immigration": [], "faith": ["conversion", "arrivals"], "rank": [], "press": [], "trade": ["pushes_away", "advantage"],
 	"meetings": ["years", "control"], "land": ["clearing", "improving", "wanted_spare"], "border": ["leaves", "trust", "quarrels"]}
 
 ## Conditions of events and decisions.

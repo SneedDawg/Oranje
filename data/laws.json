@@ -31,6 +31,12 @@
     "taxed": {"name": "Taxed", "duty": 10, "description": "Gentry may buy captives, and pay the state 10 coins for each one landed. Fewer are bought."},
     "banned": {"name": "Banned", "price": 2, "gets_through": 0.33, "description": "Ships may not land captives. Some are smuggled in at about twice the price. People already held stay enslaved, and owners may still sell them to each other."}
   },
+  "slave_owners_help": "Who may hold people as property, where the slavery law allows it at all. owners: gentry, state or both. How the state works, houses and buys people is under slavery in rules.json, and the code is in state_slavery.gd.",
+  "slave_owners": {
+    "gentry": {"name": "Gentry", "owners": ["gentry"], "description": "Only gentry may hold people as property. Anyone the state holds is sold to them."},
+    "both": {"name": "Gentry and the state", "owners": ["gentry", "state"], "description": "Gentry keep the people they hold, and the state may buy its own."},
+    "state": {"name": "The state", "owners": ["state"], "description": "Only the state may hold people as property. It takes everyone the gentry hold, paid for or not."}
+  },
   "immigration_help": "Who may settle from abroad. welcomes: nobody, kindred or anyone. kindred_within: how different from the first people (0 to 1, see cultures.json) still counts as kindred. Any people that already lives in the country also counts.",
   "immigration": {
     "closed": {"name": "Closed", "welcomes": "nobody", "description": "Nobody from abroad may settle here."},
@@ -103,11 +109,19 @@
     "marriage": {"name": "Marriage", "field": "marriage_law", "cause": "national"},
     "castes": {"name": "Mixed ancestry", "field": "caste_law", "cause": "national"},
     "slavery": {"name": "Slavery", "field": "slavery_law"},
+    "slave_owners": {"name": "Ownership of enslaved people", "field": "slave_owners_law", "needs_slavery": true},
     "slave_trade": {"name": "Slave trade", "field": "slave_trade_law", "needs_slavery": true},
     "immigration": {"name": "Immigration", "field": "immigration_law"}
   },
   "views_help": "What each group thinks of each setting, from -1 (hates it) to 1 (wants it). Settings left out count as 0. A pop adds up every group it belongs to: its class (or owners, for gentry who own people), clerisy_clerical or clerisy_secular for clerisy that lean that way (clerisy.json), first_people or others (not kin of the first people), state_faith or other_faith, the way of life it follows (ways.json), and kin_of_enslaved (free people whose own people are held in this country). Enslaved pops only count as enslaved.",
   "views": {
+    "slave_owners": {
+      "owners": {"both": -0.2, "state": -1},
+      "gentry": {"state": -0.3},
+      "merchants": {"state": -0.2},
+      "labourers": {"both": -0.1, "state": -0.3},
+      "farmers": {"state": 0.1}
+    },
     "trade": {
       "merchants": {"free": 0.4, "mercantilism": -0.1},
       "farmers": {"free": 0.2, "mercantilism": -0.3},

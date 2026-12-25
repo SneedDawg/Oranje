@@ -385,6 +385,7 @@ func _ban_text(province: Province) -> String:
 	var then := 0.0
 	var gentry := 0.0
 	var held := 0.0
+	var held_by_state := 0.0
 	var context := PoliticsMechanic.context(state, province.owner)
 	for pop in province.pops:
 		if pop.pop_class == "gentry":
@@ -393,8 +394,12 @@ func _ban_text(province: Province) -> String:
 			now += UnrestMechanic.total(causes) * pop.size
 			causes["The order"] = change
 			then += UnrestMechanic.total(causes) * pop.size
+		elif pop.owner == SlaveryMechanic.STATE:
+			held_by_state += pop.size
 		elif pop.owner != 0:
 			held += pop.size
+	if held_by_state > 0.0:
+		text += "\nThe state moves the %s people it holds here to your other provinces." % Style.number(held_by_state)
 	if held > 0.0:
 		text += "\nOwners must sell the %s people they hold here to your other provinces. The gentry lose satisfaction." % Style.number(held)
 	var estate: Dictionary = state.countries[province.owner].estates.gentry
