@@ -42,6 +42,7 @@ var _news_settings := NewsSettings.new()
 var _paused_by_notice := false
 var _saves := SavePanel.new()
 var _music_panel := MusicPanel.new()
+var _order_done := false      ## The last order succeeded, although it answered with words.
 var _was_paused := true       ## Before the list of saves was opened.
 var _saved_at := 0            ## Milliseconds, when the game was last saved or loaded.
 var _saved_date := ""
@@ -176,7 +177,10 @@ func _build_layout() -> void:
 	_music_panel.offset_top = 58
 	add_child(_music_panel)
 	_music_panel.setup(Music.player(get_tree()))
-	Sounds.player(get_tree())
+	_music_panel.setup_sounds(Sounds.player(get_tree()))
+	for window: Control in [_ledger, _pop_window, _saves, _music_panel, _news_settings]:
+		Sounds.watch(window)
+	Sounds.watch(_notices, "news")
 
 	var middle := HBoxContainer.new()
 	middle.size_flags_vertical = SIZE_EXPAND_FILL
@@ -257,7 +261,7 @@ func _make_top_bar() -> Control:
 	row.add_child(ledger)
 	var music := Style.button("", func() -> void: _music_panel.visible = not _music_panel.visible)
 	music.icon = Style.sized("icons/music_light", Vector2i(22, 22))
-	music.tooltip_text = "Music"
+	music.tooltip_text = "Music and sounds"
 	row.add_child(music)
 	var saves := Style.button("Save and load", _open_saves)
 	saves.tooltip_text = "F5 saves quickly. F9 goes back to the quick save."
@@ -333,12 +337,14 @@ func _show_problems(problems: Array[String]) -> void:
 
 func _connect_panels() -> void:
 	_map.province_clicked.connect(func(id: String) -> void:
+		Sounds.play("map")
 		if _nations.clients.picking and _tabs.get_current_tab_control() == _nations.get_parent():
 			_nations.clients.toggle(id)
 			return
 		_select_province(id)
 		_open(_province_panel))
 	_map.tile_clicked.connect(func(tile: String) -> void:
+		Sounds.play("map")
 		_select_tile(tile)
 		_open(_sea_panel))
 	_map.tile_right_clicked.connect(func(tile: String) -> void:
@@ -351,6 +357,7 @@ func _connect_panels() -> void:
 		_select_unit(id)
 		_open(_army_panel))
 	_map.unit_clicked.connect(func(id: int) -> void:
+		Sounds.play("map")
 		_select_unit(id)
 		_open(_army_panel))
 	_map.province_right_clicked.connect(func(id: String) -> void:
@@ -363,6 +370,7 @@ func _connect_panels() -> void:
 	_nations.clients.land_changed.connect(func() -> void:
 		_map.marked = _nations.clients.marked
 		_map.refresh())
+	_nations.clients.made.connect(func() -> void: _order_done = true)
 	_nations.clients.place_wanted.connect(func(id: String) -> void: _map.look_at_province(id))
 	_nations.history_wanted.connect(func(country: String) -> void:
 		_encyclopedia.show_nation(country)
@@ -447,6 +455,7 @@ func _move_units(target: String) -> void:
 			return "Choose one of your own units first."
 		if problem != "" or state.units[units[0]].route.is_empty():
 			return problem
+		_set_out()
 		return "%s will reach %s in about %d days." % ["The army" if units.size() > 1 else state.units[units[0]].name,
 			state.provinces[target].name, MarchingMechanic.days_to_go(state, state.units[units[0]])])
 
@@ -458,11 +467,21 @@ func _sail_to(tile: String) -> void:
 			var problem := Commands.sail(state, state.player, unit, tile)
 			if problem != "":
 				return problem
+		_set_out()
 		return "Setting sail for %s." % state.sea_tiles[tile].name)
 
 
+func _set_out() -> void:
+	_order_done = true
+	Sounds.play("march")
+
+
 func _give_order(action: Callable) -> void:
+	## An order answers with the reason when it was refused, and usually with nothing when it was carried out.
+	_order_done = false
 	_message.text = action.call()
+	if _message.text != "" and not _order_done:
+		Sounds.play("refused")
 	_refresh_all()
 
 
@@ -529,6 +548,8 @@ func _note_saved(problem: String, text: String) -> void:
 	_saved_at = Time.get_ticks_msec()   ## Also after a failure, so that it does not try again every month.
 	if problem == "":
 		_saved_date = state.calendar.text()
+	else:
+		Sounds.play("refused")
 	_message.text = text if problem == "" else problem
 	_saves.tell(_message.text)
 
@@ -542,6 +563,7 @@ func _load_game(name: String) -> void:
 	else:
 		problems.append("There is no save called \"%s\" yet." % name)
 	if loaded == null:
+		Sounds.play("refused")
 		_message.text = " ".join(problems)
 		_saves.tell(_message.text)
 		return

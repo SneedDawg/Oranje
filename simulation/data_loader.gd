@@ -33,6 +33,7 @@ func new_game() -> GameState:
 	state.histories = _section("histories.json", "nations")
 	state.rulers = _section("rulers.json", "rulers")
 	state.news = _section("news.json", "kinds")
+	_section("sounds.json", "sounds")   ## Only checked here. ui/sounds.gd reads it.
 	state.public_works = _read("public_works.json")
 	state.claims_rules = _read("claims.json")
 	state.ways = _read("ways.json")

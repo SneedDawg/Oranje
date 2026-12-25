@@ -1,0 +1,13 @@
+{
+	"_help": "Which sound the interface plays for each action. \"file\" is a name in the sounds folder without its ending (.wav or .ogg). An empty \"file\" is silent, until there is a sound for it. The actions are fixed: Claude has to add new ones in the code. Sounds are short, about as loud as the music (-20 LUFS), and need an open licence, noted in sounds/CREDITS.md.",
+	"sounds": {
+		"click": {"name": "A button, tab, list or link", "file": "ui_click"},
+		"map": {"name": "A click on a province, sea or army on the map", "file": ""},
+		"open": {"name": "A window opens", "file": ""},
+		"close": {"name": "A window closes", "file": ""},
+		"confirm": {"name": "A button with a wax seal: a law, a war, a treaty, a claim. Replaces the click", "file": "ui_click"},
+		"march": {"name": "An army or ship sets out", "file": ""},
+		"refused": {"name": "An order cannot be carried out", "file": ""},
+		"news": {"name": "A card with news or an event appears", "file": ""}
+	}
+}

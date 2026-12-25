@@ -2,11 +2,13 @@ class_name Sounds
 extends Node
 ## Plays short sound effects for the interface and later for buildings, armies and other actions.
 ## There is one for the whole program, beside the game window, so that a click finishes even when
-## a save is loaded. Any control plays ui_click unless given its own name with set_sound().
+## a save is loaded. data/sounds.json says which file belongs to which action. Any control plays "click" unless
+## given another action with set_sound(). Volume is kept in the player's own settings file, not in the game being played.
 
 const FILE := "user://sounds.cfg"
 const FOLDER := "res://sounds/"
-const CLICK := "ui_click"
+const LIST := "res://data/sounds.json"
+const CLICK := "click"
 const SOUND_META := &"sound"
 const _WIRED := &"_sounds_wired"
 const VOICES := 6                    ## Simultaneous players so rapid clicks and overlapping effects do not cut off.
@@ -19,7 +21,8 @@ var on := true
 
 var _voices: Array[AudioStreamPlayer] = []
 var _next_voice := 0
-var _streams: Dictionary = {}        ## Sound name -> AudioStream (or null when missing).
+var _files := {}                     ## Action -> name of its file, or "" when it is silent.
+var _streams: Dictionary = {}        ## File name -> AudioStream (or null when missing).
 var _rng := RandomNumberGenerator.new()
 
 
@@ -31,21 +34,33 @@ static func player(tree: SceneTree) -> Sounds:
 	return _player
 
 
-static func play(sound_name := CLICK, pitch_jitter := PITCH_JITTER) -> void:
-	## Plays a named sound from res://sounds/ (for example "ui_click", or later "building", "army").
+static func play(action := CLICK, pitch_jitter := PITCH_JITTER) -> void:
+	## Plays the sound of an action in data/sounds.json, such as "open" or "refused".
 	if is_instance_valid(_player):
-		_player.play_sound(sound_name, pitch_jitter)
+		_player.play_sound(action, pitch_jitter)
 
 
-static func set_sound(control: Control, sound_name: String) -> Control:
-	## Gives a control its own click sound instead of ui_click, or "" to keep it silent.
-	control.set_meta(SOUND_META, sound_name)
+static func set_sound(control: Control, action: String) -> Control:
+	## Gives a control the sound of another action instead of "click", or "" to keep it silent.
+	control.set_meta(SOUND_META, action)
 	return control
+
+
+static func watch(window: Control, open := "open", close := "close") -> void:
+	## Plays a sound whenever this window is shown or hidden.
+	window.visibility_changed.connect(func() -> void:
+		if window.is_inside_tree():
+			play(open if window.visible else close))
 
 
 func _init() -> void:
 	name = "Sounds"
 	_rng.randomize()
+	var list: Variant = JSON.parse_string(FileAccess.get_file_as_string(LIST))
+	if list is Dictionary and list.get("sounds") is Dictionary:   ## DataLoader tells the player about mistakes in it.
+		for action: String in list.sounds:
+			if list.sounds[action] is Dictionary:
+				_files[action] = str(list.sounds[action].get("file", ""))
 	var file := ConfigFile.new()
 	file.load(FILE)   ## A missing file simply leaves the usual settings.
 	loudness = clampf(file.get_value("sounds", "volume", loudness), 0.0, 1.0)
@@ -57,7 +72,8 @@ func _init() -> void:
 		_voices.append(voice)
 
 
-func play_sound(sound_name := CLICK, pitch_jitter := PITCH_JITTER) -> void:
+func play_sound(action := CLICK, pitch_jitter := PITCH_JITTER) -> void:
+	var sound_name: String = _files.get(action, "")
 	if not on or loudness <= 0.0 or sound_name == "" or not is_inside_tree():
 		return
 	var stream := _load_stream(sound_name)
@@ -126,9 +142,7 @@ func _wire(node: Node) -> void:
 
 
 func _play_for(control: Control) -> void:
-	var sound_name: String = str(control.get_meta(SOUND_META, CLICK))
-	if sound_name != "":
-		play_sound(sound_name)
+	play_sound(str(control.get_meta(SOUND_META, CLICK)))
 
 
 func _load_stream(sound_name: String) -> AudioStream:

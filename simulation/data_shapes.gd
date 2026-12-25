@@ -45,6 +45,7 @@ const ENTRIES := {
 	"sea_tiles.json": {"tiles": {"name": "text", "number": "whole 0 32510", "center": "spot", "neighbours": "object", "coasts": "object"}},
 	"histories.json": {"nations": {"called": "text", "government": "text", "story": "text", "timeline": "list", "neighbours": "object"}},
 	"news.json": {"kinds": {"name": "text", "title": "text", "setting": "one_of pause|show|list", "important": "yes_no", "color": "color"}},
+	"sounds.json": {"sounds": {"name": "text", "file": "any_text"}},
 	"rulers.json": {"rulers": {"diplomacy": "object", "name": "text", "description": "text", "saves": "number 0", "lowest_tax": "number 0 1", "highest_tax": "number 0 1",
 		"land": "number 0", "works": "number 0", "granary": "one_of always|when_rich|never", "listens": "number 0 1", "strangers": "one_of ignore|welcome|guard",
 		"war?": "object", "claims?": "object", "neutral?": "yes_no", "client?": "texts"}},
@@ -117,6 +118,9 @@ const LISTS := {
 	"roads.json": {"roads": {"from": "text", "to": "text", "level": "whole 1 3"}},
 }
 
+## What the interface can play a sound for. Each stands in sounds.json, and is named in the ui files where it plays.
+const SOUND_ACTIONS := ["click", "map", "open", "close", "confirm", "march", "refused", "news"]
+
 const RULES := "res://simulation/rule_shapes.json"
 ## Files with single settings. The value names the parts to leave alone, because they are lists of entries.
 const RULE_FILES := {
@@ -167,6 +171,14 @@ static func check_file(file: String, data: Dictionary) -> Array[String]:
 				if data.nations[id] is Dictionary and data.nations[id].get("timeline") is Array:
 					for i in data.nations[id].timeline.size():
 						check(data.nations[id].timeline[i], TIMELINE, file, "%s, line %d of the timeline" % [id, i + 1], problems)
+		"sounds.json":
+			if data.get("sounds") is Dictionary:
+				for action: String in SOUND_ACTIONS:
+					if not data.sounds.has(action):
+						problems.append("sounds.json has no \"%s\"." % action)
+				for action: String in data.sounds:
+					if not action in SOUND_ACTIONS:
+						problems.append("sounds.json has \"%s\", which the game does not know.%s" % [action, _nearest(action, SOUND_ACTIONS)])
 		"provinces.json":
 			_check_pops(data, problems)
 		"province_names.json":
