@@ -227,7 +227,7 @@ All the numbers are in `claims.json`.
 ### Markets
 
 - A market belongs to a place. Thirteen provinces have a **market center** when the game starts (`centers` in `markets.json`), and every other province uses the center that is easiest to reach, even across a border. Prices, stocks and workshop supplies are shared by everyone in that market. The rule is `simulation/mechanics/market_areas.gd`.
-- **Market access** is the share of the price of grain that is left after carrying it to the center. Each day on the way costs `carrying_a_day`, times the `bulk` of the good, and more when the good is dear. Makers earn that much less for what they send, and people pay that much more for what they buy. Grain that is eaten where it grew is not carried.
+- **Market access** is the share of the price of grain that is left after carrying it to the center. Each day on the way costs `carrying_a_day`, times the `bulk` of the good, and more when the good is dear. Cargoes between two centers cost `between_centers_a_day` instead. Makers earn that much less for what they send, and people pay that much more for what they buy. Grain that is eaten where it grew is not carried.
 - Better roads and harbours shorten the way. Over sea it depends on the presence of the nation that owns the center: without any, ships take three times as long.
 - Each province looks for an easier market once a year and changes if the way is at least 10 days shorter. The trade law can hold it in its own nation's markets, see "Trade laws, buildings and new centers".
 - Whoever holds the province of a center owns it, and collects its dues and tariffs. A nation without a center collects none.
