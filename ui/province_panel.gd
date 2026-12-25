@@ -65,7 +65,8 @@ var _trade := TradePage.new()
 var _pages := {}      ## Name -> the page of this tab.
 var _page_buttons := HBoxContainer.new()
 var _page := "People"
-var _job_rows := {}   ## job id -> {places, pay, build}
+var _works := WorksBox.new()
+var _job_rows := {}   ## job id -> {places, pay, build}. Works are in _works.
 
 
 func _init() -> void:
@@ -153,7 +154,9 @@ func _init() -> void:
 	ledger.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	_pages.People.add_child(ledger)
 	_pages.Buildings.add_child(_hands)
-	_pages.Buildings.add_child(Style.heading("Work and buildings"))
+	_works.order.connect(func(action: Callable) -> void: order.emit(action))
+	_pages.Buildings.add_child(_works)
+	_pages.Buildings.add_child(Style.heading("Land and other work"))
 	_jobs.columns = 4
 	Style.ledger(_jobs)
 	_pages.Buildings.add_child(_jobs)
@@ -231,6 +234,7 @@ func _show_page() -> void:
 func show_province(id: String) -> void:
 	province_id = id
 	_build_job_rows()
+	_works.begin(state, id)
 	refresh()
 
 
@@ -269,7 +273,10 @@ func refresh() -> void:
 		if project.job == "clearing":
 			_summary.text += "\nThe %s are clearing land for %d farmers, %d days left." % [EstateMechanic.name_of(state, project.estate), roundi(project.places), project.days_left]
 			continue
-		_summary.text += "\nBuilding: %s, %d days left." % [state.jobs[project.job].name, project.days_left]
+		var what: String = MethodMechanic.building_name(state, project.job)
+		if project.has("method"):
+			what += ", %s" % MethodMechanic.name_of(state, project.method).to_lower()
+		_summary.text += "\nBuilding: %s, %d days left." % [what, project.days_left]
 
 	_show_market(province)
 	var threat := RebelMarchMechanic.threat_to(state, province_id)
@@ -327,6 +334,8 @@ func refresh() -> void:
 	_show_classes(province)
 	_hands.visible = province.owner != ""
 	_hands.show_province(state, province)
+	_works.visible = province.owner != ""
+	_works.refresh()
 	_show_jobs(province, mine)
 	_show_pops(province)
 	for type: String in state.unit_types:
@@ -607,6 +616,8 @@ func _build_job_rows() -> void:
 		_jobs.add_child(Style.label(title, Style.QUIET))
 	for job: String in state.jobs:
 		var entry: Dictionary = state.jobs[job]
+		if entry.building == "works":
+			continue
 		var name_label := Style.label(entry.name)
 		name_label.tooltip_text = _recipe(entry)
 		name_label.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -626,8 +637,6 @@ func _recipe(entry: Dictionary) -> String:
 	text += (" from " + " and ".join(inputs) if not inputs.is_empty() else "") + "."
 	if entry.has("needs_way"):
 		text += " Only a coast where people live by %s can have one, and they can lead only so many others." % state.ways.ways[entry.needs_way].name.to_lower()
-	if entry.has("shares"):
-		text += " Shares its places with %s. Build that to make room." % state.jobs[entry.shares].name
 	if entry.has("deepens"):
 		text += " Every 100 places in %s add %d here." % [state.jobs[entry.deepens].name.to_lower(), int(entry.times) * int(state.rules.pops.normal_size)]
 	return text
@@ -638,7 +647,7 @@ func _show_jobs(province: Province, mine: bool) -> void:
 		var row: Dictionary = _job_rows[job]
 		var workers := province.workers_in(job)
 		var limited: bool = state.jobs[job].building != "none"
-		var visible_row: bool = workers > 0.0 or (limited and (province.slots.has(WorkMechanic.site(state, job)) or (state.jobs[job].building == "works" and province.owner != "") or (mine and state.jobs[job].has("needs_way") and Commands.can_build(state, province, job))))
+		var visible_row: bool = workers > 0.0 or (limited and (province.slots.has(WorkMechanic.site(state, job)) or (mine and state.jobs[job].has("needs_way") and Commands.can_build(state, province, job))))
 		if state.jobs[job].has("opened_by"):
 			visible_row = workers > 0.0 or (province.owner != "" and WorkMechanic.places(state, province, job) > 0.0 and WorkMechanic.is_open(state, state.countries[province.owner], state.jobs[job]))
 		for cell: Control in row.values():

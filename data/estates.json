@@ -5,7 +5,7 @@
  "power_help": "An estate weighs its numbers times wealth times awareness, and privilege_weight times that for each privilege. Its land adds more: see owners in land.json. The state weighs state_control of all the estates together, times control and paid officials, and state_soldiers for each soldier's worth.",
  "deals_help": "full_reach_at: power at which an estate can help or harm at full strength. helps_above, harms_below and full_within: the satisfaction where that starts, and how much further to full strength. ultimatum_: how unsatisfied and strong an estate must be, and the chance each month. furious_months: how long a refused ultimatum or broken promise is punished. can_refuse_above: an estate with more power than this cannot be made to give up a privilege. dues, purse_: what members pay into a common purse and what its upkeep costs. bargain_share: share of the purse paid for a promise. loan_: share of the purse lent, months to repay, and interest on the whole. rulers_give_monthly: chance that a computer ruler buys off an angry estate.",
  "effects_help": "gifts apply above helps_above and threats below harms_below, both growing with power. A privilege applies in full. Effects are added to 1. effect_words are how the Estates tab names them.",
- "projects_help": "What an estate pays for from its own purse, tried in this order: farm (clearing land for itself), works, road or bread for the hungry. It builds where its own members live. first_ and next_project_months: how long it waits between two.",
+ "projects_help": "What an estate pays for from its own purse, tried in this order: farm (clearing land for itself), method (a better working method for a trade in its town, see methods.json), works, road or bread for the hungry. It builds where its own members live. first_ and next_project_months: how long it waits between two.",
  "rules": {
   "exists_at": 50,
   "tax_neutral": 0.1,
@@ -276,6 +276,7 @@
    },
    "lends": true,
    "projects": [
+    "method",
     "trade",
     "road",
     "works"

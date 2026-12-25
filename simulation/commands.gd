@@ -695,11 +695,53 @@ static func build(state: GameState, country: String, province: String, job: Stri
 			return "There is no more coal near the surface in %s." % place.name
 		return "%s cannot be built in %s." % [state.jobs[job].name, place.name]
 	job = WorkMechanic.site(state, job)
-	var cost := BuildingMechanic.cost(state, job, state.countries[country])
+	var cost := BuildingMechanic.cost(state, job, state.countries[country], place)
 	if state.countries[country].treasury < cost:
 		return "You need %d coins." % cost
 	state.countries[country].note_money("Building", -cost)
-	place.construction.append({"job": job, "days_left": BuildingMechanic.days(state, job)})
+	BuildingMechanic.begin(state, state.countries[country], place, job, "state")
+	return ""
+
+
+static func improve_works(state: GameState, country: String, province: String, job: String) -> String:
+	## The state pays for the next working method of a whole trade in a province, and receives the owners' share.
+	var nation: Country = state.countries[country]
+	var place: Province = state.provinces[province]
+	job = WorkMechanic.site(state, job)
+	var problem := MethodMechanic.problem(state, nation, place, job)
+	if problem != "":
+		return problem
+	var cost := MethodMechanic.price(state, nation, place, job, MethodMechanic.next(state, place, job))
+	if nation.treasury < cost:
+		return "You need %d coins." % cost
+	nation.note_money("Building", -cost)
+	MethodMechanic.begin(state, nation, place, job, "state")
+	return ""
+
+
+static func set_material(state: GameState, country: String, province: String, job: String, material: String) -> String:
+	## Keeps a building to one material. material: one of the jobs that use it, or "" to let the workers choose.
+	var place: Province = state.provinces[province]
+	job = WorkMechanic.site(state, job)
+	if place.owner != country:
+		return "You can only direct works in your own provinces."
+	if material != "" and (WorkMechanic.site(state, material) != job or not WorkMechanic.is_open(state, state.countries[country], state.jobs[material])):
+		return "This building cannot use that."
+	MethodMechanic.set_order(place, job, {"material": material})
+	if material != "":
+		for pop in place.pops:   ## They change at once.
+			if pop.job != "" and WorkMechanic.site(state, pop.job) == job:
+				pop.job = material
+	return ""
+
+
+static func hold_method(state: GameState, country: String, province: String, job: String, hold: bool) -> String:
+	## While a trade is held at its working method, private owners may not pay for a better one.
+	var place: Province = state.provinces[province]
+	job = WorkMechanic.site(state, job)
+	if place.owner != country:
+		return "You can only direct works in your own provinces."
+	MethodMechanic.set_order(place, job, {"hold": hold})
 	return ""
 
 

@@ -784,6 +784,45 @@
 			"outbreaks_yearly": "number"
 		}
 	},
+	"methods.json": {
+		"methods": {
+			"manufactory": {
+				"name": "any_text",
+				"places": "number",
+				"cost": "number",
+				"days": "number",
+				"output": "number",
+				"owner": "number",
+				"upkeep": {
+					"tools": "number"
+				},
+				"private_needs": "any_text"
+			},
+			"machines": {
+				"name": "any_text",
+				"places": "number",
+				"cost": "number",
+				"days": "number",
+				"output": "number",
+				"owner": "number",
+				"upkeep": {
+					"tools": "number"
+				},
+				"fuel": "number",
+				"needs": "any_text"
+			}
+		},
+		"rules": {
+			"power": "any_text",
+			"electric": "any_text",
+			"electric_fuel": "number",
+			"staffed": "number",
+			"private_payback_months": "number",
+			"state_payback_months": "number",
+			"empty_below": "number",
+			"empty_months": "number"
+		}
+	},
 	"land.json": {
 		"fields": {
 			"typical_size": "number",
@@ -1857,7 +1896,8 @@
 			"learn_yearly": "number",
 			"rare_below": "number",
 			"forget_yearly": "number",
-			"own_forget_yearly": "number"
+			"own_forget_yearly": "number",
+			"inland_forget_yearly": "number"
 		}
 	}
 }

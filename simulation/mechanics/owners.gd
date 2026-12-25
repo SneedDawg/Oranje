@@ -92,6 +92,16 @@ static func pay_rents(state: GameState, country: Country, rents: Dictionary) -> 
 			country.note_money("Rent from state land", away[owner])
 
 
+static func pay_class(country: Country, province: Province, pop_class: String, money: float) -> bool:
+	## Shares money among the people of a class who live in a province, or in the whole nation if none do. False: there are none.
+	for places: Array in [[province], country.provinces]:
+		var people := _landed(places, pop_class)
+		if people > 0.0:
+			_pay(places, pop_class, money / people)
+			return true
+	return false
+
+
 static func _landed(provinces: Array, pop_class: String) -> float:
 	var people := 0.0
 	for province: Province in provinces:

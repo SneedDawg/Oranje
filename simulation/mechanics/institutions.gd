@@ -592,4 +592,6 @@ static func effect_text(state: GameState, country: Country, institution: String)
 		lines.append("Consciousness of everyone %+.1f." % entry.consciousness)
 	if entry.has("militancy"):
 		lines.append("Militancy of classes with seats in the assembly %+.1f, and of everyone else %+.1f." % [entry.militancy.with_vote, entry.militancy.without_vote])
+	if entry.has("changes"):
+		lines.append(entry.changes)
 	return "\n".join(lines)

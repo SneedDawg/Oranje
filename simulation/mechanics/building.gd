@@ -3,10 +3,19 @@ extends RefCounted
 ## Construction advances every day.
 
 
-static func cost(state: GameState, job: String, country: Country) -> float:
-	## Guilds and lenders can make workshops cheaper or dearer.
+static func cost(state: GameState, job: String, country: Country, province: Province = null) -> float:
+	## Guilds and lenders can make workshops cheaper or dearer. In a province whose trade has a better method, the new
+	## places get it too, and cost more.
 	var kind: String = state.jobs[job].building
-	return state.rules.building[kind + "_cost"] * (country.effect("building") if kind == "works" else 1.0)
+	var usual: float = state.rules.building[kind + "_cost"] * (country.effect("building") if kind == "works" else 1.0)
+	return usual if province == null else usual + MethodMechanic.extra_place_cost(state, country, province, WorkMechanic.site(state, job))
+
+
+static func begin(state: GameState, country: Country, province: Province, job: String, payer: String) -> void:
+	## Whoever calls this has already paid.
+	job = WorkMechanic.site(state, job)
+	province.construction.append({"job": job, "days_left": days(state, job), "payer": payer,
+		"coins": MethodMechanic.extra_place_cost(state, country, province, job)})
 
 
 static func days(state: GameState, job: String) -> int:
@@ -23,7 +32,11 @@ static func run_day(state: GameState) -> void:
 				province.construction.erase(project)
 				var made := LandMechanic.add_fields(state, state.countries[province.owner], province, project.places, project.estate)
 				state.log_event(province.owner, "The %s have cleared land in %s for %d farmers. It is theirs." % [EstateMechanic.name_of(state, project.estate), province.name, roundi(made)], "land", province.id)
+			elif project.days_left <= 0 and project.has("method"):
+				province.construction.erase(project)
+				MethodMechanic.finish(state, province, project)
 			elif project.days_left <= 0:
+				MethodMechanic.note_payment(province, project.job, project.get("payer", "state"), project.get("coins", 0.0))
 				province.slots[project.job] = province.slots.get(project.job, 0) + 1
 				province.construction.erase(project)
 				state.log_event(province.owner, "%s finished in %s." % [state.jobs[project.job].get("building_name", state.jobs[project.job].name), province.name])
