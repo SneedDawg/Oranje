@@ -258,6 +258,8 @@ func _add_province(state: GameState, id: String, entry: Dictionary) -> void:
 func _fill_granaries_from_last_harvest(state: GameState) -> void:
 	## Works out what a normal harvest would have been and how much of it is left by the start date.
 	WorkMechanic.assign_jobs(state)
+	for market: Market in state.markets.values():
+		NearbyMechanic.note(state, market)
 	var months_since := posmod(state.calendar.month - int(state.rules.harvest.month), 12)
 	for market: Market in state.markets.values():
 		var amounts := {}

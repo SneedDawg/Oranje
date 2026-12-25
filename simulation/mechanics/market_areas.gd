@@ -249,6 +249,7 @@ static func leave(state: GameState, province: Province) -> void:
 	var market: Market = state.markets.get(province.market)
 	province.market = ""
 	province.haul = 0.0
+	province.near = {}
 	if market == null:
 		return
 	market.provinces.erase(province)

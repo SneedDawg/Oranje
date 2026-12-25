@@ -152,7 +152,19 @@ func _materials(province: Province, site: String) -> String:
 		if not Chronicle.join_words(goods) in ways:
 			ways.append(Chronicle.join_words(goods))
 	var words := " or ".join(ways)
-	return words.left(1).to_upper() + words.substr(1)
+	return words.left(1).to_upper() + words.substr(1) + _from_area(province, site)
+
+
+func _from_area(province: Province, site: String) -> String:
+	## For works not built yet: which materials their own area makes, for example ". From this area: wool 100%, timber 40%".
+	var parts: Array[String] = []
+	for job in MethodMechanic.open_jobs(state, province, site):
+		for good: String in state.jobs[job].uses:
+			var share := roundi(province.near.get(good, 0.0) * 100.0)
+			var words := "%s %d%%" % [String(state.goods[good].name).to_lower(), share]
+			if share > 0 and not words in parts:
+				parts.append(words)
+	return "" if parts.is_empty() else ". From this area: " + ", ".join(parts)
 
 
 func _recipes(site: String) -> String:
@@ -286,6 +298,7 @@ func _show_facts(province: Province, site: String) -> void:
 	if not shares.is_empty():
 		var words := ", ".join(shares)
 		_fact("Material", words.left(1).to_upper() + words.substr(1))
+	_show_area(province, site, people)
 	var size := roundi((MethodMechanic.size_gain(state, province, site) - 1.0) * 100.0)
 	if size > 0:
 		_fact("Output and material for each worker from size", "+%d%%" % size)
@@ -294,6 +307,23 @@ func _show_facts(province: Province, site: String) -> void:
 	_warning.visible = trade.get("supplied", 1.0) < 0.95
 	if _warning.visible:
 		_warning.text = "Only %d%% of the tools and fuel they need could be bought last month. The gain from the method and the owners' share fall by as much." % roundi(trade.supplied * 100.0)
+
+
+func _show_area(province: Province, site: String, people: float) -> void:
+	## How much of the material is made in this area, and what that takes off its cost.
+	var share := 0.0
+	var before := 0.0
+	var saved := 0.0
+	for job in MethodMechanic.jobs_of(state, site):
+		var workers := province.workers_in(job)
+		share += workers * NearbyMechanic.share_of(province, state.jobs[job].uses)
+		before += workers * MarketMechanic.cost_at(state, province, state.jobs[job].uses)
+		saved += workers * NearbyMechanic.saving(state, province, state.jobs[job].uses)
+	if people <= 0.0 or before <= 0.0:
+		return
+	_fact("Material from this area", "%d%%" % roundi(share / people * 100.0))
+	if saved / before >= 0.005:
+		_fact("Cost of material for each worker", "-%d%%. %.2f → %.2f" % [roundi(saved / before * 100.0), before / people, (before - saved) / people])
 
 
 func _fact(title: String, value: String) -> void:

@@ -10,6 +10,7 @@ var fertility: float
 var market := ""              ## Province id of the market center its people use. Change it with MarketAreaMechanic.join.
 var haul := 0.0               ## Coins to carry one unit of bulk 1 to or from that center while prices are normal.
 var bread_grown := 1.0        ## Share of the grain its people eat that grew here or in its area. They pay no carrying for that.
+var near := {}                ## Good -> share of what the works of its area need that the area makes itself. See NearbyMechanic.
 var grain_sent := 0.0         ## Share of its harvest that leaves the province.
 var store := 0.0              ## Grain in its barns and town stores. See FoodMechanic.
 var store_own := 0.0          ## The part of it that grew here.
