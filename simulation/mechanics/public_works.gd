@@ -1,6 +1,6 @@
 class_name PublicWorksMechanic
 extends RefCounted
-## Roads, harbours, defences and governor's seats under construction. The state buys materials from its own market and hires
+## Roads, harbours, defences and governor's seats under construction. The state buys materials from the market of the province and hires
 ## crews from the pops of the province, who are away from their usual work for that part of the month.
 ## A road joins two neighbouring provinces. The province it is built from supplies the crews.
 ## A province works on one project at a time: {kind, to, level, goods, labour, labour_total, months}.
@@ -40,7 +40,7 @@ static func plan(state: GameState, province: Province, kind: String, to := "") -
 static func price(state: GameState, province: Province, project: Dictionary) -> float:
 	## What the rest of a project should cost at today's prices.
 	var fee: float = state.public_works.governor.fee if project.kind == "governor" and project.months == 0 else 0.0
-	return fee + state.market_at(province).cost_of(project.goods) + project.labour * state.public_works.crews.wage
+	return fee + MarketMechanic.cost_at(state, province, project.goods) + project.labour * state.public_works.crews.wage
 
 
 static func rules_of(state: GameState, project: Dictionary) -> Dictionary:
@@ -63,7 +63,7 @@ static func call_up(state: GameState) -> void:
 			for pop in province.pops:
 				pop.crew_share = 0.0
 			if not province.public_work.is_empty():
-				_buy_goods(state, country, province.public_work)
+				_buy_goods(state, country, province, province.public_work)
 				_hire(state, country, province)
 
 
@@ -151,7 +151,6 @@ static func set_road(state: GameState, from: String, to: String, level: int) -> 
 		state.roads.erase(key)
 	else:
 		state.roads[key] = {"from": from, "to": to, "level": level, "neglect": 0}
-	Routes.forget_all(state)
 
 
 static func roads_of(state: GameState, province: Province) -> Array[Dictionary]:
@@ -178,15 +177,15 @@ static func problem_with_road(state: GameState, province: Province, to: String) 
 	return ""
 
 
-static func _buy_goods(state: GameState, country: Country, project: Dictionary) -> void:
+static func _buy_goods(state: GameState, country: Country, province: Province, project: Dictionary) -> void:
 	## Spreads the order over the months a full crew would need, so one project does not empty the market.
 	var rules := rules_of(state, project)
 	var months := maxf(1.0, project.labour_total / rules.most_workers)
 	for good: String in project.goods:
-		var price_now: float = country.market.prices[good]
+		var price_now: float = MarketMechanic.cost_at(state, province, {good: 1.0})
 		var wanted: float = minf(project.goods[good], rules.goods[good] / months)
 		wanted = minf(wanted, maxf(0.0, country.treasury) / price_now)
-		var got := country.market.take(good, wanted)
+		var got := state.market_at(province).take(good, wanted, country.id)
 		country.note_money("Public works", -got * price_now)
 		project.goods[good] -= got
 

@@ -448,20 +448,13 @@ static func _copy_laws(state: GameState, owner: Country, client: Country) -> voi
 
 
 static func _share_goods(state: GameState, owner: Country, client: Country, share: float) -> void:
-	## The treasury, the granary and every store are divided by the number of people.
+	## The treasury and the granary are divided by the number of people.
 	var coins := maxf(0.0, owner.treasury) * share
 	owner.note_money("Clients", -coins)
 	client.treasury = maxf(0.0, client.treasury) + coins
 	client.granary = owner.granary * share
 	owner.granary -= client.granary
 	client.granary_open = owner.granary_open
-	client.market.setup(state.goods)
-	client.market.size = owner.market.size * share
-	owner.market.size -= client.market.size
-	for good: String in state.goods:
-		client.market.prices[good] = owner.market.prices[good]
-		client.market.stock[good] = owner.market.stock[good] * share
-		owner.market.stock[good] -= client.market.stock[good]
 
 
 static func _main_faith(land: Array[Province], otherwise: String) -> String:
@@ -574,10 +567,6 @@ static func take_back(state: GameState, pact: Dictionary) -> void:
 	owner.note_money("Clients", coins)
 	owner.granary += client.granary
 	client.granary = 0.0
-	owner.market.size += client.market.size
-	for good: String in state.goods:
-		owner.market.stock[good] += client.market.stock[good]
-		client.market.stock[good] = 0.0
 	for province: Province in client.provinces.duplicate():
 		var control := province.control
 		PeaceMechanic.hand_over(state, province, owner.id, client.id, true)

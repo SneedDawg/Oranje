@@ -10,9 +10,7 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 	for province: Province in state.provinces.values().slice(first, last):
 		if province.owner == "":
 			continue
-		if not offered.has(province.owner):
-			offered[province.owner] = WorkMechanic.offers(state, state.countries[province.owner])
-		var outlook := MigrationMechanic.prospects(state, province, offered[province.owner])
+		var outlook := MigrationMechanic.prospects(state, province, WorkMechanic.offer_at(state, offered, province))
 		var joining: Array[Pop] = []
 		for pop in province.pops:
 			if pop.revolt != 0 or pop.governs:

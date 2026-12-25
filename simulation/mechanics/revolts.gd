@@ -408,11 +408,12 @@ static func _lay_waste(state: GameState, province: Province, revolt: Revolt) -> 
 	province.land.improved = minf(province.land.improved * (1.0 - rules.improved), province.land.fields)
 	damage.fields = roundi(room - LandMechanic.room(state, province))
 	damage.coins += damage.fields * state.land_rules.works.coins_per_place
-	var share: float = province.population() / maxf(state.population_of(country.id), 1.0) * rules.stores
-	for good: String in country.market.stock:
-		var gone: float = country.market.stock[good] * share
-		country.market.stock[good] -= gone
-		damage.coins += gone * country.market.prices[good]
+	var market := state.market_at(province)
+	var share: float = province.population() / maxf(MarketAreaMechanic.people_of(market), 1.0) * rules.stores
+	for good: String in market.stock:
+		var gone: float = market.stock[good] * share
+		market.stock[good] -= gone
+		damage.coins += gone * market.prices[good]
 	for pop in province.pops:
 		if pop.pop_class == "gentry":
 			damage.coins += pop.savings * rules.savings * pop.size

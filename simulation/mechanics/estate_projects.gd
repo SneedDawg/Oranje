@@ -75,7 +75,7 @@ static func _best_building(state: GameState, country: Country, id: String, build
 		for job: String in state.jobs:
 			var entry: Dictionary = state.jobs[job]
 			if entry.building != building or entry.has("shares") or not Commands.can_build(state, province, job) \
-					or not country.market.has_inputs(entry.uses, normal) \
+					or not state.market_at(province).has_inputs(entry.uses, normal) \
 					or WorkMechanic.free_places(state, province, job) >= normal \
 					or province.construction.any(func(other: Dictionary) -> bool: return other.job == job):
 				continue

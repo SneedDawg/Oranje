@@ -6,13 +6,13 @@ extends RefCounted
 
 const FOLDER := "user://saves/"
 const ENDING := ".save"
-const VERSION := 8   ## Raise it only when older saves can no longer be read.
+const VERSION := 9   ## Raise it only when older saves can no longer be read.
 
 ## What comes from the data folder and never changes in play. It is read again from there when a
 ## game is loaded, so changes to the data files also reach saved games.
 const FROM_DATA := {
 	"GameState": ["goods", "jobs", "classes", "rules", "laws", "families", "distances", "homeland", "arrivals",
-		"slave_trade", "sea", "sea_tiles", "areas", "regions", "place_names", "ports", "sea_ways", "sea_far", "sea_days", "voyages", "land_ways", "open_days", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "diplomacy_rules", "client_rules", "former_nations", "ways", "standing", "events", "decisions", "customs", "hospital_rules", "rulers", "estate_rules", "land_rules", "settling_rules", "assembly_rules", "faith_rules", "revolt_rules", "known_faiths", "clerisy_rules", "institution_rules", "area_provinces", "boats",
+		"slave_trade", "market_rules", "sea", "sea_tiles", "areas", "regions", "place_names", "ports", "sea_ways", "sea_far", "sea_days", "open_days", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "diplomacy_rules", "client_rules", "former_nations", "ways", "standing", "events", "decisions", "customs", "hospital_rules", "rulers", "estate_rules", "land_rules", "settling_rules", "assembly_rules", "faith_rules", "revolt_rules", "known_faiths", "clerisy_rules", "institution_rules", "area_provinces", "boats",
 		"unit_types", "news", "_working_classes", "known_contact"],
 	"Country": ["name", "map_name", "style", "ruler", "color"],
 	"Province": ["name", "base_name", "description", "fertility", "neighbours", "number", "area", "center", "worth", "known_for", "ground"],
@@ -21,8 +21,9 @@ const FROM_DATA := {
 const IDENTITY := ["name", "map_name", "style", "ruler", "color"]
 ## What holds other objects. These are packed and unpacked by name below.
 const BY_HAND := {
-	"GameState": ["calendar", "countries", "provinces", "units", "revolts", "rng", "cultures"],
-	"Country": ["market", "provinces"],
+	"GameState": ["calendar", "countries", "provinces", "units", "revolts", "rng", "cultures", "markets"],
+	"Country": ["provinces"],
+	"Market": ["provinces"],
 	"Province": ["pops"],
 	"ArmyUnit": ["pop"],
 }
@@ -126,14 +127,15 @@ static func _header(file: FileAccess) -> Dictionary:
 static func pack(state: GameState) -> Dictionary:
 	var saved := {"world": _values(state), "calendar": _values(state.calendar),
 		"random": [state.rng.seed, state.rng.state], "cultures": _changed_cultures(state),
-		"countries": {}, "provinces": {}, "units": [], "revolts": []}
+		"countries": {}, "markets": {}, "provinces": {}, "units": [], "revolts": []}
 	for country: Country in state.countries.values():
-		saved.countries[country.id] = {"country": _values(country), "market": _values(country.market),
-			"provinces": country.provinces.map(func(province: Province) -> String: return province.id)}
+		saved.countries[country.id] = {"country": _values(country), "provinces": country.provinces.map(func(province: Province) -> String: return province.id)}
 		if not country.founding.is_empty():
 			saved.countries[country.id].identity = {}
 			for what: String in IDENTITY:
 				saved.countries[country.id].identity[what] = country.get(what)
+	for market: Market in state.markets.values():
+		saved.markets[market.center] = {"market": _values(market), "provinces": market.provinces.map(func(province: Province) -> String: return province.id)}
 	for province: Province in state.provinces.values():
 		saved.provinces[province.id] = {"province": _values(province), "pops": province.pops.map(_values)}
 	for unit: ArmyUnit in state.units.values():
@@ -158,7 +160,6 @@ static func unpack(saved: Dictionary, state: GameState) -> String:
 		if not state.countries.has(id):   ## Made during play.
 			state.countries[id] = Country.new()
 			state.countries[id].id = id
-			state.countries[id].market.setup(state.goods)
 		for what: String in identity:
 			state.countries[id].set(what, identity[what])
 	_restore(state, saved.world)
@@ -190,14 +191,21 @@ static func unpack(saved: Dictionary, state: GameState) -> String:
 		country.provinces.clear()
 		for province: String in saved.countries[id].provinces:
 			country.provinces.append(state.provinces[province])
-		var starting := Market.new()
-		starting.setup(state.goods)
-		_restore(country.market, saved.countries[id].market)
-		for good: String in country.market.prices:
+	state.markets.clear()
+	for id: String in saved.markets:
+		var market := Market.new()
+		market.setup(state.goods)
+		_restore(market, saved.markets[id].market)
+		for good: String in market.prices:
 			if not state.goods.has(good):
 				return "the good \"%s\" is gone from goods.json." % good
+		var starting := Market.new()
+		starting.setup(state.goods)
 		for list: String in ["prices", "stock", "made", "demand", "sold", "exported", "imported", "spare"]:
-			country.market.get(list).merge(starting.get(list))   ## Goods added to goods.json since.
+			market.get(list).merge(starting.get(list))   ## Goods added to goods.json since.
+		for province: String in saved.markets[id].provinces:
+			market.provinces.append(state.provinces[province])
+		state.markets[id] = market
 	if not saved.world.has("records"):
 		state.records = {}   ## Saves from before the ledger. It starts writing now.
 	if not saved.world.has("roads"):
@@ -208,8 +216,6 @@ static func unpack(saved: Dictionary, state: GameState) -> String:
 		unit.pop = _restore(Pop.new(), entry.pop)
 		state.units[unit.id] = unit
 	state.sea_days.clear()
-	state.voyages.clear()
-	state.land_ways.clear()
 	state.revolts.clear()
 	for entry: Dictionary in saved.revolts:
 		state.revolts[entry.province] = _restore(Revolt.new(), entry.revolt)

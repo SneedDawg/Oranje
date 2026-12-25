@@ -762,7 +762,7 @@ func test_every_people_has_an_encyclopedia_entry() -> void:
 
 func test_a_workshop_stops_without_inputs() -> void:
 	var state := _new_game()
-	var market := _player(state).market
+	var market := state.home_market(_player(state))
 	market.start_month()
 	market.stock.sugar_cane = 0.0
 	state.classes.farmers.erase("home_goods")   ## Farmers brew a little rum of their own.
@@ -787,7 +787,7 @@ func test_a_worker_leaves_when_the_job_is_gone() -> void:
 
 func test_an_idle_trade_restarts_when_its_product_is_dear() -> void:
 	var state := _new_game()
-	var market := _player(state).market
+	var market := state.home_market(_player(state))
 	market.stock.gunpowder = 0.0
 	market.stock.saltpetre = 0.0
 	var sim := Simulation.new(state)
@@ -800,7 +800,7 @@ func test_an_idle_trade_restarts_when_its_product_is_dear() -> void:
 
 func test_scarcity_raises_prices() -> void:
 	var state := _new_game()
-	var market := _player(state).market
+	var market := state.home_market(_player(state))
 	var before: float = market.prices.salt
 	market.stock.salt = 0.0
 	MarketMechanic.shop(state)
@@ -814,7 +814,7 @@ func test_harvest_comes_once_a_year() -> void:
 	var harvests := 0
 	for i in 12:
 		sim.advance_months(1)
-		if _player(state).market.made.grain > 0.0:
+		if state.home_market(_player(state)).made.grain > 0.0:
 			harvests += 1
 			_check(state.calendar.month == int(state.rules.harvest.month), "harvest in the wrong month")
 	_check(harvests == 1, "expected 1 harvest, saw %d" % harvests)
@@ -940,7 +940,7 @@ func test_unpaid_units_shrink() -> void:
 func _company(state: GameState, province := "port_merrow", type := "company") -> ArmyUnit:
 	## A new unit that has finished mustering.
 	_player(state).treasury = 100000.0
-	_player(state).market.stock.weapons = 1000.0
+	state.home_market(_player(state)).stock.weapons = 1000.0
 	var pop := _first_pop(state, province, "farmers")
 	_check(Commands.raise_unit(state, state.player, pop.id, type) == "", "could not raise a unit")
 	state.units[pop.unit].mustering = 0
@@ -1120,27 +1120,27 @@ func _trade_pair(state: GameState) -> Array[Country]:
 	var pair: Array[Country] = [state.countries.vesh, state.countries.merrow]
 	for country in pair:
 		for good: String in state.goods:
-			country.market.demand[good] = 100.0
-			country.market.stock[good] = MarketMechanic.stock_wanted(state, country.market, good)
-	pair[0].market.stock.cloth += 1000.0
-	pair[0].market.prices.cloth = 0.5
-	pair[1].market.stock.cloth = 0.0
-	pair[1].market.prices.cloth = 2.0
+			state.home_market(country).demand[good] = 100.0
+			state.home_market(country).stock[good] = MarketMechanic.stock_wanted(state, state.home_market(country), good)
+	state.home_market(pair[0]).stock.cloth += 1000.0
+	state.home_market(pair[0]).prices.cloth = 0.5
+	state.home_market(pair[1]).stock.cloth = 0.0
+	state.home_market(pair[1]).prices.cloth = 2.0
 	return pair
 
 
 func test_goods_flow_from_cheap_to_dear() -> void:
 	var state := _whole_world()
 	var pair := _trade_pair(state)
-	var before: float = pair[0].market.stock.cloth
+	var before: float = state.home_market(pair[0]).stock.cloth
 	TradeMechanic.run(state)
-	var sold: float = pair[0].market.exported.cloth
+	var sold: float = state.home_market(pair[0]).exported.cloth
 	_check(sold > 0.0, "nothing was sold")
-	_close(pair[1].market.imported.cloth, sold, "bought")
-	_close(pair[0].market.stock.cloth, before - sold, "left in stock")
-	_check(pair[0].market.merchant_income > 0.0, "the merchants earned nothing")
+	_close(state.home_market(pair[1]).imported.cloth, sold, "bought")
+	_close(state.home_market(pair[0]).stock.cloth, before - sold, "left in stock")
+	_check(state.home_market(pair[0]).merchant_income > 0.0, "the merchants earned nothing")
 	_check(pair[1].budget.Tariffs > 0.0, "no tariff was paid")
-	_check(pair[0].market.partners.merrow[0] > 0.0, "the sale was not recorded")
+	_check(pair[0].partners.merrow[0] > 0.0, "the sale was not recorded")
 
 
 func test_embargoes_and_export_bans_stop_trade() -> void:
@@ -1152,32 +1152,93 @@ func test_embargoes_and_export_bans_stop_trade() -> void:
 		var pair := _trade_pair(state)
 		_check(order.call(state) == "", "the order failed")
 		TradeMechanic.run(state)
-		_close(pair[0].market.exported.cloth, 0.0, "cloth sold")
+		_close(state.home_market(pair[0]).exported.cloth, 0.0, "cloth sold")
 
 
 func test_a_high_tariff_stops_a_thin_trade() -> void:
 	var state := _whole_world()
 	var pair := _trade_pair(state)
-	pair[1].market.prices.cloth = 0.5 + Routes.freight(state, "vesh", "merrow") * state.goods.cloth.bulk + 0.05
+	state.home_market(pair[1]).prices.cloth = (0.5 * (1.0 + state.market_rules.dues) + Routes.freight(state, "veshkar", "port_merrow") * state.goods.cloth.bulk) / (1.0 - state.market_rules.dues) + 0.05
 	Commands.set_tariff(state, "merrow", "none")
 	TradeMechanic.run(state)
-	_check(pair[1].market.imported.cloth > 0.0, "a small gain was ignored")
-	pair[1].market.imported.cloth = 0.0
-	pair[1].market.stock.cloth = 0.0
+	_check(state.home_market(pair[1]).imported.cloth > 0.0, "a small gain was ignored")
+	state.home_market(pair[1]).imported.cloth = 0.0
+	state.home_market(pair[1]).stock.cloth = 0.0
 	Commands.set_tariff(state, "merrow", "high")
 	TradeMechanic.run(state)
-	_close(pair[1].market.imported.cloth, 0.0, "bought at a loss")
+	_close(state.home_market(pair[1]).imported.cloth, 0.0, "bought at a loss")
 
 
 func test_merchants_limit_trade() -> void:
 	var state := _whole_world()
 	var pair := _trade_pair(state)
-	for country in pair:
-		for province in country.provinces:
-			province.pops = province.pops.filter(func(pop: Pop) -> bool: return pop.pop_class != "merchants")
+	for province: Province in state.provinces.values():   ## Any merchant in the two markets could carry it.
+		province.pops = province.pops.filter(func(pop: Pop) -> bool: return pop.pop_class != "merchants")
 	TradeMechanic.run(state)
-	_close(pair[0].market.exported.cloth, 0.0, "sold without merchants")
-	_check(pair[0].market.missed_trade > 0.0, "nobody noticed the chance")
+	_close(state.home_market(pair[0]).exported.cloth, 0.0, "sold without merchants")
+	_check(state.home_market(pair[0]).missed_trade > 0.0, "nobody noticed the chance")
+
+
+func test_provinces_use_the_market_that_is_easiest_to_reach() -> void:
+	var state := _whole_world()
+	for province: Province in state.provinces.values():
+		_check((province.market == "") == (province.owner == ""), "%s has the wrong kind of market" % province.id)
+		if province.market != "":
+			var market := state.market_at(province)
+			_check(market.provinces.has(province), "%s is missing from its market" % province.id)
+			for other: Market in state.markets.values():
+				_check(MarketAreaMechanic.days_to(other, province) >= MarketAreaMechanic.days_to(market, province), "%s goes past %s" % [province.id, other.center])
+	_check(state.provinces_of("concord").all(func(place: Province) -> bool: return place.market != ""), "a nation without a center has no market")
+
+
+func test_an_embargo_moves_provinces_to_another_market() -> void:
+	var state := _whole_world()
+	var moved := state.provinces_of("verhaven").filter(func(place: Province) -> bool: return place.market == "port_merrow")
+	_check(not moved.is_empty(), "nobody there uses Port Merrow")
+	var grain := 0.0
+	for market: Market in state.markets.values():
+		grain += market.stock.grain
+	Commands.set_embargo(state, "merrow", "verhaven", true)
+	MarketAreaMechanic.start_month(state)
+	for place: Province in moved:
+		_check(place.market != "port_merrow", "%s still uses Port Merrow" % place.id)
+	for market: Market in state.markets.values():
+		grain -= market.stock.grain
+		var shares := 0.0
+		for place in market.provinces:
+			shares += place.harvest_share
+		_close(shares, 1.0, "shares of the harvest at %s" % market.center)
+	_close(grain, 0.0, "grain lost on the way", 1.0)
+
+
+func test_people_shut_out_of_every_market_open_their_own() -> void:
+	var state := _whole_world()
+	for other: String in state.countries:
+		if other != "concord":
+			state.countries[other].embargoes.concord = true
+	MarketAreaMechanic.start_month(state)
+	var centers := {}
+	for place in state.provinces_of("concord"):
+		centers[place.market] = true
+	for id: String in centers:
+		_check(state.markets[id].local and state.provinces[id].owner == "concord", "%s is no local market of theirs" % id)
+	_check(centers.size() < state.provinces_of("concord").size(), "neighbours do not share a market")
+	for other: String in state.countries:
+		state.countries[other].embargoes.erase("concord")
+	for i in 14:
+		state.calendar.month = i % 12 + 1
+		state.calendar.year += int(i == 12)
+		MarketAreaMechanic.start_month(state)
+		MarketAreaMechanic.run(state)
+	_check(not state.markets.values().any(func(market: Market) -> bool: return market.local), "a local market stayed open")
+
+
+func test_dues_go_to_the_owners_of_both_centers() -> void:
+	var state := _whole_world()
+	var pair := _trade_pair(state)
+	TradeMechanic.run(state)
+	_check(pair[0].budget.get("Market dues", 0.0) > 0.0 and pair[1].budget.get("Market dues", 0.0) > 0.0, "a center took no dues")
+	_check(TradeMechanic.dues(state, "merrow", "merrow") == 0.0, "a nation pays dues to itself")
 
 
 func test_the_homeland_pays_less_for_more_and_grows() -> void:
@@ -1198,14 +1259,14 @@ func test_the_homeland_pays_less_for_more_and_grows() -> void:
 
 func test_the_homeland_takes_only_part_of_the_merchants() -> void:
 	var state := _new_game()
-	var market := _player(state).market
+	var market := state.home_market(_player(state))
 	for good: String in state.homeland.buys:
 		market.stock[good] += 100000.0
 	TradeMechanic.run(state)
 	var merchants := 0.0
 	for province in state.provinces_of("merrow"):
 		merchants += province.people_by("pop_class").get("merchants", 0.0)
-	_close(market.partners.homeland[0], merchants * state.rules.merchants.trade_value_per_person * state.homeland.share_of_merchants, "value sold to the homeland", 0.1)
+	_close(_player(state).partners.homeland[0], merchants * state.rules.merchants.trade_value_per_person * state.homeland.share_of_merchants, "value sold to the homeland", 0.1)
 
 
 # --- Migration between nations ---
@@ -1268,7 +1329,6 @@ func test_a_second_country_runs_on_its_own() -> void:
 	var other := Country.new()
 	other.id = "rival"
 	other.name = "Rival"
-	other.market.setup(state.goods)
 	state.countries.rival = other
 	state.give_province(state.provinces.wendlow, "rival")
 	var everyone := state.total_population()
@@ -1339,17 +1399,17 @@ func test_the_monthly_turn_can_be_spread_out() -> void:
 
 func test_first_merchants_can_appear() -> void:
 	var state := _new_game()
-	var market := _player(state).market
+	var market := state.home_market(_player(state))
 	market.merchant_income = 0.0
 	market.missed_trade = 100000.0
 	market.missed_profit = 50000.0
 	var place: Province = state.provinces.port_merrow
 	for province: Province in state.provinces.values():
 		province.pops = province.pops.filter(func(pop: Pop) -> bool: return pop.pop_class != "merchants")
-	_check(MigrationMechanic.prospects(state, place, WorkMechanic.offers(state, state.countries[place.owner])).merchants > 0.0, "nobody would become the first merchant")
+	_check(MigrationMechanic.prospects(state, place, WorkMechanic.offers(state, state.countries[place.owner], market)).merchants > 0.0, "nobody would become the first merchant")
 	market.missed_trade = 0.0
 	market.missed_profit = 0.0
-	_close(MigrationMechanic.prospects(state, place, WorkMechanic.offers(state, state.countries[place.owner])).merchants, 0.0, "prospects with nothing to sell")
+	_close(MigrationMechanic.prospects(state, place, WorkMechanic.offers(state, state.countries[place.owner], market)).merchants, 0.0, "prospects with nothing to sell")
 
 
 # --- Computer rulers ---
@@ -1392,7 +1452,7 @@ func test_rulers_build_only_with_savings_to_spare() -> void:
 		return total
 	for province in country.provinces:   ## Leave no room in the fields, so that more would pay.
 		province.slots.grain_farm = 0
-	country.market.prices.grain = 2.0
+	state.home_market(country).prices.grain = 2.0
 	country.treasury = 1000.0
 	RulerMechanic.build(state, country, state.rulers.careful_council)
 	_check(projects.call() == 0, "built with no money")
@@ -1463,9 +1523,9 @@ func test_twenty_years_stay_sensible() -> void:
 			_check(is_finite(pop.size) and pop.size > 0.0, "a pop has an impossible size")
 			_check(pop.province == province.id, "a pop is in two places")
 	for good: String in state.goods:
-		var price: float = _player(state).market.prices[good]
+		var price: float = state.home_market(_player(state)).prices[good]
 		_check(is_finite(price) and price > 0.0, good + " has an impossible price")
-		_check(_player(state).market.stock[good] >= -0.001, good + " has negative stock")
+		_check(state.home_market(_player(state)).stock[good] >= -0.001, good + " has negative stock")
 
 
 # --- Portraits ---
@@ -1570,8 +1630,7 @@ func test_owners_take_the_earnings_and_pay_the_keep() -> void:
 	var state := _new_game()
 	var pops := _estate(state, 2, "saltreach")
 	WorkMechanic.run(state)
-	var market := state.market_at(state.provinces.saltreach)
-	var keep := MarketMechanic.needs_cost(state, market, "enslaved")
+	var keep := MarketMechanic.needs_at(state, state.provinces.saltreach, "enslaved")
 	for i in [1, 2]:
 		_check(pops[i].job != "" and state.jobs[pops[i].job].gang_work > 0.8, "sent to %s" % pops[i].job)
 		_check(is_equal_approx(pops[i].income, keep), "an enslaved pop kept %s, not its keep" % pops[i].income)
@@ -1591,7 +1650,7 @@ func test_a_ruined_owner_cannot_feed_everyone() -> void:
 	state.provinces.wendlow.slots.clear()
 	pops[0].savings = 0.0
 	WorkMechanic.run(state)
-	_check(pops[1].income < MarketMechanic.needs_cost(state, state.market_at(state.provinces.wendlow), "enslaved"), "food came from nowhere")
+	_check(pops[1].income < MarketMechanic.needs_at(state, state.provinces.wendlow, "enslaved"), "food came from nowhere")
 
 
 func test_forced_work_suits_some_crops_only() -> void:
@@ -1618,7 +1677,7 @@ func test_only_free_farmers_make_goods_at_home() -> void:
 		var pop := _people_of(state, "wendlow", "tamrin", pop_class, 1)[0]
 		pop.owner = state.provinces.wendlow.pops[0].id if pop_class == "enslaved" else 0
 		WorkMechanic.run(state)
-		made.append(state.countries.merrow.market.made.clothes)
+		made.append(state.home_market(state.countries.merrow).made.clothes)
 	_check(made[0] > 0.0, "free farmers made no clothes at home")
 	_check(made[1] == 0.0, "enslaved people made goods for sale at home")
 
@@ -1694,7 +1753,7 @@ func test_gentry_mind_a_ban_most_where_cash_crops_pay() -> void:
 	place.slots = {}
 	var poor := SlaveryMechanic.anger_over_bans(state, place)
 	place.slots = {"tobacco_field": 5}
-	country.market.prices.tobacco *= 10.0
+	state.home_market(country).prices.tobacco *= 10.0
 	var rich := SlaveryMechanic.anger_over_bans(state, place)
 	_close(poor, state.rules.slavery.ban_anger[0], "anger on poor land", 0.001)
 	_close(rich, state.rules.slavery.ban_anger[1], "anger on rich land", 0.001)
@@ -2330,7 +2389,7 @@ func _road_fund(state: GameState) -> void:
 	var country := _player(state)
 	country.treasury = 1000000.0
 	for good: String in state.goods:
-		country.market.stock[good] = 1000000.0
+		state.home_market(country).stock[good] = 1000000.0
 
 
 func _finish_work(state: GameState, province: Province, most_months := 60) -> int:
@@ -2481,7 +2540,7 @@ func test_a_road_takes_goods_coins_and_labour() -> void:
 	var place: Province = state.provinces.wendlow
 	var country := _player(state)
 	var coins := country.treasury
-	var timber: float = country.market.stock.timber
+	var timber: float = state.home_market(country).stock.timber
 	var plan := PublicWorksMechanic.plan(state, place, "road", "aldermoor")
 	_check(Commands.build_road(state, state.player, place.id, "aldermoor") == "", "could not begin")
 	_check(Commands.build_road(state, state.player, place.id, "saltreach") != "", "two projects at once")
@@ -2494,14 +2553,14 @@ func test_a_road_takes_goods_coins_and_labour() -> void:
 	PublicWorksMechanic.pay_crews(state)
 	_close(place.public_work.labour, plan.labour - called, "labour left", 0.1)
 	_check(_finish_work(state, place) < 60 and Travel.road_level(state, place.id, "aldermoor") == 1, "the track was never finished")
-	_close(timber - country.market.stock.timber, plan.goods.timber, "timber used", 0.1)
+	_close(timber - state.home_market(country).stock.timber, plan.goods.timber, "timber used", 0.1)
 	_check(coins - country.treasury > plan.labour * state.public_works.crews.wage, "the crews were not paid")
 
 
 func test_no_road_without_materials() -> void:
 	var state := _touching(_new_game())
 	_road_fund(state)
-	_player(state).market.stock.tools = 0.0
+	state.home_market(_player(state)).stock.tools = 0.0
 	Commands.build_road(state, state.player, "wendlow", "aldermoor")
 	_finish_work(state, state.provinces.wendlow, 12)
 	var project: Dictionary = state.provinces.wendlow.public_work
@@ -2609,7 +2668,7 @@ func test_a_rich_ruler_seats_a_governor() -> void:
 	var country: Country = state.countries.vesh
 	country.treasury = 1000000.0
 	for good: String in state.goods:
-		country.market.stock[good] = 1000000.0
+		state.home_market(country).stock[good] = 1000000.0
 	RulerMechanic.build_public_work(state, country, state.rulers.old_kingdom)
 	_check(GovernorMechanic.count(country) == 1, "no governor was seated")
 	country.treasury = 0.0
@@ -3058,8 +3117,8 @@ func test_tribal_societies_keep_traditional_land_uses() -> void:
 
 func test_passing_ships_pay_the_light() -> void:
 	var state := _whole_world()
-	_check(HospitalMechanic.guides(state, "merrow", "sahvar"), "ships to the isthmus miss the light")
-	_check(not HospitalMechanic.guides(state, "merrow", "verhaven"), "ships across the Narrows pay the light")
+	_check(HospitalMechanic.guides(state, "port_merrow", "sahvar"), "ships to the isthmus miss the light")
+	_check(not HospitalMechanic.guides(state, "port_merrow", "nieuw_verhaven"), "ships across the Narrows pay the light")
 	var paid := 0.0
 	var simulation := Simulation.new(state)
 	for i in 4:
@@ -3070,20 +3129,20 @@ func test_passing_ships_pay_the_light() -> void:
 
 func test_an_unpaid_light_goes_out_and_a_gift_relights_it() -> void:
 	var state := _whole_world()
-	var usual := Routes.freight(state, "merrow", "sahvar")
+	var usual := Routes.freight(state, "port_merrow", "sahvar")
 	state.hospital_rules.gifts_yearly = 0.0
 	state.hospital_rules.rescue.chance = 0.0
 	for i in 6:
 		state.countries.lantern.treasury = 0.0
 		HospitalMechanic.pay_staff(state)
 	_check(not state.hospital.lit, "the light burns for nothing")
-	_check(Routes.freight(state, "merrow", "sahvar") > usual, "the dark costs nothing")
+	_check(Routes.freight(state, "port_merrow", "sahvar") > usual, "the dark costs nothing")
 	state.countries.merrow.treasury = 10000.0
 	for i in 6:
 		_check(Commands.give_to_hospital(state, "merrow") == "", "the gift was refused")
 		HospitalMechanic.pay_staff(state)
 	_check(state.hospital.lit, "the light stayed out")
-	_close(Routes.freight(state, "merrow", "sahvar"), usual, "freight")
+	_close(Routes.freight(state, "port_merrow", "sahvar"), usual, "freight")
 
 
 func test_physicians_shorten_outbreaks() -> void:

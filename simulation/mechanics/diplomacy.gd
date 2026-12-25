@@ -90,9 +90,9 @@ static func total(parts: Dictionary) -> float:
 static func trade_share(country: Country, partner: String) -> float:
 	## Share of its foreign trade, by value, done with one partner last month. The homeland counts as foreign.
 	var all := 0.0
-	for trade: Array in country.market.partners.values():
+	for trade: Array in country.partners.values():
 		all += trade[0] + trade[1]
-	var here: Array = country.market.partners.get(partner, [0.0, 0.0])
+	var here: Array = country.partners.get(partner, [0.0, 0.0])
 	return (here[0] + here[1]) / all if all > 0.0 else 0.0
 
 
@@ -389,9 +389,9 @@ static func _sold_to_others(state: GameState, country: Country, buyer: String) -
 	## Share of its foreign sales that go to anyone else.
 	var all := 0.0
 	var here := 0.0
-	for id: String in country.market.partners:
-		all += country.market.partners[id][0]
-		here += country.market.partners[id][0] if id == buyer else 0.0
+	for id: String in country.partners:
+		all += country.partners[id][0]
+		here += country.partners[id][0] if id == buyer else 0.0
 	return 1.0 - here / all if all > 0.0 else 0.0
 
 

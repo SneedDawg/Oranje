@@ -110,6 +110,7 @@ PNG, 8-bit RGBA, sRGB, no text, no watermark. File names are `lower_snake_case`.
 - Orders go through `Commands`: each returns `""` when it worked, or the reason in plain words. Computer rulers use the same orders.
 - Panels never change the world. They emit `order(action: Callable)`, and `main.gd` calls it and refreshes. Other signals: `province_clicked(String)`, `unit_clicked(int)`, `province_chosen(String)`, `culture_chosen(String)`, `country_chosen(String)`, `event_answered(String)`. All are connected in `main.gd`.
 - Chance comes only from `state.rng`. World state never lives in static variables, panels or closures: it would not be saved.
+- A `Market` belongs to a place, not to a country. Ask `state.market_at(province)`, or `state.home_market(country)` for what the government buys. `MarketMechanic.needs_at` and `cost_at` give prices with carrying. A province changes market only through `MarketAreaMechanic.join`.
 - News: `state.log_event(country, text, kind, province, culture)`, with a kind from `news.json`.
 - `simulation/` never mentions `ui/`. Numbers belong in `data/`, not in code. Typed GDScript, tabs, `##` comments in plain words.
 - Never rebuild a `Tree` inside its own `item_selected` handler. Use `call_deferred`. This crashed on Windows.

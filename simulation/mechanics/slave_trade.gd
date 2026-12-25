@@ -58,8 +58,8 @@ static func gain_from(state: GameState, province: Province, job: String) -> floa
 	## Coins a month an owner makes from one person in this work, after tax, food, clothes and overseers.
 	var country: Country = state.countries[province.owner]
 	var output: float = state.laws.slavery[country.slavery_law].get("output", 1.0)
-	var keep: float = MarketMechanic.needs_cost(state, country.market, "enslaved") + state.rules.slavery.overseers_per_person
-	return (SlaveryMechanic.earns(state, province, country.market, job) * output - keep) * (1.0 - country.tax_on("gentry"))
+	var keep: float = MarketMechanic.needs_at(state, province, "enslaved") + state.rules.slavery.overseers_per_person
+	return (SlaveryMechanic.earns(state, province, job) * output - keep) * (1.0 - country.tax_on("gentry"))
 
 
 static func would_buy(state: GameState, buyer: Pop, people: float, openings: Dictionary) -> bool:
@@ -136,8 +136,8 @@ static func land(state: GameState, country: Country, harbour: Province, buyer: P
 	var entry: Dictionary = state.cultures[culture]
 	var pop := state.add_pop(culture, Genes.vary(state, entry.genes, entry.get("varies", {})), "enslaved", home.id, people)
 	pop.owner = buyer.id
-	pop.usual_income = MarketMechanic.needs_cost(state, country.market, "enslaved")
-	pop.living_standard = pop.usual_income / MarketMechanic.needs_cost(state, country.market, state.classes.enslaved.measured_by)
+	pop.usual_income = MarketMechanic.needs_at(state, home, "enslaved")
+	pop.living_standard = pop.usual_income / MarketMechanic.needs_at(state, home, state.classes.enslaved.measured_by)
 	pop.used_to = 1.0   ## They remember being free.
 	pop.job = opening(state, home, people).get("job", "")
 	var facts := {"country": country, "enslaved": {culture: true}, "owners": {}, "first": {}, "rank": {}, "law_points": {}}
