@@ -27,6 +27,7 @@ func new_game() -> GameState:
 	state.homeland = _read("homeland.json")
 	state.market_rules = _read("markets.json")
 	state.food_rules = _read("food.json")
+	state.fuel_rules = _read("fuel.json")
 	state.arrivals = _read("arrivals.json").get("waves", [])
 	state.slave_trade = _read("slave_trade.json")
 	var sea := _read("sea.json")
@@ -113,6 +114,8 @@ func new_game() -> GameState:
 			PublicWorksMechanic.set_road(state, road.from, road.to, int(road.level))
 	for id: String in state.provinces:
 		LandMechanic.begin(state, state.provinces[id], state.land_rules.provinces[id])
+		HeatingMechanic.measure(state, state.provinces[id])
+		HeatingMechanic.find_gathered(state, state.provinces[id])
 	WaterMechanic.begin(state)
 	DiplomacyMechanic.begin(state)
 	InstitutionMechanic.begin(state)
@@ -236,7 +239,7 @@ func _add_province(state: GameState, id: String, entry: Dictionary) -> void:
 				if province.owner == "":
 					pop.living_standard = state.rules.stateless.living_standard
 					continue
-				var needs := MarketMechanic.needs_cost(state, market, pop_class)
+				var needs := MarketMechanic.needs_cost(state, market, pop_class) + HeatingMechanic.usual_cost(state, province, pop_class)
 				pop.usual_income = needs
 				if not SlaveryMechanic.is_owned(state, pop):
 					pop.savings = needs * state.rules.market.savings_months / 2.0
@@ -392,6 +395,10 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 		_need(state.classes, entry["class"], "jobs.json", job)
 		if entry.has("shares"):
 			_need(state.jobs, entry.shares, "jobs.json", job)
+		if entry.has("deepens"):
+			_need(state.jobs, entry.deepens, "jobs.json", job)
+		if entry.has("opened_by") and not state.research_rules.get("techs", {}).values().any(func(tech: Dictionary) -> bool: return entry.opened_by in tech.get("opens", [])):
+			problems.append("jobs.json: no tech in research.json opens \"%s\", which \"%s\" needs." % [entry.opened_by, job])
 		for good: String in entry.uses:
 			_need(state.goods, good, "jobs.json", job)
 	for pop_class: String in state.classes:
@@ -411,6 +418,11 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 			_need(state.goods, good, "public_works.json", road.name)
 	for pop_class: String in state.public_works.get("crews", {}).get("classes", []):
 		_need(state.classes, pop_class, "public_works.json", "crews")
+	if only_country == "":
+		for id: String in state.fuel_rules.get("coal_fields", {}):
+			_need(provinces, id, "fuel.json", "coal_fields")
+	for pop_class: String in state.fuel_rules.get("gather", {}).get("classes", []):
+		_need(state.classes, pop_class, "fuel.json", "gather")
 	var numbers := {}   ## number -> province
 	for id: String in provinces:
 		var entry: Dictionary = provinces[id]

@@ -59,6 +59,7 @@ var boats := {}            ## Coast -> {coast of another area -> days in a small
 var held := {}             ## Area -> {institution -> 0 to 1, the share of its people who live with it}.
 var lessons := {}          ## Area -> {institution -> what it learns in a year, and from where}.
 var places_know := {}      ## Place off the map -> {institution: true}.
+var fuel_rules := {}          ## From data/fuel.json. See HeatingMechanic.
 var research_rules := {}      ## From data/research.json. See ResearchMechanic and LiteracyMechanic.
 var began := {}            ## Institution -> year it began, anywhere.
 var possible_until := {}   ## Institution -> last year in which some nation could have begun it.

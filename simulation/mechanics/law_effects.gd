@@ -154,6 +154,8 @@ static func _base(state: GameState, effect: String) -> Array:
 			return [state.rules.births_and_deaths.deaths_yearly * 100.0, "% a year"]
 		"ship_speed":
 			return [state.rules.travel.sea_units_a_day, " map units a day"]
+		"home_fuel":
+			return [state.fuel_rules.cold.usual_need, " a month for each person in a mild land"]
 		"loan_interest":
 			return [state.debt_rules.bands.values()[0].interest * 100.0, "%"]
 		"officials":

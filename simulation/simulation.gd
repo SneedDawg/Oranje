@@ -83,6 +83,7 @@ func _monthly_rules() -> Array[Callable]:
 		SupplyMechanic.run,
 		MarketMechanic.shop,
 		SupplyMechanic.feed,
+		_by_province(HeatingMechanic.run),
 		TradeMechanic.run,
 		BarterMechanic.run,
 		DebtMechanic.hand_over_tariffs,

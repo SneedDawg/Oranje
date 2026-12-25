@@ -515,6 +515,7 @@
 			"outbreaks": "any_text",
 			"deaths": "any_text",
 			"ship_speed": "any_text",
+			"home_fuel": "any_text",
 			"loan_interest": "any_text"
 		}
 	},
@@ -580,42 +581,6 @@
 			"under_arms": "number"
 		}
 	},
-	"hospital.json": {
-		"oil_monthly": "number",
-		"country": "any_text",
-		"detour": "number",
-		"dues": "number",
-		"gifts_yearly": "number",
-		"vows": {
-			"no_slavery": "number",
-			"no_embargo": "number"
-		},
-		"wards": {
-			"least": "number",
-			"share_of_income": "number",
-			"staff": {
-				"gentry": "number",
-				"artisans": "number",
-				"labourers": "number"
-			}
-		},
-		"patience_months": "number",
-		"dark_below": "number",
-		"lit_above": "number",
-		"dark_freight": "number",
-		"physicians": {
-			"chance": "number",
-			"at_once": "number",
-			"cost": "number",
-			"months_shorter": "number",
-			"deaths_left": "number"
-		},
-		"gift": "number",
-		"rescue": {
-			"savings": "number",
-			"chance": "number"
-		}
-	},
 	"debt.json": {
 		"bands": {
 			"low": {
@@ -675,6 +640,42 @@
 			"invest_months": "number",
 			"patience_months": "number",
 			"repays_above": "number"
+		}
+	},
+	"hospital.json": {
+		"oil_monthly": "number",
+		"country": "any_text",
+		"detour": "number",
+		"dues": "number",
+		"gifts_yearly": "number",
+		"vows": {
+			"no_slavery": "number",
+			"no_embargo": "number"
+		},
+		"wards": {
+			"least": "number",
+			"share_of_income": "number",
+			"staff": {
+				"gentry": "number",
+				"artisans": "number",
+				"labourers": "number"
+			}
+		},
+		"patience_months": "number",
+		"dark_below": "number",
+		"lit_above": "number",
+		"dark_freight": "number",
+		"physicians": {
+			"chance": "number",
+			"at_once": "number",
+			"cost": "number",
+			"months_shorter": "number",
+			"deaths_left": "number"
+		},
+		"gift": "number",
+		"rescue": {
+			"savings": "number",
+			"chance": "number"
 		}
 	},
 	"households.json": {
@@ -812,6 +813,33 @@
 		"cut": {
 			"anger": "number",
 			"months": "number"
+		}
+	},
+	"fuel.json": {
+		"homes": {
+			"always": "number",
+			"each_degree": "number",
+			"warm_until": "number",
+			"top_latitude": "number",
+			"degrees_each_unit": "number",
+			"winter": "number",
+			"full_winter_above": "number"
+		},
+		"gather": {
+			"classes": "list",
+			"from_timber": "number"
+		},
+		"woods": {
+			"grows_monthly": "number",
+			"stands": "number",
+			"peat": "number",
+			"peat_ends_below": "number"
+		},
+		"cold": {
+			"deaths_yearly": "number",
+			"usual_need": "number",
+			"worst_need": "number",
+			"outbreaks_yearly": "number"
 		}
 	},
 	"land.json": {
