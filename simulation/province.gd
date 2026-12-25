@@ -99,6 +99,8 @@ var taken_by_army := 0.0      ## Grain foraged here this month.
 var sick_months := 0
 var immune_months := 0
 var outbreak_severity := 0.0
+var foul := 0.0               ## Added to the share of its people who die in a year, because the town is foul. See HealthMechanic.
+var closed := false           ## The state has closed the town until the sickness passes.
 
 
 func population() -> float:

@@ -74,7 +74,7 @@ static func set_out(state: GameState, plan: Dictionary, first := 0, last := 1 <<
 			for neighbour in province.neighbours:
 				var gap: float = outlook[neighbour].get(pop.pop_class, 0.0) - here
 				if gap > best_gap:   ## Only now is it worth asking whether the law lets it in.
-					gap *= ease_of_entry(state, pop, province.owner, state.provinces[neighbour].owner, living_here, let_in) * _keeps_property(state, pop, neighbour) * FoodMechanic.draws(state, state.provinces[neighbour])
+					gap *= ease_of_entry(state, pop, province.owner, state.provinces[neighbour].owner, living_here, let_in) * _keeps_property(state, pop, neighbour) * FoodMechanic.draws(state, state.provinces[neighbour]) * HealthMechanic.draws(state, state.provinces[neighbour])
 					if gap > best_gap:
 						best_gap = gap
 						best = neighbour
@@ -87,7 +87,7 @@ static func set_out(state: GameState, plan: Dictionary, first := 0, last := 1 <<
 					if gap > best_gap:
 						if not crossing.has(there):
 							crossing[there] = _ease_of_crossing(state, province.id, there)
-						gap *= crossing[there] * FoodMechanic.draws(state, state.provinces[there])
+						gap *= crossing[there] * FoodMechanic.draws(state, state.provinces[there]) * HealthMechanic.draws(state, state.provinces[there])
 						if gap > best_gap:
 							gap *= ease_of_entry(state, pop, province.owner, other, living_here, let_in) * _keeps_property(state, pop, there)
 							if gap > best_gap:

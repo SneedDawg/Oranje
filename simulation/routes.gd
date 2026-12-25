@@ -56,7 +56,19 @@ static func steps_from(state: GameState, country: String, may_pass: Callable) ->
 
 static func freight(state: GameState, a: String, b: String) -> float:
 	## What it costs to carry one unit of bulk 1 between two market centers.
-	return (state.market_rules.loading + _way(state, a, b).days * state.market_rules.carrying_a_day) * HospitalMechanic.danger(state, a, b)
+	var way := _way(state, a, b)
+	return (state.market_rules.loading + way.days * state.market_rules.carrying_a_day) * HospitalMechanic.danger(state, a, b) * _checks(state, way.from) * _checks(state, way.to)
+
+
+static func _checks(state: GameState, port: String) -> float:
+	## Ships wait at a quarantine station, which makes freight dearer. port may be empty.
+	return 1.0 + TradeWorksMechanic.rules(state, state.provinces[port], "quarantine").freight if port != "" else 1.0
+
+
+static func is_closed(state: GameState, a: String, b: String, closed: Dictionary) -> bool:
+	## Whether goods between two centers would pass through a town that is closed for sickness.
+	var way := _way(state, a, b)
+	return closed.has(a) or closed.has(b) or closed.has(way.from) or closed.has(way.to)
 
 
 static func _way(state: GameState, a: String, b: String) -> Dictionary:

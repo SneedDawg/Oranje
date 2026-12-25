@@ -191,7 +191,7 @@ func test_fed_pops_grow_and_starving_pops_shrink() -> void:
 
 func test_population_change_equals_births_minus_deaths() -> void:
 	var state := _new_game()
-	for rule: String in ["chance_yearly", "extra_chance_when_crowded", "spread_chance_monthly"]:
+	for rule: String in ["chance_yearly", "extra_chance_when_crowded", "spread_chance_monthly", "chance_per_1000", "spread_per_1000", "sea_chance_monthly"]:
 		state.rules.disease[rule] = 0.0
 	var expected := 0.0
 	for province: Province in state.provinces.values():
@@ -3332,6 +3332,46 @@ func test_physicians_shorten_outbreaks() -> void:
 	HospitalMechanic.visit_the_sick(state)
 	_check(port.sick_months < int(state.rules.disease.months), "the sickness is as long as ever")
 	_close(port.outbreak_severity, 0.01, "severity")
+
+
+func test_town_works_make_a_town_healthier() -> void:
+	var state := _whole_world()
+	var port: Province = state.provinces.port_merrow
+	var foul := HealthMechanic.foul(state, port)
+	_check(foul > 0.0 and foul <= state.rules.disease.foul_most, "Port Merrow is not foul within the limit")
+	_close(HealthMechanic.foul(state, state.provinces.winterlow), 0.0, "foulness of a village")
+	var risk := HealthMechanic.chance_yearly(state, port)
+	port.trade_works.town = 2
+	_close(HealthMechanic.foul(state, port), foul * 0.2, "foulness with an aqueduct", 0.00001)
+	_check(HealthMechanic.chance_yearly(state, port) < risk, "an aqueduct does not lower the risk")
+	_close(HealthMechanic.draws(state, port), 1.25, "newcomers")
+
+
+func test_quarantine_and_closing_hold_sickness_in() -> void:
+	var state := _whole_world()
+	var port: Province = state.provinces.port_merrow
+	var other: Province = state.provinces.tolum
+	var usual := HealthMechanic.by_sea(state, other, port)
+	var freight := Routes.freight(state, "port_merrow", "nieuw_verhaven")
+	port.trade_works.quarantine = 1
+	_check(usual > 0.0, "sickness does not cross the sea")
+	_close(HealthMechanic.by_sea(state, other, port), usual * 0.4, "sickness by sea", 0.00001)
+	_check(Routes.freight(state, "port_merrow", "nieuw_verhaven") > freight, "ships do not wait")
+	port.sick_months = 3
+	EventMechanic.fire(state, state.countries.merrow, "town_sick", port.largest_culture(), port.id)
+	_check(EventMechanic.effect_lines(state, state.countries.merrow, state.countries.merrow.event, "close").size() == 3, "the card is silent")
+	EventMechanic.answer(state, state.countries.merrow, "close")
+	_check(port.closed, "the town stayed open")
+	_check(Routes.is_closed(state, "port_merrow", "tolum", HealthMechanic.closed_towns(state)), "cargoes still pass")
+	state.rules.disease.chance_yearly = 0.0
+	for i in 3:
+		HealthMechanic.run(state)
+	_check(not port.closed and port.sick_months == 0, "the town never opened again")
+	port.immune_months = 1000
+	port.sick_months = 1
+	EventMechanic.fire(state, state.countries.merrow, "town_sick", port.largest_culture(), port.id)
+	HealthMechanic.run(state)
+	_check(state.countries.merrow.event.get("province", "") != port.id, "the choice outlived the sickness")
 
 
 # --- Seas and war ---
