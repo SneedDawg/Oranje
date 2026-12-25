@@ -9,6 +9,7 @@ signal province_clicked(province: String)
 signal province_right_clicked(province: String)
 signal tile_clicked(tile: String)
 signal tile_right_clicked(tile: String)
+signal battle_clicked(province: String)
 signal unit_clicked(unit: int, add: bool)
 signal units_boxed(units: Array[int], add: bool)   ## The player drew a box around these. It may be empty.
 
@@ -18,6 +19,7 @@ const WORTH_COLORS := {"Poor": Color("b4b6b8"), "Fair": Color("e6e2c4"), "Good":
 const CLOSEST := 8.0
 const NAMES_FROM := 2.1      ## Zoom at which province names replace country names.
 const MARKS_FROM := 1.1      ## Zoom at which seats and other small marks appear.
+const SWORDS_SIZE := 13.0        ## Radius of the sign of a battle, on screen.
 const SEA_LANE := Color("1f4e79")
 const ROADS_FROM := 1.1
 const ROAD_WIDTHS := [0.7, 1.0, 1.4]   ## In map units, by level.
@@ -307,6 +309,10 @@ func _hover_over(number: int) -> void:
 
 func _click(point: Vector2, button: MouseButton, add: bool, ships_only: bool) -> void:
 	if button == MOUSE_BUTTON_LEFT:
+		var battle := _battle_at(point)
+		if battle != "" and not ships_only:
+			battle_clicked.emit(battle)
+			return
 		var unit := _troops.unit_at(point, ships_only)
 		if unit != 0:
 			unit_clicked.emit(unit, add)
@@ -324,6 +330,18 @@ func _click(point: Vector2, button: MouseButton, add: bool, ships_only: bool) ->
 		province_clicked.emit(province)
 	elif button == MOUSE_BUTTON_RIGHT:
 		province_right_clicked.emit(province)
+
+
+func _battle_at(point: Vector2) -> String:
+	## The battle whose crossed swords are at a point on screen, or "".
+	for id: String in state.battles:
+		if point.distance_to(_swords_of(id)) <= SWORDS_SIZE + 3.0:
+			return id
+	return ""
+
+
+func _swords_of(province: String) -> Vector2:
+	return middle_of(state.provinces[province]) + Vector2(0, -66)
 
 
 func province_at(point: Vector2) -> String:
@@ -626,7 +644,7 @@ func _draw_names() -> void:
 	for id: String in state.claims:
 		_draw_claim(middle_of(state.provinces[state.claims[id].province]), state.countries[id].color, state.claims[id].progress)
 	for id: String in state.battles:
-		_draw_swords(middle_of(state.provinces[id]) + Vector2(0, -66))
+		_draw_swords(_swords_of(id))
 	for id: String in state.revolts:
 		_draw_rising(middle_of(state.provinces[id]) + Vector2(0, -12), state.revolts[id].gathering > 0, state.revolts[id].held)
 		if state.revolts[id].target != "":
@@ -705,8 +723,8 @@ func _draw_tile(tile: String, spot: Vector2) -> void:
 
 func _draw_swords(middle: Vector2) -> void:
 	## A battle.
-	_names.draw_circle(middle, 13.0, PAPER)
-	_names.draw_arc(middle, 13.0, 0.0, TAU, 32, Color("c8281e"), 2.0, true)
+	_names.draw_circle(middle, SWORDS_SIZE, PAPER)
+	_names.draw_arc(middle, SWORDS_SIZE, 0.0, TAU, 32, Color("c8281e"), 2.0, true)
 	for side: float in [-1.0, 1.0]:
 		_names.draw_line(middle + Vector2(7 * side, -7), middle + Vector2(-7 * side, 7), INK, 2.5, true)
 		_names.draw_line(middle + Vector2(-6 * side, 1), middle + Vector2(-1 * side, 6), INK, 2.0, true)

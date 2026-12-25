@@ -28,6 +28,7 @@ var _encyclopedia := EncyclopediaPanel.new()
 var _nations := NationsPanel.new()
 var _pop_window := PopWindow.new()
 var _ledger := LedgerWindow.new()
+var _battle_window := BattleWindow.new()
 var _date := Style.label("", Style.LIGHT)
 var _treasury := Style.label("", Style.LIGHT)
 var _population := Style.label("", Style.LIGHT)
@@ -68,7 +69,7 @@ func _ready() -> void:
 	_saved_date = state.calendar.text()
 	_guided = state.player
 	simulation = Simulation.new(state)
-	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _pop_window, _ledger]:
+	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _pop_window, _ledger, _battle_window]:
 		panel.state = state
 	_map.setup()
 	_news_settings.setup()
@@ -139,6 +140,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif event.keycode == KEY_ESCAPE:
 		_pop_window.hide()
 		_ledger.hide()
+		_battle_window.hide()
 	elif event.keycode == KEY_L:
 		_toggle_ledger()
 	elif event.keycode == KEY_G:
@@ -186,6 +188,7 @@ func _build_layout() -> void:
 	for window: Control in [_ledger, _pop_window, _saves, _music_panel, _news_settings]:
 		Sounds.watch(window)
 	Sounds.watch(_notices, "news")
+	Sounds.watch(_battle_window, "battle")
 
 	var middle := HBoxContainer.new()
 	middle.size_flags_vertical = SIZE_EXPAND_FILL
@@ -203,6 +206,7 @@ func _build_layout() -> void:
 	frame.mouse_filter = MOUSE_FILTER_IGNORE
 	frame.add_theme_stylebox_override("panel", SkinBox.make("picture", Vector2(9, 9), Vector2.ZERO))
 	_map.add_child(frame)
+	_map.add_child(_battle_window)
 	_map.add_child(_make_cards())
 	left.add_child(_make_bottom_bar())
 
@@ -361,8 +365,12 @@ func _connect_panels() -> void:
 	_sea_panel.unit_chosen.connect(func(id: int) -> void:
 		_select_unit(id)
 		_open(_army_panel))
+	_map.battle_clicked.connect(_open_battle)
 	_map.unit_clicked.connect(func(id: int, add: bool) -> void:
-		Sounds.play("map")
+		if BattleMechanic.in_battle(state, state.units[id]):
+			_open_battle(state.units[id].province())
+		else:
+			Sounds.play("map")
 		_select_unit(id, add)
 		_open(_army_panel))
 	_map.units_boxed.connect(func(units: Array[int], add: bool) -> void:
@@ -451,6 +459,12 @@ func _open(panel: Control) -> void:
 func _open_pop(id: int) -> void:
 	_ledger.hide()
 	_pop_window.open(id)
+
+
+func _open_battle(province: String) -> void:
+	if _battle_window.visible:   ## Opening it plays the sound of a battle by itself.
+		Sounds.play("map" if _battle_window.province == province else "battle")
+	_battle_window.open(province, _map.middle_of(state.provinces[province]).x < _map.size.x / 2.0)
 
 
 func _open_ledger(country: String, province := "") -> void:
@@ -720,6 +734,7 @@ func _refresh_day() -> void:
 	_date.text = state.calendar.text()
 	if not state.units.is_empty():
 		_map.refresh_units()
+	_battle_window.refresh()
 
 
 func _refresh_all() -> void:
