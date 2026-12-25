@@ -1410,6 +1410,11 @@
 			"officials_without_control": "number",
 			"settlement_monthly_cost": "number"
 		},
+		"prudence": {
+			"remembers_months": "number",
+			"glut_weight": "number",
+			"empty_counts": "number"
+		},
 		"rulers": {
 			"scholars_for_hospital": "number",
 			"rise_again_years": "number",
@@ -1420,6 +1425,7 @@
 			"law_every_years": "number",
 			"minority_below": "number",
 			"secure_above": "number",
+			"builds_chance": "number",
 			"pays_better_by": "number",
 			"road_pays_back_years": "number",
 			"governor_pays_back_years": "number",

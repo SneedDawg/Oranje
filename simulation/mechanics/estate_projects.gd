@@ -73,6 +73,7 @@ static func _best_building(state: GameState, country: Country, id: String, build
 			at_home[province.id] = true
 	var best := {}
 	var most := 0.0
+	var earned := RulerMechanic.average_income(country)
 	for province in country.provinces:
 		if not at_home.has(province.id):
 			continue
@@ -84,6 +85,8 @@ static func _best_building(state: GameState, country: Country, id: String, build
 				continue
 			var way := MethodMechanic.best_job(state, province, job, normal)
 			if not state.market_at(province).has_inputs(state.jobs[way].uses, normal):
+				continue
+			if PrudenceMechanic.gain(state, country, province, way, earned) < 1.0 + state.rules.rulers.pays_better_by:
 				continue
 			var idle := WorkMechanic.jobless(state, province, entry["class"])
 			var score := WorkMechanic.pay_for(state, province, way) * (1.0 + idle / normal)
@@ -175,12 +178,15 @@ static func _is_possible(state: GameState, country: Country, project: Dictionary
 		return false
 	match project.type:
 		"method":
-			return MethodMechanic.next(state, province, project.job) == project.method and MethodMechanic.problem(state, country, province, project.job, project.payer) == ""
+			return MethodMechanic.next(state, province, project.job) == project.method and MethodMechanic.problem(state, country, province, project.job, project.payer) == "" \
+				and MethodMechanic.pays_back(state, country, province, project.job, project.payer) <= MethodMechanic.patience(state, project.payer)
 		"farm":
 			return _can_clear(state, province)
 		"works":
+			var normal: float = state.rules.pops.normal_size
 			return not province.construction.any(func(other: Dictionary) -> bool: return other.job == project.job) \
-				and WorkMechanic.free_places(state, province, project.job) < state.rules.pops.normal_size
+				and WorkMechanic.free_places(state, province, project.job) < normal \
+				and PrudenceMechanic.gain(state, country, province, MethodMechanic.best_job(state, province, project.job, normal), RulerMechanic.average_income(country)) >= 1.0
 		"trade":
 			return province.public_work.is_empty() and TradeWorksMechanic.problem(state, country, province, project.job) == ""
 		"road":

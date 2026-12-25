@@ -154,13 +154,13 @@ static func _fill(free: Dictionary, crops: Dictionary, where: String, people: fl
 		free[FIELDS] -= people
 
 
-static func pay_for(state: GameState, province: Province, job: String) -> float:
-	## Expected monthly pay for one worker at today's prices, before tax.
+static func pay_for(state: GameState, province: Province, job: String, price_factor := 1.0) -> float:
+	## Expected monthly pay for one worker at today's prices, before tax. price_factor: see before_method.
 	var entry: Dictionary = state.jobs[job]
 	var market := state.market_at(province)
 	if entry.has("opened_by") and not is_open(state, state.countries[province.owner], entry):
 		return 0.0
-	var pay: float = before_method(state, province, job) * market.input_supply.get(job, 1.0)
+	var pay: float = before_method(state, province, job, price_factor) * market.input_supply.get(job, 1.0)
 	if entry.building == "land":
 		pay *= 1.0 - OwnersMechanic.rent_share(state, province)
 	elif entry.building == "works":
@@ -168,11 +168,12 @@ static func pay_for(state: GameState, province: Province, job: String) -> float:
 	return pay + market.cost_of(state.classes[entry["class"]].get("home_goods", {}))
 
 
-static func before_method(state: GameState, province: Province, job: String) -> float:
+static func before_method(state: GameState, province: Province, job: String, price_factor := 1.0) -> float:
 	## What one worker earns by hand if no material runs short, before rent, running costs and an owner's share.
+	## price_factor: what the goods made will fetch, next to today's price.
 	var entry: Dictionary = state.jobs[job]
 	var amount: float = made_by(state.countries[province.owner], entry) * (province.fertility * WaysMechanic.soil(state, province) if entry.makes == "grain" else 1.0)
-	return maxf(0.0, amount * MarketMechanic.price_for_makers(state, province, entry.makes) - MarketMechanic.cost_at(state, province, entry.uses))
+	return maxf(0.0, amount * MarketMechanic.price_for_makers(state, province, entry.makes) * price_factor - MarketMechanic.cost_at(state, province, entry.uses))
 
 
 static func places(state: GameState, province: Province, job: String) -> float:

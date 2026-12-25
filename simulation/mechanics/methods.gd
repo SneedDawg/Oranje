@@ -255,9 +255,9 @@ static func building_name(state: GameState, site: String) -> String:
 	return state.jobs[site].get("building_name", state.jobs[site].name)
 
 
-static func forecast(state: GameState, province: Province, site: String, method: String) -> Dictionary:
+static func forecast(state: GameState, province: Province, site: String, method: String, price_factor := 1.0) -> Dictionary:
 	## What the people at work there now would make, use and earn in a month with a method, if material does not run short
-	## and prices stand still. made, used, worker (coins each), owner (coins), and extra: job -> material for how many more.
+	## and prices stand still, or change by price_factor. made, used, worker (coins each), owner (coins), and extra: job -> material for how many more.
 	var result := {"made": 0.0, "used": 0.0, "worker": 0.0, "owner": 0.0, "paces": {}}
 	var goods := upkeep(state, province, method)
 	var costs := state.market_at(province).cost_of(goods)
@@ -269,7 +269,7 @@ static func forecast(state: GameState, province: Province, site: String, method:
 		if workers <= 0.0:
 			continue
 		var times: float = base * pace(state, province, job, method)
-		var left := maxf(0.0, WorkMechanic.before_method(state, province, job) * times - costs)
+		var left := maxf(0.0, WorkMechanic.before_method(state, province, job, price_factor) * times - costs)
 		people += workers
 		result.paces[job] = times
 		result.made += workers * times * state.jobs[job].amount
@@ -283,7 +283,7 @@ static func forecast(state: GameState, province: Province, site: String, method:
 static func best(state: GameState, country: Country, payer: String) -> Dictionary:
 	## The trade whose next method would pay its price back soonest: {province, job, method, months}, or empty.
 	var found := {}
-	var soonest: float = rules(state).state_payback_months if payer == "state" else rules(state).private_payback_months
+	var soonest := patience(state, payer)
 	for province in country.provinces:
 		if payer != "state" and province.people_in(payer) <= 0.0:
 			continue
@@ -296,17 +296,32 @@ static func best(state: GameState, country: Country, payer: String) -> Dictionar
 				workers += province.workers_in(job)
 			if workers < places * rules(state).staffed:
 				continue
-			var method := next(state, province, site)
-			var then := forecast(state, province, site, method)
-			var now := forecast(state, province, site, method_now(state, province, site))
-			if then.worker < now.worker * 0.95 or not _has_material(state, province, now.paces, then.paces):
-				continue
-			var gain: float = then.owner - (now.owner if province.trades.get(site, {}).get("owned", {}).has(payer) else 0.0)
-			var months := price(state, country, province, site, method) / maxf(gain, 0.01)
+			var months := pays_back(state, country, province, site, payer)
 			if months < soonest:
 				soonest = months
-				found = {"province": province.id, "job": site, "method": method, "months": months, "people": workers, "payer": payer}
+				found = {"province": province.id, "job": site, "method": next(state, province, site), "months": months, "people": workers, "payer": payer}
 	return found
+
+
+static func patience(state: GameState, payer: String) -> float:
+	## The most months a payer waits to see the price again.
+	return rules(state).state_payback_months if payer == "state" else rules(state).private_payback_months
+
+
+static func pays_back(state: GameState, country: Country, province: Province, site: String, payer: String) -> float:
+	## Months until the next method returns its price to a careful payer. INF if its workers would lose or material is short.
+	var method := next(state, province, site)
+	var usual := forecast(state, province, site, method_now(state, province, site))
+	var better := forecast(state, province, site, method)
+	if not _has_material(state, province, usual.paces, better.paces):
+		return INF
+	var factor := PrudenceMechanic.price_factor(state, state.market_at(province), state.jobs[site].makes, better.made - usual.made)
+	var now := forecast(state, province, site, method_now(state, province, site), factor)
+	var then := forecast(state, province, site, method, factor)
+	if then.worker < now.worker * 0.95:
+		return INF
+	var gain: float = then.owner - (now.owner if province.trades.get(site, {}).get("owned", {}).has(payer) else 0.0)
+	return price(state, country, province, site, method) / maxf(gain, 0.01)
 
 
 static func _has_material(state: GameState, province: Province, now: Dictionary, then: Dictionary) -> bool:

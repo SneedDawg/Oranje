@@ -269,6 +269,7 @@ There is one building for each product. Rules: `simulation/mechanics/methods.gd`
 - **Machines** need the factory system, the tech for that trade, and Great mills in the province. Rotary engine lets them burn fuel anywhere. Electric power halves that fuel.
 - **Owners:** whoever pays for a better method receives 15% (manufactory) or 40% (machines) of the earnings there. That is the treasury, or the merchants of the province. If both have paid, they share by what they paid. After a conquest the state's share goes to the new state.
 - **Who pays:** you, on the Buildings page, or merchants from their own purse. Merchants need joint-stock companies for a manufactory. Tick "Hold at this method" to stop them.
+- **Caution:** rulers and estates expect the lower of today's price and the average of about two years, and a lower one still when the market already gets more than it wants, counting what is being built and half of the empty places in works. A new building must promise 20% more than people earn now. They look again before they pay. The numbers are under `prudence` and `rulers` in `rules.json`.
 - **Decline:** a trade with fewer than half its workers for three years falls back one method.
 - **Arsenal, tool works, clothing works:** arsenals make weapons and only the state builds them. Tool works come with the rotary engine and clothing works with the sewing machine.
 

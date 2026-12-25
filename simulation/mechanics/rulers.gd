@@ -38,7 +38,7 @@ static func run_country(state: GameState, id: String) -> void:
 	WarRulerMechanic.run(state, country, ruler, month % 12 == 9)
 	AssemblyMechanic.rule(state, country, ruler)
 	answer_unrest(state, country, ruler)
-	if month % int(rules.build_every_months) == 0:
+	if month % int(rules.build_every_months) == 0 and state.rng.randf() < rules.builds_chance:
 		build(state, country, ruler)
 	if month % int(rules.build_every_months) == 1:
 		build_public_work(state, country, ruler)
@@ -330,10 +330,7 @@ static func build(state: GameState, country: Country, ruler: Dictionary) -> void
 			var way := MethodMechanic.best_job(state, province, job, state.rules.pops.normal_size)
 			if not market.has_inputs(state.jobs[way].uses, state.rules.pops.normal_size):
 				continue
-			var now: float = earned.get(entry["class"], 0.0)
-			if WorkMechanic.jobless(state, province, entry["class"]) >= state.rules.pops.normal_size:
-				now = minf(now, province.odd_jobs_pay)   ## People there are waiting for this work.
-			var gain: float = WorkMechanic.pay_for(state, province, way) * (1.0 - country.tax_on(entry["class"])) / maxf(now, 0.1)
+			var gain := PrudenceMechanic.gain(state, country, province, way, earned)
 			if gain < 1.0 + rules.pays_better_by:
 				continue
 			var score: float = gain * ruler[entry.building] * sqrt(province.population())
