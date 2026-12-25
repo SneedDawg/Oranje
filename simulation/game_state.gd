@@ -53,6 +53,7 @@ var hospital_rules := {} ## From data/hospital.json.
 var claims_rules := {}   ## From data/claims.json.
 var institution_rules := {}   ## From data/institutions.json. See InstitutionMechanic for the six below.
 var area_provinces := {}   ## Area -> the ids of its provinces.
+var coastal_areas := {}    ## Area -> true if any of its provinces has a coast.
 var boats := {}            ## Coast -> {coast of another area -> days in a small boat}. Worked out when needed.
 var held := {}             ## Area -> {institution -> 0 to 1, the share of its people who live with it}.
 var lessons := {}          ## Area -> {institution -> what it learns in a year, and from where}.

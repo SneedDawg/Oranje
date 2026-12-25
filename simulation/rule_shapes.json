@@ -1530,7 +1530,6 @@
 			"flees_below": "number",
 			"repairs_daily": "number",
 			"wear_monthly": "number",
-			"catches_daily": "number",
 			"presence": "number",
 			"blockaded_trade": "number",
 			"blockaded_slowness": "number"
@@ -1628,7 +1627,8 @@
 			"draft_raised": "number",
 			"least_companies": "number",
 			"most_companies": "number",
-			"frigates": "number",
+			"warships": "number",
+			"ships_of_the_line": "number",
 			"raise_monthly": "number",
 			"against_rebels": "number",
 			"least_control": "number",
