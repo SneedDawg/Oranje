@@ -220,17 +220,26 @@ static func _consider_homeland(state: GameState, book: Dictionary, cargoes: Arra
 		if book.spare[good] > 0.0 and not country.export_bans.has(good) and not sole.has(good):
 			_consider(cargoes, market, null, good, market.prices[good], homeland_price(state, country, good) - market.to_homeland * state.goods[good].bulk)
 	for good: String in state.homeland.sells:
-		if book.lacks[good] > 0.0:
+		if book.lacks[good] > 0.0 and homeland_has(state, good):
 			_consider(cargoes, null, market, good, homeland_price(state, country, good),
 				market.prices[good] * (1.0 - toll) - market.to_homeland * state.goods[good].bulk, {"toll": toll})
 
 
 # --- The homeland ---
 
+static func homeland_entry(state: GameState, good: String) -> Dictionary:
+	## Its usual price and amount this year. Empty if it does not trade in the good yet.
+	var entry: Dictionary = state.homeland["buys" if state.homeland.buys.has(good) else "sells"][good]
+	return entry if state.calendar.year >= entry.get("from", 0) else entry.get("before", {})
+
+
+static func homeland_has(state: GameState, good: String) -> bool:
+	return not homeland_entry(state, good).is_empty()
+
+
 static func homeland_price(state: GameState, country: Country, good: String) -> float:
 	## What the homeland pays for a good it buys, or asks for one it sells.
-	var side := "buys" if state.homeland.buys.has(good) else "sells"
-	return state.homeland[side][good].price * homeland_level(state, country, good) * state.goods[good].base_price
+	return homeland_entry(state, good).price * homeland_level(state, country, good) * state.goods[good].base_price
 
 
 static func homeland_level(state: GameState, country: Country, good: String) -> float:
@@ -244,9 +253,8 @@ static func homeland_level(state: GameState, country: Country, good: String) -> 
 
 static func homeland_normal(state: GameState, good: String) -> float:
 	## How much the homeland handles each month at its normal price. It grows with the years.
-	var side := "buys" if state.homeland.buys.has(good) else "sells"
 	var years: float = state.calendar.year - state.rules.start.year + (state.calendar.month - 1) / 12.0
-	return state.homeland[side][good].normal * pow(1.0 + state.homeland.grows_yearly, years)
+	return homeland_entry(state, good).normal * pow(1.0 + state.homeland.grows_yearly, years)
 
 
 # --- Trading ---

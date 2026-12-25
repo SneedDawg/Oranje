@@ -1,5 +1,5 @@
 {
-  "_help": "Roads and governor's seats: what they cost, and how far a capital's control reaches. travel: how fast people move overland, in map units a day (the map is 3000 wide). Ships are in rules.json. ordinary_step_days: a step this long counts as one ordinary march for armies, supply and freight. ground: how much slower each kind of land is, by the \"ground\" of a province. roads: the levels of a road between two provinces, from the lowest to the highest. speed: how many times faster than open country. goods: bought from the country's own market as the work goes on. labour: months of work by one person. For a road this is for a way of ordinary_step_days, and a longer or rougher way takes more. most_workers: the largest crew. upkeep: coins a month. fuel: what its engines burn in a month. opened_by: the thing a tech must open first. harbours: the levels of harbour works. presence: what they add to a nation's presence in the sea tile there, loads: army units that can leave by ship in a month, loading_days: before a ship sails. Provinces known for a harbour start with Docks.",
+  "_help": "Roads and governor's seats: what they cost, and how far a capital's control reaches. travel: how fast people move overland, in map units a day (the map is 3000 wide). Ships are in rules.json. ordinary_step_days: a step this long counts as one ordinary march for armies, supply and freight. ground: how much slower each kind of land is, by the \"ground\" of a province. roads: the levels of a road between two provinces, from the lowest to the highest. speed: how many times faster than open country. goods: bought from the country's own market as the work goes on. labour: months of work by one person. For a road this is for a way of ordinary_step_days, and a longer or rougher way takes more. most_workers: the largest crew. upkeep: coins a month. fuel: what its engines burn in a month. opened_by: the thing a tech must open first. relay: what this level takes on top of the one below it. A level with relay is only built by the order to relay railways, for the whole nation at once. See rails. harbours: the levels of harbour works. presence: what they add to a nation's presence in the sea tile there, loads: army units that can leave by ship in a month, loading_days: before a ship sails. Provinces known for a harbour start with Docks.",
   "travel": {
     "land_a_day": 5.0,
     "ordinary_step_days": 19,
@@ -9,7 +9,9 @@
     {"name": "Track", "speed": 1.5, "goods": {"timber": 200, "tools": 40}, "labour": 500, "most_workers": 200, "upkeep": 8},
     {"name": "Road", "speed": 2.2, "goods": {"timber": 500, "tools": 150, "bar_iron": 100}, "labour": 1875, "most_workers": 300, "upkeep": 25},
     {"name": "Highway", "speed": 3.0, "goods": {"timber": 1200, "tools": 500, "bar_iron": 500}, "labour": 6250, "most_workers": 500, "upkeep": 70},
-    {"name": "Railway", "speed": 6.0, "goods": {"timber": 2000, "tools": 1000, "bar_iron": 4000}, "labour": 15000, "most_workers": 800, "upkeep": 150, "fuel": 60, "opened_by": "railway"}
+    {"name": "Railway", "speed": 6.0, "goods": {"timber": 2000, "tools": 1000, "bar_iron": 4000}, "labour": 15000, "most_workers": 800, "upkeep": 150, "fuel": 60, "opened_by": "railway"},
+    {"name": "Steel railway", "speed": 8.0, "goods": {"timber": 2000, "tools": 1000, "steel": 3000}, "labour": 15000, "most_workers": 800, "upkeep": 100, "fuel": 60, "opened_by": "steel_rails",
+      "relay": {"goods": {"steel": 2500, "tools": 500}, "labour": 5000}}
   ],
   "harbours": [
     {"name": "Open beach", "presence": 0, "loads": 1, "loading_days": 10, "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0, "repairs": 1, "shipbuilding": 1},
@@ -33,6 +35,10 @@
       "garrison": 3, "food_months": 6, "refill_days": 90, "surround": 2.0, "storm": 3.0, "storm_per_battery": 0.5, "storm_least": 1.5, "storm_morale": 0.5}
   ],
   "crews": {"_help": "wage: coins for a month of work. most_of_a_pop: the largest share of any one pop that can be called away from its usual work. classes: who can be called up, and the jobless always go first.", "wage": 1.5, "most_of_a_pop": 0.2, "classes": ["labourers", "farmers"]},
+  "rails": {
+    "_help": "The order to relay railways with steel. share_at_once: how much of its railways a nation relays at one time, but at least least_at_once stretches. rulers_payback_years: a computer nation gives the order if more tax and less upkeep return the price this soon.",
+    "share_at_once": 0.1, "least_at_once": 2, "rulers_payback_years": 15
+  },
   "neglect_months": 24,
   "control": {
     "_help": "Control falls with the days of travel from the capital or a governor. full_within_days: no loss this close. fades_over_days: after that, from full to nothing over this many days. lowest: never less than this. when_officials_unpaid: how much of the hold is left once officials have gone unpaid for months. monthly_change: how fast it moves toward its new level. to_raise_soldiers: least control needed to raise a unit.",

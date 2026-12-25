@@ -3,7 +3,8 @@ extends RefCounted
 ## Roads, harbours, granaries, defences and governor's seats under construction. The state buys materials from the market of the province and hires
 ## crews from the pops of the province, who are away from their usual work for that part of the month.
 ## A road joins two neighbouring provinces. The province it is built from supplies the crews.
-## A province works on one project at a time: {kind, to, level, goods, labour, labour_total, months}.
+## A province works on one project at a time: {kind, to, level, goods, labour, labour_total, months}. relay: true on a
+## railway that is laid again in steel. See SteelMechanic.
 
 
 static func plan(state: GameState, province: Province, kind: String, to := "") -> Dictionary:
@@ -11,11 +12,18 @@ static func plan(state: GameState, province: Province, kind: String, to := "") -
 	var rules: Dictionary = state.public_works.governor
 	var labour: float = rules.labour
 	var level := 0
+	var relay := false
 	if kind == "road":
-		level = Travel.road_level(state, province.id, to) + 1
+		var standing := Travel.road_level(state, province.id, to)
+		level = standing + 1
 		if level > state.public_works.roads.size():
 			return {}
+		if level < state.public_works.roads.size() and state.public_works.roads[level].has("relay") and province.owner != "" and SteelMechanic.relays(state, state.countries[province.owner]):
+			level += 1   ## New railways are laid in steel from the start.
 		rules = state.public_works.roads[level - 1]
+		relay = rules.has("relay") and standing == level - 1
+		if relay:
+			rules = rules.relay
 		labour = rules.labour * Travel.days_without_road(state, province.id, to) / state.public_works.travel.ordinary_step_days
 	elif kind == "land":   ## Here `to` names the kind of work: clear, drain, terrace or intensive.
 		var work := LandMechanic.plan(state, province, to)
@@ -45,8 +53,11 @@ static func plan(state: GameState, province: Province, kind: String, to := "") -
 			return {}
 		rules = state.market_rules.works[kind][level]
 		labour = rules.labour
-	return {"kind": kind, "to": to, "level": level, "goods": rules.goods.duplicate(),
+	var project := {"kind": kind, "to": to, "level": level, "goods": rules.goods.duplicate(),
 		"labour": labour, "labour_total": labour, "months": 0}
+	if relay:
+		project.relay = true
+	return project
 
 
 static func price(state: GameState, province: Province, project: Dictionary) -> float:
@@ -69,7 +80,8 @@ static func rules_of(state: GameState, project: Dictionary) -> Dictionary:
 			return {"name": project.title, "goods": {}, "most_workers": project.labour_total / state.land_rules.works.months}
 	if state.market_rules.works.has(project.kind):
 		return state.market_rules.works[project.kind][project.level]
-	return state.public_works.roads[project.level - 1]
+	var road: Dictionary = state.public_works.roads[project.level - 1]
+	return road.merged(road.relay, true) if project.get("relay", false) else road
 
 
 static func call_up(state: GameState) -> void:
@@ -227,6 +239,8 @@ static func problem_with_road(state: GameState, province: Province, to: String) 
 	var next: Dictionary = state.public_works.roads[Travel.road_level(state, province.id, to)]
 	if province.owner != "" and not WorkMechanic.is_open(state, state.countries[province.owner], next):
 		return "The road to %s cannot get any better until you know the tech for a %s." % [other.name, next.name.to_lower()]
+	if next.has("relay"):
+		return "The railway to %s is relaid with steel by one order for the whole nation, on the State page." % other.name
 	return ""
 
 
@@ -284,6 +298,9 @@ static func _finish(state: GameState, country: Country, province: Province) -> v
 	province.public_work = {}
 	if project.kind == "road":
 		set_road(state, province.id, project.to, project.level)
+		if project.get("relay", false):
+			SteelMechanic.finished(state, country, province, project.to)
+			return
 		state.log_event(country.id, "%s finished from %s to %s." % [
 			state.public_works.roads[project.level - 1].name, province.name, state.provinces[project.to].name])
 		return

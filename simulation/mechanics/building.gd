@@ -15,7 +15,8 @@ static func begin(state: GameState, country: Country, province: Province, job: S
 	## Whoever calls this has already paid.
 	job = WorkMechanic.site(state, job)
 	province.construction.append({"job": job, "days_left": days(state, job), "payer": payer,
-		"levels": levels, "coins": cost(state, job, country, province) * levels})
+		"levels": levels, "coins": cost(state, job, country, province) * levels,
+		"goods": MethodMechanic.goods_for(state, job, MethodMechanic.method_of(state, province, job), levels)})
 
 
 static func days(state: GameState, job: String) -> int:
@@ -27,6 +28,8 @@ static func run_day(state: GameState) -> void:
 		if not province.construction.is_empty() and RebellionMechanic.is_held(state, province.id):
 			continue
 		for project: Dictionary in province.construction.duplicate():
+			if project.days_left <= 1 and not project.get("goods", {}).is_empty():
+				continue   ## It waits for goods. See MethodMechanic.deliver.
 			project.days_left -= 1
 			if project.days_left <= 0 and project.job == "clearing":   ## An estate cleared new land. See EstateProjects.
 				province.construction.erase(project)

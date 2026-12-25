@@ -86,11 +86,11 @@ static func _best_building(state: GameState, country: Country, payer: String) ->
 				continue
 			var way := MethodMechanic.best_job(state, province, job, normal)
 			var market := state.market_at(province)
-			if not market.has_inputs(state.jobs[way].uses, normal):
+			if not market.has_inputs(state.jobs[way].uses, normal * MethodMechanic.first_pace(state, job)):
 				continue
 			if PrudenceMechanic.gain(state, country, province, way, earned) < 1.0 + state.rules.rulers.pays_better_by:
 				continue
-			if merchants and WorksOwnerMechanic.pays_back(state, country, province, job, way, PrudenceMechanic.price_factor(state, market, entry.makes, normal * entry.amount)) > rules.payback_months:
+			if merchants and WorksOwnerMechanic.pays_back(state, country, province, job, way, PrudenceMechanic.price_factor(state, market, entry.makes, normal * entry.amount * MethodMechanic.first_pace(state, job))) > rules.payback_months:
 				continue
 			var idle := WorkMechanic.jobless(state, province, entry["class"])
 			var score := WorkMechanic.pay_for(state, province, way) * (1.0 + idle / normal)
@@ -104,7 +104,7 @@ static func _best_building(state: GameState, country: Country, payer: String) ->
 	best.levels = clampi(mini(int(best.people / normal), int(purse / BuildingMechanic.cost(state, best.job, country, place))), 1, int(rules.most_levels))
 	var chosen := MethodMechanic.best_job(state, place, best.job, normal)
 	while best.levels > 1 and (PrudenceMechanic.gain(state, country, place, chosen, earned, best.levels) < 1.0 + state.rules.rulers.pays_better_by \
-			or not state.market_at(place).has_inputs(state.jobs[chosen].uses, normal * best.levels)):
+			or not state.market_at(place).has_inputs(state.jobs[chosen].uses, normal * best.levels * MethodMechanic.first_pace(state, best.job))):
 		best.levels -= 1
 	return best
 
@@ -263,7 +263,7 @@ static func _what(state: GameState, project: Dictionary) -> String:
 			var called := str(entry.get("building_name", entry.name)).to_lower()
 			return EstateMechanic.with_article(called) if project.get("levels", 1) == 1 else "%d levels of %s" % [project.levels, called]
 		"road":
-			return EstateMechanic.with_article(str(state.public_works.roads[Travel.road_level(state, project.province, project.to)].name).to_lower())
+			return EstateMechanic.with_article(str(PublicWorksMechanic.rules_of(state, PublicWorksMechanic.plan(state, state.provinces[project.province], "road", project.to)).name).to_lower())
 		"trade":
 			return EstateMechanic.with_article(String(TradeWorksMechanic.next(state, state.provinces[project.province], project.job).name).to_lower())
 	return "bread"

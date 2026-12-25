@@ -123,6 +123,8 @@ static func needed(state: GameState, country: Country, what: String) -> bool:
 			return state.home_market(country).prices.grain > state.goods.grain.base_price * 1.3
 		"dear_fuel":
 			return state.home_market(country).prices.fuel > state.goods.fuel.base_price * 1.3
+		"dear_iron":
+			return state.home_market(country).prices.bar_iron > state.goods.bar_iron.base_price * 1.3
 		"miners":
 			var miners := 0.0
 			for province in country.provinces:

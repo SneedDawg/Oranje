@@ -18,6 +18,7 @@
     "silver": {"name": "Silver", "type": "Mineral", "base_price": 4.5, "bulk": 0.05, "spoilage": 0.01, "reserve": 0, "start_stock": 120},
     "fuel": {"name": "Fuel", "type": "Manufactured", "base_price": 0.4, "bulk": 1.5, "spoilage": 0.01, "reserve": 0, "start_stock": 11000},
     "bar_iron": {"name": "Bar iron", "type": "Manufactured", "base_price": 1.6, "bulk": 0.8, "spoilage": 0.02, "reserve": 0, "start_stock": 700},
+    "steel": {"name": "Steel", "type": "Manufactured", "base_price": 2.6, "bulk": 0.8, "spoilage": 0.002, "reserve": 0, "start_stock": 0},
     "cloth": {"name": "Cloth", "type": "Manufactured", "base_price": 0.95, "bulk": 0.3, "spoilage": 0.03, "reserve": 0, "start_stock": 3500},
     "gunpowder": {"name": "Gunpowder", "type": "Manufactured", "base_price": 2.0, "bulk": 0.4, "spoilage": 0.02, "reserve": 600, "start_stock": 600},
     "rum": {"name": "Rum", "type": "Manufactured", "base_price": 1.2, "bulk": 0.6, "spoilage": 0.03, "reserve": 0, "start_stock": 1200},

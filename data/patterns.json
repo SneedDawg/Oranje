@@ -9,7 +9,7 @@
 		"breech_loader": {"name": "Breech-loader", "arms": "small_arms", "tech": "breech_loader", "first": 1865, "strength": 1.85, "horse": 0.75, "needs": {"weapons": 0.5}, "about": "A rifle that loads from behind, so a man can fire lying down."},
 		"siege_gun": {"name": "Siege gun", "arms": "guns", "first": 1650, "strength": 2.0, "march": 2.0, "needs": {"cannon": 0.06}, "about": "Heavy pieces on farm wagons."},
 		"field_gun": {"name": "Field gun", "arms": "guns", "tech": "field_guns", "first": 1765, "strength": 2.5, "needs": {"cannon": 0.06}, "about": "Lighter pieces on fast carriages."},
-		"rifled_gun": {"name": "Rifled gun", "arms": "guns", "tech": "rifled_cannon", "first": 1860, "strength": 3.5, "needs": {"cannon": 0.06}, "about": "Grooved steel barrels that throw shells for miles."},
+		"rifled_gun": {"name": "Rifled gun", "arms": "guns", "tech": "rifled_cannon", "first": 1860, "strength": 3.5, "needs": {"cannon": 0.06, "steel": 1.5}, "about": "Grooved steel barrels that throw shells for miles."},
 		"own_arms": {"name": "Bow and spear", "arms": "trade_arms", "first": 1650, "strength": 1.0, "needs": {}, "about": "Weapons made at home."},
 		"trade_musket": {"name": "Trade musket", "arms": "trade_arms", "first": 1650, "strength": 1.25, "needs": {"weapons": 0.3}, "gunpowder": 0.02, "about": "Muskets bought from merchants, beside bow and club."}
 	},

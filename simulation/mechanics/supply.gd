@@ -23,6 +23,8 @@ static func run(state: GameState) -> void:
 		for unit in units:
 			if not FortMechanic.is_surrounded(state, unit):   ## A fort has its own stores.
 				_arm(state, country, unit)
+			if ArmyMechanic.kind(state, unit).has("fuel_per_man"):
+				NavyMechanic.stoke(state, country, unit)
 		EquipmentMechanic.supply(state, country, units)
 
 

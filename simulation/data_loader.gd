@@ -436,7 +436,7 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 			_need(state.claims_rules.get("terms", {}), taste.get("terms", ""), "rulers.json", ruler)
 			_need(state.claims_rules.get("how", {}), taste.get("how", ""), "rulers.json", ruler)
 	for road: Dictionary in state.public_works.get("roads", []) + state.public_works.get("harbours", []) + state.public_works.get("defences", []) + state.public_works.get("granaries", []) + [state.public_works.get("governor", {"goods": {}})] + _trade_levels(state):
-		for good: String in road.goods:
+		for good: String in road.goods.merged(road.get("relay", {}).get("goods", {})):
 			_need(state.goods, good, "public_works.json", road.name)
 	for pop_class: String in state.public_works.get("crews", {}).get("classes", []):
 		_need(state.classes, pop_class, "public_works.json", "crews")
@@ -748,11 +748,13 @@ func _check_methods(state: GameState) -> void:
 		_need(state.jobs, site, "methods.json", "trades")
 		for job: String in trade.get("output", {}):
 			_need(state.jobs, job, "methods.json", site)
+		if trade.has("starts"):
+			_need(state.method_rules.get("methods", {}), trade.starts, "methods.json", site)
 		if trade.has("machines") and not trade.machines in opened:
 			problems.append("methods.json: no tech in research.json opens \"%s\", which \"%s\" needs." % [trade.machines, site])
 	_need(state.institution_rules.institutions, state.method_rules.owners.abroad_needs, "methods.json", "owners")
 	for method: String in state.method_rules.get("methods", {}):
-		for good: String in state.method_rules.methods[method].upkeep:
+		for good: String in state.method_rules.methods[method].upkeep.merged(state.method_rules.methods[method].get("goods", {})):
 			_need(state.goods, good, "methods.json", method)
 
 

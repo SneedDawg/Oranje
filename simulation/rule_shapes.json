@@ -134,6 +134,8 @@
 		},
 		"rulers": {
 			"rest_years": "number",
+			"coal_tech": "any_text",
+			"coal_places": "number",
 			"spare_coins": "number",
 			"gives_up_after": "number",
 			"garrison_months": "number",
@@ -876,6 +878,9 @@
 				"days": "number",
 				"output": "number",
 				"owner": "number",
+				"goods": {
+					"steel": "number"
+				},
 				"upkeep": {
 					"tools": "number"
 				},
@@ -1066,6 +1071,11 @@
 			"wage": "number",
 			"most_of_a_pop": "number",
 			"classes": "list"
+		},
+		"rails": {
+			"share_at_once": "number",
+			"least_at_once": "number",
+			"rulers_payback_years": "number"
 		},
 		"neglect_months": "number",
 		"control": {

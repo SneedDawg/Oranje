@@ -459,7 +459,7 @@ func _show_works() -> void:
 			owners.append("%s%s %d%%" % [called.left(1).to_upper(), called.substr(1), roundi(shares[payer] * 100.0)])
 		_works.add_child(name)
 		_works.add_child(_figure_cell(str(row.level)))
-		_works.add_child(Style.label(MethodMechanic.name_of(state, MethodMechanic.method_of(place, site))))
+		_works.add_child(Style.label(MethodMechanic.name_of(state, MethodMechanic.method_of(state, place, site))))
 		_works.add_child(Style.label("\n".join(owners)))
 		_works.add_child(_figure_cell("%s / %s" % [Style.number(row.people), Style.number(row.places)]))
 		_works.add_child(Style.label(Style.number(row.profit)))

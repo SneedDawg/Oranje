@@ -149,7 +149,8 @@ func _materials(province: Province, site: String) -> String:
 	var ways: Array[String] = []
 	for job in MethodMechanic.open_jobs(state, province, site):
 		var goods: Array = state.jobs[job].uses.keys().map(func(good: String) -> String: return String(state.goods[good].name).to_lower())
-		ways.append(Chronicle.join_words(goods))
+		if not Chronicle.join_words(goods) in ways:
+			ways.append(Chronicle.join_words(goods))
 	var words := " or ".join(ways)
 	return words.left(1).to_upper() + words.substr(1)
 
@@ -161,7 +162,10 @@ func _recipes(site: String) -> String:
 		var uses: Array[String] = []
 		for good: String in entry.uses:
 			uses.append("%s %s" % [entry.uses[good], String(state.goods[good].name).to_lower()])
-		lines.append("By hand, each worker makes %s %s a month from %s." % [entry.amount, String(state.goods[entry.makes].name).to_lower(), " and ".join(uses)])
+		var pace := MethodMechanic.first_pace(state, site)
+		for good: String in entry.uses if pace != 1.0 else {}:
+			uses[entry.uses.keys().find(good)] = "%s %s" % [entry.uses[good] * pace, String(state.goods[good].name).to_lower()]
+		lines.append("%s each worker makes %s %s a month from %s." % ["By hand," if pace == 1.0 else entry.name + ":", entry.amount * pace, String(state.goods[entry.makes].name).to_lower(), " and ".join(uses)])
 	return "\n".join(lines)
 
 
@@ -183,12 +187,14 @@ func refresh() -> void:
 		for cell: Control in _rows[site].values():
 			cell.visible = stands
 		var offer: Dictionary = _offers[site]
-		var shown: bool = not stands and (can_build or coming.levels > 0)
+		## Why works that begin with machines have to wait, once the nation knows the trade.
+		var wait := MethodMechanic.problem_with_start(state, country, province, site) if mine and WorkMechanic.is_open(state, country, state.jobs[site]) else ""
+		var shown: bool = not stands and (can_build or coming.levels > 0 or wait != "")
 		offered = offered or shown
 		for part: String in ["name", "note", "buttons"]:
 			offer[part].visible = shown
 		if shown:
-			offer.note.text = "Ready in %d days" % coming.days if coming.levels > 0 else _materials(province, site)
+			offer.note.text = "Ready in %d days" % coming.days if coming.levels > 0 else wait if wait != "" else _materials(province, site)
 			_show_build(offer.one, country, province, site, 1, can_build)
 			_show_build(offer.many, country, province, site, _most_levels(), can_build)
 	_nothing.visible = standing.is_empty()
@@ -269,7 +275,7 @@ static func _short_of(country: Country, price: float) -> String:
 func _show_facts(province: Province, site: String) -> void:
 	Style.clear(_facts)
 	var trade: Dictionary = province.trades.get(site, {})
-	var method := MethodMechanic.method_of(province, site)
+	var method := MethodMechanic.method_of(state, province, site)
 	_fact("Production method", MethodMechanic.name_of(state, method))
 	var people := _people(province, site)
 	var shares: Array[String] = []
@@ -302,6 +308,8 @@ func _show_coming(province: Province, site: String) -> void:
 			continue
 		var what := MethodMechanic.name_of(state, project.method) if project.has("method") else "+%d level%s" % [project.get("levels", 1), "s" if project.get("levels", 1) > 1 else ""]
 		lines.append("%s: ready in %d days, paid for by %s." % [what, project.days_left, _owner_name(project.get("payer", WorksOwnerMechanic.STATE))])
+		if not project.get("goods", {}).is_empty():
+			lines[-1] += " Still to be delivered: %s." % _goods_words(project.goods)
 	_coming.text = "\n".join(lines)
 	_coming.visible = not lines.is_empty()
 
@@ -314,7 +322,19 @@ func _bigger(province: Province, site: String, levels: int) -> String:
 	var after := roundi((MethodMechanic.size_gain(state, province, site, now + levels) - 1.0) * 100.0)
 	if after != before:
 		text += "\nOutput and material for each worker from size: +%d%% → +%d%%." % [before, after]
+	text += _goods_line(MethodMechanic.goods_for(state, site, MethodMechanic.method_of(state, province, site), levels))
 	return text + "\nReady in %d months. The state owns what it pays for." % roundi(BuildingMechanic.days(state, site) / 30.4)
+
+
+func _goods_words(goods: Dictionary) -> String:
+	var parts: Array[String] = []
+	for good: String in goods:
+		parts.append("%d %s" % [ceili(goods[good]), String(state.goods[good].name).to_lower()])
+	return Chronicle.join_words(parts)
+
+
+func _goods_line(goods: Dictionary) -> String:
+	return "" if goods.is_empty() else "\nTakes %s from the market, which the price includes. The work finishes once all of it has arrived." % _goods_words(goods)
 
 
 func _owner_name(payer: String) -> String:
@@ -473,7 +493,8 @@ func _show_better(country: Country, province: Province, site: String, mine: bool
 		_change("Profit of the state a month", now.owner * before, then.owner * after, 1)
 	else:
 		_better.visible = false
-	_better_note.text = ("Nobody works here, so its effect cannot be forecast. " if not _better.visible else "") + "Ready in %d months." % roundi(about.days / 30.4)
+	_better_note.text = ("Nobody works here, so its effect cannot be forecast. " if not _better.visible else "") + "Ready in %d months." % roundi(about.days / 30.4) \
+		+ _goods_line(MethodMechanic.goods_for(state, site, method, province.slots.get(site, 0)))
 	_pay.text = "%s (%s)" % [about.name, Style.number(price)]
 	_pay.disabled = country.treasury < price
 	_pay.tooltip_text = "The state pays for this and receives a stake in return." + _short_of(country, price)

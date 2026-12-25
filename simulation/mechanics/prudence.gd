@@ -35,12 +35,12 @@ static func coming(state: GameState, market: Market, good: String) -> float:
 				var empty: float = province.slots[site] * hundred
 				for job in MethodMechanic.jobs_of(state, site):
 					empty -= province.workers_in(job)
-				total += maxf(0.0, empty) * state.jobs[site].amount * state.rules.prudence.empty_counts
+				total += maxf(0.0, empty) * state.jobs[site].amount * MethodMechanic.first_pace(state, site) * state.rules.prudence.empty_counts
 		for project in province.construction:
 			if not state.jobs.has(project.job) or state.jobs[project.job].makes != good:   ## Such as a clearing.
 				continue
 			var places: float = hundred * project.get("levels", 1)
-			var pace := 1.0
+			var pace := MethodMechanic.first_pace(state, project.job)
 			if project.has("method"):
 				places *= province.slots.get(project.job, 0)
 				pace = MethodMechanic.pace(state, province, project.job, project.method) - 1.0
@@ -56,5 +56,5 @@ static func gain(state: GameState, country: Country, province: Province, job: St
 	var now: float = earned.get(entry["class"], 0.0)
 	if WorkMechanic.jobless(state, province, entry["class"]) >= hundred:
 		now = minf(now, province.odd_jobs_pay)   ## People there are waiting for this work.
-	var factor := price_factor(state, state.market_at(province), entry.makes, hundred * levels * entry.amount)
+	var factor := price_factor(state, state.market_at(province), entry.makes, hundred * levels * entry.amount * MethodMechanic.first_pace(state, WorkMechanic.site(state, job)))
 	return WorkMechanic.pay_for(state, province, job, factor) * (1.0 - country.tax_on(entry["class"])) / maxf(now, 0.1)
