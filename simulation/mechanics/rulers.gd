@@ -32,6 +32,7 @@ static func run_country(state: GameState, id: String) -> void:
 		TradeWorksMechanic.rule(state, country, ruler)
 	if month % 12 == 10:
 		ClientMechanic.rule(state, country, ruler)
+	DebtMechanic.rule(state, country, ruler)
 	ClaimRulerMechanic.run(state, country, ruler, month % 12 == 3)
 	DiplomacyRulerMechanic.run(state, country, month % 12 == 5)
 	WarRulerMechanic.run(state, country, ruler, month % 12 == 9)
@@ -49,7 +50,7 @@ static func monthly_costs(country: Country) -> float:
 	## What the state spent last month, without one-off building and weapons.
 	var total := 0.0
 	for line: String in country.budget:
-		if country.budget[line] < 0.0 and not line in ["Building", "Weapons", "Public works", "Deals before a vote", "Paid to owners", "Paid to rebels", "Lost to rebels", "Shipping", "Claims", "Gifts", "War payments", "Subsidies", "Land bought and sold", "Shipbuilding", "Clearing land", "Costly land works", "Institutions", "Foreign masters", "Clients", "Bringing settlers", "Water works", "People bought"]:
+		if country.budget[line] < 0.0 and not line in ["Building", "Weapons", "Public works", "Deals before a vote", "Paid to owners", "Paid to rebels", "Lost to rebels", "Shipping", "Claims", "Gifts", "War payments", "Subsidies", "Land bought and sold", "Shipbuilding", "Clearing land", "Costly land works", "Institutions", "Foreign masters", "Clients", "Bringing settlers", "Water works", "People bought", "Debt paid back"]:
 			total -= country.budget[line]
 	return max(total, 1.0)
 
@@ -112,24 +113,29 @@ static func review_taxes(state: GameState, country: Country, ruler: Dictionary) 
 		_move_taxes(state, country, ruler, -state.rules.rulers.tax_step)
 
 
+static func highest_tax(state: GameState, country: Country, ruler: Dictionary) -> float:
+	## A ruler with an empty treasury goes above its usual limit.
+	return ruler.highest_tax + (state.rules.rulers.empty_treasury_tax if months_saved(country) < 1.0 else 0.0)
+
+
 static func _move_taxes(state: GameState, country: Country, ruler: Dictionary, step: float) -> void:
 	## Raises spare the estates that already do harm, and cuts go to those that do not help, as long as there is a choice.
 	var rules: Dictionary = state.estate_rules.rules
-	var movable := country.estates.keys().filter(func(id: String) -> bool: return country.tax_on(id) < ruler.highest_tax - 0.001 if step > 0.0 else country.tax_on(id) > ruler.lowest_tax + 0.001)
+	var movable := country.estates.keys().filter(func(id: String) -> bool: return country.tax_on(id) < highest_tax(state, country, ruler) - 0.001 if step > 0.0 else country.tax_on(id) > ruler.lowest_tax + 0.001)
 	var first := movable.filter(func(id: String) -> bool:
 		var satisfaction: float = country.estates[id].satisfaction
 		return satisfaction >= rules.harms_below if step > 0.0 else satisfaction < rules.helps_above)
 	if step > 0.0 and AssemblyMechanic.problem_with_rise(state, country) != "":
 		var rates := {}
 		for id: String in first if not first.is_empty() else movable:
-			rates[id] = snappedf(minf(country.tax_on(id) + step, ruler.highest_tax), 0.01)
+			rates[id] = snappedf(minf(country.tax_on(id) + step, highest_tax(state, country, ruler)), 0.01)
 		var last: int = country.assembly.rests.get("rise", -100000)
 		if country.assembly.yours.is_empty() and not rates.is_empty() and PoliticsMechanic.months(state) >= last + int(state.rules.rulers.rise_again_years) * 12:
 			Commands.bring_issue(state, country.id, {"asks": "rise", "rates": rates})
 		return
 	var moved: Array[String] = []
 	for id: String in first if not first.is_empty() else movable:
-		if Commands.set_tax(state, country.id, id, clampf(country.tax_on(id) + step, ruler.lowest_tax, ruler.highest_tax)) == "":
+		if Commands.set_tax(state, country.id, id, clampf(country.tax_on(id) + step, ruler.lowest_tax, highest_tax(state, country, ruler))) == "":
 			moved.append("%s %d%%" % [EstateMechanic.name_of(state, id), roundi(country.tax_on(id) * 100.0)])
 	if not moved.is_empty():
 		state.log_event(country.id, "Taxes were %s: %s." % ["raised" if step > 0.0 else "lowered", Chronicle.join_words(moved)])
@@ -142,7 +148,7 @@ static func review_tariff(state: GameState, country: Country, ruler: Dictionary)
 	var usual := levels.find(country.usual_tariff)
 	var saved := months_saved(country)
 	var wanted := now
-	if saved < 1.0 and (AssemblyMechanic.problem_with_rise(state, country) != "" or country.estates.keys().all(func(id: String) -> bool: return country.tax_on(id) > ruler.highest_tax - 0.001)):
+	if saved < 1.0 and (AssemblyMechanic.problem_with_rise(state, country) != "" or country.estates.keys().all(func(id: String) -> bool: return country.tax_on(id) > highest_tax(state, country, ruler) - 0.001)):
 		wanted = mini(now + 1, levels.size() - 1)
 	elif saved > ruler.saves and now != usual:
 		wanted = now + signi(usual - now)
@@ -182,12 +188,15 @@ static func review_subsidy(state: GameState, country: Country) -> void:
 
 
 static func _build_health(state: GameState, country: Country, spare: float) -> bool:
-	## Town works in the largest town that lacks them, then quarantine stations in ports with docks. True once work begins.
-	for kind: String in ["town", "quarantine"]:
+	## Town works in the largest town that lacks them, then quarantine stations in ports with docks, then hospitals for
+	## those whom none reaches. True once work begins.
+	for kind: String in ["town", "quarantine", "hospital"]:
+		if kind == "hospital" and HealthMechanic.scholars(state, country) < state.market_rules.works.hospital[1].staff * state.rules.rulers.scholars_for_hospital:
+			continue
 		var best: Province = null
 		var most := 0.0
 		for province in country.provinces:
-			var people := HealthMechanic.townspeople(province)
+			var people := HealthMechanic.townspeople(province) if kind != "hospital" else _unserved(state, province)
 			if people <= most or kind == "quarantine" and not HealthMechanic.is_port(state, province) or TradeWorksMechanic.problem(state, country, province, kind) != "":
 				continue
 			var project := PublicWorksMechanic.plan(state, province, kind)
@@ -198,6 +207,16 @@ static func _build_health(state: GameState, country: Country, spare: float) -> b
 		if best != null:
 			return Commands.build_trade_work(state, country.id, best.id, kind) == ""
 	return false
+
+
+static func _unserved(state: GameState, province: Province) -> float:
+	## People whom a hospital here would be the first to reach.
+	if not HealthMechanic.is_town(state, province):
+		return 0.0
+	var people := 0.0
+	for place in HealthMechanic.served_from(state, province):
+		people += place.population()
+	return people
 
 
 static func _build_granary(state: GameState, country: Country, spare: float) -> void:
@@ -345,7 +364,7 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 		if not province.public_work.is_empty():
 			return
 	var spare: float = country.treasury - monthly_costs(country) * ruler.saves - country.center_fund
-	if spare <= 0.0:
+	if spare <= 0.0 or _build_health(state, country, spare * 0.5):   ## What is cheap for them comes before roads.
 		return
 	var held := ControlMechanic.targets_of(state, country)
 	var now := tax_with(country, held)

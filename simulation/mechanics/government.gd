@@ -39,7 +39,8 @@ static func spend(state: GameState) -> void:
 
 static func _pay_officials(state: GameState, country: Country) -> void:
 	var rules: Dictionary = state.rules.government
-	var cost: float = state.population_of(country.id) * rules.administration_per_person * cost_of_living(state, country) * country.effect("officials")
+	var cost := administration(state, country)
+	DebtMechanic.cover(state, country, cost)
 	var paid := 1.0 if cost <= 0.0 else clampf(country.treasury / cost, 0.0, 1.0)
 	_pay(country, "Administration", cost)
 	var before := country.officials_paid
@@ -48,6 +49,19 @@ static func _pay_officials(state: GameState, country: Country) -> void:
 		state.log_event(country.id, "Officials have gone unpaid. They pocket taxes, and the state is losing its grip on the provinces.", "trouble", country.capital)
 	elif before < 0.95 and country.officials_paid >= 0.95:
 		state.log_event(country.id, "Officials are being paid in full again.")
+
+
+static func administration(state: GameState, country: Country) -> float:
+	## What all officials cost this month.
+	var people := 0.0
+	for province in country.provinces:
+		people += province.population() * officials_reach(state, province)
+	return people * state.rules.government.administration_per_person * cost_of_living(state, country) * country.effect("officials")
+
+
+static func officials_reach(state: GameState, province: Province) -> float:
+	## Share of the full number of officials that a province has. Fewer serve where the state has little control.
+	return minf(1.0, state.rules.government.officials_without_control + province.control)
 
 
 static func cost_of_living(state: GameState, country: Country) -> float:

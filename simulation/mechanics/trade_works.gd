@@ -1,7 +1,7 @@
 class_name TradeWorksMechanic
 extends RefCounted
 ## Buildings for trade: market halls, warehouses, trading posts, the exchange, and new market centers. Universities,
-## town works and quarantine stations use the same rules.
+## town works, quarantine stations and hospitals use the same rules.
 ## They are public works like harbours, one level at a time. Merchants also pay for halls and warehouses themselves
 ## (see EstateProjects). Levels and prices are under "works" in data/markets.json.
 
@@ -42,7 +42,9 @@ static func problem(state: GameState, country: Country, province: Province, kind
 				var other: Province = state.provinces[id]
 				if other != province and other.owner == country.id and level(other, "hall") > 0:
 					return "One market hall serves the whole area. It stands in %s." % other.name
-		"town":
+		"town", "hospital":
+			if kind == "hospital" and not ClerisyMechanic.can_exist(state, country):
+				return "Your people have no Clerisy who could work in it."
 			if HealthMechanic.townspeople(province) < wanted.townspeople:
 				return "This needs %d townspeople in %s. It has %d." % [int(wanted.townspeople), province.name, roundi(HealthMechanic.townspeople(province))]
 		"quarantine":
@@ -83,7 +85,7 @@ static func pay_upkeep(state: GameState) -> void:
 			for kind: String in province.trade_works.keys():
 				var now := rules(state, province, kind)
 				if country.treasury >= now.upkeep:
-					country.note_money({"university": "Universities", "town": "Town works", "quarantine": "Quarantine"}.get(kind, "Trade buildings"), -now.upkeep)
+					country.note_money({"university": "Universities", "town": "Town works", "quarantine": "Quarantine", "hospital": "Hospitals"}.get(kind, "Trade buildings"), -now.upkeep)
 					province.trade_neglect[kind] = maxi(0, province.trade_neglect.get(kind, 0) - 1)
 					continue
 				province.trade_neglect[kind] = province.trade_neglect.get(kind, 0) + 1

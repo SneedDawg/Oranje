@@ -85,7 +85,8 @@ func _show_points(country: Country, parts: Dictionary, points: float) -> void:
 
 
 func _show_scholars(country: Country) -> void:
-	var paid: float = ClerisyMechanic.posts(country).state
+	var paid := HealthMechanic.scholars(state, country)
+	var nurses := HealthMechanic.nurses(state, country)
 	add_child(Style.heading("The learned people you pay"))
 	var row := HBoxContainer.new()
 	var group := ButtonGroup.new()
@@ -100,8 +101,8 @@ func _show_scholars(country: Country) -> void:
 	var taught := 0.0
 	for part: String in support:
 		taught += support[part]
-	add_child(Style.wrapped("You pay %s people. Those who teach raise literacy, and those who inquire make research points. Your Clerisy support reading for %d%% of ordinary people. Literacy moves %d%% of the way each year." % [
-		Style.number(roundf(paid)), roundi(minf(taught, 1.0) * 100.0), roundi(state.research_rules.literacy.drift_yearly * ResearchMechanic.literacy_pace(state, country) * 100.0)]))
+	add_child(Style.wrapped("You pay %s people%s. Those who teach raise literacy, and those who inquire make research points. Your Clerisy support reading for %d%% of ordinary people. Literacy moves %d%% of the way each year." % [
+		Style.number(roundf(paid)), " besides the %s who work in your hospitals" % Style.number(roundf(nurses)) if nurses >= 0.5 else "", roundi(minf(taught, 1.0) * 100.0), roundi(state.research_rules.literacy.drift_yearly * ResearchMechanic.literacy_pace(state, country) * 100.0)]))
 	add_child(Style.wrapped("The Estates tab sets how many you pay, under the Clerisy."))
 
 

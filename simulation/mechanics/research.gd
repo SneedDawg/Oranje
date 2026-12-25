@@ -44,7 +44,7 @@ static func points(state: GameState, country: Country) -> Dictionary:
 	## Where last month's points came from: {posts: [{name, people, points}], leaning, readers, print}. The last three multiply.
 	var worth: Dictionary = rules(state).points
 	var posts := ClerisyMechanic.posts(country)
-	posts.state *= rules(state).work[country.scholars].inquire
+	posts.state = HealthMechanic.scholars(state, country) * rules(state).work[country.scholars].inquire
 	var seats: float = universities(country) * worth.seats
 	var in_university := 0.0
 	var result := {"posts": [] as Array[Dictionary], "leaning": 1.0 + worth.leaning * ClerisyMechanic.pull(country),
@@ -134,7 +134,7 @@ static func needed(state: GameState, country: Country, what: String) -> bool:
 		"free_press":
 			return country.press_law == "free"
 		"debt":
-			return country.estates.values().any(func(estate: Dictionary) -> bool: return estate.get("loan", 0.0) > 0.0)
+			return not country.debts.is_empty()
 		"sickness":
 			return country.provinces.any(func(province: Province) -> bool: return province.sick_months > 0)
 		"unpaid_officials":

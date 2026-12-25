@@ -1,0 +1,33 @@
+{
+	"_help": "What states owe, to whom, and what happens when they do not pay. The rules are in simulation/mechanics/debt.gd. A nation has one debt with one rate of interest, and pays back when it likes.",
+	"bands_help": "How much a nation can owe, counted in months of its regular income, and the interest a year up to there. The last band is only for nations that have embraced the institution under public_credit, which also lowers the interest. officials_paid: lenders refuse a state that has paid its officials less than this over about a year.",
+	"bands": {
+		"low": {"months": 6, "interest": 0.06},
+		"middle": {"months": 12, "interest": 0.09},
+		"high": {"months": 18, "interest": 0.12}
+	},
+	"public_credit": {"institution": "public_credit", "without_months": 6, "interest": -0.02},
+	"officials_paid": 0.9,
+	"western_help": "What a native nation must have embraced before the bank or the hospital of a colonizer lends to it. Its own estates lend all the same. Which nations are native is their style in countries.json.",
+	"western": {"institutions": ["print_culture", "joint_stock"]},
+	"regular_help": "The lines of the budget that lenders count as regular income.",
+	"regular": {"Taxes": 1, "Tariffs": 1, "Market dues": 1, "Rent from state land": 1, "Tribute": 1, "Company trade": 1, "Trading posts": 1, "Light dues": 1, "Gifts from the Old World": 1, "Interest received": 1, "Work of enslaved people": 1},
+	"estates_help": "share: the part of its common purse that a content estate lends to its own state. Which estates lend is lends in estates.json.",
+	"estates": {"share": 0.7},
+	"banks_help": "Nations that begin with a bank, and its coins. of_all: the most it lends to one nation, as a share of all it owns. treasury: the share of its interest that goes to the state, and the rest makes the bank grow. friends_from: the standing a borrower needs when the bank lends to friends only. fails: it closes for closed_years when it loses this share of all it owns within losses_years.",
+	"banks": {
+		"starts": {"verhaven": 30000},
+		"of_all": 0.3334, "treasury": 0.5, "friends_from": 20, "fails": 0.5, "losses_years": 5, "closed_years": 5
+	},
+	"hospital_help": "The savings that sailors and pilgrims leave with the hospital of hospital.json, which lends them out. of_all: as for banks. interest: the same for every borrower, and all of it goes to the light and the wards.",
+	"hospital": {"coins": 10000, "of_all": 0.25, "interest": 0.06},
+	"missed_help": "How many missed payments within a year bring lenders to the door. new_terms: interest falls to this share for some years, without new loans. again_months: how long lenders wait before they come again after tariffs were handed over. refused: what refusing costs.",
+	"missed": {
+		"in_a_year": 6,
+		"new_terms": {"interest": 0.5, "years": 5, "trust": 5},
+		"again_months": 24,
+		"refused": {"years": 10, "trust": 25, "standing": 30, "estates": -25}
+	},
+	"rulers_help": "How computer nations use debt. war_months: at war they borrow until the treasury holds this many months of costs. hunger_months: the same when people cannot pay for food. invests: a nation without debt whose income is this many times its costs borrows this many months of income (invest_months) to build with, unless it can save as much as it aims for within patience_months. repays_above: they pay back what they hold above this many times the savings they aim for.",
+	"rulers": {"war_months": 4, "hunger_months": 2, "invests": 1.15, "invest_months": 3, "patience_months": 12, "repays_above": 1.5}
+}

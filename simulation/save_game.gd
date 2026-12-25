@@ -12,6 +12,7 @@ const VERSION := 10   ## Raise it only when older saves can no longer be read.
 ## game is loaded, so changes to the data files also reach saved games.
 const FROM_DATA := {
 	"GameState": ["goods", "jobs", "classes", "rules", "laws", "families", "distances", "homeland", "arrivals",
+		"debt_rules",
 		"slave_trade", "market_rules", "food_rules", "sea", "sea_tiles", "areas", "regions", "place_names", "ports", "sea_ways", "sea_far", "sea_days", "open_days", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "diplomacy_rules", "client_rules", "nation_rules", "former_nations", "ways", "standing", "events", "decisions", "customs", "hospital_rules", "rulers", "estate_rules", "land_rules", "water_rules", "rivers", "river_at", "settling_rules", "assembly_rules", "faith_rules", "revolt_rules", "known_faiths", "clerisy_rules", "household_rules", "institution_rules", "research_rules", "fuel_rules", "area_provinces", "coastal_areas", "boats",
 		"unit_types", "news", "_working_classes", "known_contact"],
 	"Country": ["name", "map_name", "style", "ruler", "color"],
@@ -165,6 +166,9 @@ static func unpack(saved: Dictionary, state: GameState) -> String:
 			state.countries[id].set(what, identity[what])
 	_restore(state, saved.world)
 	_restore(state.calendar, saved.calendar)
+	if not state.hospital.has("chest"):   ## Saves from before the hospital lent money.
+		state.hospital.chest = float(state.debt_rules.hospital.coins)
+		state.hospital.interest = 0.0
 	state.rng.seed = saved.random[0]
 	state.rng.state = saved.random[1]
 	for culture: String in saved.cultures:
@@ -185,6 +189,11 @@ static func unpack(saved: Dictionary, state: GameState) -> String:
 		_restore(country, saved.countries[id].country)
 		for estate: Dictionary in country.estates.values():
 			estate.merge(EstateMechanic.new_estate())   ## Keys added since the save.
+		country.credit.merge(DebtMechanic.new_credit())
+		for estate: String in country.estates:   ## Saves from when each estate lent by itself.
+			if country.estates[estate].get("loan", 0.0) > 0.0:
+				country.debts[estate] = country.debts.get(estate, 0.0) + country.estates[estate].loan
+				country.estates[estate].erase("loan")
 		for estate: String in state.estate_rules.estates:   ## So are estates.
 			if not country.taxes.has(estate):
 				country.taxes[estate] = country.tax_on("artisans")

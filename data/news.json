@@ -37,6 +37,7 @@
 		"war_abroad": {"name": "Wars between other nations", "title": "War abroad", "setting": "list", "important": true, "color": "c79a86"},
 		"trouble": {"name": "Hunger, disease and flight", "title": "Trouble", "setting": "list", "important": true, "color": "d99a7c"},
 		"abroad": {"name": "Great events in other lands", "title": "News from abroad", "setting": "list", "important": true, "color": "8fb4cf"},
+		"debt": {"name": "Missed interest and banks that close", "title": "Debts", "setting": "show", "important": true, "color": "d9c98a"},
 		"hospital": {"name": "The light and the physicians", "title": "Saint Orlane", "setting": "show", "important": true, "color": "d8d3bd"},
 		"event": {"name": "Hard choices", "title": "A decision", "setting": "pause", "important": true, "color": "e0b050"},
 		"decision": {"name": "New decisions", "title": "A new decision", "setting": "list", "important": true, "color": "e0b050"},

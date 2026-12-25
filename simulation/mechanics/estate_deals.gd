@@ -1,6 +1,6 @@
 class_name EstateDeals
 extends RefCounted
-## What the estates do for and to the state: help, harm, bargains, loans, privileges and ultimatums.
+## What the estates do for and to the state: help, harm, bargains, privileges and ultimatums.
 ## Every number is in data/estates.json. The player gives the orders through Commands.
 
 
@@ -11,7 +11,6 @@ static func run(state: GameState) -> void:
 			continue
 		for id: String in country.estates:
 			_check_promise(state, country, id)
-			_repay(state, country, id)
 		country.effects = effects_of(state, country)
 		if country.petition.is_empty():
 			_maybe_threaten(state, country)
@@ -68,10 +67,6 @@ static func effects_of(state: GameState, country: Country) -> Dictionary:
 	for effect: String in given:
 		sum[effect] = sum.get(effect, 0.0) + given[effect]
 	return sum
-
-
-static func loan_interest(state: GameState, country: Country) -> float:
-	return state.estate_rules.rules.loan_interest * country.effect("loan_interest")
 
 
 # --- Privileges ---
@@ -252,7 +247,7 @@ static func enrage(state: GameState, estate: Dictionary, months: int) -> void:
 	estate.furious_until = PoliticsMechanic.months(state) + months
 
 
-# --- Bargains and loans ---
+# --- Bargains ---
 
 static func bargain_worth(state: GameState, estate: Dictionary) -> float:
 	## Coins the estate pays now for a promise.
@@ -284,29 +279,6 @@ static func _check_promise(state: GameState, country: Country, id: String) -> vo
 		EstateMechanic.shock(state, estate, rules.promise_broken)
 		enrage(state, estate, int(rules.furious_months))
 		estate.promise = {}
-
-
-static func loan_offer(state: GameState, id: String, estate: Dictionary) -> float:
-	## Coins the estate would lend now. Only content lenders lend, one loan at a time.
-	var rules: Dictionary = state.estate_rules.rules
-	if not state.estate_rules.estates[id].get("lends", false) or estate.loan > 0.0 or estate.satisfaction < rules.helps_above:
-		return 0.0
-	return estate.purse * rules.loan_share
-
-
-static func _repay(state: GameState, country: Country, id: String) -> void:
-	var estate: Dictionary = country.estates[id]
-	if estate.loan <= 0.0:
-		return
-	var due: float = minf(estate.loan, estate.loan_payment)
-	var paid := minf(due, maxf(0.0, country.treasury))
-	country.note_money("Loan payments", -paid)
-	estate.purse += paid
-	estate.loan -= paid
-	if estate.loan <= 0.01:
-		estate.loan = 0.0
-	if paid < due * 0.99:
-		EstateMechanic.shock(state, estate, state.estate_rules.rules.missed_payment)
 
 
 # --- Computer-run countries ---
