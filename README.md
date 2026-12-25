@@ -11,6 +11,7 @@ A strategy game set in the 1650s. You rule the Commonwealth of Merrow: 26 provin
 | `ui` | The map and panels |
 | `map`, `portraits` | Pictures the game draws with |
 | `music` | The tracks and their credits |
+| `sounds` | Sound effects for the interface and actions |
 | `tests` | The automatic tests |
 | `docs/look` | Pictures of the approved style, for whoever draws new ones |
 

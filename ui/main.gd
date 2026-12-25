@@ -175,6 +175,7 @@ func _build_layout() -> void:
 	_music_panel.offset_top = 58
 	add_child(_music_panel)
 	_music_panel.setup(Music.player(get_tree()))
+	Sounds.player(get_tree())
 
 	var middle := HBoxContainer.new()
 	middle.size_flags_vertical = SIZE_EXPAND_FILL
