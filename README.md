@@ -140,6 +140,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `arrivals.json` | Who comes by ship from the Old World, where and when |
 | `slave_trade.json` | The price, credit and deaths in the trade in captives, and which peoples are sold |
 | `units.json` | Kinds of army unit, what they cost and what they carry |
+| `patterns.json` | Weapon patterns and their techs, how fast units swap weapons, uniforms, recruits and the militia |
 | `diplomacy.json` | Standing, trust, agreements, gifts and threats, and how computer nations choose |
 | `clients.json` | Types of client state, their price, and when computer nations make them |
 | `nations.json` | When regions break away and when peoples without a state join together |
@@ -279,6 +280,7 @@ There is one building for each product. Rules: `simulation/mechanics/methods.gd`
 - **Caution:** rulers and estates expect the lower of today's price and the average of about two years, and a lower one still when the market already gets more than it wants, counting what is being built and half of the empty places in works. A new building must promise 20% more than people earn now. They look again before they pay. The numbers are under `prudence` and `rulers` in `rules.json`.
 - **Decline:** a trade with fewer than half its workers for three years falls back one method. After that it falls back once a year: method by method, then level by level, down to level 1.
 - **Arsenal, tool works, clothing works:** arsenals make weapons and only the state builds them. Tool works come with the rotary engine and clothing works with the sewing machine.
+- **Cannon foundry:** the state or merchants build it, and it turns bar iron and fuel into cannon.
 
 To give another building better methods, list it under `trades` in `methods.json`.
 
@@ -366,10 +368,13 @@ One law for every people, in the Laws tab. You can change it at any time without
 All the numbers are in `war.json`. Open the **Nations** tab to declare war, follow a war and make peace.
 
 - **Aims:** one province within your reach, or a payment. A cause is just if your kin live there, if you lost it before, or if you want payment from a nation that embargoes you. Without one your people are angry for as long as the war lasts, and you lose 15 standing with every nation within your reach and 5 with all others. That fades over 20 years (`unjust_near` and `unjust_far` in `diplomacy.json`).
-- **Battles:** hostile units in the same province fight every day. Men, supply, morale, ground and luck decide it. A side whose morale breaks falls back, and lays down its arms if it is surrounded. Click the crossed swords on the map, or the soldiers fighting there, for a window with men, losses, strength and morale of both sides.
+- **Battles:** hostile units in the same province fight every day. Men, their weapons, supply, morale, ground and luck decide it. A side whose morale breaks falls back, and lays down its arms if it is surrounded. Click the crossed swords on the map, or the soldiers fighting there, for a window with men, losses, strength and morale of both sides.
+- **Pursuit:** if the winner has more Horse than the side that falls back, 10% of the men who flee die (`pursuit`).
+- **A beaten army** counts in the war score: 15 points if all the enemy's soldiers were in the battle, and less for a part of them (`army_beaten`). Battles and losses together count for at most 40.
+- **On the road:** armies that meet stop and fight.
 - **Occupation:** soldiers alone in an enemy province take it over in about 30 days, and longer where there are defences. The owner loses all control there. Striped land is occupied.
 - **Defences** are built in steps on the Roads page of the Province tab. A stockade adds 7 days to the time an enemy needs to occupy the province, and bunkhouses bring that to 14. A fort with soldiers inside stops occupation altogether until it falls. The steps, costs and rules are under `defences` in `public_works.json`.
-- **Forts:** send up to three companies inside with **Man the fort** in the Armies tab. An enemy with twice as many men outside surrounds the fort, and its food then lasts six months. **Storm the fort**, on the province's page, attacks at once, but the garrison fights at three times its strength. Stormers whose morale breaks go back to their camp. When a fort falls its garrison is lost, and the enemy can begin to occupy the province. A field army that drives the besiegers off saves it, and the stores fill up again in three months. An empty fort only slows an enemy like bunkhouses. Armies can march past a fort. Against rebels in its own province the garrison comes out to fight.
+- **Forts:** send up to three units of Foot inside with **Man the fort** in the Armies tab. An enemy with twice as many men outside surrounds the fort, and its food then lasts six months. **Storm the fort**, on the province's page, attacks at once, but the garrison fights at three times its strength. Each Battery outside takes 0.5 off that, down to 1.5. Stormers whose morale breaks go back to their camp. When a fort falls its garrison is lost, and the enemy can begin to occupy the province. A field army that drives the besiegers off saves it, and the stores fill up again in three months. An empty fort only slows an enemy like bunkhouses. Armies can march past a fort. Against rebels in its own province the garrison comes out to fight.
 - **Allies** in one battle share the enemy's blows, so three small armies fight as well as one large one.
 - **Warships** are built like units, in a province with harbour works, and take timber, cloth and iron. Any nation can build **war boats** at a Wharf. They have about a third of a frigate's strength and stay in their home waters and those next to them. **Frigates** need Docks and the Frigates tech. **Ships of the line** need a Naval yard, the Line of battle tech and a crew of 300. They have three times a frigate's strength but catch fewer troopships. All of this is in `units.json`.
 - **Orders at sea:** right-click a sea tile to send a warship there. On **patrol** it raises your presence, fights enemy ships, catches troopships and blockades. At rest in a tile with harbour works good enough to build it, it is repaired.
@@ -452,8 +457,31 @@ The numbers are in `nations.json` and the code is in `simulation/mechanics/natio
 - **Food:** marching units eat up to half as much again, and the state pays for the extra. Supplies from home arrive in full within two provinces of your land. Each province further loses a fifth. Ships also land supplies on open coasts, more where you have presence.
 - **Supply units** carry grain, gunpowder and weapons, and share them with your units in the same province. They fill up where supplies from home can reach them.
 - **Foraging** takes food from the store of the province a unit is in, and its people go hungry once that is empty. On land without a state they go short at once. The land runs out, and recovers over about a year.
-- **Weapons** wear out by 1% a month and are replaced from the market or from stores.
+- **Small arms** wear out by 1% a month and are replaced from the market or from stores.
+- **Horses** come from pastures on grassland and steppe, **cannon** from foundries, and the Old World sells both. A unit loses 2% of its horses a month, and up to 4% more on the road.
+- **Uniforms** are made of cloth and indigo once a nation has embraced Standing armies. The state then buys them for its Foot, Horse and Batteries. They last two years and prevent 25% of deaths from sickness and weather.
+- **Recruits:** a unit that is paid in full and stands in its own land takes up to 10 people a month from the province it was raised in, until it has 100 men again.
 - Kinds of unit are in `units.json`, and the rest is under `armies` in `rules.json`.
+
+### Kinds of soldiers and their weapons
+
+The numbers are in `units.json` and `patterns.json`, and the rules in `equipment.gd` and `militia.gd`.
+
+| Unit | Strength of each man | Needs |
+| --- | --- | --- |
+| Foot | 1.0 | 50 small arms |
+| Horse | 1.5 on grassland, steppe and desert, 0.75 elsewhere | 50 small arms, 100 horses |
+| Battery | 2.0 with Foot beside it, 0.5 alone | 6 cannon, 40 horses, 10 small arms |
+| Militia | 0.75 in its own province | nothing |
+| Warriors | 0.8, or 1.1 in forest, jungle and marsh | nothing, and 30 small arms for trade muskets, which add 25% |
+
+- **Warriors** take the place of Foot for nations that live by custom (Ikarra and Nahuri). They march 25% faster and live off the land abroad.
+- **Militia:** one button in the Armies tab calls out 8% of the free farmers and artisans of every province. They get no pay, stay in their province and do no other work until the same button sends them home. If they are beaten they go home by themselves.
+- Only Foot, Militia and Warriors can occupy a province, surround a fort or stand inside one.
+- **Patterns:** a military tech opens a new weapon. Each unit then swaps its weapons over six months, if the small arms or cannon arrive, nearest the capital first, and its strength grows with the share of men who have the new one. New units start with the newest pattern. A switch in the Armies tab stops the swaps and only replaces worn weapons. For Foot: flintlock 1.15, bayonet 1.32, rifle musket 1.55, breech-loader 1.85. For Batteries: siege gun 2, field gun 2.5 at ordinary marching speed, rifled gun 3.5 once steel is in the game.
+- Bayonets and later weapons make enemy Horse weaker on open ground: 1.25, 1.0 and 0.75 in place of 1.5.
+- **Typical troops:** the button in the Armies tab, or a click on a soldier's face in the battle window, shows a typical man of each kind, how his unit is equipped and the year each weapon arrived. You can compare two nations.
+- **Computer nations** want one Horse and one Battery for every six units of Foot in a war. They call out the militia while a stronger enemy stands on their land, and give out new patterns while they have two months of costs saved.
 
 ### Culture rules
 

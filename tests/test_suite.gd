@@ -237,6 +237,8 @@ func test_every_good_has_a_source_and_a_use() -> void:
 				used[good] = true
 	used["weapons"] = true
 	used["gunpowder"] = true
+	for good: String in ["horses", "cannon", "uniforms"]:   ## Only soldiers use them.
+		used[good] = true
 	for good: String in state.goods:
 		_check(made.has(good), good + " is never made")
 		_check(used.has(good), good + " is never used")
@@ -4695,6 +4697,141 @@ func test_clerisy_lean_toward_who_pays_them() -> void:
 	_check(armance < verhaven, "tithes and one faith should make them more clerical than colleges and trade")
 
 
+# --- Kinds of units and their weapons ---
+
+func _full_market(state: GameState) -> void:
+	for good: String in ["weapons", "horses", "cannon", "uniforms", "gunpowder"]:
+		for market: Market in state.markets.values():
+			market.stock[good] = 10000.0
+
+
+func test_a_unit_gets_a_new_pattern_over_six_months() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var unit := _company(state)
+	_check(unit.pattern == "pike", "new units should start with pikes")
+	var before := BattleMechanic.strength(state, unit, state.provinces[unit.province()])
+	country.techs.flintlock = 0
+	_close(BattleMechanic.strength(state, unit, state.provinces[unit.province()]), before, "strength on the day the tech is learned")
+	unit.pop.size = 100.0
+	for i in 6:
+		_full_market(state)
+		SupplyMechanic.run(state)
+	_check(unit.pattern == "flintlock" and unit.next_pattern == "", "the swap should be finished after six months")
+	_close(BattleMechanic.strength(state, unit, state.provinces[unit.province()]) / before, 1.15, "gain in strength", 0.01)
+	_check(country.patterns_since.has("flintlock"), "the year was not written down")
+	country.techs.bayonet_drill = 0
+	Commands.set_equipment(state, country.id, EquipmentMechanic.REPAIRS)
+	_full_market(state)
+	SupplyMechanic.run(state)
+	_check(unit.next_pattern == "", "repairs only should stop new patterns")
+
+
+func test_horse_and_batteries_need_foot() -> void:
+	var state := _new_game()
+	_full_market(state)
+	var guns := _company(state, "port_merrow", "battery")
+	var place: Province = state.provinces.port_merrow
+	_close(BattleMechanic.man_strength(state, guns, place), 0.5, "guns alone")
+	var foot := _company(state)
+	_close(BattleMechanic.man_strength(state, guns, place), 2.0, "guns with foot")
+	_check(ArmyMechanic.holds_land(state, foot) and not ArmyMechanic.holds_land(state, guns), "only foot should hold land")
+	_check(MarchingMechanic.march_days(state, guns, "port_merrow", place.neighbours[0]) > MarchingMechanic.march_days(state, foot, "port_merrow", place.neighbours[0]), "siege guns should be slow")
+	var riders := _company(state, "port_merrow", "horse")
+	place.ground = "grassland"
+	_close(BattleMechanic.man_strength(state, riders, place), 1.5, "horse on grassland")
+	place.ground = "forest"
+	_close(BattleMechanic.man_strength(state, riders, place), 0.75, "horse in a forest")
+
+
+func test_the_militia_comes_and_goes_with_one_order() -> void:
+	var state := _new_game()
+	var people := state.total_population()
+	_check(Commands.call_militia(state, state.player, true) == "", "nobody came")
+	var units := MilitiaMechanic.units(state, state.player)
+	_check(units.size() > 1, "every province should send some")
+	_close(state.total_population(), people, "people", 0.01)
+	_check(Commands.move_unit(state, state.player, units[0].id, _player(state).provinces[1].id) != "", "the militia should stay at home")
+	_check(Commands.call_militia(state, state.player, false) == "" and MilitiaMechanic.units(state, state.player).is_empty(), "they should go home")
+	_close(state.total_population(), people, "people afterwards", 0.01)
+
+
+func test_peoples_who_live_by_custom_raise_warriors() -> void:
+	var state := _load("ikarra")
+	var country: Country = state.countries.ikarra
+	for pop: Pop in country.provinces[0].pops:
+		if pop.pop_class == "farmers" and Commands.raise_unit(state, "ikarra", pop.id) == "":
+			break
+	var units := state.units_of("ikarra")
+	_check(units.size() == 1 and units[0].type == "warriors" and units[0].pattern == "own_arms", "warriors should come in place of foot")
+
+
+func test_units_fill_up_again_at_home() -> void:
+	var state := _new_game()
+	var unit := _company(state)
+	var people := state.total_population()
+	unit.pop.size = 80.0
+	EquipmentMechanic.recruit(state)
+	_close(unit.pop.size, 90.0, "men after a month", 0.01)
+	_close(state.total_population(), people - 20.0, "people", 0.01)
+	_check(unit.weapons < 1.0, "recruits should need weapons")
+
+
+func test_riders_pursue_and_a_beaten_army_counts_in_the_war() -> void:
+	var state := _whole_world()
+	WarMechanic.begin(state, "vesh", "merrow", "payment", "")
+	_full_market(state)
+	for i in 3:
+		_company(state)
+	_company(state, "port_merrow", "horse")
+	var place: Province = state.provinces.port_merrow
+	var enemy: ArmyUnit = null
+	state.countries.vesh.treasury = 10000.0
+	for pop: Pop in state.countries.vesh.provinces[0].pops.duplicate():
+		if enemy == null and pop.pop_class == "farmers" and Commands.raise_unit(state, "vesh", pop.id) == "":
+			enemy = state.units[pop.unit]
+	enemy.mustering = 0
+	enemy.pop.province = place.id
+	var war: Dictionary = WarMechanic.wars_of(state, "merrow")[0]
+	var record := {}
+	for day in 60:
+		BattleMechanic.run_day(state)
+		if state.battles.has(place.id):
+			record = state.battles[place.id].vesh
+		elif not record.is_empty():
+			break
+	_check(record.get("fled", false) and record.get("pursued", 0.0) > 0.0, "the riders should have pursued them")
+	_check(war.tally.merrow > 14.0, "beating their whole army should count 15, was %.1f" % war.tally.merrow)
+
+
+func test_armies_that_meet_on_the_road_fight() -> void:
+	var state := _touching(_whole_world())
+	WarMechanic.begin(state, "vesh", "merrow", "payment", "")
+	var ours := _company(state)
+	var theirs := _company(state, "port_merrow")
+	theirs.country = "vesh"
+	theirs.pop.province = "aldermoor"
+	ours.route.assign(["aldermoor"])
+	theirs.route.assign(["port_merrow"])
+	var met := false
+	for day in 60:
+		ArmyMechanic.run_day(state)
+		BattleMechanic.run_day(state)
+		met = met or not state.battles.is_empty()
+	_check(met, "they passed each other")
+
+
+func test_guns_wear_down_the_walls_of_a_fort() -> void:
+	var state := _new_game()
+	_full_market(state)
+	var place: Province = state.provinces.port_merrow
+	place.storm_by = state.player
+	_close(FortMechanic.walls(state, place), 3.0, "walls without guns")
+	for i in 5:
+		_company(state, "port_merrow", "battery")
+		_close(FortMechanic.walls(state, place), maxf(1.5, 2.5 - 0.5 * i), "walls with %d batteries" % (i + 1))
+
+
 # --- Reading, research and techs ---
 
 func test_the_clerisy_research_a_tech() -> void:
@@ -4704,13 +4841,13 @@ func test_the_clerisy_research_a_tech() -> void:
 	_check(Commands.queue_tech(state, "merrow", "bayonet_drill") != "", "bayonets need the flintlock first")
 	_check(Commands.queue_tech(state, "merrow", "flintlock") == "", "the flintlock should be open")
 	_check(Commands.queue_tech(state, "merrow", "steam_pump") != "", "nothing uses the steam pump yet")
-	var fights := merrow.effect("fights")
+	var before := EquipmentMechanic.newest(state, merrow, "small_arms")
 	ResearchMechanic.run_country(state, "merrow")
 	_check(merrow.researched.points > 0.0 and merrow.research.flintlock > 0.0, "nobody worked on the flintlock")
 	merrow.research.flintlock = 0.99999
 	ResearchMechanic.run_country(state, "merrow")
 	_check(merrow.techs.has("flintlock") and merrow.queue.is_empty(), "the flintlock was not learned")
-	_close(merrow.effect("fights") - fights, 0.15, "effect on fights")
+	_check(before == "pike" and EquipmentMechanic.newest(state, merrow, "small_arms") == "flintlock", "the flintlock should open a new pattern")
 
 
 func test_early_and_known_techs_change_the_cost() -> void:

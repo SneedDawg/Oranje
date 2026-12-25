@@ -102,7 +102,7 @@ static func _stand_down(state: GameState, country: Country) -> void:
 	for unit in state.units_of(country.id):
 		if unit.at_sea or not unit.route.is_empty() or NavyMechanic.is_ship(state, unit) or in_forts.has(unit):
 			continue
-		if kept > 0 and state.provinces[unit.province()].owner == country.id and ArmyMechanic.kind(state, unit).category == "soldiers":
+		if kept > 0 and state.provinces[unit.province()].owner == country.id and ArmyMechanic.is_regular(state, unit):
 			kept -= 1
 			continue
 		if Commands.disband_unit(state, country.id, unit.id) != "":

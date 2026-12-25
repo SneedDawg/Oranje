@@ -15,6 +15,71 @@ static func kind(state: GameState, unit: ArmyUnit) -> Dictionary:
 	return state.unit_types[unit.type]
 
 
+static func holds_land(state: GameState, unit: ArmyUnit) -> bool:
+	## Whether its men count for occupying and besieging. Horse and Batteries need Foot for that.
+	return kind(state, unit).category == "soldiers" and kind(state, unit).get("holds_land", true)
+
+
+static func is_regular(state: GameState, unit: ArmyUnit) -> bool:
+	## Soldiers who go where they are sent, so not the militia.
+	return kind(state, unit).category == "soldiers" and not kind(state, unit).get("stays", false)
+
+
+static func foot_of(state: GameState, country: String) -> String:
+	## The kind that fights on foot: warriors where people live by custom, and companies elsewhere.
+	for type: String in state.unit_types:
+		if state.unit_types[type].get("society", "") != "" and state.unit_types[type].society == state.countries[country].society:
+			return type
+	return "company"
+
+
+static func can_have(state: GameState, country: String, type: String) -> bool:
+	## Whether a nation of its kind raises such units, one at a time.
+	var entry: Dictionary = state.unit_types[type]
+	return type != "rebels" and not entry.get("stays", false) and (entry.get("society", "") == "" or entry.society == state.countries[country].society) \
+		and (type != "company" or foot_of(state, country) == "company")
+
+
+static func goods_to_raise(state: GameState, type: String) -> Dictionary:
+	## Everything a new unit takes from the market: good -> amount.
+	var entry: Dictionary = state.unit_types[type]
+	var men := men_in(state, type)
+	var result: Dictionary = entry.get("goods", {}).duplicate()
+	for good: String in entry.get("keeps", {}):
+		result[good] = entry.keeps[good] * men
+	if entry.weapons_per_man > 0.0:
+		result.weapons = entry.weapons_per_man * men
+	return result
+
+
+static func march_time(state: GameState, unit: ArmyUnit) -> float:
+	## How many times the ordinary days it takes on the road. A stack keeps together, at the pace of its slowest unit.
+	var slowest := 0.0
+	for id in stack_of(state, unit):
+		var other: ArmyUnit = state.units[id]
+		if other == unit or other.province() == unit.province() and not other.route.is_empty() and other.route[0] == unit.route[0] and not other.at_sea and other.mustering == 0:
+			slowest = maxf(slowest, kind(state, other).get("march", 1.0) * EquipmentMechanic.blend(state, other, "march"))
+	return slowest
+
+
+static func take_into_service(state: GameState, country: Country, pop: Pop, type: String) -> ArmyUnit:
+	## Makes a unit of people who leave their work. The pop already has the right size.
+	state.provinces[pop.province].pops.erase(pop)
+	pop.job = ""
+	var unit := ArmyUnit.new()
+	unit.id = state.new_unit_id()
+	unit.type = type
+	unit.name = "%s %s %d" % [state.cultures[pop.culture].name, state.unit_types[type].name, unit.id]
+	unit.mustering = roundi(state.unit_types[type].get("muster_days", state.rules.armies.muster_days) * country.effect("muster"))
+	unit.country = country.id
+	unit.pop = pop
+	unit.raised_in = pop.province
+	pop.unit = unit.id
+	state.units[unit.id] = unit
+	EquipmentMechanic.start(state, country, unit)
+	return unit
+
+
 static func stack_of(state: GameState, unit: ArmyUnit) -> Array[int]:
 	## The unit and everyone in its stack, the unit itself first.
 	var result: Array[int] = [unit.id]
@@ -41,6 +106,8 @@ static func _ready(state: GameState, unit: ArmyUnit) -> void:
 	## A new unit follows any order it was given while mustering. Otherwise it goes to the nearest rally point.
 	if NavyMechanic.is_ship(state, unit):
 		NavyMechanic.launch(state, unit)
+		return
+	if kind(state, unit).get("stays", false):
 		return
 	state.log_event(unit.country, "%s is ready in %s." % [unit.name, state.provinces[unit.province()].name])
 	if unit.route.is_empty():
@@ -72,17 +139,19 @@ static func apply_losses(state: GameState) -> void:
 	var rules: Dictionary = state.rules.armies
 	for unit: ArmyUnit in state.units.values():
 		var keep := minf(unit.paid, unit.pop.food)
-		unit.supply = minf(keep, minf(unit.gunpowder, unit.weapons))
+		unit.supply = minf(keep, minf(unit.gunpowder, minf(unit.weapons, EquipmentMechanic.kit_share(state, unit))))
 		var shortage: float = max(1.0 - keep, (1.0 - unit.gunpowder) * rules.gunpowder_shortage_effect)
-		var losses: float = rules.deaths_yearly / 12.0 + rules.monthly_loss_without_supply * shortage
+		var usual: float = rules.deaths_yearly / 12.0 * EquipmentMechanic.deaths(state, unit)
+		var losses: float = usual + rules.monthly_loss_without_supply * shortage
 		if not unit.at_sea:
 			losses += state.provinces[unit.province()].outbreak_severity
 		if not state.wars.is_empty():
-			WarRecordMechanic.lose(state, unit.country, "hardship", unit.pop.size * (losses - rules.deaths_yearly / 12.0))
+			WarRecordMechanic.lose(state, unit.country, "hardship", unit.pop.size * (losses - usual))
 		unit.pop.size *= 1.0 - losses
 		if unit.pop.size < rules.disband_below:
 			state.log_event(unit.country, "%s was too weak to continue and has disbanded." % unit.name)
 			break_up(state, unit)
+	EquipmentMechanic.recruit(state)
 
 
 static func break_up(state: GameState, unit: ArmyUnit) -> void:
@@ -92,12 +161,14 @@ static func break_up(state: GameState, unit: ArmyUnit) -> void:
 	unit.pop.unit = 0
 	unit.pop.job = ""
 	unit.pop.months_here = 0
-	unit.pop.veteran = true
+	var served: bool = not kind(state, unit).get("stays", false)   ## The militia only leaves its fields for a while.
+	unit.pop.veteran = unit.pop.veteran or served
 	if place.owner == "":
 		unit.pop.pop_class = "farmers"
 	else:
 		for good: String in unit.stores:
 			state.market_at(place).stock[good] += unit.stores[good]
-		LawEffectMechanic.come_home(state, unit.pop, place)
+		if served:
+			LawEffectMechanic.come_home(state, unit.pop, place)
 	place.pops.append(unit.pop)
 	state.units.erase(unit.id)

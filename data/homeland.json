@@ -15,6 +15,9 @@
   "sells": {
     "tools": {"price": 0.9, "normal": 100},
     "weapons": {"price": 0.9, "normal": 40},
+    "horses": {"price": 1.6, "normal": 20},
+    "cannon": {"price": 1.2, "normal": 4},
+    "uniforms": {"price": 1.4, "normal": 40},
     "fine_clothes": {"price": 0.85, "normal": 40}
   }
 }

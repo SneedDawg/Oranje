@@ -51,6 +51,7 @@ var public_works := {}   ## From data/public_works.json.
 var roads := {}          ## "province+province" -> {from, to, level, neglect}. Use Travel.road_level and PublicWorksMechanic.set_road.
 var debt_rules := {}         ## From data/debt.json.
 var banks := {}              ## Country -> its bank. See DebtMechanic.
+var pattern_rules := {}  ## From data/patterns.json. See EquipmentMechanic and MilitiaMechanic.
 var hospital_rules := {} ## From data/hospital.json.
 var claims_rules := {}   ## From data/claims.json.
 var institution_rules := {}   ## From data/institutions.json. See InstitutionMechanic for the six below.

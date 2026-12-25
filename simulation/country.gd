@@ -21,6 +21,8 @@ var usual_marriage_law := "tolerance"   ## The laws it began with. A computer ru
 var usual_caste_law := "open"
 var usual_immigration_law := "kindred"
 var usual_tariff := "normal"
+var equipment := "new"          ## What its army gets: new patterns as they are learned, or repairs only. See EquipmentMechanic.
+var patterns_since := {}        ## Pattern -> year its first unit had it.
 var last_landing := -100000     ## Month its army last began to sail against an enemy coast. See WarRulerMechanic.
 var law_changed := 0           ## Year of the last change of law by a computer ruler.
 

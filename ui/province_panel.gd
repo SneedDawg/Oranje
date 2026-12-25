@@ -352,18 +352,20 @@ func refresh() -> void:
 	_show_jobs(province, mine)
 	_show_pops(province)
 	for type: String in state.unit_types:
-		if type == "rebels":
+		if not ArmyMechanic.can_have(state, state.player, type):
+			if _raise.has(type):
+				_raise[type].visible = false
 			continue
+		var goods := ArmyMechanic.goods_to_raise(state, type)
 		if not _raise.has(type):
 			_raise[type] = Style.button("", func() -> void: _raise_selected(type))
 			_raise[type].tooltip_text = "%s %s coins a month for each man." % [state.unit_types[type].description, state.unit_types[type].pay_per_man]
 			if state.unit_types[type].has("men"):
 				_raise[type].tooltip_text += "\nTakes %d men." % ArmyMechanic.men_in(state, type)
-			for good: String in state.unit_types[type].get("goods", {}):
-				_raise[type].tooltip_text += "\nTakes %d %s." % [state.unit_types[type].goods[good], state.goods[good].name.to_lower()]
+			for good: String in goods:
+				_raise[type].tooltip_text += "\nTakes %d %s." % [goods[good], state.goods[good].name.to_lower()]
 			_raise_row.add_child(_raise[type])
-		var cost: float = ArmyMechanic.men_in(state, type) * state.unit_types[type].weapons_per_man * state.market_at(province).prices.weapons
-		cost += state.market_at(province).cost_of(state.unit_types[type].get("goods", {}))
+		var cost: float = state.market_at(province).cost_of(goods)
 		_raise[type].visible = province.harbour >= state.unit_types[type].get("harbour", 0) and (not state.unit_types[type].has("tech") or state.countries[state.player].techs.has(state.unit_types[type].tech))
 		_raise[type].text = "%s (%s)" % [state.unit_types[type].name, Style.number(cost) + " coins" if cost > 0.0 else "free"]
 	_raise_title.visible = mine
@@ -657,6 +659,8 @@ func _recipe(entry: Dictionary) -> String:
 	text += (" from " + " and ".join(inputs) if not inputs.is_empty() else "") + "."
 	if entry.has("needs_way"):
 		text += " Only a coast where people live by %s can have one, and they can lead only so many others." % state.ways.ways[entry.needs_way].name.to_lower()
+	if entry.has("grounds"):
+		text += " Only on %s." % " and ".join(entry.grounds)
 	if entry.has("deepens"):
 		text += " Every 100 places in %s add %d here." % [state.jobs[entry.deepens].name.to_lower(), int(entry.times) * int(state.rules.pops.normal_size)]
 	return text

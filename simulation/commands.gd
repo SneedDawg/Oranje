@@ -1144,9 +1144,10 @@ static func break_treaty(state: GameState, country: String, province: String) ->
 
 static func raise_unit(state: GameState, country: String, pop_id: int, type := "company", own_weapons := false) -> String:
 	## Takes 100 people out of work. They need time to muster before they can move.
-	var rules: Dictionary = state.rules.armies
-	if not state.unit_types.has(type) or type == "rebels":
-		return "There is no unit called %s." % type
+	if type == "company":
+		type = ArmyMechanic.foot_of(state, country)
+	if not state.unit_types.has(type) or not ArmyMechanic.can_have(state, country, type):
+		return "You cannot raise %s." % (state.unit_types[type].name if state.unit_types.has(type) else type)
 	var kind: Dictionary = state.unit_types[type]
 	var pop: Pop = null
 	for province in state.provinces_of(country):
@@ -1184,11 +1185,12 @@ static func raise_unit(state: GameState, country: String, pop_id: int, type := "
 	var cost: float = weapons * market.prices.weapons * owner.effect("weapons")
 	if market.stock.weapons < weapons:
 		market.demand.weapons += weapons
-		return "The market has only %d weapons. A unit needs %d." % [market.stock.weapons, weapons]
+		return "The market has only %d small arms. A unit needs %d." % [market.stock.weapons, weapons]
 	if owner.treasury < cost:
-		return "You need %d coins for weapons." % cost
+		return "You need %d coins for small arms." % cost
 
-	var goods: Dictionary = kind.get("goods", {})
+	var goods := ArmyMechanic.goods_to_raise(state, type)
+	goods.erase("weapons")   ## Bought above.
 	for good: String in goods:
 		if market.stock[good] < goods[good]:
 			market.demand[good] += goods[good]
@@ -1199,22 +1201,31 @@ static func raise_unit(state: GameState, country: String, pop_id: int, type := "
 	for good: String in goods:
 		market.take(good, goods[good], country)
 	if materials > 0.0:
-		owner.note_money("Shipbuilding", -materials)
+		owner.note_money("Shipbuilding" if kind.category == "ships" else "Army supplies", -materials)
 	market.take("weapons", weapons, country)
 	if cost > 0.0:
 		owner.note_money("Weapons", -cost)
 	_make_exact_size(state, home, pop, men)
-	home.pops.erase(pop)
-	pop.job = ""
-	var unit := ArmyUnit.new()
-	unit.id = state.new_unit_id()
-	unit.type = type
-	unit.name = "%s %s %d" % [state.cultures[pop.culture].name, kind.name, unit.id]
-	unit.mustering = roundi(kind.get("muster_days", rules.muster_days) * owner.effect("muster"))
-	unit.country = country
-	unit.pop = pop
-	pop.unit = unit.id
-	state.units[unit.id] = unit
+	ArmyMechanic.take_into_service(state, owner, pop, type)
+	return ""
+
+
+static func call_militia(state: GameState, country: String, out: bool) -> String:
+	## Calls out the militia of every province, or sends all of it home.
+	if out == MilitiaMechanic.is_out(state, country):
+		return "The militia is out already." if out else "The militia is at home."
+	if not out:
+		MilitiaMechanic.send_home(state, country)
+		return ""
+	MilitiaMechanic.call_out(state, state.countries[country])
+	return "" if MilitiaMechanic.is_out(state, country) else "No province has enough free farmers and artisans to call out."
+
+
+static func set_equipment(state: GameState, country: String, setting: String) -> String:
+	## Whether units receive new patterns, or only have worn weapons replaced. See EquipmentMechanic.
+	if not setting in [EquipmentMechanic.NEW, EquipmentMechanic.REPAIRS]:
+		return "There is no such setting."
+	state.countries[country].equipment = setting
 	return ""
 
 
@@ -1242,6 +1253,8 @@ static func move_unit(state: GameState, country: String, unit_id: int, target: S
 		if Seas.port(state, target) == "":
 			return "%s has no coast." % state.provinces[target].name
 		return sail(state, country, unit_id, Seas.port(state, target))
+	if ArmyMechanic.kind(state, unit).get("stays", false):
+		return "The militia does not leave its province."
 	if unit.retreating or BattleMechanic.in_battle(state, unit):
 		return "%s is %s." % [unit.name, "retreating" if unit.retreating else "in battle"]
 	if FortMechanic.is_surrounded(state, unit):
@@ -1645,7 +1658,7 @@ static func rally_everyone(state: GameState, country: String) -> String:
 	if state.countries[country].rally_points.is_empty():
 		return "There is no rally point. Choose a province and set one."
 	for unit in state.units_of(country):
-		if not unit.garrison:
+		if not unit.garrison and not ArmyMechanic.kind(state, unit).get("stays", false):
 			rally_unit(state, country, unit.id)   ## Units at sea carry on.
 	return ""
 
