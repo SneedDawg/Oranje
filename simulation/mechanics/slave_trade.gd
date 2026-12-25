@@ -13,7 +13,9 @@ static func run(state: GameState) -> void:
 			continue
 		var openings := {}   ## province -> the best forced work with room for more people. Filled when asked for.
 		_sell_up(state, country, openings)
-		_buy(state, country, openings)
+		if SlaveryMechanic.may_own(state, country, "gentry"):
+			_buy(state, country, openings)
+		StateSlaveryMechanic.run(state, country)
 
 
 static func law_in(state: GameState, country: Country) -> Dictionary:
@@ -128,19 +130,25 @@ static func _buy(state: GameState, country: Country, openings: Dictionary) -> vo
 
 static func land(state: GameState, country: Country, harbour: Province, buyer: Pop, people: float, openings: Dictionary) -> Pop:
 	## A ship brings one group. They go straight to the buyer's estate.
-	var rules: Dictionary = state.slave_trade
 	var home: Province = state.provinces[buyer.province]
+	_charge(state, buyer, price_in(state, country) * people)
+	var duty: float = law_in(state, country).get("duty", 0.0) * people
+	if duty > 0.0:
+		country.note_money("Duty on captives", duty)
+	openings.erase(home.id)
+	return arrive(state, country, harbour, home, people, buyer.id)
+
+
+static func arrive(state: GameState, country: Country, harbour: Province, home: Province, people: float, owner: int) -> Pop:
+	## Those who lived through the crossing. owner: a gentry pop in home, or SlaveryMechanic.STATE.
+	var rules: Dictionary = state.slave_trade
 	var culture: String = rules.peoples.keys()[state.rng.rand_weighted(PackedFloat32Array(rules.peoples.values()))]
 	var share := state.rng.randf_range(rules.crossing_deaths[0], rules.crossing_deaths[1])
 	var died := people * share / (1.0 - share)
-	var duty: float = law_in(state, country).get("duty", 0.0) * people
-	_charge(state, buyer, price_in(state, country) * people)
-	if duty > 0.0:
-		country.note_money("Duty on captives", duty)
 	state.landed_last_year += people
 	var entry: Dictionary = state.cultures[culture]
 	var pop := state.add_pop(culture, Genes.vary(state, entry.genes, entry.get("varies", {})), "enslaved", home.id, people)
-	pop.owner = buyer.id
+	pop.owner = owner
 	pop.usual_income = MarketMechanic.needs_at(state, home, "enslaved")
 	pop.living_standard = pop.usual_income / MarketMechanic.needs_at(state, home, state.classes.enslaved.measured_by)
 	pop.used_to = 1.0   ## They remember being free.
@@ -148,12 +156,11 @@ static func land(state: GameState, country: Country, harbour: Province, buyer: P
 	var facts := {"country": country, "enslaved": {culture: true}, "owners": {}, "first": {}, "rank": {}, "law_points": {}}
 	pop.consciousness = state.classes.enslaved.awareness
 	pop.militancy = minf(UnrestMechanic.total(UnrestMechanic.causes(state, facts, pop)), UnrestMechanic.MOST)
-	openings.erase(home.id)
 	RecordsMechanic.count_landing(state, home, people)
 	MigrationMechanic.note_movement(state, country.id, "by_force", culture, people)
 	MigrationMechanic.note_movement(state, country.id, "died_crossing", culture, died)
-	state.log_event(country.id, "A slave ship reached %s. %d %s people died on the crossing. %d survived and are held on an estate in %s." % [
-		harbour.name, roundi(died), entry.name, roundi(people), home.name])
+	state.log_event(country.id, "A slave ship reached %s. %d %s people died on the crossing. %d survived and are held %s in %s." % [
+		harbour.name, roundi(died), entry.name, roundi(people), "by the state" if owner == SlaveryMechanic.STATE else "on an estate", home.name])
 	return pop
 
 
@@ -173,7 +180,7 @@ static func _without_work(state: GameState, country: Country) -> Array[Pop]:
 		if state.revolts.has(province.id):
 			continue
 		for pop in province.pops:
-			if pop.owner != 0 and pop.job == "" and pop.months_here >= state.slave_trade.idle_months:
+			if pop.owner > 0 and pop.job == "" and pop.months_here >= state.slave_trade.idle_months:
 				result.append(pop)
 	return result
 
