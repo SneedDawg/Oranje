@@ -118,13 +118,13 @@ func _init() -> void:
 	_roads.columns = 3
 	Style.ledger(_roads, false, 9)
 	_found = Style.button("", func() -> void:
-		order.emit(func() -> String: return Commands.found_governor(state, state.player, province_id)))
+		order.emit(func() -> String: return Sounds.play_if_done(Commands.found_governor(state, state.player, province_id), "build_start")))
 	_improve = Style.button("", func() -> void:
-		order.emit(func() -> String: return Commands.build_harbour(state, state.player, province_id)))
+		order.emit(func() -> String: return Sounds.play_if_done(Commands.build_harbour(state, state.player, province_id), "build_start")))
 	_store = Style.button("", func() -> void:
-		order.emit(func() -> String: return Commands.build_granary(state, state.player, province_id)))
+		order.emit(func() -> String: return Sounds.play_if_done(Commands.build_granary(state, state.player, province_id), "build_start")))
 	_defend = Style.button("", func() -> void:
-		order.emit(func() -> String: return Commands.build_defences(state, state.player, province_id)))
+		order.emit(func() -> String: return Sounds.play_if_done(Commands.build_defences(state, state.player, province_id), "build_start")))
 	_storm = Style.button("", func() -> void:
 		order.emit(func() -> String: return Commands.storm_fort(state, state.player, province_id)))
 	_storm.size_flags_horizontal = SIZE_SHRINK_BEGIN
@@ -557,7 +557,7 @@ func _show_roads(province: Province, mine: bool) -> void:
 		var plan := PublicWorksMechanic.plan(state, province, "road", id)
 		var rules := PublicWorksMechanic.rules_of(state, plan)
 		var build := Style.button("%s (%s)" % [rules.name, Style.number(PublicWorksMechanic.price(state, province, plan))], func() -> void:
-			order.emit(func() -> String: return Commands.build_road(state, state.player, province_id, id)))
+			order.emit(func() -> String: return Sounds.play_if_done(Commands.build_road(state, state.player, province_id, id), "build_start")))
 		build.disabled = not province.public_work.is_empty()
 		build.tooltip_text = "Build a %s to %s for about %s coins: %s, and %s months of labour from the labourers and farmers of %s.\nThe way will take %d days. Upkeep %d coins a month." % [
 			rules.name.to_lower(), other.name, Style.number(PublicWorksMechanic.price(state, province, plan)), _goods_text(plan.goods), Style.number(plan.labour), province.name,
@@ -610,7 +610,7 @@ func _build_job_rows() -> void:
 		name_label.mouse_filter = Control.MOUSE_FILTER_STOP
 		var row := {"name": name_label, "places": Style.label(""), "pay": Style.label(""),
 			"build": Style.button("", func() -> void:
-				order.emit(func() -> String: return Commands.build(state, state.player, province_id, job)))}
+				order.emit(func() -> String: return Sounds.play_if_done(Commands.build(state, state.player, province_id, job), "build_start")))}
 		for cell: Control in row.values():
 			_jobs.add_child(cell)
 		_job_rows[job] = row

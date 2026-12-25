@@ -7,6 +7,7 @@
 		"close": {"name": "A window closes", "file": "ui_close"},
 		"confirm": {"name": "A button with a wax seal: a law, a war, a treaty, a claim. Replaces the click", "file": "ui_click"},
 		"march": {"name": "An army or ship sets out", "file": "ui_march"},
+		"build_start": {"name": "Work begins on a building, road, governor's seat or river project", "file": ""},
 		"refused": {"name": "An order cannot be carried out", "file": "ui_refused"},
 		"news": {"name": "A card with news or an event appears", "file": "ui_news"}
 	}

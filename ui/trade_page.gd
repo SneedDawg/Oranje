@@ -61,7 +61,7 @@ func _show(country: Country, province: Province, kind: String, mine: bool) -> vo
 func _build(province: Province, kind: String, next: Dictionary, problem: String, does: String) -> void:
 	var plan := PublicWorksMechanic.plan(state, province, kind)
 	var button := Style.button("Build %s (about %s coins)" % [String(next.name).to_lower(), Style.number(PublicWorksMechanic.price(state, province, plan))], func() -> void:
-		order.emit.call_deferred(func() -> String: return Commands.build_trade_work(state, state.player, province_id, kind)))
+		order.emit.call_deferred(func() -> String: return Sounds.play_if_done(Commands.build_trade_work(state, state.player, province_id, kind), "build_start")))
 	button.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	button.disabled = problem != ""
 	var goods: Array[String] = []

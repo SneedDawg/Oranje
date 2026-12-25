@@ -84,7 +84,7 @@ Events name **conditions, never a country**. Never write an event for one nation
 - **Words in texts:** {who} {place} {people} {share} {primary} {country} always work. {custom} and {faith} are for decisions; {before} {after} {damage} {river} are filled by code. No others.
 
 ### Sounds
-`.wav` (44.1 kHz, 16-bit, mono) or `.ogg`, file names in `lower_snake_case`. Under 0.5 seconds, `news` up to 2 seconds. No silence at the start. About -20 LUFS like the music, measured on the sound repeated without gaps, and peaks no higher than -1 dBFS.
+`.wav` (44.1 kHz, 16-bit, mono) or `.ogg`, file names in `lower_snake_case`. Under 0.5 seconds, `news` and `build_start` (sawing and hammering) up to 2 seconds. No silence at the start. About -20 LUFS like the music, measured on the sound repeated without gaps, and peaks no higher than -1 dBFS.
 Open licences only (CC0, CC BY, CC BY-SA) or made by you. Matte wood, paper, wax and pen, not electronic beeps. The game varies the pitch by 4% by itself.
 
 ### Writing
