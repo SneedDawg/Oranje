@@ -20,6 +20,7 @@ static func work_market(state: GameState, id: String) -> void:
 	if market == null:
 		return
 	var shares := {}   ## Pop -> its output_share this month.
+	NearbyMechanic.note(state, market)
 	_produce(state, market, shares)
 	_make_home_goods(state, market)
 	_pay_grain_farmers(state, market, shares)
@@ -112,7 +113,7 @@ static func pay_here(state: GameState, province: Province, offer: Dictionary) ->
 		elif not suits(entry, province):
 			result[job] = 0.0
 		else:
-			var pay: float = maxf(0.0, offer.pay[job] - province.haul * offer.bulk[job]) * offer.running[job]
+			var pay: float = maxf(0.0, offer.pay[job] - province.haul * offer.bulk[job] + NearbyMechanic.saving(state, province, entry.uses)) * offer.running[job]
 			if entry.building == "works":
 				result[job] = 0.0 if MethodMechanic.is_barred(state, province, job) else MethodMechanic.worker_gets(state, province, job, pay) + offer.home[job]
 			else:
@@ -180,7 +181,7 @@ static func before_method(state: GameState, province: Province, job: String, pri
 	## price_factor: what the goods made will fetch, next to today's price.
 	var entry: Dictionary = state.jobs[job]
 	var amount: float = made_by(state.countries[province.owner], entry) * (province.fertility * WaysMechanic.soil(state, province) if entry.makes == "grain" else 1.0)
-	return maxf(0.0, amount * MarketMechanic.price_for_makers(state, province, entry.makes) * price_factor - MarketMechanic.cost_at(state, province, entry.uses))
+	return maxf(0.0, amount * MarketMechanic.price_for_makers(state, province, entry.makes) * price_factor - MarketMechanic.cost_at(state, province, entry.uses) + NearbyMechanic.saving(state, province, entry.uses))
 
 
 static func places(state: GameState, province: Province, job: String) -> float:
@@ -506,7 +507,7 @@ static func _produce(state: GameState, market: Market, shares: Dictionary) -> vo
 				var each := made_by(state.countries[province.owner], entry)
 				if entry.makes in ["timber", HeatingMechanic.GOOD] and entry.building == "land":
 					province.cut[entry.makes] = province.cut.get(entry.makes, 0.0) + each * workers[province] * running
-				var pay: float = maxf(0.0, each * price - inputs - province.haul * (each * made_bulk + inputs_bulk)) * running
+				var pay: float = maxf(0.0, each * price - inputs - province.haul * (each * made_bulk + inputs_bulk) + NearbyMechanic.saving(state, province, entry.uses)) * running
 				market.note_seller(province.owner, each * price * workers[province] * running)
 				if inputs > 0.0:
 					market.note_buyer(province.owner, inputs * workers[province] * running)

@@ -283,6 +283,7 @@ The Buildings page of a province builds them and lists every other building of t
 ### Works and production methods
 There is one building for each product. Rules: `simulation/mechanics/methods.gd`. Numbers: `data/methods.json`. In the game: the Buildings page of a province.
 
+- **Materials from the same area:** works buy what their own area produces (all provinces of that area in the same market) at the price the producers get there, with no carrying. Anything the area cannot supply comes from the market center and is carried. Producers earn the same either way. This pays most for heavy materials such as ore, timber and sugar cane, far from the center. A town can work up what the countryside around it digs and grows. The Buildings page shows the share from the area and what it adds to pay. Rules: `simulation/mechanics/nearby.gd`.
 - **Materials:** a cloth works weaves wool, fiber crops or cotton, side by side. Workers drift to what pays best. You can fix one building to one material. The choice stays until you lift it or lose the province, and nobody makes up lost pay.
 - **Working methods:** each trade in a province works by hand, as a manufactory (from 300 places) or with machines (from 500). A better method raises both the goods made and the material used by each worker, and needs tools. If tools or fuel run short, the gain and the owners' share shrink with them.
 - **Machines** need the factory system, the tech for that trade, and Great mills in the province. Rotary engine lets them burn fuel anywhere. Electric power halves that fuel.
