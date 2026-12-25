@@ -102,11 +102,13 @@ func _show_life(pop: Pop, place: Province) -> void:
 	_pair("Faith", FaithMechanic.name_of(state, pop.faith), state.faith_rules.faiths[pop.faith].about if pop.faith != "" else "")
 	_pair("Living standard", "%.2f" % pop.living_standard, "Income divided by the cost of everything they want. 1.00 buys all of it.", Style.living_color(pop.living_standard))
 	_pair("Food", "%d%%" % roundi(pop.food * 100.0), "Share of the food they need that they had last month.", Style.BAD if pop.food < 0.9 else Style.TEXT)
+	_pair("Fuel", "%d%%" % roundi(pop.warmth * 100.0), "Share of the fuel they need at home that they had last month.", Style.BAD if pop.warmth < 0.9 else Style.TEXT)
 	_pair("Income", "%.2f" % pop.income if ruled else "None", "Coins for each person last month, after tax.")
 	_pair("Savings", "%.2f" % pop.savings if ruled else "None", "Coins kept by each person.")
 	_pair("Militancy", "%.1f" % pop.militancy if ruled else "None", "0 to 10: how angry they are.", Style.anger_color(pop.militancy) if ruled else Style.TEXT)
 	_pair("Consciousness", "%.1f" % pop.consciousness if ruled else "None", "0 to 10: how clearly they see a cause and a remedy.")
 	_pair("Can read", "%d%%" % roundi(pop.literacy * 100.0) if ruled else "None", "Share of them who can read. Readers raise research and become conscious sooner.")
+	_pair("Women's paid work", "%+.1f points" % (pop.paid_work * 100.0) if ruled else "None", "Above that of a traditional household. It adds work done in works and shops, and lowers births.")
 	_pair("Height", "%d cm" % roundi(BodyMechanic.height(state, pop)), "A grown man.")
 	_pair("Years here", str(pop.months_here / 12), "Years since they came to this province.")
 

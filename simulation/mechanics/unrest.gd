@@ -124,6 +124,7 @@ static func causes(state: GameState, context: Dictionary, pop: Pop) -> Dictionar
 	result.merge(HealthMechanic.militancy(state, state.provinces[pop.province]))
 	result.merge(LawEffectMechanic.militancy(state, context, pop))
 	result.merge(ClientTypeMechanic.militancy(state, context, pop))
+	result.merge(HouseholdMechanic.militancy(state, context, pop))
 	if not country.embraced.is_empty():
 		result.merge(InstitutionMechanic.militancy(state, country, pop))
 	var aware: float = pop.consciousness - state.revolt_rules.rules.no_say_above

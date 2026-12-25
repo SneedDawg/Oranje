@@ -561,6 +561,12 @@ static func set_press_law(state: GameState, country: String, law: String) -> Str
 	return _set_plain_law(state, country, "press", law)
 
 
+static func set_household_law(state: GameState, country: String, law: String) -> String:
+	if state.laws.household.has(law) and state.countries[country].household_law != law:
+		state.countries[country].household_since = PoliticsMechanic.months(state)
+	return _set_plain_law(state, country, "household", law)
+
+
 static func set_trade_law(state: GameState, country: String, law: String) -> String:
 	return _set_plain_law(state, country, "trade", law)
 
@@ -685,6 +691,8 @@ static func build(state: GameState, country: String, province: String, job: Stri
 	if state.jobs[job].get("field", false):
 		return "Fields are cleared, not built."
 	if not can_build(state, place, job):
+		if state.jobs[job].get("field_limit", false) and place.slots.has(job):
+			return "There is no more coal near the surface in %s." % place.name
 		return "%s cannot be built in %s." % [state.jobs[job].name, place.name]
 	job = WorkMechanic.site(state, job)
 	var cost := BuildingMechanic.cost(state, job, state.countries[country])
@@ -700,6 +708,11 @@ static func can_build(state: GameState, province: Province, job: String) -> bool
 	## cleared, not built: see clear_land.
 	if state.jobs[job].get("field", false):
 		return false
+	if state.jobs[job].has("deepens") or province.owner == "" or not WorkMechanic.is_open(state, state.countries[province.owner], state.jobs[job]):
+		return false
+	if state.jobs[job].get("field_limit", false):
+		var begun := province.construction.filter(func(project: Dictionary) -> bool: return project.job == job).size()
+		return province.slots.has(job) and province.slots[job] + begun < HeatingMechanic.coal_places(state, province)
 	if state.jobs[job].has("needs_way"):
 		return WaysMechanic.can_build(state, province, job)
 	var building: String = state.jobs[job].building

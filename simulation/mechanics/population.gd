@@ -30,7 +30,7 @@ static func birth_rate(state: GameState, pop: Pop) -> float:
 		living += 1.0 - state.rules.stateless.living_standard   ## People off the market are used to their own way of life.
 	var comfort := clampf(living, 0.5, 1.5) - 1.0
 	var yearly: float = rules.births_yearly + rules.births_change_with_living_standard * comfort + FoodMechanic.births_change(state, state.provinces[pop.province])
-	return state.classes[pop.pop_class].get("births", 1.0) * yearly * FoodMechanic.births_left(state, pop) / 12.0
+	return state.classes[pop.pop_class].get("births", 1.0) * yearly * FoodMechanic.births_left(state, pop) * HouseholdMechanic.change(state, pop, "births") / 12.0
 
 
 static func death_rate(state: GameState, pop: Pop) -> float:
@@ -50,8 +50,10 @@ static func death_causes(state: GameState, pop: Pop) -> Dictionary:
 		causes["Dangerous work"] = state.jobs[pop.job].get("wears_out", 0.0) * SlaveryMechanic.law_at(state, pop).get("deadly_work", 1.0)
 	if state.provinces[pop.province].foul > 0.0:
 		causes["Foul town"] = state.provinces[pop.province].foul
+	if pop.warmth < 1.0 and pop.unit == 0:
+		causes["Cold"] = HeatingMechanic.deaths(state, pop)
 	if is_jobless(state, pop):
-		causes["No steady work"] = rules.jobless_deaths_yearly
+		causes["No steady work"] = rules.jobless_deaths_yearly * HouseholdMechanic.change(state, pop, "jobless_deaths")
 	return causes
 
 
@@ -67,8 +69,9 @@ static func birth_causes(state: GameState, pop: Pop) -> Dictionary:
 	var province: Province = state.provinces[pop.province]
 	var store := usual * FoodMechanic.births_change(state, province)
 	var all := birth_rate(state, pop) * 12.0
-	var fed := all / maxf(FoodMechanic.births_left(state, pop), 0.0001)
-	return {"Usual births": usual * rules.births_yearly, "Living standard": fed - usual * rules.births_yearly - store, "Food in store": store, "Hunger": all - fed}
+	var at_home := all / maxf(HouseholdMechanic.change(state, pop, "births"), 0.0001)
+	var fed := at_home / maxf(FoodMechanic.births_left(state, pop), 0.0001)
+	return {"Usual births": usual * rules.births_yearly, "Living standard": fed - usual * rules.births_yearly - store, "Food in store": store, "Hunger": at_home - fed, "Women's paid work": all - at_home}
 
 
 static func outlook(state: GameState, pop: Pop) -> Dictionary:

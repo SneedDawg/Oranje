@@ -59,7 +59,8 @@ static func _size(state: GameState, province: Province, level := -1) -> float:
 static func chance_yearly(state: GameState, province: Province, level := -1) -> float:
 	## The chance that an outbreak begins here by itself.
 	var rules: Dictionary = state.rules.disease
-	return rules.chance_yearly + rules.chance_per_1000 * _size(state, province, level) + rules.extra_chance_when_crowded * PopulationMechanic.jobless_share(state, province)
+	return rules.chance_yearly + rules.chance_per_1000 * _size(state, province, level) + rules.extra_chance_when_crowded * PopulationMechanic.jobless_share(state, province) \
+		+ HeatingMechanic.outbreak_chance(state, province)
 
 
 static func passes_on(state: GameState, from: Province, to: Province) -> float:

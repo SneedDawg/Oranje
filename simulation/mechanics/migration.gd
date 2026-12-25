@@ -243,7 +243,7 @@ static func prospects(state: GameState, province: Province, offer: Dictionary) -
 	for pop_class: String in state.classes:
 		if best_open_pay.get(pop_class, 0.0) > 0.0:
 			result[pop_class] = best_open_pay[pop_class] * (1.0 - country.tax_on(pop_class)) \
-				/ WorkMechanic.needs_here(province, offer, pop_class)
+				/ WorkMechanic.needs_here(state, province, offer, pop_class)
 		else:
 			result[pop_class] = living[pop_class] / people[pop_class] if people.has(pop_class) else 0.0
 	result[ClerisyMechanic.CLASS] = ClerisyMechanic.prospect(state, province)
@@ -251,9 +251,9 @@ static func prospects(state: GameState, province: Province, offer: Dictionary) -
 	if not people.has("merchants") and market.merchant_income <= 0.0:
 		# With no merchants in the market, the first ones could carry the cargoes nobody takes now.
 		var trade: float = min(state.rules.merchants.trade_value_per_person, market.missed_trade / newcomer)
-		result.merchants = trade * market.missed_profit / maxf(market.missed_trade, 1.0) / WorkMechanic.needs_here(province, offer, "merchants")
+		result.merchants = trade * market.missed_profit / maxf(market.missed_trade, 1.0) / WorkMechanic.needs_here(state, province, offer, "merchants")
 	if not people.has("merchants") and province.post_income > 0.0:
-		result.merchants = maxf(result.get("merchants", 0.0), province.post_income / newcomer / WorkMechanic.needs_here(province, offer, "merchants"))
+		result.merchants = maxf(result.get("merchants", 0.0), province.post_income / newcomer / WorkMechanic.needs_here(state, province, offer, "merchants"))
 	return result
 
 
