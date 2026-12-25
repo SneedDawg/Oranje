@@ -211,6 +211,13 @@ func _init() -> void:
 	_pages.People.add_child(_ban)
 
 
+func show_works(site: String) -> void:
+	## Opens the buildings with the details of one of the works.
+	_works.chosen = site
+	_works.refresh()
+	show_page("Buildings")
+
+
 func show_page(title: String) -> void:
 	_page = title
 	_page_buttons.get_child(_pages.keys().find(title)).button_pressed = true
@@ -643,8 +650,12 @@ func _build_job_rows() -> void:
 	## Rows are kept between refreshes so that buttons never vanish under the mouse.
 	Style.clear(_jobs)
 	_job_rows.clear()
-	for title: String in ["Job", "Workers", "Pay", ""]:
-		_jobs.add_child(Style.label(title, Style.QUIET))
+	var titles := {"Job": "", "Workers": "People at work, and places for them if there is a limit", "Pay": "Coins each worker earns a month", "": ""}
+	for title: String in titles:
+		var heading := Style.label(title)
+		heading.tooltip_text = titles[title]
+		heading.mouse_filter = Control.MOUSE_FILTER_PASS
+		_jobs.add_child(heading)
 	for job: String in state.jobs:
 		var entry: Dictionary = state.jobs[job]
 		if entry.building == "works":
@@ -653,8 +664,8 @@ func _build_job_rows() -> void:
 		name_label.tooltip_text = _recipe(entry)
 		name_label.mouse_filter = Control.MOUSE_FILTER_STOP
 		var row := {"name": name_label, "places": Style.label(""), "pay": Style.label(""),
-			"build": Style.button("", func() -> void:
-				order.emit(func() -> String: return Sounds.play_if_done(Commands.build(state, state.player, province_id, job), "build_start")))}
+			"build": Style.small(Style.button("", func() -> void:
+				order.emit(func() -> String: return Sounds.play_if_done(Commands.build(state, state.player, province_id, job), "build_start"))))}
 		for cell: Control in row.values():
 			_jobs.add_child(cell)
 		_job_rows[job] = row
@@ -693,8 +704,12 @@ func _show_jobs(province: Province, mine: bool) -> void:
 			row.build.text = "+100 (%s)" % Style.number(BuildingMechanic.cost(state, job, state.countries[state.player]))
 			row.build.disabled = state.countries[state.player].treasury < BuildingMechanic.cost(state, job, state.countries[state.player])
 			row.build.flat = false
+			var places := roundi(WorkMechanic.places(state, province, job))
+			var more := int(state.rules.pops.normal_size)
+			row.build.tooltip_text = "Places %s → %s. Ready in %d months." % [Style.number(places), Style.number(places + more), roundi(BuildingMechanic.days(state, job) / 30.4)]
 		else:
 			row.build.text = ""
+			row.build.tooltip_text = ""
 			row.build.flat = true
 			row.build.disabled = true
 
