@@ -1,8 +1,9 @@
 class_name HealthMechanic
 extends RefCounted
 ## Disease, and what towns do about it. Large towns without town works are foul, which slows their growth. Outbreaks
-## begin more often in towns, pass on faster between them, and cross the sea between ports that trade.
-## Rates are under disease in rules.json. Town works and quarantine stations are under works in markets.json.
+## begin more often in towns, pass on faster between them, and cross the sea between ports that trade. Hospitals save
+## some of the sick around them.
+## Rates are under disease in rules.json. Town works, quarantine stations and hospitals are under works in markets.json.
 
 
 static func run(state: GameState) -> void:
@@ -118,8 +119,7 @@ static func _spread(state: GameState) -> void:
 	for province in newly_sick:
 		province.sick_months = int(rules.months)
 		province.outbreak_severity = state.rng.randf_range(rules.kills_min, rules.kills_max) / rules.months
-		if province.owner != "":
-			province.outbreak_severity *= state.countries[province.owner].effect("outbreaks")
+		province.outbreak_severity *= deaths_left(state, province)
 		state.log_event(province.owner, "Disease has broken out in %s." % province.name, "trouble", province.id)
 		if is_town(state, province):
 			EventMechanic.fire(state, state.countries[province.owner], "town_sick", province.largest_culture(), province.id)
@@ -133,6 +133,67 @@ static func _withdraw(state: GameState, province: Province) -> void:
 	if country.event.get("id", "") == "town_sick" and country.event.province == province.id:
 		country.event = {}
 	country.urgent = country.urgent.filter(func(waiting: Dictionary) -> bool: return waiting.id != "town_sick" or waiting.province != province.id)
+
+
+# --- Hospitals ---
+
+static func hospitals(country: Country) -> int:
+	return country.provinces.filter(func(province: Province) -> bool: return TradeWorksMechanic.level(province, "hospital") > 0).size()
+
+
+static func nurses(state: GameState, country: Country) -> float:
+	## Learned people the state pays who work in its hospitals. Hospitals come first, then schools and research.
+	return minf(ClerisyMechanic.posts(country).state, hospitals(country) * state.market_rules.works.hospital[1].staff)
+
+
+static func scholars(state: GameState, country: Country) -> float:
+	## Those who are left to teach and inquire.
+	return ClerisyMechanic.posts(country).state - nurses(state, country)
+
+
+static func staffed(state: GameState, country: Country) -> float:
+	## Share of the places in its hospitals that are filled. All of them share alike.
+	return clampf(nurses(state, country) / maxf(hospitals(country) * state.market_rules.works.hospital[1].staff, 1.0), 0.0, 1.0)
+
+
+static func heals(state: GameState, country: Country) -> float:
+	## How many fewer die in an outbreak near a hospital with all its staff.
+	var rules: Dictionary = state.market_rules.works.hospital[1]
+	return rules.heals_then if ResearchMechanic.opened(state, country, rules.opened_by) else rules.heals
+
+
+static func hospital_near(state: GameState, province: Province) -> Dictionary:
+	## {province, days} of the nearest hospital of its nation that reaches it, or empty.
+	if province.owner == "" or hospitals(state.countries[province.owner]) == 0:
+		return {}
+	var days := BarterMechanic.around(state, province, state.market_rules.works.hospital[1].reach_days)
+	var result := {}
+	for id: String in days:
+		var place: Province = state.provinces[id]
+		if place.owner == province.owner and TradeWorksMechanic.level(place, "hospital") > 0 and (result.is_empty() or days[id] < result.days):
+			result = {"province": id, "days": days[id]}
+	return result
+
+
+static func served_from(state: GameState, province: Province) -> Array[Province]:
+	## Its nation's provinces that a hospital here would reach and no other does.
+	var result: Array[Province] = []
+	for id: String in BarterMechanic.around(state, province, state.market_rules.works.hospital[1].reach_days):
+		var place: Province = state.provinces[id]
+		if place.owner == province.owner and hospital_near(state, place).is_empty():
+			result.append(place)
+	return result
+
+
+static func deaths_left(state: GameState, province: Province) -> float:
+	## The share of an outbreak's usual deaths that are left, with what the nation knows and its hospitals.
+	if province.owner == "":
+		return 1.0
+	var country: Country = state.countries[province.owner]
+	var left: float = country.effect("outbreaks") * ClientTypeMechanic.nursing(state, country)
+	if not hospital_near(state, province).is_empty():
+		left *= 1.0 - heals(state, country) * staffed(state, country)
+	return left
 
 
 # --- Closing a sick town ---
