@@ -114,11 +114,11 @@ static func offers(state: GameState, country: Country) -> Dictionary:
 	for id: String in country.estates:
 		if state.estate_rules.estates[id].get("lends", false) and country.estates[id].satisfaction >= state.estate_rules.rules.helps_above:
 			result[id] = country.estates[id].purse * state.debt_rules.estates.share
+	if _hospital_lends_to(state, country):
+		result.hospital = minf(state.hospital.chest, chest_worth(state) * state.debt_rules.hospital.of_all - country.debts.get("hospital", 0.0))
 	for id: String in state.banks:
 		if bank_problem(state, id, country) == "":
 			result[BANK + id] = minf(state.banks[id].coins, bank_worth(state, id) * state.debt_rules.banks.of_all - country.debts.get(BANK + id, 0.0))
-	if _hospital_lends_to(state, country):
-		result.hospital = minf(state.hospital.chest, chest_worth(state) * state.debt_rules.hospital.of_all - country.debts.get("hospital", 0.0))
 	for lender: String in result.keys():
 		if result[lender] < 1.0:
 			result.erase(lender)

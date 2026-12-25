@@ -1607,14 +1607,15 @@ func test_rulers_tax_more_when_poor_and_less_when_rich() -> void:
 	country.budget = {"Taxes": 100.0, "Administration": -500.0}
 	RulerMechanic.review_taxes(state, country, ruler)
 	_check(is_equal_approx(country.tax_on("farmers"), 0.1), "an empty treasury did not raise taxes")
-	RulerMechanic.review_taxes(state, country, ruler)
-	_check(is_equal_approx(country.tax_on("farmers"), 0.1), "taxes went above what this ruler allows")
+	for i in 2:   ## With an empty treasury the limit of this ruler, 10%, is 3 points higher.
+		RulerMechanic.review_taxes(state, country, ruler)
+		_check(is_equal_approx(country.tax_on("farmers"), 0.13), "taxes are not at what this ruler allows with an empty treasury")
 	country.treasury = 1000000.0
 	for id: String in country.estates:
 		country.estates[id].satisfaction = 80.0
 	country.estates.labourers.satisfaction = 20.0
 	RulerMechanic.review_taxes(state, country, ruler)
-	_check(is_equal_approx(country.tax_on("labourers"), 0.07) and is_equal_approx(country.tax_on("gentry"), 0.1), "the cut did not go to the unhappy estate")
+	_check(is_equal_approx(country.tax_on("labourers"), 0.1) and is_equal_approx(country.tax_on("gentry"), 0.13), "the cut did not go to the unhappy estate")
 
 
 func test_rulers_build_only_with_savings_to_spare() -> void:
