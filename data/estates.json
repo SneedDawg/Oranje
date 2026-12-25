@@ -143,7 +143,12 @@
     "tolume": "Mound Lineages",
     "ikarra": "Elder Lodges",
     "nahuri": "Herd Lords",
-    "sahvar": "Gate Families"
+    "sahvar": "Gate Families",
+    "seora": "Collared Families",
+    "nine_harbours": "Spring Owners",
+    "zegwa": "Great Lords",
+    "samber": "Quay Families",
+    "upper_storehouses": "Terrace Lineages"
    },
    "policies": {
     "tariff": {
@@ -234,7 +239,11 @@
     "tolume": "Market Wardens",
     "ikarra": "River Traders",
     "nahuri": "Trail Partners",
-    "sahvar": "Caravan Table"
+    "sahvar": "Caravan Table",
+    "seora": "Licensed Traders",
+    "nine_harbours": "Sledge Partners",
+    "samber": "Two Winds Exchange",
+    "upper_storehouses": "Pass Carriers"
    },
    "policies": {
     "tariff": {
@@ -309,7 +318,11 @@
     "vesh": "Palace Workshops",
     "tolume": "Painted Workshops",
     "ikarra": "Makers' Circle",
-    "nahuri": "Weavers and Smiths"
+    "nahuri": "Weavers and Smiths",
+    "seora": "Registered Workshops",
+    "nine_harbours": "Salt Masons",
+    "zegwa": "Bell Founders",
+    "upper_storehouses": "Knot Makers"
    },
    "policies": {
     "tariff": {
@@ -361,7 +374,11 @@
     "vesh": "Village Elders",
     "tolume": "Field Councils",
     "ikarra": "Longfield Council",
-    "nahuri": "Valley Growers"
+    "nahuri": "Valley Growers",
+    "seora": "Terrace Wards",
+    "zegwa": "Valley Meetings",
+    "samber": "Season Villages",
+    "upper_storehouses": "Labour Day Villages"
    },
    "policies": {
     "granary_open": {
@@ -430,7 +447,10 @@
     "vesh": "Bearers' Bands",
     "tolume": "Carriers' Bands",
     "ikarra": "Work Lodges",
-    "nahuri": "Drovers' Bands"
+    "nahuri": "Drovers' Bands",
+    "seora": "Ladder Bands",
+    "nine_harbours": "Mud Crews",
+    "samber": "Porters of Both Winds"
    },
    "policies": {
     "granary_open": {
@@ -477,7 +497,12 @@
     "new_armance": "Chapter of the Clergy",
     "vesh": "Keepers of the Songs",
     "tolume": "House of Priests and Scribes",
-    "sahvar": "Readers of the Tide"
+    "sahvar": "Readers of the Tide",
+    "seora": "Board of Examiners",
+    "nine_harbours": "Tide Readers",
+    "zegwa": "Chapter of Abbots",
+    "samber": "Keepers of Two Calendars",
+    "upper_storehouses": "Keepers of the Count"
    },
    "policies": {
     "learning": {
