@@ -177,6 +177,9 @@ static func _held_text(state: GameState, province: Province, revolt: Revolt, str
 	lines.append(SympathyMechanic.text(state, country, party))
 	lines.append("Taxes from here: -100%.")
 	lines.append("In %d months %s." % [RebellionMechanic.months_left(state, party), RebellionMechanic.prize_text(state, country, party, party.scale)])
+	var sooner := RebellionMechanic.haste_text(state, party)
+	if sooner != "":
+		lines.append(sooner)
 	lines.append("%d rebels stand here with a strength of %d. Soldiers who beat them take the province back." % [roundi(FortMechanic.men_in(RevoltMechanic.bands_at_home(state, revolt))), roundi(strength)])
 	if revolt.target != "":
 		lines.append("Their army marches on %s." % state.provinces[revolt.target].name)
