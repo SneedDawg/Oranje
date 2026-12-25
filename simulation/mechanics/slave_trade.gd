@@ -100,7 +100,10 @@ static func _buy(state: GameState, country: Country, openings: Dictionary) -> vo
 	if country.homeland or not state.slave_trade.only_colonies:
 		by_sea = ArrivalsMechanic.landing_place(state, country)
 	var idle := _without_work(state, country)
-	var buyers := gentry_in(country)
+	var buyers: Array[Pop] = []
+	for pop in gentry_in(country):   ## A larger pop is several families, and each can buy.
+		for i in maxi(1, roundi(pop.size / state.rules.pops.normal_size)):
+			buyers.append(pop)
 	for i in range(buyers.size() - 1, 0, -1):   ## In a new order each month.
 		var other := state.rng.randi_range(0, i)
 		var held := buyers[i]
@@ -112,9 +115,11 @@ static func _buy(state: GameState, country: Country, openings: Dictionary) -> vo
 			continue
 		var bought := false
 		for pop in idle:
-			if pop.owner != buyer.id and pop.province != buyer.province and would_buy(state, buyer, pop.size, openings):
-				_change_hands(state, country, pop, buyer, openings)
-				idle.erase(pop)
+			var people := minf(pop.size, state.rules.pops.normal_size)
+			if pop.owner != buyer.id and pop.province != buyer.province and would_buy(state, buyer, people, openings):
+				if people >= pop.size - 0.5:
+					idle.erase(pop)
+				_change_hands(state, country, Portions.take(state, pop, people), buyer, openings)
 				bought = true
 				break
 		if not bought and by_sea != null and state.rng.randf() < law.get("gets_through", 1.0):
@@ -253,9 +258,10 @@ static func _sell_up(state: GameState, country: Country, openings: Dictionary) -
 		for pop in held:
 			if debtor.debt <= 0.0:
 				break
+			var people := minf(pop.size, state.rules.pops.normal_size)   ## One group a month out of a larger pop.
 			for buyer in gentry_in(country):
-				if buyer != debtor and pop.revolt == 0 and would_buy(state, buyer, pop.size, openings):
-					_change_hands(state, country, pop, buyer, openings)
+				if buyer != debtor and pop.revolt == 0 and would_buy(state, buyer, people, openings):
+					_change_hands(state, country, Portions.take(state, pop, people), buyer, openings)
 					break
 		if held.is_empty() or debtor.debt <= 0.0:
 			if debtor.debt > 0.0:

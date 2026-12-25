@@ -295,46 +295,86 @@ static func assign_jobs(state: GameState, first := 0, last := 1 << 30) -> void:
 		var pay := pay_here(state, province, offer)
 		var free := free_here(state, province, offer)
 		var barred := CharterMechanic.bars(state, province)
+		var normal: float = state.rules.pops.normal_size
+		var fewest: float = state.rules.pops.fewest_move
+		var fewest_new: float = state.rules.pops.fewest_new_work
+		var known := {}   ## [people, job] that somebody here already does. Joining them makes no new pop.
 		for pop in province.pops:
-			if SlaveryMechanic.is_owned(state, pop):   ## Owners fill their fields first.
-				if pop.job != "" and state.rng.randf() > rules.monthly_switch_chance:
-					continue
-				var chosen := SlaveryMechanic.best_job(state, province, pop, TreatyMechanic.open_to_newcomers(state, province, free))
-				if chosen != pop.job:
-					if pop.job != "":
-						_fill(free, crops, site_of[pop.job], -pop.size)
-					_fill(free, crops, site_of[chosen], pop.size)
-					pop.job = chosen
-		for pop in province.pops:
+			known[[pop.culture, pop.job]] = true
+		for pop: Pop in province.pops.duplicate():
+			if not SlaveryMechanic.is_owned(state, pop):   ## Owners fill their fields first.
+				continue
+			var left := pop.size if pop.job == "" else Portions.how_many(state, pop, rules.monthly_switch_chance, fewest_new)
+			var going := {}   ## Job -> how many of the pop start there.
+			while left > 0.0:
+				var open := TreatyMechanic.open_to_newcomers(state, province, free)
+				var people := left if left < normal + fewest else normal
+				var chosen := SlaveryMechanic.best_job(state, province, pop, people, open)
+				if chosen == pop.job:
+					break
+				if pop.job != "":
+					_fill(free, crops, site_of[pop.job], -people)
+				_fill(free, crops, site_of[chosen], people)
+				going[chosen] = going.get(chosen, 0.0) + people
+				left -= people
+			_start(state, pop, going)
+		for pop: Pop in province.pops.duplicate():
 			if SlaveryMechanic.is_owned(state, pop):
 				continue
+			var left := pop.size
 			if pop.job != "":
-				if state.jobs[pop.job]["class"] != pop.pop_class or room_at(free, crops, site_of[pop.job]) < -0.5 * pop.size:
+				var too_many := -room_at(free, crops, site_of[pop.job])
+				if state.jobs[pop.job]["class"] != pop.pop_class:
 					_fill(free, crops, site_of[pop.job], -pop.size)
 					pop.job = ""
-				elif state.rng.randf() > rules.monthly_switch_chance:
-					continue
+				elif too_many > minf(0.5 * pop.size, 0.5 * normal):   ## Only those without a place have to go.
+					var out := pop.size if pop.size - too_many < fewest else too_many
+					_fill(free, crops, site_of[pop.job], -out)
+					pop = Portions.take(state, pop, out)
+					pop.job = ""
+					left = pop.size
+				else:
+					left = Portions.how_many(state, pop, rules.monthly_switch_chance, fewest_new)
 			var to_beat: float = pay[pop.job] * (1.0 + rules.switch_if_pay_better_by) if pop.job != "" else 0.0
-			var open := free if province.treaty.is_empty() or TreatyMechanic.protects(province, pop) else TreatyMechanic.open_to_newcomers(state, province, free)
-			if not barred.is_empty():
-				open = CharterMechanic.open_to(state, barred, pop.culture, open)
-			var options := {}
-			for job: String in jobs_of[pop.pop_class]:
-				var room: float = open[site_of[job]]
-				if pop.job != "" and site_of[pop.job] == site_of[job]:
-					room += pop.size   ## It can change what it makes without leaving the building.
-				if crops.has(job):   ## Nor does a farmer leave the fields to sow something else.
-					room = minf(room, open[FIELDS] + (pop.size if crops.has(pop.job) else 0.0))
-				if room >= 0.5 * pop.size and pay[job] > to_beat \
-						and market.has_inputs(state.jobs[job].uses, 0.5 * pop.size):
-					options[job] = pow(pay[job], 3.0)
-			var best := _pick(state, options)
-			if best != "":
+			var going := {}
+			while left > 0.0:   ## Each hundred people choose for themselves.
+				var open := free if province.treaty.is_empty() or TreatyMechanic.protects(province, pop) else TreatyMechanic.open_to_newcomers(state, province, free)
+				if not barred.is_empty():
+					open = CharterMechanic.open_to(state, barred, pop.culture, open)
+				var people := left if left < normal + fewest else normal
+				var options := {}
+				var rooms := {}
+				for job: String in jobs_of[pop.pop_class]:
+					var room: float = open[site_of[job]]
+					if pop.job != "" and site_of[pop.job] == site_of[job]:
+						room += people   ## It can change what it makes without leaving the building.
+					if crops.has(job):   ## Nor does a farmer leave the fields to sow something else.
+						room = minf(room, open[FIELDS] + (people if crops.has(pop.job) else 0.0))
+					var least := fewest if known.has([pop.culture, job]) else fewest_new
+					if room >= minf(least, 0.5 * people) and pay[job] > to_beat \
+							and market.has_inputs(state.jobs[job].uses, 0.5 * minf(people, room)):
+						options[job] = pow(pay[job], 3.0)
+						rooms[job] = room
+				var best := _pick(state, options)
+				if best == "":
+					break
+				if rooms[best] < people - fewest:   ## The rest look elsewhere.
+					people = maxf(rooms[best], fewest)
 				if pop.job != "":
-					_fill(free, crops, site_of[pop.job], -pop.size)
-				pop.job = best
-				_fill(free, crops, site_of[best], pop.size)
-				market.claim_inputs(state.jobs[best].uses, pop.size)
+					_fill(free, crops, site_of[pop.job], -people)
+				_fill(free, crops, site_of[best], people)
+				market.claim_inputs(state.jobs[best].uses, people)
+				known[[pop.culture, best]] = true
+				going[best] = going.get(best, 0.0) + people
+				left -= people
+			_start(state, pop, going)
+
+
+static func _start(state: GameState, pop: Pop, going: Dictionary) -> void:
+	## Parts of a pop begin new work. going: job -> people.
+	for job: String in going:
+		if job != pop.job:
+			Portions.take(state, pop, going[job]).job = job
 
 
 static func _pick(state: GameState, options: Dictionary) -> String:

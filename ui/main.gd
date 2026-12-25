@@ -60,6 +60,7 @@ func _ready() -> void:
 		if state == null:
 			_show_problems(loader.problems)
 			return
+		PopulationMechanic.tidy_pops(state)
 	get_tree().auto_accept_quit = false   ## So that closing the window can save first.
 	_saved_at = Time.get_ticks_msec()
 	_saved_date = state.calendar.text()
@@ -175,6 +176,7 @@ func _build_layout() -> void:
 	_music_panel.offset_top = 58
 	add_child(_music_panel)
 	_music_panel.setup(Music.player(get_tree()))
+	Sounds.player(get_tree())
 
 	var middle := HBoxContainer.new()
 	middle.size_flags_vertical = SIZE_EXPAND_FILL

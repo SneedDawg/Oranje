@@ -21,7 +21,10 @@ static func height(state: GameState, pop: Pop) -> float:
 	## Centimetres, for a grown man.
 	var place := Genes.slot_index(state, "height")
 	var slot: Dictionary = state.gene_slots[place]
-	return slot.shortest_cm + slot.step_cm * Genes.color_index(slot, pop.genes[place]) + pop.growth
+	var steps := 0.0
+	for letter: String in Looks.of(pop, place):
+		steps += Genes.color_index(slot, letter) * Looks.share(pop, place, letter)
+	return slot.shortest_cm + slot.step_cm * steps + pop.growth
 
 
 static func average_height(state: GameState, pops: Array[Pop]) -> float:

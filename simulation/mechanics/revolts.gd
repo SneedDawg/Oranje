@@ -440,6 +440,7 @@ static func _arm(state: GameState, province: Province, revolt: Revolt, joined: A
 		fighters.job = ""
 		var key := "%s %s %s %s %s %s" % [pop.faith, pop.culture, pop.pop_class, pop.owner != 0, pop.way, pop.came_from]   ## People of several owners fight side by side.
 		if groups.has(key):
+			Looks.join(state, groups[key], fighters, men)
 			groups[key].absorb(fighters, men)
 		else:
 			groups[key] = fighters

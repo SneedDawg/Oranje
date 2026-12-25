@@ -209,7 +209,7 @@ func test_an_outbreak_kills() -> void:
 	_check(state.total_population() < before * 0.995, "an outbreak should kill")
 
 
-func test_splitting_and_merging_keeps_everyone() -> void:
+func test_merging_keeps_everyone() -> void:
 	var state := _new_game()
 	var pops: Array[Pop] = state.provinces.values()[0].pops
 	pops[0].size = 400.0
@@ -217,7 +217,43 @@ func test_splitting_and_merging_keeps_everyone() -> void:
 	var before := state.total_population()
 	PopulationMechanic.tidy_pops(state)
 	_close(state.total_population(), before, "population", 0.01)
-	_check(pops.all(func(pop: Pop) -> bool: return pop.size >= 50.0), "a small pop was not merged")
+	for pop in pops:
+		_check(pops.filter(func(other: Pop) -> bool: return other.culture == pop.culture and other.pop_class == pop.pop_class and other.faith == pop.faith and other.job == pop.job).size() == 1, "matching pops did not merge")
+
+
+func test_a_small_group_keeps_its_looks_when_it_joins() -> void:
+	var state := _new_game()
+	var province := _empty_province(state)
+	var pops := _people_of(state, "wendlow", "tamrin", "farmers", 2)
+	pops[0].size = 900.0
+	pops[0].genes = Genes.with_letter(pops[0].genes, 1, "2")
+	pops[1].genes = Genes.with_letter(pops[1].genes, 1, "6")
+	PopulationMechanic.tidy_pops(state)
+	_check(province.pops.size() == 1, "they did not merge")
+	var pop := province.pops[0]
+	_check(pop.genes[1] == "2", "a small group changed the look of everyone")
+	_close(Looks.share(pop, 1, "6"), 0.1, "share of copper hair")
+	var more := _people_of(state, "wendlow", "tamrin", "farmers", 1)
+	more[0].size = 990.0
+	more[0].genes = Genes.with_letter(pops[1].genes, 1, "6")
+	PopulationMechanic.tidy_pops(state)
+	_check(province.pops[0].genes[1] == "6", "the most common look does not show")
+
+
+func test_portions_keep_the_pace_and_lose_nobody() -> void:
+	var state := _new_game()
+	var province := _empty_province(state)
+	var pop := _people_of(state, "wendlow", "tamrin", "farmers", 1)[0]
+	pop.size = 500.0
+	var total := 0.0
+	for i in 4000:
+		var people := Portions.how_many(state, pop, 0.01)
+		_check(people == 0.0 or people >= 20.0, "%f people acted alone" % people)
+		total += people
+	_close(total / 4000.0, 5.0, "people a month", 1.0)
+	Portions.take(state, pop, 40.0, true)
+	_close(province.population(), 500.0, "people after a part left")
+	_check(province.pops.size() == 2 and province.pops[1].size == 40.0, "no part was taken")
 
 
 func test_moving_and_mixing_keeps_everyone() -> void:
@@ -1611,14 +1647,17 @@ func test_property_passes_on_when_gentry_change() -> void:
 	var state := _new_game()
 	var pops := _estate(state, 4)
 	pops[0].size = 200.0
-	PopulationMechanic.tidy_pops(state)
-	var gentry: Array = state.provinces.wendlow.pops.filter(func(pop: Pop) -> bool: return pop.pop_class == "gentry")
-	_check(gentry.size() == 2, "the gentry did not split")
+	var part := Portions.take(state, pops[0], 100.0)
+	var gentry: Array = [pops[0], part]
 	for pop: Pop in gentry:
-		_check(SlaveryMechanic.people_of(state, pop).size() == 2, "the estate was not divided")
-	gentry[1].size = 20.0
+		_close(DriftMechanic.people_in(SlaveryMechanic.people_of(state, pop)), 200.0, "people owned by half of the gentry")
 	PopulationMechanic.tidy_pops(state)
-	_check(SlaveryMechanic.people_of(state, gentry[0]).size() == 4, "the estate was not joined up again")
+	gentry = state.provinces.wendlow.pops.filter(func(pop: Pop) -> bool: return pop.pop_class == "gentry")
+	_check(gentry.size() == 1 and gentry[0].size == 200.0, "the gentry did not merge")
+	_close(DriftMechanic.people_in(SlaveryMechanic.people_of(state, gentry[0])), 400.0, "people owned after the merger")
+	pops = state.provinces.wendlow.pops.duplicate()
+	pops.erase(gentry[0])
+	pops.push_front(gentry[0])
 	state.provinces.wendlow.pops.erase(gentry[0])
 	SlaveryMechanic.run(state)
 	for i in range(1, pops.size()):

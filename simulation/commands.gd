@@ -887,7 +887,8 @@ static func _make_exact_size(state: GameState, home: Province, pop: Pop, men: fl
 		if pop.size >= men:
 			break
 		if other != pop and other.matches(pop):
-			pop.absorb(other, min(men - pop.size, other.size))
+			Looks.join(state, pop, other, minf(men - pop.size, other.size))
+			pop.absorb(other, minf(men - pop.size, other.size))
 			if other.size <= 0.0:
 				home.pops.erase(other)
 

@@ -1,6 +1,6 @@
 class_name MigrationMechanic
 extends RefCounted
-## Whole pops move where their class lives better: to the next province, even across a border,
+## Part of a pop moves where their class lives better: to the next province, even across a border,
 ## or by sea from one coast to another. Leaving the country and crossing the sea both make a move less likely.
 ## The immigration law of the country they go to decides whether they may settle.
 
@@ -98,8 +98,9 @@ static func set_out(state: GameState, plan: Dictionary, first := 0, last := 1 <<
 			var chance: float = min(rules.max_chance_yearly, rules.chance_yearly * best_gap) / 12.0 * country.effect("move")
 			if pop.pop_class == "farmers":
 				chance *= country.effect("farmers_move")
-			if state.rng.randf() < chance:
-				_settle(state, pop, province, state.provinces[best])
+			var people := Portions.how_many(state, pop, chance)
+			if people > 0.0:
+				_settle(state, Portions.take(state, pop, people, true), province, state.provinces[best])
 
 
 static func _best_in_reach(province: Province, pop_class: String, outlook: Dictionary, best_coasts: Dictionary, by_sea: bool) -> float:

@@ -65,20 +65,32 @@ static func _spread_traits(state: GameState, province: Province, culture: String
 	for neighbour in province.neighbours:
 		next_door.append_array(by_province[neighbour].get(culture, []))
 	for pop: Pop in by_province[province.id][culture]:
-		if state.rng.randf() >= rules.copy_chance_yearly:
-			continue
-		var models: Array = by_province[province.id][culture]
-		if not next_door.is_empty() and state.rng.randf() < rules.from_neighbours:
-			models = next_door
-		var model: Pop = models[state.rng.randi_range(0, models.size() - 1)]
-		var slot: int = body[state.rng.randi_range(0, body.size() - 1)]
-		if state.rng.randf() < rules.admired_spread:   ## What people admire is copied more often.
-			var admired := BeautyMechanic.someone_admired(state, culture, body, models)
-			if not admired.is_empty():
-				model = admired.model
-				slot = admired.slot
-		if not _taste_refuses(state, culture, slot, pop.genes[slot], model.genes[slot]):
-			pop.genes = Genes.with_letter(pop.genes, slot, model.genes[slot])
+		var families := maxf(1.0, pop.size / state.rules.pops.normal_size)   ## Each hundred people may copy someone.
+		var copies: float = families * rules.copy_chance_yearly
+		for i in floori(copies) + int(state.rng.randf() < fposmod(copies, 1.0)):
+			_copy_someone(state, culture, pop, by_province[province.id][culture], next_door, body, 1.0 / families)
+
+
+static func _copy_someone(state: GameState, culture: String, pop: Pop, here: Array, next_door: Array, body: Array[int], amount: float) -> void:
+	## amount: the share of the pop that takes on the look.
+	var rules: Dictionary = state.rules.drift
+	var models := here
+	if not next_door.is_empty() and state.rng.randf() < rules.from_neighbours:
+		models = next_door
+	var model: Pop = models[state.rng.rand_weighted(PackedFloat32Array(models.map(func(other: Pop) -> float: return other.size)))]
+	var slot: int = body[state.rng.randi_range(0, body.size() - 1)]
+	var seen := ""
+	if state.rng.randf() < rules.admired_spread:   ## What people admire is copied more often.
+		var admired := BeautyMechanic.someone_admired(state, culture, body, models)
+		if not admired.is_empty():
+			model = admired.model
+			slot = admired.slot
+			seen = admired.letter
+	if seen == "":
+		seen = Looks.pick(state, model, slot)
+	var own := Looks.pick(state, pop, slot)
+	if own != seen and not _taste_refuses(state, culture, slot, own, seen):
+		Looks.shift(state, pop, slot, own, seen, amount)
 
 
 static func _taste_refuses(state: GameState, culture: String, slot: int, own: String, other: String) -> bool:
@@ -130,7 +142,8 @@ static func _count_traits(pop: Pop, slots: Array[int], everyone: Dictionary, by_
 		count.people += pop.size
 		for slot in slots:
 			var letters: Dictionary = count.traits.get_or_add(slot, {})
-			letters[pop.genes[slot]] = letters.get(pop.genes[slot], 0.0) + pop.size
+			for letter: String in Looks.of(pop, slot):
+				letters[letter] = letters.get(letter, 0.0) + pop.size * Looks.share(pop, slot, letter)
 
 
 static func _judge(state: GameState, culture: String, slot: int, group: Dictionary, own: Dictionary, everyone: Dictionary, place: String, at_start: bool) -> void:
@@ -176,9 +189,7 @@ static func _judge(state: GameState, culture: String, slot: int, group: Dictiona
 
 static func most_common_trait(pops: Array, slot: int) -> Dictionary:
 	## Returns {letter, share}, counted by people.
-	var counts := {}
-	for pop: Pop in pops:
-		counts[pop.genes[slot]] = counts.get(pop.genes[slot], 0.0) + pop.size
+	var counts := Looks.among(pops, slot)
 	var best := ""
 	for letter: String in counts:
 		if best == "" or counts[letter] > counts[best]:
@@ -189,8 +200,7 @@ static func most_common_trait(pops: Array, slot: int) -> Dictionary:
 static func share_with(pops: Array, slot: int, letter: String) -> float:
 	var total := 0.0
 	for pop: Pop in pops:
-		if pop.genes[slot] == letter:
-			total += pop.size
+		total += pop.size * Looks.share(pop, slot, letter)
 	return total / max(people_in(pops), 1.0)
 
 
@@ -230,10 +240,10 @@ static func _count_years_apart(state: GameState, province: Province, culture: St
 		if civilians[neighbour].get(culture, 0.0) >= state.rules.pops.normal_size:
 			province.years_apart[culture] = 0.0
 			return
-	var newcomers := 0
+	var newcomers := 0.0
 	for pop: Pop in pops:
 		if pop.months_here < 12:
-			newcomers += 1
+			newcomers += pop.size / state.rules.pops.normal_size
 	var change: float = 1.0 - newcomers * state.rules.drift.newcomer_sets_back_years
 	province.years_apart[culture] = maxf(0.0, province.years_apart.get(culture, 0.0) + change)
 
@@ -255,10 +265,7 @@ static func _found_offshoot(state: GameState, province: Province, parent: String
 	if BlendingMechanic.name_taken(state, name):
 		return
 	var members: Array[Pop] = province.pops.filter(func(pop: Pop) -> bool: return pop.culture == parent)
-	var codes: Array[String] = []
-	for pop in members:
-		codes.append(pop.genes)
-	var genes := _changed_customs(state, Genes.most_common(codes))
+	var genes := _changed_customs(state, Looks.most_common(members))
 	var id := "%s@%s" % [parent, province.id]
 	while state.cultures.has(id):
 		id += "_"

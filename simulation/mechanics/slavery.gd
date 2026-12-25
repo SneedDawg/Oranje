@@ -142,9 +142,11 @@ static func _buy_freedom(state: GameState, province: Province, pop: Pop) -> void
 	var rules: Dictionary = state.rules.slavery
 	pop.freedom_fund += own_earnings * (0.5 + pop.consciousness / UnrestMechanic.MOST)
 	var people := minf(rules.freedom_group, pop.size)
-	var price: float = people * rules.price_of_freedom
-	if pop.freedom_fund * pop.size < price:
+	people *= floorf(pop.freedom_fund * pop.size / (people * rules.price_of_freedom))
+	if people <= 0.0:
 		return
+	people = minf(people, pop.size)
+	var price: float = people * rules.price_of_freedom
 	pop.freedom_fund -= price / pop.size
 	redeem(state, province, pop, people)
 
@@ -178,17 +180,16 @@ static func pass_on(state: GameState, from: Pop, to: Pop) -> void:
 		pop.owner = to.id
 
 
-static func divide(state: GameState, from: Pop, to: Pop) -> void:
-	## When a gentry pop splits in two, so does its property.
-	var mine := true
+static func divide(state: GameState, from: Pop, to: Pop, share: float) -> void:
+	## When part of a gentry pop goes its own way, it takes its share of the property.
 	for pop in people_of(state, from):
-		if not mine:
-			pop.owner = to.id
-		mine = not mine
+		var people := Portions.how_many(state, pop, share)
+		if people > 0.0:
+			Portions.take(state, pop, people).owner = to.id
 
 
 static func _find_heir(state: GameState, province: Province, pop: Pop) -> void:
-	## The gentry pop with the fewest people, here if there is one and otherwise elsewhere in the country.
+	## The gentry pop with the fewest people for its size, here if there is one and otherwise elsewhere in the country.
 	var places: Array[Province] = [province]
 	if not province.has_class("gentry"):
 		places = state.provinces_of(province.owner).filter(func(place: Province) -> bool: return not place.no_slavery)
@@ -197,7 +198,7 @@ static func _find_heir(state: GameState, province: Province, pop: Pop) -> void:
 	for place in places:
 		for other in place.pops:
 			if other.pop_class == "gentry":
-				var held := people_of(state, other).size()
+				var held := DriftMechanic.people_in(people_of(state, other)) / other.size
 				if held < fewest:
 					fewest = held
 					heir = other
@@ -212,15 +213,15 @@ static func _find_heir(state: GameState, province: Province, pop: Pop) -> void:
 
 # --- Work and money ---
 
-static func best_job(state: GameState, province: Province, pop: Pop, free_places: Dictionary) -> String:
-	## Owners send people wherever the work earns most, if gang work can do it at all.
+static func best_job(state: GameState, province: Province, pop: Pop, people: float, free_places: Dictionary) -> String:
+	## For this many of a pop. Owners send people wherever the work earns most, if gang work can do it at all.
 	var best := pop.job
 	var most := 0.0
 	var crops := WorkMechanic.fields(state)
 	if best != "":
 		most = earns(state, province, best) * (1.0 + state.rules.work.switch_if_pay_better_by)
 	for job: String in state.jobs:
-		if job != pop.job and state.jobs[job].get("gang_work", 0.0) > 0.0 and _has_room(state, free_places, crops, pop, job):
+		if job != pop.job and state.jobs[job].get("gang_work", 0.0) > 0.0 and _has_room(state, free_places, crops, pop, people, job):
 			var earned := earns(state, province, job)
 			if earned > most:
 				most = earned
@@ -228,12 +229,12 @@ static func best_job(state: GameState, province: Province, pop: Pop, free_places
 	return best
 
 
-static func _has_room(state: GameState, free: Dictionary, crops: Dictionary, pop: Pop, job: String) -> bool:
+static func _has_room(state: GameState, free: Dictionary, crops: Dictionary, pop: Pop, people: float, job: String) -> bool:
 	## Whoever is in the fields already can sow something else there.
 	var room: float = free[WorkMechanic.site(state, job)]
 	if crops.has(job):
-		room = minf(room, free[WorkMechanic.FIELDS] + (pop.size if crops.has(pop.job) else 0.0))
-	return room >= 0.5 * pop.size
+		room = minf(room, free[WorkMechanic.FIELDS] + (people if crops.has(pop.job) else 0.0))
+	return room >= 0.5 * people
 
 
 static func earns(state: GameState, province: Province, job: String) -> float:

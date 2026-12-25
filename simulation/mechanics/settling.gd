@@ -26,7 +26,7 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 			if kind == "" or pop.province != province.id or ResettleMechanic.is_held(state, pop):   ## Some have just left with others.
 				continue
 			var yearly: float = rules.kinds[kind].get("yearly", rules.looking.yearly) * eagerness(state, pop) * law.get("settling", {}).get(kind, 1.0)
-			if state.rng.randf() >= yearly / 12.0:
+			if state.rng.randf() >= yearly / 12.0 * pop.size / state.rules.pops.normal_size:   ## Each hundred people may look for land.
 				continue
 			match kind:
 				"families":
@@ -60,18 +60,26 @@ static func _families_look(state: GameState, country: Country, province: Provinc
 	var to := _best_place(state, country, province, pop, life_at_home(state, province, pop))
 	if to == null:
 		return
-	var group: Array[Pop] = [pop]
+	var hundred: float = state.rules.pops.normal_size
+	var group: Array[Pop] = []
+	var parts := {pop: minf(pop.size, hundred)}   ## Pop -> how many of it go.
+	var all: float = parts[pop]
 	if together and to.owner != "":   ## A town is founded by neighbours who leave together, so they leave more seldom.
 		if state.rng.randf() >= 1.0 / rules.arriving.together:
 			return
 		for other in province.pops:
-			if group.size() < int(rules.arriving.together) and other != pop and other.culture == pop.culture and kind_of(state, other) == "families" \
-					and province.population() - _size_of(group) > 3.0 * other.size:
-				group.append(other)
+			if other.culture != pop.culture or kind_of(state, other) != "families":
+				continue
+			var more := minf(other.size - parts.get(other, 0.0), minf(rules.arriving.together * hundred, province.population() * 0.25) - all)
+			if more >= state.rules.pops.fewest_move:
+				parts[other] = parts.get(other, 0.0) + more
+				all += more
+	for one: Pop in parts:   ## Nobody leaves a handful of people behind.
+		group.append(one if one.size - parts[one] < state.rules.pops.fewest_move else _part_of(state, one, parts[one]))
 	var people := _size_of(group)
 	for one in group:
 		go(state, country, one, province, to)
-	if group.size() > 1:
+	if together and people >= hundred * 1.5:
 		state.log_event(country.id, "%d %s left %s together and founded a new town in %s." % [roundi(people), state.cultures[pop.culture].name, province.name, to.name],
 			"settling", to.id, pop.culture)
 
@@ -104,8 +112,9 @@ static func _sons_look(state: GameState, country: Country, province: Province, p
 		_start_fields(state, country, to, hands.size, "gentry")
 		go(state, country, hands, province, to, false)
 	else:
-		owned[0].owner = son.id
-		_start_fields(state, country, to, owned[0].size, "gentry")
+		var held := owned[0] if owned[0].size <= kind.workers * 1.25 else _part_of(state, owned[0], kind.workers)
+		held.owner = son.id
+		_start_fields(state, country, to, held.size, "gentry")
 	var first := not to.pops.any(func(other: Pop) -> bool: return other.pop_class == "gentry" and other.culture == son.culture)
 	go(state, country, son, province, to, false)
 	if first:   ## Told once for each people, not for every family.
@@ -144,6 +153,7 @@ static func _traders_look(state: GameState, country: Country, province: Province
 static func _part_of(state: GameState, pop: Pop, people: float) -> Pop:
 	var twin := state.add_pop(pop.culture, pop.genes, pop.pop_class, pop.province, 0.0)
 	pop.split_off(people, twin)
+	Looks.sample(state, twin)
 	return twin
 
 

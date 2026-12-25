@@ -160,7 +160,7 @@ static func _form_pop(state: GameState, province: Province, pops: Array[Pop], pa
 		parents[culture] = _pick_parent(state, pops, culture, waiting)
 		if parents[culture] == null:
 			return
-	var genes := Genes.blend(state, parents[pair[0]].genes, parents[pair[1]].genes)
+	var genes := Genes.blend(state, Looks.someone(state, parents[pair[0]]), Looks.someone(state, parents[pair[1]]))
 	var ancestry := Ancestry.average([parents[pair[0]].ancestry, parents[pair[1]].ancestry])
 	var founders := founding_pair(state, pair[0], pair[1])
 	var people := _mixed_people(state, province, founders, ancestry)
@@ -190,7 +190,7 @@ static func _form_pop(state: GameState, province: Province, pops: Array[Pop], pa
 static func _pick_parent(state: GameState, pops: Array[Pop], culture: String, waiting: Dictionary) -> Pop:
 	var choices: Array[Pop] = pops.filter(func(pop: Pop) -> bool:
 		return pop.culture == culture and waiting.get([culture, pop.pop_class], 0.0) > 0.0 and pop.size > 0.0)
-	return null if choices.is_empty() else choices[state.rng.randi_range(0, choices.size() - 1)]
+	return null if choices.is_empty() else choices[state.rng.rand_weighted(PackedFloat32Array(choices.map(func(pop: Pop) -> float: return pop.size)))]
 
 
 static func _take_people(pops: Array[Pop], culture: String, pop_class: String, people: float, child: Pop) -> void:
@@ -261,15 +261,13 @@ static func _found_cultures(state: GameState, province: Province) -> void:
 		if people < rules.culture_people or people < province.population() * rules.culture_share \
 				or _month_number(state) - province.mixed_since[mixed] < rules.culture_years * 12:
 			continue
-		var codes: Array[String] = []
 		var shares: Array[Dictionary] = []
 		for pop in members:
-			codes.append(pop.genes)
 			shares.append(pop.ancestry)
 		var culture := people_nearby(state, province, state.cultures[mixed].parents, state.cultures[mixed].band)
 		var is_new := culture == ""
 		if is_new:
-			culture = _add_culture(state, province, mixed, Genes.most_common(codes))
+			culture = _add_culture(state, province, mixed, Looks.most_common(members))
 			state.cultures[culture].ancestry = Ancestry.average(shares)
 			state.known_distances.clear()
 			state.known_kin.clear()
