@@ -208,7 +208,7 @@ All the numbers are in `claims.json`.
 - A market belongs to a place. Thirteen provinces have a **market center** when the game starts (`centers` in `markets.json`), and every other province uses the center that is easiest to reach, even across a border. Prices, stocks and workshop supplies are shared by everyone in that market. The rule is `simulation/mechanics/market_areas.gd`.
 - **Market access** is the share of the price of grain that is left after carrying it to the center. Each day on the way costs `carrying_a_day`, times the `bulk` of the good, and more when the good is dear. Makers earn that much less for what they send, and people pay that much more for what they buy. Grain that is eaten where it grew is not carried.
 - Better roads and harbours shorten the way. Over sea it depends on the presence of the nation that owns the center: without any, ships take three times as long.
-- Each province looks for an easier market once a year and changes if the way is at least 10 days shorter.
+- Each province looks for an easier market once a year and changes if the way is at least 10 days shorter. The trade law can hold it in its own nation's markets, see "Trade laws, buildings and new centers".
 - Whoever holds the province of a center owns it, and collects its dues and tariffs. A nation without a center collects none.
 - An **embargo** shuts provinces out of the other nation's markets from the next month. They go to the best market still open to them. If none gives more than 30% access, the largest town among them opens a local market, which closes once a better one has been open to it for a year. War alone does not stop trade.
 - The army buys in the market where it stands, and the government in the market of the capital.
@@ -238,6 +238,19 @@ All the numbers are in `claims.json`.
 - Freight depends on the days between the two centers and on each good's `bulk` in `goods.json`. The rates are in `markets.json`.
 - Merrow, Karsholm, Verhaven and New Armance can also trade with a homeland (`homeland` in `countries.json`). It pays less the more you send. At most a quarter of merchants' capacity goes there.
 - Officials are paid by the cost of living, so cheap imports also make the state cheaper to run.
+
+### Trade laws, buildings and new centers
+
+All numbers here are in `markets.json`, except the trade law, which is in `laws.json`. The rules are `trade_works.gd` and `barter.gd`.
+
+- **Trade law**: under protected trade a foreign market counts as up to 5 days further away for your provinces, under mercantilism 15. Over water this works only as well as your presence at sea where the ships land. Mercantilism costs 10% of what merchants carry and 25% trade advantage. Free trade adds 15% advantage. When the law makes a market of your own the easier one, the province comes home at its next yearly look.
+- **Trade advantage** decides who carries a cargo that merchants of several nations want. Owning the center, presence at sea, the trade law, an exchange and trading posts at the center all add to it. Merchants therefore earn different amounts in one market, by nation.
+- A **market hall** (3 levels) lets the merchants of a province carry 25, 50 or 75% more. A **warehouse** (3 levels, only at a center) keeps 1, 2 or 3 more months of goods and lowers spoilage. An **exchange** (one for each nation, needs joint-stock companies, 800 merchants and a large harbour) adds 25% advantage everywhere. Merchants build halls and warehouses by themselves.
+- **Founding a market center** costs 20,000 coins, timber, tools and bar iron. The town needs 100 merchants and must be 10 days from your other centers, and 3,000 of your people must join. The Trade page of the Province tab shows who would join and how their access changes. The nations that lose provinces think 20 less of you. A founded center closes after ten years with fewer than 50 merchants.
+- **Barter**: people on land without a state bring a few furs, some indigo or a little silver to the easiest center within 20 days, and take cloth, tools and weapons. This raises their living standard a little. It ends once a state claims the land.
+- A **trading post** in your own province gathers four times as much from the lands within 20 days. Its income goes to the merchants of the province, or to the treasury until merchants live there. A post at another nation's market center is a treaty (Nations tab) and gives your merchants 5% advantage there. An embargo ends it.
+- **State contracts** (Market tab, at most two): merchants bring the good you name to the market of your capital first, and the treasury pays what they lose on it.
+- Computer rulers choose trade laws, save for a center when many of their people have poor access or depend on a foreign market, and build trading posts and exchanges.
 
 ### Pops: merging and moving in portions
 

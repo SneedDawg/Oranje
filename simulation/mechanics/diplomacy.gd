@@ -251,6 +251,11 @@ static func problem(state: GameState, from: String, to: String, kind: String, go
 			return "One of you pays tribute to the other. That already forbids war between you."
 	if kind == "guarantee" and has_pact(state, from, to, "alliance"):
 		return "Your alliance already promises this."
+	if kind == "trading_post":
+		if TradeWorksMechanic.post_center(state, {"a": from, "b": to}) == "":
+			return "%s owns no market center." % other.name
+		if not TradeMechanic.may_trade(state, state.countries[from], other):
+			return "An embargo stops trade between you."
 	if rules.has("with") and not has_pact(state, from, to, rules.with):
 		return "This needs %s first." % state.diplomacy_rules.pacts[rules.with].words
 	if rules.get("good", false):
@@ -366,6 +371,11 @@ static func answer_parts(state: GameState, from: String, to: String, kind: Strin
 			parts["Trade with you"] = minf(trade_share(other, from) * 100.0 * rules.trade, 30.0)
 			if other.tariff == "high":
 				parts["They live on tariffs"] = rules.high_tariff
+		"trading_post":
+			parts["Trade with you"] = minf(trade_share(other, from) * 100.0 * rules.trade, 30.0)
+			parts["Their merchants"] = rules.own_merchants
+			if other.trade_law != "protected":
+				parts["%s law" % state.laws.trade[other.trade_law].name] = rules.trade_law[other.trade_law]
 		"sole_buyer":
 			parts["The higher price"] = rules.premium
 			parts["Their other buyers"] = rules.other_buyers * _sold_to_others(state, other, from)

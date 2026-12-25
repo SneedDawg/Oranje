@@ -252,7 +252,7 @@ func _numbers(kind: String, country: Country) -> String:
 			return _limits(country)
 		"peoples":
 			return _standings(country)
-		"rank", "press":
+		"rank", "press", "trade":
 			return LawEffectMechanic.law_text(state, country, kind, _looked_at.get(kind, PoliticsMechanic.current(state, country, kind)))
 	return ""
 

@@ -84,7 +84,8 @@ static func _take_a_step(state: GameState, country: Country) -> void:
 				return
 	if not neutral and _guarantee(state, country):
 		return
-	_offer_best(state, country, "commercial")
+	if not _offer_best(state, country, "commercial"):
+		_offer_best(state, country, "trading_post")
 
 
 static func _offer_best(state: GameState, country: Country, kind: String) -> bool:
@@ -97,7 +98,7 @@ static func _offer_best(state: GameState, country: Country, kind: String) -> boo
 			continue
 		if state.rulers.get(state.countries[id].ruler, {}).get("neutral", false) and kind == "alliance" and id != state.player:
 			continue
-		if kind == "commercial" and DiplomacyMechanic.trade_share(country, id) < rules.rulers.trade_share:
+		if kind in ["commercial", "trading_post"] and DiplomacyMechanic.trade_share(country, id) < rules.rulers.trade_share:
 			continue
 		var points := DiplomacyMechanic.total(DiplomacyMechanic.answer_parts(state, id, country.id, kind))
 		if points >= most and (id == state.player or DiplomacyMechanic.agrees(state, country.id, id, kind)):

@@ -270,6 +270,7 @@
    },
    "lends": true,
    "projects": [
+    "trade",
     "road",
     "works"
    ],

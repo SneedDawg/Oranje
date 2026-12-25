@@ -77,7 +77,7 @@ static func trade_rank(state: GameState, owner: Country, province: Province) -> 
 	var each := {}   ## Market center -> coins for one merchant.
 	for other in owner.provinces:
 		if not each.has(other.market):
-			each[other.market] = TradeMechanic.each_earns(state.market_at(other))
+			each[other.market] = TradeMechanic.each_earns(state.market_at(other), owner.id)
 	var here: float = province.people_in("merchants") * each.get(province.market, 0.0)
 	var better := owner.provinces.filter(func(other: Province) -> bool: return other != province and other.people_in("merchants") * each[other.market] > here * 1.001).size()
 	return float(better) / maxf(owner.provinces.size(), 1.0)

@@ -3,6 +3,8 @@ extends VBoxContainer
 ## One market: where its center stands, who trades there, and its prices and stocks.
 
 signal place_chosen(province: String)
+signal province_opened(province: String)
+signal order(action: Callable)
 
 var state: GameState
 var center := ""   ## Province id of the center shown, or "" for the market of the capital.
@@ -12,6 +14,10 @@ var _show: Button
 var _about := Style.wrapped("", Style.TEXT)
 var _traders := GridContainer.new()
 var _table := GridContainer.new()
+var _contracts := VBoxContainer.new()   ## The contracts of the state, rebuilt with every refresh.
+var _new_contract := HBoxContainer.new()
+var _good := OptionButton.new()
+var _sites := VBoxContainer.new()       ## Towns where a market center could be founded.
 
 
 func _init() -> void:
@@ -30,6 +36,16 @@ func _init() -> void:
 	_traders.columns = 5
 	Style.ledger(_traders)
 	add_child(_traders)
+	add_child(Style.heading("State contracts"))
+	add_child(_contracts)
+	_new_contract.add_child(Style.label("Order"))
+	_good.focus_mode = Control.FOCUS_NONE
+	_new_contract.add_child(_good)
+	_new_contract.add_child(Style.button("from this market", func() -> void:
+		var good: String = _good.get_item_metadata(_good.selected)
+		order.emit(func() -> String: return Commands.add_contract(state, state.player, good, center))))
+	add_child(_new_contract)
+	add_child(_sites)
 	add_child(Style.heading("Goods"))
 	add_child(Style.wrapped("Figures are for the past month. Arrived and sent count trade with other markets. A price is red when a good is scarce and green when it is cheap."))
 	_table.columns = 7
@@ -50,7 +66,50 @@ func refresh() -> void:
 	var market: Market = state.markets[center]
 	_describe(market)
 	_show_traders(market)
+	_show_contracts()
+	_show_sites()
 	_show_goods(market)
+
+
+func _show_contracts() -> void:
+	Style.clear(_contracts)
+	var country: Country = state.countries[state.player]
+	var rules: Dictionary = state.market_rules.contracts
+	_contracts.add_child(Style.wrapped("Merchants bring what you order to the market of your capital before other goods, and store %d more months of it. The treasury pays what they would lose on it. You can have %d contracts." % [int(rules.stock_months), int(rules.most)]))
+	for i in country.contracts.size():
+		var contract: Dictionary = country.contracts[i]
+		if not state.markets.has(contract.from):
+			continue
+		var row := HBoxContainer.new()
+		var text := "%s from %s. Last month: %s brought, %s coins paid." % [state.goods[contract.good].name, state.provinces[contract.from].name, Style.number(contract.brought), Style.number(contract.cost)]
+		if contract.brought < 0.5 and state.markets[contract.from].stock[contract.good] < 1.0:
+			text += " That market has none to sell."
+		var words := Style.wrapped(text, Style.TEXT)
+		words.size_flags_horizontal = SIZE_EXPAND_FILL
+		row.add_child(words)
+		row.add_child(Style.small(Style.button("End", func() -> void:
+			order.emit.call_deferred(func() -> String: return Commands.end_contract(state, state.player, i)))))
+		_contracts.add_child(row)
+	if _good.item_count == 0:
+		for good: String in state.goods:
+			_good.add_item(state.goods[good].name)
+			_good.set_item_metadata(_good.item_count - 1, good)
+	_new_contract.visible = center != state.home_market(country).center and country.contracts.size() < int(rules.most)
+
+
+func _show_sites() -> void:
+	## Towns of the player that could found a market center. Their Trade page says who would join.
+	Style.clear(_sites)
+	var country: Country = state.countries[state.player]
+	var towns := country.provinces.filter(func(place: Province) -> bool: return TradeWorksMechanic.problem_with_center(state, country, place) == "")
+	if towns.is_empty():
+		return
+	towns.sort_custom(func(a: Province, b: Province) -> bool: return a.population() > b.population())
+	_sites.add_child(Style.heading("Towns that could found a market center"))
+	var row := HFlowContainer.new()
+	for town: Province in towns.slice(0, 8):
+		row.add_child(Style.small(Style.button(town.name, func() -> void: province_opened.emit(town.id))))
+	_sites.add_child(row)
 
 
 func _fill_list() -> void:

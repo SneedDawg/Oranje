@@ -8,5 +8,41 @@
 	"move_if_easier_by_days": 10,
 	"least_access": 0.3,
 	"local_closes_after_months": 12,
-	"ports_tried": 8
+	"ports_tried": 8,
+	"advantage": {"_help": "Who gets a cargo that several want, and how a market's merchants share what they earn. Every nation counts as 1, plus these and what its trade law adds. owner: it owns the center. presence: it holds the sea at the center fully.", "owner": 0.1, "presence": 0.2},
+	"founding": {"_help": "What a nation needs to found a market center. merchants: in the town. days_from_own: least travel to any center it owns. people: its own people who would change to the new market. join_if_nearer_by_days: they join at once if the way is at least this much shorter. standing: what the nation that owned their old market thinks of it. fails_below_merchants and fails_after_months: a founded center with fewer merchants than this for so long closes. rulers_share: computer rulers save for a center when this share of their people use a foreign market or have poor access. rulers_access: what counts as poor. rulers_every_years: the least time between two. rulers_save: the part of their spare money they put aside each year.",
+		"merchants": 100, "days_from_own": 10, "people": 3000, "join_if_nearer_by_days": 10, "standing": -20, "fails_below_merchants": 50, "fails_after_months": 120,
+		"rulers_share": 0.25, "rulers_access": 0.5, "rulers_every_years": 20, "rulers_save": 0.5},
+	"works_help": "The levels of each trade building. fee: coins when work begins. carries: how much more the merchants of the province carry. stock_months: how many more months of goods the market keeps. spoils: how much less spoils at the center. reach_days: how far it gathers barter. advantage: see above. merchants: needed in the province to build it. The rest is as in public_works.json.",
+	"works": {
+		"center": [
+			{"name": "None", "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
+			{"name": "Market center", "fee": 20000, "goods": {"timber": 1500, "tools": 400, "bar_iron": 300}, "labour": 4800, "most_workers": 400, "upkeep": 40}
+		],
+		"hall": [
+			{"name": "None", "carries": 0, "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
+			{"name": "Market hall", "carries": 0.25, "merchants": 100, "goods": {"timber": 300, "tools": 60}, "labour": 600, "most_workers": 200, "upkeep": 10},
+			{"name": "Large market hall", "carries": 0.5, "merchants": 200, "goods": {"timber": 700, "tools": 150, "bar_iron": 50}, "labour": 1500, "most_workers": 300, "upkeep": 25},
+			{"name": "Merchants' quarter", "carries": 0.75, "merchants": 400, "goods": {"timber": 1400, "tools": 300, "bar_iron": 200}, "labour": 3500, "most_workers": 400, "upkeep": 50}
+		],
+		"warehouse": [
+			{"name": "None", "stock_months": 0, "spoils": 0, "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
+			{"name": "Warehouse", "stock_months": 1, "spoils": 0.2, "merchants": 100, "goods": {"timber": 500, "tools": 80}, "labour": 800, "most_workers": 200, "upkeep": 15},
+			{"name": "Large warehouse", "stock_months": 2, "spoils": 0.35, "merchants": 200, "goods": {"timber": 1000, "tools": 200, "bar_iron": 80}, "labour": 2000, "most_workers": 300, "upkeep": 30},
+			{"name": "Warehouse quarter", "stock_months": 3, "spoils": 0.5, "merchants": 400, "goods": {"timber": 2000, "tools": 400, "bar_iron": 300}, "labour": 4500, "most_workers": 400, "upkeep": 60}
+		],
+		"post": [
+			{"name": "None", "reach_days": 0, "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
+			{"name": "Trading post", "reach_days": 20, "goods": {"timber": 150, "tools": 40}, "labour": 300, "most_workers": 100, "upkeep": 5}
+		],
+		"exchange": [
+			{"name": "None", "advantage": 0, "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
+			{"name": "Exchange", "fee": 5000, "advantage": 0.25, "merchants": 800, "institution": "joint_stock", "harbour": 2, "goods": {"timber": 1500, "tools": 300, "furniture": 200}, "labour": 5000, "most_workers": 400, "upkeep": 80}
+		]
+	},
+	"foreign_post": {"_help": "A trading post at the market center of another nation, by agreement. merchants: it carries as much as this many merchants. presence: what it adds in the waters off that town.", "merchants": 150, "presence": 0.05},
+	"contracts": {"_help": "Goods the state orders from a market. most: how many at a time. stock_months: how many more months of the good merchants bring for it. profit: what they earn on a cargo that would lose money, as a share of its cost.", "most": 2, "stock_months": 2, "profit": 0.02},
+	"barter": {"_help": "What people without a state trade with the nearest post or market center. gives: goods a month for each person, by the ground of the province. post_gathers: how many times as much a trading post draws from the same people. takes: the goods they want, in equal value. paid: what those are worth next to what they give. least_access: a center gathers barter only where access is better than this. living: how much better they live for it. welcome: points when the nation they trade with claims their land.",
+		"gives": {"pine_forest": {"furs": 0.01}, "tundra": {"furs": 0.01}, "forest": {"furs": 0.005}, "jungle": {"indigo": 0.004}, "mountains": {"silver": 0.001}},
+		"post_gathers": 4, "takes": ["cloth", "tools", "weapons"], "paid": 0.5, "least_access": 0.3, "living": 0.1, "welcome": 10}
 }

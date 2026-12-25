@@ -173,6 +173,11 @@ static func law_text(state: GameState, country: Country, kind: String, setting: 
 		lines.append("%d%% of companies that come home rise a class." % roundi(law.soldiers_rise * 100.0))
 	if law.has("heirs_pay"):
 		lines.append("The state collects %s coins a month from the heirs of the gentry." % String.num(heirs_pay(country, law.heirs_pay), 0))
+	if law.has("pushes_away"):
+		if law.pushes_away > 0.0:
+			lines.append("Foreign market centers count as %d days further away when your provinces choose a market." % roundi(law.pushes_away))
+		if law.advantage != 0.0:
+			lines.append("Trade advantage of your merchants %+d%%." % roundi(law.advantage * 100.0))
 	if law.has("spread"):
 		lines.append("Speed at which institutions pass on %+d%%." % roundi(law.spread * 100.0))
 	return "" if lines.is_empty() else "\n" + "\n".join(lines)

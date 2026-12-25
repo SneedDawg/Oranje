@@ -33,6 +33,7 @@ static func start_month(state: GameState) -> void:
 		var market: Market = state.markets[id]
 		if _is_outgrown(state, market):
 			_close(state, market)
+	TradeWorksMechanic.review_centers(state)
 	var shut_out: Array[Province] = []
 	for province: Province in state.provinces.values():
 		if province.owner != "" and not is_open_to(state, state.markets.get(province.market), province.owner):
@@ -61,8 +62,11 @@ static func run(state: GameState) -> void:
 		var best := best_for(state, province)
 		if best == "" or best == province.market:
 			continue
-		var now: float = days_to(state.markets[province.market], province)
-		if days_to(state.markets[best], province) <= now - state.market_rules.move_if_easier_by_days:
+		var now: float = felt_days(state, state.markets[province.market], province)
+		var margin: float = state.market_rules.move_if_easier_by_days
+		if owner_of(state, state.markets[best]) == province.owner and push(state, state.markets[province.market], province) > 0.0:
+			margin = 0.0   ## The trade law brings provinces home as soon as it can.
+		if felt_days(state, state.markets[best], province) <= now - margin:
 			_change(state, province, best, moves)
 	_tell(state, moves)
 	for market: Market in state.markets.values():
@@ -88,6 +92,24 @@ static func days_to(market: Market, province: Province) -> float:
 	return market.days[province.number]
 
 
+static func push(state: GameState, market: Market, province: Province) -> float:
+	## Days by which the trade law makes a foreign center seem further away. Friends in a customs union and overlords do
+	## not count as foreign. Over water the law works only as well as the nation holds the sea where the ships call.
+	var owner := owner_of(state, market)
+	if owner == province.owner or owner == "" or province.owner == "":
+		return 0.0
+	var days: float = state.laws.trade[state.countries[province.owner].trade_law].pushes_away
+	if days == 0.0 or SubjectMechanic.bond(state, province.owner).get("a", "") == owner or DiplomacyMechanic.has_pact(state, owner, province.owner, "customs_union"):
+		return 0.0
+	var landed := market.landed[province.number]
+	return days if landed == "" else days * PresenceMechanic.of(state, province.owner, Seas.port(state, landed))
+
+
+static func felt_days(state: GameState, market: Market, province: Province) -> float:
+	## What a province compares when it chooses a market.
+	return days_to(market, province) + push(state, market, province)
+
+
 static func haul_to(state: GameState, market: Market, province: Province) -> float:
 	## Coins to carry one unit of bulk 1 between a province and the center.
 	return days_to(market, province) * state.market_rules.carrying_a_day
@@ -107,11 +129,16 @@ static func best_for(state: GameState, province: Province, with_local := false, 
 	## The easiest market that is open to the owner of a province, or "" if none is within reach. Local markets only
 	## take in others who are shut out as well.
 	var best := ""
+	var least := INF
 	for id: String in state.markets:
 		var market: Market = state.markets[id]
 		if id == without or market.local and id != province.id and not (with_local and owner_of(state, market) == province.owner):
 			continue
-		if is_open_to(state, market, province.owner) and access_to(state, market, province) > (0.0 if best == "" else access_to(state, state.markets[best], province)):
+		if days_to(market, province) >= least or access_to(state, market, province) <= 0.0 or not is_open_to(state, market, province.owner):
+			continue
+		var felt := felt_days(state, market, province)
+		if felt < least:
+			least = felt
 			best = id
 	return best
 
@@ -306,6 +333,15 @@ static func _shelter(state: GameState, stranded: Array[Province], tell := true) 
 		if tell:
 			state.log_event(town.owner, "%s has opened a local market, because no other market within reach is open to it. It serves %d %s." % [
 				town.name, group.size(), "province" if group.size() == 1 else "provinces"], "market", town.id)
+
+
+static func open_new(state: GameState, province: Province) -> Market:
+	## Opens a market where none was, with the prices its people know. Goods come with the provinces that join.
+	var old: Market = state.markets.get(province.market)
+	var market := _open(state, province.id)
+	if old != null:
+		market.prices = old.prices.duplicate()
+	return market
 
 
 static func _open(state: GameState, id: String) -> Market:

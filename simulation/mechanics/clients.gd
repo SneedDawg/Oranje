@@ -291,7 +291,7 @@ static func preview(state: GameState, country: String, plan: Dictionary) -> Dict
 			result.income[0] += province.taxable * province.control - FortMechanic.level(state, province).get("upkeep", 0.0)
 		taxes += province.taxable * control
 		if type.has("trade_tribute") and state.markets.has(province.market):
-			trade += province.people_in("merchants") * TradeMechanic.each_earns(state.market_at(province))
+			trade += province.people_in("merchants") * TradeMechanic.each_earns(state.market_at(province), province.owner)
 		for pop in province.pops:
 			minds[0] += pop.consciousness * pop.size
 			minds[1] += pop.militancy * pop.size

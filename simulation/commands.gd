@@ -511,6 +511,10 @@ static func set_press_law(state: GameState, country: String, law: String) -> Str
 	return _set_plain_law(state, country, "press", law)
 
 
+static func set_trade_law(state: GameState, country: String, law: String) -> String:
+	return _set_plain_law(state, country, "trade", law)
+
+
 static func _set_plain_law(state: GameState, country: String, kind: String, law: String) -> String:
 	## For laws whose settings do everything through the keys that LawEffectMechanic reads.
 	if not state.laws[kind].has(law):
@@ -556,6 +560,9 @@ static func set_embargo(state: GameState, country: String, other: String, on: bo
 		return ""
 	if on:
 		embargoes[other] = true
+		for pact in DiplomacyMechanic.pacts_between(state, country, other):
+			if pact.kind == "trading_post":
+				DiplomacyMechanic.end_pact(state, pact)
 	else:
 		embargoes.erase(other)
 	state.log_event(other, "%s has %s its embargo against us." % [state.countries[country].name, "begun" if on else "lifted"])
@@ -669,6 +676,39 @@ static func build_granary(state: GameState, country: String, province: String) -
 	return _begin_work(state, country, province, "granary")
 
 
+static func build_trade_work(state: GameState, country: String, province: String, kind: String) -> String:
+	## Begins a market center, market hall, warehouse, trading post or exchange, or its next level.
+	if not state.market_rules.works.has(kind):
+		return "There is no such building."
+	return _begin_work(state, country, province, kind)
+
+
+static func add_contract(state: GameState, country: String, good: String, from: String) -> String:
+	## Merchants bring this good from another market before others, and the treasury covers what they lose on it.
+	var buyer: Country = state.countries[country]
+	if not state.goods.has(good) or not state.markets.has(from):
+		return "Choose a good and a market."
+	var home := state.home_market(buyer)
+	if home == null or not state.markets.has(home.center):
+		return "Your nation has no market."
+	if home.center == from:
+		return "Your capital already buys at that market."
+	if buyer.contracts.any(func(other: Dictionary) -> bool: return other.good == good and other.from == from):
+		return "You already have this contract."
+	if buyer.contracts.size() >= int(state.market_rules.contracts.most):
+		return "You can have %d contracts at a time. End one first." % int(state.market_rules.contracts.most)
+	buyer.contracts.append({"good": good, "from": from, "brought": 0.0, "cost": 0.0})
+	return ""
+
+
+static func end_contract(state: GameState, country: String, index: int) -> String:
+	var buyer: Country = state.countries[country]
+	if index < 0 or index >= buyer.contracts.size():
+		return "There is no such contract."
+	buyer.contracts.remove_at(index)
+	return ""
+
+
 static func set_garrison(state: GameState, country: String, unit_id: int, on: bool) -> String:
 	## Sends a unit into the fort of the province it stands in, or out of it. Out of a surrounded fort it comes out fighting.
 	var unit: ArmyUnit = state.units.get(unit_id)
@@ -724,7 +764,7 @@ static func _begin_work(state: GameState, country: String, province: String, kin
 	if RebellionMechanic.is_held(state, province):
 		return "Rebels hold %s." % place.name
 	if not place.public_work.is_empty():
-		return "%s can only work on one road, harbour, granary, defence, clearing or governor's seat at a time." % place.name
+		return "%s can only work on one building, road, clearing or governor's seat at a time." % place.name
 	if kind == "governor":
 		var problem := GovernorMechanic.problem_with_seat(state, owner, place)
 		if problem != "":
@@ -740,12 +780,18 @@ static func _begin_work(state: GameState, country: String, province: String, kin
 		var problem := FortMechanic.problem_with_defences(state, place)
 		if problem != "":
 			return problem
+	elif state.market_rules.works.has(kind):
+		var problem := TradeWorksMechanic.problem(state, owner, place, kind)
+		if problem != "":
+			return problem
+		if kind == "center" and TradeWorksMechanic.preview(state, owner, place).people < state.market_rules.founding.people:
+			return "At least %d of your people must live nearer to the new market than to their present one." % int(state.market_rules.founding.people)
 	else:
 		var problem := PublicWorksMechanic.problem_with_road(state, place, to)
 		if problem != "":
 			return problem
 	var project := PublicWorksMechanic.plan(state, place, kind, to)
-	var fee: float = state.public_works.governor.fee if kind == "governor" else 0.0
+	var fee: float = PublicWorksMechanic.rules_of(state, project).get("fee", 0.0)
 	if owner.treasury < fee:
 		return "You need %d coins to begin." % fee
 	if fee > 0.0:

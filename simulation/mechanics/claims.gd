@@ -143,6 +143,8 @@ static func welcome_reasons(state: GameState, country: Country, province: Provin
 		reasons["Their kin are enslaved in your nation"] = rules.enslaved * held / people
 	if _broke_a_treaty_near(state, country, province):
 		reasons["You broke a treaty near here"] = float(rules.broken_treaty)
+	if BarterMechanic.partner(state, province) == country.id:
+		reasons["They trade with you"] = float(state.market_rules.barter.welcome)
 	reasons.merge(SettlingMechanic.welcome(state, country, province))
 	return reasons
 

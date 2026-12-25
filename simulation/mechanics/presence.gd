@@ -50,6 +50,12 @@ static func strengths(state: GameState, country: Country) -> Dictionary:
 			var share: float = source * pow(0.5, state.sea_far[port][tile] / fade)
 			if share >= 0.005:
 				result[tile] = result.get(tile, 0.0) + share
+	for pact in DiplomacyMechanic.pacts_of(state, country.id):
+		if pact.kind == "trading_post" and pact.a == country.id:
+			var center := TradeWorksMechanic.post_center(state, pact)
+			var harbour := Seas.port(state, center) if center != "" else ""
+			if harbour != "":
+				result[harbour] = result.get(harbour, 0.0) + state.market_rules.foreign_post.presence
 	for unit in state.units_of(country.id):
 		if NavyMechanic.on_patrol(state, unit):
 			for tile: String in state.sea_far[unit.tile]:

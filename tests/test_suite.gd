@@ -1550,7 +1550,41 @@ func test_first_merchants_can_appear() -> void:
 	_check(MigrationMechanic.prospects(state, place, WorkMechanic.offers(state, state.countries[place.owner], market)).merchants > 0.0, "nobody would become the first merchant")
 	market.missed_trade = 0.0
 	market.missed_profit = 0.0
+	market.earned.clear()
 	_close(MigrationMechanic.prospects(state, place, WorkMechanic.offers(state, state.countries[place.owner], market)).merchants, 0.0, "prospects with nothing to sell")
+
+
+# --- Trade laws, buildings and new centers ---
+
+func test_mercantilism_brings_provinces_home() -> void:
+	var state := _whole_world()
+	var country: Country = state.countries.verhaven
+	var abroad := func() -> int: return country.provinces.filter(func(place: Province) -> bool: return MarketAreaMechanic.owner_of(state, state.markets[place.market]) != country.id).size()
+	country.trade_law = "free"
+	var before: int = abroad.call()
+	country.trade_law = "mercantilism"
+	for month in 12:
+		state.calendar.month = month + 1
+		MarketAreaMechanic.run(state)
+	_check(abroad.call() < before, "no province came home, %d were abroad" % before)
+
+
+func test_a_founded_center_opens_a_market() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var place: Province = state.provinces.aldermoor
+	country.treasury = 100000.0
+	_check(Commands.build_trade_work(state, country.id, place.id, "center") == "", "the center could not be begun")
+	_check(country.treasury <= 80000.0, "the fee was not paid")
+	TradeWorksMechanic.open_center(state, country, place)
+	_check(state.markets.has(place.id) and place.market == place.id, "no market opened")
+
+
+func test_unowned_land_barters() -> void:
+	var state := _whole_world()
+	BarterMechanic.run(state)
+	_check(state.provinces.values().any(func(place: Province) -> bool: return place.owner == "" and not place.barter.is_empty()), "nobody barters")
+	_check(state.provinces.values().all(func(place: Province) -> bool: return place.owner == "" or place.barter.is_empty()), "owned land barters")
 
 
 # --- Computer rulers ---
