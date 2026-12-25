@@ -188,12 +188,15 @@ static func review_subsidy(state: GameState, country: Country) -> void:
 
 
 static func _build_health(state: GameState, country: Country, spare: float) -> bool:
-	## Town works in the largest town that lacks them, then quarantine stations in ports with docks. True once work begins.
-	for kind: String in ["town", "quarantine"]:
+	## Town works in the largest town that lacks them, then quarantine stations in ports with docks, then hospitals for
+	## those whom none reaches. True once work begins.
+	for kind: String in ["town", "quarantine", "hospital"]:
+		if kind == "hospital" and HealthMechanic.scholars(state, country) < state.market_rules.works.hospital[1].staff * state.rules.rulers.scholars_for_hospital:
+			continue
 		var best: Province = null
 		var most := 0.0
 		for province in country.provinces:
-			var people := HealthMechanic.townspeople(province)
+			var people := HealthMechanic.townspeople(province) if kind != "hospital" else _unserved(state, province)
 			if people <= most or kind == "quarantine" and not HealthMechanic.is_port(state, province) or TradeWorksMechanic.problem(state, country, province, kind) != "":
 				continue
 			var project := PublicWorksMechanic.plan(state, province, kind)
@@ -204,6 +207,16 @@ static func _build_health(state: GameState, country: Country, spare: float) -> b
 		if best != null:
 			return Commands.build_trade_work(state, country.id, best.id, kind) == ""
 	return false
+
+
+static func _unserved(state: GameState, province: Province) -> float:
+	## People whom a hospital here would be the first to reach.
+	if not HealthMechanic.is_town(state, province):
+		return 0.0
+	var people := 0.0
+	for place in HealthMechanic.served_from(state, province):
+		people += place.population()
+	return people
 
 
 static func _build_granary(state: GameState, country: Country, spare: float) -> void:
@@ -345,7 +358,7 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 		if not province.public_work.is_empty():
 			return
 	var spare: float = country.treasury - monthly_costs(country) * ruler.saves - country.center_fund
-	if spare <= 0.0:
+	if spare <= 0.0 or _build_health(state, country, spare * 0.5):   ## What is cheap for them comes before roads.
 		return
 	var held := ControlMechanic.targets_of(state, country)
 	var now := tax_with(country, held)

@@ -753,6 +753,7 @@
 			"exchange": "list",
 			"town": "list",
 			"quarantine": "list",
+			"hospital": "list",
 			"university": "list"
 		},
 		"foreign_post": {
@@ -1371,6 +1372,7 @@
 			"settlement_monthly_cost": "number"
 		},
 		"rulers": {
+			"scholars_for_hospital": "number",
 			"rise_again_years": "number",
 			"tax_step": "number",
 			"empty_treasury_tax": "number",

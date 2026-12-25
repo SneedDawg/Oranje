@@ -205,8 +205,6 @@ static func run(state: GameState, pact: Dictionary) -> void:
 		for province in client.provinces:
 			for pop in province.pops:
 				UnrestMechanic.stir(pop, 0.0, type.consciousness)
-	if type.has("hospital"):
-		_nurse(state, client, type.hospital)
 	if type.has("wakes_enslaved"):
 		for province in next_door(state, pact):
 			for pop in province.pops:
@@ -229,11 +227,9 @@ static func next_door(state: GameState, pact: Dictionary) -> Array[Province]:
 	return result
 
 
-static func _nurse(state: GameState, client: Country, deaths_left: float) -> void:
-	## Runs after disease has spread, so an outbreak that began this month is met at once.
-	for province in client.provinces:
-		if province.sick_months == int(state.rules.disease.months):
-			province.outbreak_severity *= deaths_left
+static func nursing(state: GameState, country: Country) -> float:
+	## The share of deaths in an outbreak that is left where the client itself is a hospital.
+	return ClientMechanic.type_of(state, country.id).get("hospital", 1.0)
 
 
 static func _bring_settlers(state: GameState, pact: Dictionary, settlers: Dictionary) -> void:

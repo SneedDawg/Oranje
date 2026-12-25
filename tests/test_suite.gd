@@ -3403,6 +3403,28 @@ func test_town_works_make_a_town_healthier() -> void:
 	_close(HealthMechanic.draws(state, port), 1.25, "newcomers")
 
 
+func test_hospitals_save_the_sick_with_learned_staff() -> void:
+	var state := _whole_world()
+	var country: Country = state.countries.merrow
+	var port: Province = state.provinces.port_merrow
+	var capital: Province = state.provinces[country.capital]
+	capital.learned = {"people": 100.0, "wage": 1.0, "offered": 100.0, "filled": 1.0, "paid": {"state": 100.0}}
+	for province in country.provinces:
+		if province != capital:
+			province.learned = {}
+	_close(HealthMechanic.deaths_left(state, port), 1.0, "deaths without a hospital")
+	port.trade_works.hospital = 1
+	_close(HealthMechanic.scholars(state, country), 50.0, "scholars who are left")
+	_close(HealthMechanic.deaths_left(state, port), 0.75, "deaths at the hospital")
+	_check(country.provinces.any(func(province: Province) -> bool: return province != port and HealthMechanic.deaths_left(state, province) < 1.0), "it serves nobody else")
+	_check(country.provinces.any(func(province: Province) -> bool: return HealthMechanic.deaths_left(state, province) == 1.0), "it serves everyone")
+	capital.learned.people = 25.0
+	_close(HealthMechanic.deaths_left(state, port), 0.875, "deaths with half the staff")
+	capital.learned.people = 100.0
+	country.techs.germ_theory = 0
+	_close(HealthMechanic.deaths_left(state, port), 0.5, "deaths with germ theory")
+
+
 func test_quarantine_and_closing_hold_sickness_in() -> void:
 	var state := _whole_world()
 	var port: Province = state.provinces.port_merrow
