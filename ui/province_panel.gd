@@ -290,6 +290,8 @@ func refresh() -> void:
 		elif project.get("levels", 1) > 1:
 			what += ", %d levels" % project.levels
 		_summary.text += "\nBuilding: %s, %d days left." % [what, project.days_left]
+		if not project.get("goods", {}).is_empty():
+			_summary.text += " Still to be delivered: %s." % _goods_text(project.goods)
 
 	_show_market(province)
 	var threat := RebelMarchMechanic.threat_to(state, province_id)

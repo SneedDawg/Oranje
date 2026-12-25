@@ -68,6 +68,7 @@ func _monthly_rules() -> Array[Callable]:
 		_by_province(WorkMechanic.assign_jobs),
 		_by_market(WorkMechanic.work_market),
 		SteelMechanic.note_demand,
+		MethodMechanic.deliver,
 		_by_country(WorkMechanic.pay_country),
 		PublicWorksMechanic.pay_crews,
 		WaterMechanic.collect_tolls,

@@ -751,7 +751,7 @@ func _check_methods(state: GameState) -> void:
 			problems.append("methods.json: no tech in research.json opens \"%s\", which \"%s\" needs." % [trade.machines, site])
 	_need(state.institution_rules.institutions, state.method_rules.owners.abroad_needs, "methods.json", "owners")
 	for method: String in state.method_rules.get("methods", {}):
-		for good: String in state.method_rules.methods[method].upkeep:
+		for good: String in state.method_rules.methods[method].upkeep.merged(state.method_rules.methods[method].get("goods", {})):
 			_need(state.goods, good, "methods.json", method)
 
 

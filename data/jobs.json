@@ -25,6 +25,7 @@
     "deep_silver_mine": {"name": "Silver mine (deep shafts)", "class": "labourers", "makes": "silver", "amount": 0.45, "uses": {"fuel": 0.3}, "building": "land", "gang_work": 1, "wears_out": 0.035, "opened_by": "deep_shafts", "deepens": "silver_mine", "times": 1},
     "bar_iron_works": {"name": "Bar iron works", "class": "labourers", "makes": "bar_iron", "amount": 2, "uses": {"iron_ore": 2, "timber": 1}, "building": "works"},
     "coke_iron_works": {"name": "Bar iron works (coal)", "class": "labourers", "makes": "bar_iron", "amount": 2.4, "uses": {"iron_ore": 2.4, "coal": 1}, "building": "works", "shares": "bar_iron_works", "opened_by": "coke_iron"},
+    "steel_furnace": {"name": "Crucible steel furnace", "class": "labourers", "makes": "steel", "amount": 1.2, "uses": {"bar_iron": 1.2, "fuel": 3}, "building": "works", "opened_by": "crucible_steel"},
     "steelworks": {"name": "Steelworks (converter)", "building_name": "Steelworks", "class": "labourers", "makes": "steel", "amount": 2, "uses": {"bar_iron": 2, "coal": 0.6}, "building": "works", "opened_by": "steelworks"},
     "open_hearth_works": {"name": "Steelworks (open hearth)", "class": "labourers", "makes": "steel", "amount": 2, "uses": {"bar_iron": 1.5, "coal": 1.4}, "building": "works", "shares": "steelworks", "opened_by": "open_hearth"},
     "cloth_works": {"name": "Cloth works (wool)", "building_name": "Cloth works", "class": "labourers", "makes": "cloth", "amount": 4, "uses": {"wool": 4}, "building": "works"},

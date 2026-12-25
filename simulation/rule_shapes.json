@@ -871,6 +871,9 @@
 				"days": "number",
 				"output": "number",
 				"owner": "number",
+				"goods": {
+					"steel": "number"
+				},
 				"upkeep": {
 					"tools": "number"
 				},

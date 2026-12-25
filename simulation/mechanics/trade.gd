@@ -227,15 +227,19 @@ static func _consider_homeland(state: GameState, book: Dictionary, cargoes: Arra
 
 # --- The homeland ---
 
+static func homeland_entry(state: GameState, good: String) -> Dictionary:
+	## Its usual price and amount this year. Empty if it does not trade in the good yet.
+	var entry: Dictionary = state.homeland["buys" if state.homeland.buys.has(good) else "sells"][good]
+	return entry if state.calendar.year >= entry.get("from", 0) else entry.get("before", {})
+
+
 static func homeland_has(state: GameState, good: String) -> bool:
-	## Whether the homeland trades in it yet.
-	return state.calendar.year >= state.homeland["buys" if state.homeland.buys.has(good) else "sells"][good].get("from", 0)
+	return not homeland_entry(state, good).is_empty()
 
 
 static func homeland_price(state: GameState, country: Country, good: String) -> float:
 	## What the homeland pays for a good it buys, or asks for one it sells.
-	var side := "buys" if state.homeland.buys.has(good) else "sells"
-	return state.homeland[side][good].price * homeland_level(state, country, good) * state.goods[good].base_price
+	return homeland_entry(state, good).price * homeland_level(state, country, good) * state.goods[good].base_price
 
 
 static func homeland_level(state: GameState, country: Country, good: String) -> float:
@@ -249,9 +253,8 @@ static func homeland_level(state: GameState, country: Country, good: String) -> 
 
 static func homeland_normal(state: GameState, good: String) -> float:
 	## How much the homeland handles each month at its normal price. It grows with the years.
-	var side := "buys" if state.homeland.buys.has(good) else "sells"
 	var years: float = state.calendar.year - state.rules.start.year + (state.calendar.month - 1) / 12.0
-	return state.homeland[side][good].normal * pow(1.0 + state.homeland.grows_yearly, years)
+	return homeland_entry(state, good).normal * pow(1.0 + state.homeland.grows_yearly, years)
 
 
 # --- Trading ---

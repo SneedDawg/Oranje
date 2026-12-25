@@ -161,7 +161,19 @@ func _bigger(province: Province, site: String, levels: int) -> String:
 	var after := roundi((MethodMechanic.size_gain(state, province, site, now + levels) - 1.0) * 100.0)
 	if after != before:
 		text += "\nOutput and material for each worker from size: +%d%% → +%d%%." % [before, after]
+	text += _goods_line(MethodMechanic.goods_for(state, site, MethodMechanic.method_of(state, province, site), levels))
 	return text + "\nReady in %d months. The state owns what it pays for." % roundi(BuildingMechanic.days(state, site) / 30.4)
+
+
+func _goods_words(goods: Dictionary) -> String:
+	var parts: Array[String] = []
+	for good: String in goods:
+		parts.append("%d %s" % [ceili(goods[good]), String(state.goods[good].name).to_lower()])
+	return Chronicle.join_words(parts)
+
+
+func _goods_line(goods: Dictionary) -> String:
+	return "" if goods.is_empty() else " Takes %s from the market, which the price includes. The work finishes once all of it has arrived." % _goods_words(goods)
 
 
 func _owner_name(payer: String) -> String:
@@ -282,6 +294,8 @@ func _show_better(country: Country, province: Province, site: String, row: Dicti
 	if not coming.is_empty():
 		row.better.text = "%s: ready in %d days, paid for by %s." % [MethodMechanic.name_of(state, coming.method), coming.days_left,
 			_owner_name(coming.payer)]
+		if not coming.get("goods", {}).is_empty():
+			row.better.text += " Still to be delivered: %s." % _goods_words(coming.goods)
 		return
 	var method := MethodMechanic.next(state, province, site)
 	row.better.visible = mine and method != ""
@@ -310,6 +324,7 @@ func _show_better(country: Country, province: Province, site: String, row: Dicti
 		text += " Owners receive %d%% → %d%% of earnings. The state's stake grows, %d%% → %d%%, and brings %s → %s coins a month." % [
 			roundi(MethodMechanic.owner_share(state, province, site) * 100.0), roundi(about.owner * 100.0), roundi(before * 100.0), roundi(after * 100.0),
 			Style.number(now.owner * before), Style.number(then.owner * after)]
+	text += _goods_line(MethodMechanic.goods_for(state, site, method, province.slots.get(site, 0)))
 	row.better.text = text + " Ready in %d months." % roundi(about.days / 30.4)
 	row.pay.visible = true
 	row.pay.text = "%s (%s)" % [about.name, Style.number(price)]

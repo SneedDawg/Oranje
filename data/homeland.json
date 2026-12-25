@@ -1,5 +1,5 @@
 {
-  "_help": "What the Old World buys and sells. Each colony with a homeland has its own. price: next to the base price in goods.json. normal: the monthly amount it handles at that price. It pays less the more you send, and asks more the more you order. from: the first year it has the good to sell. grows_yearly: how fast the normal amounts grow, from the start of the game. share_of_merchants: how much of their carrying limit merchants may use on it. price_bends: how strongly prices react. memory: how much of the usual amount each new month replaces.",
+  "_help": "What the Old World buys and sells. Each colony with a homeland has its own. price: next to the base price in goods.json. normal: the monthly amount it handles at that price. It pays less the more you send, and asks more the more you order. from: the first year it sells the good like this. before: its price and amount in the years until then. grows_yearly: how fast the normal amounts grow, from the start of the game. share_of_merchants: how much of their carrying limit merchants may use on it. price_bends: how strongly prices react. memory: how much of the usual amount each new month replaces.",
   "grows_yearly": 0.01, "share_of_merchants": 0.25, "price_bends": 0.5, "memory": 0.15,
   "freight": 0.35, "freight_per_map_unit": 0.0002,
   "buys_price_range": [0.4, 1.25],
@@ -18,7 +18,7 @@
     "horses": {"price": 1.6, "normal": 20},
     "cannon": {"price": 1.2, "normal": 4},
     "uniforms": {"price": 1.4, "normal": 40},
-    "steel": {"price": 1.1, "normal": 40, "from": 1860},
+    "steel": {"price": 1.1, "normal": 40, "from": 1860, "before": {"price": 2.0, "normal": 5}},
     "fine_clothes": {"price": 0.85, "normal": 40}
   }
 }

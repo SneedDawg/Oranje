@@ -181,7 +181,37 @@ static func under_way(province: Province, site: String) -> Dictionary:
 
 
 static func price(state: GameState, country: Country, province: Province, site: String, method: String) -> float:
-	return about(state, method).cost * province.slots.get(site, 0) * country.effect("building")
+	var levels: int = province.slots.get(site, 0)
+	return about(state, method).cost * levels * country.effect("building") + _goods_price(state, province, goods_for(state, site, method, levels))
+
+
+static func goods_for(state: GameState, site: String, method: String, levels: int) -> Dictionary:
+	## What so many levels with a method take from the market. Works that begin with the method take none.
+	var goods := {}
+	if method != HAND and method != first_method(state, site):
+		for good: String in about(state, method).get("goods", {}):
+			goods[good] = about(state, method).goods[good] * levels
+	return goods
+
+
+static func _goods_price(state: GameState, province: Province, goods: Dictionary) -> float:
+	## Paid when the work begins. Where nobody bought the good yet, its low price means nothing, so the base price counts.
+	var total := 0.0
+	for good: String in goods:
+		total += goods[good] * maxf(state.market_at(province).prices[good], state.goods[good].base_price)
+	return total
+
+
+static func deliver(state: GameState) -> void:
+	## Each month: works under construction take what they still wait for, as far as the market has it. See BuildingMechanic.
+	for market: Market in state.markets.values():
+		for province in market.provinces:
+			for project in province.construction:
+				var goods: Dictionary = project.get("goods", {})
+				for good: String in goods.keys():
+					goods[good] -= market.take(good, goods[good], province.owner)
+					if goods[good] < 0.5:
+						goods.erase(good)
 
 
 static func extra_place_cost(state: GameState, country: Country, province: Province, site: String) -> float:
@@ -193,7 +223,7 @@ static func extra_place_cost(state: GameState, country: Country, province: Provi
 			total += about(state, method).cost
 			if method == own:
 				break
-	return total * country.effect("building")
+	return total * country.effect("building") + _goods_price(state, province, goods_for(state, site, own, 1))
 
 
 static func problem(state: GameState, country: Country, province: Province, site: String, payer := "state") -> String:
@@ -254,7 +284,7 @@ static func begin(state: GameState, country: Country, province: Province, site: 
 	## Whoever calls this has already paid.
 	var method := next(state, province, site)
 	province.construction.append({"job": site, "method": method, "days_left": int(about(state, method).days), "payer": payer,
-		"coins": price(state, country, province, site, method)})
+		"coins": price(state, country, province, site, method), "goods": goods_for(state, site, method, province.slots.get(site, 0))})
 
 
 static func finish(state: GameState, province: Province, project: Dictionary) -> void:

@@ -288,8 +288,10 @@ To give another building better methods, list it under `trades` in `methods.json
 ### Steel
 The rules beyond ordinary goods and works are in `simulation/mechanics/steel.gd`.
 
+- **Crucible steel** (1740) opens a small furnace worked by hand, with low output and high fuel use. The Old World sells a little steel at a high price from the start (`before` in `homeland.json`).
+- **Machines take steel:** 40 for each level (`goods` in `methods.json`). It is paid for at the start, arrives as the market has it, and the work finishes once all of it is there. Steelworks take none.
 - **Steelworks** come with Bulk steel (1860) and turn bar iron and coal into steel. They have machines from the first day, so a level costs 11,300 coins and needs the factory system and Great mills or fuel power. The open hearth (1865) is a second material: less iron, more coal.
-- **Uses:** tool works and arsenals can use steel and then make more with each worker. Steel railways, rifled guns and steel battleships need it. It can also be bought: the Old World sells it from 1860 (`from` in `homeland.json`), and any market that makes it.
+- **Uses:** tool works and arsenals can use steel and then make more with each worker. Steel railways, rifled guns and steel battleships need it. It can also be bought: the Old World sells far more of it from 1860 (`from` in `homeland.json`), and any market that makes it.
 - **Before the first steelworks**, tool works and arsenals that would earn more with steel already ask for it, and so do orders for rails, guns and ships. This raises the price until someone builds.
 - **Steel railways:** the State tab has one switch, Relay railways with steel. It shows the whole price and when it would be done. The state then relays a tenth of its railways at a time, but at least two, busiest first, and lays new ones in steel from the start. Numbers: the last level under `roads`, and `rails`, in `public_works.json`.
 - **Computer nations** build one level of steelworks a year while their market makes less steel than they want and has iron and coal to spare. They relay railways if more tax and less upkeep return the price in 15 years. Nations with the steam pump and fewer than 8 places in coal fields look for coal when they claim land.
@@ -749,7 +751,7 @@ The Learning tab has a page for techs. All numbers and texts are in `research.js
 - **Choosing:** up to five techs wait in a queue. With an empty queue, the Clerisy work on the one that takes the fewest points. Computer-run nations always do.
 - **Spread:** each neighbour or trade partner who knows a tech teaches 1% of it a year, up to 2%. The Old World teaches its colonies from the date of the tech. War and embargoes stop this.
 - **Foreign masters:** 20 years after the date of a tech, a nation can pay for masters who teach half of it over ten years. **Foreign shipwrights**, who teach Frigates, travel from 1650 to any nation with a Wharf whose neighbour or trade partner knows the tech. They come even before it has embraced Naval Thought, and spread that too, by 3 points a year in its largest coastal area. See `masters` under a tech in `research.json`.
-- **Not in the game yet:** 5 of the 38 techs have `waits_for`, because new goods are still to come. Take it out once their part exists.
+- **Not in the game yet:** 5 of the 39 techs have `waits_for`, because new goods are still to come. Take it out once their part exists.
 
 To add a tech, give it an entry under `techs`. Its `effects` are listed under `effect_words` in `estates.json`. Techs can also open a building or a method, by naming it under `opens`; other rules ask with `ResearchMechanic.opened(state, country, thing)`.
 

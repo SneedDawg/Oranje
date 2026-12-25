@@ -1,9 +1,9 @@
 {
 	"_help": "How work is done in the works of a town. Every trade begins by hand. A better working method belongs to the whole trade in one province, costs money once, and gives whoever paid for it a share of the earnings. The rules are in simulation/mechanics/methods.gd. What goes into the goods (wool, fiber crops, cotton) is in jobs.json.",
-	"methods_help": "In order, from worst to best. places: smallest trade that can use it. cost: coins for each 100 places, on top of the building. days: how long it takes. output: how much one worker makes and uses, next to work by hand. owner: share of the earnings, after running costs, that goes to whoever paid. upkeep: goods each worker needs a month besides the material. fuel: the same for fuel, unless great mills drive the machines. private_needs: institution without which only the state can pay. needs: institution everyone must have embraced.",
+	"methods_help": "In order, from worst to best. places: smallest trade that can use it. cost: coins for each 100 places, on top of the building. goods: what each 100 places take from the market while the work goes on, also in new places of a trade that has the method. days: how long it takes. output: how much one worker makes and uses, next to work by hand. owner: share of the earnings, after running costs, that goes to whoever paid. upkeep: goods each worker needs a month besides the material. fuel: the same for fuel, unless great mills drive the machines. private_needs: institution without which only the state can pay. needs: institution everyone must have embraced.",
 	"methods": {
 		"manufactory": {"name": "Manufactory", "places": 300, "cost": 2500, "days": 545, "output": 1.25, "owner": 0.2, "upkeep": {"tools": 0.05}, "private_needs": "joint_stock"},
-		"machines": {"name": "Machines", "places": 500, "cost": 6000, "days": 545, "output": 2.5, "owner": 0.4, "upkeep": {"tools": 0.2}, "fuel": 1.5, "needs": "factory_system"}
+		"machines": {"name": "Machines", "places": 500, "cost": 6000, "days": 545, "output": 2.5, "owner": 0.4, "goods": {"steel": 40}, "upkeep": {"tools": 0.2}, "fuel": 1.5, "needs": "factory_system"}
 	},
 	"levels_help": "A level is 100 places. gain: how much more each worker makes and uses for each level above the first. most: the most it can add up to.",
 	"levels": {"gain": 0.02, "most": 0.2},
@@ -20,7 +20,7 @@
 		"empty_below": 0.5, "empty_months": 36, "close_months": 12
 	},
 	"rules_help": "staffed: share of the places that must be filled before anyone pays by themselves for a better method. payback_months: they pay only if their share returns the price this soon. empty_below and empty_months: a trade with fewer workers than this share of its places, for this long, falls back one method. After that it falls back a step every close_months: first to work by hand, then a level at a time, down to one.",
-	"trades_help": "Works that can have better methods. machines: the name a tech opens, without which the trade has no machines. output: jobs that gain more, or less, from machines than the method says. starts: the method its places have from the first day, and never lose. They cost more to build, and need the same institution and power.",
+	"trades_help": "Works that can have better methods. machines: the name a tech opens, without which the trade has no machines. output: jobs that gain more, or less, from machines than the method says. starts: the method its places have from the first day, and never lose. They cost more to build and need the same institution and power, but take no goods.",
 	"trades": {
 		"cloth_works": {"machines": "cloth_machines", "output": {"cotton_works": 3.0}},
 		"bar_iron_works": {"machines": "iron_machines"},
