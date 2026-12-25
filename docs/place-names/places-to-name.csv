@@ -1,0 +1,467 @@
+id,region,area,placeholder_name,ground,shore,people,nation,known_for,names_from
+idomon,haunath,haunath,Idomon,pine_forest,coast,empty,,,tushevan
+rinimon,haunath,haunath,Rinimon,forest,coast,empty,,,tushevan
+seluwen,haunath,haunath,Seluwen,grassland,inland,empty,,,tushevan
+haunath,haunath,haunath,Haunath,grassland,inland,empty,,grain,dekkemu
+oroedai,haunath,haunath,Oroedai,steppe,inland,empty,,,dekkemu
+ketuarak,haunath,ketuarak,Ketuarak,grassland,inland,empty,,grain cotton,dekkemu
+oskirak,haunath,ketuarak,Oskirak,grassland,coast,empty,,grain,dekkemu
+oroilei,haunath,ketuarak,Oroilei,grassland,inland,empty,,cotton,dekkemu
+lirdai,haunath,ketuarak,Lirdai,grassland,inland,empty,,grain cotton,dekkemu
+namnath,haunath,ketuarak,Namnath,grassland,coast,empty,,tobacco fish,dekkemu
+quenmon,haunath,lirdrim,Quenmon,pine_forest,coast,tushevan,,,tushevan
+tamgar,haunath,lirdrim,Tamgar,pine_forest,coast,tushevan,,,tushevan
+lirdrim,haunath,lirdrim,Lirdrim,pine_forest,inland,tushevan,,,tushevan
+oroupol,haunath,lirdrim,Oroupol,grassland,inland,tushevan,,,tushevan
+ketupol,haunath,lirdrim,Ketupol,steppe,inland,tushevan,,wool,tushevan
+maeliqir,haunath,lireqir,Maeliqir,steppe,inland,dekkemu,,cotton,dekkemu
+voridai,haunath,lireqir,Voridai,grassland,inland,dekkemu,,cotton tobacco,dekkemu
+selrak,haunath,lireqir,Selrak,grassland,inland,dekkemu,,grain tobacco,dekkemu
+quenwen,haunath,lireqir,Quenwen,grassland,inland,dekkemu,,grain,dekkemu
+lireqir,haunath,lireqir,Lireqir,grassland,inland,dekkemu,,cotton,dekkemu
+namipol,haunath,namasung,Namipol,forest,inland,zegwen,zegwa,,zegwen
+idoansung,haunath,namasung,Idoansung,hills,inland,zegwen,zegwa,wool iron_ore,zegwen
+eruerak,haunath,namasung,Eruerak,grassland,inland,zegwen,zegwa,,zegwen
+namasung,haunath,namasung,Namasung,grassland,inland,zegwen,zegwa,wool,zegwen
+orowen,haunath,namasung,Orowen,forest,inland,zegwen,zegwa,timber,zegwen
+lirorrak,haunath,oromon,Lirorrak,forest,coast,empty,,,dekkemu
+oromon,haunath,oromon,Oromon,forest,coast,empty,,timber,dekkemu
+idodai,haunath,vorithun,Idodai,grassland,inland,zegwen,zegwa,tobacco,zegwen
+oskamon,haunath,vorithun,Oskamon,forest,inland,zegwen,zegwa,,zegwen
+selpol,haunath,vorithun,Selpol,forest,inland,zegwen,zegwa,,zegwen
+maelmon,haunath,vorithun,Maelmon,grassland,inland,zegwen,zegwa,fiber,zegwen
+sellei,haunath,vorithun,Sellei,grassland,inland,zegwen,zegwa,,zegwen
+vorithun,haunath,vorithun,Vorithun,forest,inland,zegwen,zegwa,tobacco,zegwen
+azahshah,the_bahanbad_slopes,azahshah,Orlomar,pine_forest,coast,orlokin,,salt fiber,orlokin
+bahanbad,the_bahanbad_slopes,bahanbad,Tarlokin,pine_forest,coast,orlokin,,timber,orlokin
+bahirud,the_bahanbad_slopes,bahanbad,Bahirud,hills,coast,orlokin,,timber,orlokin
+tzimazin,the_bahanbad_slopes,chico,Tzimazin,pine_forest,inland,orlokin,,silver iron_ore,orlokin
+haremsa,the_bahanbad_slopes,haremsa,Haremsa,pine_forest,inland,empty,,silver,orlokin
+nimubad,the_bahanbad_slopes,haremsa,Nimubad,hills,inland,orlokin,,silver timber,orlokin
+nimibad,the_bahanbad_slopes,haremsa,Nimibad,pine_forest,coast,orlokin,,timber,orlokin
+jaladan,the_bahanbad_slopes,jaladan,Kellock,pine_forest,coast,orlokin,,fiber,orlokin
+bahanmun,the_bahanbad_slopes,jaladan,Bahanmun,mountains,inland,empty,,silver,orlokin
+mirushah,the_bahanbad_slopes,sahanzar,Mirushah,grassland,coast,orlokin,,salt cotton,orlokin
+ndewa,the_deep_forest,barukuwa,Ndewa,jungle,inland,empty,,timber,kuhiran
+barukuwa,the_deep_forest,barukuwa,Barukuwa,jungle,inland,empty,,,kuhiran
+tshiduzi,the_deep_forest,barukuwa,Tshiduzi,grassland,inland,empty,,,kuhiran
+tshiri,the_deep_forest,barukuwa,Tshiri,jungle,inland,empty,,,kuhiran
+obokumbe,the_deep_forest,barukuwa,Obokumbe,grassland,inland,empty,,tobacco,kuhiran
+amadubo,the_deep_forest,kwambabo,Amadubo,jungle,coast,empty,,,kuhiran
+lunizi,the_deep_forest,kwambabo,Lunizi,jungle,inland,empty,,timber,kuhiran
+amakule,the_deep_forest,kwambabo,Amakule,grassland,inland,empty,,grain,kurrawe
+kwambabo,the_deep_forest,kwambabo,Kwambabo,jungle,inland,empty,,timber,kuhiran
+mbelombe,the_deep_forest,kwambabo,Mbelombe,grassland,inland,empty,,tobacco,kurrawe
+amale,the_deep_forest,mbeduku,Amale,jungle,inland,kuhiran,,timber sugar_cane,kuhiran
+yeninga,the_deep_forest,mbeduku,Yeninga,jungle,inland,kuhiran,,sugar_cane indigo,kuhiran
+amarazi,the_deep_forest,mbeduku,Amarazi,jungle,inland,kuhiran,,,kuhiran
+mbeduku,the_deep_forest,mbeduku,Mbeduku,jungle,inland,kuhiran,,,kuhiran
+zuninga,the_deep_forest,mbeduku,Zuninga,jungle,inland,kuhiran,,,kuhiran
+amanga,the_deep_forest,mbeniwa,Amanga,jungle,inland,kuhiran,,,kuhiran
+urumbasha,the_deep_forest,mbeniwa,Urumbasha,jungle,inland,kuhiran,,timber,kuhiran
+tshikunga,the_deep_forest,mbeniwa,Tshikunga,jungle,inland,kuhiran,,timber,kuhiran
+mbeniwa,the_deep_forest,mbeniwa,Mbeniwa,jungle,coast,kuhiran,,indigo fish,kuhiran
+barulozi,the_deep_forest,mbeniwa,Barulozi,jungle,inland,kuhiran,,timber indigo,kuhiran
+obombawa,the_deep_forest,mbeniwa,Obombawa,jungle,coast,kuhiran,,timber,kuhiran
+urule,the_deep_forest,tshilowa,Urule,jungle,coast,kuhiran,,,kuhiran
+lumbe,the_deep_forest,tshilowa,Lumbe,jungle,inland,kuhiran,,,kuhiran
+barukunga,the_deep_forest,tshilowa,Barukunga,jungle,coast,kuhiran,,timber sugar_cane,kuhiran
+zulori,the_deep_forest,tshilowa,Zulori,jungle,inland,kuhiran,,,kuhiran
+tshilowa,the_deep_forest,tshilowa,Tshilowa,jungle,coast,kuhiran,,sugar_cane indigo,kuhiran
+koranga,the_deep_forest,tshilowa,Koranga,jungle,inland,kuhiran,,timber,kuhiran
+ndeniri,the_deep_forest,uruniri,Ndeniri,jungle,inland,empty,,,kuhiran
+okewa,the_deep_forest,uruniri,Okewa,jungle,inland,empty,,timber sugar_cane,kuhiran
+zumbawa,the_deep_forest,uruniri,Zumbawa,jungle,inland,empty,,,kuhiran
+uruniri,the_deep_forest,uruniri,Uruniri,grassland,inland,empty,,grain,kuhiran
+kwazi,the_deep_forest,uruniri,Kwazi,grassland,inland,empty,,,kuhiran
+chilitan,the_eastern_marshes,chilitan,Chilitan,marsh,coast,wethuan,,harbour,wethuan
+ixmacalli,the_eastern_marshes,ixmacalli,Ixmacalli,steppe,coast,aukelin,,,aukelin
+zacalli,the_eastern_marshes,ixmacalli,Zacalli,desert,coast,empty,,,aukelin
+ixmatlan,the_eastern_marshes,ixmatlan,Ixmatlan,pine_forest,inland,wethuan,,grain,wethuan
+xotitepec,the_eastern_marshes,ixmatlan,Xotitepec,pine_forest,inland,wethuan,,grain,wethuan
+coalotla,the_eastern_marshes,ixmatlan,Coalotla,pine_forest,inland,wethuan,,grain,wethuan
+ixpepan,the_eastern_marshes,ixpepan,Ixpepan,pine_forest,inland,wethuan,,grain,wethuan
+chixilan,the_eastern_marshes,ixpepan,Chixilan,grassland,inland,wethuan,,,wethuan
+ixtozin,the_eastern_marshes,ixpepan,Ixtozin,pine_forest,inland,wethuan,,grain,wethuan
+malipan,the_eastern_marshes,malipan,Malipan,pine_forest,inland,wethuan,,timber,wethuan
+coachitlan,the_eastern_marshes,malipan,Coachitlan,pine_forest,inland,wethuan,,timber,wethuan
+tlalomel,the_eastern_marshes,malipan,Tlalomel,pine_forest,inland,empty,,timber,wethuan
+zaximitl,the_eastern_marshes,malipan,Zaximitl,pine_forest,inland,wethuan,,timber,wethuan
+quemel,the_eastern_marshes,malipan,Quemel,pine_forest,inland,wethuan,,timber,wethuan
+miransa,the_eastern_marshes,miransa,Miransa,marsh,coast,orlokin,,salt fish,orlokin
+kelasa,the_eastern_marshes,miransa,Kelasa,pine_forest,coast,wethuan,,,wethuan
+pazin,the_eastern_marshes,pazin,Pazin,steppe,inland,wethuan,,,wethuan
+ocohuac,the_eastern_marshes,pazin,Ocohuac,desert,coast,empty,,,wethuan
+acapetlan,the_eastern_marshes,pazin,Acapetlan,desert,coast,empty,,,wethuan
+coapezin,the_eastern_marshes,pazin,Coapezin,steppe,coast,empty,,,wethuan
+xolan,the_eastern_marshes,xolan,Xolan,steppe,coast,wethuan,,harbour,wethuan
+tzimitl,the_eastern_marshes,xolan,Tzimitl,steppe,inland,wethuan,,grain,wethuan
+coazatepec,the_eastern_marshes,xolan,Coazatepec,steppe,coast,wethuan,,grain,wethuan
+sarryn,the_far_ice,aldukut,Sarryn,tundra,coast,empty,,,hessok
+aldgadur,the_far_ice,aldukut,Aldgadur,tundra,inland,empty,,,hessok
+kergadur,the_far_ice,aldukut,Kergadur,tundra,coast,empty,,,hessok
+velmahol,the_far_ice,aldukut,Velmahol,tundra,coast,empty,,,yuldar
+velgamek,the_far_ice,aldukut,Velgamek,tundra,coast,empty,,,hessok
+aldukut,the_far_ice,aldukut,Aldukut,tundra,coast,empty,,,hessok
+khalevar,the_far_ice,tuvanar,Khalevar,tundra,coast,aukelin,,,aukelin
+jorhol,the_far_ice,tuvanar,Jorhol,tundra,coast,aukelin,,fish,aukelin
+tuvanar,the_far_ice,tuvanar,Tuvanar,tundra,coast,aukelin,,,aukelin
+iskganar,the_far_ice,velkut,Iskganar,hills,coast,empty,,fish,aukelin
+hedigai,the_far_ice,velkut,Hedigai,hills,coast,empty,,iron_ore,aukelin
+velkut,the_far_ice,velkut,Velkut,hills,coast,empty,,,aukelin
+chimahuac,the_high_wall,chimahuac,Chimahuac,pine_forest,inland,wethuan,,fiber,wethuan
+ixzin,the_high_wall,chimahuac,Ixzin,pine_forest,inland,wethuan,,iron_ore fiber,wethuan
+tzitla,the_high_wall,chimahuac,Tzitla,mountains,inland,empty,,iron_ore,wethuan
+malan,the_high_wall,chimahuac,Malan,mountains,inland,empty,,iron_ore,wethuan
+coahuac,the_high_wall,coahuac,Coahuac,pine_forest,inland,wethuan,,silver iron_ore,wethuan
+xopemel,the_high_wall,coahuac,Xopemel,pine_forest,inland,wethuan,,,wethuan
+coatozin,the_high_wall,coahuac,Coatozin,grassland,inland,wethuan,,,wethuan
+tzipan,the_high_wall,coahuac,Tzipan,mountains,inland,empty,,silver iron_ore,wethuan
+tlazatan,the_high_wall,coahuac,Tlazatan,pine_forest,inland,empty,,silver iron_ore,wethuan
+xotipan,the_high_wall,coahuac,Xotipan,mountains,inland,empty,,silver iron_ore,wethuan
+coapan,the_high_wall,coapan,Coapan,mountains,inland,empty,,silver iron_ore,wethuan
+malihuac,the_high_wall,coapan,Malihuac,pine_forest,inland,wethuan,,,wethuan
+tzichitan,the_high_wall,coapan,Tzichitan,mountains,inland,empty,,silver iron_ore,wethuan
+malolan,the_high_wall,malolan,Malolan,pine_forest,coast,wethuan,,harbour grain,wethuan
+xolizin,the_high_wall,malolan,Xolizin,grassland,inland,wethuan,,grain,wethuan
+xomel,the_high_wall,malolan,Xomel,pine_forest,inland,wethuan,,grain,wethuan
+pacalli,the_high_wall,pacalli,Pacalli,mountains,inland,wethuan,,,wethuan
+coatihuac,the_high_wall,pacalli,Coatihuac,mountains,inland,empty,,,wethuan
+malotlan,the_high_wall,pacalli,Malotlan,mountains,inland,wethuan,,,wethuan
+tlatan,the_high_wall,tlatan,Tlatan,pine_forest,coast,wethuan,,salt,wethuan
+palico,the_high_wall,tlatan,Palico,pine_forest,coast,wethuan,,,wethuan
+huezamitl,the_high_wall,tlatan,Huezamitl,pine_forest,inland,wethuan,,,wethuan
+ixchimel,the_ixchimel_steppe,ixchimel,Ixchimel,steppe,coast,yuldar,,,yuldar
+coamitl,the_ixchimel_steppe,ixchimel,Coamitl,steppe,coast,empty,,,yuldar
+zatepec,the_ixchimel_steppe,ixchimel,Zatepec,pine_forest,inland,yuldar,,,yuldar
+mahuac,the_ixchimel_steppe,mahuac,Mahuac,steppe,coast,yuldar,,,yuldar
+xolimitl,the_ixchimel_steppe,mahuac,Xolimitl,steppe,coast,empty,,,yuldar
+acatlan,the_ixchimel_steppe,mahuac,Acatlan,steppe,inland,yuldar,,,yuldar
+pachizin,the_ixchimel_steppe,pachizin,Pachizin,steppe,inland,yuldar,,iron_ore,yuldar
+telitepec,the_ixchimel_steppe,pachizin,Telitepec,desert,coast,empty,,iron_ore,yuldar
+coacapan,the_ixchimel_steppe,pachizin,Coacapan,steppe,coast,yuldar,,,yuldar
+matan,the_ixchimel_steppe,pachizin,Matan,hills,inland,empty,,iron_ore,yuldar
+techipan,the_ixchimel_steppe,techipan,Techipan,pine_forest,inland,wethuan,,,wethuan
+ocozaco,the_ixchimel_steppe,techipan,Ocozaco,mountains,inland,empty,,silver,wethuan
+acaxizin,the_ixchimel_steppe,techipan,Acaxizin,pine_forest,inland,wethuan,,silver,wethuan
+quematla,the_ixchimel_steppe,techipan,Quematla,mountains,inland,empty,,silver,wethuan
+palotepec,the_ixchimel_steppe,techipan,Palotepec,pine_forest,inland,wethuan,,,wethuan
+acapan,the_ixchimel_steppe,techipan,Acapan,pine_forest,inland,wethuan,,,wethuan
+xotlan,the_ixchimel_steppe,xotlan,Xotlan,steppe,inland,wethuan,,,wethuan
+tzimahuac,the_ixchimel_steppe,xotlan,Tzimahuac,steppe,coast,empty,,,wethuan
+coalopan,the_ixchimel_steppe,xotlan,Coalopan,pine_forest,inland,empty,,,wethuan
+acapetla,the_ixchimel_steppe,xotlan,Acapetla,steppe,coast,empty,,,wethuan
+coatitla,the_ixchimel_steppe,xotlan,Coatitla,steppe,inland,wethuan,,,wethuan
+chipeco,the_ixchimel_steppe,xotlan,Chipeco,steppe,inland,wethuan,,,wethuan
+zapepan,the_ixchimel_steppe,zapepan,Zapepan,mountains,inland,yuldar,,silver iron_ore,yuldar
+zamitl,the_ixchimel_steppe,zapepan,Zamitl,hills,inland,empty,,silver iron_ore,yuldar
+rinedai,the_ketuqir_dry_coast,eruathun,Rinedai,steppe,inland,tirrume,nine_harbours,,tirrume
+eruathun,the_ketuqir_dry_coast,eruathun,Eruathun,grassland,coast,tirrume,nine_harbours,grain fish harbour,tirrume
+idoathun,the_ketuqir_dry_coast,eruathun,Idoathun,desert,inland,tirrume,nine_harbours,,tirrume
+selnath,the_ketuqir_dry_coast,eruathun,Selnath,steppe,coast,tirrume,nine_harbours,salt,tirrume
+selulei,the_ketuqir_dry_coast,eruathun,Selulei,desert,coast,tirrume,nine_harbours,salt,tirrume
+idouthun,the_ketuqir_dry_coast,idouthun,Idouthun,steppe,coast,quillome,,,quillome
+rineqir,the_ketuqir_dry_coast,idouthun,Rineqir,steppe,coast,quillome,,,quillome
+maelamon,the_ketuqir_dry_coast,idouthun,Maelamon,steppe,coast,quillome,,salt,quillome
+erunath,the_ketuqir_dry_coast,idouthun,Erunath,steppe,inland,quillome,,salt cotton,quillome
+quennath,the_ketuqir_dry_coast,idouthun,Quennath,desert,coast,empty,,salt saltpetre,quillome
+idoordrim,the_ketuqir_dry_coast,idouthun,Idoordrim,desert,inland,quillome,,,quillome
+tamdrim,the_ketuqir_dry_coast,idouthun,Tamdrim,desert,inland,quillome,,,quillome
+eruandai,the_ketuqir_dry_coast,ketuadrim,Eruandai,mountains,inland,seorin,seora,iron_ore,seorin
+quenegar,the_ketuqir_dry_coast,ketuadrim,Quenegar,mountains,inland,seorin,seora,,seorin
+quenaqir,the_ketuqir_dry_coast,ketuadrim,Quenaqir,forest,coast,seorin,seora,,seorin
+maelinath,the_ketuqir_dry_coast,ketuadrim,Maelinath,hills,inland,seorin,seora,iron_ore wool,seorin
+tamorlei,the_ketuqir_dry_coast,ketuadrim,Tamorlei,mountains,inland,seorin,seora,,seorin
+ketuadrim,the_ketuqir_dry_coast,ketuadrim,Ketuadrim,jungle,coast,seorin,seora,timber saltpetre,seorin
+tamlei,the_ketuqir_dry_coast,ketuadrim,Tamlei,mountains,inland,seorin,seora,iron_ore,seorin
+oskgar,the_ketuqir_dry_coast,ketuangar,Oskgar,hills,inland,empty,,,tirrume
+ketuangar,the_ketuqir_dry_coast,ketuangar,Ketuangar,forest,coast,empty,,,seorin
+oskurak,the_ketuqir_dry_coast,ketuangar,Oskurak,hills,inland,empty,,,tirrume
+oskmon,the_ketuqir_dry_coast,ketuangar,Oskmon,hills,coast,empty,,,tirrume
+selorlei,the_ketuqir_dry_coast,ketuangar,Selorlei,mountains,coast,empty,,iron_ore,tirrume
+namelei,the_ketuqir_dry_coast,ketuqir,Namelei,forest,inland,dekkemu,,,dekkemu
+ringar,the_ketuqir_dry_coast,ketuqir,Ringar,grassland,coast,dekkemu,,grain cotton,dekkemu
+ketuqir,the_ketuqir_dry_coast,ketuqir,Ketuqir,grassland,inland,dekkemu,,,dekkemu
+tamethun,the_ketuqir_dry_coast,ketuqir,Tamethun,steppe,inland,dekkemu,,,dekkemu
+lirandrim,the_ketuqir_dry_coast,ketuqir,Lirandrim,grassland,inland,dekkemu,,,dekkemu
+idogar,the_ketuqir_dry_coast,ketuqir,Idogar,grassland,inland,dekkemu,,grain cotton,dekkemu
+lirrak,the_ketuqir_dry_coast,maelorrak,Lirrak,grassland,coast,tirrume,nine_harbours,cotton,tirrume
+oskorgar,the_ketuqir_dry_coast,maelorrak,Oskorgar,steppe,coast,tirrume,nine_harbours,salt,tirrume
+maelorrak,the_ketuqir_dry_coast,maelorrak,Maelorrak,grassland,inland,tirrume,nine_harbours,tobacco cotton,tirrume
+oskannath,the_ketuqir_dry_coast,maelorrak,Oskannath,steppe,coast,tirrume,nine_harbours,,tirrume
+idoanath,the_ketuqir_dry_coast,maelorrak,Idoanath,steppe,inland,tirrume,nine_harbours,,tirrume
+oskidrim,the_ketuqir_dry_coast,maelupol,Oskidrim,desert,inland,empty,,,quillome
+vorepol,the_ketuqir_dry_coast,maelupol,Vorepol,desert,coast,quillome,,fish saltpetre,quillome
+oskordai,the_ketuqir_dry_coast,maelupol,Oskordai,desert,coast,quillome,,salt saltpetre,quillome
+eruelei,the_ketuqir_dry_coast,maelupol,Eruelei,desert,inland,empty,,,quillome
+quenirak,the_ketuqir_dry_coast,maelupol,Quenirak,desert,coast,empty,,saltpetre,quillome
+maelupol,the_ketuqir_dry_coast,maelupol,Maelupol,steppe,coast,quillome,,,quillome
+maelorwen,the_ketuqir_dry_coast,nammon,Maelorwen,forest,inland,dekkemu,,,dekkemu
+nammon,the_ketuqir_dry_coast,nammon,Nammon,grassland,inland,dekkemu,,tobacco,dekkemu
+oroesung,the_ketuqir_dry_coast,nammon,Oroesung,hills,inland,dekkemu,,iron_ore,dekkemu
+ketuorthun,the_ketuqir_dry_coast,nammon,Ketuorthun,forest,inland,dekkemu,,tobacco,dekkemu
+oskthun,the_ketuqir_dry_coast,nammon,Oskthun,grassland,coast,dekkemu,,,dekkemu
+quenthun,the_ketuqir_dry_coast,nammon,Quenthun,grassland,inland,dekkemu,,cotton tobacco,dekkemu
+quenqir,the_ketuqir_dry_coast,quenqir,Quenqir,grassland,coast,tirrume,nine_harbours,harbour,tirrume
+oskupol,the_ketuqir_dry_coast,quenqir,Oskupol,steppe,coast,tirrume,nine_harbours,salt,tirrume
+ketumon,the_ketuqir_dry_coast,quenqir,Ketumon,hills,coast,tirrume,nine_harbours,wool fish,tirrume
+osklei,the_ketuqir_dry_coast,quenqir,Osklei,steppe,coast,tirrume,nine_harbours,fish,tirrume
+rinlei,the_ketuqir_dry_coast,quenqir,Rinlei,steppe,coast,tirrume,nine_harbours,,tirrume
+idoudai,the_ketuqir_dry_coast,quenqir,Idoudai,grassland,coast,tirrume,nine_harbours,,tirrume
+selirak,the_ketuqir_dry_coast,quenqir,Selirak,grassland,coast,tirrume,nine_harbours,,tirrume
+rinipol,the_ketuqir_dry_coast,rinipol,Rinipol,steppe,coast,quillome,,,quillome
+liradrim,the_ketuqir_dry_coast,rinipol,Liradrim,steppe,coast,quillome,,,quillome
+eruulei,the_ketuqir_dry_coast,rinipol,Eruulei,steppe,coast,quillome,,wool,quillome
+vorinath,the_ketuqir_dry_coast,rinipol,Vorinath,grassland,coast,quillome,,,quillome
+baruloku,the_kwalonga_shore,baruloku,Baruloku,jungle,coast,empty,,sugar_cane indigo,kurrawe
+korambe,the_kwalonga_shore,korambe,Korambe,grassland,inland,kurrawe,,grain,kurrawe
+urumbari,the_kwalonga_shore,korambe,Urumbari,jungle,inland,empty,,sugar_cane,kurrawe
+lulombe,the_kwalonga_shore,korambe,Lulombe,jungle,inland,empty,,indigo,kurrawe
+yeduwa,the_kwalonga_shore,korambe,Yeduwa,jungle,inland,empty,,,kurrawe
+urukuwa,the_kwalonga_shore,korambe,Urukuwa,grassland,inland,kurrawe,,cotton,kurrawe
+kwalonga,the_kwalonga_shore,kwalonga,Kwalonga,jungle,coast,empty,,timber indigo,kurrawe
+kosha,the_kwalonga_shore,kwalonga,Kosha,jungle,coast,empty,,timber,kurrawe
+koniti,the_kwalonga_shore,kwalonga,Koniti,jungle,coast,empty,,,kurrawe
+amakuti,the_kwalonga_shore,kwalonga,Amakuti,jungle,inland,empty,,indigo,kurrawe
+korazi,the_kwalonga_shore,kwalonga,Korazi,jungle,inland,empty,,timber,kurrawe
+obolati,the_kwalonga_shore,lumbati,Obolati,grassland,inland,kurrawe,,,kurrawe
+kwanga,the_kwalonga_shore,lumbati,Kwanga,grassland,coast,kurrawe,,grain,kurrawe
+okerambe,the_kwalonga_shore,lumbati,Okerambe,grassland,inland,kurrawe,,,kurrawe
+lumbati,the_kwalonga_shore,lumbati,Lumbati,grassland,coast,kurrawe,,tobacco,kurrawe
+kokule,the_kwalonga_shore,lurambe,Kokule,jungle,inland,empty,,,kurrawe
+baruzi,the_kwalonga_shore,lurambe,Baruzi,jungle,inland,empty,,indigo,kurrawe
+lurambe,the_kwalonga_shore,lurambe,Lurambe,grassland,inland,kurrawe,,grain,kurrawe
+amadumbe,the_kwalonga_shore,lurambe,Amadumbe,jungle,coast,empty,,sugar_cane indigo,kurrawe
+barumbawa,the_kwalonga_shore,lurambe,Barumbawa,jungle,inland,empty,,,kurrawe
+baruti,the_kwalonga_shore,ndekubo,Baruti,jungle,coast,empty,,,kurrawe
+okekuri,the_kwalonga_shore,ndekubo,Okekuri,jungle,coast,empty,,timber fish,kurrawe
+amaniri,the_kwalonga_shore,ndekubo,Amaniri,jungle,coast,empty,,fish,kurrawe
+ndekubo,the_kwalonga_shore,ndekubo,Ndekubo,jungle,inland,empty,,,kurrawe
+kokuti,the_kwalonga_shore,ndekubo,Kokuti,jungle,coast,empty,,sugar_cane indigo,kurrawe
+tshiraku,the_kwalonga_shore,ndeloti,Tshiraku,jungle,coast,empty,,,kurrawe
+koduri,the_kwalonga_shore,ndeloti,Koduri,jungle,coast,empty,,sugar_cane fish,kurrawe
+obolanga,the_kwalonga_shore,ndeloti,Obolanga,jungle,coast,empty,,,kurrawe
+ndeloti,the_kwalonga_shore,ndeloti,Ndeloti,jungle,coast,empty,,indigo,kurrawe
+barunga,the_kwalonga_shore,ndeloti,Barunga,jungle,inland,empty,,,kurrawe
+tshirabo,the_kwalonga_shore,tshirabo,Tshirabo,jungle,coast,empty,,,kurrawe
+amarasha,the_kwalonga_shore,tshirabo,Amarasha,jungle,inland,empty,,,kurrawe
+okezi,the_kwalonga_shore,tshirabo,Okezi,jungle,coast,empty,,timber fish,kuhiran
+kwaniti,the_kwalonga_shore,tshirabo,Kwaniti,jungle,inland,empty,,,kurrawe
+idouqir,the_midway_isles,idouqir,Idouqir,grassland,coast,aukelin,,grain,aukelin
+tamsung,the_midway_isles,tamsung,Tamsung,steppe,coast,aukelin,,,aukelin
+choquapee,the_northern_pinewoods,choquapee,Choquapee,pine_forest,inland,ullemat,,grain fiber,ullemat
+wesmiwin,the_northern_pinewoods,choquapee,Wesmiwin,pine_forest,inland,ullemat,,grain fiber,ullemat
+shawasett,the_northern_pinewoods,choquapee,Shawasett,pine_forest,inland,ullemat,,fiber,ullemat
+choshagan,the_northern_pinewoods,choshagan,Choshagan,pine_forest,inland,ullemat,,grain,ullemat
+shasett,the_northern_pinewoods,choshagan,Shasett,pine_forest,coast,ullemat,,grain,ullemat
+kihoya,the_northern_pinewoods,choshagan,Kihoya,pine_forest,inland,ullemat,,grain,ullemat
+mistaska,the_northern_pinewoods,mistaska,Mistaska,pine_forest,inland,ullemat,,,ullemat
+monowin,the_northern_pinewoods,mistaska,Monowin,pine_forest,inland,empty,,,ullemat
+nequon,the_northern_pinewoods,nequon,Nequon,pine_forest,inland,ullemat,,timber,ullemat
+chonetic,the_northern_pinewoods,nequon,Chonetic,pine_forest,inland,ullemat,,timber,ullemat
+tanbek,the_northern_pinewoods,nequon,Tanbek,pine_forest,inland,ullemat,,timber,ullemat
+neska,the_northern_pinewoods,neska,Neska,pine_forest,coast,ullemat,,,ullemat
+kiwagan,the_northern_pinewoods,neska,Kiwagan,pine_forest,coast,ullemat,,,ullemat
+netic,the_northern_pinewoods,netic,Netic,pine_forest,inland,ullemat,,,ullemat
+chonequon,the_northern_pinewoods,netic,Chonequon,pine_forest,coast,empty,,,ullemat
+choska,the_northern_pinewoods,netic,Choska,pine_forest,coast,empty,,,ullemat
+chowah,the_northern_pinewoods,netic,Chowah,pine_forest,inland,empty,,,ullemat
+miskeg,the_northern_pinewoods,netic,Miskeg,pine_forest,coast,ullemat,,,ullemat
+pagan,the_northern_pinewoods,netic,Pagan,pine_forest,inland,empty,,,ullemat
+choshanee,the_northern_pinewoods,netic,Choshanee,pine_forest,coast,empty,,,ullemat
+ojunopee,the_northern_pinewoods,netic,Ojunopee,pine_forest,coast,ullemat,,,ullemat
+onabek,the_northern_pinewoods,netic,Onabek,pine_forest,inland,empty,,,ullemat
+shawapee,the_northern_pinewoods,netic,Shawapee,pine_forest,inland,empty,,,ullemat
+panoke,the_northern_pinewoods,panoke,Panoke,pine_forest,inland,ullemat,,timber fish,ullemat
+chomohoya,the_northern_pinewoods,panoke,Chomohoya,pine_forest,inland,ullemat,,timber,ullemat
+otashaquon,the_northern_pinewoods,panoke,Otashaquon,pine_forest,inland,ullemat,,timber,ullemat
+wamonoke,the_northern_pinewoods,panoke,Wamonoke,pine_forest,inland,empty,,timber,ullemat
+tatic,the_northern_pinewoods,panoke,Tatic,pine_forest,inland,empty,,timber,ullemat
+skanoke,the_northern_pinewoods,skanoke,Skanoke,pine_forest,inland,ullemat,,grain,ullemat
+nipbek,the_northern_pinewoods,skanoke,Nipbek,pine_forest,inland,ullemat,,grain,ullemat
+tannoquon,the_northern_pinewoods,tannoquon,Tannoquon,marsh,coast,ullemat,,harbour grain,ullemat
+shanetic,the_northern_pinewoods,tannoquon,Shanetic,marsh,inland,ullemat,,,ullemat
+tawaquon,the_northern_pinewoods,tawaquon,Tawaquon,pine_forest,inland,ullemat,,,ullemat
+nipsett,the_northern_pinewoods,tawaquon,Nipsett,pine_forest,inland,empty,,,ullemat
+onashawah,the_northern_pinewoods,tawaquon,Onashawah,pine_forest,coast,empty,,,ullemat
+otalapee,the_northern_pinewoods,tawaquon,Otalapee,pine_forest,inland,empty,,,ullemat
+otahoya,the_northern_pinewoods,tawaquon,Otahoya,pine_forest,coast,empty,,,ullemat
+winwasett,the_northern_pinewoods,tawaquon,Winwasett,pine_forest,coast,ullemat,,,ullemat
+ojuquanee,the_northern_pinewoods,tawaquon,Ojuquanee,pine_forest,inland,empty,,,ullemat
+wanee,the_northern_pinewoods,wanee,Wanee,pine_forest,coast,ullemat,,,ullemat
+skaquabek,the_northern_pinewoods,wanee,Skaquabek,pine_forest,coast,ullemat,,,ullemat
+skabek,the_northern_pinewoods,wanee,Skabek,pine_forest,inland,ullemat,,,ullemat
+tshisha,the_okelori_uplands,mbeti,Tshisha,jungle,coast,kuhiran,,timber sugar_cane,kuhiran
+urunga,the_okelori_uplands,mbeti,Urunga,jungle,coast,kuhiran,,,kuhiran
+mbeti,the_okelori_uplands,mbeti,Mbeti,jungle,coast,kuhiran,,timber,kuhiran
+barumbe,the_okelori_uplands,mbeti,Barumbe,jungle,inland,kuhiran,,,kuhiran
+obowa,the_okelori_uplands,mbeti,Obowa,jungle,inland,kuhiran,,,kuhiran
+koloku,the_okelori_uplands,okelori,Koloku,jungle,inland,kuhiran,,timber sugar_cane,kuhiran
+zulaku,the_okelori_uplands,okelori,Zulaku,jungle,inland,kuhiran,,,kuhiran
+tshiduri,the_okelori_uplands,okelori,Tshiduri,jungle,coast,kuhiran,,fish,kuhiran
+tshinga,the_okelori_uplands,okelori,Tshinga,jungle,inland,kuhiran,,sugar_cane,kuhiran
+oborazi,the_okelori_uplands,okelori,Oborazi,jungle,coast,kuhiran,,sugar_cane fish,kuhiran
+okelori,the_okelori_uplands,okelori,Okelori,jungle,coast,kuhiran,,indigo,kuhiran
+ndeduku,the_okelori_uplands,urusha,Ndeduku,jungle,inland,kuhiran,,timber,kuhiran
+kokumbe,the_okelori_uplands,urusha,Kokumbe,jungle,inland,kuhiran,,,kuhiran
+zukuwa,the_okelori_uplands,urusha,Zukuwa,jungle,inland,kuhiran,,,kuhiran
+urusha,the_okelori_uplands,urusha,Urusha,jungle,inland,kuhiran,,,kuhiran
+obole,the_okelori_uplands,urusha,Obole,jungle,inland,kuhiran,,timber indigo,kuhiran
+baruri,the_okelori_uplands,yenile,Baruri,hills,inland,engatu,,,engatu
+barulati,the_okelori_uplands,yenile,Barulati,hills,inland,engatu,,,engatu
+zulozi,the_okelori_uplands,yenile,Zulozi,jungle,inland,engatu,,timber,engatu
+zudule,the_okelori_uplands,yenile,Zudule,jungle,inland,engatu,,sugar_cane indigo,engatu
+barule,the_okelori_uplands,yenile,Barule,hills,inland,engatu,,wool,engatu
+yenile,the_okelori_uplands,yenile,Yenile,jungle,inland,engatu,,sugar_cane,engatu
+zumbambe,the_okelori_uplands,zumbambe,Zumbambe,jungle,inland,kuhiran,,sugar_cane,kuhiran
+koniku,the_okelori_uplands,zumbambe,Koniku,jungle,inland,kuhiran,,,kuhiran
+yenga,the_okelori_uplands,zumbambe,Yenga,jungle,inland,kuhiran,,,kuhiran
+urulabo,the_okelori_uplands,zumbambe,Urulabo,jungle,inland,kuhiran,,indigo,kuhiran
+mbedunga,the_okelori_uplands,zumbambe,Mbedunga,jungle,inland,kuhiran,,,kuhiran
+kwari,the_okelori_uplands,zumbambe,Kwari,jungle,coast,kuhiran,,,kuhiran
+tamanmon,the_oskandrim_isles,oskandrim,Tamanmon,jungle,inland,empty,,,kuhiran
+selansung,the_quenanlei_range,erudrim,Selansung,pine_forest,coast,tushevan,,,tushevan
+erudrim,the_quenanlei_range,erudrim,Erudrim,grassland,inland,tushevan,,,tushevan
+namigar,the_quenanlei_range,erudrim,Namigar,forest,coast,tushevan,,,tushevan
+maelpol,the_quenanlei_range,erudrim,Maelpol,forest,coast,tushevan,,,tushevan
+quenepol,the_quenanlei_range,erudrim,Quenepol,forest,inland,tushevan,,,tushevan
+selanrak,the_quenanlei_range,idoepol,Selanrak,hills,inland,seorin,seora,iron_ore,seorin
+rinadai,the_quenanlei_range,idoepol,Rinadai,forest,coast,seorin,seora,fiber,seorin
+oroorqir,the_quenanlei_range,idoepol,Oroorqir,forest,inland,seorin,seora,,seorin
+idoapol,the_quenanlei_range,idoepol,Idoapol,forest,coast,seorin,seora,timber tobacco salt,seorin
+tamenath,the_quenanlei_range,idoepol,Tamenath,hills,inland,seorin,seora,,seorin
+idoepol,the_quenanlei_range,idoepol,Idoepol,forest,coast,seorin,seora,timber harbour,seorin
+voralei,the_quenanlei_range,ketudrim,Voralei,grassland,inland,zegwen,zegwa,tobacco wool,zegwen
+oronath,the_quenanlei_range,ketudrim,Oronath,forest,inland,zegwen,zegwa,,zegwen
+idoupol,the_quenanlei_range,ketudrim,Idoupol,grassland,inland,zegwen,zegwa,,zegwen
+erurak,the_quenanlei_range,ketudrim,Erurak,grassland,inland,zegwen,zegwa,,zegwen
+ketudrim,the_quenanlei_range,ketudrim,Ketudrim,forest,inland,zegwen,zegwa,,zegwen
+haurak,the_quenanlei_range,ketudrim,Haurak,forest,inland,zegwen,zegwa,,zegwen
+maelrak,the_quenanlei_range,lirnath,Maelrak,grassland,inland,tushevan,,grain cotton,tushevan
+eruesung,the_quenanlei_range,lirnath,Eruesung,grassland,inland,tushevan,,,tushevan
+tampol,the_quenanlei_range,lirnath,Tampol,grassland,inland,tushevan,,,tushevan
+rinethun,the_quenanlei_range,lirnath,Rinethun,grassland,inland,tushevan,,,tushevan
+erugar,the_quenanlei_range,lirnath,Erugar,grassland,inland,tushevan,,cotton,tushevan
+lirnath,the_quenanlei_range,lirnath,Lirnath,forest,inland,tushevan,,,tushevan
+oskewen,the_quenanlei_range,oskewen,Oskewen,grassland,inland,tushevan,,,tushevan
+maelewen,the_quenanlei_range,oskewen,Maelewen,forest,inland,tushevan,,timber,tushevan
+rinarak,the_quenanlei_range,oskewen,Rinarak,grassland,inland,tushevan,,,tushevan
+namlei,the_quenanlei_range,oskewen,Namlei,grassland,inland,tushevan,,,tushevan
+lirorsung,the_quenanlei_range,oskewen,Lirorsung,forest,inland,tushevan,,timber,tushevan
+selormon,the_quenanlei_range,quenanlei,Selormon,pine_forest,coast,tushevan,,timber,tushevan
+eruorgar,the_quenanlei_range,quenanlei,Eruorgar,pine_forest,coast,tushevan,,,tushevan
+namesung,the_quenanlei_range,quenanlei,Namesung,pine_forest,inland,tushevan,,timber,tushevan
+quenanlei,the_quenanlei_range,quenanlei,Quenanlei,pine_forest,coast,tushevan,,,tushevan
+namgar,the_quenanlei_range,quenanlei,Namgar,pine_forest,inland,tushevan,,,tushevan
+maelanmon,the_quenanlei_range,quendrim,Maelanmon,mountains,inland,seorin,seora,,seorin
+idoimon,the_quenanlei_range,quendrim,Idoimon,mountains,inland,seorin,seora,iron_ore,seorin
+quendrim,the_quenanlei_range,quendrim,Quendrim,forest,coast,seorin,seora,tobacco fiber,seorin
+ketudai,the_quenanlei_range,quendrim,Ketudai,hills,inland,seorin,seora,,seorin
+rinwen,the_quenanlei_range,quendrim,Rinwen,mountains,inland,seorin,seora,,seorin
+quenidai,the_quenanlei_range,quendrim,Quenidai,forest,coast,seorin,seora,tobacco fiber,seorin
+maelnath,the_quenanlei_range,rinanwen,Maelnath,pine_forest,coast,tushevan,,fish,tushevan
+rinanwen,the_quenanlei_range,rinanwen,Rinanwen,pine_forest,coast,tushevan,,fish,tushevan
+oskorsung,the_quenanlei_range,rinanwen,Oskorsung,pine_forest,inland,tushevan,,,tushevan
+tamqir,the_quenanlei_range,rinanwen,Tamqir,pine_forest,inland,tushevan,,,tushevan
+vorandai,the_quenanlei_range,vorandai,Vorandai,forest,coast,seorin,seora,fish,seorin
+tamormon,the_quenanlei_range,vorandai,Tamormon,forest,inland,seorin,seora,,seorin
+oskimon,the_quenanlei_range,vorandai,Oskimon,forest,coast,seorin,seora,tobacco,seorin
+oroawen,the_quenanlei_range,vorandai,Oroawen,forest,inland,seorin,seora,,seorin
+quenedrim,the_quenanlei_range,vorandai,Quenedrim,forest,inland,seorin,seora,,seorin
+quengar,the_quenanlei_range,vorandai,Quengar,hills,coast,seorin,seora,wool,seorin
+vordrim,the_quenanlei_range,vorelei,Vordrim,grassland,inland,tushevan,,grain,tushevan
+ketuirak,the_quenanlei_range,vorelei,Ketuirak,forest,inland,tushevan,,timber,tushevan
+vorelei,the_quenanlei_range,vorelei,Vorelei,grassland,inland,tushevan,,grain,tushevan
+orodrim,the_quenanlei_range,vorelei,Orodrim,grassland,inland,tushevan,,,tushevan
+oskisung,the_quenanlei_range,vorelei,Oskisung,grassland,inland,tushevan,,,tushevan
+chumabamba,the_southern_cape,chumabamba,Chumabamba,grassland,coast,ombarel,,wool cotton,ombarel
+quinahu,the_southern_cape,chumabamba,Quinahu,jungle,coast,ombarel,,wool cotton,ombarel
+quirahua,the_southern_cape,chumabamba,Quirahua,jungle,coast,ombarel,,wool cotton,ombarel
+damilun,the_southern_cape,damilun,Damilun,grassland,inland,ombarel,,grain,ombarel
+malador,the_southern_cape,damilun,Malador,grassland,inland,ombarel,,grain,ombarel
+karavesh,the_southern_cape,karavesh,Karavesh,jungle,inland,ombarel,,grain indigo,ombarel
+maramira,the_southern_cape,karavesh,Maramira,grassland,inland,ombarel,,grain indigo,ombarel
+jashakar,the_southern_cape,karavesh,Jashakar,grassland,inland,ombarel,,grain indigo,ombarel
+raath,the_southern_cape,raath,Raath,jungle,inland,empty,,sugar_cane cotton,ombarel
+dathesari,the_southern_cape,raath,Dathesari,jungle,inland,ombarel,,sugar_cane cotton,ombarel
+javepur,the_southern_cape,raath,Javepur,jungle,coast,ombarel,,sugar_cane cotton,ombarel
+sashan,the_southern_cape,sashan,Sashan,steppe,coast,empty,,,ombarel
+tyroath,the_southern_cape,tyroath,Tyroath,jungle,inland,ombarel,,silver sugar_cane,ombarel
+sumipur,the_southern_cape,tyroath,Sumipur,mountains,inland,ombarel,,silver sugar_cane,ombarel
+suath,the_southern_cape,tyroath,Suath,jungle,coast,ombarel,,sugar_cane,ombarel
+vekar,the_southern_cape,vekar,Vekar,jungle,inland,ombarel,,grain sugar_cane,ombarel
+masari,the_southern_cape,vekar,Masari,jungle,inland,ombarel,,grain sugar_cane,ombarel
+yahua,the_southern_cape,yahua,Yahua,grassland,coast,ombarel,,tobacco cotton,ombarel
+yapamarca,the_southern_cape,yapamarca,Yapamarca,jungle,inland,ombarel,,sugar_cane indigo,ombarel
+urunapata,the_southern_cape,yapamarca,Urunapata,jungle,coast,ombarel,,sugar_cane indigo,ombarel
+lulambe,the_urumbati_cape,lulambe,Lulambe,grassland,coast,samberu,samber,fish,samberu
+lukuri,the_urumbati_cape,lulambe,Lukuri,jungle,coast,samberu,samber,,samberu
+kwale,the_urumbati_cape,lulambe,Kwale,jungle,coast,samberu,samber,timber sugar_cane,samberu
+yesha,the_urumbati_cape,lulambe,Yesha,jungle,coast,samberu,samber,sugar_cane,samberu
+tshilaku,the_urumbati_cape,lulambe,Tshilaku,jungle,inland,samberu,samber,indigo,samberu
+tshiniti,the_urumbati_cape,lulambe,Tshiniti,jungle,coast,samberu,samber,,samberu
+tshiwa,the_urumbati_cape,urukuti,Tshiwa,jungle,inland,kuhiran,,,kuhiran
+kwalawa,the_urumbati_cape,urukuti,Kwalawa,jungle,coast,kuhiran,,indigo,kuhiran
+obodusha,the_urumbati_cape,urukuti,Obodusha,jungle,inland,kuhiran,,indigo,kuhiran
+mbekusha,the_urumbati_cape,urukuti,Mbekusha,jungle,coast,kuhiran,,,kuhiran
+kwambe,the_urumbati_cape,urukuti,Kwambe,jungle,inland,kuhiran,,timber sugar_cane,kuhiran
+okembe,the_urumbati_cape,urukuti,Okembe,jungle,coast,kuhiran,,timber,kuhiran
+urukuti,the_urumbati_cape,urukuti,Urukuti,jungle,inland,kuhiran,,,kuhiran
+ndembari,the_urumbati_cape,urukuti,Ndembari,jungle,coast,kuhiran,,,kuhiran
+urumbati,the_urumbati_cape,urumbati,Urumbati,grassland,coast,samberu,samber,harbour,samberu
+mbekuzi,the_urumbati_cape,urumbati,Mbekuzi,grassland,coast,samberu,samber,tobacco cotton,samberu
+nderi,the_urumbati_cape,urumbati,Nderi,jungle,coast,samberu,samber,,samberu
+nderari,the_urumbati_cape,urumbati,Nderari,jungle,coast,samberu,samber,indigo,samberu
+mbele,the_urumbati_cape,uruzi,Mbele,jungle,coast,kuhiran,,sugar_cane fish,kuhiran
+urumbe,the_urumbati_cape,uruzi,Urumbe,jungle,coast,kuhiran,,sugar_cane,kuhiran
+ndebo,the_urumbati_cape,uruzi,Ndebo,jungle,inland,kuhiran,,,kuhiran
+uruzi,the_urumbati_cape,uruzi,Uruzi,jungle,inland,kuhiran,,,kuhiran
+lusha,the_urumbati_cape,uruzi,Lusha,jungle,inland,kuhiran,,indigo,kuhiran
+zukule,the_urumbati_cape,uruzi,Zukule,jungle,inland,kuhiran,,,kuhiran
+harivesh,the_vedor_range,harivesh,Harivesh,jungle,coast,ombarel,,fish,ombarel
+nethesari,the_vedor_range,harivesh,Nethesari,grassland,coast,ombarel,,fish,ombarel
+mapur,the_vedor_range,mapur,Mapur,jungle,coast,ombarel,,cotton,ombarel
+belvesh,the_vedor_range,mapur,Belvesh,jungle,inland,ombarel,,sugar_cane cotton,ombarel
+nidegar,the_vedor_range,mapur,Nidegar,grassland,coast,ombarel,,sugar_cane cotton,ombarel
+sumiath,the_vedor_range,sumiath,Sumiath,jungle,inland,ombarel,,indigo cotton,ombarel
+valador,the_vedor_range,sumiath,Valador,jungle,inland,ombarel,,indigo cotton,ombarel
+vemivel,the_vedor_range,vemivel,Vemivel,jungle,coast,ombarel,,harbour,ombarel
+damiath,the_vedor_range,vemivel,Damiath,mountains,inland,ombarel,,silver,ombarel
+tshilanga,the_zurati_forest,tshilanga,Tshilanga,jungle,coast,engatu,,,engatu
+amaku,the_zurati_forest,tshilanga,Amaku,jungle,inland,engatu,,indigo,engatu
+tshibo,the_zurati_forest,tshilanga,Tshibo,jungle,coast,engatu,,fish,engatu
+obolaku,the_zurati_forest,tshilanga,Obolaku,mountains,inland,engatu,,,engatu
+obolari,the_zurati_forest,tshilanga,Obolari,jungle,coast,engatu,,timber sugar_cane,engatu
+amasha,the_zurati_forest,tshilanga,Amasha,hills,inland,engatu,,wool,engatu
+tshilosha,the_zurati_forest,yekunga,Tshilosha,grassland,coast,engatu,,cotton,engatu
+okekuzi,the_zurati_forest,yekunga,Okekuzi,jungle,coast,engatu,,indigo,engatu
+obosha,the_zurati_forest,yekunga,Obosha,jungle,coast,engatu,,,engatu
+yekunga,the_zurati_forest,yekunga,Yekunga,jungle,inland,engatu,,sugar_cane indigo,engatu
+zulombe,the_zurati_forest,yekunga,Zulombe,jungle,coast,engatu,,sugar_cane,engatu
+nderasha,the_zurati_forest,zurati,Nderasha,grassland,coast,engatu,,,engatu
+obokusha,the_zurati_forest,zurati,Obokusha,jungle,coast,engatu,,timber,engatu
+ndelozi,the_zurati_forest,zurati,Ndelozi,jungle,coast,engatu,,timber fish,engatu
+zurati,the_zurati_forest,zurati,Zurati,grassland,coast,engatu,,grain fish,engatu
+iskdur,velduria,khalikut,Iskdur,tundra,coast,empty,,,yuldar
+khalagai,velduria,khalikut,Khalagai,tundra,coast,yuldar,,,yuldar
+murgai,velduria,khalikut,Murgai,tundra,coast,empty,,,yuldar
+mursul,velduria,khalikut,Mursul,tundra,coast,yuldar,,,yuldar
+khalikut,velduria,khalikut,Khalikut,tundra,inland,yuldar,,,yuldar
+hedekut,velduria,khalikut,Hedekut,tundra,coast,empty,,,yuldar
+murvar,velduria,khalikut,Murvar,tundra,coast,yuldar,,fish,yuldar
+hedsul,velduria,khalikut,Hedsul,tundra,coast,empty,,fish,yuldar
+hedryn,velduria,khalikut,Hedryn,tundra,coast,empty,,fish,yuldar
+olengai,velduria,veldurhavn,Olengai,tundra,coast,hessok,,fish,hessok
+veldurhavn,velduria,veldurhavn,Veldurhavn,tundra,coast,hessok,,harbour fish,hessok
+khaliryn,velduria,veldurhavn,Khaliryn,tundra,inland,hessok,,,hessok
+yasvar,velduria,veldurhavn,Yasvar,tundra,inland,hessok,,,hessok
+aldryn,velduria,veldurhavn,Aldryn,tundra,inland,hessok,,,hessok
+kernar,velduria,veldurhavn,Kernar,mountains,inland,empty,,,hessok
+olenamek,velduria,veldurhavn,Olenamek,tundra,inland,hessok,,,hessok
+khalkut,velduria,veldurhavn,Khalkut,tundra,coast,hessok,,,hessok
+khaluryn,velduria,veltei,Khaluryn,mountains,inland,yuldar,,silver,yuldar
+veltei,velduria,veltei,Veltei,hills,coast,yuldar,,,yuldar
+sarhol,velduria,veltei,Sarhol,hills,inland,yuldar,,iron_ore,yuldar
+murhol,velduria,veltei,Murhol,tundra,coast,empty,,,yuldar
+iskmek,velduria,veltei,Iskmek,tundra,coast,yuldar,,,yuldar
+yasugai,velduria,veltei,Yasugai,tundra,coast,yuldar,,,yuldar
