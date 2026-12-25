@@ -121,6 +121,7 @@ static func causes(state: GameState, context: Dictionary, pop: Pop) -> Dictionar
 		result[cause] = faith[cause] * (rules.headmen_faith if own_headmen else 1.0)
 	result.merge(ClerisyMechanic.militancy(state, country, pop))
 	result.merge(LawEffectMechanic.militancy(state, context, pop))
+	result.merge(ClientTypeMechanic.militancy(state, context, pop))
 	if not country.embraced.is_empty():
 		result.merge(InstitutionMechanic.militancy(state, country, pop))
 	var aware: float = pop.consciousness - state.revolt_rules.rules.no_say_above
@@ -343,6 +344,7 @@ static func escape(state: GameState, pop: Pop, people: float, from: Province, to
 		var group := state.add_pop(pop.culture, pop.genes, pop.pop_class, from.id, 0.0)
 		pop.split_off(people, group)
 		pop = group
+	to.freed += pop.size
 	MigrationMechanic.move(state, pop, from, to)   ## Reaching free ground makes them free.
 
 

@@ -219,7 +219,7 @@ static func help_in_attack(state: GameState, country: String, target: String) ->
 		var bound := pacts_between(state, friend, target).any(func(pact: Dictionary) -> bool: return state.diplomacy_rules.pacts[pact.kind].get("no_attack", false))
 		if friend != state.player and not bound and WarMechanic.wars_of(state, friend).is_empty() and WarMechanic.truce_months(state, friend, target) == 0:
 			sum += WarRulerMechanic.power(state, friend) * 0.5
-	for friend in SubjectMechanic.loyal(state, country, target):
+	for friend in SubjectMechanic.loyal(state, country, target, true):
 		sum += WarRulerMechanic.power(state, friend)
 	return sum
 
@@ -447,7 +447,7 @@ static func war_began(state: GameState, war: Dictionary) -> void:
 						end_pact(state, pact)
 						_tell_both(state, pact, "%s has ended its alliance with %s over the broken truce." % [state.countries[friend].name, state.countries[attacker].name])
 	for leader: String in [war.attacker, war.defender]:   ## Protectorates follow without being asked.
-		for friend in SubjectMechanic.loyal(state, leader):
+		for friend in SubjectMechanic.loyal(state, leader, WarMechanic.foe(war, leader), leader == war.attacker):
 			if WarMechanic.side_of(war, friend) == "" and WarMechanic.wars_of(state, friend).is_empty() and call_problem(state, war, leader, friend) == "":
 				WarMechanic.join(state, war, friend, WarMechanic.side_of(war, leader))
 	for friend in defenders(state, war.defender, attacker):

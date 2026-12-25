@@ -477,14 +477,10 @@ static func _make_home_goods(state: GameState, market: Market) -> void:
 
 
 static func _pay_merchants(state: GameState, country: Country) -> void:
-	## The merchants of a market share what its cargoes earned, whatever nation they belong to.
 	var each := {}   ## Market center -> coins for one merchant.
 	for province in country.provinces:
 		if not each.has(province.market):
-			var people := 0.0
-			for other in state.market_at(province).provinces:
-				people += other.people_in("merchants")
-			each[province.market] = state.market_at(province).merchant_income / maxf(people, 1.0)
+			each[province.market] = TradeMechanic.each_earns(state.market_at(province)) * country.trade.get("kept", 1.0)
 		for pop in province.pops:
 			if pop.pop_class == "merchants":
 				pop.income += each[province.market]

@@ -23,13 +23,25 @@ static func run(state: GameState) -> void:
 		_close_book(state, state.markets[id], books[id])
 	_name_partners(state, books)
 	for country: Country in state.countries.values():
+		if country.trade.earned > 0.0:
+			country.trade.kept = ClientTypeMechanic.trade_share(state, country, country.trade.earned) / country.trade.earned
+		else:
+			ClientTypeMechanic.trade_share(state, country, 0.0)
 		if country.homeland:
 			_remember_homeland(state, country, books)
 
 
 static func no_trade() -> Dictionary:
-	## What a country's merchants earned last month, and the cargoes that stayed behind.
-	return {"earned": 0.0, "missed": 0.0}
+	## What a country's merchants earned last month, the share of it they keep, and the cargoes that stayed behind.
+	return {"earned": 0.0, "kept": 1.0, "missed": 0.0}
+
+
+static func each_earns(market: Market) -> float:
+	## The merchants of a market share what its cargoes earned, whatever nation they belong to. Coins for one of them.
+	var people := 0.0
+	for province in market.provinces:
+		people += province.people_in("merchants")
+	return market.merchant_income / maxf(people, 1.0)
 
 
 # --- Before trading ---

@@ -280,7 +280,7 @@ static func _finish(state: GameState, country: Country, province: Province, clai
 			UnrestMechanic.stir(pop, state.claims_rules.welcome.uninvited_anger * minf(1.0, squatters / state.claims_rules.welcome.uninvited_full_at))
 	SettlingMechanic.forget(province)
 	state.give_province(province, country.id)
-	_bring_food(state, country, province)
+	bring_food(state, country, province)
 	if claim.terms == "treaty":
 		TreatyMechanic.sign_treaty(state, province, people)
 	if claim.terms == "seizure" or said == "refuse":
@@ -296,7 +296,7 @@ static func _finish(state: GameState, country: Country, province: Province, clai
 			stop(state, state.countries[id])
 
 
-static func _bring_food(state: GameState, country: Country, province: Province) -> void:
+static func bring_food(state: GameState, country: Country, province: Province) -> void:
 	## They lived off the land until now, so they have their own food until the next harvest.
 	var each := 0.0
 	for tier: String in MarketMechanic.TIERS:
