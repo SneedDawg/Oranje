@@ -77,7 +77,7 @@ static func support(state: GameState, country: Country) -> Dictionary:
 			others += posts[source]
 	var print := ResearchMechanic.has_print(state, country)
 	var times: float = 1.0 if print else numbers.no_print
-	var teachers: float = posts.state * (1.0 - state.research_rules.work[country.scholars].inquire)
+	var teachers: float = HealthMechanic.scholars(state, country) * (1.0 - state.research_rules.work[country.scholars].inquire)
 	var schooled: float = numbers.public_schooling if country.embraced.has(state.research_rules.points.schooling) else 1.0
 	return {"Church, patrons and fees": others / people * 100.0 * numbers.posts * times,
 		"Teachers the state pays": teachers / people * 100.0 * numbers.state_posts * schooled * times}
