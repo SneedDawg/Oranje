@@ -232,6 +232,9 @@ All the numbers are in `claims.json`.
 - Each province looks for an easier market once a year and changes if the way is at least 10 days shorter. The trade law can hold it in its own nation's markets, see "Trade laws, buildings and new centers".
 - Whoever holds the province of a center owns it, and collects its dues and tariffs. A nation without a center collects none.
 - An **embargo** shuts provinces out of the other nation's markets from the next month. They go to the best market still open to them. If none gives more than 30% access, the largest town among them opens a local market, which closes once a better one has been open to it for a year. War alone does not stop trade.
+- **Comforts:** once people have everything on the list of their class, they spend `comforts_share` of what is left on comforts, and savings above `savings_months` as well. Each comfort gets a fixed share of that money (`comforts` in `classes.json`), so half the price sells twice as much. People hold back from goods above their base price, and buy none as a comfort at `comforts_stop_at` times that price. The habit grows over the first `comforts_grow_months` of a game. Soldiers and enslaved people buy none. The numbers are under `market` in `rules.json`.
+- **Living standard:** up to 1.0 it is income divided by the cost of the list. Above 1.0 it counts how many comforts the rest can buy, so cheap sugar raises it and dear sugar lowers it.
+- **Lowest prices:** no good falls below `lowest_price` times its base price. Once the owner of a market center has embraced the factory system, manufactured, artisan and luxury goods there can fall to `lowest_price_made`, except fuel. Before that, craftsmen would earn too little to live on.
 - The army buys in the market where it stands, and the government in the market of the capital.
 - The **Markets** map mode shows the areas, paler where access is poor. The **Market** tab has a page for every market.
 

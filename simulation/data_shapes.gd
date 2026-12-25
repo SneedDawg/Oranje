@@ -24,7 +24,7 @@ const ENTRIES := {
 		"opened_by?": "text", "deepens?": "text", "times?": "whole 1", "field_limit?": "yes_no", "state_only?": "yes_no"}},
 	"methods.json": {"trades": {"machines?": "text", "output?": "amounts"}},
 	"classes.json": {"classes": {"name": "text", "color": "color", "awareness": "number 0", "rank": "whole -1", "can_serve": "yes_no", "can_become": "texts",
-		"needs": "object", "home_goods?": "amounts", "owned?": "yes_no", "births?": "number 0", "measured_by?": "text"}},
+		"needs": "object", "comforts?": "amounts", "home_goods?": "amounts", "owned?": "yes_no", "births?": "number 0", "measured_by?": "text"}},
 	"cultures.json": {
 		"families": {"name": "text", "distance": "number 0 1", "about": "text", "within?": "text"},
 		"cultures": {"name": "text", "name_start": "text", "name_end": "text", "family": "text", "color": "color", "genes": "text", "varies": "object",
