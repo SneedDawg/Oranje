@@ -9,6 +9,7 @@ var map_name: String
 var style := "colonizer"       ## colonizer or native. For the map only.
 var ruler := ""                ## How the computer runs it. See data/rulers.json.
 var color: Color
+var farm_wages_paid := 1.0  ## Share of the wages on state farms that the treasury could pay last month.
 var treasury: float
 var counts := {}                 ## Births, deaths and moves so far this month. See RecordsMechanic.
 var movement := no_movement()    ## This year's newcomers and leavers. See MigrationMechanic.note_movement.

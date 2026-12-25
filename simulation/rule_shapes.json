@@ -828,6 +828,12 @@
 		"cut": {
 			"anger": "number",
 			"months": "number"
+		},
+		"state_farms": {
+			"wage_living": "number",
+			"most_levels": "number",
+			"rulers_feed_below": "number",
+			"rulers_dear_above": "number"
 		}
 	},
 	"fuel.json": {
@@ -1320,9 +1326,9 @@
 			"appeal_range": "list"
 		},
 		"class_change": {
-			"back_to_land_monthly": "number",
 			"chance_yearly": "number",
 			"max_chance_yearly": "number",
+			"back_to_land_monthly": "number",
 			"must_be_better_by": "number"
 		},
 		"contact": {
@@ -1568,7 +1574,9 @@
 			"land_cost": "number",
 			"land_days": "number",
 			"works_cost": "number",
-			"works_days": "number"
+			"works_days": "number",
+			"state_cost": "number",
+			"state_days": "number"
 		},
 		"armies": {
 			"men": "number",

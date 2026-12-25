@@ -34,6 +34,7 @@ static func pay_country(state: GameState, id: String) -> void:
 		province.rent_due = 0.0
 	OwnersMechanic.pay_rents(state, country, rents)
 	WorksOwnerMechanic.pay(state, country)
+	StateFarmMechanic.pay(state, country)
 	SlaveryMechanic.settle_estates(state, country)
 	StateSlaveryMechanic.settle(state, country)
 	_pay_merchants(state, country)
@@ -104,7 +105,9 @@ static func pay_here(state: GameState, province: Province, offer: Dictionary) ->
 	var kept := 1.0 - OwnersMechanic.rent_share(state, province)
 	for job: String in state.jobs:
 		var entry: Dictionary = state.jobs[job]
-		if entry.makes == "grain":
+		if entry.building == "state":
+			result[job] = StateFarmMechanic.wage(state, province, needs_here(state, province, offer, entry["class"])) if province.slots.has(job) else 0.0
+		elif entry.makes == "grain":
 			result[job] = pay_for(state, province, job)
 		elif not suits(entry, province):
 			result[job] = 0.0
@@ -159,6 +162,8 @@ static func _fill(free: Dictionary, crops: Dictionary, where: String, people: fl
 static func pay_for(state: GameState, province: Province, job: String, price_factor := 1.0) -> float:
 	## Expected monthly pay for one worker at today's prices, before tax. price_factor: see before_method.
 	var entry: Dictionary = state.jobs[job]
+	if entry.building == "state":
+		return StateFarmMechanic.wage(state, province, MarketMechanic.needs_at(state, province, entry["class"])) if province.slots.has(job) else 0.0
 	var market := state.market_at(province)
 	if not is_open(state, state.countries[province.owner], entry) or not suits(entry, province):
 		return 0.0
@@ -475,6 +480,10 @@ static func _produce(state: GameState, market: Market, shares: Dictionary) -> vo
 			for province in provinces:
 				province.grain_labour += workers[province]
 			continue
+		if entry.building == "state":   ## Paid by the treasury, and harvested once a year like any other grain.
+			for province in provinces:
+				province.farm_labour += workers[province]
+			continue
 		if total <= 0.0:
 			market.input_supply[job] = _running(market, entry, state.rules.pops.normal_size)
 			_ask_for_inputs(state, market, entry, provinces.any(func(place: Province) -> bool: return place.slots.get(entry.get("deepens", site(state, job)), 0) > 0 and is_open(state, state.countries[place.owner], entry)))
@@ -537,7 +546,8 @@ static func _pay_grain_farmers(state: GameState, market: Market, shares: Diction
 		province.last_bread_sales = province.bread_sales
 		province.bread_sales = 0.0
 		market.note_seller(province.owner, sales + province.last_bread_sales)
-		_share_out(state, province, "grain_farm", sales * maxf(0.0, 1.0 - carried) + province.last_bread_sales, work, farmers, shares)
+		var earned := StateFarmMechanic.take_sales(state, province, sales * maxf(0.0, 1.0 - carried) + province.last_bread_sales)
+		_share_out(state, province, "grain_farm", earned, work, farmers, shares)
 
 
 static func _share_out(state: GameState, province: Province, job: String, money: float, workers: float, hands: Array, shares: Dictionary) -> void:

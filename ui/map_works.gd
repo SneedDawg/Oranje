@@ -89,6 +89,8 @@ func _kind_of_building(building: Dictionary) -> String:
 	var job: Dictionary = state.jobs[building.job]
 	if job.makes in FIELDS:
 		return "clearing"
+	if job.building == "state":
+		return "clearing"
 	return "digging" if job.building == "land" and job.makes not in SHORES else "build"
 
 
