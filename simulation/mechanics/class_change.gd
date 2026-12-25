@@ -27,6 +27,8 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 			if best == "" or not SlaveryMechanic.people_of(state, pop).is_empty():
 				continue   ## Gentry who own people stay gentry.
 			var openness: float = state.countries[province.owner].effect("become_" + best) * state.countries[province.owner].effect("change_class")
+			if state.classes[best].rank > state.classes[pop.pop_class].rank:
+				openness *= state.countries[province.owner].effect("rise_" + pop.pop_class)
 			var chance: float = openness * min(rules.max_chance_yearly, rules.chance_yearly * best_gap) / 12.0
 			if state.rng.randf() < chance:
 				if best == ClerisyMechanic.CLASS:

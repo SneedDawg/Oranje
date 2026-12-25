@@ -97,7 +97,7 @@ static func set_out(state: GameState, plan: Dictionary, first := 0, last := 1 <<
 								best = there
 			if best == "":
 				continue
-			var chance: float = min(rules.max_chance_yearly, rules.chance_yearly * best_gap) / 12.0
+			var chance: float = min(rules.max_chance_yearly, rules.chance_yearly * best_gap) / 12.0 * country.effect("move")
 			if pop.pop_class == "farmers":
 				chance *= country.effect("farmers_move")
 			if state.rng.randf() < chance:
@@ -263,6 +263,7 @@ static func move(state: GameState, pop: Pop, from: Province, to: Province) -> vo
 	## The one place where a civilian pop changes province. Everyone a pop owns moves with it.
 	var owned := SlaveryMechanic.people_of(state, pop)
 	RecordsMechanic.count_move(state, from, to, pop.size)
+	var lived_with: Dictionary = state.held.get(from.area, {})
 	from.pops.erase(pop)
 	pop.province = to.id
 	pop.job = ""
@@ -270,6 +271,8 @@ static func move(state: GameState, pop: Pop, from: Province, to: Province) -> vo
 	pop.veteran = false
 	pop.revolt = 0
 	to.pops.append(pop)
+	if from.area != to.area:
+		InstitutionMechanic.bring(state, pop.size, to, lived_with)
 	for other in owned:
 		move(state, other, from, to)
 	if SlaveryMechanic.is_owned(state, pop) and not SlaveryMechanic.is_allowed_in(state, to):

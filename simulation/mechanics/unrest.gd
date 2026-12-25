@@ -120,6 +120,9 @@ static func causes(state: GameState, context: Dictionary, pop: Pop) -> Dictionar
 	for cause: String in faith:   ## Under their own headmen a village keeps its old worship.
 		result[cause] = faith[cause] * (rules.headmen_faith if own_headmen else 1.0)
 	result.merge(ClerisyMechanic.militancy(state, country, pop))
+	result.merge(LawEffectMechanic.militancy(state, context, pop))
+	if not country.embraced.is_empty():
+		result.merge(InstitutionMechanic.militancy(state, country, pop))
 	var aware: float = pop.consciousness - state.revolt_rules.rules.no_say_above
 	if aware > 0.0 and not AssemblyMechanic.has_seat(state, country, pop.pop_class):
 		result["No say in government"] = aware * state.revolt_rules.rules.no_say
@@ -223,7 +226,7 @@ static func awareness(state: GameState, pop: Pop, town: float, free_land_nearby:
 	## The consciousness a pop would settle at.
 	var rules: Dictionary = state.rules.unrest
 	var level: float = state.classes[pop.pop_class].get("awareness", 1.0) + town * rules.town_awareness
-	level += ClerisyMechanic.awareness(state, pop)
+	level += ClerisyMechanic.awareness(state, pop) + LawEffectMechanic.awareness(state, pop)
 	if pop.veteran:
 		level += rules.veteran_awareness
 	if free_land_nearby and SlaveryMechanic.is_owned(state, pop):

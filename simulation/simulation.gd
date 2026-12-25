@@ -54,6 +54,7 @@ func _monthly_rules() -> Array[Callable]:
 	## into parts, by country or by runs of provinces, because the interface can only draw between two parts.
 	var plan := {}    ## Shared by the steps of migration.
 	var drift := {}   ## Shared by the steps of drift.
+	var lands := {}   ## Shared by the steps of institutions.
 	var rules: Array[Callable] = []
 	rules.assign([
 		_start_month,
@@ -115,6 +116,10 @@ func _monthly_rules() -> Array[Callable]:
 		RevoltMechanic.run,
 		_by_country(LandMechanic.run_country),
 		_by_country(ClerisyMechanic.run_country),
+		func(world: GameState) -> void: InstitutionMechanic.look_around(world, lands),
+		_by_area(func(world: GameState, first: int, last: int) -> void: InstitutionMechanic.learn(world, lands, first, last)),
+		func(world: GameState) -> void: InstitutionMechanic.run(world, lands),
+		_by_country(LawEffectMechanic.run_country),
 		_by_country(EstateMechanic.run_country),
 		EstateDeals.run,
 		EstateProjects.run,
@@ -143,6 +148,12 @@ func _by_country(rule: Callable) -> Array:
 
 func _by_province(rule: Callable) -> Array:
 	return range(0, state.provinces.size(), PROVINCES_AT_ONCE).map(func(first: int) -> Callable: return rule.bind(first, first + PROVINCES_AT_ONCE))
+
+
+func _by_area(rule: Callable) -> Array:
+	## Twelve times as many areas in one part, because each month only one in twelve has work to do.
+	var count := InstitutionMechanic.AREAS_AT_ONCE * 12
+	return range(0, state.area_provinces.size(), count).map(func(first: int) -> Callable: return rule.bind(first, first + count))
 
 
 static func _start_month(world: GameState) -> void:

@@ -59,6 +59,8 @@ static func effects_of(state: GameState, country: Country) -> Dictionary:
 	if AssemblyMechanic.exists(country):
 		sum.control = sum.get("control", 0.0) + state.laws.meetings[country.meeting_law].control
 	CustomMechanic.add_effects(state, country, sum)
+	LawEffectMechanic.add_effects(state, country, sum)
+	InstitutionMechanic.add_effects(state, country, sum)
 	return sum
 
 

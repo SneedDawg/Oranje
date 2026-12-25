@@ -21,6 +21,7 @@ var _trade_panel := TradePanel.new()
 var _state_panel := StatePanel.new()
 var _laws_panel := LawsPanel.new()
 var _estates := EstatesPanel.new()
+var _learning := LearningPanel.new()
 var _army_panel := ArmyPanel.new()
 var _sea_panel := SeaPanel.new()
 var _encyclopedia := EncyclopediaPanel.new()
@@ -31,6 +32,7 @@ var _date := Style.label("", Style.LIGHT)
 var _treasury := Style.label("", Style.LIGHT)
 var _population := Style.label("", Style.LIGHT)
 var _pause: Button
+var _mode_buttons := {}   ## Map mode -> its button.
 var _speed_buttons: Array[Button] = []
 var _message := Style.label("", Style.LIGHT)
 var _events := RichTextLabel.new()
@@ -62,7 +64,7 @@ func _ready() -> void:
 	_saved_at = Time.get_ticks_msec()
 	_saved_date = state.calendar.text()
 	simulation = Simulation.new(state)
-	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _pop_window, _ledger]:
+	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _pop_window, _ledger]:
 		panel.state = state
 	_map.setup()
 	_news_settings.setup()
@@ -211,6 +213,7 @@ func _build_layout() -> void:
 	_tabs.add_child(Style.scroller(_state_panel, "State"))
 	_tabs.add_child(Style.scroller(_laws_panel, "Laws"))
 	_tabs.add_child(Style.scroller(_estates, "Estates"))
+	_tabs.add_child(Style.scroller(_learning, "Learning"))
 	_tabs.add_child(Style.scroller(_army_panel, "Armies"))
 	_tabs.add_child(Style.scroller(_sea_panel, "Seas"))
 	_tabs.add_child(Style.scroller(_nations, "Nations"))
@@ -276,6 +279,7 @@ func _make_bottom_bar() -> Control:
 		button.toggle_mode = true
 		button.button_group = group
 		button.button_pressed = mode == _map.mode
+		_mode_buttons[mode] = button
 		row.add_child(button)
 	var news_row := HBoxContainer.new()
 	column.add_child(news_row)
@@ -371,6 +375,11 @@ func _connect_panels() -> void:
 	_news_settings.changed.connect(_show_news)
 	_notices.finished.connect(_on_notices_finished)
 	_notices.province_chosen.connect(_show_place)
+	_learning.map_wanted.connect(func(institution: String) -> void:
+		_map.institution = institution
+		_mode_buttons["Institutions"].button_pressed = true
+		_map.mode = "Institutions"
+		_map.refresh())
 	_state_panel.estates_opened.connect(func() -> void: _open(_estates))
 	_notices.laws_chosen.connect(func(assembly: bool) -> void:
 		_laws_panel.open_page("Assembly" if assembly else "Laws")
@@ -383,7 +392,7 @@ func _connect_panels() -> void:
 		_give_order(func() -> String: return Commands.answer_event(state, state.player, choice)))
 	_state_panel.event_opened.connect(func() -> void:
 		_notices.add([EventMechanic.card(state, state.countries[state.player])] as Array[Dictionary]))
-	for panel in [_province_panel, _trade_panel, _state_panel, _laws_panel, _estates, _army_panel, _nations]:
+	for panel in [_province_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _nations]:
 		panel.order.connect(_give_order)
 
 

@@ -32,7 +32,7 @@ static func offers(state: GameState, country: Country) -> Dictionary:
 	var result := {"pay": {}, "home": {}, "site": {}, "needs": {}, "supplied": {}, "fields": fields(state)}
 	for job: String in state.jobs:
 		var entry: Dictionary = state.jobs[job]
-		var pay: float = entry.amount * market.prices[entry.makes] - market.cost_of(entry.uses)
+		var pay: float = made_by(country, entry) * market.prices[entry.makes] - market.cost_of(entry.uses)
 		result.pay[job] = max(0.0, pay) * market.input_supply.get(job, 1.0)
 		result.home[job] = market.cost_of(state.classes[entry["class"]].get("home_goods", {}))
 		result.site[job] = site(state, job)
@@ -41,6 +41,11 @@ static func offers(state: GameState, country: Country) -> Dictionary:
 	for pop_class: String in state.classes:
 		result.needs[pop_class] = MarketMechanic.needs_cost(state, market, pop_class)
 	return result
+
+
+static func made_by(country: Country, entry: Dictionary) -> float:
+	## What one worker makes in a month, before soil.
+	return entry.amount * (country.effect("works_output") if entry.building == "works" else 1.0)
 
 
 static func pay_here(state: GameState, province: Province, offer: Dictionary) -> Dictionary:
@@ -97,7 +102,7 @@ static func pay_for(state: GameState, province: Province, job: String) -> float:
 	## Expected monthly pay for one worker at today's prices, before tax.
 	var entry: Dictionary = state.jobs[job]
 	var market := state.market_at(province)
-	var amount: float = entry.amount * (province.fertility * WaysMechanic.soil(state, province) if entry.makes == "grain" else 1.0)
+	var amount: float = made_by(state.countries[province.owner], entry) * (province.fertility * WaysMechanic.soil(state, province) if entry.makes == "grain" else 1.0)
 	var pay: float = amount * market.prices[entry.makes] - market.cost_of(entry.uses)
 	pay = max(0.0, pay) * market.input_supply.get(job, 1.0)
 	if entry.building == "land":
@@ -350,10 +355,11 @@ static func _produce(state: GameState, country: Country, shares: Dictionary) -> 
 			market.take(good, wanted * running)
 			market.demand[good] += wanted * (1.0 - running)
 		market.input_supply[job] = running
-		var output: float = entry.amount * total * running
+		var each := made_by(country, entry)
+		var output: float = each * total * running
 		market.made[entry.makes] += output
 		market.stock[entry.makes] += output
-		var pay: float = max(0.0, entry.amount * market.prices[entry.makes] - market.cost_of(entry.uses)) * running
+		var pay: float = max(0.0, each * market.prices[entry.makes] - market.cost_of(entry.uses)) * running
 		for province in provinces:
 			if workers[province] > 0.0:
 				_share_out(state, province, job, pay * workers[province], land_rent, at_work[province].get(job, 0.0), hands[province][job], shares)

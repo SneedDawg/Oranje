@@ -16,6 +16,8 @@ static func run_country(state: GameState, id: String) -> void:
 		review_taxes(state, country, ruler)
 		review_tariff(state, country, ruler)
 		review_granary(state, country, ruler)
+	if month % 12 == 8:
+		InstitutionMechanic.rule(state, country)
 	if month % 12 == 6:
 		review_borders(state, country, ruler)
 		review_laws(state, country, ruler)
@@ -38,7 +40,7 @@ static func monthly_costs(country: Country) -> float:
 	## What the state spent last month, without one-off building and weapons.
 	var total := 0.0
 	for line: String in country.budget:
-		if country.budget[line] < 0.0 and not line in ["Building", "Weapons", "Public works", "Deals before a vote", "Paid to owners", "Paid to rebels", "Lost to rebels", "Shipping", "Claims", "Gifts", "War payments", "Subsidies", "Land bought and sold", "Shipbuilding", "Clearing land"]:
+		if country.budget[line] < 0.0 and not line in ["Building", "Weapons", "Public works", "Deals before a vote", "Paid to owners", "Paid to rebels", "Lost to rebels", "Shipping", "Claims", "Gifts", "War payments", "Subsidies", "Land bought and sold", "Shipbuilding", "Clearing land", "Institutions"]:
 			total -= country.budget[line]
 	return max(total, 1.0)
 

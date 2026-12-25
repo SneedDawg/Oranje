@@ -310,7 +310,7 @@ static func _opinions(state: GameState, facts: Dictionary, voices: Dictionary, i
 	var result := {}
 	for kind: String in state.laws.menu:
 		if PoliticsMechanic.matters(state, country, kind):
-			var points: float = opinion(state, facts, voices, kind, PoliticsMechanic.current(state, country, kind)) * rules.law_points
+			var points: float = opinion(state, facts, voices, kind, PoliticsMechanic.current(state, country, kind)) * rules.law_points * state.laws.menu[kind].get("weight", 1.0)
 			if absf(points) >= 0.5:
 				result["%s law" % state.laws.menu[kind].name] = points
 	for policy: String in entry.policies:

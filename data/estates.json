@@ -114,7 +114,17 @@
   "soldier_pay": "Pay of your soldiers",
   "road_upkeep": "Upkeep of roads",
   "officials": "Cost of officials",
-  "arrivals": "Settlers from the Old World"
+  "arrivals": "Settlers from the Old World",
+  "fights": "Fighting strength of soldiers",
+  "control_reach": "Distance over which control fades",
+  "change_class": "People who change class",
+  "rise_artisans": "Craftsmen who rise in class",
+  "rise_merchants": "Merchants who rise in class",
+  "move": "People who move between provinces",
+  "gentry_sells": "Land the gentry sell",
+  "patrons": "What patrons pay the Clerisy",
+  "fees_artisans": "Fees craftsmen pay the Clerisy",
+  "works_output": "Goods made in workshops"
  },
  "estates_help": "The key is the class. bodies: what the estate calls its own assembly in each country. policies: what it thinks of other policies, from -1 to 1. embargo: the same for each embargo in force.",
  "estates": {

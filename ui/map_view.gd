@@ -12,7 +12,7 @@ signal tile_right_clicked(tile: String)
 signal unit_clicked(unit: int)
 
 const MAP_SIZE := Vector2(3000, 2150)   ## Map units. The pictures may be any size of the same shape.
-const MODES := ["Nations", "Diplomacy", "Terrain", "Land worth", "Fields", "Landowners", "Settlers", "Culture", "Faith", "Living standard", "Population", "Control", "Sea presence", "Militancy", "Consciousness"]
+const MODES := ["Nations", "Diplomacy", "Terrain", "Land worth", "Fields", "Landowners", "Settlers", "Culture", "Faith", "Living standard", "Population", "Control", "Sea presence", "Militancy", "Consciousness", "Institutions"]
 const WORTH_COLORS := {"Poor": Color("b4b6b8"), "Fair": Color("e6e2c4"), "Good": Color("9cc47c"), "Rich": Color("f0bb3c")}
 const CLOSEST := 8.0
 const NAMES_FROM := 2.1      ## Zoom at which province names replace country names.
@@ -29,6 +29,7 @@ enum { NO_COLOR, NATIVE, SOLID, MEASURE }   ## How the shader paints a province.
 
 var state: GameState
 var mode := "Nations"
+var institution := "print_culture"   ## The one that the Institutions map shows.
 var selected_province := ""
 var selected_tile := ""
 var selected_unit := 0
@@ -399,6 +400,11 @@ func _paint_provinces() -> void:
 				color = Color("e9e3cf").lerp(Color("a3241d"), clampf(_average(province, "militancy") / 8.0, 0.0, 1.0))
 			"Consciousness":
 				color = Color("e9e3cf").lerp(Color("2b5c8a"), clampf(_average(province, "consciousness") / 8.0, 0.0, 1.0))
+			"Institutions":
+				if province.pops.is_empty():
+					style = NO_COLOR
+				else:
+					color = Color("e9e3cf").lerp(Color("5b3f86"), state.held.get(province.area, {}).get(institution, 0.0))
 			"Control":
 				if province.owner == "":
 					style = NO_COLOR

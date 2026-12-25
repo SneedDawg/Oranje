@@ -493,6 +493,21 @@ The Clerisy are clergy, teachers, printers, lawyers and physicians. They make no
 - **Privileges:** Protected endowments keep church land from being sold, Tithes give the church a share of the harvest, and Chartered colleges make the Clerisy more secular.
 - **For later research:** `ClerisyMechanic.posts(country)` returns how many people are in posts, by who pays them. Nothing uses it for research yet.
 
+## Institutions
+
+Institutions are ways of doing things, such as print culture, that pass from place to place. The Learning tab lists them, and the Institutions map shows how many people of each area live with the one chosen there. All numbers and texts are in `institutions.json`; the rule is `simulation/mechanics/institutions.gd`.
+
+- **Areas hold them:** each area has 0 to 100% of each institution, and teaches others from 50%. An area learns from the three nearest areas that have it, by days of travel, from the best port its ships call at, and from its own state once that has embraced it. Settlers bring what they live with. Each area works this out once a year, in its own month.
+- **Pace:** faster where there is plenty of what the institution feeds on, where many Clerisy have posts, between related peoples, and under free worship and a free press. Slower in tribal societies, under one faith or censorship, and where a strong estate objects.
+- **Embracing:** possible once 25% of a nation's people live with it. The price is 0.4 coins for each person who does not. Computer-run nations do it when they can keep six months of costs.
+- **New ones:** six more can begin between 1720 and 1850, wherever a nation qualifies, with a chance of 5% a year. After ten years in which nobody could, they begin in the Old World.
+- **Lands off the map:** `places` holds the Old World and the far east. They teach by sea. Take one out once it stands on the map as real provinces.
+- **Not in the game yet:** natural philosophy, public schooling and industrial science spread but cannot be embraced (`waits_for`), because research and literacy are still to come.
+
+To add an institution, give it an entry under `institutions`. Its `effects` are the same words that privileges and laws use, listed under `effect_words` in `estates.json`.
+
+**The law of rank** has six settings: hereditary, informal, martial, wealth-based (after joint-stock companies), renewed by the state and lapsing (both after lapsing rank). **The press law** appears once a nation has print culture. Any law in `laws.json` can use the keys described under `rank_help`: `effects`, `militancy`, `consciousness`, `spread` and `needs_institution`. They are read in `simulation/mechanics/law_effects.gd`.
+
 ## How the code is laid out
 
 - `simulation/` is the game itself. It knows nothing about the interface.
