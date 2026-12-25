@@ -169,6 +169,8 @@ static func fight_one_day(state: GameState) -> void:
 		WarMechanic.note_losses(state, unit.country, [hunter], unit.pop.size / 100.0 * state.war_rules.score.per_100_dead)
 		WarMechanic.tell(state, WarMechanic.between(state, hunter, unit.country), "Ships of %s have caught %s on %s. The troopship went down with everyone aboard." % [
 			state.countries[hunter].name, unit.name, state.sea_tiles[unit.tile].name], "battle", unit.route[0] if not unit.route.is_empty() else "")
+		WarRecordMechanic.note_ship(state, WarMechanic.between(state, hunter, unit.country), unit, state.sea_tiles[unit.tile].name, unit.pop.size, [hunter])
+		WarRecordMechanic.lose(state, unit.country, "battle", unit.pop.size, WarMechanic.between(state, hunter, unit.country))
 		state.units.erase(unit.id)
 
 
@@ -190,11 +192,14 @@ static func _fight_in(state: GameState, tile: String, sides: Dictionary, rules: 
 		var harm: float = clampf(against / maxf(power[country], 0.05), 0.2, 4.0) * rules.hull_daily * state.rng.randf_range(0.5, 1.5)
 		for ship: ArmyUnit in sides[country]:
 			ship.hull -= harm
+			WarRecordMechanic.lose(state, country, "battle", ship.pop.size * harm * 0.4, WarMechanic.between(state, country, enemies[0]))
 			ship.pop.size *= 1.0 - harm * 0.4
 			if ship.hull <= 0.0 or ship.pop.size < state.rules.armies.disband_below:
 				WarMechanic.note_losses(state, country, enemies, state.war_rules.score.ship * ArmyMechanic.men_in(state, ship.type) / 100.0 * ArmyMechanic.kind(state, ship).guns)
 				WarMechanic.tell(state, WarMechanic.between(state, country, enemies[0]), "%s, of %s, has been sunk on %s." % [
 					ship.name, state.countries[country].name, state.sea_tiles[tile].name], "battle", ship.province())
+				WarRecordMechanic.note_ship(state, WarMechanic.between(state, country, enemies[0]), ship, state.sea_tiles[tile].name, ship.pop.size, enemies)
+				WarRecordMechanic.lose(state, country, "battle", ship.pop.size, WarMechanic.between(state, country, enemies[0]))
 				state.units.erase(ship.id)
 			elif ship.hull < rules.flees_below:
 				var home := Seas.port(state, ship.province())

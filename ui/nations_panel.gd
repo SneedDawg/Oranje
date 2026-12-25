@@ -5,6 +5,7 @@ extends VBoxContainer
 signal country_chosen(country: String)
 signal history_wanted(country: String)
 signal order(action: Callable)
+signal war_chosen(id: int)
 
 var state: GameState
 var selected := ""
@@ -43,6 +44,7 @@ func _init() -> void:
 	clients.order.connect(func(action: Callable) -> void: order.emit(action))
 	add_child(_war)
 	_war.order.connect(func(action: Callable) -> void: order.emit(action))
+	_war.war_chosen.connect(func(id: int) -> void: war_chosen.emit(id))
 	add_child(_hospital)
 	for part: Control in [Style.heading("The light and the hospital"), _hospital_facts, _gift]:
 		_hospital.add_child(part)

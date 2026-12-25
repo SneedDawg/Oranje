@@ -4,6 +4,7 @@ extends VBoxContainer
 ## The past comes from data/histories.json.
 
 signal culture_chosen(culture: String)
+signal war_chosen(id: int)
 
 const NOTABLE_SHARE := 0.02   ## Peoples below this share of a nation are left out.
 
@@ -38,6 +39,7 @@ func refresh() -> void:
 	if not country.provinces.is_empty():
 		_section("Old customs", "\n".join(country.customs.map(func(custom: String) -> String: return CustomMechanic.text(state, custom))))
 	_show_timeline("Before %d" % int(state.rules.start.year), _past(history))
+	_show_wars()
 	_show_timeline("Since %d" % int(state.rules.start.year), _since(country))
 	_show_neighbours(history.get("neighbours", {}))
 
@@ -124,6 +126,19 @@ func _show_timeline(title: String, lines: Array) -> void:
 		text.size_flags_horizontal = SIZE_EXPAND_FILL
 		grid.add_child(text)
 	_entry.add_child(grid)
+
+
+func _show_wars() -> void:
+	## One line for each war it took part in, newest first.
+	var wars := WarRecordMechanic.all(state).filter(func(record: Dictionary) -> bool: return record.losses.has(selected))
+	if wars.is_empty():
+		return
+	_entry.add_child(Style.heading("Wars"))
+	for record: Dictionary in wars:
+		var losses: Dictionary = record.losses[selected]
+		_entry.add_child(WarsPage.open_button("%s, %s" % [record.name, record.start.get_slice(" ", 2)], record.id, war_chosen))
+		_entry.add_child(Style.wrapped("%s. It lost %s soldiers and %s civilians." % ["Still going on" if record.end == "" else "Peace: %s" % record.result,
+			Style.number(WarRecordMechanic.sum(losses, WarRecordMechanic.LOST_AS_SOLDIERS)), Style.number(WarRecordMechanic.sum(losses, WarRecordMechanic.LOST_AS_CIVILIANS))], Style.TEXT))
 
 
 func _show_neighbours(views: Dictionary) -> void:

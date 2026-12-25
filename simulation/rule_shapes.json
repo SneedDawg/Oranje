@@ -1779,6 +1779,34 @@
 			"fare_times": "number",
 			"morale": "number"
 		},
+		"civilians": {
+			"per_soldier": "number",
+			"most_daily": "number"
+		},
+		"looting": {
+			"soldiers_per_inhabitant": "number",
+			"recovers_years": "number",
+			"savings": "number",
+			"dead": "number",
+			"captives_taken": "number",
+			"loot": {
+				"near": "number",
+				"far": "number",
+				"militancy": "number"
+			},
+			"captives": {
+				"near": "number",
+				"far": "number",
+				"militancy": "number"
+			},
+			"infamy_most": "number",
+			"care": {
+				"kin": "number",
+				"kin_full": "number",
+				"regard": "list"
+			},
+			"poor_months": "number"
+		},
 		"score": {
 			"occupied": "number",
 			"aim_held": "number",
