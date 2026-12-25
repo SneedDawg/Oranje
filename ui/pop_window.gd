@@ -100,10 +100,16 @@ func _show_life(pop: Pop, place: Province) -> void:
 	Style.clear(_life)
 	var ruled := place.owner != ""
 	_pair("Faith", FaithMechanic.name_of(state, pop.faith), state.faith_rules.faiths[pop.faith].about if pop.faith != "" else "")
-	_pair("Living standard", "%.2f" % pop.living_standard, "Income divided by the cost of everything they want. 1.00 buys all of it.", Style.living_color(pop.living_standard))
+	_pair("Living standard", "%.2f" % pop.living_standard, "Income divided by the cost of their basic list of goods. 1.00 buys all of it. Above that, it counts the comforts they can buy.", Style.living_color(pop.living_standard))
 	_pair("Food", "%d%%" % roundi(pop.food * 100.0), "Share of the food they need that they had last month.", Style.BAD if pop.food < 0.9 else Style.TEXT)
 	_pair("Fuel", "%d%%" % roundi(pop.warmth * 100.0), "Share of the fuel they need at home that they had last month.", Style.BAD if pop.warmth < 0.9 else Style.TEXT)
 	_pair("Income", "%.2f" % pop.income if ruled else "None", "Coins for each person last month, after tax.")
+	var comforts := MarketMechanic.comforts_of(state, place, pop) if state.provinces.get(pop.province) == place and place.pops.has(pop) else {"goods": {}, "coins": 0.0}
+	var bought := "Coins each person spends in a month on goods beyond the basic list."
+	for good: String in comforts.goods:
+		if comforts.coins > 0.0:
+			bought += "\n%s: %.3f a month" % [state.goods[good].name, comforts.goods[good]]
+	_pair("Comforts", "%.2f" % comforts.coins if comforts.coins > 0.0 else "None", bought)
 	_pair("Savings", "%.2f" % pop.savings if ruled else "None", "Coins kept by each person.")
 	_pair("Militancy", "%.1f" % pop.militancy if ruled else "None", "0 to 10: how angry they are.", Style.anger_color(pop.militancy) if ruled else Style.TEXT)
 	_pair("Consciousness", "%.1f" % pop.consciousness if ruled else "None", "0 to 10: how clearly they see a cause and a remedy.")
