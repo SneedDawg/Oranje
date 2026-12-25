@@ -59,6 +59,9 @@ static func apply(state: GameState, country: Country, scope: Dictionary, effects
 			"guide":
 				if effect.side == "new":
 					NationMechanic.guide(state, scope.nation)
+			"town":
+				if effect.close:
+					HealthMechanic.close(state.provinces[scope.province])
 			"water":
 				WaterMechanic.choose(state, country, scope.river, effect.first)
 			"quarrel":
@@ -391,6 +394,8 @@ static func lines(state: GameState, country: Country, scope: Dictionary, effects
 				result.append(NationMechanic.union_line(state, scope.nation, country.id) if effect.answer == "yes" else "Standing with %s %d." % [state.countries[scope.nation].name, int(effect.standing)])
 			"guide":
 				result.append(NationMechanic.side_line(state, state.countries[scope.nation] if effect.side == "new" else country))
+			"town":
+				result.append_array(HealthMechanic.answer_lines(state, state.provinces[scope.province], effect.close))
 			"water":
 				result.append_array(WaterMechanic.choice_lines(state, country, scope.river, effect.first))
 			"quarrel":

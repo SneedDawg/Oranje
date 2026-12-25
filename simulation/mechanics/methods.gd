@@ -76,6 +76,11 @@ static func upkeep(state: GameState, province: Province, method: String) -> Dict
 	return goods
 
 
+static func owner_share(state: GameState, province: Province, site: String) -> float:
+	## Share of the earnings that owners take. It shrinks with the gain when tools or fuel run short.
+	return about(state, method_now(state, province, site)).owner * province.trades[site].supplied
+
+
 static func worker_gets(state: GameState, province: Province, job: String, pay: float) -> float:
 	## What is left for one worker of pay, which is what the job earns by hand after its material.
 	var made := pay * output(state, province, job)
@@ -83,7 +88,7 @@ static func worker_gets(state: GameState, province: Province, job: String, pay: 
 	if not province.trades.has(site):
 		return made
 	var method := method_now(state, province, site)
-	return maxf(0.0, made - state.market_at(province).cost_of(upkeep(state, province, method)) * province.trades[site].supplied) * (1.0 - about(state, method).owner)
+	return maxf(0.0, made - state.market_at(province).cost_of(upkeep(state, province, method)) * province.trades[site].supplied) * (1.0 - owner_share(state, province, site))
 
 
 static func take_upkeep(state: GameState, market: Market) -> void:
@@ -122,7 +127,7 @@ static func owners_take(state: GameState, province: Province, job: String, money
 		return money
 	var trade: Dictionary = province.trades[site]
 	var left := maxf(0.0, money - trade.costs * share_of_site)
-	var cut: float = left * about(state, method_now(state, province, site)).owner
+	var cut := left * owner_share(state, province, site)
 	trade.earned += cut
 	return left - cut
 

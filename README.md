@@ -132,7 +132,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `clerisy.json` | Who pays the Clerisy, how many learned people the state can pay, and what makes them clerical or secular |
 | `hospital.json` | The light and hospital of Saint Orlane: dues, gifts, wages and physicians |
 | `rulers.json` | How each computer-run country behaves |
-| `markets.json` | Where market centers stand, what carrying and dues cost, and when provinces change markets |
+| `markets.json` | Where market centers stand, what carrying and dues cost, and when provinces change markets; ports, roads, town works and quarantine stations under `works` |
 | `food.json` | How much food provinces store, what hunger and full stores do to births, and the food subsidies |
 | `fuel.json` | What homes burn, what woods and bogs give, what cold does, and where coal lies |
 | `homeland.json` | What the Old World buys and sells, its prices, and how fast it grows |
@@ -251,7 +251,7 @@ All the numbers are in `claims.json`.
 There is one building for each product. Rules: `simulation/mechanics/methods.gd`. Numbers: `data/methods.json`. In the game: the Buildings page of a province.
 
 - **Materials:** a cloth works weaves wool, fiber crops or cotton, side by side. Workers drift to what pays best. You can fix one building to one material. The choice stays until you lift it or lose the province, and nobody makes up lost pay.
-- **Working methods:** each trade in a province works by hand, as a manufactory (from 300 places) or with machines (from 500). A better method raises both the goods made and the material used by each worker, and needs tools. If tools or fuel run short, the gain shrinks by the same share.
+- **Working methods:** each trade in a province works by hand, as a manufactory (from 300 places) or with machines (from 500). A better method raises both the goods made and the material used by each worker, and needs tools. If tools or fuel run short, the gain and the owners' share shrink with them.
 - **Machines** need the factory system, the tech for that trade, and Great mills in the province. Rotary engine lets them burn fuel anywhere. Electric power halves that fuel.
 - **Owners:** whoever pays for a better method receives 15% (manufactory) or 40% (machines) of the earnings there. That is the treasury, or the merchants of the province. If both have paid, they share by what they paid. After a conquest the state's share goes to the new state.
 - **Who pays:** you, on the Buildings page, or merchants from their own purse. Merchants need joint-stock companies for a manufactory. Tick "Hold at this method" to stop them.
@@ -282,6 +282,17 @@ All numbers here are in `markets.json`, except the trade law, which is in `laws.
 - A **trading post** in your own province gathers four times as much from the lands within 20 days. Its income goes to the merchants of the province, or to the treasury until merchants live there. A post at another nation's market center is a treaty (Nations tab) and gives your merchants 5% advantage there. An embargo ends it.
 - **State contracts** (Market tab, at most two): merchants bring the good you name to the market of your capital first, and the treasury pays what they lose on it.
 - Computer rulers choose trade laws, save for a center when many of their people have poor access or depend on a foreign market, and build trading posts and exchanges.
+
+### Disease and towns
+
+The rates are under `disease` in `rules.json`, town works and quarantine stations under `works` in `markets.json`, and the rule is `simulation/mechanics/health.gd`.
+
+- **Foul towns:** townspeople are everyone but farmers and enslaved people. Each 1,000 above the first 1,000 add 0.08 points to yearly deaths, at most 0.2. This slows the growth of a neglected town.
+- **Outbreaks** last three months, kill 4 to 10% of the people there, and leave a province safe for two years. They begin more often in towns, pass on faster to and from towns, and cross the sea between harbours with docks whose nations may trade.
+- **Town works** (Health page of the Province tab, from 1,000 townspeople): wells and drains take away 40% of both dangers, an aqueduct and paved streets 80%. The aqueduct also draws 25% more newcomers. Tolum and Veshkar begin with wells.
+- **Quarantine station** (a harbour with a wharf): 60% fewer outbreaks come in by sea, and freight through the harbour costs 10% more.
+- **A sick town** asks its nation whether to close it. Closed, it passes on 75% less sickness. Until the sickness ends, its merchants carry nothing, no cargo passes through its market or harbour, and its people gain 1 militancy.
+- Upkeep that goes unpaid for two years costs a level. Computer rulers build town works in their largest towns first.
 
 ### Pops: merging and moving in portions
 
@@ -337,7 +348,8 @@ All the numbers are in `war.json`. Open the **Nations** tab to declare war, foll
 - **Defences** are built in steps on the Roads page of the Province tab. A stockade adds 7 days to the time an enemy needs to occupy the province, and bunkhouses bring that to 14. A fort with soldiers inside stops occupation altogether until it falls. The steps, costs and rules are under `defences` in `public_works.json`.
 - **Forts:** send up to three companies inside with **Man the fort** in the Armies tab. An enemy with twice as many men outside surrounds the fort, and its food then lasts six months. **Storm the fort**, on the province's page, attacks at once, but the garrison fights at three times its strength. Stormers whose morale breaks go back to their camp. When a fort falls its garrison is lost, and the enemy can begin to occupy the province. A field army that drives the besiegers off saves it, and the stores fill up again in three months. An empty fort only slows an enemy like bunkhouses. Armies can march past a fort. Against rebels in its own province the garrison comes out to fight.
 - **Allies** in one battle share the enemy's blows, so three small armies fight as well as one large one.
-- **Frigates** are built like units, in a province with Docks, and take timber, cloth and iron. Right-click a sea tile to send one there. On **patrol** it raises your presence, fights enemy ships, catches troopships and blockades. At rest in a tile with your docks it is repaired.
+- **Warships** are built like units, in a province with harbour works, and take timber, cloth and iron. Any nation can build **war boats** at a Wharf. They have about a third of a frigate's strength and stay in their home waters and those next to them. **Frigates** need Docks and the Frigates tech. **Ships of the line** need a Naval yard, the Line of battle tech and a crew of 300. They have three times a frigate's strength but catch fewer troopships. All of this is in `units.json`.
+- **Orders at sea:** right-click a sea tile to send a warship there. On **patrol** it raises your presence, fights enemy ships, catches troopships and blockades. At rest in a tile with harbour works good enough to build it, it is repaired.
 - **Blockade:** an enemy patrol that you have no ships against. It cuts trade by up to 80%, slows your control across that water and stops supplies by sea.
 - **Peace:** the war score runs from -100 to 100 and is a budget. Every demand has a cost, such as a province, a payment, a treaty or passage. The demands together may not pass your score. At 60, once you have held the aim for three months, you can impose them. Below that the other side may agree. A province's price follows its people, land and buildings next to the average province, and a capital costs more. The lowest price is 33, so one war takes three provinces at most. Hold the pointer over a price to see its parts. Prices are under `demands` in `war.json`. When the map gets more provinces, lower `base`, `value` and `least` there.
 - **Truce:** five years, and one more for every 10 points of demands. Breaking it costs 40 trust and doubles your people's anger. Computer nations never break one.
@@ -657,8 +669,8 @@ The Learning tab has a page for techs. All numbers and texts are in `research.js
 - **Cost:** a tech costs more in later ages, for larger nations, and for each year before its date. It costs less when neighbours or trade partners know it, when the nation has a need for it, and when it belongs to an earlier age. A nation keeps the share it has learned.
 - **Choosing:** up to five techs wait in a queue. With an empty queue, the Clerisy work on the one that takes the fewest points. Computer-run nations always do.
 - **Spread:** each neighbour or trade partner who knows a tech teaches 1% of it a year, up to 2%. The Old World teaches its colonies from the date of the tech. War and embargoes stop this.
-- **Foreign masters:** 20 years after the date of a tech, a nation can pay for masters who teach half of it over ten years.
-- **Not in the game yet:** 9 of the 33 techs have `waits_for`, because Naval Thought or new goods are still to come. Take it out once their part exists.
+- **Foreign masters:** 20 years after the date of a tech, a nation can pay for masters who teach half of it over ten years. **Foreign shipwrights**, who teach Frigates, travel from 1650 to any nation with a Wharf whose neighbour or trade partner knows the tech. They come even before it has embraced Naval Thought, and spread that too, by 3 points a year in its largest coastal area. See `masters` under a tech in `research.json`.
+- **Not in the game yet:** 7 of the 33 techs have `waits_for`, because new goods or steel are still to come. Take it out once their part exists.
 
 To add a tech, give it an entry under `techs`. Its `effects` are listed under `effect_words` in `estates.json`. Techs can also open a building or a method, by naming it under `opens`; other rules ask with `ResearchMechanic.opened(state, country, thing)`.
 
@@ -670,6 +682,7 @@ Institutions are ways of doing things, such as print culture, that pass from pla
 - **Pace:** faster where there is plenty of what the institution feeds on, where many Clerisy have posts, between related peoples, and under free worship and a free press. Slower in tribal societies, under one faith or censorship, and where a strong estate objects.
 - **Embracing:** possible once 25% of a nation's people live with it. The price is 0.4 coins for each person who does not. Computer-run nations do it when they can keep six months of costs.
 - **New ones:** six more can begin between 1720 and 1850, wherever a nation qualifies, with a chance of 5% a year. After ten years in which nobody could, they begin in the Old World.
+- **Naval Thought** opens the warship techs. The six colonizers have it from the start, in their areas with Docks. Only areas with a coast can live with it, its share and price count coastal people alone, it passes on at half the usual pace, and harbour works speed it up. The keys are `coastal` and `pace`.
 - **Lands off the map:** `places` holds the Old World, which teaches by sea. Take it out once it stands on the map as real provinces.
 - **What the later ones do:** natural philosophy, public schooling and industrial science open techs. Public schooling doubles what state teachers do, and industrial science raises the points of universities by half.
 

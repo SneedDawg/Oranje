@@ -1,7 +1,7 @@
 class_name NavyMechanic
 extends RefCounted
-## Frigates: sailing from tile to tile, patrols, blockades and battles at sea. Numbers are under "sea" in data/war.json.
-## A frigate is an ArmyUnit whose pop.province is its home port and whose tile is where it is.
+## Warships: sailing from tile to tile, patrols, blockades and battles at sea. Numbers are under "sea" in data/war.json.
+## A warship is an ArmyUnit whose pop.province is its home port and whose tile is where it is.
 
 
 static func is_ship(state: GameState, unit: ArmyUnit) -> bool:
@@ -35,6 +35,12 @@ static func sail_one_day(state: GameState, unit: ArmyUnit) -> void:
 			state.log_event(unit.country, "%s has reached %s." % [unit.name, state.sea_tiles[unit.tile].name])
 
 
+static func can_reach(state: GameState, unit: ArmyUnit, tile: String) -> bool:
+	## War boats keep to their home waters and those next to them.
+	var home := Seas.port(state, unit.province())
+	return not ArmyMechanic.kind(state, unit).get("near_home", false) or tile == home or state.sea_tiles[tile].neighbours.has(home)
+
+
 static func order(state: GameState, unit: ArmyUnit, tile: String) -> void:
 	var way := Seas.way(state, unit.tile, tile)
 	way.pop_front()
@@ -44,7 +50,7 @@ static func order(state: GameState, unit: ArmyUnit, tile: String) -> void:
 
 static func _is_docked(state: GameState, unit: ArmyUnit) -> bool:
 	for coast: String in state.sea_tiles[unit.tile].coasts:
-		if state.provinces.has(coast) and state.provinces[coast].owner == unit.country and Routes.is_harbour(state, coast):
+		if state.provinces.has(coast) and state.provinces[coast].owner == unit.country and state.provinces[coast].harbour >= ArmyMechanic.kind(state, unit).harbour:
 			return true
 	return false
 
@@ -127,13 +133,18 @@ static func blockaded_share(state: GameState, country: String, by := "") -> floa
 
 # --- Fighting ---
 
-static func strength(unit: ArmyUnit) -> float:
-	return unit.pop.size / 100.0 * (0.3 + 0.7 * unit.hull) * (0.5 + 0.5 * unit.supply)
+static func guns(state: GameState, unit: ArmyUnit) -> float:
+	## Strength when whole and well supplied. A frigate with a full crew has 1.
+	return unit.pop.size / 100.0 * ArmyMechanic.kind(state, unit).guns
+
+
+static func strength(state: GameState, unit: ArmyUnit) -> float:
+	return guns(state, unit) * (0.3 + 0.7 * unit.hull) * (0.5 + 0.5 * unit.supply)
 
 
 static func fight_one_day(state: GameState) -> void:
 	var rules: Dictionary = state.war_rules.sea
-	var here := {}   ## tile -> country -> frigates
+	var here := {}   ## tile -> country -> warships
 	var transports: Array[ArmyUnit] = []
 	for unit: ArmyUnit in state.units.values():
 		if not unit.at_sea or unit.tile == "" or unit.retreating:
@@ -145,15 +156,15 @@ static func fight_one_day(state: GameState) -> void:
 	for tile: String in here:
 		_fight_in(state, tile, here[tile], rules)
 	for unit in transports:
-		var hunters := 0
+		var chance := 0.0
 		var hunter := ""
 		for country: String in here.get(unit.tile, {}):
 			if WarMechanic.at_war(state, country, unit.country):
 				for ship: ArmyUnit in here[unit.tile][country]:
 					if on_patrol(state, ship):
-						hunters += 1
+						chance += ArmyMechanic.kind(state, ship).catches_daily
 						hunter = country
-		if hunters == 0 or here[unit.tile].has(unit.country) or state.rng.randf() > rules.catches_daily * hunters:
+		if chance <= 0.0 or here[unit.tile].has(unit.country) or state.rng.randf() > chance:
 			continue
 		WarMechanic.note_losses(state, unit.country, [hunter], unit.pop.size / 100.0 * state.war_rules.score.per_100_dead)
 		WarMechanic.tell(state, WarMechanic.between(state, hunter, unit.country), "Ships of %s have caught %s on %s. The troopship went down with everyone aboard." % [
@@ -168,7 +179,7 @@ static func _fight_in(state: GameState, tile: String, sides: Dictionary, rules: 
 	for country: String in sides:
 		power[country] = 0.0
 		for ship: ArmyUnit in sides[country]:
-			power[country] += strength(ship)
+			power[country] += strength(state, ship)
 	for country: String in sides:
 		var enemies := sides.keys().filter(func(other: String) -> bool: return WarMechanic.at_war(state, country, other))
 		var against := 0.0
@@ -181,7 +192,7 @@ static func _fight_in(state: GameState, tile: String, sides: Dictionary, rules: 
 			ship.hull -= harm
 			ship.pop.size *= 1.0 - harm * 0.4
 			if ship.hull <= 0.0 or ship.pop.size < state.rules.armies.disband_below:
-				WarMechanic.note_losses(state, country, enemies, state.war_rules.score.ship)
+				WarMechanic.note_losses(state, country, enemies, state.war_rules.score.ship * ArmyMechanic.men_in(state, ship.type) / 100.0 * ArmyMechanic.kind(state, ship).guns)
 				WarMechanic.tell(state, WarMechanic.between(state, country, enemies[0]), "%s, of %s, has been sunk on %s." % [
 					ship.name, state.countries[country].name, state.sea_tiles[tile].name], "battle", ship.province())
 				state.units.erase(ship.id)

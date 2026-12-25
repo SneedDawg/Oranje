@@ -222,6 +222,8 @@ func _add_province(state: GameState, id: String, entry: Dictionary) -> void:
 	province.harbour = int(entry.get("harbour", 2 if province.known_for.has("harbour") else 0))
 	province.granary = int(entry.get("granary", 0))
 	province.defences = int(entry.get("defences", 0))
+	if entry.has("town_works"):
+		province.trade_works.town = int(entry.town_works)
 	for job: String in entry.slots:
 		province.slots[job] = int(entry.slots[job])
 	state.provinces[id] = province
@@ -643,7 +645,7 @@ func _check_institutions(state: GameState, countries: Dictionary) -> void:
 			_need(state.estate_rules.estates, entry.objects, "institutions.json", id)
 		for effect: String in entry.effects:
 			_need(state.estate_rules.effect_words, effect, "institutions.json", id)
-		if not entry.feeds.what in ["posts", "state_posts", "garrisons", "works", "consciousness"]:
+		if not entry.feeds.what in ["posts", "state_posts", "garrisons", "works", "harbours", "consciousness"]:
 			for pop_class: String in String(entry.feeds.what).split("+"):
 				_need(state.classes, pop_class, "institutions.json", id)
 	for place: String in state.institution_rules.places:
@@ -740,6 +742,11 @@ func _check_techs(state: GameState, countries: Dictionary) -> void:
 			_need(techs, before, "research.json", tech)
 		for effect: String in techs[tech].get("effects", {}):
 			_need(state.estate_rules.get("effect_words", {}), effect, "research.json", tech)
+		for country: String in techs[tech].get("starts_in", []):
+			_need(countries, country, "research.json", tech)
+	for type: String in state.unit_types:
+		if state.unit_types[type].has("tech"):
+			_need(techs, state.unit_types[type].tech, "units.json", type)
 	for country: String in state.research_rules.get("literacy", {}).get("starts", {}):
 		if country != "other":
 			_need(countries, country, "research.json", "starts")

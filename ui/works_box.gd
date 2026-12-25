@@ -127,7 +127,7 @@ func _about(country: Country, province: Province, site: String, people: float) -
 	for payer: String in trade.owned:
 		owners.append("%s %d%%" % ["the state" if payer == "state" else EstateMechanic.name_of(state, payer), roundi(100.0 * trade.owned[payer] / maxf(all, 1.0))])
 	text += "\nOwned by %s. Owners receive %d%% of earnings, %s coins last month." % [Chronicle.join_words(owners),
-		roundi(MethodMechanic.about(state, MethodMechanic.method_now(state, province, site)).owner * 100.0), Style.number(trade.received)]
+		roundi(MethodMechanic.owner_share(state, province, site) * 100.0), Style.number(trade.received)]
 	if method == "machines":
 		match MethodMechanic.power(state, province):
 			"mills":
@@ -137,7 +137,7 @@ func _about(country: Country, province: Province, site: String, people: float) -
 			_:
 				text += " The machines have no power and stand still."
 	if trade.supplied < 0.95:
-		text += "\nOnly %d%% of the tools and fuel they need could be bought last month. The gain from the method falls to the same share." % roundi(trade.supplied * 100.0)
+		text += "\nOnly %d%% of the tools and fuel they need could be bought last month. The gain from the method and the owners' share fall by as much." % roundi(trade.supplied * 100.0)
 	return text
 
 

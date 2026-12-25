@@ -15,10 +15,10 @@
 
 	"places_help": "Lands that are not on the map yet, but teach those that are. holds: what they have in 1650. edge west: their ships come over the western edge of the map, and beyond is how far away they lie from it in map units. spot: where on the map their ships come from instead. ports: homelands if only colonies with a homeland sail there, or all. fallback: whether institutions begin there when no nation on the map can. Take a place out once it stands on the map as real provinces.",
 	"places": {
-		"old_world": {"name": "the Old World", "holds": ["print_culture", "joint_stock"], "edge": "west", "beyond": 1000, "ports": "homelands", "fallback": true}
+		"old_world": {"name": "the Old World", "holds": ["print_culture", "joint_stock", "naval_thought"], "edge": "west", "beyond": 1000, "ports": "homelands", "fallback": true}
 	},
 
-	"institutions_help": "from: the first year it can begin. starts_in: nations that have embraced it when the game starts. feeds: what (posts, state_posts, garrisons, works, consciousness, or classes joined with +), with the share of an area's people, or the level of consciousness, where it does least and most. needs: what an area and its nation must have for it to begin there: holds (institutions of the area), posts (clerisy in posts in the nation), leaning (secular, 0 to 100), capital, armed_years, works (workers in the area's nation), port, people (in the nation), consciousness, schooled_years. objects: the estate that dislikes it. effects: as for laws. militancy: with_vote and without_vote. consciousness: for everyone. changes: what else it does, for the player. waits_for: it can spread, but nobody can embrace it until this is in the game. about: what it is. born: how it begins, for the player.",
+	"institutions_help": "from: the first year it can begin. starts_in: nations that have embraced it when the game starts. feeds: what (posts, state_posts, garrisons, works, harbours (the level of the best harbour works), consciousness, or classes joined with +), with the share of an area's people, or the level of consciousness, where it does least and most. needs: what an area and its nation must have for it to begin there: holds (institutions of the area), posts (clerisy in posts in the nation), leaning (secular, 0 to 100), capital, armed_years, works (workers in the area's nation), port, people (in the nation), consciousness, schooled_years. objects: the estate that dislikes it. effects: as for laws. militancy: with_vote and without_vote. consciousness: for everyone. changes: what else it does, for the player. waits_for: it can spread, but nobody can embrace it until this is in the game. coastal: only areas with a coast can live with it, those with Docks begin with it, and shares and prices count coastal people only. pace: multiplies how fast it passes on. about: what it is. born: how it begins, for the player.",
 	"institutions": {
 		"print_culture": {
 			"name": "Print culture", "from": 1650, "starts_in": ["merrow", "concord", "karsholm", "verhaven", "new_armance", "lantern"],
@@ -38,6 +38,13 @@
 			"feeds": {"what": "artisans+merchants", "little": 0.03, "much": 0.2}, "feeds_text": "craftsmen and merchants",
 			"objects": "gentry", "effects": {},
 			"about": "Rank sinks with every generation unless it is earned again. It makes two more rank laws possible: Renewed by the state, and Lapsing."
+		},
+		"naval_thought": {
+			"name": "Naval Thought", "from": 1650, "starts_in": ["merrow", "concord", "karsholm", "verhaven", "new_armance", "lantern"],
+			"coastal": true, "pace": 0.5,
+			"feeds": {"what": "harbours", "little": 0, "much": 2}, "feeds_text": "docks",
+			"effects": {},
+			"about": "The state studies the sea and means to command it. Shipwrights, charts, gunnery and officers are trained for war on the water."
 		},
 		"natural_philosophy": {
 			"name": "Natural philosophy", "from": 1720,

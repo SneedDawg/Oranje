@@ -73,7 +73,7 @@ static func _open_book(state: GameState, market: Market, posts: Array) -> Dictio
 	var each := {}        ## Country id -> value one of them can carry.
 	for province in market.provinces:
 		var people := province.people_in("merchants")
-		if people <= 0.0:
+		if people <= 0.0 or province.closed:
 			continue
 		if not each.has(province.owner):
 			each[province.owner] = _load(state, province.owner)
@@ -168,6 +168,7 @@ static func dues(state: GameState, a: String, b: String) -> float:
 static func _find_cargoes(state: GameState, books: Dictionary) -> Array[Dictionary]:
 	## Every trade that would pay. A cargo pays if the price there, less tariff, dues and freight, beats the price here.
 	var cargoes: Array[Dictionary] = []
+	var closed := HealthMechanic.closed_towns(state)
 	for from: Market in state.markets.values():
 		var seller: Country = state.countries[MarketAreaMechanic.owner_of(state, from)]
 		var offered: Array = state.goods.keys().filter(func(good: String) -> bool: return books[from.center].spare[good] > 0.0)
@@ -178,7 +179,7 @@ static func _find_cargoes(state: GameState, books: Dictionary) -> Array[Dictiona
 				continue
 			var abroad := seller != buyer
 			var freight := Routes.freight(state, from.center, to.center)
-			if is_inf(freight):
+			if is_inf(freight) or not closed.is_empty() and Routes.is_closed(state, from.center, to.center, closed):
 				continue
 			var ways := {"light": HospitalMechanic.dues_between(state, from.center, to.center), "dues": dues(state, seller.id, buyer.id),
 				"toll": tariff(state, buyer, seller) if abroad else 0.0, "premium": 0.0}
@@ -190,7 +191,7 @@ static func _find_cargoes(state: GameState, books: Dictionary) -> Array[Dictiona
 				ways.premium = state.diplomacy_rules.pacts.sole_buyer.premium if abroad and sole.has(good) else 0.0
 				ways.order = books[to.center].get("contracts", {}).get(from.center + ">" + good, {})
 				_consider(cargoes, from, to, good, from.prices[good], to.prices[good] * kept - freight * state.goods[good].bulk, ways, state.market_rules.contracts.profit)
-		if seller.homeland:
+		if seller.homeland and not closed.has(from.center):
 			_consider_homeland(state, books[from.center], cargoes, from, seller)
 	return cargoes
 

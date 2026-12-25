@@ -62,6 +62,7 @@ var _ban: Button   ## Forbids slavery in this province.
 var _land := LandPage.new()
 var _water := WaterPage.new()
 var _trade := TradePage.new()
+var _health := HealthPage.new()
 var _pages := {}      ## Name -> the page of this tab.
 var _page_buttons := HBoxContainer.new()
 var _page := "People"
@@ -94,7 +95,7 @@ func _init() -> void:
 	_claim.order.connect(func(action: Callable) -> void: order.emit(action))
 	add_child(_page_buttons)
 	var group := ButtonGroup.new()
-	for title: String in ["People", "Land", "Water", "Roads", "Trade", "Buildings"]:
+	for title: String in ["People", "Land", "Water", "Roads", "Trade", "Health", "Buildings"]:
 		var page := VBoxContainer.new()
 		_pages[title] = page
 		var choice := Style.small(Style.button(title, func() -> void:
@@ -112,6 +113,8 @@ func _init() -> void:
 	_pages.Water.add_child(_water)
 	_trade.order.connect(func(action: Callable) -> void: order.emit(action))
 	_pages.Trade.add_child(_trade)
+	_health.order.connect(func(action: Callable) -> void: order.emit(action))
+	_pages.Health.add_child(_health)
 	_pages.Roads.add_child(_realm)
 	_realm.add_child(Style.heading("Control, roads and defences"))
 	for row: Control in [_control, _road, _roads, _harbour, _granary, _defences, _work, _works_buttons]:
@@ -229,6 +232,10 @@ func _show_page() -> void:
 		_trade.state = state
 		_trade.province_id = province_id
 		_trade.refresh()
+	elif _page == "Health":
+		_health.state = state
+		_health.province_id = province_id
+		_health.refresh()
 
 
 func show_province(id: String) -> void:
@@ -344,12 +351,14 @@ func refresh() -> void:
 		if not _raise.has(type):
 			_raise[type] = Style.button("", func() -> void: _raise_selected(type))
 			_raise[type].tooltip_text = "%s %s coins a month for each man." % [state.unit_types[type].description, state.unit_types[type].pay_per_man]
+			if state.unit_types[type].has("men"):
+				_raise[type].tooltip_text += "\nTakes %d men." % ArmyMechanic.men_in(state, type)
 			for good: String in state.unit_types[type].get("goods", {}):
 				_raise[type].tooltip_text += "\nTakes %d %s." % [state.unit_types[type].goods[good], state.goods[good].name.to_lower()]
 			_raise_row.add_child(_raise[type])
-		var cost: float = state.rules.armies.men * state.unit_types[type].weapons_per_man * state.market_at(province).prices.weapons
+		var cost: float = ArmyMechanic.men_in(state, type) * state.unit_types[type].weapons_per_man * state.market_at(province).prices.weapons
 		cost += state.market_at(province).cost_of(state.unit_types[type].get("goods", {}))
-		_raise[type].visible = province.harbour >= state.unit_types[type].get("harbour", 0)
+		_raise[type].visible = province.harbour >= state.unit_types[type].get("harbour", 0) and (not state.unit_types[type].has("tech") or state.countries[state.player].techs.has(state.unit_types[type].tech))
 		_raise[type].text = "%s (%s)" % [state.unit_types[type].name, Style.number(cost) + " coins" if cost > 0.0 else "free"]
 	_raise_title.visible = mine
 	_raise_row.visible = mine
