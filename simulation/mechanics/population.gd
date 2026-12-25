@@ -106,21 +106,43 @@ static func spread_disease(state: GameState) -> void:
 
 
 static func tidy_pops(state: GameState) -> void:
-	## Splits large pops and merges small ones with a matching pop. Never changes the number of people.
-	var rules: Dictionary = state.rules.pops
+	## Joins pops of the same kind who do the same work. Never changes the number of people.
 	for province: Province in state.provinces.values():
-		for pop: Pop in province.pops.duplicate():
-			if pop.size > rules.split_above:
-				var twin := state.add_pop(pop.culture, pop.genes, pop.pop_class, province.id, 0.0)
-				pop.split_off(pop.size / 2.0, twin)
-				SlaveryMechanic.divide(state, pop, twin)
-			elif pop.size < rules.merge_below:
-				for other in province.pops:
-					if other != pop and other.matches(pop):
-						other.absorb(pop, pop.size)
-						SlaveryMechanic.pass_on(state, pop, other)
-						province.pops.erase(pop)
-						break
+		var owners := {}
+		for pop in province.pops:
+			if pop.owner != 0:
+				owners[pop.owner] = true
+		var kept: Array[Pop] = []
 		for pop: Pop in province.pops.duplicate():
 			if pop.size < 1.0:
-				province.pops.erase(pop)
+				continue
+			var joined := false
+			for i in kept.size():
+				if not _belong_together(state, kept[i], pop, owners):
+					continue
+				var larger := kept[i] if kept[i].size >= pop.size else pop
+				var smaller := pop if larger == kept[i] else kept[i]
+				Looks.join(state, larger, smaller, smaller.size)
+				larger.absorb(smaller, smaller.size)
+				if owners.has(smaller.id):
+					SlaveryMechanic.pass_on(state, smaller, larger)
+				kept[i] = larger
+				joined = true
+				break
+			if not joined:
+				kept.append(pop)
+		province.pops.assign(kept)
+
+
+static func _belong_together(state: GameState, a: Pop, b: Pop, owners: Dictionary) -> bool:
+	## owners: ids of the gentry here who own people. They stay apart from gentry who own nobody.
+	if a.culture != b.culture or a.job != b.job or not a.matches(b) or owners.has(a.id) != owners.has(b.id):
+		return false
+	var rules: Dictionary = state.rules.pops
+	if (a.months_here < rules.newcomer_months) != (b.months_here < rules.newcomer_months):
+		return false   ## New arrivals can be told apart for a while.
+	if ContactMechanic.fresh_veteran(state, a) != ContactMechanic.fresh_veteran(state, b):
+		return false
+	if absf(a.militancy - b.militancy) > rules.militancy_apart:
+		return false   ## An angry minority is not averaged away.
+	return a.ancestry == b.ancestry or not AssimilationMechanic.is_mixed(state, a.culture)

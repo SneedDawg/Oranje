@@ -1,6 +1,6 @@
 class_name ClassMechanic
 extends RefCounted
-## Pops move into another class when it is clearly better off.
+## People move into another class when it is clearly better off.
 
 
 static func run(state: GameState, first := 0, last := 1 << 30) -> void:
@@ -14,7 +14,7 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 			offered[province.owner] = WorkMechanic.offers(state, state.countries[province.owner])
 		var outlook := MigrationMechanic.prospects(state, province, offered[province.owner])
 		var joining: Array[Pop] = []
-		for pop in province.pops:
+		for pop: Pop in province.pops.duplicate():
 			if pop.revolt != 0 or pop.governs:
 				continue   ## Rebels stay together.
 			var best := ""
@@ -30,12 +30,15 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 			if state.classes[best].rank > state.classes[pop.pop_class].rank:
 				openness *= state.countries[province.owner].effect("rise_" + pop.pop_class)
 			var chance: float = openness * min(rules.max_chance_yearly, rules.chance_yearly * best_gap) / 12.0
-			if state.rng.randf() < chance:
-				if best == ClerisyMechanic.CLASS:
+			if best == ClerisyMechanic.CLASS:
+				if state.rng.randf() < chance * pop.size / state.rules.pops.normal_size:
 					joining.append(pop)
 					outlook[best] = 0.0   ## One group a month.
-					continue
-				pop.pop_class = best
-				pop.job = ""
+				continue
+			var people := Portions.how_many(state, pop, chance)
+			if people > 0.0:
+				var part := Portions.take(state, pop, people)
+				part.pop_class = best
+				part.job = ""
 		for pop in joining:
 			ClerisyMechanic.join(state, pop)

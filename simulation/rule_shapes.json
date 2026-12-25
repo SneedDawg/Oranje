@@ -823,8 +823,11 @@
 		},
 		"pops": {
 			"normal_size": "number",
-			"split_above": "number",
-			"merge_below": "number"
+			"fewest_move": "number",
+			"fewest_new_work": "number",
+			"newcomer_months": "number",
+			"militancy_apart": "number",
+			"look_leads_by": "number"
 		},
 		"births_and_deaths": {
 			"births_yearly": "number",
@@ -1201,8 +1204,8 @@
 	},
 	"standing.json": {
 		"rules": {
-			"named_from": "number",
 			"named_people": "number",
+			"named_from": "number",
 			"step_up": "number",
 			"step_down": "number",
 			"raised": "number",

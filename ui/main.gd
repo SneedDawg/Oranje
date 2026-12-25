@@ -60,6 +60,7 @@ func _ready() -> void:
 		if state == null:
 			_show_problems(loader.problems)
 			return
+		PopulationMechanic.tidy_pops(state)
 	get_tree().auto_accept_quit = false   ## So that closing the window can save first.
 	_saved_at = Time.get_ticks_msec()
 	_saved_date = state.calendar.text()

@@ -124,8 +124,8 @@ static func someone_admired(state: GameState, culture: String, body: Array[int],
 	var slot := Genes.slot_index(state, admired)
 	if slot in body:
 		for model: Pop in models:
-			if model.genes[slot] == prizes[admired]:
-				return {"model": model, "slot": slot}
+			if Looks.share(model, slot, prizes[admired]) * model.size >= state.rules.pops.fewest_move:
+				return {"model": model, "slot": slot, "letter": prizes[admired]}
 	return {}
 
 

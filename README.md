@@ -205,9 +205,17 @@ All the numbers are in `claims.json`.
 - Merrow, Karsholm, Verhaven and New Armance can also trade with a homeland (`homeland` in `countries.json`). It pays less the more you send. At most a quarter of merchants' capacity goes there.
 - Officials are paid by the cost of living, so cheap imports also make the state cheaper to run.
 
+### Pops: merging and moving in portions
+
+The numbers are under `pops` in `rules.json`.
+
+- **Merging:** each month, pops of the same people, faith, class and job in one province become one pop of any size. Kept apart are soldiers, rebels, governors, settlers on a claim, enslaved people of different owners, gentry who own people from gentry who do not, arrivals in their first year, veterans in their first ten years, and pops whose militancy differs by more than 3.
+- **Portions:** people move, change work or class, assimilate and convert a part at a time (`simulation/portions.gd`). At least 20 act together. At least 50 change jobs together, unless a pop is too small for that.
+- **Looks:** a pop remembers which share of its people has each look (`simulation/looks.gd`). The gene code and portrait show the most common one, and change when another leads by 5 percentage points. People who move away take a random sample of the looks at home. The window with the details of a pop lists the shares.
+
 ### Migration
 
-- Pops move to the next province or by sea to another coast, if their class would live better there. Crossing a border or the sea makes a move less likely. The rates are under `migration` in `rules.json`.
+- Part of a pop moves to the next province or by sea to another coast, if their class would live better there. Crossing a border or the sea makes a move less likely. The rates are under `migration` in `rules.json`.
 - The immigration law decides who may come. **Kindred** lets in peoples up to 20% different from the first people, and any people already living there.
 - People move this way for wages. They move for land by the rule below.
 
@@ -217,7 +225,7 @@ Free people leave for new land by themselves. The numbers are in `settling.json`
 
 - **One rule for everyone:** each month a few look at the provinces next door and at the one you pay to settle. They compare living standard, empty land, soil, roads and harbours, kin, and how much of the land belongs to those who farm it. They go if the new place is better by more than the journey costs.
 - **Families** of farmers and labourers go when land or work is short. Fields are cleared for most of them as they arrive, and the land law decides who owns those fields. Under **Whoever clears it owns it** they go more often.
-- **Towns:** where land is granted to whole towns, up to three pops leave together and found a new town.
+- **Towns:** where land is granted to whole towns, up to 300 people leave together and found a new town.
 - **Younger sons** of the gentry start estates inside the nation, with savings and workers: landless people first, otherwise people they own. They do so more often under **Large grants**.
 - **Merchants** open a trading post where people live and nobody trades yet, also among settlers beyond the border.
 - **Squatting** (Wendlowers) makes people two and a half times as eager, and they like empty land even in good times.
@@ -306,7 +314,7 @@ A client is a nation you make out of your own provinces. Open the **Nations** ta
 - **Caste laws** are in `laws.json` under `castes`, with the class each rank can rise to and how much rank slows marriage. Under the Caste system, mixed families of distant peoples fall into three castes, named in `castes.json`. A caste that meets the same tests as any new culture becomes a people and survives repeal. `first_people` in `countries.json` is the people at the top. The rates are under `castes` in `rules.json`.
 - **Contact between classes** is under `contact`. `between_ranks` uses the `rank` numbers in `classes.json`. The same section holds the effects of farm work, crafts and garrisons.
 
-- **Drift and famous traits** are under `drift`. Each year a pop may copy one body trait from its own people, so small, cut-off groups slowly grow alike. A people becomes famous for a trait once 80% share it for 10 years and most outsiders do not. Ordinary looks, listed as `never_famous` in `portraits.json`, never count. A community of 500 or more with no kin in the next province, and almost no newcomers for 60 years, becomes a people of its own.
+- **Drift and famous traits** are under `drift`. Each year some of the people in a pop, counted by the hundred, may copy one body trait from their own people, so small, cut-off groups slowly grow alike. A people becomes famous for a trait once 80% share it for 10 years and most outsiders do not. Ordinary looks, listed as `never_famous` in `portraits.json`, never count. A community of 500 or more with no kin in the next province, and almost no newcomers for 60 years, becomes a people of its own.
 
 - **Traits that are only described:** six characters of the gene code never show on the portrait: height, build, a small mark, table, music and homes. They have `"drawn": false` in `portraits.json`. The Province tab lists them for the chosen pop, and the Encyclopedia gives averages. Food and comfort in childhood add or take a few centimetres of height (`body` in `rules.json`). None of it changes how a pop performs.
 - **Beauty:** each people admires up to three traits, under `prizes` in `cultures.json`. Tastes change every few decades: hunger brings in full builds, the rich set fashions, and people ranked low by law may come to prize what sets them apart. Admired traits spread faster within a people. The rates are under `beauty` in `rules.json`.
