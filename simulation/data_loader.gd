@@ -387,6 +387,7 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 	for culture: String in state.cultures:
 		if state.cultures[culture].has("way"):
 			_need(ways, state.cultures[culture].way, "cultures.json", culture)
+		_need(state.goods, state.cultures[culture].get("favourite", ""), "cultures.json", culture)
 	_check_happenings(state, ways)
 	for kind: String in state.settling_rules.get("kinds", {}):
 		for pop_class: String in state.settling_rules.kinds[kind].classes:

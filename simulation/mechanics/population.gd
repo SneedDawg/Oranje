@@ -25,12 +25,30 @@ static func live_and_die(state: GameState, first := 0, last := 1 << 30) -> void:
 static func birth_rate(state: GameState, pop: Pop) -> float:
 	## Share of the pop born this month.
 	var rules: Dictionary = state.rules.births_and_deaths
+	var yearly: float = rules.births_yearly + _from_comfort(state, pop) + _from_expectations(state, pop) + FoodMechanic.births_change(state, state.provinces[pop.province])
+	return state.classes[pop.pop_class].get("births", 1.0) * yearly * FoodMechanic.births_left(state, pop) * HouseholdMechanic.change(state, pop, "births") / 12.0
+
+
+static func _from_comfort(state: GameState, pop: Pop) -> float:
+	## Births a year, for each person, that the living standard adds or takes away.
+	var rules: Dictionary = state.rules.births_and_deaths
 	var living := pop.living_standard
+	var part := 1.0
 	if state.provinces[pop.province].owner == "":
 		living += 1.0 - state.rules.stateless.living_standard   ## People off the market are used to their own way of life.
-	var comfort := clampf(living, 0.5, 1.5) - 1.0
-	var yearly: float = rules.births_yearly + rules.births_change_with_living_standard * comfort + FoodMechanic.births_change(state, state.provinces[pop.province])
-	return state.classes[pop.pop_class].get("births", 1.0) * yearly * FoodMechanic.births_left(state, pop) * HouseholdMechanic.change(state, pop, "births") / 12.0
+	else:
+		part -= rules.births_follow_expectations
+	return rules.births_change_with_living_standard * part * (clampf(living, 0.5, 1.5) - 1.0)
+
+
+static func _from_expectations(state: GameState, pop: Pop) -> float:
+	## The same for how life compares with what they expect. People marry later when they cannot live as they expect.
+	## It can never cost much, so that wealthy nations still grow fastest.
+	if state.provinces[pop.province].owner == "":
+		return 0.0
+	var rules: Dictionary = state.rules.births_and_deaths
+	var gap := minf(ExpectationMechanic.gap(pop.living_standard, pop.expected), 0.5)
+	return maxf(-rules.births_lost_to_expectations_most, rules.births_change_with_living_standard * rules.births_follow_expectations * gap)
 
 
 static func death_rate(state: GameState, pop: Pop) -> float:
@@ -71,7 +89,8 @@ static func birth_causes(state: GameState, pop: Pop) -> Dictionary:
 	var all := birth_rate(state, pop) * 12.0
 	var at_home := all / maxf(HouseholdMechanic.change(state, pop, "births"), 0.0001)
 	var fed := at_home / maxf(FoodMechanic.births_left(state, pop), 0.0001)
-	return {"Usual births": usual * rules.births_yearly, "Living standard": fed - usual * rules.births_yearly - store, "Food in store": store, "Hunger": at_home - fed, "Women's paid work": all - at_home}
+	var hopes := usual * _from_expectations(state, pop)
+	return {"Usual births": usual * rules.births_yearly, "Living standard": fed - usual * rules.births_yearly - store - hopes, "Life next to what they expect": hopes, "Food in store": store, "Hunger": at_home - fed, "Women's paid work": all - at_home}
 
 
 static func outlook(state: GameState, pop: Pop) -> Dictionary:

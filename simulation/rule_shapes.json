@@ -1211,6 +1211,8 @@
 		"births_and_deaths": {
 			"births_yearly": "number",
 			"births_change_with_living_standard": "number",
+			"births_follow_expectations": "number",
+			"births_lost_to_expectations_most": "number",
 			"deaths_yearly": "number",
 			"hunger_deaths_yearly": "number",
 			"jobless_deaths_yearly": "number"
@@ -1262,6 +1264,8 @@
 			"savings_months": "number",
 			"comforts_share": "number",
 			"comforts_stop_at": "number",
+			"favourite_counts": "number",
+			"favourite_new": "number",
 			"comforts_grow_months": "number",
 			"income_memory_months": "number"
 		},

@@ -300,7 +300,7 @@ static func _add_culture(state: GameState, province: Province, mixed: String, ge
 		id += "_"
 	state.cultures[id] = {"name": name, "name_start": parts.start, "name_end": parts.end, "color": Genes.cloth_color(state, genes),
 		"genes": genes, "parents": parents, "band": state.cultures[mixed].band, "caste": state.cultures[mixed].has("caste"), "ancestors": state.cultures[mixed].ancestors,
-		"prizes": BeautyMechanic.of_both(state, parents[0], parents[1]), "homes": [province.id], "born": state.calendar.year}
+		"prizes": BeautyMechanic.of_both(state, parents[0], parents[1]), "favourite": MarketMechanic.favourite_of(state, parents[state.rng.randi_range(0, 1)]), "homes": [province.id], "born": state.calendar.year}
 	return id
 
 
