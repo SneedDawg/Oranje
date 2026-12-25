@@ -25,15 +25,25 @@ static func name_of(state: GameState, method: String) -> String:
 
 # --- What a trade uses ---
 
-static func method_of(province: Province, site: String) -> String:
+static func first_method(state: GameState, site: String) -> String:
+	## What new works begin with. Steel is never made by hand.
+	return state.method_rules.trades.get(site, {}).get("starts", HAND)
+
+
+static func first_pace(state: GameState, site: String) -> float:
+	## What one worker in the first new places makes and uses, next to work by hand.
+	return 1.0 if first_method(state, site) == HAND else about(state, first_method(state, site)).output
+
+
+static func method_of(state: GameState, province: Province, site: String) -> String:
 	## The method that was paid for.
-	return province.trades.get(site, {}).get("method", HAND)
+	return province.trades.get(site, {}).get("method", first_method(state, site))
 
 
 static func method_now(state: GameState, province: Province, site: String) -> String:
 	## Machines without power stand still, and people work around them as in a manufactory.
-	var method := method_of(province, site)
-	return "manufactory" if method == "machines" and power(state, province) == "" else method
+	var method := method_of(state, province, site)
+	return "manufactory" if method == "machines" and first_method(state, site) != method and power(state, province) == "" else method
 
 
 static func power(state: GameState, province: Province) -> String:
@@ -60,9 +70,8 @@ static func output(state: GameState, province: Province, job: String) -> float:
 		result *= state.countries[province.owner].effect("works_output")
 	var site := WorkMechanic.site(state, job)
 	result *= size_gain(state, province, site)
-	if province.trades.has(site):   ## Without tools and fuel, the better method is no better.
-		result *= 1.0 + (pace(state, province, job, method_now(state, province, site)) - 1.0) * province.trades[site].supplied
-	return result
+	## Without tools and fuel, the better method is no better.
+	return result * (1.0 + (pace(state, province, job, method_now(state, province, site)) - 1.0) * province.trades.get(site, {}).get("supplied", 1.0))
 
 
 static func size_gain(state: GameState, province: Province, site: String, levels := -1) -> float:
@@ -97,10 +106,10 @@ static func worker_gets(state: GameState, province: Province, job: String, pay: 
 	## What is left for one worker of pay, which is what the job earns by hand after its material.
 	var made := pay * output(state, province, job)
 	var site := WorkMechanic.site(state, job)
-	if not province.trades.has(site):
-		return made * (1.0 - usual_share(state, HAND))
 	var method := method_now(state, province, site)
-	return maxf(0.0, made - state.market_at(province).cost_of(upkeep(state, province, method)) * province.trades[site].supplied) * (1.0 - owner_share(state, province, site))
+	if method == HAND:
+		return made * (1.0 - usual_share(state, HAND))
+	return maxf(0.0, made - state.market_at(province).cost_of(upkeep(state, province, method)) * province.trades.get(site, {}).get("supplied", 1.0)) * (1.0 - owner_share(state, province, site))
 
 
 static func take_upkeep(state: GameState, market: Market) -> void:
@@ -158,7 +167,7 @@ static func next(state: GameState, province: Province, site: String) -> String:
 	if not state.method_rules.trades.has(site):
 		return ""
 	var names: Array = state.method_rules.methods.keys()
-	var at := names.find(method_of(province, site)) + 1
+	var at := names.find(method_of(state, province, site)) + 1
 	if at >= names.size() or names[at] == "machines" and not state.method_rules.trades[site].has("machines"):
 		return ""
 	return names[at]
@@ -178,7 +187,7 @@ static func price(state: GameState, country: Country, province: Province, site: 
 static func extra_place_cost(state: GameState, country: Country, province: Province, site: String) -> float:
 	## Another 100 places in a trade with a better method need the same equipment.
 	var total := 0.0
-	var own := method_of(province, site)
+	var own := method_of(state, province, site)
 	if own != HAND:
 		for method: String in state.method_rules.methods:
 			total += about(state, method).cost
@@ -203,9 +212,9 @@ static func problem(state: GameState, country: Country, province: Province, site
 		return "%s: embrace the institution %s first." % [entry.name, InstitutionMechanic.about(state, entry.needs).name.to_lower()]
 	if method == "machines":
 		if not ResearchMechanic.opened(state, country, state.method_rules.trades[site].machines):
-			return "%s: learn %s first." % [entry.name, _tech_for(state, state.method_rules.trades[site].machines)]
+			return "%s: learn %s first." % [entry.name, tech_for(state, state.method_rules.trades[site].machines)]
 		if power(state, province) == "":
-			return "%s: build Great mills here, or learn %s." % [entry.name, _tech_for(state, rules(state).power)]
+			return "%s: build Great mills here, or learn %s." % [entry.name, tech_for(state, rules(state).power)]
 	if province.slots.get(site, 0) * state.rules.pops.normal_size < entry.places:
 		return "%s: needs %d places." % [entry.name, int(entry.places)]
 	if payer != "state":
@@ -221,7 +230,20 @@ static func problem(state: GameState, country: Country, province: Province, site
 	return ""
 
 
-static func _tech_for(state: GameState, thing: String) -> String:
+static func problem_with_start(state: GameState, country: Country, province: Province, site: String) -> String:
+	## Why works that begin with a better method cannot be built here, or "". Whether the nation knows the trade is not asked.
+	var method := first_method(state, site)
+	if method == HAND:
+		return ""
+	var entry := about(state, method)
+	if entry.has("needs") and not country.embraced.has(entry.needs):
+		return "%s: embrace the institution %s first." % [building_name(state, site), InstitutionMechanic.about(state, entry.needs).name.to_lower()]
+	if method == "machines" and power(state, province) == "":
+		return "%s: build Great mills here, or learn %s." % [building_name(state, site), tech_for(state, rules(state).power)]
+	return ""
+
+
+static func tech_for(state: GameState, thing: String) -> String:
 	for tech: String in state.research_rules.techs:
 		if thing in state.research_rules.techs[tech].get("opens", []):
 			return String(state.research_rules.techs[tech].name).to_lower()
@@ -362,6 +384,8 @@ static func material(state: GameState, job: String) -> String:
 	for good: String in state.jobs[job].uses:
 		if others.size() < 2 or not others.all(func(other: String) -> bool: return state.jobs[other].uses.has(good)):
 			words.append(String(state.goods[good].name).to_lower())
+	if words.is_empty():   ## The same goods in other amounts. Then its name tells them apart, such as "open hearth".
+		return String(state.jobs[job].name).get_slice("(", 1).trim_suffix(")")
 	return Chronicle.join_words(words)
 
 
@@ -434,7 +458,7 @@ static func _fall_back(state: GameState, province: Province, site: String) -> vo
 	var names: Array = state.method_rules.methods.keys()
 	var at := names.find(trade.method)
 	var now := ""
-	if at >= 0:
+	if at >= 0 and trade.method != first_method(state, site):
 		trade.method = names[at - 1] if at > 0 else HAND
 		now = "It now works %s." % ("as a manufactory" if at > 0 else "by hand")
 	elif province.slots[site] > 1:

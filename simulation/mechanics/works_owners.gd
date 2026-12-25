@@ -30,7 +30,7 @@ static func name_of(state: GameState, payer: String) -> String:
 
 static func trade_of(state: GameState, province: Province, site: String) -> Dictionary:
 	## Its record, made if there is none. usual: what owners received a month over about three years.
-	return province.trades.get_or_add(site, {"method": MethodMechanic.HAND, "owned": {}, "idle": 0, "supplied": 1.0, "costs": 0.0, "earned": 0.0, "received": 0.0, "usual": 0.0})
+	return province.trades.get_or_add(site, {"method": MethodMechanic.first_method(state, site), "owned": {}, "idle": 0, "supplied": 1.0, "costs": 0.0, "earned": 0.0, "received": 0.0, "usual": 0.0})
 
 
 static func fill_in(state: GameState, province: Province) -> void:

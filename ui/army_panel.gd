@@ -362,6 +362,8 @@ func _describe(unit: ArmyUnit) -> String:
 			lines.append("In port in %s. It cannot be attacked there, and regains %s%% of its hull a day." % [state.provinces[port].name, String.num(NavyMechanic.repairs_daily(state, port) * 100.0, 1)])
 		else:
 			lines.append("Right-click the sea to patrol there, or one of your harbours to go into port.")
+			if NavyMechanic.fuel_needed(state, unit) > 0.0:
+				lines.append("Its engines burn %d fuel a month at sea. Last month it got %d%% of that." % [roundi(NavyMechanic.fuel_needed(state, unit)), roundi(unit.fires * 100.0)])
 	else:
 		lines.append("Morale %d%%." % roundi(unit.morale * 100.0))
 	if unit.garrison:

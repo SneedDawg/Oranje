@@ -26,6 +26,9 @@ var _cover := CheckButton.new()
 var _bank := VBoxContainer.new()
 var _settlement := Style.wrapped("", Style.TEXT)
 var _control := Style.wrapped("", Style.TEXT)
+var _rails := VBoxContainer.new()
+var _rails_on := CheckButton.new()
+var _rails_note := Style.wrapped("", Style.TEXT)
 var _odd_jobs := Style.wrapped("", Style.TEXT)
 var _budget := GridContainer.new()
 var _bar := CultureBar.new()
@@ -59,6 +62,14 @@ func _init() -> void:
 	add_child(_settlement)
 	add_child(Style.heading("Control"))
 	add_child(_control)
+	_rails.add_child(Style.heading("Railways"))
+	_rails_on.text = "Relay railways with steel"
+	_rails_on.focus_mode = Control.FOCUS_NONE
+	_rails_on.toggled.connect(func(on: bool) -> void:
+		order.emit(func() -> String: return Commands.relay_railways(state, state.player, on)))
+	_rails.add_child(_rails_on)
+	_rails.add_child(_rails_note)
+	add_child(_rails)
 	add_child(Style.heading("Work"))
 	add_child(_odd_jobs)
 	add_child(Style.heading("Last month's budget"))
@@ -113,6 +124,7 @@ func refresh() -> void:
 	_settlement.text += "\nIn the last year %s people settled new land in your provinces and %s beyond the border. Border law: %s." % [
 		Style.number(country.settled.get("home", 0.0)), Style.number(country.settled.get("beyond", 0.0)), state.laws.border[country.border_law].name]
 	_control.text = _control_text(country)
+	_show_rails(country)
 	_show_odd_jobs(country)
 	Style.clear(_budget)
 	var total := 0.0
@@ -369,3 +381,28 @@ func _culture_name(culture: String) -> Button:
 	button.tooltip_text = "Emerged in %d. Click to rename." % state.cultures[culture].born
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	return button
+
+
+func _show_rails(country: Country) -> void:
+	## One order for every railway, with its whole price and when it would be done.
+	_rails.visible = SteelMechanic.problem(state, country) == ""
+	if not _rails.visible:
+		return
+	_rails_on.set_pressed_no_signal(country.steel_rails)
+	var steel: Dictionary = state.public_works.roads[SteelMechanic.level(state) - 1]
+	var iron: Dictionary = state.public_works.roads[SteelMechanic.level(state) - 2]
+	var text := "Travel speed on railways %+d%%. %d → %d times that of open country.\nUpkeep %+d%%. %d → %d coins a month for each stretch.\nNew railways are laid in steel from the start: %s steel in place of %s bar iron." % [
+		roundi((steel.speed / iron.speed - 1.0) * 100.0), iron.speed, steel.speed, roundi((steel.upkeep / iron.upkeep - 1.0) * 100.0), iron.upkeep, steel.upkeep,
+		Style.number(steel.goods.steel), Style.number(iron.goods.bar_iron)]
+	var plan := SteelMechanic.forecast(state, country)
+	if plan.count == 0:
+		text += "\nYou have no iron railways to relay."
+	else:
+		text += "\nIron railways to relay: %d. This takes about %s coins and %s steel, the busiest stretch first." % [plan.count, Style.number(plan.price), Style.number(plan.steel)]
+		if plan.months < 0:
+			text += "\nNo steel reaches your markets now. Work begins once it does."
+		else:
+			text += "\nAt the steel made and brought in now, done in about %s." % ("%d months" % plan.months if plan.months < 24 else "%d years" % roundi(plan.months / 12.0))
+		if country.steel_rails:
+			text += "\nStretches under way: %d." % SteelMechanic.under_way(country)
+	_rails_note.text = text

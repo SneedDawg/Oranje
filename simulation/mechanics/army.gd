@@ -140,7 +140,7 @@ static func apply_losses(state: GameState) -> void:
 	var rules: Dictionary = state.rules.armies
 	for unit: ArmyUnit in state.units.values():
 		var keep := minf(unit.paid, unit.pop.food)
-		unit.supply = minf(keep, minf(unit.gunpowder, minf(unit.weapons, EquipmentMechanic.kit_share(state, unit))))
+		unit.supply = minf(minf(keep, unit.fires), minf(unit.gunpowder, minf(unit.weapons, EquipmentMechanic.kit_share(state, unit))))
 		if unit.laid_up:   ## The harbour replaces men of the watch.
 			continue
 		var shortage: float = max(1.0 - keep, (1.0 - unit.gunpowder) * rules.gunpowder_shortage_effect)

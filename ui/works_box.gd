@@ -72,7 +72,10 @@ func _recipes(site: String) -> String:
 		var uses: Array[String] = []
 		for good: String in entry.uses:
 			uses.append("%s %s" % [entry.uses[good], String(state.goods[good].name).to_lower()])
-		lines.append("By hand, each worker makes %s %s a month from %s." % [entry.amount, String(state.goods[entry.makes].name).to_lower(), " and ".join(uses)])
+		var pace := MethodMechanic.first_pace(state, site)
+		for good: String in entry.uses if pace != 1.0 else {}:
+			uses[entry.uses.keys().find(good)] = "%s %s" % [entry.uses[good] * pace, String(state.goods[good].name).to_lower()]
+		lines.append("%s each worker makes %s %s a month from %s." % ["By hand," if pace == 1.0 else entry.name + ":", entry.amount * pace, String(state.goods[entry.makes].name).to_lower(), " and ".join(uses)])
 	return "\n".join(lines)
 
 
@@ -85,7 +88,8 @@ func refresh() -> void:
 		var row: Dictionary = _rows[site]
 		var stands: bool = province.slots.get(site, 0) > 0
 		var can_build: bool = mine and Commands.can_build(state, province, site)
-		row.box.visible = stands or can_build
+		var wait := MethodMechanic.problem_with_start(state, state.countries[province.owner], province, site) if mine and WorkMechanic.is_open(state, state.countries[province.owner], state.jobs[site]) else ""
+		row.box.visible = stands or can_build or wait != ""
 		if not row.box.visible:
 			continue
 		var country: Country = state.countries[province.owner]
@@ -103,6 +107,9 @@ func refresh() -> void:
 			button.tooltip_text = _bigger(province, site, levels)
 		for part: String in ["about", "stakes", "fixed", "choices", "better", "pay"]:
 			row[part].visible = stands
+		if not stands and wait != "":
+			row.about.visible = true
+			row.about.text = wait
 		if stands:
 			row.about.text = _about(country, province, site, people)
 			_show_stakes(country, province, site, row, mine)
@@ -111,7 +118,7 @@ func refresh() -> void:
 
 
 func _about(country: Country, province: Province, site: String, people: float) -> String:
-	var method := MethodMechanic.method_of(province, site)
+	var method := MethodMechanic.method_of(state, province, site)
 	var text := MethodMechanic.name_of(state, method) + "."
 	var jobs := MethodMechanic.jobs_of(state, site)
 	if people > 0.0:

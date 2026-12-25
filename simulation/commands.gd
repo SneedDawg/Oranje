@@ -749,6 +749,8 @@ static func build(state: GameState, country: String, province: String, job: Stri
 	if not can_build(state, place, job):
 		if state.jobs[job].get("field_limit", false) and place.slots.has(job):
 			return "There is no more coal near the surface in %s." % place.name
+		if MethodMechanic.problem_with_start(state, state.countries[country], place, WorkMechanic.site(state, job)) != "":
+			return MethodMechanic.problem_with_start(state, state.countries[country], place, WorkMechanic.site(state, job))
 		return "%s cannot be built in %s." % [state.jobs[job].name, place.name]
 	job = WorkMechanic.site(state, job)
 	levels = clampi(levels, 1, int(state.method_rules.owners.most_levels)) if state.jobs[job].building == "works" else 1
@@ -894,12 +896,23 @@ static func can_build(state: GameState, province: Province, job: String) -> bool
 	if state.jobs[job].has("needs_way"):
 		return WaysMechanic.can_build(state, province, job)
 	var building: String = state.jobs[job].building
+	if building == "works" and MethodMechanic.problem_with_start(state, state.countries[province.owner], province, WorkMechanic.site(state, job)) != "":
+		return false
 	return building == "works" or (building == "land" and province.slots.has(job))
 
 
 static func build_road(state: GameState, country: String, from: String, to: String) -> String:
 	## Begins a road to a neighbouring province, or the next level of the one that is there.
 	return _begin_work(state, country, from, "road", to)
+
+
+static func relay_railways(state: GameState, country: String, on: bool) -> String:
+	## One order for the whole nation: every railway is laid again in steel, and new ones are laid in steel from the start.
+	var owner: Country = state.countries[country]
+	if on and SteelMechanic.problem(state, owner) != "":
+		return SteelMechanic.problem(state, owner)
+	owner.steel_rails = on
+	return ""
 
 
 static func build_harbour(state: GameState, country: String, province: String) -> String:
@@ -1284,6 +1297,8 @@ static func sail(state: GameState, country: String, unit_id: int, tile: String) 
 		return "%s is still being built." % unit.name
 	if not NavyMechanic.can_reach(state, unit, tile):
 		return "%s cannot leave home waters." % unit.name
+	if NavyMechanic.problem_with_fuel(state, unit) != "":
+		return NavyMechanic.problem_with_fuel(state, unit)
 	NavyMechanic.order(state, unit, tile)
 	unit.patrol = true
 	return ""
@@ -1362,6 +1377,8 @@ static func set_patrol(state: GameState, country: String, unit_id: int, on: bool
 		return "That unit is not yours."
 	if unit.laid_up:
 		return "%s is not in service." % unit.name
+	if on and NavyMechanic.problem_with_fuel(state, unit) != "":
+		return NavyMechanic.problem_with_fuel(state, unit)
 	unit.patrol = on
 	return ""
 

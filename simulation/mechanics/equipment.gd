@@ -219,6 +219,9 @@ static func tech_lines(state: GameState, tech: String) -> PackedStringArray:
 				lines.append("Enemy Horse on open ground, facing men who have it: strength %+d%%. %s → %s." % [roundi((entry.horse / old.horse - 1.0) * 100.0), old.horse, entry.horse])
 			if old.get("march", 1.0) != entry.get("march", 1.0):
 				lines.append("March time of batteries that have it %+d%%." % roundi((entry.get("march", 1.0) / old.get("march", 1.0) - 1.0) * 100.0))
+			for good: String in entry.needs:
+				if not old.needs.has(good):
+					lines.append("Each unit takes %d %s." % [entry.needs[good] * state.rules.armies.men, state.goods[good].name.to_lower()])
 			lines.append("A unit swaps its weapons over %d months, if the goods arrive." % rules(state).swap_months)
 		before[entry.arms] = entry
 	return lines

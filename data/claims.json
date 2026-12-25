@@ -19,5 +19,5 @@
   "treaty": {"tax_free_years": 10, "land_kept": 0.5, "broken_militancy": 3},
   "lost_land": {"militancy": 4, "fades_over_years": 30},
   "rulers_help": "How computer-run nations claim. Their tastes are under claims in rulers.json. rest_years: between two claims. spare_coins: what they must have left over before they send settlers. gives_up_after: months without progress. garrison_months: how long soldiers stay afterwards. worth: how much they like each kind of land.",
-  "rulers": {"rest_years": 6, "spare_coins": 5000, "gives_up_after": 24, "garrison_months": 24, "worth": {"Poor": 1, "Fair": 2, "Good": 3, "Rich": 4}, "wanted_goods": 2, "kin": 3, "next_door": 1}
+  "rulers": {"rest_years": 6, "coal_tech": "steam_pump", "coal_places": 8, "spare_coins": 5000, "gives_up_after": 24, "garrison_months": 24, "worth": {"Poor": 1, "Fair": 2, "Good": 3, "Rich": 4}, "wanted_goods": 2, "kin": 3, "next_door": 1}
 }

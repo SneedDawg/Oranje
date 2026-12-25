@@ -20,10 +20,11 @@
 		"empty_below": 0.5, "empty_months": 36, "close_months": 12
 	},
 	"rules_help": "staffed: share of the places that must be filled before anyone pays by themselves for a better method. payback_months: they pay only if their share returns the price this soon. empty_below and empty_months: a trade with fewer workers than this share of its places, for this long, falls back one method. After that it falls back a step every close_months: first to work by hand, then a level at a time, down to one.",
-	"trades_help": "Works that can have better methods. machines: the name a tech opens, without which the trade has no machines. output: jobs that gain more, or less, from machines than the method says.",
+	"trades_help": "Works that can have better methods. machines: the name a tech opens, without which the trade has no machines. output: jobs that gain more, or less, from machines than the method says. starts: the method its places have from the first day, and never lose. They cost more to build, and need the same institution and power.",
 	"trades": {
 		"cloth_works": {"machines": "cloth_machines", "output": {"cotton_works": 3.0}},
 		"bar_iron_works": {"machines": "iron_machines"},
+		"steelworks": {"starts": "machines"},
 		"tool_works": {"machines": "tool_works"},
 		"clothing_works": {"machines": "clothing_works"},
 		"arsenal": {"machines": "arsenal_machines"},

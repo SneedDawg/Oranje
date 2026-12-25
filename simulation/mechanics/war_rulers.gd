@@ -3,6 +3,8 @@ extends RefCounted
 ## How computer nations start, fight and end wars. They use Commands like the player.
 ## Their appetite is under "war" in data/rulers.json and the pace is under "rulers" in data/war.json.
 
+const HEAVY_SHIPS: Array[String] = ["ship_of_the_line", "ironclad", "steel_battleship"]   ## From oldest to newest.
+
 
 static func run(state: GameState, country: Country, ruler: Dictionary, yearly: bool) -> void:
 	var wars := WarMechanic.wars_of(state, country.id)
@@ -15,6 +17,7 @@ static func run(state: GameState, country: Country, ruler: Dictionary, yearly: b
 		if not state.revolts.is_empty():
 			_put_down(state, country)
 		if yearly:
+			_renew_fleet(state, country)
 			_consider(state, country, ruler)
 		return
 	_raise(state, country, wars)
@@ -247,7 +250,7 @@ static func _raise(state: GameState, country: Country, wars: Array[Dictionary]) 
 		if companies < wanted and country.treasury > spare and _raise_one(state, country, places, "company"):
 			companies += 1
 	if country.treasury > rules.treasury:
-		var type := _next_ship(country, ships, rules)
+		var type := _next_ship(state, country, ships, rules)
 		if type != "":
 			_raise_one(state, country, places.filter(func(place: Province) -> bool: return place.harbour > 0 and Routes.is_coast(state, place.id)), type)
 
@@ -281,13 +284,40 @@ static func _keep_militia(state: GameState, country: Country, wars: Array[Dictio
 		Commands.call_militia(state, country.id, true)
 
 
-static func _next_ship(country: Country, ships: Dictionary, rules: Dictionary) -> String:
-	## Frigates first, and then a ship of the line. War boats only while it knows nothing better.
+static func _next_ship(state: GameState, country: Country, ships: Dictionary, rules: Dictionary) -> String:
+	## Frigates first, and then the best heavy ship it knows. War boats only while it knows nothing better.
 	if not country.techs.has("frigates"):
 		return "war_boats" if ships.get("war_boats", 0) < rules.warships else ""
 	if ships.get("frigate", 0) < rules.warships:
 		return "frigate"
-	return "ship_of_the_line" if country.techs.has("line_of_battle") and ships.get("ship_of_the_line", 0) < rules.ships_of_the_line else ""
+	var heavy := 0
+	for type: String in HEAVY_SHIPS:
+		heavy += ships.get(type, 0)
+	return best_heavy_ship(state, country) if heavy < rules.ships_of_the_line else ""
+
+
+static func best_heavy_ship(state: GameState, country: Country) -> String:
+	var best := ""
+	for type: String in HEAVY_SHIPS:
+		if country.techs.has(state.unit_types[type].tech):
+			best = type
+	return best
+
+
+static func _renew_fleet(state: GameState, country: Country) -> void:
+	## In peace, a rich nation builds the newest kind of heavy ship and then breaks up its oldest, one at a time.
+	var best := best_heavy_ship(state, country)
+	if best == "" or RulerMechanic.months_saved(country) < state.war_rules.rulers.mans_ships_above:
+		return
+	var oldest: ArmyUnit = null
+	for unit in state.units_of(country.id):
+		if unit.type in HEAVY_SHIPS and (oldest == null or HEAVY_SHIPS.find(unit.type) < HEAVY_SHIPS.find(oldest.type)):
+			oldest = unit
+	if oldest == null or oldest.type == best:
+		return
+	var yards := country.provinces.filter(func(place: Province) -> bool: return place.harbour >= state.unit_types[best].harbour and Routes.is_coast(state, place.id) and place.occupier == "")
+	if _raise_one(state, country, yards, best):
+		Commands.disband_unit(state, country.id, oldest.id)
 
 
 static func _raise_one(state: GameState, country: Country, places: Array, type: String) -> bool:

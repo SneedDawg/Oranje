@@ -20,6 +20,9 @@ static func _consider(state: GameState, country: Country, ruler: Dictionary) -> 
 	if country.treasury < rules.spare_coins + RulerMechanic.monthly_costs(country) * 3.0:
 		return
 	var seats := ClaimMechanic.seats_of(state, country)
+	var wants: Array = taste.get("wants", []).duplicate()
+	if _wants_coal(state, country):
+		wants.append("coal")
 	var best: Province = null
 	var most := 0.0
 	for province: Province in state.provinces.values():
@@ -35,7 +38,7 @@ static func _consider(state: GameState, country: Country, ruler: Dictionary) -> 
 		if taste.how == "settlers" and ClaimMechanic.answer(state, ClaimMechanic.welcome(reasons)) == "refuse":
 			continue   ## Nobody sends settlers to be driven out.
 		var score: float = rules.worth[province.worth] + (rules.next_door if next_door else 0.0)
-		for good: String in taste.get("wants", []):
+		for good: String in wants:
 			if province.known_for.has(good):
 				score += rules.wanted_goods
 		if taste.get("kin_first", false) and reasons.has("Their people already live in your nation"):
@@ -46,6 +49,17 @@ static func _consider(state: GameState, country: Country, ruler: Dictionary) -> 
 			best = province
 	if best != null:
 		Commands.claim_land(state, country.id, best.id, taste.terms, taste.how)
+
+
+static func _wants_coal(state: GameState, country: Country) -> bool:
+	## A nation with steam pumps and little coal of its own looks for more, whatever its taste.
+	var rules: Dictionary = state.claims_rules.rulers
+	if not country.techs.has(rules.coal_tech):
+		return false
+	var places := 0
+	for province in country.provinces:
+		places += HeatingMechanic.coal_places(state, province)
+	return places < rules.coal_places
 
 
 static func _work_on(state: GameState, country: Country, claim: Dictionary) -> void:

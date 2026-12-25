@@ -30,6 +30,7 @@ static func run_country(state: GameState, id: String) -> void:
 		WaterMechanic.rule(state, country, ruler)
 	if month % 12 == 2:
 		TradeWorksMechanic.rule(state, country, ruler)
+		SteelMechanic.rule(state, country, ruler)
 	if month % 12 == 10:
 		ClientMechanic.rule(state, country, ruler)
 	DebtMechanic.rule(state, country, ruler)
@@ -329,7 +330,7 @@ static func build(state: GameState, country: Country, ruler: Dictionary) -> void
 			if entry.get("state_only", false) and market.demand[entry.makes] <= market.made[entry.makes]:   ## Gunsmiths make enough.
 				continue
 			var way := MethodMechanic.best_job(state, province, job, state.rules.pops.normal_size)
-			if not market.has_inputs(state.jobs[way].uses, state.rules.pops.normal_size):
+			if not market.has_inputs(state.jobs[way].uses, state.rules.pops.normal_size * MethodMechanic.first_pace(state, job)):
 				continue
 			var gain := PrudenceMechanic.gain(state, country, province, way, earned)
 			if gain < 1.0 + rules.pays_better_by:
@@ -367,7 +368,7 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 	## One project at a time: the road or governor whose extra tax pays back its price soonest.
 	var rules: Dictionary = state.rules.rulers
 	for province in country.provinces:
-		if not province.public_work.is_empty():
+		if not province.public_work.is_empty() and not province.public_work.get("relay", false):   ## Relaying goes on beside other works.
 			return
 	var spare: float = country.treasury - monthly_costs(country) * ruler.saves - country.center_fund
 	if spare <= 0.0 or _build_health(state, country, spare * 0.5):   ## What is cheap for them comes before roads.
@@ -382,6 +383,8 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 	var hold_place := ""
 	for way in _possible_roads(state, country):
 		var province: Province = state.provinces[way[0]]
+		if not province.public_work.is_empty():
+			continue
 		var project := PublicWorksMechanic.plan(state, province, "road", way[1])
 		if PublicWorksMechanic.price(state, province, project) > spare or not _can_supply(state.market_at(province), project):
 			continue
@@ -394,8 +397,8 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 		else:
 			state.roads[key] = standing
 		var upkeep: float = state.public_works.roads[project.level - 1].upkeep
-		if project.level > 1:
-			upkeep -= state.public_works.roads[project.level - 2].upkeep
+		if not standing.is_empty():
+			upkeep -= state.public_works.roads[standing.level - 1].upkeep
 		var years := _years_to_pay(PublicWorksMechanic.price(state, province, project), better - now - upkeep)
 		if years < best_years and years <= rules.road_pays_back_years:
 			best_years = years
@@ -446,7 +449,7 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 		Commands.found_governor(state, country.id, best_place)
 	else:
 		TradeWorksMechanic.rule_building(state, country, spare)
-		if country.provinces.all(func(place: Province) -> bool: return place.public_work.is_empty()):
+		if country.provinces.all(func(place: Province) -> bool: return place.public_work.is_empty() or place.public_work.get("relay", false)):
 			if not _build_health(state, country, spare):
 				_build_granary(state, country, spare)
 

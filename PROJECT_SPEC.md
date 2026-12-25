@@ -37,13 +37,13 @@ The exact keys, types and limits of every entry are in `simulation/data_shapes.g
 - **countries**: name, capital, map_name, color, treasury, tax 0-1, one id from `laws.json` for each law, tariff, first_people, style (native, colonizer), ruler. Do not add or remove countries: saves break.
 - **goods**: name, type (Agricultural, Mineral, Manufactured, Artisan, Luxury), base_price, bulk, spoilage 0-1, reserve, start_stock. A new good needs a job that makes it and a use.
 - **classes**: needs `{food, everyday, luxury}` for each month, and optional comforts `{good: share}`: how people split what they spend beyond their needs. The shares add up to 1.
-- **jobs**: name, class, makes, amount, uses `{good: amount}`, building, and optional field, gang_work, wears_out, needs_way, building_name, shares (the job whose building it uses), opened_by (a name some tech opens), deepens (the job whose places it adds to) and times (how many for each), field_limit (places stop at `coal_fields` in `fuel.json`), state_only (estates never pay for one). Better working methods of works are in `methods.json`.
+- **jobs**: name, class, makes, amount, uses `{good: amount}`, building, and optional field, gang_work, wears_out, needs_way, building_name, shares (the job whose building it uses), opened_by (a name some tech opens), deepens (the job whose places it adds to) and times (how many for each), field_limit (places stop at `coal_fields` in `fuel.json`), state_only (estates never pay for one). Better working methods of works are in `methods.json`, and `starts` there names the method a trade has from its first day.
 - **cultures**: names, family, color, 16-character genes, varies, prizes, favourite (a good id: what they spend most on beyond their needs), inspired_by, origins, character, reasons, way?.
 - **sounds**: `{action: {name, file}}`. The actions are fixed: click, map, open, close, confirm, march, refused, news. Only change `file`: a name in `sounds/` without its ending, or `""` for silence. See "Sounds" below.
 - **news kinds**: name, title, setting (pause, show, list), important, color.
 
 There is **no modifiers file**. Lasting changes come from event and decision effects, laws, charters and customs.
-These ids are named in code and must keep their meaning: all classes, all news kinds, all units, `grain`, `weapons`, `gunpowder`, `timber`, `lamp_oil`, `fuel`, `coal`, `grain_farm`, `forest`.
+These ids are named in code and must keep their meaning: all classes, all news kinds, all units, `grain`, `weapons`, `gunpowder`, `timber`, `lamp_oil`, `fuel`, `coal`, `steel`, `bar_iron`, `steelworks`, `grain_farm`, `forest`.
 
 ### Province names
 `data/province_names.json` holds what a province is called once a nation of another people owns it. You may add entries to it when asked.

@@ -30,6 +30,7 @@ var retreating := false         ## Falling back. It cannot fight or take orders 
 var garrison := false           ## Whether it is inside the fort of its province. See FortMechanic.
 var hull := 1.0                 ## Ships only. 0 to 1.
 var patrol := true              ## Ships only. Whether it patrols the tile it is in. If not, it lies in port where there is one.
+var fires := 1.0                ## Ships only. Share of the fuel for its engines that it got last month.
 var laid_up := false            ## Ships only. Mothballed, with only a watch aboard, or being fitted out again. See NavyMechanic.
 
 var stores := {}                ## good -> amount. Only supply units have any.

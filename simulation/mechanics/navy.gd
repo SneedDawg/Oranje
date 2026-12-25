@@ -188,6 +188,37 @@ static func keep_home(state: GameState, unit: ArmyUnit) -> void:
 		ArmyMechanic.break_up(state, unit)
 
 
+static func fuel_needed(state: GameState, unit: ArmyUnit) -> float:
+	## What its engines burn in a month at sea. In port they are cold.
+	return ArmyMechanic.kind(state, unit).get("fuel_per_man", 0.0) * unit.pop.size
+
+
+static func stoke(state: GameState, country: Country, unit: ArmyUnit) -> void:
+	## Buys fuel for a steam warship. One that gets less than half of it makes for port.
+	if unit.mustering > 0 or unit.laid_up or in_port(state, unit):
+		unit.fires = 1.0
+		return
+	var wanted := fuel_needed(state, unit)
+	unit.fires = SupplyMechanic.issue(state, country, unit, HeatingMechanic.GOOD, wanted) / maxf(wanted, 0.001)
+	if unit.fires >= 0.5 or not unit.voyage.is_empty():
+		return
+	var tile := nearest_port(state, unit)
+	if tile == "":
+		return
+	unit.patrol = false
+	if tile != unit.tile:
+		order(state, unit, tile)
+	state.log_event(country.id, "%s has no fuel and goes into port." % unit.name, "routine", unit.province())
+
+
+static func problem_with_fuel(state: GameState, unit: ArmyUnit) -> String:
+	## Why a steam warship cannot leave port, or "".
+	var wanted := fuel_needed(state, unit)
+	if wanted <= 0.0 or not in_port(state, unit) or SupplyMechanic.market_of(state, unit).stock[HeatingMechanic.GOOD] >= wanted * 0.5:
+		return ""
+	return "%s needs %d fuel a month, and the market has only %d. It stays in port." % [unit.name, wanted, SupplyMechanic.market_of(state, unit).stock[HeatingMechanic.GOOD]]
+
+
 static func supply_line(state: GameState, unit: ArmyUnit) -> float:
 	## Ships are supplied well in home waters and worse in strange ones.
 	if unit.tile == "" or unit.tile == Seas.port(state, unit.province()) or in_port(state, unit):

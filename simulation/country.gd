@@ -56,6 +56,7 @@ var slave_trade_law := "banned"
 var slave_owners_law := "gentry"   ## Who may hold people as property: gentry, the state or both. See StateSlaveryMechanic.
 var slaves_wanted := 0          ## The state buys people until it holds this many.
 var slaves_seized := -100000    ## Month the state last took people from the gentry without paying.
+var steel_rails := false        ## Whether it relays its railways with steel. See SteelMechanic.
 var tariff := "normal"
 var meeting_law := "four"       ## How often its assembly meets.
 var assembly_name := ""

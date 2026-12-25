@@ -146,6 +146,8 @@ func _show_homeland(country: Country) -> void:
 		_homeland.add_child(Style.label(title, Style.QUIET))
 	for side: String in ["buys", "sells"]:
 		for good: String in state.homeland[side]:
+			if not TradeMechanic.homeland_has(state, good):
+				continue
 			var level := TradeMechanic.homeland_level(state, country, good)
 			var better := level > 1.0 if side == "buys" else level < 1.0
 			_homeland.add_child(Style.label("%s %s" % ["Buys" if side == "buys" else "Sells", state.goods[good].name.to_lower()]))

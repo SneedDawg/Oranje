@@ -134,6 +134,8 @@
 		},
 		"rulers": {
 			"rest_years": "number",
+			"coal_tech": "any_text",
+			"coal_places": "number",
 			"spare_coins": "number",
 			"gives_up_after": "number",
 			"garrison_months": "number",
@@ -720,6 +722,7 @@
 	"markets.json": {
 		"centers": "list",
 		"carrying_a_day": "number",
+		"between_centers_a_day": "number",
 		"loading": "number",
 		"dues": "number",
 		"own_centers": "number",
@@ -1058,6 +1061,11 @@
 			"wage": "number",
 			"most_of_a_pop": "number",
 			"classes": "list"
+		},
+		"rails": {
+			"share_at_once": "number",
+			"least_at_once": "number",
+			"rulers_payback_years": "number"
 		},
 		"neglect_months": "number",
 		"control": {

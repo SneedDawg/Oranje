@@ -22,7 +22,7 @@ const ENTRIES := {
 	"jobs.json": {"jobs": {"name": "text", "class": "text", "makes": "text", "amount": "number 0", "uses": "amounts", "building": "text",
 		"field?": "yes_no", "gang_work?": "number 0", "wears_out?": "number 0 1", "needs_way?": "text", "building_name?": "text", "shares?": "text",
 		"opened_by?": "text", "grounds?": "texts", "institution?": "text", "deepens?": "text", "times?": "whole 1", "field_limit?": "yes_no", "state_only?": "yes_no"}},
-	"methods.json": {"trades": {"machines?": "text", "output?": "amounts"}},
+	"methods.json": {"trades": {"machines?": "text", "output?": "amounts", "starts?": "text"}},
 	"classes.json": {"classes": {"name": "text", "color": "color", "awareness": "number 0", "rank": "whole -1", "can_serve": "yes_no", "can_become": "texts",
 		"needs": "object", "comforts?": "amounts", "home_goods?": "amounts", "owned?": "yes_no", "births?": "number 0", "measured_by?": "text"}},
 	"cultures.json": {
@@ -32,7 +32,7 @@ const ENTRIES := {
 	"faiths.json": {"faiths": {"name": "text", "group": "text", "color": "color", "converts": "number 0", "related": "amounts", "about": "text"}},
 	"units.json": {"units": {"name": "text", "category": "one_of soldiers|supply|ships", "weapons_per_man": "number 0", "gunpowder_per_man": "number 0",
 		"pay_per_man": "number 0", "description": "text", "carries?": "amounts", "harbour?": "whole 0 3", "muster_days?": "whole 0", "goods?": "amounts", "fights?": "number 0",
-		"men?": "whole 1", "guns?": "number 0", "catches_daily?": "number 0 1", "tech?": "text", "near_home?": "yes_no",
+		"men?": "whole 1", "guns?": "number 0", "catches_daily?": "number 0 1", "tech?": "text", "near_home?": "yes_no", "fuel_per_man?": "number 0",
 		"arms?": "one_of small_arms|guns|trade_arms", "uniform?": "yes_no", "society?": "text", "fights_on?": "amounts", "fights_at_home?": "number 0", "fights_alone?": "number 0 1", "open_ground?": "texts",
 		"holds_land?": "yes_no", "stays?": "yes_no", "march?": "number 0.1", "fodder?": "number 0", "lives_off_land?": "yes_no", "keeps?": "amounts"}},
 	"patterns.json": {"patterns": {"name": "text", "arms": "one_of small_arms|guns|trade_arms", "tech?": "text", "first": "whole", "strength": "number 0", "horse?": "number 0",
@@ -132,7 +132,7 @@ const TIMELINE := {"year": "whole", "text": "text"}
 const LISTS := {
 	"arrivals.json": {"waves": {"culture": "text", "from": "whole", "yearly": "number 0", "classes": "amounts", "to?": "texts", "never?": "texts", "sponsored?": "yes_no",
 		"vowed?": "yes_no", "open_countries_only?": "yes_no", "until?": "whole"}},
-	"roads.json": {"roads": {"from": "text", "to": "text", "level": "whole 1 4"}},
+	"roads.json": {"roads": {"from": "text", "to": "text", "level": "whole 1 5"}},
 }
 
 ## What the interface can play a sound for. Each stands in sounds.json, and is named in the ui files where it plays.

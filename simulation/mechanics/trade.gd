@@ -220,12 +220,17 @@ static func _consider_homeland(state: GameState, book: Dictionary, cargoes: Arra
 		if book.spare[good] > 0.0 and not country.export_bans.has(good) and not sole.has(good):
 			_consider(cargoes, market, null, good, market.prices[good], homeland_price(state, country, good) - market.to_homeland * state.goods[good].bulk)
 	for good: String in state.homeland.sells:
-		if book.lacks[good] > 0.0:
+		if book.lacks[good] > 0.0 and homeland_has(state, good):
 			_consider(cargoes, null, market, good, homeland_price(state, country, good),
 				market.prices[good] * (1.0 - toll) - market.to_homeland * state.goods[good].bulk, {"toll": toll})
 
 
 # --- The homeland ---
+
+static func homeland_has(state: GameState, good: String) -> bool:
+	## Whether the homeland trades in it yet.
+	return state.calendar.year >= state.homeland["buys" if state.homeland.buys.has(good) else "sells"][good].get("from", 0)
+
 
 static func homeland_price(state: GameState, country: Country, good: String) -> float:
 	## What the homeland pays for a good it buys, or asks for one it sells.

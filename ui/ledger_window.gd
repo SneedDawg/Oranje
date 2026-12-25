@@ -428,7 +428,7 @@ func _show_works() -> void:
 			owners.append("%s%s %d%%" % [called.left(1).to_upper(), called.substr(1), roundi(shares[payer] * 100.0)])
 		_works.add_child(name)
 		_works.add_child(Style.label(str(place.slots[site])))
-		_works.add_child(Style.label(MethodMechanic.name_of(state, MethodMechanic.method_of(place, site))))
+		_works.add_child(Style.label(MethodMechanic.name_of(state, MethodMechanic.method_of(state, place, site))))
 		_works.add_child(Style.label("\n".join(owners)))
 		_works.add_child(Style.label("%s / %s" % [Style.number(people), Style.number(WorkMechanic.places(state, place, site))]))
 		_works.add_child(Style.label(Style.number(row.profit)))

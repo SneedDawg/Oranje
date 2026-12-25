@@ -204,7 +204,7 @@ All the numbers are in `public_works.json`.
 
 - **Travel:** every trip is counted in days, from the distance on the map, the `ground` of each province and the road between them. A country's own coasts are also joined by sea. An army takes `days_per_march` in `rules.json` for a step that a traveller makes in `ordinary_step_days`. Supply lines and trade overland get easier in the same way.
 - **Control** runs from 0% to 100% and fades with the days from the capital or from a governor, whichever is better. Only that share of the tax arrives, and people keep the rest. Below `to_raise_soldiers`, no units can be raised. It moves slowly, and new land starts at nothing. `capital` in `countries.json` sets the capital.
-- **Roads** run from one province to a neighbouring one, and a province can have roads to several neighbours. Each road has four levels of its own. The last is the railway, which needs its tech and burns fuel every month. You can build between your own provinces, or out into land without a state. For a longer route, build it province by province. Each level needs goods from your market, coins, and months of labour by the labourers and farmers of the province you build from. A longer or rougher way takes more labour. The roads at the start of a game are in `data/roads.json`. The jobless go first. Everyone else gives up to `most_of_a_pop` of their month and makes less of their usual goods. Without goods, work stops. Enslaved people are not called up.
+- **Roads** run from one province to a neighbouring one, and a province can have roads to several neighbours. Each road has five levels of its own. The fourth is the railway, which needs its tech and burns fuel every month. The fifth, the steel railway, comes with one order for the whole nation: see Steel. You can build between your own provinces, or out into land without a state. For a longer route, build it province by province. Each level needs goods from your market, coins, and months of labour by the labourers and farmers of the province you build from. A longer or rougher way takes more labour. The roads at the start of a game are in `data/roads.json`. The jobless go first. Everyone else gives up to `most_of_a_pop` of their month and makes less of their usual goods. Without goods, work stops. Enslaved people are not called up.
 - **Upkeep** is paid every month for each road, by the country it was built from. After `neglect_months` unpaid, a road loses a level.
 - **Governors** hold a distant province almost as well as a capital, and their control spreads from there. They are limited in three ways: the price, `gentry_for_each` gentry in the country for every governor, and `days_apart` from any other seat. One real gentry pop leaves its estates to govern and lives on a salary. If it dies out, another takes over. An unpaid governor has no hold.
 - Computer-run countries build a road or a seat when the extra tax repays its price within the years set under `rulers` in `rules.json`. A very rich ruler also seats a governor simply to hold a distant province.
@@ -283,7 +283,16 @@ There is one building for each product. Rules: `simulation/mechanics/methods.gd`
 - **Arsenal, tool works, clothing works:** arsenals make weapons and only the state builds them. Tool works come with the rotary engine and clothing works with the sewing machine.
 - **Cannon foundry:** the state or merchants build it, and it turns bar iron and fuel into cannon.
 
-To give another building better methods, list it under `trades` in `methods.json`.
+To give another building better methods, list it under `trades` in `methods.json`. With `starts`, its first places already have a method and never lose it.
+
+### Steel
+The rules beyond ordinary goods and works are in `simulation/mechanics/steel.gd`.
+
+- **Steelworks** come with Bulk steel (1860) and turn bar iron and coal into steel. They have machines from the first day, so a level costs 11,300 coins and needs the factory system and Great mills or fuel power. The open hearth (1865) is a second material: less iron, more coal.
+- **Uses:** tool works and arsenals can use steel and then make more with each worker. Steel railways, rifled guns and steel battleships need it. It can also be bought: the Old World sells it from 1860 (`from` in `homeland.json`), and any market that makes it.
+- **Before the first steelworks**, tool works and arsenals that would earn more with steel already ask for it, and so do orders for rails, guns and ships. This raises the price until someone builds.
+- **Steel railways:** the State tab has one switch, Relay railways with steel. It shows the whole price and when it would be done. The state then relays a tenth of its railways at a time, but at least two, busiest first, and lays new ones in steel from the start. Numbers: the last level under `roads`, and `rails`, in `public_works.json`.
+- **Computer nations** build one level of steelworks a year while their market makes less steel than they want and has iron and coal to spare. They relay railways if more tax and less upkeep return the price in 15 years. Nations with the steam pump and fewer than 8 places in coal fields look for coal when they claim land.
 
 ### Trade
 
@@ -362,6 +371,7 @@ One law for every people, in the Laws tab. You can change it at any time without
 - **Presence** runs from 0 to 100%. It comes from harbour works on nearby coasts, a little from their people and merchants, and halves every 220 map units. Rivals in the same water cut it.
 - **Proximity:** control crosses the sea as it does the land. At full presence it moves as fast as a ship. With none it takes three times as long.
 - **Harbour works** have three levels: Wharf, Docks and Naval yard. Build them in the Province tab of a coast. Better harbours also load more units a month.
+- **Steam warships:** ironclads (1860, strength 12, built from bar iron) and steel battleships (1876, strength 24, built from steel) need a Naval yard. They burn fuel at sea, `fuel_per_man` in `units.json`, and go into port when they get less than half of it. Computer nations replace their heavy ships one at a time in peace, when they are rich.
 - The rates are under `seas` in `rules.json`, the levels under `harbours` in `public_works.json`, and the names of the tiles in `sea_tiles.json`.
 
 ### War
@@ -483,7 +493,7 @@ The numbers are in `units.json` and `patterns.json`, and the rules in `equipment
 - **Warriors** take the place of Foot for nations that live by custom (Ikarra and Nahuri). They march 25% faster and live off the land abroad.
 - **Militia:** one button in the Armies tab calls out 8% of the free farmers and artisans of every province. They get no pay, stay in their province and do no other work until the same button sends them home. If they are beaten they go home by themselves.
 - Only Foot, Militia and Warriors can occupy a province, surround a fort or stand inside one.
-- **Patterns:** a military tech opens a new weapon. Each unit then swaps its weapons over six months, if the small arms or cannon arrive, nearest the capital first, and its strength grows with the share of men who have the new one. New units start with the newest pattern. A switch in the Armies tab stops the swaps and only replaces worn weapons. For Foot: flintlock 1.15, bayonet 1.32, rifle musket 1.55, breech-loader 1.85. For Batteries: siege gun 2, field gun 2.5 at ordinary marching speed, rifled gun 3.5 once steel is in the game.
+- **Patterns:** a military tech opens a new weapon. Each unit then swaps its weapons over six months, if the small arms or cannon arrive, nearest the capital first, and its strength grows with the share of men who have the new one. New units start with the newest pattern. A switch in the Armies tab stops the swaps and only replaces worn weapons. For Foot: flintlock 1.15, bayonet 1.32, rifle musket 1.55, breech-loader 1.85. For Batteries: siege gun 2, field gun 2.5 at ordinary marching speed, rifled gun 3.5, which also takes 150 steel for each battery.
 - Bayonets and later weapons make enemy Horse weaker on open ground: 1.25, 1.0 and 0.75 in place of 1.5.
 - **Typical troops:** the button in the Armies tab, or a click on a soldier's face in the battle window, shows a typical man of each kind, how his unit is equipped and the year each weapon arrived. You can compare two nations.
 - **Computer nations** want one Horse and one Battery for every six units of Foot in a war. They call out the militia while a stronger enemy stands on their land, and give out new patterns while they have two months of costs saved.
@@ -739,7 +749,7 @@ The Learning tab has a page for techs. All numbers and texts are in `research.js
 - **Choosing:** up to five techs wait in a queue. With an empty queue, the Clerisy work on the one that takes the fewest points. Computer-run nations always do.
 - **Spread:** each neighbour or trade partner who knows a tech teaches 1% of it a year, up to 2%. The Old World teaches its colonies from the date of the tech. War and embargoes stop this.
 - **Foreign masters:** 20 years after the date of a tech, a nation can pay for masters who teach half of it over ten years. **Foreign shipwrights**, who teach Frigates, travel from 1650 to any nation with a Wharf whose neighbour or trade partner knows the tech. They come even before it has embraced Naval Thought, and spread that too, by 3 points a year in its largest coastal area. See `masters` under a tech in `research.json`.
-- **Not in the game yet:** 7 of the 33 techs have `waits_for`, because new goods or steel are still to come. Take it out once their part exists.
+- **Not in the game yet:** 5 of the 38 techs have `waits_for`, because new goods are still to come. Take it out once their part exists.
 
 To add a tech, give it an entry under `techs`. Its `effects` are listed under `effect_words` in `estates.json`. Techs can also open a building or a method, by naming it under `opens`; other rules ask with `ResearchMechanic.opened(state, country, thing)`.
 
