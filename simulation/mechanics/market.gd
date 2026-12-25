@@ -55,10 +55,33 @@ static func needs_cost(state: GameState, market: Market, pop_class: String) -> f
 
 # --- Comforts: what people buy once they have everything on their list ---
 
-static func dearness_of_comforts(state: GameState, market: Market, pop_class: String) -> float:
+static func favourite_of(state: GameState, culture: String) -> String:
+	## The good a people spends most on when it can. Mixed families keep that of a parent.
+	var entry: Dictionary = state.cultures[culture]
+	if entry.has("favourite"):
+		return entry.favourite
+	return favourite_of(state, entry.parents[0]) if not entry.get("parents", []).is_empty() else ""
+
+
+static func comfort_shares(state: GameState, pop_class: String, favourite := "") -> Dictionary:
+	## Good -> share of the money for comforts. The favourite counts for more than usual, and the rest make room.
+	var usual: Dictionary = state.classes[pop_class].get("comforts", {})
+	if favourite == "" or usual.is_empty():
+		return usual
+	var shares := usual.duplicate()
+	shares[favourite] = usual[favourite] * state.rules.market.favourite_counts if usual.has(favourite) else state.rules.market.favourite_new
+	var total := 0.0
+	for good: String in shares:
+		total += shares[good]
+	for good: String in shares:
+		shares[good] /= total
+	return shares
+
+
+static func dearness_of_comforts(state: GameState, market: Market, pop_class: String, favourite := "") -> float:
 	## Prices of the comforts of a class next to their usual prices. 1 is usual. Each good weighs its share of the money.
 	var total := 0.0
-	var shares: Dictionary = state.classes[pop_class].get("comforts", {})
+	var shares := comfort_shares(state, pop_class, favourite)
 	for good: String in shares:
 		total += shares[good] * log(market.prices[good] / state.goods[good].base_price)
 	return exp(total)
@@ -69,13 +92,13 @@ static func living(ratio: float, dearness_here: float) -> float:
 	return ratio if ratio <= 1.0 else 1.0 + (ratio - 1.0) / maxf(dearness_here, 0.01)
 
 
-static func comforts_for_a_coin(state: GameState, province: Province, pop_class: String) -> Dictionary:
+static func comforts_for_a_coin(state: GameState, province: Province, pop_class: String, favourite := "") -> Dictionary:
 	## goods: what one coin set aside for comforts buys here. spent: the part of the coin that is spent, because people
 	## hold back from dear goods. worth: what those goods cost at the center.
 	var market := state.market_at(province)
 	var stop: float = state.rules.market.comforts_stop_at
 	var result := {"goods": {}, "spent": 0.0, "worth": 0.0}
-	var shares: Dictionary = state.classes[pop_class].get("comforts", {})
+	var shares := comfort_shares(state, pop_class, favourite)
 	for good: String in shares:
 		var part: float = shares[good] * clampf((stop - market.prices[good] / state.goods[good].base_price) / (stop - 1.0), 0.0, 1.0)
 		if part <= 0.0:
@@ -102,7 +125,7 @@ static func comforts_of(state: GameState, province: Province, pop: Pop) -> Dicti
 	if province.owner == "" or SlaveryMechanic.is_owned(state, pop):
 		return {"goods": {}, "coins": 0.0}
 	var coins := money_for_comforts(state, pop, needs_at(state, province, pop.pop_class), pop.savings)
-	var buys := comforts_for_a_coin(state, province, pop.pop_class)
+	var buys := comforts_for_a_coin(state, province, pop.pop_class, favourite_of(state, pop.culture))
 	var goods := {}
 	for good: String in buys.goods:
 		goods[good] = buys.goods[good] * coins
@@ -192,8 +215,8 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 		usual_heat = HeatingMechanic.usual(state, home)
 		heat = HeatingMechanic.now(state, home)
 		heat_price = HeatingMechanic.price(state, home)
-	var comforts := {}   ## Class -> what a coin for comforts buys here.
-	var dear := {}       ## Class -> how dear its comforts are.
+	var comforts := {}   ## Class and favourite good -> what a coin for comforts buys here.
+	var dear := {}       ## The same -> how dear those comforts are.
 	var help := {}   ## Class -> part of the price of its food that the state pays.
 	for pop in shoppers:
 		if not tier_costs.has(pop.pop_class):
@@ -237,12 +260,14 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 			var basket: Dictionary = state.classes[pop.pop_class].needs[TIERS[i]]
 			for good: String in basket:
 				wanted[good] = wanted.get(good, 0.0) + basket[good] * share * pop.size * (1.0 - fish if i == 0 and good == "grain" else 1.0)
+		var favourite := favourite_of(state, pop.culture)
 		if reach.is_empty():
 			var coins := money_for_comforts(state, pop, needed, money)
 			if coins > 0.0:
-				if not comforts.has(pop.pop_class):
-					comforts[pop.pop_class] = comforts_for_a_coin(state, province, pop.pop_class)
-				var buys: Dictionary = comforts[pop.pop_class]
+				var kind := [pop.pop_class, favourite]
+				if not comforts.has(kind):
+					comforts[kind] = comforts_for_a_coin(state, province, pop.pop_class, favourite)
+				var buys: Dictionary = comforts[kind]
 				for good: String in buys.goods:
 					wanted[good] = wanted.get(good, 0.0) + buys.goods[good] * coins * pop.size
 				worth_all += buys.worth * coins * pop.size
@@ -252,9 +277,10 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 		var measure: String = state.classes[pop.pop_class].get("measured_by", pop.pop_class)
 		if measure != pop.pop_class:
 			needed = needs_at(state, province, measure)
-		if not dear.has(measure):
-			dear[measure] = dearness_of_comforts(state, market, measure)
-		pop.living_standard = living(pop.usual_income / needed, dear[measure])
+		var taste := [measure, favourite]
+		if not dear.has(taste):
+			dear[taste] = dearness_of_comforts(state, market, measure, favourite)
+		pop.living_standard = living(pop.usual_income / needed, dear[taste])
 	return worth_all
 
 

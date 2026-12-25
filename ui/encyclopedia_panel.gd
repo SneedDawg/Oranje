@@ -87,6 +87,9 @@ func refresh() -> void:
 	_section("Family", _family_of(selected))
 	_section("Origins", culture.get("origins", ""))
 	_section("Character", culture.get("character", ""))
+	var favourite := MarketMechanic.favourite_of(state, selected)
+	if favourite != "":
+		_section("Favourite comfort", "%s. They spend about twice the usual share of their spare money on it." % state.goods[favourite].name)
 	_section("Looks", _looks(culture, pops))
 	_section("Beauty", BeautyMechanic.describe(state, selected))
 	_section("Customs", _customs(culture) + "\n" + culture.get("reasons", ""))

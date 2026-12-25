@@ -191,6 +191,7 @@ func test_births_match_the_rules() -> void:
 	var state := _new_game()
 	var pop: Pop = state.provinces.values()[0].pops[0]
 	pop.living_standard = 1.0
+	pop.expected = 1.0
 	_close(PopulationMechanic.birth_rate(state, pop), state.rules.births_and_deaths.births_yearly / 12.0, "birth rate", 1e-6)
 
 
@@ -201,6 +202,33 @@ func test_better_life_means_more_births() -> void:
 	var poor := PopulationMechanic.birth_rate(state, pop)
 	pop.living_standard = 1.4
 	_check(PopulationMechanic.birth_rate(state, pop) > poor, "births did not rise")
+
+
+func test_wealthy_people_have_more_children_even_when_used_to_it() -> void:
+	var state := _new_game()
+	var pop: Pop = state.provinces.values()[0].pops[0]
+	var births := {}
+	for life: Array in [[1.0, 0.9], [1.5, 1.125], [1.0, 1.125], [0.7, 2.0]]:
+		pop.living_standard = life[0]
+		pop.expected = life[1]
+		births[life] = PopulationMechanic.birth_rate(state, pop) * 12.0
+	_check(births[[1.5, 1.125]] > births[[1.0, 0.9]] + 0.01, "wealth hardly pays")
+	_check(births[[1.0, 1.125]] < births[[1.0, 0.9]], "nobody minds a fall")
+	_close(births[[0.7, 2.0]], state.rules.births_and_deaths.births_yearly - 0.03 * 0.5 * 0.3 - state.rules.births_and_deaths.births_lost_to_expectations_most, "births of a fallen pop", 1e-5)
+
+
+func test_each_people_has_a_favourite_comfort() -> void:
+	var state := _new_game()
+	var usual := MarketMechanic.comfort_shares(state, "farmers")
+	var liked := MarketMechanic.comfort_shares(state, "farmers", "tobacco")
+	_check(liked.tobacco > usual.tobacco * 1.5 and liked.clothes < usual.clothes, "the favourite does not count for more")
+	_check(MarketMechanic.comfort_shares(state, "gentry", "tobacco").has("tobacco"), "gentry do not share the taste of their people")
+	var total := 0.0
+	for good: String in liked:
+		total += liked[good]
+	_close(total, 1.0, "shares")
+	state.cultures["tamrin+haverin"] = {"parents": ["tamrin", "haverin"], "mixed": true}
+	_check(MarketMechanic.favourite_of(state, "tamrin+haverin") == state.cultures.tamrin.favourite, "mixed families have no taste")
 
 
 func test_fed_pops_grow_and_starving_pops_shrink() -> void:

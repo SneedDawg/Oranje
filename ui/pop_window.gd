@@ -110,6 +110,9 @@ func _show_life(pop: Pop, place: Province) -> void:
 	for good: String in comforts.goods:
 		if comforts.coins > 0.0:
 			bought += "\n%s: %.3f a month" % [state.goods[good].name, comforts.goods[good]]
+	var favourite := MarketMechanic.favourite_of(state, pop.culture)
+	if favourite != "":
+		bought += "\nFavourite of their people: %s." % state.goods[favourite].name.to_lower()
 	_pair("Comforts", "%.2f" % comforts.coins if comforts.coins > 0.0 else "None", bought)
 	_pair("Savings", "%.2f" % pop.savings if ruled else "None", "Coins kept by each person.")
 	_pair("Militancy", "%.1f" % pop.militancy if ruled else "None", "0 to 10: how angry they are.", Style.anger_color(pop.militancy) if ruled else Style.TEXT)

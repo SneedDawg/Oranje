@@ -28,7 +28,7 @@ const ENTRIES := {
 	"cultures.json": {
 		"families": {"name": "text", "distance": "number 0 1", "about": "text", "within?": "text"},
 		"cultures": {"name": "text", "name_start": "text", "name_end": "text", "family": "text", "color": "color", "genes": "text", "varies": "object",
-			"prizes": "object", "inspired_by": "text", "origins": "text", "character": "text", "reasons": "text", "way?": "text"}},
+			"prizes": "object", "inspired_by": "text", "origins": "text", "character": "text", "reasons": "text", "way?": "text", "favourite": "text"}},
 	"faiths.json": {"faiths": {"name": "text", "group": "text", "color": "color", "converts": "number 0", "related": "amounts", "about": "text"}},
 	"units.json": {"units": {"name": "text", "category": "one_of soldiers|supply|ships", "weapons_per_man": "number 0", "gunpowder_per_man": "number 0",
 		"pay_per_man": "number 0", "description": "text", "carries?": "amounts", "harbour?": "whole 0 3", "muster_days?": "whole 0", "goods?": "amounts", "fights?": "number 0",
