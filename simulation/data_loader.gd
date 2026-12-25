@@ -57,6 +57,7 @@ func new_game() -> GameState:
 	state.assembly_rules = _read("assembly.json")
 	state.faith_rules = _read("faiths.json")
 	state.clerisy_rules = _read("clerisy.json")
+	state.household_rules = _read("households.json")
 	state.revolt_rules = _read("revolts.json")
 	state.hospital_rules = _read("hospital.json")
 	state.debt_rules = _read("debt.json")
@@ -83,6 +84,7 @@ func new_game() -> GameState:
 				_need(provinces, center, "markets.json", "centers")
 		_check_clients(state)
 		_check_faiths(state, countries)
+		_check_households(state)
 		_check_institutions(state, countries)
 		_check_techs(state, countries)
 		if only_country == "":
@@ -132,6 +134,7 @@ func new_game() -> GameState:
 	Chronicle.begin(state)
 	InstitutionMechanic.begin_lessons(state)
 	LiteracyMechanic.begin(state)
+	HouseholdMechanic.begin(state)
 	ResearchMechanic.begin(state)
 	return state
 
@@ -165,6 +168,7 @@ func _add_country(state: GameState, id: String, entry: Dictionary) -> void:
 	country.trust = float(state.laws.border[entry.border_law].trust)
 	country.rank_law = entry.rank_law
 	country.press_law = entry.press_law
+	country.household_law = entry.household_law
 	country.trade_law = entry.trade_law
 	country.meeting_law = entry.meeting_law
 	country.faith_law = entry.faith_law
@@ -594,6 +598,26 @@ func _check_faiths(state: GameState, countries: Dictionary) -> void:
 		_need(faiths, state.faith_rules.states[country].faith, "faiths.json", country)
 	for kind: String in state.laws.menu:
 		_need(state.revolt_rules.get("kinds", {}), state.laws.menu[kind].get("cause", "rights"), "laws.json", kind)
+
+
+func _check_households(state: GameState) -> void:
+	var rules: Dictionary = state.household_rules
+	var known := {"by_people": state.cultures, "by_faith": state.faith_rules.faiths, "by_family": state.families}
+	for list: String in known:
+		for who: String in rules.customs[list]:
+			_need(known[list], who, "households.json", list)
+			_need(state.laws.household, rules.customs[list][who], "households.json", who)
+	_need(state.laws.household, rules.customs.otherwise, "households.json", "otherwise")
+	for law: String in state.laws.household:
+		_need(rules.leaders.times, law, "households.json", "times")
+		_need(rules.anger, law, "households.json", "anger")
+	for id: String in rules.reasons:
+		for pop_class: String in rules.reasons[id].get("classes", []):
+			_need(state.classes, pop_class, "households.json", id)
+		for custom: String in rules.reasons[id].get("customs", []):
+			_need(state.laws.household, custom, "households.json", id)
+		for faith: String in rules.reasons[id].get("faiths", []):
+			_need(state.faith_rules.faiths, faith, "households.json", id)
 
 
 func _check_institutions(state: GameState, countries: Dictionary) -> void:

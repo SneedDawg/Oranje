@@ -370,6 +370,9 @@ static func _forget(state: GameState, estate: Dictionary) -> void:
 
 static func _lead(state: GameState, country: Country, id: String, voices: Dictionary) -> void:
 	var estate: Dictionary = country.estates[id]
+	if estate.leader.has("until") and state.calendar.year >= estate.leader.until:
+		_hand_over(state, country, id)
+		return
 	if not estate.leader.is_empty():
 		var age: int = state.calendar.year - int(estate.leader.born)
 		var risk := maxf(0.0, (age - state.estate_rules.rules.leader_dies_yearly_from) * 0.01) / 12.0
@@ -379,7 +382,23 @@ static func _lead(state: GameState, country: Country, id: String, voices: Dictio
 	estate.leader = _new_leader(state, country, id, voices)
 	if before != "":
 		state.log_event(country.id, "%s, who led the %s, has died. %s takes over, %s." % [before, name_of(state, id), estate.leader.name,
-			with_article(state.estate_rules.temperaments[estate.leader.temperament].name.to_lower())], "estates")
+			with_article(state.estate_rules.temperaments[estate.leader.temperament].name.to_lower())] + (" " + HouseholdMechanic.reason_text(state, estate.leader)).trim_suffix(" "), "estates")
+
+
+static func _hand_over(state: GameState, country: Country, id: String) -> void:
+	## The heir a regent led for is grown.
+	var regent: Dictionary = country.estates[id].leader
+	var heir := regent.duplicate()
+	heir.erase("until")
+	heir.erase("reason")
+	var firsts: Array = _names_for(state, regent.culture).men
+	var kinds: Array = state.estate_rules.temperaments.keys()
+	heir.name = "%s %s" % [firsts[state.rng.randi() % firsts.size()], regent.name.substr(regent.name.find(" ") + 1)]
+	heir.woman = false
+	heir.born = state.calendar.year - 21
+	heir.temperament = kinds[state.rng.randi() % kinds.size()]
+	country.estates[id].leader = heir
+	state.log_event(country.id, "%s is of age and takes over the leadership of the %s from his mother, %s." % [heir.name, name_of(state, id), regent.name], "estates")
 
 
 static func with_article(word: String) -> String:
@@ -399,16 +418,19 @@ static func _new_leader(state: GameState, country: Country, id: String, voices: 
 				chosen = pop
 				pick -= PoliticsMechanic.weight(pop)
 	var names := _names_for(state, chosen.culture)
-	var woman := state.rng.randf() < 0.25
+	var woman := state.rng.randf() < HouseholdMechanic.leads_chance(state, country, id, chosen.culture, chosen.faith)
 	var firsts: Array = names.women if woman else names.men
 	var ages: Array = state.estate_rules.rules.leader_ages
 	var kinds: Array = state.estate_rules.temperaments.keys()
-	return {
+	var leader := {
 		"name": "%s %s" % [firsts[state.rng.randi() % firsts.size()], names.last[state.rng.randi() % names.last.size()]],
 		"woman": woman, "genes": chosen.genes, "culture": chosen.culture, "class": chosen.pop_class,
 		"temperament": kinds[state.rng.randi() % kinds.size()],
 		"born": state.calendar.year - state.rng.randi_range(int(ages[0]), int(ages[1])),
 	}
+	if woman:
+		leader.merge(HouseholdMechanic.reason_for(state, chosen))
+	return leader
 
 
 static func _names_for(state: GameState, culture: String) -> Dictionary:
