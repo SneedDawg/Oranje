@@ -50,6 +50,8 @@ func new_game() -> GameState:
 	state.revolt_rules = _read("revolts.json")
 	state.hospital_rules = _read("hospital.json")
 	state.gene_slots = _read("portraits.json").get("slots", [])
+	state.areas = _section("areas.json", "areas")
+	state.regions = _section("regions.json", "regions")
 	var sea_tiles := _section("sea_tiles.json", "tiles")
 	var countries_file := _read("countries.json")
 	var countries: Dictionary = countries_file.get("countries", {})
@@ -171,6 +173,7 @@ func _add_province(state: GameState, id: String, entry: Dictionary) -> void:
 	province.fertility = float(entry.fertility)
 	for neighbour: String in entry.neighbours:
 		province.neighbours.append(neighbour)
+	province.area = entry.area
 	province.number = int(entry.number)
 	province.center = Vector2(entry.center[0], entry.center[1])
 	province.worth = entry.worth
@@ -283,6 +286,9 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 				problems.append("countries.json: the capital of %s is %s, which belongs to someone else." % [country, capital])
 	for province: String in provinces:
 		_need(state.land_rules.get("provinces", {}), province, "land.json", "provinces")
+		_need(state.areas, provinces[province].get("area", ""), "provinces.json", province)
+	for area: String in state.areas:
+		_need(state.regions, state.areas[area].get("region", ""), "areas.json", area)
 	for estate: String in state.estate_rules.get("estates", {}):
 		_need(state.classes, estate, "estates.json", "estates")
 	for country: String in countries:

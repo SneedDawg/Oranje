@@ -28,7 +28,7 @@ Off limits: `simulation/simulation.gd`, `save_game.gd`, `data_loader.gd`, `data_
 Plain JSON: no comments, no trailing commas, UTF-8, tabs or two spaces as the file already does. Ids are `lower_snake_case`, ASCII, and never change.
 The exact keys, types and limits of every entry are in `simulation/data_shapes.gd`. `?` marks an optional key. Main ones:
 
-- **provinces**: name, number, ground, owner (`""` = no state), center `[x 0-2000, y 0-1250]`, description, worth (Poor, Fair, Good, Rich), known_for (goods, `harbour`, `canal`), fertility 0-2, neighbours, slots `{job: places}`, pops `[{culture, class: count}]`, harbour? 0-3, defences? 0-3.
+- **provinces**: name, number, area (an id in areas.json), ground, owner (`""` = no state), center `[x 0-3000, y 0-2150]`, description, worth (Poor, Fair, Good, Rich), known_for (goods, `harbour`, `canal`), fertility 0-2, neighbours, slots `{job: places}`, pops `[{culture, class: count}]`, harbour? 0-3, defences? 0-3.
   - One pop is 100 people, so counts are whole numbers. Neighbours must name each other. Enslaved pops need gentry in the same province.
   - **Do not add, remove or renumber provinces.** Their numbers are painted into the map, and saves break. Text, fertility, slots and pops are fine to change.
 - **countries**: name, capital, map_name, color, treasury, tax 0-1, one id from `laws.json` for each law, tariff, first_people, style (native, colonizer), ruler. Do not add or remove countries: saves break.
@@ -95,7 +95,7 @@ PNG, 8-bit RGBA, sRGB, no text, no watermark. File names are `lower_snake_case`.
 - News: `state.log_event(country, text, kind, province, culture)`, with a kind from `news.json`.
 - `simulation/` never mentions `ui/`. Numbers belong in `data/`, not in code. Typed GDScript, tabs, `##` comments in plain words.
 - Never rebuild a `Tree` inside its own `item_selected` handler. Use `call_deferred`. This crashed on Windows.
-- There are 240 provinces and thousands of pops: no loops over all pops inside loops over all pops.
+- There are 1,031 provinces, later about 5,000, and thousands of pops: no loops over all pops inside loops over all pops.
 
 ## 6. Reviews
 Give the file and line, what goes wrong in play, how to make it happen, and the smallest fix. Say what you ran and what you only read. Do not send style changes.

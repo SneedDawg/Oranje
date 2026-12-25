@@ -347,7 +347,9 @@
 				"mountains": "any_text",
 				"hills": "any_text",
 				"marsh": "any_text",
-				"desert": "any_text"
+				"desert": "any_text",
+				"tundra": "any_text",
+				"ice": "any_text"
 			}
 		},
 		"mixed": {
@@ -636,7 +638,9 @@
 				"hills": "number",
 				"marsh": "number",
 				"jungle": "number",
-				"mountains": "number"
+				"tundra": "number",
+				"mountains": "number",
+				"ice": "number"
 			}
 		},
 		"roads": "list",
@@ -1190,7 +1194,9 @@
 				"marsh": "number",
 				"jungle": "number",
 				"hills": "number",
-				"mountains": "number"
+				"mountains": "number",
+				"tundra": "number",
+				"ice": "number"
 			},
 			"deaths_daily": "number",
 			"morale_daily": "number",

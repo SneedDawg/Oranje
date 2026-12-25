@@ -6,16 +6,16 @@ extends RefCounted
 
 const FOLDER := "user://saves/"
 const ENDING := ".save"
-const VERSION := 7   ## Raise it only when older saves can no longer be read.
+const VERSION := 8   ## Raise it only when older saves can no longer be read.
 
 ## What comes from the data folder and never changes in play. It is read again from there when a
 ## game is loaded, so changes to the data files also reach saved games.
 const FROM_DATA := {
 	"GameState": ["goods", "jobs", "classes", "rules", "laws", "families", "distances", "homeland", "arrivals",
-		"slave_trade", "sea", "sea_tiles", "ports", "sea_ways", "sea_far", "sea_days", "voyages", "land_ways", "open_days", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "diplomacy_rules", "ways", "standing", "events", "decisions", "customs", "hospital_rules", "rulers", "estate_rules", "land_rules", "settling_rules", "assembly_rules", "faith_rules", "revolt_rules", "known_faiths", "clerisy_rules",
+		"slave_trade", "sea", "sea_tiles", "areas", "regions", "ports", "sea_ways", "sea_far", "sea_days", "voyages", "land_ways", "open_days", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "diplomacy_rules", "ways", "standing", "events", "decisions", "customs", "hospital_rules", "rulers", "estate_rules", "land_rules", "settling_rules", "assembly_rules", "faith_rules", "revolt_rules", "known_faiths", "clerisy_rules",
 		"unit_types", "news", "_working_classes", "known_contact"],
 	"Country": ["name", "map_name", "style", "ruler", "color"],
-	"Province": ["name", "description", "fertility", "neighbours", "number", "center", "worth", "known_for", "ground"],
+	"Province": ["name", "description", "fertility", "neighbours", "number", "area", "center", "worth", "known_for", "ground"],
 }
 ## What holds other objects. These are packed and unpacked by name below.
 const BY_HAND := {

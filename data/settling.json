@@ -19,7 +19,7 @@
   "trust_help": "How native peoples beyond the border see a nation, in points of welcome when it claims land. It moves by monthly towards what the border law gives, and answers to a quarrel move it at once, up to most either way.",
   "trust": {"monthly": 0.17, "most": 25},
   "forbidden_help": "Forbidding needs soldiers. without_soldiers and most: the share of settlers turned back. soldiers_per_province: men needed for each border province to turn back the most.",
-  "forbidden": {"without_soldiers": 0.25, "most": 0.95, "soldiers_per_province": 25},
+  "forbidden": {"without_soldiers": 0.25, "most": 0.95, "soldiers_per_province": 10},
   "own_laws_help": "Where the border law only tolerates them, settlers who number people in one province for years write laws of their own. They stop counting as yours, and the welcome there changes by welcome.",
   "own_laws": {"people": 200, "years": 10, "welcome": -20},
   "quarrel_help": "Between settlers and the peoples who were there first, 0 to 100 in each province without a state. rises: points a month once settlers are full_at of the people there. It rises faster as the land fills up. Natives of the settlers' own people do not mind them. calms: points a month it always loses. fight_at: when it comes to a fight. years_between: the least time between two decisions put to one nation. In between, the border law decides. close_at: when the province panel warns of it.",

@@ -109,7 +109,8 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `laws.json` | Every law, which ones the Laws tab shows, and what each group thinks of them |
 | `castes.json` | Names of the castes between distant peoples |
 | `portraits.json` | What each character of a gene code means, and the colours used to paint portraits |
-| `provinces.json` | Owner, neighbours, job places, starting pops, and what the map shows |
+| `provinces.json` | Owner, area, neighbours, job places, starting pops, and what the map shows |
+| `areas.json`, `regions.json` | Areas are a few provinces that belong together. Regions are groups of areas, named on the map from far away |
 | `countries.json` | Countries, their starting laws, and which one you play |
 | `roads.json` | The roads at the start of a game |
 | `public_works.json` | Road levels, governors, travel speeds, and how control fades |
@@ -138,7 +139,7 @@ If you leave out a comma or misspell a name, the game says which file to look at
 - `map/provinces.png` says where each province is, like `provinces.bmp` in Victoria 2. The province's `number` in `provinces.json` is the red amount of its colour plus 256 times the green amount, so red 44 with green 1 is number 300. Blue can be anything. White is sea. Numbers can go up to 32510. To move a border, paint with a hard pencil in a neighbour's exact colour. Do not use a soft brush.
 - `map/ground.jpg` is the engraved ground under the colours, drawn with height. `map/raised.png` and `map/height.png` say which province shows where on that picture and how high the ground is. `map/seas_fine.png` is `seas.png` with smooth edges.
 - `map/objects.png` and `map/shadows.png` hold every house, field, tree, mine and ship, `map/objects.json` says where each is on the sheet, and `map/places.json` where each may stand. `ui/map_objects.gd` picks from the state of a province: houses follow its people, fields its cleared land, trees its woods, ships its harbour.
-- After changing borders in `map/provinces.png`, these pictures have to be made again with the scripts in `interface/cabinet/map/world` of the project files. `map/goods` is from the older map and no longer shown. The scripts are not in this repository.
+- The land itself is made by the scripts in `tools/map`: coasts, rivers, borders, sea tiles, distances and all the pictures above except `objects.png`, `shadows.png` and `troops.png`. `tools/map/README.md` says how to run them. They bring `center` and `neighbours` in `provinces.json` up to date, but leave names, owners, jobs and pops alone. `map/goods` is from an older map and no longer shown.
 - To give a province to another nation, change its `owner`. Leave it empty for land without a state.
 - `player` in `countries.json` can name any nation, though only Merrow has been balanced for play.
 
