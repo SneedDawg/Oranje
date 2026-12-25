@@ -327,7 +327,7 @@ A way is a habit, not a trait in the blood. A people starts with the one named u
 **Events** happen to a nation when their conditions hold. The game pauses and a card shows every answer with its effects. You can decide later in the **State** tab, where your earlier answers are also kept. After 12 months without an answer the default is taken. Two choices are at least two years apart, except after a revolt that takes the state. **Decisions** are listed in the State tab with what they need, and never pause the game. Both share the same conditions (`simulation/mechanics/conditions.gd`) and effects (`effects.gd`). Neither names a country, so any nation can meet them.
 
 - **A majority asks to lead:** a people that has been over half of the population for five years asks for the state. Refused, its consciousness rises by 0.01 every month for as long as the refusal stands, and its rebels want the state itself.
-- **A people asks for a charter:** any Tolerated or Accepted people with 5% of the country or half of a province.
+- **A people asks for a charter:** any Tolerated or Accepted people of at least 500, with 5% of the country or half of a province.
 - **Smoke:** when ash farmers burn a wood that timber workers used.
 - **A quarrel over the border:** when your settlers and native peoples are about to fight on land without a state. Send arms, call the settlers home, or stay out of it.
 - **Decisions:** make a majority the primary people, offer a charter, break one.
@@ -351,10 +351,10 @@ The decision to end a custom is in the State tab. It costs 0.4 coins for each fr
 
 - **Standing:** every people is Outlawed, Disfavoured, Tolerated, Accepted or Primary. It sets militancy, tax, seats, which classes they may enter and whether more of them may come. The law of peoples decides by kinship to the primary people, and **Laws, Peoples** can name exceptions. An assembly votes on both.
 - **Primary people:** changes when a majority is given the state by an event or a decision, or takes it in a revolt.
-- **Charters** are an exchange. A people serves the state with one duty, and the state protects them and their ways. While it lasts they keep their faith, customs and trade, and the faith law does not touch them. They also hold one to three rights in one province. The more rights, the more they owe (`service_by_rights`). Neighbours resent it.
+- **Charters** are an exchange. A people serves the state with one duty, and the state protects them and their ways. While it lasts they keep their faith, customs and trade, and the faith law does not touch them. They also hold one to three rights in one area, in every province of it that the state holds. The more rights, the more they owe (`service_by_rights`). Neighbours resent it.
 - **Duties:** soldiers who raise their own companies when war comes, sailors, a border guard, a fixed payment, or settlers who go wherever you send them.
-- **A new home:** a charter can name a province where they do not live yet. Some of them are invited there at once, and they have ten years to settle it.
-- **Breaking a charter** costs far more than refusing it. Lowering their standing below Tolerated breaks it too. Losing their land to another nation ends it and angers them.
+- **A new home:** a charter can name an area where they do not live yet. Some of them are invited there at once, and they have ten years to settle it.
+- **Breaking a charter** costs far more than refusing it. Lowering their standing below Tolerated breaks it too. Losing all of that area to another nation ends it and angers them.
 - **Sending a people to a province** (Laws, Peoples): invite them with a grant of 4 coins each, and those who expect a better life go. An Outlawed or Disfavoured people can be moved by force. That is quicker and cheaper, but 5% die, and the whole people remembers it for 15 years. You can send three peoples at once.
 - **Fish:** fisheries stand on every coast. A few coasts are rich in fish.
 

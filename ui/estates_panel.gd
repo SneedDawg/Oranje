@@ -61,12 +61,12 @@ func _show_rights(country: Country) -> void:
 	var grid := GridContainer.new()
 	grid.columns = 3
 	Style.ledger(grid)
-	for title: String in ["People", "Province", "Rights and duty"]:
+	for title: String in ["People", "Area", "Rights and duty"]:
 		grid.add_child(Style.label(title))
 	for culture: String in country.charters:
 		var charter: Dictionary = country.charters[culture]
 		grid.add_child(_figure(state.cultures[culture].name, "Since %d." % ((int(charter.since) - 1) / 12)))
-		grid.add_child(Style.label(state.provinces[charter.province].name))
+		grid.add_child(Style.label(CharterMechanic.area_name(state, charter.province)))
 		var held: Array = charter.rights.map(func(right: String) -> String: return state.standing.rights[right].name)
 		var words := Style.wrapped("%s. In return: %s." % [". ".join(held), state.standing.duties[charter.duty].name.to_lower() if charter.duty != "" else "nothing"], Style.TEXT)
 		grid.add_child(words)

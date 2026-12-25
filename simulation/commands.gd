@@ -290,7 +290,7 @@ static func change_standing(state: GameState, country: String, culture: String, 
 		return "That is their standing already."
 	var about: Dictionary = StandingMechanic.shares(state, owner).get(culture, {})
 	if about.is_empty() or not StandingMechanic.can_be_named(state, about, culture):
-		return "They are too few to be named. A people needs %d%% of the country or half of a province." % roundi(state.standing.rules.named_from * 100.0)
+		return "They are too few to be named. A people needs %s." % StandingMechanic.size_needed(state)
 	if AssemblyMechanic.exists(owner):
 		var problem := problem_with_bringing(state, country)
 		return problem if problem != "" else bring_issue(state, country, {"asks": "standing", "culture": culture, "standing": standing})

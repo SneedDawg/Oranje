@@ -3663,6 +3663,18 @@ func test_charters_bind_both_sides() -> void:
 	var barred := CharterMechanic.bars(state, state.provinces.port_merrow)
 	_close(CharterMechanic.open_to(state, barred, "tamrin", {"fields": 500.0, "fishery": 300.0}).fishery, 0.0, "protected places for others")
 	_close(CharterMechanic.open_to(state, barred, "arrazti", {"fields": 500.0, "fishery": 300.0}).fishery, 300.0, "their own places")
+	var land := CharterMechanic.land_of(state, "merrow", state.provinces.port_merrow.area)
+	_check(land.size() > 1 and land.all(func(place: Province) -> bool: return not CharterMechanic.bars(state, place).is_empty()), "the charter does not cover its area")
+	var rest: Province = land.filter(func(place: Province) -> bool: return place.id != "port_merrow")[0]
+	_joining(state, rest.id, "arrazti", 25)
+	state.provinces.port_merrow.owner = "concord"
+	CharterMechanic.check(state, country)
+	_check(country.charters.has("arrazti") and country.charters.arrazti.province == rest.id, "the charter ended with one province")
+	state.provinces.port_merrow.owner = "merrow"
+	var few: Dictionary = StandingMechanic.shares(state, country).arrazti.duplicate()
+	few.people = 400.0
+	few.majority = "port_merrow"
+	_check(not StandingMechanic.can_be_named(state, few, "arrazti"), "400 people were named")
 	var before := EffectMechanic.people(state, country, {"who": {"culture": "arrazti"}})
 	Commands.break_charter(state, "merrow", "arrazti")
 	_check(EffectMechanic.people(state, country, {"who": {"culture": "arrazti"}}) < before * 0.75, "nobody left")

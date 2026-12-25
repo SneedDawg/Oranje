@@ -2,7 +2,8 @@ class_name CharterMechanic
 extends RefCounted
 ## A charter is a bargain between a state and one of its peoples. They serve it with a duty, and in return it protects
 ## them and their ways: one to three rights, and freedom from the faith law and from being absorbed. More rights, more service.
-## Country.charters is culture -> {province, rights, duty, trade, since, done, coins, home_by, mustered}. Others resent it.
+## Country.charters is culture -> {province, rights, duty, trade, since, done, coins, home_by, mustered}. It covers
+## every province of the state in the same area as that province. Others resent it.
 ## Every number is in data/standing.json. No people has rules of its own here.
 
 
@@ -77,9 +78,50 @@ static func draft(state: GameState, country: Country, culture: String, province:
 	return charter
 
 
+static func covers(state: GameState, country: Country, charter: Dictionary, province: Province) -> bool:
+	return province.owner == country.id and province.area == state.provinces[charter.province].area
+
+
+static func borders(state: GameState, country: Country, charter: Dictionary, province: Province) -> bool:
+	return province.neighbours.any(func(id: String) -> bool: return covers(state, country, charter, state.provinces[id]))
+
+
+static func land_of(state: GameState, country: String, area: String) -> Array[Province]:
+	## The provinces of an area that a country holds.
+	var result: Array[Province] = []
+	for id: String in state.area_provinces.get(area, []):
+		if state.provinces[id].owner == country:
+			result.append(state.provinces[id])
+	return result
+
+
+static func has_coast(state: GameState, province: Province) -> bool:
+	return land_of(state, province.owner, province.area).any(func(place: Province) -> bool: return Routes.is_coast(state, place.id))
+
+
+static func area_name(state: GameState, province: String) -> String:
+	return state.areas[state.provinces[province].area].name
+
+
+static func place_name(state: GameState, province: String) -> String:
+	## What the land of a charter is called in a sentence. Most areas share their name with their main province.
+	return "the %s area" % area_name(state, province)
+
+
+static func covered(state: GameState, province: String) -> String:
+	## Names every province that a charter there covers.
+	var place: Province = state.provinces[province]
+	return "It covers %s." % Chronicle.join_words(land_of(state, place.owner, place.area).map(func(other: Province) -> String: return other.name))
+
+
 static func lives_in(state: GameState, place: Province, culture: String) -> bool:
-	## Whether enough of them live there to hold it as their own.
-	return place.people_by("culture").get(culture, 0.0) >= maxf(place.population() * state.standing.charters.lapses_below, 1.0)
+	## Whether enough of them live in that area to hold it as their own.
+	var theirs := 0.0
+	var all := 0.0
+	for other in land_of(state, place.owner, place.area):
+		theirs += other.people_by("culture").get(culture, 0.0)
+		all += other.population()
+	return theirs >= maxf(all * state.standing.charters.lapses_below, 1.0)
 
 
 static func service(state: GameState, charter: Dictionary) -> float:
@@ -94,18 +136,19 @@ static func keeps_ways(state: GameState, country: String, culture: String) -> bo
 
 
 static func trade_of(state: GameState, province: Province, culture: String) -> String:
-	## The mine, forest, fishery or works where most of them here earn their living, or "". Fields are not a trade.
+	## The mine, forest, fishery or works where most of them in this area earn their living, or "". Fields are not a trade.
 	var working := {}
 	var best := ""
 	var people := 0.0
-	for pop in province.pops:
-		people += pop.size if pop.culture == culture and pop.owner == 0 else 0.0
-		if pop.culture != culture or pop.job == "" or pop.owner != 0 or state.jobs[pop.job].building == "none" or state.jobs[pop.job].get("field", false):
-			continue
-		var site := WorkMechanic.site(state, pop.job)
-		working[site] = working.get(site, 0.0) + pop.size
-		if best == "" or working[site] > working[best]:
-			best = site
+	for place in land_of(state, province.owner, province.area):
+		for pop in place.pops:
+			people += pop.size if pop.culture == culture and pop.owner == 0 else 0.0
+			if pop.culture != culture or pop.job == "" or pop.owner != 0 or state.jobs[pop.job].building == "none" or state.jobs[pop.job].get("field", false):
+				continue
+			var site := WorkMechanic.site(state, pop.job)
+			working[site] = working.get(site, 0.0) + pop.size
+			if best == "" or working[site] > working[best]:
+				best = site
 	return best if best != "" and working[best] >= people * state.standing.charters.trade_from else ""
 
 
@@ -115,7 +158,7 @@ static func problem_with(state: GameState, country: Country, culture: String, ch
 		return "Only a Tolerated or Accepted people can hold a charter."
 	var about: Dictionary = StandingMechanic.shares(state, country).get(culture, {})
 	if about.is_empty() or not StandingMechanic.can_be_named(state, about, culture):
-		return "They are too few. A people needs %d%% of the country or half of a province." % roundi(state.standing.rules.named_from * 100.0)
+		return "They are too few. A people needs %s." % StandingMechanic.size_needed(state)
 	if charter.rights.is_empty() or charter.rights.size() > int(rules.most_rights):
 		return "A charter has one to %d rights." % int(rules.most_rights)
 	if charter.duty == "" and rules.duty_required:
@@ -124,13 +167,18 @@ static func problem_with(state: GameState, country: Country, culture: String, ch
 		return "They cannot be free from army service and owe soldiers."
 	if "sole_trade" in charter.rights and charter.trade == "":
 		return "They have no trade of their own there."
-	if charter.duty != "" and state.standing.duties[charter.duty].get("needs_coast", false) and not Routes.is_coast(state, charter.province):
-		return "Sailors need a province on the coast."
 	if not state.provinces.has(charter.province) or state.provinces[charter.province].owner != country.id:
 		return "The province is not yours."
+	if charter.duty != "" and state.standing.duties[charter.duty].get("needs_coast", false) \
+			and not has_coast(state, state.provinces[charter.province]):
+		return "Sailors need an area on the coast."
 	if country.charters.has(culture):
 		return "They have a charter already."
 	var place: Province = state.provinces[charter.province]
+	if "protected_land" in charter.rights:
+		for other: String in country.charters:
+			if "protected_land" in country.charters[other].rights and covers(state, country, country.charters[other], place):
+				return "The %s area is protected land of the %s." % [area_name(state, place.id), state.cultures[other].name]
 	if not lives_in(state, place, culture):   ## A new home needs room, and somebody to go there.
 		var going := new_home_people(state, country, culture, charter.province)
 		var free := ResettleMechanic.room(state, country, place, culture)
@@ -154,7 +202,7 @@ static func grant(state: GameState, country: Country, culture: String, charter: 
 	if "sole_trade" in charter.rights and country.estates.has("merchants"):
 		EstateMechanic.remember(state, country.estates.merchants, "A sole right to a trade", state.standing.rights.sole_trade.merchants)
 	var text := "The %s have a charter from %s. They hold %s in %s." % [state.cultures[culture].name, country.name,
-		Chronicle.join_words(charter.rights.map(func(right: String) -> String: return state.standing.rights[right].name.to_lower())), state.provinces[charter.province].name]
+		Chronicle.join_words(charter.rights.map(func(right: String) -> String: return state.standing.rights[right].name.to_lower())), place_name(state, charter.province)]
 	state.log_event(country.id, text, "standing", charter.province, culture)
 	state.log_abroad(country.id, text, charter.province, culture)
 
@@ -170,20 +218,25 @@ static func break_it(state: GameState, country: Country, culture: String) -> voi
 
 
 static func check(state: GameState, country: Country) -> void:
-	## A charter lapses when its people are gone from the province, the land is lost, or their standing falls too low.
+	## A charter lapses when its people are gone from the area, all of that land is lost, or their standing falls too low.
 	for culture: String in country.charters.keys():
 		var charter: Dictionary = country.charters[culture]
 		var place: Province = state.provinces[charter.province]
+		if place.owner != country.id:   ## The rest of the area is still theirs, as long as the state holds any of it.
+			for other in land_of(state, country.id, place.area):
+				if place.owner != country.id or other.people_by("culture").get(culture, 0.0) > place.people_by("culture").get(culture, 0.0):
+					place = other
+					charter.province = other.id
 		if place.owner == country.id and (lives_in(state, place, culture) or PoliticsMechanic.months(state) < charter.home_by) \
 				and StandingMechanic.of(state, country.id, culture) in ["tolerated", "accepted"]:
 			continue
 		country.charters.erase(culture)
 		_send_home(state, country, charter)
-		var text := "The charter of the %s in %s has lapsed." % [state.cultures[culture].name, place.name]
+		var text := "The charter of the %s in %s has lapsed." % [state.cultures[culture].name, place_name(state, place.id)]
 		if place.owner != country.id:   ## The state owed them protection.
 			for pop in EffectMechanic.theirs(state, country, {"who": {"culture": culture}}):
 				UnrestMechanic.stir(pop, state.standing.charters.not_protected)
-			text = "%s has failed to protect the land of the %s in %s. Their charter is over." % [country.name, state.cultures[culture].name, place.name]
+			text = "%s has failed to protect the land of the %s in %s. Their charter is over." % [country.name, state.cultures[culture].name, place_name(state, place.id)]
 		state.log_event(country.id, text, "standing", place.id, culture)
 
 
@@ -282,8 +335,9 @@ static func militancy(state: GameState, context: Dictionary, pop: Pop) -> Dictio
 static func resentment(state: GameState, country: Country, culture: String, pop: Pop) -> float:
 	var rules: Dictionary = state.standing.charters
 	var charter: Dictionary = country.charters[culture]
-	var here: bool = pop.province == charter.province
-	var near: bool = not here and pop.province in state.provinces[charter.province].neighbours
+	var at: Province = state.provinces[pop.province]
+	var here := covers(state, country, charter, at)
+	var near := not here and borders(state, country, charter, at)
 	var points := 0.0
 	if here or near:
 		for right: String in charter.rights:
@@ -328,7 +382,7 @@ static func control(state: GameState, province: Province) -> float:
 	var country: Country = state.countries[province.owner]
 	var sum := 0.0
 	for culture: String in country.charters:
-		if country.charters[culture].province == province.id and "own_courts" in country.charters[culture].rights:
+		if covers(state, country, country.charters[culture], province) and "own_courts" in country.charters[culture].rights:
 			sum += state.standing.rights.own_courts.control
 	return sum
 
@@ -338,10 +392,11 @@ static func bars(state: GameState, province: Province) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if province.owner == "":
 		return result
-	var charters: Dictionary = state.countries[province.owner].charters
+	var country: Country = state.countries[province.owner]
+	var charters := country.charters
 	for culture: String in charters:
 		var charter: Dictionary = charters[culture]
-		if charter.province == province.id and ("protected_land" in charter.rights or "sole_trade" in charter.rights):
+		if covers(state, country, charter, province) and ("protected_land" in charter.rights or "sole_trade" in charter.rights):
 			result.append({"culture": culture, "land": "protected_land" in charter.rights, "trade": charter.trade if "sole_trade" in charter.rights else ""})
 	return result
 
@@ -366,7 +421,7 @@ static func output(state: GameState, pop: Pop) -> float:
 	if owner == "" or pop.job == "":
 		return 1.0
 	var charter := of(state.countries[owner], pop.culture)
-	if charter.is_empty() or charter.province != pop.province or not "sole_trade" in charter.rights or WorkMechanic.site(state, pop.job) != charter.trade:
+	if charter.is_empty() or not covers(state, state.countries[owner], charter, state.provinces[pop.province]) or not "sole_trade" in charter.rights or WorkMechanic.site(state, pop.job) != charter.trade:
 		return 1.0
 	return state.standing.rights.sole_trade.output
 
@@ -418,7 +473,7 @@ static func siege_time(state: GameState, province: Province) -> float:
 	var country: Country = state.countries[province.owner]
 	for culture: String in country.charters:
 		var charter: Dictionary = country.charters[culture]
-		if charter.duty == "guard" and (charter.province == province.id or province.id in state.provinces[charter.province].neighbours):
+		if charter.duty == "guard" and (covers(state, country, charter, province) or borders(state, country, charter, province)):
 			return siege_with(state, charter)
 	return 1.0
 
@@ -430,7 +485,7 @@ static func siege_with(state: GameState, charter: Dictionary) -> float:
 # --- Words ---
 
 static func right_text(state: GameState, charter: Dictionary, right: String) -> String:
-	return state.standing.rights[right].about.format({"place": state.provinces[charter.province].name,
+	return state.standing.rights[right].about.format({"place": place_name(state, charter.province),
 		"trade": state.jobs[charter.trade].name.to_lower() if charter.trade != "" else "trade"})
 
 
@@ -442,7 +497,7 @@ static func duty_text(state: GameState, country: Country, culture: String, chart
 		count = roundi(_settlers(state, country, culture, charter))
 	elif state.standing.duties[charter.duty].has("per_people"):
 		count = units_owed(state, country, culture, charter)
-	return state.standing.duties[charter.duty].about.format({"place": state.provinces[charter.province].name, "coins": roundi(charter.coins), "count": count, "times": "%.1f" % siege_with(state, charter)}) \
+	return state.standing.duties[charter.duty].about.format({"place": place_name(state, charter.province), "coins": roundi(charter.coins), "count": count, "times": "%.1f" % siege_with(state, charter)}) \
 		.replace("1 companies", "1 company").replace("1 ships", "1 ship")
 
 
@@ -457,7 +512,7 @@ static func lines(state: GameState, country: Country, culture: String, charter: 
 	## What a charter would change, with numbers. brief only names the rights.
 	var result := PackedStringArray()
 	if brief:
-		result.append("Rights in %s: %s." % [state.provinces[charter.province].name, Chronicle.join_words(charter.rights.map(func(right: String) -> String: return state.standing.rights[right].name.to_lower()))])
+		result.append("Rights in %s: %s." % [place_name(state, charter.province), Chronicle.join_words(charter.rights.map(func(right: String) -> String: return state.standing.rights[right].name.to_lower()))])
 	for right: String in [] if brief else charter.rights:
 		result.append("%s. %s" % [state.standing.rights[right].name, right_text(state, charter, right)])
 	if charter.duty != "":
@@ -465,7 +520,7 @@ static func lines(state: GameState, country: Country, culture: String, charter: 
 	if not brief:
 		result.append("Their ways are protected. They keep their faith and customs, and the faith law does not touch them.")
 	if charter.home_by >= 0:
-		result.append("%s becomes their new home. %d are invited to move there at %d coins each, and have until %d." % [state.provinces[charter.province].name,
+		result.append("The %s area becomes their new home. %d are invited to move there at %d coins each, and have until %d." % [area_name(state, charter.province),
 			roundi(new_home_people(state, country, culture, charter.province)), roundi(state.standing.resettling.invited_coins), (int(charter.home_by) - 1) / 12])
 	var now := EffectMechanic.average_militancy(EffectMechanic.theirs(state, country, {"who": {"culture": culture}}))
 	var calm := calm_of(state, charter)
@@ -474,7 +529,12 @@ static func lines(state: GameState, country: Country, culture: String, charter: 
 	country.charters[culture] = charter   ## Only for a look at what the neighbours would feel.
 	var angriest := 0.0
 	var who := ""
-	for id: String in [charter.province] + Array(state.provinces[charter.province].neighbours):
+	var looked := {}
+	for place in land_of(state, country.id, state.provinces[charter.province].area):
+		looked[place.id] = true
+		for id in place.neighbours:
+			looked[id] = true
+	for id: String in looked:
 		var place: Province = state.provinces[id]
 		if place.owner != country.id:
 			continue

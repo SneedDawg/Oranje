@@ -27,8 +27,8 @@ func refresh() -> void:
 	if not _shares.has(_chosen):
 		_choose("")
 	var law: Dictionary = state.laws.peoples[country.peoples_law]
-	add_child(Style.wrapped("The law of peoples is %s. %s It is changed on the Laws page. Any people with %d%% of the country, or half of a province, can be given a standing of its own here." % [
-		law.name, law.description, roundi(state.standing.rules.named_from * 100.0)], Style.TEXT))
+	add_child(Style.wrapped("The law of peoples is %s. %s It is changed on the Laws page. A people with %s can be given a standing of its own here." % [
+		law.name, law.description, StandingMechanic.size_needed(state)], Style.TEXT))
 	var grid := _table(["People", "Share", "Standing", "Militancy", "Charter"])
 	var cultures := _shares.keys()
 	cultures.sort_custom(func(a: String, b: String) -> bool: return _shares[a].people > _shares[b].people)
@@ -77,7 +77,7 @@ func _add_row(country: Country, grid: GridContainer, culture: String) -> void:
 	grid.add_child(Style.label(_name(standing) + (", by name" if country.exceptions.has(culture) else ""), Style.GOOD if standing in ["accepted", "primary"] else (Style.TEXT if standing == "tolerated" else Style.BAD)))
 	var anger := EffectMechanic.average_militancy(EffectMechanic.theirs(state, country, {"who": {"culture": culture}}))
 	grid.add_child(Style.label("%.1f" % anger, Style.anger_color(anger)))
-	grid.add_child(Style.label(state.provinces[country.charters[culture].province].name if country.charters.has(culture) else "None"))
+	grid.add_child(Style.label(CharterMechanic.area_name(state, country.charters[culture].province) if country.charters.has(culture) else "None"))
 
 
 func _name(standing: String) -> String:
@@ -175,6 +175,17 @@ func _show_sending(country: Country) -> void:
 		return Commands.send_people(state, state.player, culture, to, many, forced), problem)
 
 
+func _one_for_each_area(places: Array) -> Array[Province]:
+	## The first province of each area. A charter covers the whole area.
+	var result: Array[Province] = []
+	var seen := {}
+	for place: Province in places:
+		if not seen.has(place.area):
+			seen[place.area] = true
+			result.append(place)
+	return result
+
+
 func _places_with_room(country: Country, culture: String) -> Array[Province]:
 	## The provinces they could go to, those with the most room first.
 	var rooms := {}
@@ -215,7 +226,7 @@ func _show_charter(country: Country, standing: String) -> void:
 	add_child(Style.heading("Charter"))
 	if country.charters.has(culture):
 		var charter: Dictionary = country.charters[culture]
-		add_child(Style.wrapped("Held in %s since %d." % [state.provinces[charter.province].name, (int(charter.since) - 1) / 12], Style.TEXT))
+		add_child(Style.wrapped("Held in %s since %d. %s" % [CharterMechanic.place_name(state, charter.province), (int(charter.since) - 1) / 12, CharterMechanic.covered(state, charter.province)], Style.TEXT))
 		for right: String in charter.rights:
 			add_child(Style.wrapped("%s. %s" % [state.standing.rights[right].name, CharterMechanic.right_text(state, charter, right)], Style.TEXT))
 		add_child(Style.wrapped("Their ways are protected. They keep their faith and customs, and the faith law does not touch them.", Style.TEXT))
@@ -254,22 +265,23 @@ func _show_draft(country: Country) -> void:
 	var culture := _chosen
 	var places: Array = country.provinces.filter(func(place: Province) -> bool:
 		return CharterMechanic.lives_in(state, place, culture))
-	places.sort_custom(func(a: Province, b: Province) -> bool: return a.people_by("culture")[culture] > b.people_by("culture")[culture])
+	places.sort_custom(func(a: Province, b: Province) -> bool: return a.people_by("culture").get(culture, 0.0) > b.people_by("culture").get(culture, 0.0))
 	add_child(Style.wrapped("They serve the state, and the state protects them and their ways. The more rights they hold, the more they owe."))
-	add_child(Style.wrapped("Where they live"))
+	add_child(Style.wrapped("The area where they live"))
 	var row := HFlowContainer.new()
 	add_child(row)
-	for place: Province in places.slice(0, 6):
-		_add_choice(row, place.name, place.id == _province, func() -> void: _province = place.id)
+	for place: Province in _one_for_each_area(places).slice(0, 6):
+		_add_choice(row, CharterMechanic.area_name(state, place.id), place.area == state.provinces[_province].area, func() -> void: _province = place.id)
 	var new_homes := _places_with_room(country, culture).filter(func(place: Province) -> bool:
 		return not CharterMechanic.lives_in(state, place, culture) and ResettleMechanic.room(state, country, place, culture) >= CharterMechanic.new_home_people(state, country, culture, place.id))
 	if not new_homes.is_empty():
 		add_child(Style.wrapped("Or a new home, with room for them"))
 		row = HFlowContainer.new()
 		add_child(row)
-		for place: Province in new_homes.slice(0, 6):
-			_add_choice(row, place.name, place.id == _province, func() -> void: _province = place.id)
+		for place: Province in _one_for_each_area(new_homes).slice(0, 6):
+			_add_choice(row, CharterMechanic.area_name(state, place.id), place.area == state.provinces[_province].area, func() -> void: _province = place.id)
 	var charter := CharterMechanic.draft(state, country, culture, _province, _rights, _duty)
+	add_child(Style.wrapped(CharterMechanic.covered(state, _province), Style.TEXT))
 	add_child(Style.wrapped("Rights, one to %d" % int(state.standing.charters.most_rights)))
 	row = HFlowContainer.new()
 	add_child(row)
@@ -285,7 +297,7 @@ func _show_draft(country: Country) -> void:
 	row = HFlowContainer.new()
 	add_child(row)
 	for duty: String in state.standing.duties:
-		if not state.standing.duties[duty].get("needs_coast", false) or Routes.is_coast(state, _province):
+		if not state.standing.duties[duty].get("needs_coast", false) or CharterMechanic.has_coast(state, state.provinces[_province]):
 			_add_choice(row, state.standing.duties[duty].name, duty == _duty, func() -> void: _duty = duty)
 	var problem := CharterMechanic.problem_with(state, country, culture, charter)
 	if problem == "":

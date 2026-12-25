@@ -167,7 +167,12 @@ static func shares(state: GameState, country: Country) -> Dictionary:
 
 static func can_be_named(state: GameState, about: Dictionary, culture: String) -> bool:
 	## Large enough to stand on its own in the law. Mixed families are not a people.
-	return not AssimilationMechanic.is_mixed(state, culture) and (about.share >= state.standing.rules.named_from or about.majority != "")
+	return not AssimilationMechanic.is_mixed(state, culture) and about.people >= state.standing.rules.named_people \
+		and (about.share >= state.standing.rules.named_from or about.majority != "")
+
+
+static func size_needed(state: GameState) -> String:
+	return "at least %d members, and either %d%% of the country or half of a province" % [int(state.standing.rules.named_people), roundi(state.standing.rules.named_from * 100.0)]
 
 
 # --- Changes ---
