@@ -14,8 +14,12 @@ static func practises(state: GameState, pop: Pop, way: String) -> bool:
 
 
 static func lives_by_it(state: GameState, pop: Pop) -> bool:
-	## A people's gentry may keep its name for a way, but only some classes live by it.
-	return pop.way != "" and pop.owner == 0 and pop.pop_class in rules(state, pop.way).classes
+	## A people's gentry may keep its name for a way, but only some classes live by it. Inland, nobody lives by a coastal way.
+	return pop.way != "" and pop.owner == 0 and pop.pop_class in rules(state, pop.way).classes and fits(state, pop.province, pop.way)
+
+
+static func fits(state: GameState, province: String, way: String) -> bool:
+	return not rules(state, way).get("coast_only", false) or Routes.is_coast(state, province)
 
 
 static func people_with(state: GameState, province: Province, way: String) -> float:
@@ -42,6 +46,8 @@ static func shares_in(state: GameState, province: Province) -> Dictionary:
 static func run(state: GameState) -> void:
 	for province: Province in state.provinces.values():
 		_regrow(state, province)
+		if not Routes.is_coast(state, province.id):
+			_forget_the_sea(state, province)
 		var shares := shares_in(state, province)
 		if shares.is_empty():
 			continue
@@ -72,6 +78,16 @@ static func _pass_on(state: GameState, province: Province, shares: Dictionary) -
 			var going := Portions.how_many(state, pop, (learning.own_forget_yearly if own else learning.forget_yearly) / 12.0)
 			if going > 0.0:
 				Portions.take(state, pop, going).way = ""
+
+
+static func _forget_the_sea(state: GameState, province: Province) -> void:
+	## Those who moved inland, or learned a coastal way there in an older save, lose it. A charter does not keep it alive.
+	for pop: Pop in province.pops.duplicate():
+		if pop.way == "" or pop.owner != 0 or pop.revolt != 0 or fits(state, province.id, pop.way):
+			continue
+		var going := Portions.how_many(state, pop, state.ways.learning.inland_forget_yearly / 12.0)
+		if going > 0.0:
+			Portions.take(state, pop, going).way = ""
 
 
 static func _tell_learned(state: GameState, province: Province, pop: Pop) -> void:

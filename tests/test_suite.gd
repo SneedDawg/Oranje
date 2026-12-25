@@ -3902,6 +3902,18 @@ func test_whaling_needs_whalers() -> void:
 	_check(not Commands.can_build(state, place, "whaling_station"), "a station without whalers")
 
 
+func test_whaling_stays_on_the_coast() -> void:
+	var state := _new_game()
+	var inland: Province = state.provinces.values().filter(func(place: Province) -> bool: return place.owner != "" and not Routes.is_coast(state, place.id))[0]
+	_with_way(state, inland.id, "shore_whaling", "farmers", 30)
+	_close(WaysMechanic.people_with(state, inland, "shore_whaling"), 0.0, "whalers inland")
+	var carrying := func() -> float: return inland.pops.reduce(func(sum: float, pop: Pop) -> float: return sum + (pop.size if pop.way == "shore_whaling" else 0.0), 0.0)
+	var before: float = carrying.call()
+	for month in 120:
+		WaysMechanic.run(state)
+	_check(carrying.call() < before, "nobody inland forgot whaling")
+
+
 func test_squatters_settle_and_sway_a_claim() -> void:
 	var state := _whole_world()
 	var home: Province = state.provinces.wendlow
