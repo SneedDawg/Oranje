@@ -27,7 +27,7 @@ var savings := 0.0         ## Coins per person kept for lean months.
 var living_standard := 1.0 ## Usual income divided by the cost of everything it wants.
 var food := 1.0            ## Share of its food needs met this month.
 var warmth := 1.0          ## Share of the fuel it needed at home this month. See HeatingMechanic.
-var used_to := 1.0         ## The living standard it has been used to over recent years.
+var expected := 0.9        ## The living standard it has come to expect. See ExpectationMechanic.
 var militancy := 0.0       ## How angry it is, 0 to 10. See UnrestMechanic.
 var consciousness := 0.0   ## How clearly it sees a cause and a remedy, 0 to 10.
 var literacy := 0.0        ## Share of its people who can read, 0 to 1. See LiteracyMechanic.
@@ -58,7 +58,7 @@ func absorb(other: Pop, people: float) -> void:
 	debt_payment = (debt_payment * size + other.debt_payment * people) / total
 	months_behind = maxi(months_behind, other.months_behind) if debt > 0.0 else 0
 	growth = (growth * size + other.growth * people) / total
-	used_to = (used_to * size + other.used_to * people) / total
+	expected = (expected * size + other.expected * people) / total
 	income = (income * size + other.income * people) / total
 	usual_income = (usual_income * size + other.usual_income * people) / total
 	living_standard = (living_standard * size + other.living_standard * people) / total
@@ -93,7 +93,7 @@ func split_off(people: float, twin: Pop) -> void:
 	twin.warmth = warmth
 	twin.months_here = months_here
 	twin.veteran = veteran
-	twin.used_to = used_to
+	twin.expected = expected
 	twin.growth = growth
 	twin.militancy = militancy
 	twin.consciousness = consciousness

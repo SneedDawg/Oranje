@@ -115,7 +115,7 @@ static func come_home(state: GameState, pop: Pop, province: Province) -> void:
 		return
 	for other: String in state.classes[pop.pop_class].can_become:
 		if other != ClerisyMechanic.CLASS and state.classes[other].rank > state.classes[pop.pop_class].rank and CasteMechanic.may_enter(state, province.owner, pop.culture, pop.pop_class, other):
-			pop.pop_class = other
+			ExpectationMechanic.change_class(state, pop, other)
 			return
 
 

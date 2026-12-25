@@ -95,7 +95,7 @@ static func set_out(state: GameState, plan: Dictionary, first := 0, last := 1 <<
 								best = there
 			if best == "":
 				continue
-			var chance: float = min(rules.max_chance_yearly, rules.chance_yearly * best_gap) / 12.0 * country.effect("move")
+			var chance: float = min(rules.max_chance_yearly, rules.chance_yearly * best_gap) / 12.0 * country.effect("move") * ExpectationMechanic.keenness(state, pop)
 			if pop.pop_class == "farmers":
 				chance *= country.effect("farmers_move")
 			var people := Portions.how_many(state, pop, chance)
