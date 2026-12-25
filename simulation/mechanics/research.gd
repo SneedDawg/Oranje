@@ -111,6 +111,14 @@ static func needed(state: GameState, country: Country, what: String) -> bool:
 			return country.armed_since >= 0 or not WarMechanic.wars_of(state, country.id).is_empty()
 		"dear_grain":
 			return state.home_market(country).prices.grain > state.goods.grain.base_price * 1.3
+		"dear_fuel":
+			return state.home_market(country).prices.fuel > state.goods.fuel.base_price * 1.3
+		"miners":
+			var miners := 0.0
+			for province in country.provinces:
+				for job: String in ["iron_mine", "coal_mine", "silver_mine"]:
+					miners += province.workers_in(job)
+			return miners >= 300.0
 		"landless":
 			return country.landless > 0.1
 		"free_press":
@@ -366,6 +374,8 @@ static func effect_text(state: GameState, country: Country, tech: String) -> Str
 			lines.append("%s %+d%%." % [state.estate_rules.effect_words[effect], roundi(entry.effects[effect] * 100.0)])
 	else:
 		lines = LawEffectMechanic.effect_lines(state, country, entry.get("effects", {}))
+	if entry.has("changes"):
+		lines.append(entry.changes)
 	if entry.has("literacy"):
 		lines.append("Speed at which people learn to read %+d%%." % roundi(entry.literacy * 100.0))
 	if entry.has("consciousness"):

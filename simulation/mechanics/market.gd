@@ -32,7 +32,7 @@ static func needs_at(state: GameState, province: Province, pop_class: String) ->
 	var total := 0.0
 	for tier: String in TIERS:
 		total += cost_at(state, province, state.classes[pop_class].needs[tier])
-	return total
+	return total + HeatingMechanic.usual_cost(state, province, pop_class)
 
 
 static func food_cost(state: GameState, province: Province) -> float:
@@ -46,7 +46,7 @@ static func dearness(state: GameState, market: Market) -> float:
 
 
 static func needs_cost(state: GameState, market: Market, pop_class: String) -> float:
-	## The same at the center itself.
+	## The same at the center itself, without fuel, because every province needs its own.
 	var total := 0.0
 	for tier: String in TIERS:
 		total += market.cost_of(state.classes[pop_class].needs[tier])
@@ -63,6 +63,9 @@ static func _shopping(state: GameState, market: Market) -> void:
 	var bread := {}   ## Province -> grain its people pay for.
 	var rations := {} ## Unit -> the same.
 	var center: Province = state.provinces[market.center]
+	market.hearths = 0.0
+	market.hearths_now = 0.0
+	market.hearths_swing = 0.0
 	_serve_fish(state, market)
 	for province in market.provinces:
 		wanted.erase("grain")
@@ -74,6 +77,12 @@ static func _shopping(state: GameState, market: Market) -> void:
 		wanted.erase("grain")
 		spent[unit.country] = spent.get(unit.country, 0.0) + _fill_baskets(state, market, center, [unit.pop] as Array[Pop], {unit.pop: [SupplyMechanic.market_share(unit), unit.line]}, wanted)
 		rations[unit] = wanted.get("grain", 0.0)
+	var fires: float = market.take(HeatingMechanic.GOOD, wanted.get(HeatingMechanic.GOOD, 0.0)) / maxf(wanted.get(HeatingMechanic.GOOD, 0.0), 0.001)
+	if market.hearths_now > 0.001 and fires < 0.999:   ## There was not enough to sell. What they gathered they still have.
+		for province in market.provinces:
+			for pop in province.pops:
+				pop.warmth -= maxf(0.0, pop.warmth - 1.0 + HeatingMechanic.bought(state, province, pop.pop_class)) * (1.0 - fires)
+	wanted.erase(HeatingMechanic.GOOD)
 	wanted.erase("grain")
 	market.usual_fish = wanted.get("fish", 0.0)
 	for good: String in wanted:
@@ -117,6 +126,16 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 	var worth_all := 0.0
 	var country: Country = state.countries.get(province.owner)
 	var fish := province.fish_eaten if reach.is_empty() else 0.0   ## Soldiers eat bread.
+	var home := province if reach.is_empty() and country != null else null   ## Soldiers sit by camp fires.
+	var usual_heat := 0.0
+	var heat := 0.0
+	var heat_price := 0.0
+	var heat_bought := {}   ## Class -> share of its fuel it buys.
+	if home != null:
+		HeatingMechanic.find_gathered(state, home)
+		usual_heat = HeatingMechanic.usual(state, home)
+		heat = HeatingMechanic.now(state, home)
+		heat_price = HeatingMechanic.price(state, home)
 	var help := {}   ## Class -> part of the price of its food that the state pays.
 	for pop in shoppers:
 		if not tier_costs.has(pop.pop_class):
@@ -140,6 +159,20 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 			money -= share * cost
 			if i == 0:
 				pop.food = share
+				if home != null:   ## Fires come right after food.
+					if not heat_bought.has(pop.pop_class):
+						heat_bought[pop.pop_class] = HeatingMechanic.bought(state, home, pop.pop_class)
+					var buys: float = heat_bought[pop.pop_class]
+					var fire := heat * buys * heat_price
+					var lit := 1.0 if fire <= 0.0 else clampf(money / fire, 0.0, 1.0)
+					money -= lit * fire
+					needed += usual_heat * buys * heat_price
+					pop.warmth = 1.0 - buys * (1.0 - lit)
+					worth_all += heat * buys * lit * market.prices[HeatingMechanic.GOOD] * pop.size
+					wanted[HeatingMechanic.GOOD] = wanted.get(HeatingMechanic.GOOD, 0.0) + heat * buys * lit * pop.size
+					market.hearths_now += heat * buys * lit * pop.size
+					market.hearths += usual_heat * buys * lit * pop.size
+					market.hearths_swing += usual_heat * buys * lit * pop.size * HeatingMechanic.swing(state, home)
 				if helped > 0.0:
 					country.food_aid += share * tier_costs[pop.pop_class][0] * helped * pop.size
 			worth_all += share * worth[pop.pop_class][i] * pop.size
@@ -159,6 +192,8 @@ static func stock_wanted(state: GameState, market: Market, good: String) -> floa
 	## The stock at which a good sells for its base price.
 	if good == "grain":
 		return grain_needed_until_harvest(state, market) + market.demand.grain * 2.0
+	if good == HeatingMechanic.GOOD:
+		return HeatingMechanic.steady_demand(state, market) * (1.0 + state.rules.market.stock_months_wanted + TradeWorksMechanic.warehouse(state, market).stock_months) + HeatingMechanic.winter_store(state, market)
 	return market.demand[good] * (1.0 + state.rules.market.stock_months_wanted + TradeWorksMechanic.warehouse(state, market).stock_months) + state.goods[good].reserve * market.size
 
 
@@ -166,6 +201,8 @@ static func stock_kept(state: GameState, market: Market, good: String) -> float:
 	## What merchants leave at home when they sell abroad.
 	if good == "grain":
 		return grain_needed_until_harvest(state, market) * 1.2 + market.demand.grain * 2.0
+	if good == HeatingMechanic.GOOD:
+		return HeatingMechanic.steady_demand(state, market) * (0.5 + state.rules.market.stock_months_wanted + TradeWorksMechanic.warehouse(state, market).stock_months) + HeatingMechanic.winter_store(state, market)
 	return market.demand[good] * (0.5 + state.rules.market.stock_months_wanted + TradeWorksMechanic.warehouse(state, market).stock_months) + state.goods[good].reserve * market.size
 
 
@@ -186,6 +223,8 @@ static func _move_prices(state: GameState, market: Market) -> void:
 		var entry: Dictionary = state.goods[good]
 		var wanted := stock_wanted(state, market, good)
 		var available: float = market.stock[good] + market.demand[good] if good != "grain" else grain_held(market)
+		if good == HeatingMechanic.GOOD:
+			available = market.stock[good] + HeatingMechanic.steady_demand(state, market)
 		var ratio: float = wanted / max(available, 1.0)
 		var target: float = entry.base_price * clampf(pow(ratio, rules.price_reacts), rules.lowest_price, rules.highest_price)
 		market.prices[good] = lerpf(market.prices[good], target, rules.price_speed)

@@ -519,6 +519,7 @@
 			"outbreaks": "any_text",
 			"deaths": "any_text",
 			"ship_speed": "any_text",
+			"home_fuel": "any_text",
 			"loan_interest": "any_text"
 		}
 	},
@@ -717,6 +718,33 @@
 		"cut": {
 			"anger": "number",
 			"months": "number"
+		}
+	},
+	"fuel.json": {
+		"homes": {
+			"always": "number",
+			"each_degree": "number",
+			"warm_until": "number",
+			"top_latitude": "number",
+			"degrees_each_unit": "number",
+			"winter": "number",
+			"full_winter_above": "number"
+		},
+		"gather": {
+			"classes": "list",
+			"from_timber": "number"
+		},
+		"woods": {
+			"grows_monthly": "number",
+			"stands": "number",
+			"peat": "number",
+			"peat_ends_below": "number"
+		},
+		"cold": {
+			"deaths_yearly": "number",
+			"usual_need": "number",
+			"worst_need": "number",
+			"outbreaks_yearly": "number"
 		}
 	},
 	"land.json": {

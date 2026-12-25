@@ -75,12 +75,12 @@ def place(id_):
     L=sorted(L,key=lambda v:v[0])[:MOST]
     for k,(d,x,y,b) in enumerate(L): taken.append(b+(101+k,)); r['lots'].append(up(x,y))
     # sites for what the province is known for, a mill and a fort
-    want=[g for g in known if g in('iron_ore','silver','salt','timber','saltpetre','canal','wool')]+['mill','fort']; pick=np.arange(0,len(xs),7)
+    want=[g for g in known if g in('iron_ore','coal','silver','salt','timber','saltpetre','canal','wool')]+['mill','fort']; pick=np.arange(0,len(xs),7)
     for w in want:
         small=w in('mill','fort'); hw,hh=(4,4) if small else (8.5,5.8); best=None
         q=pick[clear[ys[pick],xs[pick]]>(5 if small else 6)]; x,y=xs[q].astype(float),ys[q].astype(float); d=np.hypot(x-sx,y-sy); k=np.abs(d-(17 if small else 23))+rng.uniform(0,6,len(q))+(np.abs(x-cx)<20)*(np.abs(y-cy+2)<11)*14
         if w=='salt': k=k+din[ys[q],xs[q]]*1.2
-        if w in('iron_ore','silver'): k=k-60*np.clip(el[ys[q],xs[q]],0,.4)
+        if w in('iron_ore','coal','silver'): k=k-60*np.clip(el[ys[q],xs[q]],0,.4)
         if w=='fort': k=k-4*E[ys[q],xs[q]]
         for i in q[np.argsort(k)][:400]:
             X,Y=float(xs[i]),float(ys[i]); b=(X-hw,Y-hh*(2 if small else 1.1),X+hw*1.05,Y+hh*.35)
@@ -120,4 +120,4 @@ def place(id_):
 with Pool(4) as pool: out=dict(pool.imap(place,data,8))
 json.dump(out,open(G+'/map/places.json','w'),separators=(',',':')); cv2.imwrite(G+'/map/height.png',cv2.resize((E0*30).clip(0,255).astype('u1'),(w0//4,h0//4),interpolation=cv2.INTER_AREA))
 print('trees',sum(len(v['trees'])//6 for v in out.values()),'peaks',sum(len(v['peaks']) for v in out.values()),'plots',np.mean([len(v['plots']) for v in out.values()]),'lots',np.mean([len(v['lots']) for v in out.values()]),'coast without wharf',[k for k,v in out.items() if 'harbour' in data[k].get('known_for',[]) and not v['wharf']])
-from collections import Counter; print(Counter(g for k,v in out.items() for g in [g for g in data[k].get('known_for',[]) if g in('iron_ore','silver','salt','timber','saltpetre','canal','wool')]+['mill','fort'] if g not in [q[0] for q in v['sites']]));print(Counter(v['wharf'][0] for v in out.values() if v['wharf']),'sites missing',sum(len([g for g in data[k].get('known_for',[]) if g in('iron_ore','silver','salt','timber','saltpetre','canal','wool')])+2-len(v['sites']) for k,v in out.items()))
+from collections import Counter; print(Counter(g for k,v in out.items() for g in [g for g in data[k].get('known_for',[]) if g in('iron_ore','coal','silver','salt','timber','saltpetre','canal','wool')]+['mill','fort'] if g not in [q[0] for q in v['sites']]));print(Counter(v['wharf'][0] for v in out.values() if v['wharf']),'sites missing',sum(len([g for g in data[k].get('known_for',[]) if g in('iron_ore','coal','silver','salt','timber','saltpetre','canal','wool')])+2-len(v['sites']) for k,v in out.items()))

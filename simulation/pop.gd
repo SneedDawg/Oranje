@@ -26,6 +26,7 @@ var usual_income := 0.0    ## Income averaged over recent months. Steadier than 
 var savings := 0.0         ## Coins per person kept for lean months.
 var living_standard := 1.0 ## Usual income divided by the cost of everything it wants.
 var food := 1.0            ## Share of its food needs met this month.
+var warmth := 1.0          ## Share of the fuel it needed at home this month. See HeatingMechanic.
 var used_to := 1.0         ## The living standard it has been used to over recent years.
 var militancy := 0.0       ## How angry it is, 0 to 10. See UnrestMechanic.
 var consciousness := 0.0   ## How clearly it sees a cause and a remedy, 0 to 10.
@@ -60,6 +61,7 @@ func absorb(other: Pop, people: float) -> void:
 	usual_income = (usual_income * size + other.usual_income * people) / total
 	living_standard = (living_standard * size + other.living_standard * people) / total
 	food = (food * size + other.food * people) / total
+	warmth = (warmth * size + other.warmth * people) / total
 	crew_share = (crew_share * size + other.crew_share * people) / total
 	months_here = roundi((months_here * size + other.months_here * people) / total)
 	size = total
@@ -86,6 +88,7 @@ func split_off(people: float, twin: Pop) -> void:
 	twin.savings = savings
 	twin.living_standard = living_standard
 	twin.food = food
+	twin.warmth = warmth
 	twin.months_here = months_here
 	twin.veteran = veteran
 	twin.used_to = used_to
