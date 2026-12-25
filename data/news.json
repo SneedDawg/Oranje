@@ -7,6 +7,8 @@
 		"rebels_march": {"name": "Rebels on the march, the first time and on the capital", "title": "Rebels on the march", "setting": "pause", "important": true, "color": "e07a5f"},
 		"rebels_move": {"name": "Movements of rebel armies", "title": "Rebels on the march", "setting": "list", "important": true, "color": "e07a5f"},
 		"rising_won": {"name": "Revolts that change the state", "title": "The rebels have won", "setting": "pause", "important": true, "color": "e07a5f"},
+		"nation_born": {"name": "Regions that leave you to found a nation", "title": "A new nation", "setting": "pause", "important": true, "color": "e0b050"},
+		"nation_abroad": {"name": "Peoples who form a nation", "title": "A new nation", "setting": "show", "important": true, "color": "8fb4cf"},
 		"rising_over": {"name": "Risings ending", "title": "The rising is over", "setting": "show", "important": true, "color": "e07a5f"},
 		"freedom": {"name": "The end of slavery", "title": "Slavery has ended", "setting": "pause", "important": true, "color": "8fbf7f"},
 		"people": {"name": "New peoples", "title": "A new people", "setting": "pause", "important": true, "color": "e0b050"},

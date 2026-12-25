@@ -309,6 +309,8 @@ static func _new_revolt(state: GameState, province: Province, kind: String, dema
 		var others: Array[Pop] = []
 		others.assign(angry.filter(func(pop: Pop) -> bool: return pop.faith != state.countries[province.owner].faith))
 		revolt.faith = FaithMechanic.largest(FaithMechanic.followers(others))
+	if demand.is_empty() and like != null and like.demand.asks == "leave" and like.kind != "national":
+		demand = like.demand.duplicate()
 	revolt.demand = _demand_of(state, province, revolt, _would_join(state, province, revolt)) if demand.is_empty() else demand
 	state.revolts[province.id] = revolt
 	return revolt
@@ -506,6 +508,8 @@ static func _demand_of(state: GameState, province: Province, revolt: Revolt, reb
 		by_class[pop.pop_class] = by_class.get(pop.pop_class, 0.0) + pop.size
 	var most := FaithMechanic.largest(by_class)   ## The class with the most people among them.
 	var bread := {"asks": "bread"}
+	if revolt.kind in ["rights", "land", "hunger"] and NationMechanic.is_neglected(state, province):
+		return {"asks": "leave", "to": "", "culture": ""}
 	match revolt.kind:
 		"slave":
 			return {"asks": "freedom"}
@@ -525,7 +529,7 @@ static func _demand_of(state: GameState, province: Province, revolt: Revolt, reb
 				if law.is_empty():
 					law = _best_law(state, country, rebels, ["national"])
 				return bread if law.is_empty() else law
-			return {"asks": "leave", "to": nation_of(state, revolt.culture, province.owner), "culture": revolt.culture}
+			return {"asks": "leave", "to": nation_of(state, revolt.culture, province), "culture": revolt.culture}
 		"estate":
 			return _estate_demand(state, country, revolt.classes[0])
 		"restoration":
@@ -599,16 +603,19 @@ static func _estate_demand(state: GameState, country: Country, id: String) -> Di
 	return demand
 
 
-static func nation_of(state: GameState, culture: String, but: String) -> String:
-	## The nation a people calls its own: one that puts it first, or else one that puts its close kin first. Empty if there is none.
+static func nation_of(state: GameState, culture: String, province: Province) -> String:
+	## The nation nearby that a people would join: one that puts it first, or else one that puts its close kin first. Empty if there is none.
 	var kin := ""
 	for country: Country in state.countries.values():
-		if country.id == but or country.first_people == "" or country.provinces.is_empty():
+		if country.id == province.owner or country.first_people == "" or country.provinces.is_empty():
+			continue
+		if country.first_people != culture and (kin != "" or not MigrationMechanic.is_kindred(state, country, culture, state.rules.castes.close_distance)):
+			continue
+		if not NationMechanic.accepts(state, country.id, province.owner, [province]):
 			continue
 		if country.first_people == culture:
 			return country.id
-		if kin == "" and MigrationMechanic.is_kindred(state, country, culture, state.rules.castes.close_distance):
-			kin = country.id
+		kin = country.id
 	return kin
 
 

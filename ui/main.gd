@@ -46,6 +46,7 @@ var _order_done := false      ## The last order succeeded, although it answered 
 var _was_paused := true       ## Before the list of saves was opened.
 var _saved_at := 0            ## Milliseconds, when the game was last saved or loaded.
 var _saved_date := ""
+var _guided := ""             ## The nation this window was opened for. See NationMechanic.guide.
 var _greeting := "Paused. Press Space or the play button to begin. Drag the map to move it and use the mouse wheel to zoom."
 
 
@@ -65,6 +66,7 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false   ## So that closing the window can save first.
 	_saved_at = Time.get_ticks_msec()
 	_saved_date = state.calendar.text()
+	_guided = state.player
 	simulation = Simulation.new(state)
 	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _pop_window, _ledger]:
 		panel.state = state
@@ -78,7 +80,8 @@ func _ready() -> void:
 	if state.provinces.has(_map.selected_province):
 		_select_province(_map.selected_province)
 	else:
-		_select_province(state.provinces.keys()[0] if state.provinces_of(state.player).is_empty() else state.provinces_of(state.player)[0].id)
+		var capital: String = state.countries[state.player].capital
+		_select_province(capital if state.provinces.has(capital) else state.provinces.keys()[0])
 		_map.look_at_province.call_deferred(_map.selected_province)
 	_message.text = _greeting
 	_refresh_all()
@@ -567,11 +570,19 @@ func _load_game(name: String) -> void:
 		_message.text = " ".join(problems)
 		_saves.tell(_message.text)
 		return
+	_open_window(loaded, "Loaded \"%s\". Paused." % name)
+
+
+func _open_window(world: GameState, greeting: String, at := "") -> void:
+	## at: the province to show, instead of what this window shows.
 	var next: Control = load("res://ui/main.tscn").instantiate()
-	next.state = loaded
+	next.state = world
 	next.speed = speed
-	next._greeting = "Loaded \"%s\". Paused." % name
+	next._greeting = greeting
 	next._map.keep_view(_map)
+	if at != "":
+		next._map.selected_province = at
+		next._map.look_at_province.call_deferred(at)
 	var tree := get_tree()
 	tree.root.add_child(next)
 	next._tabs.current_tab = _tabs.current_tab
@@ -655,6 +666,12 @@ func _refresh_day() -> void:
 
 
 func _refresh_all() -> void:
+	if state.player != _guided:   ## Another nation has other panels, so everything is built afresh.
+		_guided = state.player
+		while simulation.is_busy():
+			simulation.run_step()
+		_open_window(state, "You now guide %s. Paused." % state.countries[state.player].name, state.countries[state.player].capital)
+		return
 	_refresh_day()
 	_treasury.text = "%s coins" % Style.number(state.countries[state.player].treasury)
 	_population.text = "%s people" % Style.number(state.population_of(state.player))

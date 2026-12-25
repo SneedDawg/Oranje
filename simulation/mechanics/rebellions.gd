@@ -79,6 +79,8 @@ static func cause_of(revolt: Revolt) -> String:
 	## Revolts with the same cause join up.
 	if revolt.demand.asks == "primary":
 		return "state " + revolt.demand.culture
+	if revolt.demand.asks == "leave" and revolt.kind != "national":
+		return "leave"
 	return " ".join([revolt.kind, revolt.culture, revolt.faith] + revolt.classes)
 
 
@@ -183,7 +185,13 @@ static func prize_text(state: GameState, country: Country, party: Dictionary, sc
 	var many: bool = party.provinces.size() > 1
 	if scale == "local":
 		if by_force and aim_of(party.lead) == "leave":
-			return "%s %s the state%s" % [names_of(party), "leave" if many else "leaves", " and %s %s" % ["join" if many else "joins", state.countries[demand.to].name] if demand.to != "" else ""]
+			var home := NationMechanic.home_of(state, country.id, party)
+			var nation := NationMechanic.plan(state, country, party) if home == "" else {}
+			if not nation.is_empty():
+				var more: int = nation.land.size() - party.provinces.size()
+				return "%s %s the state%s to found %s" % [names_of(party), "leave" if many else "leaves",
+					", with %s nearby that %s them," % ["1 more province" if more == 1 else "%d more provinces" % more, "backs" if more == 1 else "back"] if more > 0 else "", nation.name]
+			return "%s %s the state%s" % [names_of(party), "leave" if many else "leaves", " and %s %s" % ["join" if many else "joins", state.countries[home].name] if home != "" else ""]
 		return "%s %s local liberties%s" % [names_of(party), "win" if many else "wins", ", and the large estates there are divided among farmers" if demand.asks == "divide" else ""]
 	match aim_of(party.lead):
 		"relief":
@@ -219,7 +227,10 @@ static func settle(state: GameState, country: Country, party: Dictionary, scale:
 	var place: Province = state.provinces[lead.province]
 	var relief := _relief(state, country, party) if aim_of(lead) == "relief" else {}
 	var prize := prize_text(state, country, party, scale, by_force)
-	if by_force:
+	var leaves := aim_of(lead) == "leave" and (scale != "local" or by_force)
+	var home := NationMechanic.home_of(state, country.id, party) if leaves else ""
+	var nation := NationMechanic.plan(state, country, party) if leaves and home == "" else {}
+	if by_force and nation.is_empty():   ## A new nation makes news of its own.
 		RevoltMechanic._tell(state, place, "The rebels have held out in %s. The state gives way: %s." % [names_of(party), prize], "rising_over" if scale == "local" else "rising_won")
 	for revolt: Revolt in party.revolts:
 		var province: Province = state.provinces[revolt.province]
@@ -231,7 +242,11 @@ static func settle(state: GameState, country: Country, party: Dictionary, scale:
 	if lead.demand.asks == "divide":
 		for province: Province in party.provinces:
 			RevoltMechanic._concede(state, province, lead, by_force)
-	if aim_of(lead) == "leave" and (scale != "local" or by_force):
+	if not nation.is_empty():
+		NationMechanic.break_away(state, country, nation)
+		return
+	if leaves:
+		lead.demand.to = home
 		for province: Province in party.provinces:
 			RevoltMechanic._concede(state, province, lead, by_force)
 		return

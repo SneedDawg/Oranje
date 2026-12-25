@@ -47,6 +47,7 @@ func new_game() -> GameState:
 	state.diplomacy_rules = _read("diplomacy.json")
 	state.client_rules = _read("clients.json")
 	state.former_nations = _section("former_nations.json", "nations")
+	state.nation_rules = _read("nations.json")
 	state.estate_rules = _read("estates.json")
 	state.land_rules = _read("land.json")
 	state.water_rules = _read("water.json")
@@ -556,6 +557,17 @@ func _check_clients(state: GameState) -> void:
 			_need(types, type, "rulers.json", ruler)
 	for type: String in state.client_rules.rulers.otherwise + state.war_rules.demands.client.types:
 		_need(types, type, "clients.json", "rulers")
+	var alone: Dictionary = state.nation_rules.confederation
+	for kind: String in alone.laws:
+		_need(state.laws.menu, kind, "nations.json", "confederation")
+		_need(state.laws.get(kind, {}), alone.laws[kind], "nations.json", "confederation")
+	_need(state.laws.societies, alone.society, "nations.json", "confederation")
+	for effect: String in state.nation_rules.breakaway.effects.keys() + alone.effects.keys():
+		_need(state.estate_rules.effect_words, effect, "nations.json", "effects")
+	for part: Dictionary in [state.nation_rules.breakaway, alone]:
+		_need(state.assembly_rules.seats, part.seats, "nations.json", "seats")
+	for ruler: String in state.nation_rules.breakaway.ruler.values() + [alone.ruler]:
+		_need(state.rulers, ruler, "nations.json", "ruler")
 
 
 func _check_faiths(state: GameState, countries: Dictionary) -> void:

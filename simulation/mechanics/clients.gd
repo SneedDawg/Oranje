@@ -393,15 +393,20 @@ static func found(state: GameState, country: String, plan: Dictionary, overlord 
 			for pop in province.pops:
 				if pop.culture == who.people:
 					UnrestMechanic.stir(pop, origin.militancy)
-	state.presence[client.id] = {}
-	state.presence[client.id] = PresenceMechanic.targets_of(state, client.id, PresenceMechanic.strengths_of_all(state))
-	state.sea_days.clear()
-	InstitutionMechanic.count(state, client)
-	EstateMechanic.run_country(state, client.id)
-	client.effects = EstateDeals.effects_of(state, client)
+	settle_in(state, client)
 	DiplomacyMechanic.sign_pact(state, plan.type, overlord, client.id)
 	SubjectMechanic.bond(state, client.id).sum = due
 	return client.id
+
+
+static func settle_in(state: GameState, country: Country) -> void:
+	## What a nation made during play still needs once it has its land.
+	state.presence[country.id] = {}
+	state.presence[country.id] = PresenceMechanic.targets_of(state, country.id, PresenceMechanic.strengths_of_all(state))
+	state.sea_days.clear()
+	InstitutionMechanic.count(state, country)
+	EstateMechanic.run_country(state, country.id)
+	country.effects = EstateDeals.effects_of(state, country)
 
 
 static func _recognise(state: GameState, client: Country, province: Province) -> void:
@@ -419,13 +424,14 @@ static func _recognise(state: GameState, client: Country, province: Province) ->
 
 static func _new_country(state: GameState, owner: Country, who: Dictionary, land: Array[Province]) -> Country:
 	## A fresh country, or the one that fell and comes back with its colour, its news and its memories.
+	## owner: whose land it was, or null.
 	var client: Country = state.countries.get(who.former)
 	if client == null:
 		client = Country.new()
 		client.id = who.former if who.former != "" else "client_%d" % state.next_client
 		state.next_client += 1
 		var past: Dictionary = state.former_nations.get(who.former, {})
-		client.style = past.get("style", owner.style if who.origin == "unit" or state.cultures[who.people].has("parents") else "native")
+		client.style = past.get("style", owner.style if owner != null and (who.origin == "unit" or state.cultures[who.people].has("parents")) else "native")
 		client.color = Color(past.color) if past.has("color") else free_color(state)
 		state.countries[client.id] = client
 	client.name = _free_name(state, client, who.name)
