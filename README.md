@@ -31,8 +31,12 @@ Godot makes a hidden `.godot` folder when you first open the project. It is not 
 | Space, while a notice has the game paused | Nothing. Use the buttons on the notice |
 | Left-click a province | Show it on the right |
 | Mouse wheel | Zoom |
-| Drag the map, or arrow keys | Move the map |
-| Left-click soldiers or ships on the map, then right-click a province | Send that unit there, by road or by ship. Click the same army again for its next unit |
+| Drag with the right or middle mouse button, or arrow keys | Move the map |
+| Drag with the left mouse button | Select all your soldiers and ships in the box |
+| Hold Alt while clicking or dragging | Select only ships |
+| Hold Shift while clicking or dragging | Add to the selection. Shift-click a selected unit to leave it out |
+| G | Merge the selected units into a stack |
+| Left-click soldiers or ships on the map, then right-click a province | Send everyone selected there, by road or by ship. Click the same army again for its next unit or stack |
 
 - **Clear land** on the Land page of a province. The table shows the price and the room it makes for farmers. Fields are not built any more.
 - **Build** works with the +100 buttons on the People or Buildings page of a province. The price is in brackets.
@@ -300,7 +304,7 @@ One law for every people, in the Laws tab. You can change it at any time without
 
 All the numbers are in `war.json`. Open the **Nations** tab to declare war, follow a war and make peace.
 
-- **Aims:** one province within your reach, or a payment. A cause is just if your kin live there, if you lost it before, or if you want payment from a nation that embargoes you. Without one your people are angry for as long as the war lasts.
+- **Aims:** one province within your reach, or a payment. A cause is just if your kin live there, if you lost it before, or if you want payment from a nation that embargoes you. Without one your people are angry for as long as the war lasts, and you lose 15 standing with every nation within your reach and 5 with all others. That fades over 20 years (`unjust_near` and `unjust_far` in `diplomacy.json`).
 - **Battles:** hostile units in the same province fight every day. Men, supply, morale, ground and luck decide it. A side whose morale breaks falls back, and lays down its arms if it is surrounded.
 - **Occupation:** soldiers alone in an enemy province take it over in about 30 days, and longer where there are defences. The owner loses all control there. Striped land is occupied.
 - **Defences** are built in steps on the Roads page of the Province tab. A stockade adds 7 days to the time an enemy needs to occupy the province, and bunkhouses bring that to 14. A fort with soldiers inside stops occupation altogether until it falls. The steps, costs and rules are under `defences` in `public_works.json`.
@@ -312,7 +316,7 @@ All the numbers are in `war.json`. Open the **Nations** tab to declare war, foll
 - **Truce:** five years, and one more for every 10 points of demands. Breaking it costs 40 trust and doubles your people's anger. Computer nations never break one.
 - **Allies:** a war has a leader and helpers on each side. Only the leaders make peace, though a helper can leave alone.
 - **Landings:** in a war, ships bound for any coast that is not yours take 45 days to gather and cost 2.5 times the fare. Units wade ashore on enemy land with at most 60% morale. Units bound for the same coast from the same harbour sail together. New orders before they sail lose the fare. The numbers are under `landing` in `war.json`.
-- **Computer nations** leave everyone alone for the first three years. Their appetite is `war` in `rulers.json`. Before attacking they weigh the land against distance, money, enemy strength, enemy ships and the control they could keep (`weighing` in `war.json`). They never attack for a province they could hold at less than 30%. A rival, bad standing, a closed market, broken promises, and a weak nation that nobody protects all make war more likely. The first, third and fourth can also bring a war for a payment instead of land. For a landing they gather at least four companies in one harbour, stay in port while enemy frigates patrol the way without their own there, and wait two years between attempts (`expedition`).
+- **Computer nations** leave everyone alone for the first three years. Their appetite is `war` in `rulers.json`. Before attacking they weigh the land against distance, money, enemy strength, enemy ships and the control they could keep (`weighing` in `war.json`). A war without a just cause, or against a nation they share no border with, needs much better reasons, and more so the longer the journey (`no_cause`, `no_border` and `far_month_away`). They never attack for a province they could hold at less than 30%. A rival, bad standing, a closed market, broken promises, and a weak nation that nobody protects all make war more likely. The first, third and fourth can also bring a war for a payment instead of land. For a landing they gather at least four companies in one harbour, stay in port while enemy frigates patrol the way without their own there, and wait two years between attempts (`expedition`).
 - **Saint Orlane:** if it is attacked, the light goes out for everyone and its physicians never visit the attacker again.
 
 ### Diplomacy
@@ -376,6 +380,7 @@ The numbers are in `nations.json` and the code is in `simulation/mechanics/natio
 ### Armies
 
 - **Moving:** a march takes 20 days a province. Units can enter your land, stateless land and the land of an enemy. They go by ship when that is at least 15 days quicker.
+- **Stacks:** select units in the same place and press **Merge into a stack** in the Armies tab. A stack is selected and ordered as one, and **Split the stack** makes it single units again. Soldiers and ships have separate stacks. Harbours still load each unit of a stack on its own, so a stack can arrive in parts after a crossing.
 - **Ships:** 100 coins a unit and 4 more for each day of sailing. Gathering the ships takes 10 days, and 0.15% of the men die each day at sea. Docks load 5 units a month and an open beach 1. A unit at sea moves from tile to tile. Give it a new order to turn it around. A ship carries food for 2 months.
 - **Food:** marching units eat up to half as much again, and the state pays for the extra. Supplies from home arrive in full within two provinces of your land. Each province further loses a fifth. Ships also land supplies on open coasts, more where you have presence.
 - **Supply units** carry grain, gunpowder and weapons, and share them with your units in the same province. They fill up where supplies from home can reach them.

@@ -63,14 +63,40 @@ func redraw() -> void:
 		layer.queue_redraw()
 
 
-func unit_at(point: Vector2) -> int:
-	## The unit to choose for a click on screen, or 0. Clicking the same army again goes on to its next unit.
+func unit_at(point: Vector2, ships_only: bool) -> int:
+	## The unit to choose for a click on screen, or 0. Clicking the same army again goes on to its next unit or stack.
 	for i in range(_armies.size() - 1, -1, -1):
 		var army := _armies[i]
-		if army.has("box") and army.box.has_point(point):
-			var ids: Array = army.units.map(func(unit: ArmyUnit) -> int: return unit.id)
-			return ids[(ids.find(map.selected_unit) + 1) % ids.size()]
+		if army.has("box") and army.box.has_point(point) and (not ships_only or _is_fleet(army)):
+			var first := {}   ## Stack, or unit without one -> the unit to choose for it
+			var now := -1
+			for unit: ArmyUnit in army.units:
+				var group := "stack %d" % unit.stack if unit.stack != 0 else str(unit.id)
+				if not first.has(group):
+					first[group] = unit.id
+				if not map.selected_units.is_empty() and unit.id == map.selected_units[0]:
+					now = first.keys().find(group)
+			return first.values()[(now + 1) % first.size()]
 	return 0
+
+
+func units_in(box: Rect2, ships_only: bool) -> Array[int]:
+	## The player's units that touch a box on screen.
+	var result: Array[int] = []
+	for army in _armies:
+		if _is_boxed(army, box, ships_only):
+			for unit: ArmyUnit in army.units:
+				result.append(unit.id)
+	return result
+
+
+func _is_boxed(army: Dictionary, box: Rect2, ships_only: bool) -> bool:
+	return army.country == state.player and army.has("box") and box.intersects(army.box) and (not ships_only or _is_fleet(army))
+
+
+static func _is_fleet(army: Dictionary) -> bool:
+	## Warships. Soldiers aboard troopships are not.
+	return army.get("picture", "") == "frigate"
 
 
 func _process(delta: float) -> void:
@@ -81,6 +107,7 @@ func _process(delta: float) -> void:
 		return
 	var passed := minf(_since, 0.1)
 	_since = 0.0
+	var moved := running or _stale   ## New armies can only be clicked once they are drawn.
 	if _stale:
 		_make_armies()
 		_stale = false
@@ -88,7 +115,6 @@ func _process(delta: float) -> void:
 		return
 	if running:
 		_clock += passed
-	var moved := running
 	for army in _armies:
 		moved = _move(army, passed) or moved
 	if moved or _lines.get_meta("armies", 0) != _armies.size():
@@ -130,7 +156,7 @@ func _key_of(unit: ArmyUnit) -> String:
 		next = ",".join(unit.voyage)
 	elif not unit.route.is_empty():
 		next = unit.route[0]
-	return "%s|%s|%s|%s|%d|%d|%s|%s" % [unit.country, _place_of(unit), next, ship, unit.days_left, unit.voyage_days if unit.at_sea else 0,
+	return "%s|%d|%s|%s|%s|%d|%d|%s|%s" % [unit.country, unit.stack, _place_of(unit), next, ship, unit.days_left, unit.voyage_days if unit.at_sea else 0,
 		_inside(unit), unit.mustering > 0]
 
 
@@ -187,7 +213,7 @@ func _pace(army: Dictionary, days_left: int, whole: int) -> void:
 func _put_frigate(army: Dictionary, unit: ArmyUnit) -> void:
 	army.picture = "frigate"
 	if unit.voyage.is_empty():
-		var docked := not unit.patrol and Seas.port(state, unit.province()) == unit.tile
+		var docked := unit.tile == "" or not unit.patrol and Seas.port(state, unit.province()) == unit.tile
 		army.to = PackedVector2Array([_anchor(unit.province()) if docked else map.tile_middle(unit.tile)])
 		return
 	army.doing = "march"
@@ -384,7 +410,8 @@ func _draw_lines() -> void:
 	for army in _armies:
 		if not army.has("facing"):
 			continue
-		var chosen: bool = army.units.any(func(unit: ArmyUnit) -> bool: return unit.id == map.selected_unit)
+		var chosen: bool = army.units.any(func(unit: ArmyUnit) -> bool: return unit.id in map.selected_units) \
+			or map.box.has_area() and _is_boxed(army, map.box, map.box_ships_only)
 		var foot := _foot_of(army)
 		if view.has_point(foot) or chosen:
 			_draw_way(army, chosen)

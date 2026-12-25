@@ -169,6 +169,8 @@ static func begin(state: GameState, country: String, other: String, aim: String,
 	tell(state, war, "%s has declared war on %s%s. It wants %s." % [state.countries[country].name, state.countries[other].name,
 		" and broken their truce" if broke_truce else "", aim_text(state, war)], "war", place)
 	_meet(state, country, other)
+	if war.unjust:
+		DiplomacyMechanic.condemn(state, country)
 	DiplomacyMechanic.war_began(state, war)
 
 

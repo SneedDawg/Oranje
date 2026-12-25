@@ -3,16 +3,26 @@ extends VBoxContainer
 ## The player's units.
 
 signal order(action: Callable)
-signal unit_chosen(unit: int)
+signal unit_chosen(unit: int, add: bool)
+signal units_chosen(units: Array[int])
 
 var state: GameState
-var selected := 0
-var move_together := false     ## Whether an order goes to every unit in the same province.
+var selection: Array[int] = []  ## Set by the main window. Some may be gone since.
+var selected: int:              ## The one of them that is described, or 0.
+	get:
+		for id in selection:
+			if state.units.has(id):
+				return id
+		return 0
 var _rally := Style.wrapped("")
 var _gather: Button
 var _list := Tree.new()
 var _portrait := Style.portrait(Portraits.SIZE)
 var _toggle: PortraitToggle
+var _count := Style.wrapped("", Style.TEXT)
+var _everyone_here: Button
+var _merge: Button
+var _split: Button
 var _details := Style.wrapped("", Style.TEXT)
 var _foraging := CheckButton.new()
 var _garrison := CheckButton.new()
@@ -22,13 +32,14 @@ var _disband: Button
 
 
 func _init() -> void:
-	add_child(Style.wrapped("Raise units in the Province tab. Choose a unit here or on the map, then right-click a province to send it there. A unit aboard ship can be turned around the same way. It takes a ship when that is much quicker."))
+	add_child(Style.wrapped("Raise units in the Province tab. Click a unit here or on the map, or drag a box around several with the left mouse button, then right-click a province to send them there. Hold Shift to add to the selection and Alt to select only ships. A unit aboard ship can be turned around the same way. It takes a ship when that is much quicker."))
 	add_child(_rally)
 	_gather = Style.button("Gather everyone at the rally points", func() -> void:
 		order.emit(func() -> String: return Commands.rally_everyone(state, state.player)))
 	add_child(_gather)
 	_list.columns = 5
 	_list.hide_root = true
+	_list.hide_folding = true
 	_list.column_titles_visible = true
 	_list.custom_minimum_size.y = 300
 	_list.focus_mode = Control.FOCUS_NONE
@@ -41,13 +52,20 @@ func _init() -> void:
 		_list.set_column_expand(column[0], false)
 		_list.set_column_custom_minimum_width(column[0], column[1])
 	# Choosing a unit rebuilds this list, which Godot forbids until it has finished with the click. So it waits.
-	_list.item_selected.connect(func() -> void: unit_chosen.emit.call_deferred(_list.get_selected().get_metadata(0)))
+	_list.item_selected.connect(func() -> void: unit_chosen.emit.call_deferred(_list.get_selected().get_metadata(0), Input.is_key_pressed(KEY_SHIFT)))
 	add_child(Style.rule_columns(_list))
-	var together := CheckButton.new()
-	together.text = "Move everyone in the same province together"
-	together.focus_mode = Control.FOCUS_NONE
-	together.toggled.connect(func(on: bool) -> void: move_together = on)
-	add_child(together)
+	add_child(_count)
+	var groups := HBoxContainer.new()
+	add_child(groups)
+	_everyone_here = Style.button("Select everyone here", func() -> void: units_chosen.emit(_units_beside(state.units[selected])))
+	groups.add_child(_everyone_here)
+	_merge = Style.button("Merge into a stack", merge)
+	_merge.tooltip_text = "Key G. The units are then selected and ordered as one. Units in different places make a stack in each."
+	groups.add_child(_merge)
+	_split = Style.button("Split the stack", func() -> void:
+		var units := chosen_units()
+		order.emit(func() -> String: return Commands.split_units(state, state.player, units)))
+	groups.add_child(_split)
 	var chosen := HBoxContainer.new()
 	_portrait.size_flags_vertical = SIZE_SHRINK_BEGIN
 	chosen.add_child(_portrait)
@@ -70,7 +88,7 @@ func _init() -> void:
 	_patrol.text = "Patrol: raise presence, blockade enemies, wear down slowly"
 	_patrol.focus_mode = Control.FOCUS_NONE
 	_patrol.toggled.connect(func(on: bool) -> void:
-		_order_units(func(unit: int) -> String: return Commands.set_patrol(state, state.player, unit, on)))
+		_order_units(func(unit: int) -> String: return Commands.set_patrol(state, state.player, unit, on), true))
 	add_child(_patrol)
 	_to_rally = Style.button("Send to the nearest rally point", func() -> void:
 		_order_units(func(unit: int) -> String: return Commands.rally_unit(state, state.player, unit)))
@@ -82,19 +100,29 @@ func _init() -> void:
 
 
 func chosen_units() -> Array[int]:
-	## The selected unit, or everyone with it when units move together.
-	var result: Array[int] = []
-	var chosen: ArmyUnit = state.units.get(selected)
-	if chosen == null:
-		return result
-	for unit in state.units_of(state.player):
-		if unit == chosen or (move_together and unit.province() == chosen.province() and unit.at_sea == chosen.at_sea and unit.tile == chosen.tile and unit.garrison == chosen.garrison):
+	## The player's own units in the selection.
+	return selection.filter(func(id: int) -> bool: return state.units.has(id) and state.units[id].country == state.player)
+
+
+func merge() -> void:
+	var units := chosen_units()
+	if units.size() > 1:
+		order.emit(func() -> String: return Commands.merge_units(state, state.player, units))
+
+
+func _units_beside(chosen: ArmyUnit) -> Array[int]:
+	## Everyone of its kind in the same place, itself first.
+	var result: Array[int] = [chosen.id]
+	var ship := NavyMechanic.is_ship(state, chosen)
+	for unit in state.units_of(chosen.country):
+		if unit != chosen and unit.tile == chosen.tile and NavyMechanic.is_ship(state, unit) == ship and (ship and unit.tile != "" or unit.province() == chosen.province()):
 			result.append(unit.id)
 	return result
 
 
-func _order_units(action: Callable) -> void:
-	var units := chosen_units()
+func _order_units(action: Callable, ships := false) -> void:
+	## Orders for soldiers pass over the ships in the selection, and the other way round.
+	var units := chosen_units().filter(func(id: int) -> bool: return NavyMechanic.is_ship(state, state.units[id]) == ships)
 	order.emit(func() -> String:
 		var problem := ""
 		for unit in units:
@@ -112,38 +140,82 @@ func refresh() -> void:
 	_list.set_block_signals(true)
 	_list.clear()
 	var root := _list.create_item()
+	var stacks := {}   ## Stack -> its row, with its units below it.
 	for unit in state.units_of(state.player):
-		var item := _list.create_item(root)
+		if unit.stack != 0 and not stacks.has(unit.stack):
+			stacks[unit.stack] = _add_stack(root, unit)
+		var item := _list.create_item(stacks.get(unit.stack, root))
 		item.set_metadata(0, unit.id)
 		item.set_text(0, unit.name)
 		item.set_icon(0, Portraits.icon_of_pop(state, unit.pop))
-		item.set_text(1, state.sea_tiles[unit.tile].name if unit.tile != "" else "At sea" if unit.at_sea else state.provinces[unit.province()].name)
+		item.set_text(1, _where(unit))
 		item.set_text(2, str(roundi(unit.pop.size)))
 		item.set_text(3, "%d%%" % roundi(unit.supply * 100.0))
 		item.set_custom_color(3, Style.BAD if unit.supply < 0.8 else Style.TEXT)
 		item.set_text(4, _doing(unit))
-		if unit.id == selected:
-			item.select(0)
+		_mark(item, unit.id)
 	_list.set_block_signals(false)
 	var chosen: ArmyUnit = state.units.get(selected)
-	for control: Control in [_portrait, _foraging, _to_rally, _disband]:
+	var units := chosen_units()
+	var ships := units.filter(func(id: int) -> bool: return NavyMechanic.is_ship(state, state.units[id]))
+	var soldiers := units.filter(func(id: int) -> bool: return not id in ships)
+	for control: Control in [_portrait, _everyone_here]:
 		control.visible = chosen != null
+	_disband.visible = not units.is_empty()
+	_merge.visible = units.size() > 1
+	_split.visible = units.any(func(id: int) -> bool: return state.units[id].stack != 0)
+	_count.visible = units.size() > 1
+	_count.text = "%d units selected, %s men. Orders go to all of them." % [units.size(), Style.number(units.reduce(func(men: float, id: int) -> float: return men + state.units[id].pop.size, 0.0))]
+	_foraging.visible = not soldiers.is_empty()
+	_to_rally.visible = not soldiers.is_empty()
+	_patrol.visible = not ships.is_empty()
 	_details.text = "No unit chosen." if chosen == null else _describe(chosen)
 	_garrison.visible = chosen != null and (chosen.garrison or FortMechanic.problem_with_garrison(state, chosen) == "")
 	var ship := chosen != null and NavyMechanic.is_ship(state, chosen)
-	_patrol.visible = ship
-	if ship:
-		_foraging.hide()
-		_to_rally.hide()
-		_patrol.set_pressed_no_signal(chosen.patrol)
+	if not ships.is_empty():
+		_patrol.set_pressed_no_signal(state.units[ships[0]].patrol)
+	if not soldiers.is_empty():
+		_foraging.set_pressed_no_signal(state.units[soldiers[0]].foraging)
+		_to_rally.disabled = points.is_empty() or soldiers.all(func(id: int) -> bool: return state.units[id].at_sea)
 	if chosen != null:
 		_portrait.texture = Portraits.of_pop(state, chosen.pop)
 		_toggle.woman = "Show a woman of the camp"
 		_toggle.shows_woman = Portraits.is_woman(chosen.pop)
 		_garrison.set_pressed_no_signal(chosen.garrison)
-		_foraging.set_pressed_no_signal(chosen.foraging)
-		_to_rally.disabled = points.is_empty() or chosen.at_sea
+		_disband.text = "Disband %s and settle here" % chosen.name   ## Only this one, also when more are chosen.
 		_disband.disabled = chosen.at_sea and not ship or state.provinces[chosen.province()].owner != state.player
+
+
+func _add_stack(root: TreeItem, first: ArmyUnit) -> TreeItem:
+	var units := ArmyMechanic.stack_of(state, first)
+	var men := 0.0
+	var supply := 1.0
+	var together := true
+	for id in units:
+		var unit: ArmyUnit = state.units[id]
+		men += unit.pop.size
+		supply = minf(supply, unit.supply)
+		together = together and _where(unit) == _where(first)
+	var row := _list.create_item(root)
+	row.set_metadata(0, first.id)
+	row.set_text(0, "Stack of %d" % units.size())
+	row.set_text(1, _where(first) if together else "Several places")
+	row.set_text(2, str(roundi(men)))
+	row.set_text(3, "%d%%" % roundi(supply * 100.0))
+	row.set_custom_color(3, Style.BAD if supply < 0.8 else Style.TEXT)
+	_mark(row, first.id)
+	return row
+
+
+func _mark(item: TreeItem, unit: int) -> void:
+	## The list can only select one row itself, so chosen rows are coloured by hand.
+	if unit in selection:
+		for column in _list.columns:
+			item.set_custom_bg_color(column, Color("f0bb3c", 0.45))
+
+
+func _where(unit: ArmyUnit) -> String:
+	return state.sea_tiles[unit.tile].name if unit.tile != "" else "At sea" if unit.at_sea else state.provinces[unit.province()].name
 
 
 func _doing(unit: ArmyUnit) -> String:

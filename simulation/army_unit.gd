@@ -6,6 +6,7 @@ var id: int
 var name: String
 var type := "company"
 var country: String
+var stack := 0                   ## Units of one country with the same number are chosen and ordered as one. 0 means none. See Commands.merge_units.
 var pop: Pop
 
 var mustering := 0              ## Days until it is ready to move.

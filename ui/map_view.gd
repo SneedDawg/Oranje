@@ -9,7 +9,8 @@ signal province_clicked(province: String)
 signal province_right_clicked(province: String)
 signal tile_clicked(tile: String)
 signal tile_right_clicked(tile: String)
-signal unit_clicked(unit: int)
+signal unit_clicked(unit: int, add: bool)
+signal units_boxed(units: Array[int], add: bool)   ## The player drew a box around these. It may be empty.
 
 const MAP_SIZE := Vector2(3000, 2150)   ## Map units. The pictures may be any size of the same shape.
 const MODES := ["Nations", "Diplomacy", "Terrain", "Land worth", "Markets", "Food", "Fields", "Water", "Landowners", "Settlers", "Culture", "Faith", "Living standard", "Population", "Control", "Sea presence", "Militancy", "Consciousness", "Institutions"]
@@ -34,7 +35,9 @@ var institution := "print_culture"   ## The one that the Institutions map shows.
 var marked := {}   ## Province id -> true: land the player is choosing. See ClientPanel.
 var selected_province := ""
 var selected_tile := ""
-var selected_unit := 0
+var selected_units: Array[int] = []
+var box := Rect2()            ## On screen, while the player is dragging it. Units inside will be selected.
+var box_ships_only := false
 
 var _zoom := 2.2                      ## Screen pixels for one map unit.
 var _middle := MAP_SIZE / 2.0         ## The map point in the middle of the view.
@@ -52,6 +55,7 @@ var _names := Control.new()
 var _words := Control.new()   ## Only the lettering, which is drawn pixel for pixel to stay crisp.
 var _written: Array[Array] = []   ## What _words shows: font, start, text, width, size, edge, edge colour, ink.
 var _troops := MapTroops.new()
+var _box_edge := Control.new()
 var _numbers: Image                   ## map/raised.png, which province shows at each spot of the picture.
 var _seas: Image                      ## map/seas_fine.png, the same for the sea.
 var _tile_by_number := {}
@@ -79,7 +83,7 @@ func _init() -> void:
 	add_child(_painter)
 	_painted.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_painted.texture = _painter.get_texture()
-	for layer: Control in [_painted, _hover, _names, _words, _troops]:
+	for layer: Control in [_painted, _hover, _names, _words, _troops, _box_edge]:
 		layer.mouse_filter = MOUSE_FILTER_IGNORE
 		add_child(layer)
 	_roads.draw.connect(_draw_roads)
@@ -87,6 +91,7 @@ func _init() -> void:
 	_words.draw.connect(_draw_words)
 	_words.texture_filter = TEXTURE_FILTER_NEAREST
 	_troops.map = self
+	_box_edge.draw.connect(_draw_box)
 
 
 func _draw() -> void:
@@ -194,6 +199,7 @@ func _place() -> void:
 	(_hover.material as ShaderMaterial).set_shader_parameter("pixel", _numbers.get_width() / _picture.size.x)
 	_names.size = size
 	_troops.size = size
+	_box_edge.size = size
 	var paint: ShaderMaterial = _picture.material
 	paint.set_shader_parameter("pixel", _numbers.get_width() / _picture.size.x)
 	paint.set_shader_parameter("plain", 1.0 - smoothstep(0.6, 1.5, _zoom))
@@ -244,9 +250,11 @@ func _process(delta: float) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if state == null:
 		return
-	if event is InputEventMouseMotion and event.button_mask & (MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_MIDDLE):
-		if _dragged or event.position.distance_to(_pressed_at) > 6.0:
-			_dragged = true
+	if event is InputEventMouseMotion and event.button_mask & (MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_MIDDLE | MOUSE_BUTTON_MASK_RIGHT):
+		_dragged = _dragged or event.position.distance_to(_pressed_at) > 6.0
+		if _dragged and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			_set_box(Rect2(_pressed_at, event.position - _pressed_at).abs(), event.alt_pressed)
+		elif _dragged:
 			_middle -= event.relative / _zoom
 			_place()
 	elif event is InputEventMouseMotion:
@@ -262,8 +270,31 @@ func _gui_input(event: InputEvent) -> void:
 		elif event.pressed:
 			_pressed_at = event.position
 			_dragged = false
+			_set_box(Rect2(), false)
 		elif not _dragged:
-			_click(event.position, event.button_index)
+			_click(event.position, event.button_index, event.shift_pressed, event.alt_pressed)
+		elif event.button_index == MOUSE_BUTTON_LEFT and box.has_area():
+			var units := _troops.units_in(box, event.alt_pressed)
+			_set_box(Rect2(), false)
+			units_boxed.emit(units, event.shift_pressed)
+
+
+func _set_box(area: Rect2, ships_only: bool) -> void:
+	if area == box and ships_only == box_ships_only:
+		return
+	box = area
+	box_ships_only = ships_only
+	_box_edge.queue_redraw()
+	_troops.redraw()
+
+
+func _draw_box() -> void:
+	## Gold for everyone, blue for ships only.
+	if box.has_area():
+		var color := SEA_LANE if box_ships_only else Color("f0bb3c")
+		_box_edge.draw_rect(box, Color(color, 0.15))
+		_box_edge.draw_rect(box, INK, false, 4.0)
+		_box_edge.draw_rect(box, color, false, 2.0)
 
 
 func _hover_over(number: int) -> void:
@@ -274,11 +305,12 @@ func _hover_over(number: int) -> void:
 	(_hover.material as ShaderMaterial).set_shader_parameter("hovered", number)
 
 
-func _click(point: Vector2, button: MouseButton) -> void:
+func _click(point: Vector2, button: MouseButton, add: bool, ships_only: bool) -> void:
 	if button == MOUSE_BUTTON_LEFT:
-		var unit := _troops.unit_at(point)
+		var unit := _troops.unit_at(point, ships_only)
 		if unit != 0:
-			unit_clicked.emit(unit)
+			unit_clicked.emit(unit, add)
+		if unit != 0 or ships_only:
 			return
 	var province := province_at(to_map(point))
 	if province == "":
