@@ -16,6 +16,14 @@ var _granary_note := Style.wrapped("")
 var _subsidies := HFlowContainer.new()
 var _subsidy_buttons := {}   ## Level -> Button.
 var _subsidy_note := Style.wrapped("")
+var _debt := Style.wrapped("", Style.TEXT)
+var _debt_problem := Style.wrapped("", Style.BAD)
+var _coins := HSlider.new()   ## How much to borrow or pay back.
+var _borrow: Button
+var _repay: Button
+var _terms := Style.wrapped("")
+var _cover := CheckButton.new()
+var _bank := VBoxContainer.new()
 var _settlement := Style.wrapped("", Style.TEXT)
 var _control := Style.wrapped("", Style.TEXT)
 var _odd_jobs := Style.wrapped("", Style.TEXT)
@@ -36,6 +44,7 @@ func _init() -> void:
 	var estates := Style.button("Change taxes", func() -> void: estates_opened.emit())
 	estates.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	add_child(estates)
+	_add_debt()
 	add_child(Style.heading("Food"))
 	_granary.text = "State granary: store grain in every province and feed the hungry"
 	_granary.focus_mode = Control.FOCUS_NONE
@@ -93,6 +102,7 @@ func refresh() -> void:
 	_title.text = country.name
 	_show_decisions(country)
 	_taxes.text = tax_text(state, country)
+	_show_debt(country)
 	_granary.set_pressed_no_signal(country.granary_open)
 	var grain := FoodMechanic.state_grain_of(country)
 	_granary_note.text = "%s grain in store, food for %.1f months. It buys only what the markets can spare, up to %d months for every province." % [
@@ -127,6 +137,117 @@ func refresh() -> void:
 		_people.add_child(_culture_name(culture) if state.cultures[culture].has("born") else Style.label(state.cultures[culture].name, Style.on_paper(Color(state.cultures[culture].color))))
 		_people.add_child(Style.label(Style.number(people[culture])))
 		_people.add_child(Style.label("%d%%" % roundi(100.0 * people[culture] / everyone)))
+
+
+func _add_debt() -> void:
+	add_child(Style.heading("Debt"))
+	add_child(_debt)
+	add_child(_debt_problem)
+	_coins.min_value = 0
+	_coins.step = 50
+	_coins.focus_mode = Control.FOCUS_NONE
+	_coins.value_changed.connect(func(_value: float) -> void: _show_terms(state.countries[state.player]))
+	add_child(_coins)
+	var row := HFlowContainer.new()
+	_borrow = Style.button("Borrow", func() -> void:
+		order.emit(func() -> String: return Commands.borrow(state, state.player, _coins.value)))
+	_repay = Style.button("Pay back", func() -> void:
+		order.emit(func() -> String: return Commands.pay_back(state, state.player, _coins.value)))
+	row.add_child(_borrow)
+	row.add_child(_repay)
+	add_child(row)
+	add_child(_terms)
+	_cover.text = "Borrow automatically when officials cannot be paid"
+	_cover.focus_mode = Control.FOCUS_NONE
+	_cover.toggled.connect(func(on: bool) -> void:
+		order.emit(func() -> String: return Commands.cover_shortfalls(state, state.player, on)))
+	add_child(_cover)
+	add_child(_bank)
+
+
+func _show_debt(country: Country) -> void:
+	var owed := DebtMechanic.owed(country)
+	var free := DebtMechanic.available(state, country)
+	var lines := PackedStringArray()
+	if owed < 1.0:
+		lines.append("You owe nothing.")
+	else:
+		lines.append("You owe %s coins at %s%% a year: %s coins a month." % [Style.number(owed), String.num(country.credit.rate * 100.0, 1),
+			Style.number(DebtMechanic.monthly(state, country, country.debts, country.credit.rate))])
+		for lender: String in country.debts:
+			lines.append("%s: %s coins" % [DebtMechanic.lender_name(state, country, lender), Style.number(country.debts[lender])])
+	if not country.credit.missed.is_empty():
+		lines.append("Missed payments in the last year: %d. At %d the lenders come to your door." % [country.credit.missed.size(), int(state.debt_rules.missed.in_a_year)])
+	if country.credit.pledged:
+		lines.append("Tariffs and market dues go to your lenders until %s coins of missed interest are paid." % Style.number(country.credit.arrears))
+	if free >= 1.0:
+		lines.append("Lenders offer up to %s coins more. A nation with your income of %s coins a month can owe %s." % [
+			Style.number(free), Style.number(DebtMechanic.income(country)), Style.number(DebtMechanic.most(state, country))])
+	_debt.text = "\n".join(lines)
+	_debt_problem.text = DebtMechanic.problem(state, country)
+	if _debt_problem.text == "" and free < 1.0 and DebtMechanic.most(state, country) - owed < 1.0:
+		_debt_problem.text = "You owe as much as lenders allow with your income."
+	elif _debt_problem.text == "" and free < 1.0:
+		_debt_problem.text = "No lender has coins for you now. Your own estates lend at %d satisfaction or more." % int(state.estate_rules.rules.helps_above)
+	_debt_problem.visible = _debt_problem.text != ""
+	_coins.max_value = maxf(ceilf(maxf(free, minf(owed, country.treasury)) / _coins.step) * _coins.step, _coins.step)
+	_coins.visible = free >= 1.0 or owed >= 1.0
+	_cover.set_pressed_no_signal(country.credit.cover)
+	_show_terms(country)
+	_show_bank(country)
+
+
+func _show_terms(country: Country) -> void:
+	## What borrowing the chosen amount would cost.
+	var owed := DebtMechanic.owed(country)
+	var coins := minf(_coins.value, DebtMechanic.available(state, country))
+	var back := minf(_coins.value, minf(owed, maxf(0.0, country.treasury)))
+	_borrow.text = "Borrow %s coins" % Style.number(coins)
+	_borrow.disabled = coins < 1.0
+	_borrow.visible = _coins.visible
+	_repay.text = "Pay back %s coins" % Style.number(back)
+	_repay.disabled = back < 1.0
+	_repay.visible = owed >= 1.0
+	_terms.visible = coins >= 1.0
+	if coins >= 1.0:
+		var after := DebtMechanic.after_borrowing(state, country, coins)
+		var rate := DebtMechanic.rate_for(state, country, owed + coins)
+		_terms.text = "Borrowing changes your interest from %s to %s coins a month, at %s%% a year on the whole debt. The debt stays until you pay it back." % [
+			Style.number(DebtMechanic.monthly(state, country, country.debts, country.credit.rate)), Style.number(DebtMechanic.monthly(state, country, after, rate)), String.num(rate * 100.0, 1)]
+
+
+func _show_bank(country: Country) -> void:
+	## Only for a nation with a bank, and for the hospital.
+	Style.clear(_bank)
+	if state.banks.has(country.id):
+		var bank: Dictionary = state.banks[country.id]
+		_bank.add_child(Style.heading(DebtMechanic.bank_name(state, country.id)))
+		_bank.add_child(Style.wrapped("It holds %s coins and has lent %s. It earned %s coins last month, half for the treasury and half for the bank." % [
+			Style.number(bank.coins), Style.number(DebtMechanic.lent(state, DebtMechanic.BANK + country.id)), Style.number(bank.earned)], Style.TEXT))
+		_add_borrowers(DebtMechanic.BANK + country.id)
+		if bank.closed_until > PoliticsMechanic.months(state):
+			_bank.add_child(Style.wrapped("It is closed for another %d months." % (bank.closed_until - PoliticsMechanic.months(state)), Style.BAD))
+		var row := HFlowContainer.new()
+		_bank.add_child(Style.label("It lends to", Style.TEXT))
+		_bank.add_child(row)
+		for policy: String in DebtMechanic.POLICIES:
+			var button := Style.small(Style.button(DebtMechanic.POLICIES[policy], func() -> void:
+				order.emit.call_deferred(func() -> String: return Commands.set_bank_policy(state, state.player, policy))))
+			button.toggle_mode = true
+			button.set_pressed_no_signal(bank.policy == policy)
+			row.add_child(button)
+	var keeper := HospitalMechanic.country(state)
+	if keeper == country:
+		_bank.add_child(Style.heading("The chest of the sailors"))
+		_bank.add_child(Style.wrapped("It holds %s coins and has lent %s. Interest paid %s coins last month, all for the light and the wards." % [
+			Style.number(state.hospital.chest), Style.number(DebtMechanic.lent(state, "hospital")), Style.number(state.hospital.interest)], Style.TEXT))
+		_add_borrowers("hospital")
+
+
+func _add_borrowers(lender: String) -> void:
+	for other: Country in state.countries.values():
+		if other.debts.get(lender, 0.0) >= 1.0:
+			_bank.add_child(Style.wrapped("%s owes %s coins." % [other.name, Style.number(other.debts[lender])]))
 
 
 func _show_subsidies(country: Country) -> void:

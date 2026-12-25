@@ -467,10 +467,6 @@
 			"promise_kept": "number",
 			"promise_broken": "number",
 			"revoked": "number",
-			"loan_share": "number",
-			"loan_months": "number",
-			"loan_interest": "number",
-			"missed_payment": "number",
 			"rulers_give_monthly": "number",
 			"first_project_months": "list",
 			"next_project_months": "list",
@@ -620,6 +616,67 @@
 			"chance": "number"
 		}
 	},
+	"debt.json": {
+		"bands": {
+			"low": {
+				"months": "number",
+				"interest": "number"
+			},
+			"middle": {
+				"months": "number",
+				"interest": "number"
+			},
+			"high": {
+				"months": "number",
+				"interest": "number"
+			}
+		},
+		"public_credit": {
+			"institution": "any_text",
+			"without_months": "number",
+			"interest": "number"
+		},
+		"officials_paid": "number",
+		"estates": {
+			"share": "number"
+		},
+		"banks": {
+			"of_all": "number",
+			"treasury": "number",
+			"friends_from": "number",
+			"fails": "number",
+			"losses_years": "number",
+			"closed_years": "number"
+		},
+		"hospital": {
+			"coins": "number",
+			"of_all": "number",
+			"interest": "number"
+		},
+		"missed": {
+			"in_a_year": "number",
+			"new_terms": {
+				"interest": "number",
+				"years": "number",
+				"trust": "number"
+			},
+			"again_months": "number",
+			"refused": {
+				"years": "number",
+				"trust": "number",
+				"standing": "number",
+				"estates": "number"
+			}
+		},
+		"rulers": {
+			"war_months": "number",
+			"hunger_months": "number",
+			"invests": "number",
+			"invest_months": "number",
+			"patience_months": "number",
+			"repays_above": "number"
+		}
+	},
 	"markets.json": {
 		"centers": "list",
 		"carrying_a_day": "number",
@@ -695,6 +752,7 @@
 			"barn_months": "number",
 			"town_months": "number",
 			"state_months": "number",
+			"state_keeps_months": "number",
 			"lost_monthly": "number",
 			"fish_most": "number",
 			"fish_from": "number",
@@ -1222,11 +1280,13 @@
 			"officials_patience_months": "number",
 			"tax_kept_honest_when_unpaid": "number",
 			"administration_per_person": "number",
+			"officials_without_control": "number",
 			"settlement_monthly_cost": "number"
 		},
 		"rulers": {
 			"rise_again_years": "number",
 			"tax_step": "number",
+			"empty_treasury_tax": "number",
 			"build_every_months": "number",
 			"projects_per_10000_people": "number",
 			"law_every_years": "number",

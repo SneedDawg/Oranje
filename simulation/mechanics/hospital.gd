@@ -67,7 +67,7 @@ static func pay_staff(state: GameState) -> void:
 	var rules: Dictionary = state.hospital_rules
 	var gifts: float = rules.gifts_yearly / 12.0 * vows_kept(state)
 	keeper.note_money("Gifts from the Old World", gifts)
-	state.hospital.income = lerpf(state.hospital.income, gifts + state.hospital.dues, 1.0 / 12.0)
+	state.hospital.income = lerpf(state.hospital.income, gifts + state.hospital.dues + state.hospital.get("interest", 0.0), 1.0 / 12.0)
 	state.hospital.last_dues = state.hospital.dues
 	state.hospital.dues = 0.0
 

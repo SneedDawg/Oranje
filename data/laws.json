@@ -74,9 +74,9 @@
     "grants": {"name": "Large grants for bringing settlers", "privilege": "large_grants", "estate": "gentry", "favours": {"gentry": 6.0, "merchants": 1.5}, "clearing": 1.3, "improving": 0.8, "wanted_spare": 0.2, "settling": {"sons": 2.0}, "description": "Whoever brings settlers receives a large estate. The new land is worked by tenants or enslaved people."},
     "traditional": {"name": "Traditional uses", "by_custom": true, "held_by": "farmers", "no_paid_works": true, "favours": {}, "clearing": 0.6, "improving": 0.4, "wanted_spare": 0.05, "soil": 0.05, "description": "Villages hold the land in common, by custom. Families farm what they need, let old fields rest and hunt in the woods. Nobody can buy land, and nobody can pay to have it cleared."}
   },
-  "societies_help": "Kinds of society, named by society in countries.json. keeps: laws it cannot change, and the setting it keeps. why: what the player reads. A later modernization reform ends this by changing the society of the country (Country.society).",
+  "societies_help": "Kinds of society, named by society in countries.json. keeps: laws it cannot change, and the setting it keeps. why: what the player reads. effects: as for laws. A later modernization reform ends this by changing the society of the country (Country.society).",
   "societies": {
-    "tribal": {"name": "Tribal society", "keeps": {"land": "traditional"}, "why": "Tribal societies keep this law by custom."}
+    "tribal": {"name": "Tribal society", "keeps": {"land": "traditional"}, "why": "Tribal societies keep this law by custom.", "effects": {"officials": -0.5}}
   },
   "border_help": "Whether people may settle land without a state. leaves: how many go next to normal. trust: points of welcome that native peoples come to give or take over some years. protects: settlers are backed. welcome_where_settled: points when claiming land they live on. leaves_alone: settlers may one day write laws of their own. forbids: soldiers turn settlers back. quarrels: how fast settlers and natives fall out. answer: how a fight there ends when you are not asked. The other numbers are in settling.json.",
   "border": {

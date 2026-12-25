@@ -249,6 +249,7 @@ static func _fill_state_stores(state: GameState, country: Country) -> void:
 	var months: float = state.food_rules.stores.state_months
 	var spare := {}   ## Market center -> grain.
 	var spent := 0.0
+	var spare_coins := maxf(0.0, country.treasury - state.food_rules.stores.state_keeps_months * GovernmentMechanic.administration(state, country))
 	for province in country.provinces:
 		if not state.markets.has(province.market) or is_cut_off(state, province):
 			continue
@@ -257,7 +258,7 @@ static func _fill_state_stores(state: GameState, country: Country) -> void:
 			spare[province.market] = minf(market.stock.grain, market.stock.grain + in_stores(market) - MarketMechanic.grain_needed_until_harvest(state, market))
 		var full := eats(state, province) * months
 		var price := MarketMechanic.cost_at(state, province, {"grain": 1.0})
-		var amount := minf(minf(full - province.state_grain, full / 4.0), minf(spare[province.market], maxf(0.0, country.treasury - spent) / price))
+		var amount := minf(minf(full - province.state_grain, full / 4.0), minf(spare[province.market], maxf(0.0, spare_coins - spent) / price))
 		if amount <= 0.0:
 			continue
 		spare[province.market] -= amount

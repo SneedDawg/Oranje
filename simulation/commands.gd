@@ -434,16 +434,36 @@ static func strike_bargain(state: GameState, country: String, estate_id: String)
 	return ""
 
 
-static func borrow(state: GameState, country: String, estate_id: String) -> String:
+static func borrow(state: GameState, country: String, coins: float) -> String:
 	var ruler: Country = state.countries[country]
-	var estate: Dictionary = ruler.estates.get(estate_id, {})
-	var coins := EstateDeals.loan_offer(state, estate_id, estate) if not estate.is_empty() else 0.0
-	if coins < 1.0:
-		return "They will not lend now."
-	estate.purse -= coins
-	estate.loan = coins * (1.0 + EstateDeals.loan_interest(state, ruler))
-	estate.loan_payment = estate.loan / state.estate_rules.rules.loan_months
-	ruler.note_money("Loans", coins)
+	var problem := DebtMechanic.problem(state, ruler)
+	if problem != "":
+		return problem
+	if DebtMechanic.available(state, ruler) < 1.0:
+		return "Nobody will lend you more now."
+	DebtMechanic.borrow(state, ruler, coins)
+	return ""
+
+
+static func pay_back(state: GameState, country: String, coins: float) -> String:
+	var ruler: Country = state.countries[country]
+	if ruler.debts.is_empty():
+		return "You owe nothing."
+	if ruler.treasury < 1.0:
+		return "The treasury is empty."
+	DebtMechanic.repay(state, ruler, coins)
+	return ""
+
+
+static func cover_shortfalls(state: GameState, country: String, on: bool) -> String:
+	state.countries[country].credit.cover = on
+	return ""
+
+
+static func set_bank_policy(state: GameState, country: String, policy: String) -> String:
+	if not state.banks.has(country):
+		return "You have no bank."
+	state.banks[country].policy = policy
 	return ""
 
 

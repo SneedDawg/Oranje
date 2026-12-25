@@ -3187,7 +3187,31 @@ func test_estates_punish_broken_promises_and_enjoy_privileges() -> void:
 	satisfaction = estate.satisfaction
 	_check(Commands.take_privilege(state, "merrow", "gentry", "manor_courts") == "" and estate.satisfaction <= satisfaction, "taking it back pleased them")
 	country.estates.merchants.satisfaction = 70.0
-	_check(Commands.borrow(state, "merrow", "merchants") == "" and country.estates.merchants.loan > 0.0, "no loan")
+
+
+func test_states_borrow_pay_and_refuse() -> void:
+	var state := _whole_world()
+	var country := _player(state)
+	_check(Commands.borrow(state, "merrow", 100.0) != "", "lent before anyone saw the income")
+	Simulation.new(state).advance_months(1)
+	country.estates.merchants.satisfaction = 70.0
+	country.estates.merchants.purse = 1000.0
+	var before := country.treasury
+	var bank := DebtMechanic.bank_worth(state, "verhaven")
+	_check(Commands.borrow(state, "merrow", 100000.0) == "", "no loan")
+	_close(country.treasury - before, DebtMechanic.owed(country), "coins and debt", 0.1)
+	_check(country.debts.has("bank verhaven") and country.debts.has("hospital") and country.debts.has("merchants"), "not everyone lent")
+	_check(DebtMechanic.owed(country) <= DebtMechanic.most(state, country) + 1.0, "more than lenders allow")
+	_close(DebtMechanic.bank_worth(state, "verhaven"), bank, "what the bank owns after lending", 0.1)
+	country.treasury = 0.0
+	for i in 6:
+		DebtMechanic.pay(state)
+		state.calendar.month += 1
+	_check(country.event.get("id", "") == "cannot_pay", "no lenders at the door")
+	_check(not EventMechanic.effect_lines(state, country, country.event, "refuse").is_empty(), "nothing to read")
+	EventMechanic.answer(state, country, "refuse")
+	_check(country.debts.is_empty() and Commands.borrow(state, "merrow", 100.0) != "", "refusing changed nothing")
+	_check(WarMechanic.cause(state, "verhaven", "merrow", "payment", "") != "", "no just cause")
 
 
 func test_a_promise_has_to_last() -> void:

@@ -5,7 +5,7 @@ extends RefCounted
 ## changes to the data files also reach saved games. To add one, write it in apply() or active(), in lines(),
 ## and in DataShapes.EFFECTS.
 
-const WORDS := ["who", "custom", "place", "people", "share", "faith", "before", "after", "damage", "country", "primary", "nation", "left", "river"]   ## What fill() can fill in.
+const WORDS := ["who", "custom", "place", "people", "share", "faith", "before", "after", "damage", "country", "primary", "nation", "left", "river", "debt"]   ## What fill() can fill in.
 
 
 static func of(state: GameState, record: Dictionary) -> Array:
@@ -59,6 +59,8 @@ static func apply(state: GameState, country: Country, scope: Dictionary, effects
 			"guide":
 				if effect.side == "new":
 					NationMechanic.guide(state, scope.nation)
+			"debt":
+				DebtMechanic.settle(state, country, effect.answer)
 			"water":
 				WaterMechanic.choose(state, country, scope.river, effect.first)
 			"quarrel":
@@ -302,7 +304,7 @@ static func fill(state: GameState, country: Country, scope: Dictionary, words: S
 		"custom": CustomMechanic.about(state, scope.who.custom).name.to_lower() if scope.get("who", {}).has("custom") else "", "place": state.provinces[scope.province].name,
 		"people": roundi(scope.get("people", 0)), "share": scope.get("share", 0), "faith": FaithMechanic.name_of(state, scope.get("faith", "")), "before": scope.get("before", ""), "after": scope.get("after", ""), "damage": scope.get("damage", ""), "left": scope.get("left", 0),
 		"nation": state.countries[scope.nation].name if scope.has("nation") else "", "country": country.map_name if country.map_name != "" else country.name,
-		"river": scope.get("river_name", ""),
+		"river": scope.get("river_name", ""), "debt": scope.get("debt", 0),
 		"primary": state.cultures[scope.primary].name if scope.get("primary", "") != "" else "old rulers"})
 
 
@@ -391,6 +393,8 @@ static func lines(state: GameState, country: Country, scope: Dictionary, effects
 				result.append(NationMechanic.union_line(state, scope.nation, country.id) if effect.answer == "yes" else "Standing with %s %d." % [state.countries[scope.nation].name, int(effect.standing)])
 			"guide":
 				result.append(NationMechanic.side_line(state, state.countries[scope.nation] if effect.side == "new" else country))
+			"debt":
+				result.append_array(DebtMechanic.answer_lines(state, country, effect.answer))
 			"water":
 				result.append_array(WaterMechanic.choice_lines(state, country, scope.river, effect.first))
 			"quarrel":

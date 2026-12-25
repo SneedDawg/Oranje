@@ -116,7 +116,7 @@ static func needed(state: GameState, country: Country, what: String) -> bool:
 		"free_press":
 			return country.press_law == "free"
 		"debt":
-			return country.estates.values().any(func(estate: Dictionary) -> bool: return estate.get("loan", 0.0) > 0.0)
+			return not country.debts.is_empty()
 		"sickness":
 			return country.provinces.any(func(province: Province) -> bool: return province.sick_months > 0)
 		"unpaid_officials":
