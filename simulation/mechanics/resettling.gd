@@ -69,7 +69,7 @@ static func elsewhere(state: GameState, country: Country, culture: String, provi
 
 static func room(state: GameState, country: Country, place: Province, culture: String) -> float:
 	## Farmers and labourers of this people who could find land or work there.
-	var free := WorkMechanic.free_here(state, place, WorkMechanic.offers(state, country))
+	var free := WorkMechanic.free_here(state, place, WorkMechanic.offers(state, country, state.market_at(place)))
 	free = CharterMechanic.open_to(state, CharterMechanic.bars(state, place), culture, TreatyMechanic.open_to_newcomers(state, place, free))
 	var sum := maxf(0.0, SettlingMechanic.free_land(state, place)) if place.treaty.is_empty() else 0.0
 	for site: String in free:

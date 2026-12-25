@@ -26,12 +26,13 @@ func _init() -> void:
 	Style.ledger(_homeland)
 	add_child(_homeland)
 	add_child(Style.heading("Nations"))
-	add_child(Style.wrapped("Last month's trade in coins. Freight is the cost of carrying one unit of grain. An embargo stops trade in both directions."))
+	add_child(Style.wrapped("Last month's trade in coins. Trade inside a shared market counts too. Freight is the cost of carrying one unit of cloth between your main market and theirs. An embargo stops trade in both directions, and provinces of either nation that use a market of the other move to another market next month."))
 	_partners.columns = 5
 	Style.ledger(_partners)
 	add_child(_partners)
 	add_child(Style.heading("Goods"))
-	_goods.columns = 5
+	add_child(Style.wrapped("Prices are those of the market your capital uses. An export ban keeps a good from leaving your market centers for those of other nations."))
+	_goods.columns = 3
 	Style.ledger(_goods)
 	add_child(_goods)
 
@@ -54,10 +55,10 @@ func setup() -> void:
 		for cell: Control in row.values():
 			_partners.add_child(cell)
 		_partner_rows[id] = row
-	for title: String in ["Good", "Price", "Bought", "Sold", "Ban export"]:
+	for title: String in ["Good", "Price", "Ban export"]:
 		_goods.add_child(Style.label(title, Style.QUIET))
 	for good: String in state.goods:
-		var row := {"name": Style.label(state.goods[good].name), "price": Style.label(""), "bought": Style.label(""), "sold": Style.label(""),
+		var row := {"name": Style.label(state.goods[good].name), "price": Style.label(""),
 			"ban": _switch("Ban export", func(on: bool) -> String: return Commands.set_export_ban(state, state.player, good, on))}
 		for cell: Control in row.values():
 			_goods.add_child(cell)
@@ -75,16 +76,18 @@ func _switch(text: String, action: Callable) -> CheckBox:
 
 func refresh() -> void:
 	var country: Country = state.countries[state.player]
-	var market := country.market
+	var market := state.home_market(country)
 	var sold := 0.0
 	var bought := 0.0
-	for trade: Array in market.partners.values():
+	for trade: Array in country.partners.values():
 		sold += trade[0]
 		bought += trade[1]
-	_summary.text = "Last month your country sold goods worth %s coins abroad and bought goods worth %s. Your merchants earned %s and the state collected %s in tariffs." % [
-		Style.number(sold), Style.number(bought), Style.number(market.merchant_income), Style.number(country.budget.get("Tariffs", 0.0))]
-	if market.missed_trade > 1.0:
-		_summary.text += "\nCargoes worth %s coins stayed behind because there were too few merchants to carry them." % Style.number(market.missed_trade)
+	_summary.text = "Last month your country sold goods worth %s coins abroad and bought goods worth %s. Your merchants earned %s. The state collected %s in tariffs and %s in market dues." % [
+		Style.number(sold), Style.number(bought), Style.number(country.trade.get("earned", 0.0)), Style.number(country.budget.get("Tariffs", 0.0)), Style.number(country.budget.get("Market dues", 0.0))]
+	if not state.markets.values().any(func(one: Market) -> bool: return MarketAreaMechanic.owner_of(state, one) == state.player):
+		_summary.text += "\nNo market center stands on your land, so you collect no tariffs and no market dues."
+	if country.trade.get("missed", 0.0) > 1.0:
+		_summary.text += "\nCargoes worth %s coins stayed behind because there were too few merchants to carry them." % Style.number(country.trade.missed)
 	for button: Button in _tariffs.get_children():
 		button.set_pressed_no_signal(button.name == country.tariff)
 
@@ -95,19 +98,46 @@ func refresh() -> void:
 
 	for id: String in _partner_rows:
 		var row: Dictionary = _partner_rows[id]
-		var trade: Array = market.partners.get(id, [0.0, 0.0])
+		var trade: Array = country.partners.get(id, [0.0, 0.0])
 		row.sold.text = Style.number(trade[0])
 		row.bought.text = Style.number(trade[1])
-		row.freight.text = "%.2f" % Routes.freight(state, state.player, id)
+		row.freight.text = _freight_to(country, state.countries[id])
+		row.embargo.tooltip_text = _embargo_text(country, state.countries[id])
 		row.embargo.set_pressed_no_signal(country.embargoes.has(id))
 		row.name.add_theme_color_override("font_color", Style.TEXT if TradeMechanic.may_trade(state, country, state.countries[id]) else Style.BAD)
 		row.name.tooltip_text = "They have an embargo against you." if state.countries[id].embargoes.has(state.player) else ""
 	for good: String in _good_rows:
 		var row: Dictionary = _good_rows[good]
 		row.price.text = "%.2f" % market.prices[good]
-		row.bought.text = Style.number(market.imported[good])
-		row.sold.text = Style.number(market.exported[good])
 		row.ban.set_pressed_no_signal(country.export_bans.has(good))
+
+
+func _freight_to(country: Country, other: Country) -> String:
+	var here := state.home_market(country).center
+	var there := state.home_market(other).center
+	if here == "" or there == "":
+		return ""
+	if here == there:
+		return "Same market"
+	var cost := Routes.freight(state, here, there) * float(state.goods.cloth.bulk)
+	return "%.2f" % cost if cost < INF else "No way"
+
+
+func _embargo_text(country: Country, other: Country) -> String:
+	## Who would lose a market.
+	var ours := _provinces_at(country, other)
+	var theirs := _provinces_at(other, country)
+	if ours + theirs == 0:
+		return "Neither nation has provinces in a market of the other."
+	return "%d of your provinces use a market of %s. %d of theirs use one of yours. An embargo moves them all to other markets." % [ours, other.name, theirs]
+
+
+func _provinces_at(country: Country, owner: Country) -> int:
+	var count := 0
+	for province in country.provinces:
+		if state.markets.has(province.market) and MarketAreaMechanic.owner_of(state, state.markets[province.market]) == owner.id:
+			count += 1
+	return count
 
 
 func _show_homeland(country: Country) -> void:
@@ -121,5 +151,5 @@ func _show_homeland(country: Country) -> void:
 			_homeland.add_child(Style.label("%s %s" % ["Buys" if side == "buys" else "Sells", state.goods[good].name.to_lower()]))
 			_homeland.add_child(Style.label("%.2f (%d%%)" % [TradeMechanic.homeland_price(state, country, good), roundi(level * 100.0)],
 				Style.GOOD if better else (Style.TEXT if is_equal_approx(level, 1.0) else Style.BAD)))
-			_homeland.add_child(Style.label("%.2f" % country.market.prices[good]))
+			_homeland.add_child(Style.label("%.2f" % state.home_market(country).prices[good]))
 			_homeland.add_child(Style.label("%s of %s" % [Style.number(country.homeland_trade.get(good, 0.0)), Style.number(TradeMechanic.homeland_normal(state, good))]))

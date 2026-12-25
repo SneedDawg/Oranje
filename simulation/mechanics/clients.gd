@@ -273,7 +273,7 @@ static func preview(state: GameState, country: String, plan: Dictionary) -> Dict
 	var seat := seat_of(land)
 	var days := Travel.days_from(state, seat) if seat.owner != "" else {seat.id: 0.0}
 	var our_people := 0.0
-	var traders := 0.0
+	var trade := 0.0
 	var taxes := 0.0
 	var minds := [0.0, 0.0]   ## Consciousness and militancy.
 	for province in land:
@@ -290,13 +290,13 @@ static func preview(state: GameState, country: String, plan: Dictionary) -> Dict
 			our_people += province.population()
 			result.income[0] += province.taxable * province.control - FortMechanic.level(state, province).get("upkeep", 0.0)
 		taxes += province.taxable * control
-		traders += province.people_in("merchants")
+		if type.has("trade_tribute") and state.markets.has(province.market):
+			trade += province.people_in("merchants") * TradeMechanic.each_earns(state.market_at(province))
 		for pop in province.pops:
 			minds[0] += pop.consciousness * pop.size
 			minds[1] += pop.militancy * pop.size
 	if type.has("trade_tribute"):
-		var all: float = owner.provinces.reduce(func(sum: float, province: Province) -> float: return sum + province.people_in("merchants"), 0.0)
-		result.income[1] = owner.market.merchant_income * traders / maxf(all, 1.0) * type.trade_tribute
+		result.income[1] = trade * type.trade_tribute
 	else:
 		result.income[1] = taxes * type.get("fixed_tribute", type.tribute)
 	result.income[0] -= our_people * state.rules.government.administration_per_person * GovernmentMechanic.cost_of_living(state, owner) * owner.effect("officials")
@@ -492,20 +492,13 @@ static func _copy_laws(state: GameState, owner: Country, client: Country) -> voi
 
 
 static func _share_goods(state: GameState, owner: Country, client: Country, share: float) -> void:
-	## The treasury, the granary and every store are divided by the number of people.
+	## The treasury and the granary are divided by the number of people.
 	var coins := maxf(0.0, owner.treasury) * share
 	owner.note_money("Clients", -coins)
 	client.treasury = maxf(0.0, client.treasury) + coins
 	client.granary = owner.granary * share
 	owner.granary -= client.granary
 	client.granary_open = owner.granary_open
-	client.market.setup(state.goods)
-	client.market.size = owner.market.size * share
-	owner.market.size -= client.market.size
-	for good: String in state.goods:
-		client.market.prices[good] = owner.market.prices[good]
-		client.market.stock[good] = owner.market.stock[good] * share
-		owner.market.stock[good] -= client.market.stock[good]
 
 
 static func _main_faith(land: Array[Province], otherwise: String) -> String:
@@ -622,10 +615,6 @@ static func take_back(state: GameState, pact: Dictionary) -> void:
 	owner.note_money("Clients", coins)
 	owner.granary += client.granary
 	client.granary = 0.0
-	owner.market.size += client.market.size
-	for good: String in state.goods:
-		owner.market.stock[good] += client.market.stock[good]
-		client.market.stock[good] = 0.0
 	for province: Province in client.provinces.duplicate():
 		var control := province.control
 		PeaceMechanic.hand_over(state, province, owner.id, client.id, true)

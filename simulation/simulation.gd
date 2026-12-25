@@ -36,6 +36,7 @@ func begin_day() -> void:
 	BattleMechanic.run_day(state)
 	RevoltMechanic.run_day(state)
 	if new_month:
+		MarketAreaMechanic.start_month(state)   ## First, because it can open and close markets.
 		_waiting = _monthly_rules()
 
 
@@ -63,6 +64,7 @@ func _monthly_rules() -> Array[Callable]:
 		SubsistenceMechanic.run,
 		PublicWorksMechanic.call_up,
 		_by_province(WorkMechanic.assign_jobs),
+		_by_market(WorkMechanic.work_market),
 		_by_country(WorkMechanic.pay_country),
 		PublicWorksMechanic.pay_crews,
 		WaysMechanic.pool_purses,
@@ -110,6 +112,7 @@ func _monthly_rules() -> Array[Callable]:
 		ClaimMechanic.run,
 		WarMechanic.run,
 		DiplomacyMechanic.run,
+		MarketAreaMechanic.run,
 		ControlMechanic.run,
 		UnrestMechanic.calm_stateless,
 		_by_country(UnrestMechanic.run_country),
@@ -147,6 +150,10 @@ func _by_country(rule: Callable) -> Array:
 	return state.countries.keys().map(func(id: String) -> Callable: return rule.bind(id))
 
 
+func _by_market(rule: Callable) -> Array:
+	return state.markets.keys().map(func(id: String) -> Callable: return rule.bind(id))
+
+
 func _by_province(rule: Callable) -> Array:
 	return range(0, state.provinces.size(), PROVINCES_AT_ONCE).map(func(first: int) -> Callable: return rule.bind(first, first + PROVINCES_AT_ONCE))
 
@@ -160,4 +167,3 @@ func _by_area(rule: Callable) -> Array:
 static func _start_month(world: GameState) -> void:
 	for country: Country in world.countries.values():
 		country.budget = {}
-		country.market.start_month()

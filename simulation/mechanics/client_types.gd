@@ -36,7 +36,7 @@ static func problem(state: GameState, country: String, ids: Array, type: String)
 			return "Your state has no faith of its own."
 		if not land.any(func(province: Province) -> bool: return province.pops.any(func(pop: Pop) -> bool: return pop.pop_class == "clerisy" and pop.faith == owner.faith)):
 			return "No clerisy of your faith live there."
-	if where.has("trade_rank") and trade_rank(owner, seat) > where.trade_rank:
+	if where.has("trade_rank") and trade_rank(state, owner, seat) > where.trade_rank:
 		return "%s has too little trade. It must be among the top %d%% of your provinces by merchant income." % [seat.name, roundi(where.trade_rank * 100.0)]
 	if where.get("strangers", false):
 		var people := ClientMechanic.leading_people(state, seat)
@@ -70,12 +70,16 @@ static func problem_with_step(state: GameState, pact: Dictionary, type: String) 
 	return ""
 
 
-static func trade_rank(owner: Country, province: Province) -> float:
-	## 0 for the province whose merchants earn most, 1 for the last. All merchants of a country earn the same, so their number decides.
-	var here := province.people_in("merchants")
-	if here <= 0.0:
+static func trade_rank(state: GameState, owner: Country, province: Province) -> float:
+	## 0 for the province whose merchants earn most, 1 for the last.
+	if province.people_in("merchants") <= 0.0:
 		return 1.0
-	var better := owner.provinces.filter(func(other: Province) -> bool: return other != province and other.people_in("merchants") > here + 1.0).size()
+	var each := {}   ## Market center -> coins for one merchant.
+	for other in owner.provinces:
+		if not each.has(other.market):
+			each[other.market] = TradeMechanic.each_earns(state.market_at(other))
+	var here: float = province.people_in("merchants") * each.get(province.market, 0.0)
+	var better := owner.provinces.filter(func(other: Province) -> bool: return other != province and other.people_in("merchants") * each[other.market] > here * 1.001).size()
 	return float(better) / maxf(owner.provinces.size(), 1.0)
 
 

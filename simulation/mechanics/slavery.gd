@@ -215,15 +215,14 @@ static func _find_heir(state: GameState, province: Province, pop: Pop) -> void:
 
 static func best_job(state: GameState, province: Province, pop: Pop, people: float, free_places: Dictionary) -> String:
 	## For this many of a pop. Owners send people wherever the work earns most, if gang work can do it at all.
-	var market := state.market_at(province)
 	var best := pop.job
 	var most := 0.0
 	var crops := WorkMechanic.fields(state)
 	if best != "":
-		most = earns(state, province, market, best) * (1.0 + state.rules.work.switch_if_pay_better_by)
+		most = earns(state, province, best) * (1.0 + state.rules.work.switch_if_pay_better_by)
 	for job: String in state.jobs:
 		if job != pop.job and state.jobs[job].get("gang_work", 0.0) > 0.0 and _has_room(state, free_places, crops, pop, people, job):
-			var earned := earns(state, province, market, job)
+			var earned := earns(state, province, job)
 			if earned > most:
 				most = earned
 				best = job
@@ -238,9 +237,9 @@ static func _has_room(state: GameState, free: Dictionary, crops: Dictionary, pop
 	return room >= 0.5 * people
 
 
-static func earns(state: GameState, province: Province, market: Market, job: String) -> float:
+static func earns(state: GameState, province: Province, job: String) -> float:
 	var entry: Dictionary = state.jobs[job]
-	return entry.amount * (province.fertility * WaysMechanic.soil(state, province) if entry.makes == "grain" else 1.0) * market.prices[entry.makes] * entry.gang_work
+	return entry.amount * (province.fertility * WaysMechanic.soil(state, province) if entry.makes == "grain" else 1.0) * MarketMechanic.price_for_makers(state, province, entry.makes) * entry.gang_work
 
 
 static func settle_estates(state: GameState, country: Country) -> void:
@@ -250,7 +249,7 @@ static func settle_estates(state: GameState, country: Country) -> void:
 		var held := {}   ## Owner id -> enslaved pops
 		for pop in province.pops:
 			if is_owned(state, pop) and pop.revolt != 0:
-				pop.income = country.market.cost_of(state.classes[pop.pop_class].needs.food)   ## They eat what they seize.
+				pop.income = MarketMechanic.cost_at(state, province, state.classes[pop.pop_class].needs.food)   ## They eat what they seize.
 			elif is_owned(state, pop):
 				held.get_or_add(pop.owner, []).append(pop)
 		if held.is_empty():
@@ -263,12 +262,12 @@ static func settle_estates(state: GameState, country: Country) -> void:
 			var overseers := 0.0
 			for pop: Pop in held[owner.id]:
 				earned += pop.income * pop.size
-				keep += MarketMechanic.needs_cost(state, country.market, pop.pop_class) * pop.size
+				keep += MarketMechanic.needs_at(state, province, pop.pop_class) * pop.size
 				overseers += state.rules.slavery.overseers_per_person * pop.size
 			var purse := (owner.income + owner.savings) * owner.size + earned
 			var share := clampf(purse / maxf(keep, 0.001), 0.0, 1.0)
 			for pop: Pop in held[owner.id]:
-				pop.income = MarketMechanic.needs_cost(state, country.market, pop.pop_class) * share
+				pop.income = MarketMechanic.needs_at(state, province, pop.pop_class) * share
 			owner.income += (earned - keep * share - overseers) / owner.size
 			if owner.income < 0.0:
 				owner.savings = maxf(0.0, owner.savings + owner.income)

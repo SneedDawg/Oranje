@@ -237,11 +237,11 @@ static func build(state: GameState, country: Country, ruler: Dictionary) -> void
 	var earned := average_income(country)
 	for job: String in state.jobs:
 		var entry: Dictionary = state.jobs[job]
-		if entry.building == "none" or ruler[entry.building] <= 0.0 or BuildingMechanic.cost(state, job, country) > spare \
-				or not country.market.has_inputs(entry.uses, state.rules.pops.normal_size):
+		if entry.building == "none" or ruler[entry.building] <= 0.0 or BuildingMechanic.cost(state, job, country) > spare:
 			continue
 		for province in country.provinces:
-			if not Commands.can_build(state, province, job) or WorkMechanic.free_places(state, province, job) >= state.rules.pops.normal_size:
+			if not Commands.can_build(state, province, job) or WorkMechanic.free_places(state, province, job) >= state.rules.pops.normal_size \
+					or not state.market_at(province).has_inputs(entry.uses, state.rules.pops.normal_size):
 				continue
 			var now: float = earned.get(entry["class"], 0.0)
 			if WorkMechanic.jobless(state, province, entry["class"]) >= state.rules.pops.normal_size:
@@ -292,7 +292,7 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 	for way in _possible_roads(state, country):
 		var province: Province = state.provinces[way[0]]
 		var project := PublicWorksMechanic.plan(state, province, "road", way[1])
-		if PublicWorksMechanic.price(state, province, project) > spare or not _can_supply(country, project):
+		if PublicWorksMechanic.price(state, province, project) > spare or not _can_supply(state.market_at(province), project):
 			continue
 		var key := Travel.road_key(way[0], way[1])
 		var standing: Dictionary = state.roads.get(key, {})
@@ -316,7 +316,7 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 			continue
 		var project := PublicWorksMechanic.plan(state, province, "governor")
 		var price := PublicWorksMechanic.price(state, province, project)
-		if price > spare or not _can_supply(country, project):
+		if price > spare or not _can_supply(state.market_at(province), project):
 			continue
 		var control := ControlMechanic.targets_of(state, country, province.id)
 		var better := tax_with(country, control)
@@ -335,7 +335,7 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 			continue
 		var project := PublicWorksMechanic.plan(state, province, "harbour")
 		var price := PublicWorksMechanic.price(state, province, project)
-		if price > spare or not _can_supply(country, project):
+		if price > spare or not _can_supply(state.market_at(province), project):
 			continue
 		var better := tax_with(country, PresenceMechanic.with_harbour(state, country, province))
 		var upkeep: float = state.public_works.harbours[project.level].upkeep - state.public_works.harbours[province.harbour].upkeep
@@ -387,10 +387,10 @@ static func _years_to_pay(price: float, monthly_gain: float) -> float:
 	return price / monthly_gain / 12.0 if monthly_gain > 0.0 else INF
 
 
-static func _can_supply(country: Country, project: Dictionary) -> bool:
-	## Whether the home market has, or makes in a year, everything the project needs.
+static func _can_supply(market: Market, project: Dictionary) -> bool:
+	## Whether the market there has, or makes in a year, everything the project needs.
 	for good: String in project.goods:
-		if country.market.stock[good] + country.market.made[good] * 12.0 < project.goods[good]:
+		if market.stock[good] + market.made[good] * 12.0 < project.goods[good]:
 			return false
 	return true
 

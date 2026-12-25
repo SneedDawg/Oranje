@@ -13,7 +13,8 @@ var treasury: float
 var counts := {}                 ## Births, deaths and moves so far this month. See RecordsMechanic.
 var movement := no_movement()    ## This year's newcomers and leavers. See MigrationMechanic.note_movement.
 var movement_last_year := no_movement()
-var market := Market.new()
+var trade := {}                  ## Last month's trade of its people and state: see TradeMechanic.no_trade.
+var partners := {}               ## Country id, or "homeland" -> last month's value [sold to them, bought from them].
 var provinces: Array[Province] = []   ## Kept up to date by GameState.give_province.
 var events: Array[Dictionary] = []    ## Its own news, newest last. Each: {date, text}
 var usual_marriage_law := "tolerance"   ## The laws it began with. A computer ruler that tightens them can go back to these.

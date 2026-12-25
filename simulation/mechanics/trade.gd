@@ -1,35 +1,66 @@
 class_name TradeMechanic
 extends RefCounted
-## Merchants carry goods from where they are cheap to where they are dear, by land and sea.
-## The most profitable cargoes go first, until the merchants of both countries can carry no more.
+## Merchants carry goods between market centers, from where they are cheap to where they are dear, by land and sea.
+## The most profitable cargoes go first, until the merchants of both markets can carry no more. Between centers of two
+## nations a cargo pays dues to the owner of each center, and the tariff of the nation it enters.
 ## A few colonies can also trade with their homeland in the Old World. See data/homeland.json.
 
 const HOMELAND := "homeland"   ## Stands for the Old World in the trade records.
 
 
 static func run(state: GameState) -> void:
-	var books := {}   ## country -> what its merchants can still carry, and what it can spare or lacks
-	for country: Country in state.countries.values():
-		books[country.id] = _open_book(state, country)
+	var books := {}   ## Market center -> what its merchants can still carry, and what it can spare or lacks
+	for id: String in state.markets:
+		books[id] = _open_book(state, state.markets[id])
 	var cargoes := _find_cargoes(state, books)
 	cargoes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.profit_share > b.profit_share)
 	for cargo in cargoes:
 		_carry(state, books, cargo)
 	for country: Country in state.countries.values():
-		_close_book(state, country, books[country.id])
+		country.trade = no_trade()
+		country.partners = {}
+	for id: String in state.markets:
+		_close_book(state, state.markets[id], books[id])
+	_name_partners(state, books)
+	for country: Country in state.countries.values():
+		if country.trade.earned > 0.0:
+			country.trade.kept = ClientTypeMechanic.trade_share(state, country, country.trade.earned) / country.trade.earned
+		else:
+			ClientTypeMechanic.trade_share(state, country, 0.0)
+		if country.homeland:
+			_remember_homeland(state, country, books)
+
+
+static func no_trade() -> Dictionary:
+	## What a country's merchants earned last month, the share of it they keep, and the cargoes that stayed behind.
+	return {"earned": 0.0, "kept": 1.0, "missed": 0.0}
+
+
+static func each_earns(market: Market) -> float:
+	## The merchants of a market share what its cargoes earned, whatever nation they belong to. Coins for one of them.
+	var people := 0.0
+	for province in market.provinces:
+		people += province.people_in("merchants")
+	return market.merchant_income / maxf(people, 1.0)
 
 
 # --- Before trading ---
 
-static func _open_book(state: GameState, country: Country) -> Dictionary:
-	var market := country.market
-	var merchants := 0.0
-	for province in country.provinces:
-		merchants += province.people_in("merchants")
-	var room: float = merchants * state.rules.merchants.trade_value_per_person * country.effect("trade")
-	room *= 1.0 - state.war_rules.sea.blockaded_trade * NavyMechanic.blockaded_share(state, country.id)
-	var book := {"room": room, "homeland_room": room * state.homeland.share_of_merchants, "earned": 0.0,
-		"spare": {}, "lacks": {}, "homeland_sold": {}, "homeland_bought": {}, "missed": 0.0, "missed_profit": 0.0}
+static func _open_book(state: GameState, market: Market) -> Dictionary:
+	var room := 0.0
+	var merchants := {}   ## Country id -> its merchants in this market.
+	var each := {}        ## Country id -> value one of them can carry.
+	for province in market.provinces:
+		var people := province.people_in("merchants")
+		if people <= 0.0:
+			continue
+		if not each.has(province.owner):
+			each[province.owner] = state.rules.merchants.trade_value_per_person * state.countries[province.owner].effect("trade") \
+				* (1.0 - state.war_rules.sea.blockaded_trade * NavyMechanic.blockaded_share(state, province.owner))
+		merchants[province.owner] = merchants.get(province.owner, 0.0) + people
+		room += people * each[province.owner]
+	var book := {"room": room, "homeland_room": room * state.homeland.share_of_merchants, "earned": 0.0, "merchants": merchants,
+		"spare": {}, "lacks": {}, "homeland_sold": {}, "homeland_bought": {}, "sent": {}, "missed": 0.0, "missed_profit": 0.0}
 	for good: String in state.goods:
 		var wants := MarketMechanic.stock_wanted(state, market, good)
 		book.spare[good] = maxf(0.0, market.stock[good] - MarketMechanic.stock_kept(state, market, good))
@@ -69,52 +100,63 @@ static func sole_buyers(state: GameState, seller: String) -> Dictionary:
 	return result
 
 
+static func dues(state: GameState, a: String, b: String) -> float:
+	## The share of a cargo's price that each of two centers takes, given their owners. A nation and those it protects
+	## take nothing from each other.
+	if a == b or SubjectMechanic.bond(state, a).get("a", "") == b or SubjectMechanic.bond(state, b).get("a", "") == a:
+		return 0.0
+	return state.market_rules.dues
+
+
 static func _find_cargoes(state: GameState, books: Dictionary) -> Array[Dictionary]:
-	## Every trade that would pay. A cargo pays if the price there, less tariff and freight, beats the price here.
+	## Every trade that would pay. A cargo pays if the price there, less tariff, dues and freight, beats the price here.
 	var cargoes: Array[Dictionary] = []
-	for seller: Country in state.countries.values():
-		if seller.provinces.is_empty():
-			continue
-		var offered: Array = state.goods.keys().filter(func(good: String) -> bool:
-			return books[seller.id].spare[good] > 0.0 and not seller.export_bans.has(good))
+	for from: Market in state.markets.values():
+		var seller: Country = state.countries[MarketAreaMechanic.owner_of(state, from)]
+		var offered: Array = state.goods.keys().filter(func(good: String) -> bool: return books[from.center].spare[good] > 0.0)
 		var sole := sole_buyers(state, seller.id)
-		for buyer: Country in state.countries.values():
-			if buyer == seller or buyer.provinces.is_empty() or not may_trade(state, seller, buyer):
+		for to: Market in state.markets.values():
+			var buyer: Country = state.countries[MarketAreaMechanic.owner_of(state, to)]
+			if from == to or not may_trade(state, seller, buyer):
 				continue
-			var freight := Routes.freight(state, seller.id, buyer.id)
-			var dues := HospitalMechanic.dues_between(state, seller.id, buyer.id)
-			var toll := tariff(state, buyer, seller)
-			var lacks: Dictionary = books[buyer.id].lacks
+			var abroad := seller != buyer
+			var freight := Routes.freight(state, from.center, to.center)
+			if is_inf(freight):
+				continue
+			var ways := {"light": HospitalMechanic.dues_between(state, from.center, to.center), "dues": dues(state, seller.id, buyer.id),
+				"toll": tariff(state, buyer, seller) if abroad else 0.0, "premium": 0.0}
+			var kept: float = 1.0 - ways.toll - ways.dues - (state.market_rules.own_centers if ways.dues == 0.0 else 0.0)
+			var lacks: Dictionary = books[to.center].lacks
 			for good: String in offered:
-				if lacks[good] > 0.0 and sole.get(good, buyer.id) == buyer.id:
-					_consider(cargoes, seller, buyer, good, seller.market.prices[good],
-						buyer.market.prices[good] * (1.0 - toll) - freight * state.goods[good].bulk, dues, toll,
-						state.diplomacy_rules.pacts.sole_buyer.premium if sole.has(good) else 0.0)
+				if lacks[good] <= 0.0 or abroad and (seller.export_bans.has(good) or sole.get(good, buyer.id) != buyer.id):
+					continue
+				ways.premium = state.diplomacy_rules.pacts.sole_buyer.premium if abroad and sole.has(good) else 0.0
+				_consider(cargoes, from, to, good, from.prices[good], to.prices[good] * kept - freight * state.goods[good].bulk, ways)
 		if seller.homeland:
-			_consider_homeland(state, books[seller.id], cargoes, seller)
+			_consider_homeland(state, books[from.center], cargoes, from, seller)
 	return cargoes
 
 
-static func _consider(cargoes: Array[Dictionary], seller: Country, buyer: Country, good: String, cost: float, worth: float, dues := 0.0, toll := 0.0, premium := 0.0) -> void:
-	## A seller or buyer of null is the homeland. dues is the share of the cost paid to the light, toll the tariff,
-	## and premium what a sole buyer pays the seller's treasury on top of the cost.
-	worth -= cost * (dues + premium)
+static func _consider(cargoes: Array[Dictionary], from: Market, to: Market, good: String, cost: float, worth: float, ways := {}) -> void:
+	## A market of null is the homeland. ways holds shares: light and dues are paid on the cost to the light and to the
+	## owner of the center it leaves, toll and dues on the price to the owner of the center it enters, and premium is what a
+	## sole buyer pays the seller's treasury on top of the cost.
+	worth -= cost * (ways.get("light", 0.0) + ways.get("dues", 0.0) + ways.get("premium", 0.0))
 	if worth > cost:
-		cargoes.append({"seller": seller, "buyer": buyer, "good": good, "cost": cost, "profit": worth - cost, "profit_share": worth / cost, "dues": cost * dues, "toll": toll, "premium": cost * premium})
+		cargoes.append({"from": from, "to": to, "good": good, "cost": cost, "profit": worth - cost, "profit_share": worth / cost,
+			"light": cost * ways.get("light", 0.0), "dues": ways.get("dues", 0.0), "toll": ways.get("toll", 0.0), "premium": cost * ways.get("premium", 0.0)})
 
 
-static func _consider_homeland(state: GameState, book: Dictionary, cargoes: Array[Dictionary], country: Country) -> void:
-	var freight := Routes.freight_to_homeland(state, country.id)
-	var market := country.market
+static func _consider_homeland(state: GameState, book: Dictionary, cargoes: Array[Dictionary], market: Market, country: Country) -> void:
 	var sole := sole_buyers(state, country.id)
 	var toll := tariff(state, country, null)
 	for good: String in state.homeland.buys:
 		if book.spare[good] > 0.0 and not country.export_bans.has(good) and not sole.has(good):
-			_consider(cargoes, country, null, good, market.prices[good], homeland_price(state, country, good) - freight * state.goods[good].bulk)
+			_consider(cargoes, market, null, good, market.prices[good], homeland_price(state, country, good) - market.to_homeland * state.goods[good].bulk)
 	for good: String in state.homeland.sells:
 		if book.lacks[good] > 0.0:
-			_consider(cargoes, null, country, good, homeland_price(state, country, good),
-				market.prices[good] * (1.0 - toll) - freight * state.goods[good].bulk, 0.0, toll)
+			_consider(cargoes, null, market, good, homeland_price(state, country, good),
+				market.prices[good] * (1.0 - toll) - market.to_homeland * state.goods[good].bulk, {"toll": toll})
 
 
 # --- The homeland ---
@@ -144,19 +186,19 @@ static func homeland_normal(state: GameState, good: String) -> float:
 # --- Trading ---
 
 static func _carry(state: GameState, books: Dictionary, cargo: Dictionary) -> void:
-	var seller: Country = cargo.seller
-	var buyer: Country = cargo.buyer
+	var from: Market = cargo.from
+	var to: Market = cargo.to
 	var good: String = cargo.good
-	var overseas := seller == null or buyer == null
+	var overseas := from == null or to == null
 	var amount := INF
-	if seller != null:
-		amount = books[seller.id].spare[good]
-	if buyer != null:
-		amount = minf(amount, books[buyer.id].lacks[good])
-	for carrier: Country in [seller, buyer]:   ## The seller's merchants get the first chance.
+	if from != null:
+		amount = books[from.center].spare[good]
+	if to != null:
+		amount = minf(amount, books[to.center].lacks[good])
+	for carrier: Market in [from, to]:   ## The merchants where the goods are get the first chance.
 		if carrier == null or amount <= 0.0:
 			continue
-		var book: Dictionary = books[carrier.id]
+		var book: Dictionary = books[carrier.center]
 		var room: float = minf(book.room, book.homeland_room) if overseas else book.room
 		var part := minf(amount, room / cargo.cost)
 		if part <= 0.0:
@@ -167,56 +209,129 @@ static func _carry(state: GameState, books: Dictionary, cargo: Dictionary) -> vo
 		if overseas:
 			book.homeland_room -= part * cargo.cost
 		_hand_over(state, books, cargo, part)
-		HospitalMechanic.take_dues(state, part * cargo.dues)
-	for side: Country in [seller, buyer]:   ## What stayed behind for want of merchants.
+		HospitalMechanic.take_dues(state, part * cargo.light)
+	for side: Market in [from, to]:   ## What stayed behind for want of merchants.
 		if side != null and amount > 0.0:
-			books[side.id].missed += amount * cargo.cost
-			books[side.id].missed_profit += amount * cargo.profit
+			books[side.center].missed += amount * cargo.cost
+			books[side.center].missed_profit += amount * cargo.profit
 
 
 static func _hand_over(state: GameState, books: Dictionary, cargo: Dictionary, amount: float) -> void:
-	var seller: Country = cargo.seller
-	var buyer: Country = cargo.buyer
+	var from: Market = cargo.from
+	var to: Market = cargo.to
 	var good: String = cargo.good
-	if seller != null:
-		var market := seller.market
-		market.stock[good] -= amount
-		market.exported[good] += amount
-		books[seller.id].spare[good] -= amount
+	var there := to.center if to != null else HOMELAND
+	if from != null:
+		var book: Dictionary = books[from.center]
+		var owner: Country = state.countries[MarketAreaMechanic.owner_of(state, from)]
+		from.stock[good] -= amount
+		from.exported[good] += amount
+		book.spare[good] -= amount
 		if good == "grain":
-			market.grain_revenue += amount * cargo.cost
+			from.grain_revenue += amount * cargo.cost
 		if cargo.premium > 0.0:
-			seller.note_money("Sole buyer deals", amount * cargo.premium)
-		_record(market, buyer, amount * cargo.cost, 0)
-		if buyer == null:
-			books[seller.id].homeland_sold[good] = books[seller.id].homeland_sold.get(good, 0.0) + amount
-	if buyer != null:
-		var market := buyer.market
-		market.stock[good] += amount
-		market.imported[good] += amount
-		books[buyer.id].lacks[good] -= amount
-		buyer.note_money("Tariffs", amount * market.prices[good] * cargo.toll)
-		_record(market, seller, amount * cargo.cost, 1)
-		if seller == null:
-			books[buyer.id].homeland_bought[good] = books[buyer.id].homeland_bought.get(good, 0.0) + amount
+			owner.note_money("Sole buyer deals", amount * cargo.premium)
+		if cargo.dues > 0.0:
+			owner.note_money("Market dues", amount * cargo.cost * cargo.dues)
+		book.sent[there] = book.sent.get(there, 0.0) + amount * cargo.cost
+		if to == null:
+			book.homeland_sold[good] = book.homeland_sold.get(good, 0.0) + amount
+	if to != null:
+		var book: Dictionary = books[to.center]
+		var owner: Country = state.countries[MarketAreaMechanic.owner_of(state, to)]
+		to.stock[good] += amount
+		to.imported[good] += amount
+		book.lacks[good] -= amount
+		if cargo.toll > 0.0:
+			owner.note_money("Tariffs", amount * to.prices[good] * cargo.toll)
+		if cargo.dues > 0.0:
+			owner.note_money("Market dues", amount * to.prices[good] * cargo.dues)
+		if from == null:
+			book.homeland_bought[good] = book.homeland_bought.get(good, 0.0) + amount
+			book.homeland_value = book.get("homeland_value", 0.0) + amount * cargo.cost
 
 
-static func _record(market: Market, partner: Country, value: float, side: int) -> void:
-	## Keeps last month's trade with each partner: [value sold to them, value bought from them].
-	market.partners.get_or_add(partner.id if partner != null else HOMELAND, [0.0, 0.0])[side] += value
+# --- After trading ---
+
+static func _close_book(state: GameState, market: Market, book: Dictionary) -> void:
+	market.merchant_income = book.earned
+	market.merchant_room = book.room
+	market.missed_trade = book.missed
+	market.missed_profit = book.missed_profit
+	var all := 0.0
+	for id: String in book.merchants:
+		all += book.merchants[id]
+	for id: String in book.merchants:
+		state.countries[id].trade.earned += book.earned * book.merchants[id] / all
+	if all <= 0.0:   ## Nobody to carry anything: the owner of the center should hear of it.
+		state.countries[MarketAreaMechanic.owner_of(state, market)].trade.missed += book.missed
+	for id: String in book.merchants:
+		state.countries[id].trade.missed += book.missed * book.merchants[id] / all
 
 
-static func _close_book(state: GameState, country: Country, book: Dictionary) -> void:
-	country.market.merchant_income = ClientTypeMechanic.trade_share(state, country, book.earned)
-	country.market.merchant_room = book.room
-	country.market.missed_trade = book.missed
-	country.market.missed_profit = book.missed_profit
-	if not country.homeland:
+static func _name_partners(state: GameState, books: Dictionary) -> void:
+	## Goods lose their names in a market, so whoever sells there is taken to sell to all who buy there, in equal measure.
+	## Cargoes from another market come from everyone who sells in that one.
+	var sellers := {}   ## Center -> country id -> share of what is sold there.
+	var buyers := {}
+	for market: Market in state.markets.values():
+		sellers[market.center] = _shares(state, market, market.sellers)
+		buyers[market.center] = _shares(state, market, market.buyers)
+	for market: Market in state.markets.values():
+		var made := 0.0
+		for value: float in market.sellers.values():
+			made += value
+		var bought := 0.0
+		for value: float in market.buyers.values():
+			bought += value
+		var brought: float = books[market.center].get("homeland_value", 0.0)
+		for from: String in books:
+			brought += books[from].sent.get(market.center, 0.0)
+		_share_value(state, sellers[market.center], buyers[market.center], bought * made / maxf(made + brought, 0.001))
+		for there: String in books[market.center].sent:
+			_share_value(state, sellers[market.center], {HOMELAND: 1.0} if there == HOMELAND else buyers[there], books[market.center].sent[there])
+		_share_value(state, {HOMELAND: 1.0}, buyers[market.center], books[market.center].get("homeland_value", 0.0))
+
+
+static func _shares(state: GameState, market: Market, values: Dictionary) -> Dictionary:
+	var all := 0.0
+	for value: float in values.values():
+		all += value
+	if all <= 0.0:
+		return {MarketAreaMechanic.owner_of(state, market): 1.0}
+	var result := {}
+	for id: String in values:
+		result[id] = values[id] / all
+	return result
+
+
+static func _share_value(state: GameState, sellers: Dictionary, buyers: Dictionary, value: float) -> void:
+	if value <= 0.0:
 		return
+	for a: String in sellers:
+		for b: String in buyers:
+			if a == b:
+				continue
+			var part: float = value * sellers[a] * buyers[b]
+			if a != HOMELAND:
+				state.countries[a].partners.get_or_add(b, [0.0, 0.0])[0] += part
+			if b != HOMELAND:
+				state.countries[b].partners.get_or_add(a, [0.0, 0.0])[1] += part
+
+
+static func _remember_homeland(state: GameState, country: Country, books: Dictionary) -> void:
+	var sold := {}
+	var bought := {}
+	for id: String in books:
+		if state.provinces[id].owner == country.id:
+			for good: String in books[id].homeland_sold:
+				sold[good] = sold.get(good, 0.0) + books[id].homeland_sold[good]
+			for good: String in books[id].homeland_bought:
+				bought[good] = bought.get(good, 0.0) + books[id].homeland_bought[good]
 	for good: String in state.homeland.buys:
-		_remember(state, country, good, book.homeland_sold.get(good, 0.0))
+		_remember(state, country, good, sold.get(good, 0.0))
 	for good: String in state.homeland.sells:
-		_remember(state, country, good, book.homeland_bought.get(good, 0.0))
+		_remember(state, country, good, bought.get(good, 0.0))
 
 
 static func _remember(state: GameState, country: Country, good: String, amount: float) -> void:

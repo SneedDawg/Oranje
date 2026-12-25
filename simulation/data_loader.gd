@@ -25,6 +25,7 @@ func new_game() -> GameState:
 	state.laws = _read("laws.json")
 	state.unit_types = _section("units.json", "units")
 	state.homeland = _read("homeland.json")
+	state.market_rules = _read("markets.json")
 	state.arrivals = _read("arrivals.json").get("waves", [])
 	state.slave_trade = _read("slave_trade.json")
 	var sea := _read("sea.json")
@@ -72,6 +73,9 @@ func new_game() -> GameState:
 		if only_country == "":
 			_check_place_names(state, provinces)
 		_check_histories(state, countries)
+		if only_country == "":
+			for center: String in state.market_rules.get("centers", []):
+				_need(provinces, center, "markets.json", "centers")
 		_check_clients(state)
 		_check_faiths(state, countries)
 		_check_institutions(state, countries)
@@ -96,17 +100,18 @@ func new_game() -> GameState:
 	for road: Dictionary in roads:
 		if provinces.has(road.from) and provinces.has(road.to):
 			PublicWorksMechanic.set_road(state, road.from, road.to, int(road.level))
-	for country: Country in state.countries.values():
-		country.market.size = state.population_of(country.id) / start.stocks_are_for_people
-		for good: String in state.goods:
-			country.market.stock[good] *= country.market.size
 	for id: String in state.provinces:
 		LandMechanic.begin(state, state.provinces[id], state.land_rules.provinces[id])
 	DiplomacyMechanic.begin(state)
 	InstitutionMechanic.begin(state)
+	PresenceMechanic.settle(state)   ## Ships find their way sooner where their nation is at home.
+	MarketAreaMechanic.begin(state)
+	for market: Market in state.markets.values():
+		for good: String in state.goods:
+			market.stock[good] = state.goods[good].start_stock * market.size
+		market.start_month()
 	SlaveryMechanic.run(state)   ## Gives everyone enslaved at the start an owner.
 	_fill_granaries_from_last_harvest(state)
-	PresenceMechanic.settle(state)
 	ControlMechanic.settle(state)
 	StandingMechanic.find_headmen(state)
 	UnrestMechanic.begin(state)
@@ -163,7 +168,6 @@ func _add_country(state: GameState, id: String, entry: Dictionary) -> void:
 	country.first_people = entry.first_people
 	country.capital = entry.capital
 	country.beliefs = entry.get("beliefs", {})
-	country.market.setup(state.goods)
 	state.countries[id] = country
 
 
@@ -202,6 +206,7 @@ func _add_province(state: GameState, id: String, entry: Dictionary) -> void:
 		province.slots[job] = int(entry.slots[job])
 	state.provinces[id] = province
 	state.give_province(province, entry.owner)
+	var market := state.market_at(province)   ## The usual prices, because markets open later.
 	for group: Dictionary in entry.pops:
 		for pop_class: String in state.classes:
 			for i in int(group.get(pop_class, 0)):
@@ -212,7 +217,7 @@ func _add_province(state: GameState, id: String, entry: Dictionary) -> void:
 				if province.owner == "":
 					pop.living_standard = state.rules.stateless.living_standard
 					continue
-				var needs := MarketMechanic.needs_cost(state, state.market_at(province), pop_class)
+				var needs := MarketMechanic.needs_cost(state, market, pop_class)
 				pop.usual_income = needs
 				if not SlaveryMechanic.is_owned(state, pop):
 					pop.savings = needs * state.rules.market.savings_months / 2.0
@@ -222,19 +227,17 @@ func _fill_granaries_from_last_harvest(state: GameState) -> void:
 	## Works out what a normal harvest would have been and how much of it is left by the start date.
 	WorkMechanic.assign_jobs(state)
 	var months_since := posmod(state.calendar.month - int(state.rules.harvest.month), 12)
-	for country: Country in state.countries.values():
-		var total := 0.0
+	for market: Market in state.markets.values():
 		var amounts := {}
-		for province in state.provinces_of(country.id):
+		for province in market.provinces:
 			var workers: float = WorkMechanic.work_done(state, province).get("grain_farm", 0.0)
 			amounts[province] = workers * 12.0 * state.jobs.grain_farm.amount * province.fertility * LandMechanic.soil(province)
-			total += amounts[province]
 			province.grain_labour = workers * months_since
-		for province: Province in amounts:
-			province.harvest_share = amounts[province] / max(total, 1.0)
-		var eaten := state.population_of(country.id) * months_since
-		country.market.stock.grain = max(0.0, total - eaten)
-		country.market.grain_revenue = state.population_of(country.id) * country.market.prices.grain
+		HarvestMechanic.bring_in(state, market, amounts)
+		market.made.grain = 0.0
+		var people := MarketAreaMechanic.people_of(market)
+		market.stock.grain = maxf(0.0, market.stock.grain - people * months_since)
+		market.grain_revenue = people * market.prices.grain
 
 
 static func _keep_only(provinces: Dictionary, country: String) -> void:
@@ -530,8 +533,8 @@ func _check_clients(state: GameState) -> void:
 		_need(state.laws.menu, kind, "nations.json", "confederation")
 		_need(state.laws.get(kind, {}), alone.laws[kind], "nations.json", "confederation")
 	_need(state.laws.societies, alone.society, "nations.json", "confederation")
-	for effect: String in alone.effects:
-		_need(state.estate_rules.effect_words, effect, "nations.json", "confederation")
+	for effect: String in state.nation_rules.breakaway.effects.keys() + alone.effects.keys():
+		_need(state.estate_rules.effect_words, effect, "nations.json", "effects")
 	for part: Dictionary in [state.nation_rules.breakaway, alone]:
 		_need(state.assembly_rules.seats, part.seats, "nations.json", "seats")
 	for ruler: String in state.nation_rules.breakaway.ruler.values() + [alone.ruler]:

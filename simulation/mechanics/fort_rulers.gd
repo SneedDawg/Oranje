@@ -89,7 +89,7 @@ static func _build(state: GameState, country: Country, ruler: Dictionary) -> voi
 		if is_fort and (forts >= ceili(country.provinces.size() / float(rules.provinces_per_fort)) or not _can_keep(state, country)):
 			continue
 		var plan := PublicWorksMechanic.plan(state, province, "defences")
-		if PublicWorksMechanic.price(state, province, plan) * (rules.fort_spare if is_fort else rules.stockade_spare) > spare or not RulerMechanic._can_supply(country, plan):
+		if PublicWorksMechanic.price(state, province, plan) * (rules.fort_spare if is_fort else rules.stockade_spare) > spare or not RulerMechanic._can_supply(state.market_at(province), plan):
 			continue
 		best = province
 		most = need

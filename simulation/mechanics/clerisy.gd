@@ -40,7 +40,7 @@ static func pay(state: GameState, country: Country) -> void:
 
 
 static func wage_in(state: GameState, country: Country) -> float:
-	return MarketMechanic.needs_cost(state, country.market, CLASS) * state.clerisy_rules.pay.post_pay
+	return MarketMechanic.needs_cost(state, state.home_market(country), CLASS) * state.clerisy_rules.pay.post_pay
 
 
 static func _serving(province: Province) -> float:
@@ -53,7 +53,7 @@ static func _serving(province: Province) -> float:
 
 static func _pay_province(state: GameState, country: Country, province: Province, people: float, rent: float, wage: float) -> void:
 	var rules: Dictionary = state.clerisy_rules.pay
-	var bread := country.market.cost_of(state.classes[CLASS].needs.food)
+	var bread := MarketMechanic.cost_at(state, province, state.classes[CLASS].needs.food)
 	var tithe := tithe_in(state, country)
 	var offered := {"church": 0.0, "gentry": 0.0, "merchants": 0.0, "fees": 0.0, "state": 0.0}
 	var gifts := {}   ## Pop -> what each of its people would give.

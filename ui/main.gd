@@ -382,6 +382,15 @@ func _connect_panels() -> void:
 		_encyclopedia.show_people(culture)
 		_open(_encyclopedia))
 	_province_panel.pop_opened.connect(_open_pop)
+	_province_panel.market_opened.connect(func(center: String) -> void:
+		_market_panel.center = center
+		_open(_market_panel)
+		_market_panel.refresh())
+	_market_panel.place_chosen.connect(func(id: String) -> void:
+		_mode_buttons["Markets"].button_pressed = true
+		_map.mode = "Markets"
+		_map.look_at_province(id)
+		_map.refresh())
 	_province_panel.ledger_opened.connect(func(id: String) -> void: _open_ledger(state.provinces[id].owner, id))
 	_state_panel.ledger_opened.connect(func() -> void: _open_ledger(state.player))
 	_pop_window.culture_chosen.connect(_show_people)

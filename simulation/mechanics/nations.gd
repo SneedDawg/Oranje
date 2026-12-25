@@ -240,10 +240,6 @@ static func confederate(state: GameState, people: String, land: Array[Province],
 	for estate: String in state.estate_rules.estates:
 		nation.taxes[estate] = float(rules.tax)
 	nation.treasury = number * rules.coins_per_person
-	nation.market.setup(state.goods)
-	nation.market.size = number / state.rules.start.stocks_are_for_people
-	for good: String in state.goods:
-		nation.market.stock[good] *= nation.market.size
 	for province in land:
 		ClientMechanic._recognise(state, nation, province)
 	nation.faith = ClientMechanic._main_faith(land, "")

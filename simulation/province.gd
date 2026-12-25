@@ -7,6 +7,11 @@ var base_name: String         ## Its name in provinces.json, and without a state
 var description: String
 var owner: String             ## Country id. Empty for land without a state. Change it with GameState.give_province.
 var fertility: float
+var market := ""              ## Province id of the market center its people use. Change it with MarketAreaMechanic.join.
+var haul := 0.0               ## Coins to carry one unit of bulk 1 to or from that center while prices are normal.
+var bread_grown := 1.0        ## Share of the grain its people eat that grew here. They pay no carrying for that.
+var grain_sent := 0.0         ## Share of its harvest that is carried to the market.
+var rent_due := 0.0           ## Rent from this month's work, until OwnersMechanic pays it out.
 var neighbours: Array[String] = []
 var area := ""                ## In data/areas.json. An area lies in a region.
 var number := 0               ## Red + 256 * green of its colour in map/provinces.png.
@@ -69,7 +74,7 @@ var leading_culture := ""     ## The largest people at the last yearly count.
 var years_apart := {}         ## culture -> years with few newcomers of that culture.
 
 var grain_labour := 0.0       ## Worker-months spent on grain since the last harvest.
-var harvest_share := 0.0      ## Share of the country's last harvest grown here.
+var harvest_share := 0.0      ## Share of the grain in its market's last harvest that grew here.
 var last_harvest := "normal"
 var ships_loaded := 0         ## Units that left by ship this month.
 var plundered := 0.0          ## Share of its larder armies have taken, 0 to 1. It recovers. See SupplyMechanic.

@@ -606,6 +606,17 @@
 			"chance": "number"
 		}
 	},
+	"markets.json": {
+		"centers": "list",
+		"carrying_a_day": "number",
+		"loading": "number",
+		"dues": "number",
+		"own_centers": "number",
+		"move_if_easier_by_days": "number",
+		"least_access": "number",
+		"local_closes_after_months": "number",
+		"ports_tried": "number"
+	},
 	"land.json": {
 		"fields": {
 			"typical_size": "number",
@@ -871,10 +882,6 @@
 			"trade_value_per_person": "number"
 		},
 		"trade": {
-			"sea_freight": "number",
-			"sea_freight_per_map_unit": "number",
-			"land_freight": "number",
-			"land_freight_per_province": "number",
 			"fills_gap": "number"
 		},
 		"migration": {
@@ -1277,6 +1284,9 @@
 			"coins_per_person": "number",
 			"seats": "any_text",
 			"assembly_name": "any_text",
+			"effects": {
+				"officials": "number"
+			},
 			"ruler": {
 				"native": "any_text",
 				"colonizer": "any_text"

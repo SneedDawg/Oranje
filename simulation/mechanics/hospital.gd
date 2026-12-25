@@ -23,9 +23,9 @@ static func rock(state: GameState) -> Province:
 # --- Ships ---
 
 static func guides(state: GameState, a: String, b: String) -> bool:
-	## Whether ships between two countries steer by the light.
+	## Whether ships between two market centers steer by the light. Its own nation's ships pay nothing.
 	var keeper := country(state)
-	return keeper != null and a != keeper.id and b != keeper.id and Routes.passes(state, a, b, rock(state).id, state.hospital_rules.detour)
+	return keeper != null and state.provinces[a].owner != keeper.id and state.provinces[b].owner != keeper.id and Routes.passes(state, a, b, rock(state).id, state.hospital_rules.detour)
 
 
 static func dues_between(state: GameState, a: String, b: String) -> float:
@@ -75,8 +75,8 @@ static func pay_staff(state: GameState) -> void:
 	var paid := clampf(keeper.treasury, 0.0, cost)
 	var oil: float = rules.oil_monthly
 	if state.hospital.lit and keeper.treasury > cost:
-		var bought := keeper.market.take("lamp_oil", oil)
-		keeper.note_money("Lamp oil", -bought * keeper.market.prices.lamp_oil)
+		var bought := state.home_market(keeper).take("lamp_oil", oil, keeper.id)
+		keeper.note_money("Lamp oil", -bought * state.home_market(keeper).prices.lamp_oil)
 	var shares := 0.0
 	for pop in rock(state).pops:
 		shares += pop.size * _share(state, pop)

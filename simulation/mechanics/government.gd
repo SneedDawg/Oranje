@@ -61,7 +61,7 @@ static func cost_of_living(state: GameState, country: Country) -> float:
 		var basket: Dictionary = state.classes.farmers.needs[tier]
 		for good: String in basket:
 			normal += basket[good] * state.goods[good].base_price
-	return MarketMechanic.needs_cost(state, country.market, "farmers") / normal
+	return MarketMechanic.needs_cost(state, state.home_market(country), "farmers") / normal
 
 
 static func settlement_is_funded(state: GameState, country: Country) -> bool:
@@ -74,7 +74,7 @@ static func _pay(country: Country, label: String, cost: float) -> void:
 
 static func _fill_granary(state: GameState, country: Country) -> void:
 	## Buys only grain the market can spare.
-	var market := country.market
+	var market := state.home_market(country)
 	var target: float = state.population_of(country.id) * state.rules.government.granary_months
 	var spare: float = market.stock.grain - MarketMechanic.grain_needed_until_harvest(state, market)
 	var amount: float = min(target - country.granary, spare, target / 4.0, country.treasury / market.prices.grain)
@@ -82,6 +82,7 @@ static func _fill_granary(state: GameState, country: Country) -> void:
 		return
 	market.stock.grain -= amount
 	market.grain_revenue += amount * market.prices.grain
+	market.note_buyer(country.id, amount * market.prices.grain)
 	country.granary += amount
 	_pay(country, "Granary", amount * market.prices.grain)
 
