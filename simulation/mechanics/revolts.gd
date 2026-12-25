@@ -402,7 +402,7 @@ static func _lay_waste(state: GameState, province: Province, revolt: Revolt) -> 
 			var burned := ceili(province.slots[job] * rules.works)
 			province.slots[job] -= burned
 			damage.works += burned
-			damage.coins += burned * BuildingMechanic.cost(state, job, country)
+			damage.coins += burned * BuildingMechanic.cost(state, job, country, province)
 	var room := LandMechanic.room(state, province)
 	var lost: float = province.land.fields * rules.fields
 	province.land.fields -= lost

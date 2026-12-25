@@ -14,6 +14,7 @@ var to_homeland := INF                ## Coins to carry one unit of bulk 1 to or
 
 var size := 1.0        ## 1 for a market of 21,600 people. Scales opening stocks and reserves.
 var prices := {}
+var usual_prices := {} ## The average of about the last two years. See PrudenceMechanic.
 var stock := {}
 var made := {}         ## Produced this month.
 var demand := {}       ## Wanted this month, by pops, workshops and the state.

@@ -28,6 +28,7 @@ func new_game() -> GameState:
 	state.market_rules = _read("markets.json")
 	state.food_rules = _read("food.json")
 	state.fuel_rules = _read("fuel.json")
+	state.method_rules = _read("methods.json")
 	state.arrivals = _read("arrivals.json").get("waves", [])
 	state.slave_trade = _read("slave_trade.json")
 	var sea := _read("sea.json")
@@ -404,6 +405,7 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 			problems.append("jobs.json: no tech in research.json opens \"%s\", which \"%s\" needs." % [entry.opened_by, job])
 		for good: String in entry.uses:
 			_need(state.goods, good, "jobs.json", job)
+	_check_methods(state)
 	for pop_class: String in state.classes:
 		var entry: Dictionary = state.classes[pop_class]
 		for other: String in entry.can_become:
@@ -717,6 +719,22 @@ func _trade_levels(state: GameState) -> Array:
 	for levels: Array in state.market_rules.get("works", {}).values():
 		result += levels
 	return result
+
+
+func _check_methods(state: GameState) -> void:
+	var opened := []
+	for tech: Dictionary in state.research_rules.get("techs", {}).values():
+		opened.append_array(tech.get("opens", []))
+	for site: String in state.method_rules.get("trades", {}):
+		var trade: Dictionary = state.method_rules.trades[site]
+		_need(state.jobs, site, "methods.json", "trades")
+		for job: String in trade.get("output", {}):
+			_need(state.jobs, job, "methods.json", site)
+		if trade.has("machines") and not trade.machines in opened:
+			problems.append("methods.json: no tech in research.json opens \"%s\", which \"%s\" needs." % [trade.machines, site])
+	for method: String in state.method_rules.get("methods", {}):
+		for good: String in state.method_rules.methods[method].upkeep:
+			_need(state.goods, good, "methods.json", method)
 
 
 func _check_techs(state: GameState, countries: Dictionary) -> void:

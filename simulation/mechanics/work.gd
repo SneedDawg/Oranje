@@ -33,6 +33,7 @@ static func pay_country(state: GameState, id: String) -> void:
 		rents[province] = province.rent_due
 		province.rent_due = 0.0
 	OwnersMechanic.pay_rents(state, country, rents)
+	MethodMechanic.pay_owners(state, country)
 	SlaveryMechanic.settle_estates(state, country)
 	StateSlaveryMechanic.settle(state, country)
 	_pay_merchants(state, country)
@@ -93,10 +94,8 @@ static func bulk_of(state: GameState, market: Market, basket: Dictionary) -> flo
 
 
 static func made_by(country: Country, entry: Dictionary) -> float:
-	## What one worker makes in a month, before soil.
-	if entry.makes == "grain":
-		return entry.amount * country.effect("grain")
-	return entry.amount * (country.effect("works_output") if entry.building == "works" else 1.0)
+	## What one worker makes in a month, before soil and before what MethodMechanic.output adds.
+	return entry.amount * (country.effect("grain") if entry.makes == "grain" else 1.0)
 
 
 static func pay_here(state: GameState, province: Province, offer: Dictionary) -> Dictionary:
@@ -109,7 +108,10 @@ static func pay_here(state: GameState, province: Province, offer: Dictionary) ->
 			result[job] = pay_for(state, province, job)
 		else:
 			var pay: float = maxf(0.0, offer.pay[job] - province.haul * offer.bulk[job]) * offer.running[job]
-			result[job] = (pay * kept if entry.building == "land" else pay) * WaterMechanic.output(state, province, job) + offer.home[job]
+			if entry.building == "works":
+				result[job] = 0.0 if MethodMechanic.is_barred(state, province, job) else MethodMechanic.worker_gets(state, province, job, pay) + offer.home[job]
+			else:
+				result[job] = (pay * kept if entry.building == "land" else pay) * WaterMechanic.output(state, province, job) + offer.home[job]
 	return result
 
 
@@ -152,18 +154,26 @@ static func _fill(free: Dictionary, crops: Dictionary, where: String, people: fl
 		free[FIELDS] -= people
 
 
-static func pay_for(state: GameState, province: Province, job: String) -> float:
-	## Expected monthly pay for one worker at today's prices, before tax.
+static func pay_for(state: GameState, province: Province, job: String, price_factor := 1.0) -> float:
+	## Expected monthly pay for one worker at today's prices, before tax. price_factor: see before_method.
 	var entry: Dictionary = state.jobs[job]
 	var market := state.market_at(province)
-	var amount: float = made_by(state.countries[province.owner], entry) * (province.fertility * WaysMechanic.soil(state, province) if entry.makes == "grain" else 1.0)
 	if entry.has("opened_by") and not is_open(state, state.countries[province.owner], entry):
 		return 0.0
-	var pay: float = amount * MarketMechanic.price_for_makers(state, province, entry.makes) - MarketMechanic.cost_at(state, province, entry.uses)
-	pay = max(0.0, pay) * market.input_supply.get(job, 1.0)
+	var pay: float = before_method(state, province, job, price_factor) * market.input_supply.get(job, 1.0)
 	if entry.building == "land":
 		pay *= 1.0 - OwnersMechanic.rent_share(state, province)
+	elif entry.building == "works":
+		pay = MethodMechanic.worker_gets(state, province, job, pay)
 	return pay + market.cost_of(state.classes[entry["class"]].get("home_goods", {}))
+
+
+static func before_method(state: GameState, province: Province, job: String, price_factor := 1.0) -> float:
+	## What one worker earns by hand if no material runs short, before rent, running costs and an owner's share.
+	## price_factor: what the goods made will fetch, next to today's price.
+	var entry: Dictionary = state.jobs[job]
+	var amount: float = made_by(state.countries[province.owner], entry) * (province.fertility * WaysMechanic.soil(state, province) if entry.makes == "grain" else 1.0)
+	return maxf(0.0, amount * MarketMechanic.price_for_makers(state, province, entry.makes) * price_factor - MarketMechanic.cost_at(state, province, entry.uses))
 
 
 static func places(state: GameState, province: Province, job: String) -> float:
@@ -385,7 +395,7 @@ static func assign_jobs(state: GameState, first := 0, last := 1 << 30) -> void:
 				if pop.job != "":
 					_fill(free, crops, site_of[pop.job], -people)
 				_fill(free, crops, site_of[best], people)
-				market.claim_inputs(state.jobs[best].uses, people)
+				market.claim_inputs(state.jobs[best].uses, people * MethodMechanic.output(state, province, best))
 				known[[pop.culture, best]] = true
 				going[best] = going.get(best, 0.0) + people
 				left -= people
@@ -414,6 +424,7 @@ static func _pick(state: GameState, options: Dictionary) -> String:
 
 static func _produce(state: GameState, market: Market, shares: Dictionary) -> void:
 	var provinces := market.provinces
+	MethodMechanic.take_upkeep(state, market)
 	var at_work := {}
 	var at_site := {}
 	var hands := {}   ## Province -> job -> its pops there.
@@ -445,7 +456,7 @@ static func _produce(state: GameState, market: Market, shares: Dictionary) -> vo
 				if entry.get("field", false):
 					count *= crowded[province]
 				if job != "grain_farm":
-					count *= WaterMechanic.output(state, province, job)
+					count *= MethodMechanic.output(state, province, job)
 				output += count * made_by(state.countries[province.owner], entry)
 			workers[province] = count
 			total += count
@@ -479,7 +490,10 @@ static func _produce(state: GameState, market: Market, shares: Dictionary) -> vo
 				market.note_seller(province.owner, each * price * workers[province] * running)
 				if inputs > 0.0:
 					market.note_buyer(province.owner, inputs * workers[province] * running)
-				_share_out(state, province, job, pay * workers[province], at_work[province].get(job, 0.0), hands[province][job], shares)
+				var money: float = pay * workers[province]
+				if not province.trades.is_empty() and entry.building == "works":
+					money = MethodMechanic.owners_take(state, province, job, money, province.workers_in(job) / at_site[province][site(state, job)])
+				_share_out(state, province, job, money, at_work[province].get(job, 0.0), hands[province][job], shares)
 
 
 static func _ask_for_inputs(state: GameState, market: Market, entry: Dictionary, has_works: bool) -> void:

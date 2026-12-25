@@ -102,6 +102,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `sounds.json` | Which file in the `sounds` folder plays for each action of the interface. Empty means silent |
 | `goods.json` | The 28 goods and their base prices |
 | `jobs.json` | Production: what each job makes and uses. Wool, fiber crops and cotton can all be woven in the same cloth works |
+| `methods.json` | Working methods of the works: by hand, manufactory, machines. What they need, cost and change |
 | `classes.json` | The seven classes, their colours in graphs, what they buy and what they make at home |
 | `cultures.json` | Names, colours, gene codes, prized traits and encyclopedia text |
 | `ways.json` | Habits of living that peoples bring, teach and forget |
@@ -259,6 +260,20 @@ All the numbers are in `claims.json`.
 - **Coal** lies in the provinces under `coal_fields`, large in the Skatic Uplands and the Dry Coast hills, small elsewhere. Pit places stop at that number. Deep shafts, from the steam pump, add four times as many. Their pumps burn some of the coal they dig.
 - **Techs:** closed stoves lower the need by 20%, coke smelting makes bar iron with coal, the railway is the fourth level of road, and steamships are faster.
 - The numbers are in `fuel.json`, and the rules in `simulation/mechanics/heating.gd`.
+
+### Works and production methods
+There is one building for each product. Rules: `simulation/mechanics/methods.gd`. Numbers: `data/methods.json`. In the game: the Buildings page of a province.
+
+- **Materials:** a cloth works weaves wool, fiber crops or cotton, side by side. Workers drift to what pays best. You can fix one building to one material. The choice stays until you lift it or lose the province, and nobody makes up lost pay.
+- **Working methods:** each trade in a province works by hand, as a manufactory (from 300 places) or with machines (from 500). A better method raises both the goods made and the material used by each worker, and needs tools. If tools or fuel run short, the gain and the owners' share shrink with them.
+- **Machines** need the factory system, the tech for that trade, and Great mills in the province. Rotary engine lets them burn fuel anywhere. Electric power halves that fuel.
+- **Owners:** whoever pays for a better method receives 15% (manufactory) or 40% (machines) of the earnings there. That is the treasury, or the merchants of the province. If both have paid, they share by what they paid. After a conquest the state's share goes to the new state.
+- **Who pays:** you, on the Buildings page, or merchants from their own purse. Merchants need joint-stock companies for a manufactory. Tick "Hold at this method" to stop them.
+- **Caution:** rulers and estates expect the lower of today's price and the average of about two years, and a lower one still when the market already gets more than it wants, counting what is being built and half of the empty places in works. A new building must promise 20% more than people earn now. They look again before they pay. The numbers are under `prudence` and `rulers` in `rules.json`.
+- **Decline:** a trade with fewer than half its workers for three years falls back one method.
+- **Arsenal, tool works, clothing works:** arsenals make weapons and only the state builds them. Tool works come with the rotary engine and clothing works with the sewing machine.
+
+To give another building better methods, list it under `trades` in `methods.json`.
 
 ### Trade
 
@@ -675,7 +690,7 @@ The Learning tab has a page for techs. All numbers and texts are in `research.js
 - **Choosing:** up to five techs wait in a queue. With an empty queue, the Clerisy work on the one that takes the fewest points. Computer-run nations always do.
 - **Spread:** each neighbour or trade partner who knows a tech teaches 1% of it a year, up to 2%. The Old World teaches its colonies from the date of the tech. War and embargoes stop this.
 - **Foreign masters:** 20 years after the date of a tech, a nation can pay for masters who teach half of it over ten years. **Foreign shipwrights**, who teach Frigates, travel from 1650 to any nation with a Wharf whose neighbour or trade partner knows the tech. They come even before it has embraced Naval Thought, and spread that too, by 3 points a year in its largest coastal area. See `masters` under a tech in `research.json`.
-- **Not in the game yet:** 10 of the 33 techs have `waits_for`, because new production methods or new goods are still to come. Take it out once their part exists.
+- **Not in the game yet:** 7 of the 33 techs have `waits_for`, because new goods or steel are still to come. Take it out once their part exists.
 
 To add a tech, give it an entry under `techs`. Its `effects` are listed under `effect_words` in `estates.json`. Techs can also open a building or a method, by naming it under `opens`; other rules ask with `ResearchMechanic.opened(state, country, thing)`.
 

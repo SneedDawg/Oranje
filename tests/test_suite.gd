@@ -123,6 +123,30 @@ func test_cloth_works_share_their_places() -> void:
 	_check(home.construction[0].job == "cloth_works", "built something other than cloth works")
 
 
+func test_a_manufactory_makes_more_and_pays_its_owner() -> void:
+	var state := _new_game()
+	var home: Province = state.provinces.port_merrow
+	var country: Country = state.countries.merrow
+	country.treasury = 100000.0
+	home.pops.clear()
+	_people_of(state, home.id, "tamrin", "labourers", 5)
+	for pop in home.pops:
+		pop.job = "cloth_works"
+	home.slots.cloth_works = 5
+	var before := MethodMechanic.output(state, home, "cloth_works")
+	_check(Commands.improve_works(state, "merrow", home.id, "cloth_works") == "", "could not pay for a manufactory")
+	home.construction[0].days_left = 1
+	BuildingMechanic.run_day(state)
+	_close(MethodMechanic.output(state, home, "cloth_works"), before * 1.25, "output of a manufactory")
+	home.trades.cloth_works.costs = 50.0
+	_close(MethodMechanic.owners_take(state, home, "cloth_works", 1050.0, 1.0), 850.0, "what the workers keep")
+	MethodMechanic.pay_owners(state, country)
+	_close(country.budget["State works"], 150.0, "what the state receives")
+	_check(Commands.improve_works(state, "merrow", home.id, "cloth_works") != "", "machines came without the factory system")
+	_check(Commands.set_material(state, "merrow", home.id, "cloth_works", "linen_works") == "", "could not fix the material")
+	_check(home.workers_in("linen_works") == 500.0 and MethodMechanic.is_barred(state, home, "cotton_works"), "the choice of material did nothing")
+
+
 func test_weavers_choose_the_best_paid_material() -> void:
 	var state := _new_game()
 	var home: Province = state.provinces.port_merrow

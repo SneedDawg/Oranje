@@ -848,6 +848,45 @@
 			"outbreaks_yearly": "number"
 		}
 	},
+	"methods.json": {
+		"methods": {
+			"manufactory": {
+				"name": "any_text",
+				"places": "number",
+				"cost": "number",
+				"days": "number",
+				"output": "number",
+				"owner": "number",
+				"upkeep": {
+					"tools": "number"
+				},
+				"private_needs": "any_text"
+			},
+			"machines": {
+				"name": "any_text",
+				"places": "number",
+				"cost": "number",
+				"days": "number",
+				"output": "number",
+				"owner": "number",
+				"upkeep": {
+					"tools": "number"
+				},
+				"fuel": "number",
+				"needs": "any_text"
+			}
+		},
+		"rules": {
+			"power": "any_text",
+			"electric": "any_text",
+			"electric_fuel": "number",
+			"staffed": "number",
+			"private_payback_months": "number",
+			"state_payback_months": "number",
+			"empty_below": "number",
+			"empty_months": "number"
+		}
+	},
 	"land.json": {
 		"fields": {
 			"typical_size": "number",
@@ -1371,6 +1410,11 @@
 			"officials_without_control": "number",
 			"settlement_monthly_cost": "number"
 		},
+		"prudence": {
+			"remembers_months": "number",
+			"glut_weight": "number",
+			"empty_counts": "number"
+		},
 		"rulers": {
 			"scholars_for_hospital": "number",
 			"rise_again_years": "number",
@@ -1381,6 +1425,7 @@
 			"law_every_years": "number",
 			"minority_below": "number",
 			"secure_above": "number",
+			"builds_chance": "number",
 			"pays_better_by": "number",
 			"road_pays_back_years": "number",
 			"governor_pays_back_years": "number",
