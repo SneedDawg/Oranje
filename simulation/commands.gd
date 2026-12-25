@@ -1015,8 +1015,9 @@ static func _begin_work(state: GameState, country: String, province: String, kin
 		if problem != "":
 			return problem
 	elif kind == "granary":
-		if place.granary + 1 >= state.public_works.granaries.size():
-			return "The granary of %s cannot get any larger." % place.name
+		var problem := FoodMechanic.problem_with_granary(state, owner, place)
+		if problem != "":
+			return problem
 	elif kind == "defences":
 		var problem := FortMechanic.problem_with_defences(state, place)
 		if problem != "":

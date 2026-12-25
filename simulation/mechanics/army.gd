@@ -71,7 +71,7 @@ static func take_into_service(state: GameState, country: Country, pop: Pop, type
 	unit.type = type
 	unit.name = "%s %s %d" % [state.cultures[pop.culture].name, state.unit_types[type].name, unit.id]
 	unit.mustering = NavyMechanic.build_days(state, type, state.provinces[pop.province]) if state.unit_types[type].category == "ships" \
-		else roundi(state.unit_types[type].get("muster_days", state.rules.armies.muster_days) * country.effect("muster"))
+		else roundi(state.unit_types[type].get("muster_days", state.rules.armies.muster_days) * country.effect("muster") * StateWorksMechanic.musters(state, state.provinces[pop.province]))
 	unit.country = country.id
 	unit.pop = pop
 	unit.raised_in = pop.province

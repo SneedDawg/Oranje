@@ -30,8 +30,6 @@ var _works_buttons := HFlowContainer.new()
 var _roads := GridContainer.new()   ## One row for each neighbour a road leads to, or could.
 var _harbour := Style.wrapped("", Style.TEXT)
 var _improve: Button   ## The next level of harbour works.
-var _granary := Style.wrapped("", Style.TEXT)
-var _store: Button     ## The next level of the granary.
 var _defences := Style.wrapped("", Style.TEXT)
 var _defend: Button    ## The next step of the defences.
 var _storm: Button     ## Shown while your army surrounds the fort.
@@ -63,6 +61,7 @@ var _land := LandPage.new()
 var _water := WaterPage.new()
 var _trade := TradePage.new()
 var _health := HealthPage.new()
+var _state_works := StateWorksPage.new()
 var _pages := {}      ## Name -> the page of this tab.
 var _page_buttons := HBoxContainer.new()
 var _page := "People"
@@ -117,7 +116,7 @@ func _init() -> void:
 	_pages.Health.add_child(_health)
 	_pages.Roads.add_child(_realm)
 	_realm.add_child(Style.heading("Control, roads and defences"))
-	for row: Control in [_control, _road, _roads, _harbour, _granary, _defences, _work, _works_buttons]:
+	for row: Control in [_control, _road, _roads, _harbour, _defences, _work, _works_buttons]:
 		_realm.add_child(row)
 	_roads.columns = 3
 	Style.ledger(_roads, false, 9)
@@ -125,8 +124,6 @@ func _init() -> void:
 		order.emit(func() -> String: return Sounds.play_if_done(Commands.found_governor(state, state.player, province_id), "build_start")))
 	_improve = Style.button("", func() -> void:
 		order.emit(func() -> String: return Sounds.play_if_done(Commands.build_harbour(state, state.player, province_id), "build_start")))
-	_store = Style.button("", func() -> void:
-		order.emit(func() -> String: return Sounds.play_if_done(Commands.build_granary(state, state.player, province_id), "build_start")))
 	_defend = Style.button("", func() -> void:
 		order.emit(func() -> String: return Sounds.play_if_done(Commands.build_defences(state, state.player, province_id), "build_start")))
 	_storm = Style.button("", func() -> void:
@@ -141,7 +138,7 @@ func _init() -> void:
 		order.emit(func() -> String: return Commands.close_governor(state, state.player, province_id)))
 	_dismiss.tooltip_text = "The household goes back to ordinary life. The building is lost."
 	Style.seal(_found)
-	for button: Button in [_improve, _store, _defend, _found, _stop, _dismiss]:
+	for button: Button in [_improve, _defend, _found, _stop, _dismiss]:
 		_works_buttons.add_child(button)
 	_pages.People.add_child(Style.heading("Cultures"))
 	_pages.People.add_child(_bar)
@@ -156,6 +153,8 @@ func _init() -> void:
 	var ledger := Style.small(Style.button("Graphs of this province", func() -> void: ledger_opened.emit(province_id)))
 	ledger.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	_pages.People.add_child(ledger)
+	_state_works.order.connect(func(action: Callable) -> void: order.emit(action))
+	_pages.Buildings.add_child(_state_works)
 	_pages.Buildings.add_child(_hands)
 	_works.order.connect(func(action: Callable) -> void: order.emit(action))
 	_pages.Buildings.add_child(_works)
@@ -243,6 +242,10 @@ func _show_page() -> void:
 		_health.state = state
 		_health.province_id = province_id
 		_health.refresh()
+	elif _page == "Buildings":
+		_state_works.state = state
+		_state_works.province_id = province_id
+		_state_works.refresh()
 
 
 func show_province(id: String) -> void:
@@ -494,7 +497,6 @@ func _show_realm(province: Province, mine: bool) -> void:
 			_work.text += " Still needs %s." % short
 	_works_buttons.visible = mine
 	_show_harbour(province)
-	_show_granary(province)
 	_show_defences(province)
 	_stop.visible = not project.is_empty()
 	_dismiss.visible = province.has_seat
@@ -535,24 +537,6 @@ func _show_harbour(province: Province) -> void:
 		_improve.tooltip_text += "\nShipbuilding speed %+d%%. A frigate takes %d → %d days." % [roundi((next.shipbuilding / now.shipbuilding - 1.0) * 100.0), roundi(days / now.shipbuilding), roundi(days / next.shipbuilding)]
 
 
-func _show_granary(province: Province) -> void:
-	var levels: Array = state.public_works.granaries
-	var now: Dictionary = levels[province.granary]
-	_granary.text = "Granary: none." if province.granary == 0 else "%s: barns and towns here store food for %d more months." % [now.name, now.months]
-	_store.visible = province.public_work.is_empty() and province.granary + 1 < levels.size()
-	if not _store.visible:
-		return
-	var plan := PublicWorksMechanic.plan(state, province, "granary")
-	var next: Dictionary = levels[province.granary + 1]
-	_store.text = "Build %s (about %s coins)" % [next.name.to_lower(), Style.number(PublicWorksMechanic.price(state, province, plan))]
-	var goods := _goods_text(plan.goods)
-	var town: float = state.food_rules.stores.town_months
-	_store.tooltip_text = "%s, and %s months of labour. Upkeep %d coins a month.\nFood a town keeps in store +%d%%. %d → %d months." % [
-		goods.left(1).to_upper() + goods.substr(1), Style.number(plan.labour), next.upkeep, roundi(((town + next.months) / (town + now.months) - 1.0) * 100.0), int(town + now.months), int(town + next.months)]
-	if next.lost_monthly != now.lost_monthly:
-		_store.tooltip_text += "\nGrain that spoils %+d%%. %.1f%% → %.1f%% a month." % [roundi((next.lost_monthly / now.lost_monthly - 1.0) * 100.0), now.lost_monthly * 100.0, next.lost_monthly * 100.0]
-
-
 func _show_defences(province: Province) -> void:
 	var now := FortMechanic.level(state, province)
 	_defences.text = "Defences: %s. An enemy with enough men needs %d days to occupy this province." % [String(now.name).to_lower(), roundi(BattleMechanic.days_to_take(state, province))]
@@ -576,7 +560,7 @@ func _show_defences(province: Province) -> void:
 		var after: float = days + (next.days - now.days) * time
 		_defend.tooltip_text += "\nTime an enemy needs to occupy this province +%d%%. %d → %d days." % [roundi((after / days - 1.0) * 100.0), roundi(days), roundi(after)]
 	if next.has("garrison"):
-		_defend.tooltip_text += "\nWith soldiers inside, the province cannot be occupied until the fort falls. It holds up to %d companies and food for %d months. The garrison fights at %d times its strength if the enemy storms it." % [next.garrison, next.food_months, next.storm]
+		_defend.tooltip_text += "\nWith soldiers inside, the province cannot be occupied until the fort falls. It holds up to %d companies and food for %d months. The garrison fights at %d times its strength if the enemy storms it." % [next.garrison, int(FortMechanic.food_months(state, province)), next.storm]
 
 
 func _show_storm(province: Province, manned: Array[ArmyUnit]) -> void:

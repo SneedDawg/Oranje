@@ -720,6 +720,7 @@
 	"markets.json": {
 		"centers": "list",
 		"carrying_a_day": "number",
+		"between_centers_a_day": "number",
 		"loading": "number",
 		"dues": "number",
 		"own_centers": "number",
@@ -753,7 +754,11 @@
 			"town": "list",
 			"quarantine": "list",
 			"hospital": "list",
-			"university": "list"
+			"university": "list",
+			"school": "list",
+			"courthouse": "list",
+			"mission": "list",
+			"barracks": "list"
 		},
 		"foreign_post": {
 			"merchants": "number",
@@ -794,7 +799,10 @@
 		"stores": {
 			"barn_months": "number",
 			"town_months": "number",
-			"state_months": "number",
+			"state_buys_below": "number",
+			"state_fills_months": "number",
+			"state_sells_above": "number",
+			"state_starts": "number",
 			"state_keeps_months": "number",
 			"lost_monthly": "number",
 			"fish_most": "number",
@@ -1513,6 +1521,12 @@
 			"terms_chance_monthly": "number",
 			"terms_when_marching": "number",
 			"granary_for_people": "number",
+			"state_works": {
+				"least_people": "number",
+				"scholars": "number",
+				"court_below": "number",
+				"mission_above": "number"
+			},
 			"slavery_banned_control": "number",
 			"slavery_allowed_control": "number",
 			"slavery_banned_people": "number",

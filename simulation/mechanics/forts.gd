@@ -46,8 +46,17 @@ static func men_in(units: Array) -> float:
 	return men
 
 
+static func fort_months(state: GameState) -> float:
+	return rules(state).food_months
+
+
+static func food_months(state: GameState, province: Province) -> float:
+	## How long full stores last. A state granary in the same province makes it longer.
+	return fort_months(state) + state.public_works.granaries[province.granary].fort_months
+
+
 static func food_days(state: GameState, province: Province) -> int:
-	return ceili(province.fort_food * rules(state).food_months * 30.0)
+	return ceili(province.fort_food * food_months(state, province) * 30.0)
 
 
 # --- What can be ordered ---
@@ -159,7 +168,7 @@ static func besiege(state: GameState, province: Province, here: Dictionary, insi
 		WarRecordMechanic.note_siege(state, WarMechanic.between(state, first, holder), province, first, men, holder, men_in(inside))
 	province.siege_by = first
 	province.siege = 0.0
-	province.fort_food = maxf(0.0, province.fort_food - 1.0 / (rules(state).food_months * 30.0))
+	province.fort_food = maxf(0.0, province.fort_food - 1.0 / (food_months(state, province) * 30.0))
 	if province.fort_food <= 0.0:
 		fall(state, province, "Its food ran out.")
 
@@ -185,7 +194,7 @@ static func run_day(state: GameState) -> void:
 	for province: Province in state.provinces.values():
 		if province.defences == top and province.siege_by == "" and province.fort_food < 1.0:
 			## Out of the store of the province, for a full garrison.
-			var needed: float = refill * rules(state).food_months * rules(state).garrison * state.rules.armies.men
+			var needed: float = refill * food_months(state, province) * rules(state).garrison * state.rules.armies.men
 			province.fort_food = minf(1.0, province.fort_food + refill * FoodMechanic.take(state, province, needed, false) / needed)
 	for unit: ArmyUnit in state.units.values():
 		if unit.garrison:
