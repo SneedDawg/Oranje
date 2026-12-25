@@ -110,6 +110,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `castes.json` | Names of the castes between distant peoples |
 | `portraits.json` | What each character of a gene code means, and the colours used to paint portraits |
 | `provinces.json` | Owner, area, neighbours, job places, starting pops, and what the map shows |
+| `province_names.json` | What a province is called when a nation of another people owns it. The other names are in `provinces.json` |
 | `areas.json`, `regions.json` | Areas are a few provinces that belong together. Regions are groups of areas, named on the map from far away |
 | `countries.json` | Countries, their starting laws, and which one you play |
 | `roads.json` | The roads at the start of a game |

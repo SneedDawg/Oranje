@@ -2752,6 +2752,22 @@ func test_a_saved_game_goes_on_exactly_as_before() -> void:
 	_check(var_to_bytes(SaveGame.pack(state)) == var_to_bytes(SaveGame.pack(loaded)), "the loaded game went another way")
 
 
+func test_provinces_take_the_names_of_their_owners_people() -> void:
+	var state := _whole_world()
+	var place: Province = state.provinces.kongshavn
+	state.place_names = {"kongshavn": {"tamrin": "Kingshaven", "sunward": "Puerto Real", "old_world": "Havn"}}
+	var usual := place.base_name
+	for case: Array in [["merrow", "Kingshaven"], ["new_armance", "Puerto Real"], ["verhaven", "Havn"], ["vesh", usual], ["", usual], ["merrow", "Kingshaven"]]:
+		state.give_province(place, case[0])
+		_check(place.name == case[1], "owned by \"%s\" it was called %s" % [case[0], place.name])
+	StandingMechanic.make_primary(state, state.countries.merrow, "haverin")
+	_check(place.name == "Havn", "a new primary people kept the old name")
+	var loaded := _whole_world()
+	loaded.place_names = state.place_names
+	_check(SaveGame.unpack(bytes_to_var(var_to_bytes(SaveGame.pack(state))), loaded) == "", "the save could not be used")
+	_check(loaded.provinces.kongshavn.name == "Havn", "the name was lost in the save")
+
+
 # --- Claims on land without a state ---
 
 func _claim(state: GameState, terms: String, how: String) -> Dictionary:
