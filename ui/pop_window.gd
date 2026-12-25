@@ -166,6 +166,7 @@ func _show_about(pop: Pop) -> void:
 			["What moves them", PopText.mood(state, pop)],
 			["Property and debt", PopText.ownership(state, pop)],
 			["Ancestry and looks", "Ancestry: " + Ancestry.words(state, pop.ancestry) + "\nGenes: " + PopText.look(state, pop) + "\n" + BodyMechanic.describe(state, pop)],
+			["How their looks differ", Looks.describe(state, pop)],
 			["Way of life", PopText.way(state, pop)]]:
 		if part[1] != "":
 			_about.add_child(Style.heading(part[0]))

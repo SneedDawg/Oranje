@@ -199,7 +199,7 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 		if people.size() < 2:
 			continue
 		var all := province.population()
-		for pop in province.pops:
+		for pop: Pop in province.pops.duplicate():
 			if CharterMechanic.keeps_ways(state, province.owner, pop.culture):
 				continue
 			var pulls := {}
@@ -213,11 +213,12 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 				pull *= state.faith_rules.faiths[faith].converts * (rules.from_related if closeness(state, faith, pop.faith) > 0.0 else 1.0)
 				pulls[faith] = pull
 				sum += pull
-			if state.rng.randf() >= sum * rules.yearly / 12.0:
+			var going := Portions.how_many(state, pop, sum * rules.yearly / 12.0)
+			if going <= 0.0:
 				continue
 			var pick := state.rng.randf() * sum
 			for faith: String in pulls:
 				pick -= pulls[faith]
 				if pick <= 0.0:
-					pop.faith = faith
+					Portions.take(state, pop, going).faith = faith
 					break

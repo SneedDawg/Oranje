@@ -1,7 +1,7 @@
 {
   "_help": "Rates marked yearly are divided by 12 each month. 0.03 means 3%.",
   "start": {"year": 1650, "month": 1, "day": 1, "seed": 1, "stocks_are_for_people": 21600},
-  "pops": {"normal_size": 100, "split_above": 150, "merge_below": 50},
+  "pops": {"_help": "normal_size: the size of a new pop, and how many people one workshop or field place takes. fewest_move: the fewest people who move, change work, class, people or faith together. fewest_new_work: the fewest who start a line of work that none of their people does in the province yet. newcomer_months: how long arrivals stay a pop of their own. militancy_apart: pops whose militancy differs by more stay apart. look_leads_by: how far another look must lead before the portrait changes.", "normal_size": 100, "fewest_move": 20, "fewest_new_work": 50, "newcomer_months": 12, "militancy_apart": 3.0, "look_leads_by": 0.05},
   "births_and_deaths": {"births_yearly": 0.031, "births_change_with_living_standard": 0.03, "deaths_yearly": 0.027, "hunger_deaths_yearly": 0.24, "jobless_deaths_yearly": 0.015},
   "disease": {"chance_yearly": 0.015, "extra_chance_when_crowded": 0.03, "spread_chance_monthly": 0.02, "months": 3, "kills_min": 0.04, "kills_max": 0.1, "immunity_months": 24},
   "harvest": {"month": 9, "rolls": [{"name": "failed", "multiplier": 0.65, "chance": 0.07}, {"name": "poor", "multiplier": 0.85, "chance": 0.2}, {"name": "normal", "multiplier": 1.0, "chance": 0.48}, {"name": "good", "multiplier": 1.1, "chance": 0.25}]},

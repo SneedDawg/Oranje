@@ -132,10 +132,12 @@ static func run(state: GameState) -> void:
 				if pop.owner != 0 or pop.governs or pop.revolt != 0:
 					continue
 				var here := entry(state, country.id, pop.culture)
-				if not here.has("leave_yearly") or state.rng.randf() >= here.leave_yearly / 12.0:
+				if not here.has("leave_yearly"):
 					continue
-				var people := pop.size
-				if EffectMechanic.send_away(state, country, pop, true):
+				var people := Portions.how_many(state, pop, here.leave_yearly / 12.0)
+				if people <= 0.0:
+					continue
+				if EffectMechanic.send_away(state, country, Portions.take(state, pop, people, true), true):
 					seized += people * here.seized
 		if seized > 0.0:
 			country.note_money("Seized property", seized)

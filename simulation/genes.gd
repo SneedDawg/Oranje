@@ -82,20 +82,6 @@ static func with_customs_of(state: GameState, body: String, customs: String) -> 
 	return result
 
 
-static func most_common(codes: Array[String]) -> String:
-	## The typical code of a group: the most frequent character in each place.
-	var result := ""
-	for i in codes[0].length():
-		var counts := {}
-		var best := codes[0][i]
-		for code in codes:
-			counts[code[i]] = counts.get(code[i], 0) + 1
-			if counts[code[i]] > counts.get(best, 0):
-				best = code[i]
-		result += best
-	return result
-
-
 static func cloth_color(state: GameState, genes: String) -> String:
 	for i in state.gene_slots.size():
 		if state.gene_slots[i].kind == "ring":

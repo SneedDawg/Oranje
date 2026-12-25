@@ -1,6 +1,6 @@
 class_name AssimilationMechanic
 extends RefCounted
-## A pop may adopt the culture that surrounds it. It mostly notices its own class, so
+## Part of a pop may adopt the culture that surrounds it. It mostly notices its own class, so
 ## foreign gentry can live among native farmers for generations without changing.
 ## Its customs change and its body does not. Pops of distant ancestry are hardly ever taken in.
 
@@ -22,10 +22,14 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 			if noticed[pop.pop_class].pulls[pop.culture] >= noticed[pop.pop_class].most:
 				continue   ## Its own people are the strongest here.
 			var pull := strongest_pull(state, pop, noticed[pop.pop_class])
-			if pull.culture != "" and state.rng.randf() < monthly_chance(state, pop, pull.lead, pull.closeness):
-				changes[pop] = pull.culture
-		for pop: Pop in changes:
-			pop.culture = changes[pop]
+			if pull.culture == "":
+				continue
+			var going := Portions.how_many(state, pop, monthly_chance(state, pop, pull.lead, pull.closeness))
+			if going > 0.0:
+				changes[pop] = [pull.culture, going]
+		for whole: Pop in changes:
+			var pop := Portions.take(state, whole, changes[whole][1])
+			pop.culture = changes[whole][0]
 			pop.ancestry = Ancestry.of_culture(state, pop.culture).duplicate()
 			pop.genes = Genes.with_customs_of(state, pop.genes, state.cultures[pop.culture].genes)
 

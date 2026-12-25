@@ -53,20 +53,25 @@ static func run(state: GameState) -> void:
 
 static func _pass_on(state: GameState, province: Province, shares: Dictionary) -> void:
 	var learning: Dictionary = state.ways.learning
-	for pop in province.pops:
+	for pop: Pop in province.pops.duplicate():
 		if pop.owner != 0 or pop.revolt != 0:
 			continue
 		if pop.way == "":
 			for way: String in shares:
 				var entry := rules(state, way)
-				if pop.pop_class in entry.classes and state.rng.randf() < learning.learn_yearly * entry.catches * shares[way] / 12.0:
-					pop.way = way
-					_tell_learned(state, province, pop)
+				if not pop.pop_class in entry.classes:
+					continue
+				var going := Portions.how_many(state, pop, learning.learn_yearly * entry.catches * shares[way] / 12.0)
+				if going > 0.0:
+					var part := Portions.take(state, pop, going)
+					part.way = way
+					_tell_learned(state, province, part)
 					break
 		elif shares.get(pop.way, 0.0) < learning.rare_below and not CharterMechanic.keeps_ways(state, province.owner, pop.culture):
 			var own: bool = state.cultures[pop.culture].get("way", "") == pop.way
-			if state.rng.randf() < (learning.own_forget_yearly if own else learning.forget_yearly) / 12.0:
-				pop.way = ""
+			var going := Portions.how_many(state, pop, (learning.own_forget_yearly if own else learning.forget_yearly) / 12.0)
+			if going > 0.0:
+				Portions.take(state, pop, going).way = ""
 
 
 static func _tell_learned(state: GameState, province: Province, pop: Pop) -> void:

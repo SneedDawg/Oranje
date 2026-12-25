@@ -1,6 +1,6 @@
 class_name Pop
 extends RefCounted
-## About 100 people who share one culture, one class and one province.
+## People who share one culture, faith, class, job and province. It can be any size.
 ## A pop serving in an army is the same object with "unit" set.
 
 const MONTHS_REMEMBERED := 25
@@ -8,6 +8,7 @@ const MONTHS_REMEMBERED := 25
 var id: int
 var culture: String
 var genes: String          ## Code for its portrait. Assimilation changes the customs in it, never the body.
+var looks := {}            ## Where its people look different: place in the code -> character -> share. See Looks.
 var ancestry := {}         ## Where its forebears came from, in eighths. See Ancestry.
 var faith := ""             ## What it believes. See FaithMechanic.
 var pop_class: String
@@ -53,6 +54,12 @@ func absorb(other: Pop, people: float) -> void:
 	months_behind = maxi(months_behind, other.months_behind) if debt > 0.0 else 0
 	growth = (growth * size + other.growth * people) / total
 	used_to = (used_to * size + other.used_to * people) / total
+	income = (income * size + other.income * people) / total
+	usual_income = (usual_income * size + other.usual_income * people) / total
+	living_standard = (living_standard * size + other.living_standard * people) / total
+	food = (food * size + other.food * people) / total
+	crew_share = (crew_share * size + other.crew_share * people) / total
+	months_here = roundi((months_here * size + other.months_here * people) / total)
 	size = total
 	other.size -= people
 
@@ -66,11 +73,13 @@ func split_off(people: float, twin: Pop) -> void:
 		past[i] *= 1.0 - share
 	size -= people
 	twin.size = people
+	twin.looks = looks.duplicate(true)
 	twin.ancestry = ancestry.duplicate()
 	twin.faith = faith
 	twin.job = job
 	twin.owner = owner
 	twin.income = income
+	twin.crew_share = crew_share
 	twin.usual_income = usual_income
 	twin.savings = savings
 	twin.living_standard = living_standard
@@ -115,7 +124,7 @@ func _add_past(other: Pop, share: float) -> void:
 
 
 func matches(other: Pop) -> bool:
-	## Small pops of one people and class can join up. The larger one's looks remain.
+	## People of one kind, whatever their work. They can serve in one unit.
 	return culture == other.culture and pop_class == other.pop_class \
 		and province == other.province and owner == other.owner and governs == other.governs and revolt == other.revolt and settles == other.settles \
 		and faith == other.faith and way == other.way and came_from == other.came_from and unit == 0 and other.unit == 0
