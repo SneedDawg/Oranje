@@ -668,15 +668,31 @@
     "quinta_marca": {
       "called": "the Fifth March",
       "government": "A captain, chosen each year at the Muster by every householder who arrives with a horse. The roll is still called in the name of the crown of Castara, which has not answered since 1523.",
-      "story": "There was never a first, second, third or fourth march. The first captain misheard the Nahuri name for the place, and the clerks in Castara filed what he wrote. When the colony fell in 1524 its captain was asked to surrender by a messenger who could not find the way, so the fort was never on the list of forts that did. The garrison waited for a fleet, ate its mules, and then began trading horses to the Nahuri for meat and wool. Trade became marriage. The Muster was once an inspection. Since 1571 it is held in spring as the Nahuri hold theirs in autumn, with everyone talking. The silver that Castara came for is in the hills an hour from the gate. It was found in 1588, and the Muster voted not to write home about it.",
+      "story": "Quinta Marca is the fifth town to carry the garrison's roll. The first march was planted on a marsh by the landing beach and lost to fever. The second was burned by the people whose fields it stood on. The third was washed away in one night when a river moved. The fourth fell down in an earthquake, on a feast day, with everyone safely outside. Each time the survivors loaded the church bell on a cart, walked on and raised the number by one. When the colony fell in 1524, the order to surrender was sent to the fourth town and found only rubble. The garrison at the fifth waited for a fleet, ate its mules, and then began trading horses to the Nahuri for meat and wool. Trade became marriage. The Muster was once an inspection. Since 1571 it is held in spring as the Nahuri hold theirs in autumn, with everyone talking. Every few years somebody proposes a sixth march, and is asked to carry the bell.",
       "timeline": [
         {
-          "year": 1509,
-          "text": "Forty soldiers and a friar build a fort on the southern plain. The Nahuri word for the place sounds to them like Quinta Marca, the Fifth March, and it is entered as such."
+          "year": 1496,
+          "text": "Forty soldiers and a friar build Prima Marca, the First March, on a marsh beside the landing beach. Fever empties it in two summers."
+        },
+        {
+          "year": 1498,
+          "text": "The Second March is built inland, on somebody's maize fields. Their owners burn it after the harvest."
+        },
+        {
+          "year": 1503,
+          "text": "The Third March is built beside a river, for safety. The river moves."
+        },
+        {
+          "year": 1511,
+          "text": "The Fourth March, in the foothills, falls in an earthquake on the feast of its patron saint. The bell survives again."
+        },
+        {
+          "year": 1512,
+          "text": "The garrison stops on the open plain, far from marshes, rivers and hills, and founds Quinta Marca."
         },
         {
           "year": 1524,
-          "text": "The colony surrenders to Vesh. Quinta Marca is not told."
+          "text": "The colony surrenders to Vesh. The order reaches the ruins of the Fourth March and goes no further."
         },
         {
           "year": 1531,
@@ -691,10 +707,6 @@
           "text": "The captain dies without an heir. The garrison sends riders to watch the first autumn meeting at Nahura, and elects the next one."
         },
         {
-          "year": 1588,
-          "text": "Silver is found in the hills. The Muster votes to tell nobody."
-        },
-        {
           "year": 1612,
           "text": "The roll gains a column for Quinturi, after a clerk refuses to write the same children down twice."
         },
@@ -707,7 +719,7 @@
         "nahuri": "Our grandmothers' people. They forgive us once a year, in autumn.",
         "vesh": "They beat Castara. They have not beaten us, and we have not raised it.",
         "upper_storehouses": "They count beans as we once counted soldiers.",
-        "verhaven": "They asked what is in the hills. We said weather."
+        "verhaven": "They asked if we would move closer to the sea. We showed them the bell and explained."
       }
     }
   }
