@@ -161,7 +161,7 @@ static func join(state: GameState, pop: Pop) -> void:
 	if pop.size >= group * 1.5:
 		newcomers = state.add_pop(pop.culture, pop.genes, pop.pop_class, pop.province, 0.0)
 		pop.split_off(group, newcomers)
-	newcomers.pop_class = CLASS
+	ExpectationMechanic.change_class(state, newcomers, CLASS)
 	newcomers.job = ""
 	newcomers.literacy = 1.0
 

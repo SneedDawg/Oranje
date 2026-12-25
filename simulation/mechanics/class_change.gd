@@ -27,7 +27,7 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 			var openness: float = state.countries[province.owner].effect("become_" + best) * state.countries[province.owner].effect("change_class")
 			if state.classes[best].rank > state.classes[pop.pop_class].rank:
 				openness *= state.countries[province.owner].effect("rise_" + pop.pop_class)
-			var chance: float = openness * min(rules.max_chance_yearly, rules.chance_yearly * best_gap) / 12.0
+			var chance: float = openness * min(rules.max_chance_yearly, rules.chance_yearly * best_gap) / 12.0 * ExpectationMechanic.keenness(state, pop)
 			if best == ClerisyMechanic.CLASS:
 				if state.rng.randf() < chance * pop.size / state.rules.pops.normal_size * LiteracyMechanic.can_join_clerisy(state, pop):
 					joining.append(pop)
@@ -36,7 +36,7 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 			var people := Portions.how_many(state, pop, chance)
 			if people > 0.0:
 				var part := Portions.take(state, pop, people)
-				part.pop_class = best
+				ExpectationMechanic.change_class(state, part, best)
 				part.job = ""
 		for pop in joining:
 			ClerisyMechanic.join(state, pop)

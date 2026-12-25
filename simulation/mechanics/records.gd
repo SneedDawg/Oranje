@@ -115,11 +115,12 @@ static func _total(groups: Dictionary) -> float:
 
 
 static func _describe(state: GameState, pops: Array[Pop], living_by_class: bool) -> Dictionary:
-	var values := {"people": 0.0, "living": 0.0, "food": 0.0, "militancy": 0.0, "consciousness": 0.0, "height": 0.0}
+	var values := {"people": 0.0, "living": 0.0, "expected": 0.0, "food": 0.0, "militancy": 0.0, "consciousness": 0.0, "height": 0.0}
 	var living := {}
 	for pop in pops:
 		values.people += pop.size
 		values.living += pop.living_standard * pop.size
+		values.expected += pop.expected * pop.size
 		values.food += pop.food * pop.size
 		values.militancy += pop.militancy * pop.size
 		values.consciousness += pop.consciousness * pop.size
@@ -127,7 +128,7 @@ static func _describe(state: GameState, pops: Array[Pop], living_by_class: bool)
 		for series: String in ["class/" + pop.pop_class, "culture/" + pop.culture]:
 			values[series] = values.get(series, 0.0) + pop.size
 		living[pop.pop_class] = living.get(pop.pop_class, 0.0) + pop.living_standard * pop.size
-	for series: String in ["living", "food", "militancy", "consciousness", "height"]:
+	for series: String in ["living", "expected", "food", "militancy", "consciousness", "height"]:
 		values[series] /= maxf(values.people, 1.0)
 	if living_by_class:
 		for pop_class: String in living:

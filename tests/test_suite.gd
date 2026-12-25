@@ -1940,6 +1940,30 @@ func test_cheap_goods_sell_more_and_make_life_better() -> void:
 	_close(MarketMechanic.money_for_comforts(state, pop, needed, needed), 0.0, "comforts of a poor pop")
 
 
+func test_people_get_half_used_to_a_good_life() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	country.estates.clear()   ## Nobody to compare with.
+	var pop: Pop = state.provinces.aldermoor.pops.filter(func(one: Pop) -> bool: return one.pop_class == "farmers")[0]
+	pop.living_standard = 1.4
+	pop.expected = 0.9
+	_check(ExpectationMechanic.militancy(state, pop) < -1.4, "a better life calms nobody")
+	for month in 240:
+		ExpectationMechanic.run_pop(state, country, pop)
+	_close(pop.expected, 1.08, "expected after 20 good years", 0.01)
+	_check(ExpectationMechanic.militancy(state, pop) < -0.8, "wealth lost all of its calm")
+	pop.living_standard = 1.0
+	_check(ExpectationMechanic.militancy(state, pop) > 0.3 and ExpectationMechanic.keenness(state, pop) > 1.1, "nobody minds the loss")
+	for month in 120:
+		ExpectationMechanic.run_pop(state, country, pop)
+	_check(ExpectationMechanic.militancy(state, pop) < 0.0, "still angry after ten years")
+	pop.pop_class = "gentry"
+	pop.living_standard = 0.9
+	pop.expected = 0.9
+	ExpectationMechanic.change_class(state, pop, "merchants")
+	_check(pop.expected > 1.8 and pop.expected < 2.3, "a fallen gentleman expects %.2f" % pop.expected)
+
+
 func test_factories_let_made_goods_get_cheaper() -> void:
 	var state := _new_game()
 	var market := state.market_at(state.provinces.port_merrow)
@@ -2400,7 +2424,7 @@ func test_the_largest_cause_picks_the_kind_of_revolt() -> void:
 		pop.militancy = 9.0
 		pop.food = 1.0
 		pop.living_standard = 1.0
-		pop.used_to = 1.0
+		pop.expected = 0.9
 	_check(RevoltMechanic.main_cause(state, PoliticsMechanic.context(state, "merrow"), home) == "religious", "faith did not weigh most")
 	var revolt := RevoltMechanic.begin(state, home, "religious")
 	_check(revolt.demand.get("law", "") == "free", "they want %s" % revolt.demand)

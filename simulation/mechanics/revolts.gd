@@ -562,11 +562,11 @@ static func _no_say(state: GameState, rebels: Array[Pop]) -> float:
 
 
 static func _want(state: GameState, rebels: Array[Pop]) -> float:
-	## Average militancy from hunger and poverty.
+	## Average militancy from hunger and from living worse than they expect.
 	var rules: Dictionary = state.rules.unrest
 	var sum := 0.0
 	for pop in rebels:
-		sum += (maxf(0.0, rules.poor_below - pop.living_standard) * rules.poverty + (1.0 - pop.food) * rules.hunger) * pop.size
+		sum += (maxf(0.0, ExpectationMechanic.militancy(state, pop)) + (1.0 - pop.food) * rules.hunger) * pop.size
 	return sum / maxf(people_in(rebels), 1.0)
 
 

@@ -187,7 +187,7 @@ static func _free_children_grow_up(state: GameState, province: Province) -> void
 			var pop := state.add_pop(culture, Genes.vary(state, state.cultures[culture].genes, state.cultures[culture].get("varies", {})), "farmers", province.id, province.born_free[culture])
 			pop.faith = faith
 			pop.living_standard = 0.8
-			pop.used_to = 0.8
+			pop.expected = ExpectationMechanic.from_living(state, pop.living_standard)
 			province.born_free.erase(culture)
 
 
