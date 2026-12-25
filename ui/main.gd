@@ -331,6 +331,9 @@ func _show_problems(problems: Array[String]) -> void:
 
 func _connect_panels() -> void:
 	_map.province_clicked.connect(func(id: String) -> void:
+		if _nations.clients.picking and _tabs.get_current_tab_control() == _nations.get_parent():
+			_nations.clients.toggle(id)
+			return
 		_select_province(id)
 		_open(_province_panel))
 	_map.tile_clicked.connect(func(tile: String) -> void:
@@ -355,6 +358,10 @@ func _connect_panels() -> void:
 	_nations.country_chosen.connect(func(country: String) -> void:
 		if not state.countries[country].provinces.is_empty():
 			_map.look_at_province(state.countries[country].provinces[0].id))
+	_nations.clients.land_changed.connect(func() -> void:
+		_map.marked = _nations.clients.marked
+		_map.refresh())
+	_nations.clients.place_wanted.connect(func(id: String) -> void: _map.look_at_province(id))
 	_nations.history_wanted.connect(func(country: String) -> void:
 		_encyclopedia.show_nation(country)
 		_open(_encyclopedia))

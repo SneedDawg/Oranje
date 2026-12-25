@@ -39,6 +39,11 @@ static func targets_of(state: GameState, country: Country, extra_seat := "") -> 
 		var days := Travel.days_from(state, seat)
 		for id: String in days:
 			targets[id] = clampf(strength - loss(state, country, days[id]), targets[id], 1.0)
+	var garrisoned: float = ClientMechanic.type_of(state, country.id).get("garrison_control", 0.0)
+	if garrisoned > 0.0:
+		for province in country.provinces:
+			if RevoltMechanic.soldiers_in(state, province) >= ArmyMechanic.LEAST_GARRISON:
+				targets[province.id] = maxf(targets[province.id], garrisoned)
 	if not country.charters.is_empty():
 		for province in country.provinces:
 			targets[province.id] = maxf(targets[province.id] + CharterMechanic.control(state, province), state.public_works.control.lowest)

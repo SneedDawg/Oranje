@@ -91,6 +91,8 @@ var settlement_province := ""   ## Empty when no settlement is being paid for.
 
 var trust := 0.0                ## How native peoples beyond the border see it, in points of welcome. See SettlingMechanic.
 var settled := {}               ## People who settled new land in about the last 12 months: {home, beyond}.
+var founding := {}              ## How it was made during play, or empty for a nation from countries.json. See ClientMechanic.
+var last_client := -100000      ## Month a computer ruler last made a client.
 var last_quarrel := -100000      ## Month it last decided a quarrel between settlers and natives.
 var last_claim := -100000        ## Month its last claim on stateless land ended. See ClaimMechanic.
 var event := {}                 ## A choice waiting for an answer, or empty. See ConditionMechanic for what a scope holds.
@@ -117,6 +119,22 @@ func tax_on(estate: String) -> float:
 func effect(what: String) -> float:
 	## What a rule should multiply by because of the estates. Usually 1.
 	return maxf(0.1, 1.0 + effects.get(what, 0.0))
+
+
+func claims_reset() -> void:
+	## Forgets the orders of a nation that fell, before it is restored.
+	rally_points.clear()
+	embargoes.clear()
+	export_bans.clear()
+	exceptions.clear()
+	charters.clear()
+	resettling.clear()
+	petition = {}
+	event = {}
+	urgent.clear()
+	sparks.clear()
+	budget = {}
+	settlement_province = ""
 
 
 static func no_movement() -> Dictionary:

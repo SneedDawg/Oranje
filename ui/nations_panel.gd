@@ -18,6 +18,7 @@ var _hospital_facts := Style.wrapped("", Style.TEXT)
 var _gift := Style.button("", func() -> void: order.emit(func() -> String: return Commands.give_to_hospital(state, state.player)))
 var _war := WarPanel.new()
 var _diplomacy := DiplomacyPanel.new()
+var clients := ClientPanel.new()   ## Only for your own nation.
 var _facts := GridContainer.new()
 var _moves := Style.wrapped("", Style.TEXT)
 var _news := Style.wrapped("", Style.TEXT)
@@ -38,6 +39,8 @@ func _init() -> void:
 		selected = country
 		country_chosen.emit(country)
 		refresh.call_deferred())
+	add_child(clients)
+	clients.order.connect(func(action: Callable) -> void: order.emit(action))
 	add_child(_war)
 	_war.order.connect(func(action: Callable) -> void: order.emit(action))
 	add_child(_hospital)
@@ -54,12 +57,20 @@ func _init() -> void:
 
 func setup() -> void:
 	selected = state.player
+	_fill_list()
+
+
+func _fill_list() -> void:
+	## One button for each nation that holds land.
+	Style.clear(_list)
 	for id: String in state.countries:
 		var country: Country = state.countries[id]
+		if country.provinces.is_empty() and id != state.player:
+			continue
 		var button := Style.button(country.name, func() -> void:
 			selected = id
 			country_chosen.emit(id)
-			refresh())
+			refresh.call_deferred())
 		button.icon = swatch(country)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.toggle_mode = true
@@ -77,7 +88,14 @@ static func swatch(country: Country) -> ImageTexture:
 	return ImageTexture.create_from_image(picture)
 
 
+func _listed() -> Array:
+	## The names on the buttons, to notice when a nation is born, falls or is renamed.
+	return _list.get_children().map(func(button: Button) -> String: return button.text)
+
+
 func refresh() -> void:
+	if _listed() != state.countries.values().filter(func(one: Country) -> bool: return not one.provinces.is_empty() or one.id == state.player).map(func(one: Country) -> String: return one.name):
+		_fill_list()
 	for button: Button in _list.get_children():
 		button.set_pressed_no_signal(button.name == selected)
 	var country: Country = state.countries[selected]
@@ -105,6 +123,10 @@ func refresh() -> void:
 	_diplomacy.state = state
 	_diplomacy.country = selected
 	_diplomacy.refresh()
+	clients.state = state
+	clients.visible = selected == state.player
+	if clients.visible:
+		clients.refresh()
 	_war.state = state
 	_war.country = selected
 	_war.refresh()

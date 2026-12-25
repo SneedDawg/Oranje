@@ -174,6 +174,9 @@ func _about(country: Country, issue: Dictionary) -> String:
 			for effect: String in about.effects:
 				text += " %s %+d%%." % [state.estate_rules.effect_words[effect], roundi(about.effects[effect] * 100.0 * sign)]
 			return text
+		"client":
+			var land: Array = issue.plan.provinces.map(func(id: String) -> String: return state.provinces[id].name)
+			return "It would hold %s. %s" % [Chronicle.join_words(land), state.client_rules.types[issue.plan.type].effect]
 		"tariff":
 			return "Tariffs %d%% → %d%%. They stay there until the next meeting." % [roundi(state.rules.tariffs[country.tariff] * 100.0), roundi(state.rules.tariffs[issue.level] * 100.0)]
 		"granary":

@@ -12,11 +12,13 @@ const VERSION := 8   ## Raise it only when older saves can no longer be read.
 ## game is loaded, so changes to the data files also reach saved games.
 const FROM_DATA := {
 	"GameState": ["goods", "jobs", "classes", "rules", "laws", "families", "distances", "homeland", "arrivals",
-		"slave_trade", "sea", "sea_tiles", "areas", "regions", "ports", "sea_ways", "sea_far", "sea_days", "voyages", "land_ways", "open_days", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "diplomacy_rules", "ways", "standing", "events", "decisions", "customs", "hospital_rules", "rulers", "estate_rules", "land_rules", "settling_rules", "assembly_rules", "faith_rules", "revolt_rules", "known_faiths", "clerisy_rules", "institution_rules", "area_provinces", "boats",
+		"slave_trade", "sea", "sea_tiles", "areas", "regions", "ports", "sea_ways", "sea_far", "sea_days", "voyages", "land_ways", "open_days", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "diplomacy_rules", "client_rules", "former_nations", "ways", "standing", "events", "decisions", "customs", "hospital_rules", "rulers", "estate_rules", "land_rules", "settling_rules", "assembly_rules", "faith_rules", "revolt_rules", "known_faiths", "clerisy_rules", "institution_rules", "area_provinces", "boats",
 		"unit_types", "news", "_working_classes", "known_contact"],
 	"Country": ["name", "map_name", "style", "ruler", "color"],
 	"Province": ["name", "description", "fertility", "neighbours", "number", "area", "center", "worth", "known_for", "ground"],
 }
+## A nation made during play is in no data file, so these are saved for it.
+const IDENTITY := ["name", "map_name", "style", "ruler", "color"]
 ## What holds other objects. These are packed and unpacked by name below.
 const BY_HAND := {
 	"GameState": ["calendar", "countries", "provinces", "units", "revolts", "rng", "cultures"],
@@ -128,6 +130,10 @@ static func pack(state: GameState) -> Dictionary:
 	for country: Country in state.countries.values():
 		saved.countries[country.id] = {"country": _values(country), "market": _values(country.market),
 			"provinces": country.provinces.map(func(province: Province) -> String: return province.id)}
+		if not country.founding.is_empty():
+			saved.countries[country.id].identity = {}
+			for what: String in IDENTITY:
+				saved.countries[country.id].identity[what] = country.get(what)
 	for province: Province in state.provinces.values():
 		saved.provinces[province.id] = {"province": _values(province), "pops": province.pops.map(_values)}
 	for unit: ArmyUnit in state.units.values():
@@ -141,8 +147,20 @@ static func unpack(saved: Dictionary, state: GameState) -> String:
 	## Turns a new game into the saved one. Returns why it cannot, or "".
 	if not _same_keys(saved.provinces, state.provinces):
 		return "the list of provinces has changed."
-	if not _same_keys(saved.countries, state.countries):
+	if not saved.countries.has_all(state.countries.keys()):
 		return "the list of countries has changed."
+	for id: String in saved.countries:
+		var identity: Dictionary = saved.countries[id].get("identity", {})
+		if identity.is_empty():
+			if not state.countries.has(id):
+				return "the list of countries has changed."
+			continue
+		if not state.countries.has(id):   ## Made during play.
+			state.countries[id] = Country.new()
+			state.countries[id].id = id
+			state.countries[id].market.setup(state.goods)
+		for what: String in identity:
+			state.countries[id].set(what, identity[what])
 	_restore(state, saved.world)
 	_restore(state.calendar, saved.calendar)
 	state.rng.seed = saved.random[0]

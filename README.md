@@ -126,6 +126,8 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `slave_trade.json` | The price, credit and deaths in the trade in captives, and which peoples are sold |
 | `units.json` | Kinds of army unit, what they cost and what they carry |
 | `diplomacy.json` | Standing, trust, agreements, gifts and threats, and how computer nations choose |
+| `clients.json` | Types of client state, their price, and when computer nations make them |
+| `former_nations.json` | Nations of the past that can be restored as clients |
 | `war.json` | Battles, frigates, occupation, war score and peace |
 | `sea_tiles.json` | The tiles of the sea: names, neighbours and coasts. Names can be changed freely |
 | `sea.json` | Distances between coasts. Measured from the map, not meant for editing by hand |
@@ -267,10 +269,23 @@ All the numbers are in `diplomacy.json`. Open the **Nations** tab and choose a n
 - **Protectorate:** you defend it and decide its wars and alliances. It pays 5% of its taxes. You must be twice as strong.
 - **Tributary:** it pays 10% of its taxes and runs itself. You must be 1.5 times as strong. Either kind comes from an offer or a peace, and tribute also from a threat.
 - **Liberty Desire** runs from 0 to 100 for each subject. Consciousness, militancy, tribute, bad standing and its own strength raise it. At 50 it pays half its tribute and stays out of your wars. At 75 a tributary stops paying and a protectorate demands its freedom. Refusing means war. The numbers are under `liberty`, and the code is in `subjects.gd`.
+- **Client states** are subjects too. See below.
 - **Trade:** commercial treaty, sole buyer, joint embargo, customs union and subsidy.
 - **Single actions:** gift, threat, buying a province, giving up a claim and mediating in a war.
 - **Answers** add up reasons, and the panel shows each with its points before you ask.
 - **Computer nations** take at most one step a year. They seek an ally when a stronger neighbour frightens them. Each may also see one nation of similar strength as its rival, which lowers standing between them by 25 (`rivals`). They do not send threats or gifts, buy land or mediate.
+
+### Client states
+
+A client is a nation you make out of your own provinces. Open the **Nations** tab on your own nation, press **Create a client** and click provinces on the map. Everything is in `clients.json` and the code is in `simulation/mechanics/clients.gd`.
+
+- **Origin:** a **restored nation** once ruled the land and its people are still the majority in its capital. A **new nation** belongs to a people that never had one. Any other land makes an **administrative unit**. Restored and new nations calm their people and want their freedom more.
+- **Former nations** are in `former_nations.json`: name, areas, people, the year it ended and a text for the encyclopedia. A new entry needs no code. Nations that fall during play can be restored as well.
+- **Types:** vassal, march, colony and military administration. Each sets its tribute, its government and the land it needs. A new type that uses the same keys needs no code.
+- **Price:** 500 coins for each 1,000 people. The client also gets a share of your treasury, stores and laws, and the soldiers who stand there. Where there is an assembly, it votes on the plan first.
+- **Later:** a client can change type after 10 years. Its land can be taken back in peace after 30 years while its Liberty Desire is below 25. Earlier means war. Each client after the third adds 5 Liberty Desire to all of them.
+- **Computer nations** make one from land they have held at less than 20% control for five years. The type each prefers is `client` in `rulers.json`.
+- A subject cannot have clients of its own yet.
 
 ### Armies
 

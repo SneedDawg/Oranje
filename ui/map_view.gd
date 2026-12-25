@@ -21,6 +21,7 @@ const SEA_LANE := Color("1f4e79")
 const ROADS_FROM := 1.1
 const ROAD_WIDTHS := [0.7, 1.0, 1.4]   ## In map units, by level.
 const ROAD_COLOR := Color("ddcfa9")
+const MARKED := Color("f2c230")   ## Land the player is choosing.
 const HEIGHT_STEPS := 30.0    ## Steps of map/height.png in one map unit.
 const INK := Color("26201f")
 const PAPER := Color(0.98, 0.97, 0.92, 0.85)
@@ -30,6 +31,7 @@ enum { NO_COLOR, NATIVE, SOLID, MEASURE }   ## How the shader paints a province.
 var state: GameState
 var mode := "Nations"
 var institution := "print_culture"   ## The one that the Institutions map shows.
+var marked := {}   ## Province id -> true: land the player is choosing. See ClientPanel.
 var selected_province := ""
 var selected_tile := ""
 var selected_unit := 0
@@ -414,6 +416,9 @@ func _paint_provinces() -> void:
 			"Population":
 				## Each step doubles the people, so thinly settled land still shows differences.
 				color = Color("e9e3cf").lerp(Color("8c2f1f"), clampf(log(maxf(province.population(), 50.0) / 50.0) / log(200.0), 0.0, 1.0))
+		if marked.has(province.id):
+			color = MARKED
+			style = SOLID
 		_colors.set_pixelv(_place_in_list(province.number, 0), color)
 		var area: int = _area_numbers[province.area]
 		_colors.set_pixelv(_place_in_list(province.number, 1), Color8(owners.find(province.owner) + 1,

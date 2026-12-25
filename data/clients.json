@@ -1,0 +1,42 @@
+{
+  "_help": "Client states: nations that a country makes out of its own land and keeps as subjects. The code is in simulation/mechanics/clients.gd. Former nations that can be restored are in former_nations.json.",
+  "rules_help": "price_per_1000: coins for each 1,000 people of the new nation. least_people: fewer than this cannot form one. years_remembered: how long a people remembers a nation it lost. majority: share of the people in its capital that a restored or new nation needs. change_years: how long a client keeps its type before it can be changed again. take_back_years and take_back_below: years as a client and the Liberty Desire at which its land can be taken back in peace. free: clients that do not disturb each other. each_more: Liberty Desire of every client for each one above that. growth and growth_most: Liberty Desire of a type with \"grows\", for each doubling of its people, and the most that can add. warned_months: how long before a type ends the overlord is told. most_nations: no more can be made once so many hold land. The map can show 254.",
+  "rules": {"price_per_1000": 500, "least_people": 100, "years_remembered": 300, "majority": 0.5, "change_years": 10, "take_back_years": 30, "take_back_below": 25, "free": 3, "each_more": 5, "growth": 15, "growth_most": 30, "warned_months": 12, "most_nations": 200},
+  "origins_help": "Where a client comes from. restored: it once ruled this land. new: its people never had a nation. unit: a part of your country with a government of its own. militancy: added to its own people when it is made. liberty: added to its Liberty Desire for good. words: what the interface calls it.",
+  "origins": {
+    "restored": {"name": "Restored nation", "militancy": -2, "liberty": 10, "words": "It ruled this land once"},
+    "new": {"name": "New nation", "militancy": -1, "liberty": 5, "words": "Its people have a nation for the first time"},
+    "unit": {"name": "Administrative unit", "militancy": 0, "liberty": 0, "words": "Part of your country"}
+  },
+  "rulers_help": "How computer nations make clients. weak_below: control under which they find a province hard to hold. weak_years: how long before they give it up to a client. most: clients one nation makes. rest_years: between two of them. least_people: they do not bother with fewer. most_provinces: in one client. treasury_left: months of spending they keep after paying. most_nations: they make none once so many nations hold land. The type each prefers is \"client\" in rulers.json.",
+  "rulers": {"weak_below": 0.2, "weak_years": 5, "most": 3, "rest_years": 10, "least_people": 500, "most_provinces": 10, "treasury_left": 3, "most_nations": 45},
+  "types_help": "Each type is also an agreement, like those in diplomacy.json. words: follows 'is now'. effect: what the player reads. title: the name of a client whose people have no name of their own, where {place} is its land. tribute: share of its taxes. tariff: share of the usual tariff between the two. ruler: how the computer runs it, from rulers.json. where: what its land must have. border means another nation or land without a state next to it, far means days from your capital or a sea between, and class means people of that class. laws: settings that replace yours. assembly: false when it has none. always_follows: it joins your wars whatever its Liberty Desire. effects: as in customs.json, with the words of estates.json. copies_laws: once a year it takes over your laws. grows: its Liberty Desire rises as its people multiply. consciousness: added to its people each month. garrison_people: people for each soldier it tries to keep. garrison_control: the least control where its soldiers stand. ends_after and becomes: years after which it turns into another type. estates: what each estate of the overlord thinks of making one, in points of an assembly vote.",
+  "types": {
+    "vassal": {
+      "name": "Vassal", "words": "a vassal", "title": "Lordship of {place}",
+      "effect": "It pays 15% of its taxes and keeps its own laws and estates. Its officials cost 40% less. You defend it and decide its wars.",
+      "tribute": 0.15, "ruler": "vassal_lords", "effects": {"officials": -0.4}, "where": {"class": "gentry"},
+      "estates": {"gentry": 30, "farmers": -10}
+    },
+    "march": {
+      "name": "March", "words": "a march", "title": "March of {place}",
+      "effect": "It pays nothing and always joins your wars. Its soldiers and defences cost it half, and its officials 40% less. You defend it and decide its wars.",
+      "tribute": 0.0, "ruler": "march_wardens", "where": {"border": true}, "always_follows": true,
+      "effects": {"soldier_pay": -0.5, "fort_upkeep": -0.5, "officials": -0.4},
+      "estates": {"gentry": 20, "merchants": -10, "farmers": 10}
+    },
+    "colony": {
+      "name": "Colony", "words": "a colony", "title": "{place} Colony",
+      "effect": "It pays 20% of its taxes and claims land without a state by itself. Its officials cost 40% less. No tariffs between you. It takes over your laws once a year. Its Liberty Desire rises as it grows.",
+      "tribute": 0.2, "tariff": 0.0, "ruler": "colonial_council", "effects": {"officials": -0.4}, "where": {"far": 15}, "copies_laws": true, "grows": true,
+      "estates": {"merchants": 30, "farmers": 10, "gentry": -10}
+    },
+    "military": {
+      "name": "Military administration", "words": "a military administration", "title": "{place} Command",
+      "effect": "It pays 40% of its taxes. An officer rules without an assembly. Control is at least 70% wherever its soldiers stand. The consciousness of its people rises by 0.02 a month. After 10 years it becomes a vassal.",
+      "tribute": 0.4, "ruler": "military_governor", "where": {}, "laws": {"rank": "martial"}, "assembly": false,
+      "consciousness": 0.02, "garrison_people": 10, "garrison_control": 0.7, "ends_after": 10, "becomes": "vassal",
+      "estates": {"farmers": -20, "labourers": -10, "merchants": -10, "gentry": 10}
+    }
+  }
+}

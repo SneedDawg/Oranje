@@ -125,6 +125,10 @@ static func opinions(state: GameState, country: Country, issue: Dictionary) -> D
 						result[pop.pop_class] += StandingMechanic.opinion_of(state, country, issue, pop) * weight
 			for id: String in all:
 				result[id] /= maxf(all[id], 0.001)
+		"client":
+			var views: Dictionary = state.client_rules.types[issue.plan.type].estates
+			for id: String in result:
+				result[id] = views.get(id, 0.0) + rules.habit
 		"tariff", "granary":
 			var policy := "tariff" if issue.asks == "tariff" else "granary_open"
 			var wanted: String = issue.level if issue.asks == "tariff" else "true"
@@ -213,6 +217,8 @@ static func title(state: GameState, issue: Dictionary) -> String:
 			return "The %s as the primary people" % state.cultures[issue.culture].name
 		"standing":
 			return "Standing of the %s: %s" % [state.cultures[issue.culture].name, state.standing.standings[issue.standing].name]
+		"client":
+			return "%s: %s" % [state.client_rules.types[issue.plan.type].name, issue.name]
 	return "Change"
 
 
@@ -231,6 +237,8 @@ static func is_settled(state: GameState, country: Country, issue: Dictionary) ->
 			return country.first_people == issue.culture
 		"standing":
 			return StandingMechanic.of(state, country.id, issue.culture) == issue.standing
+		"client":
+			return false   ## Whether it is still possible is asked when it has passed.
 	return EstateDeals.is_met(state, country, issue)
 
 
@@ -433,6 +441,12 @@ static func _enact(state: GameState, country: Country, issue: Dictionary) -> voi
 			StandingMechanic.make_primary(state, country, issue.culture)
 		"standing":
 			StandingMechanic.set_exception(state, country, issue.culture, issue.standing)
+		"client":
+			var problem := ClientMechanic.problem(state, country.id, issue.plan)
+			if problem == "":
+				ClientMechanic.found(state, country.id, issue.plan)
+			else:
+				state.log_event(country.id, "The %s has agreed to a new client, but it cannot be made now. %s" % [country.assembly_name, problem], "diplomacy")
 
 
 static func plan_next(state: GameState, country: Country) -> void:
