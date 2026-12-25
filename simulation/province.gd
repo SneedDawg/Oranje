@@ -51,6 +51,7 @@ var taken := 0                ## Month in which another nation conquered it, or 
 var sparked_until := 0         ## Month until which hunger here is likelier to turn into a revolt, after a failed harvest.
 var quiet_until := 0          ## Month before which nobody dares another rising. See RevoltMechanic.
 var liberties := {}           ## What its rebels won: {since, kinds}. See RebellionMechanic.
+var freed := 0.0               ## People who escaped or won their freedom and came to live here. See ClientTypeMechanic.freed_in.
 var weak_years := 0            ## Years a computer ruler has failed to hold it. See ClientMechanic.rule.
 var treaty := {}              ## What the owner promised the people here, or empty. See TreatyMechanic.
 var lost_land := {}           ## Whose land was taken and when, or empty. See TreatyMechanic.

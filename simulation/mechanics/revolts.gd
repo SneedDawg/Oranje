@@ -847,6 +847,7 @@ static func _win(state: GameState, province: Province) -> void:
 		var people := roundi(people_in(rebels))
 		_end(state, province)
 		var refuge := UnrestMechanic.find_refuge(state, province)
+		(refuge if refuge != null else province).freed += people
 		for pop in rebels:
 			pop.militancy = 3.0
 			if refuge != null:

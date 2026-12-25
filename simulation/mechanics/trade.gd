@@ -207,7 +207,7 @@ static func _record(market: Market, partner: Country, value: float, side: int) -
 
 
 static func _close_book(state: GameState, country: Country, book: Dictionary) -> void:
-	country.market.merchant_income = book.earned
+	country.market.merchant_income = ClientTypeMechanic.trade_share(state, country, book.earned)
 	country.market.merchant_room = book.room
 	country.market.missed_trade = book.missed
 	country.market.missed_profit = book.missed_profit

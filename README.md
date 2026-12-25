@@ -282,10 +282,26 @@ A client is a nation you make out of your own provinces. Open the **Nations** ta
 
 - **Origin:** a **restored nation** once ruled the land and its people are still the majority in its capital. A **new nation** belongs to a people that never had one. Any other land makes an **administrative unit**. Restored and new nations calm their people and want their freedom more.
 - **Former nations** are in `former_nations.json`: name, areas, people, the year it ended and a text for the encyclopedia. A new entry needs no code. Nations that fall during play can be restored as well.
-- **Types:** vassal, march, colony and military administration. Each sets its tribute, its government and the land it needs. A new type that uses the same keys needs no code.
+- **Types:** each sets its tribute, its government, the wars it joins and the land it needs. A new type that uses the same keys needs no code. What sets them apart is in `simulation/mechanics/client_types.gd`.
+
+| Type | Pays | Needs |
+|---|---|---|
+| Vassal | 15% of its taxes | Gentry |
+| March | Nothing | A border |
+| Colony | 20% of its taxes | A sea crossing, or 15 days from your capital |
+| Military administration | 40% of its taxes | Nothing |
+| Company | 25% of its trade profits | A coast, merchants, and joint-stock companies embraced |
+| Religious order | Nothing | Clerisy of your state's faith |
+| Free city | A fixed sum | One province of 1,000 people in the top tenth by merchant income |
+| Treaty nation | 5% of its taxes | A majority who are no kin of yours |
+| Proprietary grant | 10% of its taxes | Room for twice its people, and money in the purse of the gentry |
+| Freedmen's settlement | 15% of its taxes | 100 people who escaped or won their freedom. The land may be without a state |
+| Dominion | 5% of its taxes | A colony of 50 years with an assembly |
+
+- **In a peace:** a former nation or a people whose land your side holds can be demanded as your client. It costs 60% of the war score for taking the land. The numbers are under `client` in `war.json`.
 - **Price:** 500 coins for each 1,000 people. The client also gets a share of your treasury, stores and laws, and the soldiers who stand there. Where there is an assembly, it votes on the plan first.
 - **Later:** a client can change type after 10 years. Its land can be taken back in peace after 30 years while its Liberty Desire is below 25. Earlier means war. Each client after the third adds 5 Liberty Desire to all of them.
-- **Computer nations** make one from land they have held at less than 20% control for five years. The type each prefers is `client` in `rulers.json`.
+- **Computer nations** make one from land they have held at less than 20% control for five years. The types each prefers are `client` in `rulers.json`. They let a grown colony become a dominion once its Liberty Desire reaches 40.
 - A subject cannot have clients of its own yet.
 
 ### Armies
