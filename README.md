@@ -241,7 +241,7 @@ All the numbers are in `claims.json`.
 - **Cold:** in a place like Port Merrow, people without any fuel have 5 points more yearly deaths. Farther north it rises to 10. Cold also brings more disease. The numbers are under `cold`.
 - **Making it:** fuel works turn timber or coal into fuel, and peat bogs give it directly. Workers go where the pay is best, so the trade moves from timber to coal by itself as wood gets dear. Salt, sugar and rum works burn fuel too. Iron works burn timber until coke smelting is known.
 - **Woods and bogs:** timber cut or gathered beyond what grows back turns woods into scrub. Cutting peat drains the marsh, and the places shrink once less than 10% of it is left.
-- **Coal** lies in the provinces under `coal_fields`, large in the Skatic Uplands and the Dry Coast hills, small elsewhere. Pit places stop at that number. Deep shafts, from the steam pump, add four times as many.
+- **Coal** lies in the provinces under `coal_fields`, large in the Skatic Uplands and the Dry Coast hills, small elsewhere. Pit places stop at that number. Deep shafts, from the steam pump, add four times as many. Their pumps burn some of the coal they dig.
 - **Techs:** closed stoves lower the need by 20%, coke smelting makes bar iron with coal, the railway is the fourth level of road, and steamships are faster.
 - The numbers are in `fuel.json`, and the rules in `simulation/mechanics/heating.gd`.
 

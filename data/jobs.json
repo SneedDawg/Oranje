@@ -11,7 +11,7 @@
     "forest": {"name": "Forest", "class": "labourers", "makes": "timber", "amount": 3, "uses": {}, "building": "land", "gang_work": 0.6},
     "peat_bog": {"name": "Peat bog", "class": "labourers", "makes": "fuel", "amount": 4.5, "uses": {}, "building": "land", "gang_work": 0.6},
     "coal_mine": {"name": "Coal mine", "class": "labourers", "makes": "coal", "amount": 3.2, "uses": {}, "building": "land", "gang_work": 0.8, "wears_out": 0.015, "field_limit": true},
-    "deep_coal_mine": {"name": "Coal mine (deep shafts)", "class": "labourers", "makes": "coal", "amount": 3.6, "uses": {"fuel": 0.3}, "building": "land", "gang_work": 0.8, "wears_out": 0.02, "opened_by": "deep_shafts", "deepens": "coal_mine", "times": 4},
+    "deep_coal_mine": {"name": "Coal mine (deep shafts)", "class": "labourers", "makes": "coal", "amount": 3.4, "uses": {}, "building": "land", "gang_work": 0.8, "wears_out": 0.02, "opened_by": "deep_shafts", "deepens": "coal_mine", "times": 4},
     "fuel_works": {"name": "Fuel works (timber)", "building_name": "Fuel works", "class": "labourers", "makes": "fuel", "amount": 8, "uses": {"timber": 3.2}, "building": "works"},
     "coal_fuel_works": {"name": "Fuel works (coal)", "class": "labourers", "makes": "fuel", "amount": 10.5, "uses": {"coal": 3.5}, "building": "works", "shares": "fuel_works"},
     "iron_mine": {"name": "Iron mine", "class": "labourers", "makes": "iron_ore", "amount": 3.2, "uses": {}, "building": "land", "gang_work": 0.8, "wears_out": 0.015},
