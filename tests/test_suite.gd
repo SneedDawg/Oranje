@@ -2585,13 +2585,27 @@ func test_rebels_in_one_province_win_only_local_liberties() -> void:
 	ControlMechanic.run(state)
 	_check(home.control == 0.0 and Commands.build(state, "merrow", home.id, "cloth_works") != "", "the state still rules there")
 	var party := RebellionMechanic.party_of(state, home)
-	_check(party.scale == "local" and RebellionMechanic.months_left(state, party) == 12, "%s, %d months" % [party.scale, RebellionMechanic.months_left(state, party)])
+	_check(party.scale == "local" and RebellionMechanic.months_left(state, party) in range(4, 13), "%s, %d months" % [party.scale, RebellionMechanic.months_left(state, party)])
 	state.calendar.year += 1
 	RebellionMechanic.run(state)
 	_check(not state.revolts.has(home.id) and state.units.is_empty() and country.seats == before, "the revolt did not end at home")
 	_check(home.liberties.get("kinds", []) == ["rights"] and RebellionMechanic.tax_share(state, home) == 0.5, "no liberties: %s" % home.liberties)
 	_check(ControlMechanic.targets_of(state, country)[home.id] <= 0.5, "too much control")
 	_check(Commands.end_liberties(state, "merrow", home.id) == "" and home.liberties.is_empty() and country.sparks.has("rights"), "they did not end")
+
+
+func test_war_shortens_the_time_rebels_must_hold_on() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var home := _held(state, "saltreach", "rights", {"asks": "seats", "seats": "householders"})
+	var party := RebellionMechanic.party_of(state, home)
+	var calm := RebellionMechanic.months_needed(state, party, "local")
+	home.looted = 1.0
+	country.fallen = country.provinces.reduce(func(sum: float, place: Province) -> float: return sum + place.population(), 0.0)
+	var worn := RebellionMechanic.months_needed(state, party, "local")
+	_check(worn < calm and worn >= int(state.revolt_rules.sooner.months), "%d months, before %d" % [worn, calm])
+	state.calendar.year += 1
+	_check(RebellionMechanic.months_left(state, party) == 0, "a full year is not enough")
 
 
 func test_connected_rebels_win_what_a_region_is_worth() -> void:
@@ -2603,7 +2617,7 @@ func test_connected_rebels_win_what_a_region_is_worth() -> void:
 	var second := _held(state, "port_merrow", "rights", demand)
 	var party := RebellionMechanic.party_of(state, second)
 	_check(party.provinces.size() == 2 and party.scale == "regional", "%d provinces, %s" % [party.provinces.size(), party.scale])
-	_check(RebellionMechanic.months_left(state, party) == 12 and state.revolts.port_merrow.group == state.revolts.aldermoor.id, "no clock of its own")
+	_check(RebellionMechanic.months_left(state, party) == RebellionMechanic.months_needed(state, party, "regional") and state.revolts.port_merrow.group == state.revolts.aldermoor.id, "no clock of its own")
 	state.calendar.year += 1
 	RebellionMechanic.run(state)
 	_check(country.seats == "householders" and state.revolts.is_empty(), "the seats are %s" % country.seats)

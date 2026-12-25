@@ -1126,6 +1126,21 @@
 			"liberties_control": "number",
 			"still_angers": "list"
 		},
+		"sooner": {
+			"small": "number",
+			"large": "number",
+			"held": "number",
+			"held_weight": "number",
+			"ruined": "number",
+			"ruined_weight": "number",
+			"fallen": "number",
+			"fallen_weight": "number",
+			"months": "number",
+			"leaves_alone_months": "number",
+			"notice_months": "number",
+			"least_army": "number",
+			"fallen_fades": "number"
+		},
 		"sympathy": {
 			"grievance": "number",
 			"least": "number",
