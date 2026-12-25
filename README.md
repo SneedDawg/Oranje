@@ -1,6 +1,6 @@
 # Project Hughes prototype
 
-A strategy game set in the 1650s. You rule the Commonwealth of Merrow: five provinces, eight cultures and about 22,400 people. Ten other nations share the map and run themselves. Another 108,000 people live in 180 provinces that have no state.
+A strategy game set in the 1650s. You rule the Commonwealth of Merrow: 26 provinces, nine cultures and 22,700 people. Fifteen other nations share the map and run themselves. Another 148,000 people live in 549 provinces that have no state.
 
 ## What is in this folder
 
@@ -501,7 +501,7 @@ Institutions are ways of doing things, such as print culture, that pass from pla
 - **Pace:** faster where there is plenty of what the institution feeds on, where many Clerisy have posts, between related peoples, and under free worship and a free press. Slower in tribal societies, under one faith or censorship, and where a strong estate objects.
 - **Embracing:** possible once 25% of a nation's people live with it. The price is 0.4 coins for each person who does not. Computer-run nations do it when they can keep six months of costs.
 - **New ones:** six more can begin between 1720 and 1850, wherever a nation qualifies, with a chance of 5% a year. After ten years in which nobody could, they begin in the Old World.
-- **Lands off the map:** `places` holds the Old World and the far east. They teach by sea. Take one out once it stands on the map as real provinces.
+- **Lands off the map:** `places` holds the Old World, which teaches by sea. Take it out once it stands on the map as real provinces.
 - **Not in the game yet:** natural philosophy, public schooling and industrial science spread but cannot be embraced (`waits_for`), because research and literacy are still to come.
 
 To add an institution, give it an entry under `institutions`. Its `effects` are the same words that privileges and laws use, listed under `effect_words` in `estates.json`.

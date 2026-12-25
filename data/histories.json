@@ -462,6 +462,207 @@
         "tolume": "Fair customers. They count twice, and so do we.",
         "nahuri": "They come once a year, buy everything, and pay in horses."
       }
+    },
+    "seora": {
+      "called": "the Kept Kingdom",
+      "government": "A king called the Kept Sun, who may not touch the ground and is carried everywhere. Officials are examined aloud and serve for life. Their children start one step lower and must earn the step back.",
+      "story": "Seora is the oldest state in the eastern land and the most crowded. It has survived by writing everything down and letting very little in. The king is carried because an early one walked away. Rank sinks with every generation, so the great families of one century are the schoolteachers of the next, and nobody has held power long enough to break the kingdom. Foreign ships may use one harbour, on an island, joined to the shore by a bridge with a clerk on it. The clerk has a form. Verhaven has filled it in four times.",
+      "timeline": [
+        {
+          "year": 610,
+          "text": "The clay towns of the strip choose one king to end a quarrel over water. He dislikes the work and leaves in the night."
+        },
+        {
+          "year": 611,
+          "text": "The towns bring him back. From now on the king is carried, for his comfort."
+        },
+        {
+          "year": 934,
+          "text": "Shell belts and paper records are found to disagree about a tax. Eleven officials resign, and from now on every record is kept twice."
+        },
+        {
+          "year": 1187,
+          "text": "The Law of Steps. Rank sinks with every generation unless the heir passes the spoken examination."
+        },
+        {
+          "year": 1420,
+          "text": "Tushevan raiders climb the wall of a border town and find the ladders gone. They wait a week and go home."
+        },
+        {
+          "year": 1598,
+          "text": "A flood drowns the lower fields. The storehouses feed the coast for two years, and the king is carried through the water to see it."
+        },
+        {
+          "year": 1646,
+          "text": "A Verhaven ship reaches Seora. It is given a harbour, a bridge and a clerk."
+        }
+      ],
+      "neighbours": {
+        "zegwa": "They sit at doors and refuse to eat. We have left food out, and it was taken as an insult.",
+        "nine_harbours": "They bring salt on time. We have noted this in both registers.",
+        "verhaven": "Their fourth form is still missing a page."
+      }
+    },
+    "nine_harbours": {
+      "called": "the Low Water League",
+      "government": "A league of harbours that elects a Tide Judge. Cases are opened at low water, and the Judge must rule before the sea reaches the bench. The League says nine. The count is eleven.",
+      "story": "The League began as an agreement about mud. The gulf empties twice a day, and whoever stood on the flats when the water turned needed a rule about sledges, springs and right of way. The rule became a court, the court chose a judge and the judge acquired a treasury. Two harbours joined after the name was carved, and recarving was judged too expensive. Tirrume crews once traded across the whole eastern ocean. Some never came back, and the League still pays their families a small sum each year, in case.",
+      "timeline": [
+        {
+          "year": 702,
+          "text": "Nine harbours agree which side to pass on. The agreement is cut into a block of salt and must be recut every spring."
+        },
+        {
+          "year": 1090,
+          "text": "The first Tide Judge rules on a stolen spring with the water at her knees."
+        },
+        {
+          "year": 1244,
+          "text": "A tenth harbour is admitted. The name is discussed until the tide comes in."
+        },
+        {
+          "year": 1311,
+          "text": "An eleventh harbour is admitted, and nobody raises the matter."
+        },
+        {
+          "year": 1448,
+          "text": "Forty ships leave for the far western shore and do not return. Families put lamps out for them, and some still do."
+        },
+        {
+          "year": 1560,
+          "text": "A judge rules after the water has passed the bench. The verdict is void, and so is the judge."
+        },
+        {
+          "year": 1639,
+          "text": "The Quillome begin selling saltpetre to foreigners through the League. The price rises every year."
+        }
+      ],
+      "neighbours": {
+        "seora": "One harbour, one bridge and one clerk. We have seen oysters more open.",
+        "zegwa": "Honest, holy and late. Their feast days have moved twice this year.",
+        "samber": "They understand that everything turns. They only do it more slowly.",
+        "verhaven": "They asked to buy the seabed. We asked them to come back at high water and stand on it."
+      }
+    },
+    "zegwa": {
+      "called": "the Kingdom of the Bells",
+      "government": "A king chosen by the abbots from among the great lords. The abbots hold the valleys and the bells. The king holds the army, and may not ring a bell. The court lives in tents and moves every year.",
+      "story": "Forty monks landed on the wrong side of the world about the year 790, with bells, a calendar and a rule for living together. The valleys of the ridge had been at war for longer than anyone could say, and the monks' custom of fasting at an enemy's door proved more effective than most armies. A kingdom grew around the abbeys. It has never had a capital for longer than a year, because the first king learned what a valley pays to feed a court. Zegwa claims the Tushevan hills on the grounds that some of their towers have crosses.",
+      "timeline": [
+        {
+          "year": 790,
+          "text": "Forty monks come ashore from hide boats with Aukelin guides. Thirty-eight survive the winter."
+        },
+        {
+          "year": 866,
+          "text": "The lords of two valleys starve at each other's doors for nine days, then sign a peace. The peace holds."
+        },
+        {
+          "year": 1021,
+          "text": "The abbots crown a king on condition that he never touches a bell."
+        },
+        {
+          "year": 1140,
+          "text": "A king rings a bell. He is an abbot's gardener by the end of the week."
+        },
+        {
+          "year": 1302,
+          "text": "The court begins to move every year, after a valley sends the king its accounts."
+        },
+        {
+          "year": 1511,
+          "text": "An abbot sends six monks west to find the Old Church and tell it the date. Nothing more is heard of them."
+        },
+        {
+          "year": 1634,
+          "text": "Zegwa claims the Tushevan hills in the name of the faith. The Tushevan send a price list."
+        }
+      ],
+      "neighbours": {
+        "seora": "They examine everything except their conscience.",
+        "nine_harbours": "They judge well and pray quickly.",
+        "samber": "Two calendars, and neither of them is right."
+      }
+    },
+    "samber": {
+      "called": "the Two Councils",
+      "government": "A Wind Council governs while the wind blows from the sea, and a Rain Council while it blows from the land. They hand over the keys when it turns. Each may cancel what the other has done, and usually waits a week for politeness.",
+      "story": "Two rival towns once held the harbours of the arm, one busy in each season. Neither could beat the other in its own wind, so in 1356 they agreed to take turns. The arrangement was meant to last a year. It has kept Samber rich, open and very difficult to conquer, because any promise it makes can be unmade five months later by people who were not in the room. Verhaven bought a monopoly from the Wind Council in 1641 and has been writing letters about it ever since.",
+      "timeline": [
+        {
+          "year": 1188,
+          "text": "Two harbour towns begin a war that stops twice a year, whenever the wind changes."
+        },
+        {
+          "year": 1356,
+          "text": "The towns agree to rule in turn. The keys are handed over on the beach, by candle, on a day with no wind."
+        },
+        {
+          "year": 1407,
+          "text": "The wind fails to turn for forty days. Nobody governs, and trade doubles."
+        },
+        {
+          "year": 1522,
+          "text": "An uplands feast-giver presents both councils with the same two hundred pigs. The debt is still being discussed."
+        },
+        {
+          "year": 1590,
+          "text": "The Rain Council abolishes the Wind Council. The Wind Council returns the favour in season."
+        },
+        {
+          "year": 1641,
+          "text": "The Wind Council sells Verhaven the sole right to buy pepper."
+        },
+        {
+          "year": 1642,
+          "text": "The Rain Council finds the paper, admires the seal and declares it void."
+        }
+      ],
+      "neighbours": {
+        "verhaven": "Excellent customers. They paid for the same thing twice and may do so again.",
+        "nine_harbours": "They change their minds twice a day. We could not live at that speed.",
+        "vesh": "One king all year round. It must be very tiring for him."
+      }
+    },
+    "upper_storehouses": {
+      "called": "the Empty Chairs",
+      "government": "Storekeepers, who govern in front of two empty chairs. The chairs belong to two brothers with an equal claim to the crown, who went to fight it out. Nobody has liked to ask who won.",
+      "story": "The high terraces were once part of a mountain kingdom that owed every village a full storehouse and was owed so many days of labour in return. When the last king died, his two sons left to settle the succession. The storekeepers agreed to look after things until one of them came back. That was in 1533. The storehouses are still filled, the labour days are still counted on knotted cords, and orders are still read aloud to both chairs. In a bad year the people of the terraces eat, and their neighbours come to ask how.",
+      "timeline": [
+        {
+          "year": 1290,
+          "text": "The mountain kings promise a full storehouse for every village. In return each village owes sixty days of work a year."
+        },
+        {
+          "year": 1531,
+          "text": "The old king dies, leaving two sons and one crown."
+        },
+        {
+          "year": 1533,
+          "text": "Both sons leave to settle the matter. The storekeepers lock the palace to keep the dust out."
+        },
+        {
+          "year": 1534,
+          "text": "The storekeepers issue their first order. It concerns beans, and is read to two empty chairs."
+        },
+        {
+          "year": 1587,
+          "text": "A man arrives claiming to be one of the brothers. He would be a hundred and four. He is given a meal and a blanket."
+        },
+        {
+          "year": 1608,
+          "text": "Three harvests fail. The storehouses feed the terraces and two valleys of Nahuri herders."
+        },
+        {
+          "year": 1640,
+          "text": "Letters arrive from both families in the same week. They are filed, and the chairs are repaired."
+        }
+      ],
+      "neighbours": {
+        "nahuri": "They borrow in bad years and repay in horses. We have more horses than stairs that suit them.",
+        "sahvar": "They know the price of every road. Ours is steep.",
+        "vesh": "A kingdom with a king in it. We remember those."
+      }
     }
   }
 }
