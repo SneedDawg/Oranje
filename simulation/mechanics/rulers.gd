@@ -38,7 +38,7 @@ static func run_country(state: GameState, id: String) -> void:
 	WarRulerMechanic.run(state, country, ruler, month % 12 == 9)
 	AssemblyMechanic.rule(state, country, ruler)
 	answer_unrest(state, country, ruler)
-	if month % int(rules.build_every_months) == 0:
+	if month % int(rules.build_every_months) == 0 and state.rng.randf() < rules.builds_chance:
 		build(state, country, ruler)
 	if month % int(rules.build_every_months) == 1:
 		build_public_work(state, country, ruler)
@@ -310,22 +310,27 @@ static func build(state: GameState, country: Country, ruler: Dictionary) -> void
 	var wealth := clampf(months_saved(country) / (ruler.saves * 3.0), 1.0, 3.0)   ## Rich states build more at once.
 	if projects >= maxf(1.0, state.population_of(country.id) / 10000.0 * rules.projects_per_10000_people) * wealth:
 		return
+	if ruler.works > 0.0 and MethodMechanic.rule(state, country, spare):
+		return
 	var best_score := 0.0
 	var best_job := ""
 	var best_place: Province = null
 	var earned := average_income(country)
 	for job: String in state.jobs:
 		var entry: Dictionary = state.jobs[job]
-		if entry.building == "none" or ruler[entry.building] <= 0.0 or BuildingMechanic.cost(state, job, country) > spare:
+		if entry.building == "none" or entry.has("shares") or ruler[entry.building] <= 0.0 or BuildingMechanic.cost(state, job, country) > spare:
 			continue
 		for province in country.provinces:
+			var market := state.market_at(province)
 			if not Commands.can_build(state, province, job) or WorkMechanic.free_places(state, province, job) >= state.rules.pops.normal_size \
-					or not state.market_at(province).has_inputs(entry.uses, state.rules.pops.normal_size):
+					or BuildingMechanic.cost(state, job, country, province) > spare:
 				continue
-			var now: float = earned.get(entry["class"], 0.0)
-			if WorkMechanic.jobless(state, province, entry["class"]) >= state.rules.pops.normal_size:
-				now = minf(now, province.odd_jobs_pay)   ## People there are waiting for this work.
-			var gain: float = WorkMechanic.pay_for(state, province, job) * (1.0 - country.tax_on(entry["class"])) / maxf(now, 0.1)
+			if entry.get("state_only", false) and market.demand[entry.makes] <= market.made[entry.makes]:   ## Gunsmiths make enough.
+				continue
+			var way := MethodMechanic.best_job(state, province, job, state.rules.pops.normal_size)
+			if not market.has_inputs(state.jobs[way].uses, state.rules.pops.normal_size):
+				continue
+			var gain := PrudenceMechanic.gain(state, country, province, way, earned)
 			if gain < 1.0 + rules.pays_better_by:
 				continue
 			var score: float = gain * ruler[entry.building] * sqrt(province.population())

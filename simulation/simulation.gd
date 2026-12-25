@@ -126,6 +126,7 @@ func _monthly_rules() -> Array[Callable]:
 		_by_country(UnrestMechanic.run_country),
 		RevoltMechanic.run,
 		NationMechanic.run,
+		MethodMechanic.run,
 		_by_country(LandMechanic.run_country),
 		_by_country(ClerisyMechanic.run_country),
 		func(world: GameState) -> void: InstitutionMechanic.look_around(world, lands),

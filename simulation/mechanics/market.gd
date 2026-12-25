@@ -229,3 +229,4 @@ static func _move_prices(state: GameState, market: Market) -> void:
 		var target: float = entry.base_price * clampf(pow(ratio, rules.price_reacts), rules.lowest_price, rules.highest_price)
 		market.prices[good] = lerpf(market.prices[good], target, rules.price_speed)
 		market.stock[good] *= 1.0 - entry.spoilage * kept
+	PrudenceMechanic.note_prices(state, market)
