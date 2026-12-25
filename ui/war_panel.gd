@@ -204,9 +204,26 @@ func _show_attack() -> void:
 	_describe()
 
 
+func _unjust_text(why: String) -> String:
+	## What a war without a just cause costs, before the player starts it.
+	var costs := DiplomacyMechanic.unjust_war_costs(state, state.player)
+	var before := 0.0
+	var after := 0.0
+	for id: String in costs:
+		var standing := DiplomacyMechanic.standing(state, id, state.player)
+		before += standing / costs.size()
+		after += maxf(standing - costs[id], -100.0) / costs.size()
+	var rules: Dictionary = state.diplomacy_rules.standing
+	var anger: Dictionary = state.war_rules.anger
+	var times: float = anger.broke_truce if WarMechanic.truce_months(state, state.player, country) > 0 else 1.0
+	return "%s Standing -%d with nations within your reach and -%d with all others, fading over %d years. Average standing %d → %d. Militancy of your people +%.1f at once and +%.1f for as long as the war lasts." % [
+		why, rules.unjust_near, rules.unjust_far, rules.memory_years, roundi(before), roundi(after), anger.unjust_at_once * times, anger.unjust * times]
+
+
 func _describe() -> void:
 	var aim := _aims[_aim.selected]
 	var cause := WarMechanic.cause(state, state.player, country, aim.aim, aim.province)
+	var truce := WarMechanic.truce_months(state, state.player, country)
 	var soldiers := 0.0
 	var ships := 0
 	for unit in state.units_of(country):
@@ -215,12 +232,12 @@ func _describe() -> void:
 		else:
 			soldiers += unit.pop.size
 	_about.text = "%s They have %s soldiers and %s under arms, and could raise about %s men." % [
-		"A just cause: %s." % cause.to_lower() if cause != "" else "You have no just cause, so your own people will be angry for as long as the war lasts.",
+		_unjust_text("Attacking during a truce is unjust.") if truce > 0 else "A just cause: %s." % cause.to_lower() if cause != "" else _unjust_text("You have no just cause."),
 		Style.number(soldiers), "1 frigate" if ships == 1 else "%d frigates" % ships, Style.number(WarRulerMechanic.power(state, country))]
 	var helpers := DiplomacyMechanic.defenders(state, country, state.player)
 	if not helpers.is_empty():
 		_about.text += " %s would be called to defend them." % _names(helpers)
-	if WarMechanic.truce_months(state, state.player, country) > 0:
-		_about.text += " Your truce lasts another %d months. Breaking it costs %d trust, and your people will be twice as angry about the war." % [WarMechanic.truce_months(state, state.player, country), state.diplomacy_rules.trust.truce]
+	if truce > 0:
+		_about.text += " Your truce lasts another %d months. Breaking it costs %d trust." % [truce, state.diplomacy_rules.trust.truce]
 	if country == state.hospital_rules.country:
 		_about.text += " The light would go out for everyone, and their physicians would never come to you again."

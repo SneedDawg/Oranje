@@ -69,6 +69,14 @@ static func _consider(state: GameState, country: Country, ruler: Dictionary) -> 
 		return
 	if country.treasury < rules.treasury + RulerMechanic.monthly_costs(country) * 3.0 or country.provinces.any(func(place: Province) -> bool: return state.revolts.has(place.id)):
 		return
+	var wish := choose(state, country, taste)
+	if not wish.is_empty():
+		Commands.declare_war(state, country.id, wish.other, wish.aim, wish.province)
+
+
+static func choose(state: GameState, country: Country, taste: Dictionary) -> Dictionary:
+	## The war it would start now: {other, aim, province}, or {} if none is worth it.
+	var rules: Dictionary = state.war_rules.rulers
 	var ours := power(state, country.id)
 	var seats := ClaimMechanic.seats_of(state, country)
 	var ways := MarchingMechanic.ways_from(state, country.id, country.capital)
@@ -101,9 +109,8 @@ static func _consider(state: GameState, country: Country, ruler: Dictionary) -> 
 				most = score
 				best = province
 	if best != null:
-		Commands.declare_war(state, country.id, best.owner, "province", best.id)
-	elif debtor != "":
-		Commands.declare_war(state, country.id, debtor, "payment", "")
+		return {"other": best.owner, "aim": "province", "province": best.id}
+	return {"other": debtor, "aim": "payment", "province": ""} if debtor != "" else {}
 
 
 static func _weigh_payment(state: GameState, country: Country, other: String) -> float:
@@ -111,6 +118,10 @@ static func _weigh_payment(state: GameState, country: Country, other: String) ->
 	var parts := _grievances(state, country, other)
 	if not (parts.has("Their rival") or parts.has("Trade dispute") or parts.has("Broken promises")) or not DiplomacyMechanic.can_reach(state, country.id, other):
 		return -INF
+	if WarMechanic.cause(state, country.id, other, "payment", "") == "":
+		parts["No just cause"] = -float(state.war_rules.weighing.no_cause)
+	if not DiplomacyMechanic.share_border(state, country.id, other):
+		parts["No shared border"] = -float(state.war_rules.weighing.no_border)
 	return DiplomacyMechanic.total(parts) - _their_share(state, country.id, other) * state.war_rules.weighing.their_strength
 
 
@@ -132,12 +143,16 @@ static func weigh(state: GameState, country: Country, province: Province, contro
 		parts["Next to their land"] = float(rules.next_door)
 	if WarMechanic.cause(state, country.id, other, "province", province.id) != "":
 		parts["A just cause"] = float(rules.cause)
+	else:
+		parts["No just cause"] = -float(rules.no_cause)
 	parts.merge(_grievances(state, country, other))
 	if province.defences >= FortMechanic.fort_level(state):
 		parts["A fort"] = -float(rules.fort)
 	parts["Control they could keep"] = (control - rules.control_expected) * rules.control
 	var trip := _trip(state, country, province, ways)
 	parts["Distance"] = -trip.days / 30.0 * rules.month_away
+	if not DiplomacyMechanic.share_border(state, country.id, other):
+		parts["No shared border"] = -rules.no_border - trip.days / 30.0 * rules.far_month_away
 	var ours := maxf(power(state, country.id), 1.0)
 	parts["Enemy strength"] = -_their_share(state, country.id, other) * rules.their_strength
 	var needed: float = (power(state, other) + DiplomacyMechanic.help_expected(state, other, country.id)) * state.war_rules.expedition.stronger_by   ## A small enemy needs a small army.
