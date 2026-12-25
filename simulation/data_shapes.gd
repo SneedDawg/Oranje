@@ -39,7 +39,7 @@ const ENTRIES := {
 		"society?": "text", "learning?": "text"}},
 	"provinces.json": {"provinces": {"name": "text", "number": "whole 0 32510", "area": "text", "ground": "text", "owner": "any_text", "center": "spot", "description": "any_text",
 		"worth": "one_of Poor|Fair|Good|Rich", "known_for": "texts", "fertility": "number 0 2", "neighbours": "texts", "slots": "amounts", "pops": "list",
-		"harbour?": "whole 0 3", "granary?": "whole 0 3", "defences?": "whole 0 3"}},
+		"harbour?": "whole 0 3", "granary?": "whole 0 3", "town_works?": "whole 0 2", "defences?": "whole 0 3"}},
 	"areas.json": {"areas": {"name": "text", "region": "text"}},
 	"regions.json": {"regions": {"name": "text"}},
 	"province_names.json": {"names": {}},   ## Its keys are peoples and families. See _check_place_names.
@@ -110,6 +110,7 @@ const EFFECTS := {
 	"end_charter": {},
 	"faith": {},
 	"quarrel": {"answer": "text"},
+	"town": {"close": "yes_no"},
 	"water": {"first": "one_of fields|boats|mills"},
 	"calm_enslaved": {},
 	"proclaim": {},

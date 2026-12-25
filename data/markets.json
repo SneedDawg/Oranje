@@ -13,7 +13,7 @@
 	"founding": {"_help": "What a nation needs to found a market center. merchants: in the town. days_from_own: least travel to any center it owns. people: its own people who would change to the new market. join_if_nearer_by_days: they join at once if the way is at least this much shorter. standing: what the nation that owned their old market thinks of it. fails_below_merchants and fails_after_months: a founded center with fewer merchants than this for so long closes. rulers_share: computer rulers save for a center when this share of their people use a foreign market or have poor access. rulers_access: what counts as poor. rulers_every_years: the least time between two. rulers_save: the part of their spare money they put aside each year.",
 		"merchants": 100, "days_from_own": 10, "people": 3000, "join_if_nearer_by_days": 10, "standing": -20, "fails_below_merchants": 50, "fails_after_months": 120,
 		"rulers_share": 0.25, "rulers_access": 0.5, "rulers_every_years": 20, "rulers_save": 0.5},
-	"works_help": "The levels of each trade building. fee: coins when work begins. carries: how much more the merchants of the province carry. stock_months: how many more months of goods the market keeps. spoils: how much less spoils at the center. reach_days: how far it gathers barter. advantage: see above. merchants, people: needed in the province to build it. The university is for research and not for trade: see research.json. The rest is as in public_works.json.",
+	"works_help": "The levels of each trade building. fee: coins when work begins. carries: how much more the merchants of the province carry. stock_months: how many more months of goods the market keeps. spoils: how much less spoils at the center. reach_days: how far it gathers barter. advantage: see above. merchants, people: needed in the province to build it. Town works and the quarantine station are against disease. cleans: how much less foulness and risk of outbreaks. draws: more newcomers. townspeople: needed to build it. stops: how many fewer outbreaks come in by sea. freight: how much dearer freight through the port is. harbour: the least level of harbour works. The university is for research and not for trade: see research.json. The rest is as in public_works.json.",
 	"works": {
 		"center": [
 			{"name": "None", "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
@@ -38,6 +38,15 @@
 		"exchange": [
 			{"name": "None", "advantage": 0, "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
 			{"name": "Exchange", "fee": 5000, "advantage": 0.25, "merchants": 800, "institution": "joint_stock", "harbour": 2, "goods": {"timber": 1500, "tools": 300, "furniture": 200}, "labour": 5000, "most_workers": 400, "upkeep": 80}
+		],
+		"town": [
+			{"name": "None", "cleans": 0, "draws": 0, "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
+			{"name": "Wells and drains", "cleans": 0.4, "draws": 0, "townspeople": 1000, "goods": {"timber": 300, "tools": 50}, "labour": 500, "most_workers": 200, "upkeep": 10},
+			{"name": "Aqueduct and paved streets", "cleans": 0.8, "draws": 0.25, "townspeople": 1000, "goods": {"timber": 600, "tools": 250, "bar_iron": 150}, "labour": 2600, "most_workers": 300, "upkeep": 40}
+		],
+		"quarantine": [
+			{"name": "None", "stops": 0, "freight": 0, "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
+			{"name": "Quarantine station", "stops": 0.6, "freight": 0.1, "harbour": 1, "goods": {"timber": 300, "tools": 60}, "labour": 400, "most_workers": 100, "upkeep": 10}
 		],
 		"university": [
 			{"name": "None", "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},

@@ -1,10 +1,10 @@
 class_name PopulationMechanic
 extends RefCounted
-## Births, deaths and disease. Also keeps pops near their normal size.
+## Births and deaths. Disease is in HealthMechanic. Also keeps pops near their normal size.
 
 
 static func run(state: GameState) -> void:
-	spread_disease(state)
+	HealthMechanic.run(state)
 	live_and_die(state)
 
 
@@ -48,6 +48,8 @@ static func death_causes(state: GameState, pop: Pop) -> Dictionary:
 	var causes := {"Age and illness": rules.deaths_yearly * _held_back(state, pop, "deaths"), "Hunger": rules.hunger_deaths_yearly * (1.0 - pop.food)}
 	if pop.job != "" and SlaveryMechanic.is_owned(state, pop):
 		causes["Dangerous work"] = state.jobs[pop.job].get("wears_out", 0.0) * SlaveryMechanic.law_at(state, pop).get("deadly_work", 1.0)
+	if state.provinces[pop.province].foul > 0.0:
+		causes["Foul town"] = state.provinces[pop.province].foul
 	if pop.warmth < 1.0 and pop.unit == 0:
 		causes["Cold"] = HeatingMechanic.deaths(state, pop)
 	if is_jobless(state, pop):
@@ -97,34 +99,6 @@ static func jobless_share(state: GameState, province: Province) -> float:
 		if is_jobless(state, pop):
 			jobless += pop.size
 	return jobless / max(province.population(), 1.0)
-
-
-static func spread_disease(state: GameState) -> void:
-	var rules: Dictionary = state.rules.disease
-	var newly_sick: Array[Province] = []
-	for province: Province in state.provinces.values():
-		if province.sick_months > 0 or province.immune_months > 0:
-			continue
-		var chance: float = (rules.chance_yearly + rules.extra_chance_when_crowded * jobless_share(state, province) + HeatingMechanic.outbreak_chance(state, province)) / 12.0
-		for neighbour in province.neighbours:
-			if state.provinces[neighbour].sick_months > 0:
-				chance += rules.spread_chance_monthly
-		if state.rng.randf() < chance:
-			newly_sick.append(province)
-	for province: Province in state.provinces.values():
-		province.immune_months = max(0, province.immune_months - 1)
-		if province.sick_months > 0:
-			province.sick_months -= 1
-			if province.sick_months == 0:
-				province.outbreak_severity = 0.0
-				province.immune_months = int(rules.immunity_months)
-				state.log_event(province.owner, "The sickness in %s has passed." % province.name)
-	for province in newly_sick:
-		province.sick_months = int(rules.months)
-		province.outbreak_severity = state.rng.randf_range(rules.kills_min, rules.kills_max) / rules.months
-		if province.owner != "":
-			province.outbreak_severity *= state.countries[province.owner].effect("outbreaks")
-		state.log_event(province.owner, "Disease has broken out in %s." % province.name, "trouble", province.id)
 
 
 static func tidy_pops(state: GameState) -> void:

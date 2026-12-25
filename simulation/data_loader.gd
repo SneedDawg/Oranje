@@ -221,6 +221,8 @@ func _add_province(state: GameState, id: String, entry: Dictionary) -> void:
 	province.harbour = int(entry.get("harbour", 2 if province.known_for.has("harbour") else 0))
 	province.granary = int(entry.get("granary", 0))
 	province.defences = int(entry.get("defences", 0))
+	if entry.has("town_works"):
+		province.trade_works.town = int(entry.town_works)
 	for job: String in entry.slots:
 		province.slots[job] = int(entry.slots[job])
 	state.provinces[id] = province
