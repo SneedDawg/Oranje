@@ -74,9 +74,10 @@ static func reached_by_posts(state: GameState) -> Dictionary:
 	return result
 
 
-static func around(state: GameState, post: Province) -> Dictionary:
-	## Province -> days overland, as far as a post reaches.
-	var reach: float = state.market_rules.works.post[1].reach_days
+static func around(state: GameState, post: Province, reach := -1.0) -> Dictionary:
+	## Province -> days overland, as far as a post reaches, or as many days as asked.
+	if reach < 0.0:
+		reach = state.market_rules.works.post[1].reach_days
 	var days := {post.id: 0.0}
 	var queue: Array[String] = [post.id]
 	var next := 0

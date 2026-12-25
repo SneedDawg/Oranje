@@ -693,6 +693,7 @@
 			"exchange": "list",
 			"town": "list",
 			"quarantine": "list",
+			"hospital": "list",
 			"university": "list"
 		},
 		"foreign_post": {
@@ -1309,6 +1310,7 @@
 			"settlement_monthly_cost": "number"
 		},
 		"rulers": {
+			"scholars_for_hospital": "number",
 			"rise_again_years": "number",
 			"tax_step": "number",
 			"build_every_months": "number",
@@ -1878,7 +1880,8 @@
 			"learn_yearly": "number",
 			"rare_below": "number",
 			"forget_yearly": "number",
-			"own_forget_yearly": "number"
+			"own_forget_yearly": "number",
+			"inland_forget_yearly": "number"
 		}
 	}
 }

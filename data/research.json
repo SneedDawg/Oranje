@@ -63,7 +63,7 @@
 		"oil_refining": {"name": "Oil refining", "age": 4, "year": 1860, "about": "Petroleum gives a clean oil for lamps.", "institution": "industrial_science", "opens": ["oil_refinery"], "waits_for": "petroleum"},
 		"ironclads": {"name": "Ironclads", "age": 4, "year": 1860, "about": "Warships behind iron plates.", "after": ["line_of_battle", "steamship"], "institution": "naval_thought", "waits_for": "steel"},
 		"breech_loader": {"name": "Breech-loading rifle", "age": 4, "year": 1865, "about": "Soldiers load from behind, lying down.", "institution": "factory_system", "after": ["flintlock"], "effects": {"fights": 0.53}, "need": {"what": "war", "text": "You are at war or keep many soldiers"}, "opens": ["arsenal_machines", "rifles"]},
-		"germ_theory": {"name": "Germ theory", "age": 4, "year": 1870, "about": "Doctors wash their hands, and towns clean their water.", "institution": "public_schooling", "effects": {"deaths": -0.15}, "need": {"what": "sickness", "text": "Your people are sick"}},
+		"germ_theory": {"name": "Germ theory", "age": 4, "year": 1870, "about": "Doctors wash their hands, and towns clean their water.", "institution": "public_schooling", "effects": {"deaths": -0.05}, "opens": ["clean_hospitals"], "changes": "Hospitals save more people. Deaths in outbreaks near a hospital: -25% → -50%.", "need": {"what": "sickness", "text": "Your people are sick"}},
 		"electric_power": {"name": "Electric power", "age": 4, "year": 1885, "about": "Current drives machines by wire.", "institution": "industrial_science", "waits_for": "fuel and production methods"}
 	}
 }
