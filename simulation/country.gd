@@ -92,6 +92,10 @@ var settlement_province := ""   ## Empty when no settlement is being paid for.
 
 var trust := 0.0                ## How native peoples beyond the border see it, in points of welcome. See SettlingMechanic.
 var settled := {}               ## People who settled new land in about the last 12 months: {home, beyond}.
+var capital_lost := -100000    ## Month its capital last fell to someone else. See NationMechanic.collapse.
+var unpaid_months := 0         ## Months its officials have gone mostly unpaid.
+var held_at_first := {}        ## Its first people -> share of them it ruled when that was first counted. See NationMechanic.
+var proclaimed := ""           ## The people whose nation it has proclaimed itself, or empty.
 var founding := {}              ## How it was made during play, or empty for a nation from countries.json. See ClientMechanic.
 var last_client := -100000      ## Month a computer ruler last made a client.
 var last_quarrel := -100000      ## Month it last decided a quarrel between settlers and natives.

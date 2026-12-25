@@ -339,6 +339,9 @@ The numbers are in `nations.json` and the code is in `simulation/mechanics/natio
 - **Forgotten land:** people who have lived 20 years under less than 25% control want to govern themselves, whatever their people. Their revolts over hunger, land or rights then ask to leave.
 - **The split:** the new nation gets a share of the treasury and granary by its people, copies the laws and has a truce of five years. The old state keeps a claim to the land.
 - **Your side:** if a quarter of your people or more leave, a card asks whether you stay or guide the new nation. The computer runs the other one.
+- **Unions:** two nations of the same people or of close kin can become one after ten years as allies, if both governments agree. The one with more people keeps its name, laws and capital. Propose it in the Nations tab. An ally may also ask you.
+- **One people, one nation:** a nation that rules 75% of its people, a quarter of them gained in play, can proclaim itself their nation in the State tab. It takes their name and calms them, and others who rule some of them like it less.
+- **Collapse:** a state falls apart when its officials have gone mostly unpaid for 24 months, it controls less than 30% of its people and its capital is lost. You are warned after 12 months. Up to five parts found nations, and you pick a side.
 - **Confederations:** when a nation has seized land from a people, others of that people without a state may join together within ten years. They need 3,000 people in connected land, and at most six areas join. The chance is 15% a year.
 
 ### Armies

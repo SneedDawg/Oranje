@@ -23,6 +23,19 @@
         }
       ]
     },
+    "proclaim_nation": {
+      "title": "Proclaim the nation of the {who}",
+      "about": {"people": true, "them": "{who}"},
+      "shown": {"is_primary": true, "proclaimed": false, "rules_of_people": 0.5, "won_of_people": 0.05},
+      "needs": {"rules_of_people": 0.75, "won_of_people": 0.25},
+      "text": "Most {who} in the world live under your rule. You can speak for all of them.",
+      "done": "{country} has proclaimed itself the nation of the {who}.",
+      "ruler": {"listens": 0.0, "angry_over": 0},
+      "effects": [
+        {"type": "proclaim"},
+        {"type": "estates", "estates": ["gentry"], "points": 10, "why": "You made one nation of your people"}
+      ]
+    },
     "change_faith": {
       "title": "Make the {faith} the faith of the state",
       "about": {

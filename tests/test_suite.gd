@@ -3818,7 +3818,11 @@ func test_every_answer_can_be_described_and_given() -> void:
 						"provinces": ["port_merrow"], "water": 1, "price": 3000.0, "payer": "state", "by": "merrow", "begun": 0, "neglect": 0, "works": true, "drained": {}})
 				state.low_rivers.port_merrow = {}
 			var country := _with_event(state, "merrow", id, who, "arrazti" if who.has("culture") else "wendlower", "port_merrow")
-			if id == "nation_splits":   ## The rule that sets it off names the new nation.
+			if id == "union_offered":
+				DiplomacyMechanic.sign_pact(state, "alliance", "merrow", "concord")
+				for pact in DiplomacyMechanic.pacts_between(state, "merrow", "concord"):
+					pact.since = -100000
+			if id in ["nation_splits", "union_offered"]:   ## The rule that sets it off names the other nation.
 				country.event.merge({"nation": "concord", "left": 30})
 			if id == "river_low":
 				country.event.merge({"river": "port_merrow", "river_name": state.rivers.port_merrow.name})
@@ -4372,3 +4376,50 @@ func test_a_low_river_serves_the_chosen_use_first() -> void:
 func _player_of(state: GameState, id: String) -> Country:
 	state.player = id
 	return state.countries[id]
+
+
+func test_allies_of_one_people_become_one_nation() -> void:
+	var state := _whole_world()
+	_check(NationMechanic.union_problem(state, "merrow", "concord").contains("10 years"), "strangers can unite")
+	DiplomacyMechanic.sign_pact(state, "alliance", "merrow", "concord")
+	for pact in DiplomacyMechanic.pacts_between(state, "merrow", "concord"):
+		pact.since = -100000
+	DiplomacyMechanic.remember(state, "concord", "merrow", "Gifts", 100.0)
+	var land: int = state.countries.merrow.provinces.size() + state.countries.concord.provinces.size()
+	var problem := Commands.propose_union(state, "merrow", "concord")
+	_check(problem == "" and state.countries[state.player].provinces.size() == land, "no union: %s" % problem)
+
+
+func test_a_nation_speaks_for_its_people() -> void:
+	var state := _whole_world()
+	var vesh: Country = state.countries.vesh
+	NationMechanic._watch(state, vesh)
+	_check(NationMechanic.share_won(state, vesh, "veshari") == 0.0, "it won some already")
+	for province: Province in state.provinces.values():
+		if province.owner != "vesh" and province.largest_culture() == "veshari":
+			state.give_province(province, "vesh")
+	var scopes := DecisionMechanic.listed(state, vesh).filter(func(scope: Dictionary) -> bool: return scope.id == "proclaim_nation")
+	_check(scopes.size() == 1 and DecisionMechanic.problem_with(state, vesh, scopes[0]) == "", "it cannot be proclaimed")
+	if not scopes.is_empty():
+		_check(DecisionMechanic.effect_lines(state, vesh, scopes[0]).size() >= 3, "nothing to read")
+		DecisionMechanic.take(state, vesh, scopes[0])
+	var again := DataLoader.new().new_game()
+	_check(SaveGame.unpack(SaveGame.pack(state), again) == "" and again.countries.vesh.name == "Nation of the Veshari", "the save lost its name")
+
+
+func test_a_failing_state_falls_apart() -> void:
+	var state := _whole_world()
+	var merrow: Country = state.countries.merrow
+	var people := state.total_population()
+	merrow.officials_paid = 0.0
+	merrow.unpaid_months = 23
+	for province in merrow.provinces:
+		province.control = 0.1
+	NationMechanic._watch(state, merrow)
+	_check(merrow.provinces.size() == 26 and merrow.unpaid_months == 24, "it fell with its capital")
+	merrow.capital_lost = PoliticsMechanic.months(state)
+	NationMechanic._watch(state, merrow)
+	_check(merrow.provinces.size() < 26 and merrow.capital != "" and ClientMechanic.living_nations(state) > 17, "it holds together")
+	_check(merrow.event.get("id", "") == "nation_splits", "the player is not asked")
+	_close(state.total_population(), people, "all the people")
+	print(state.countries.values().filter(func(c: Country) -> bool: return not c.founding.is_empty()).map(func(c: Country) -> String: return "%s %d" % [c.name, c.provinces.size()]))
