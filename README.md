@@ -31,8 +31,12 @@ Godot makes a hidden `.godot` folder when you first open the project. It is not 
 | Space, while a notice has the game paused | Nothing. Use the buttons on the notice |
 | Left-click a province | Show it on the right |
 | Mouse wheel | Zoom |
-| Drag the map, or arrow keys | Move the map |
-| Left-click soldiers or ships on the map, then right-click a province | Send that unit there, by road or by ship. Click the same army again for its next unit |
+| Drag with the right or middle mouse button, or arrow keys | Move the map |
+| Drag with the left mouse button | Select all your soldiers and ships in the box |
+| Hold Alt while clicking or dragging | Select only ships |
+| Hold Shift while clicking or dragging | Add to the selection. Shift-click a selected unit to leave it out |
+| G | Merge the selected units into a stack |
+| Left-click soldiers or ships on the map, then right-click a province | Send everyone selected there, by road or by ship. Click the same army again for its next unit or stack |
 
 - **Clear land** on the Land page of a province. The table shows the price and the room it makes for farmers. Fields are not built any more.
 - **Build** works with the +100 buttons on the People or Buildings page of a province. The price is in brackets.
@@ -376,6 +380,7 @@ The numbers are in `nations.json` and the code is in `simulation/mechanics/natio
 ### Armies
 
 - **Moving:** a march takes 20 days a province. Units can enter your land, stateless land and the land of an enemy. They go by ship when that is at least 15 days quicker.
+- **Stacks:** select units in the same place and press **Merge into a stack** in the Armies tab. A stack is selected and ordered as one, and **Split the stack** makes it single units again. Soldiers and ships have separate stacks. Harbours still load each unit of a stack on its own, so a stack can arrive in parts after a crossing.
 - **Ships:** 100 coins a unit and 4 more for each day of sailing. Gathering the ships takes 10 days, and 0.15% of the men die each day at sea. Docks load 5 units a month and an open beach 1. A unit at sea moves from tile to tile. Give it a new order to turn it around. A ship carries food for 2 months.
 - **Food:** marching units eat up to half as much again, and the state pays for the extra. Supplies from home arrive in full within two provinces of your land. Each province further loses a fifth. Ships also land supplies on open coasts, more where you have presence.
 - **Supply units** carry grain, gunpowder and weapons, and share them with your units in the same province. They fill up where supplies from home can reach them.

@@ -47,7 +47,7 @@ var _was_paused := true       ## Before the list of saves was opened.
 var _saved_at := 0            ## Milliseconds, when the game was last saved or loaded.
 var _saved_date := ""
 var _guided := ""             ## The nation this window was opened for. See NationMechanic.guide.
-var _greeting := "Paused. Press Space or the play button to begin. Drag the map to move it and use the mouse wheel to zoom."
+var _greeting := "Paused. Press Space to begin. Drag with the right button to move the map."
 
 
 func _ready() -> void:
@@ -141,6 +141,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_ledger.hide()
 	elif event.keycode == KEY_L:
 		_toggle_ledger()
+	elif event.keycode == KEY_G:
+		_army_panel.merge()
 	elif event.keycode == KEY_SPACE:
 		if not (paused and _notices.visible):   ## A card is only closed with its own buttons.
 			_set_paused(not paused)
@@ -341,7 +343,7 @@ func _show_problems(problems: Array[String]) -> void:
 func _connect_panels() -> void:
 	_map.province_clicked.connect(func(id: String) -> void:
 		Sounds.play("map")
-		if _nations.clients.picking and _tabs.get_current_tab_control() == _nations.get_parent():
+		if _picking_land():
 			_nations.clients.toggle(id)
 			return
 		_select_province(id)
@@ -351,7 +353,7 @@ func _connect_panels() -> void:
 		_select_tile(tile)
 		_open(_sea_panel))
 	_map.tile_right_clicked.connect(func(tile: String) -> void:
-		if state.units.has(_map.selected_unit):
+		if not _army_panel.chosen_units().is_empty():
 			_sail_to(tile))
 	_sea_panel.tile_chosen.connect(func(tile: String) -> void:
 		_select_tile(tile)
@@ -359,14 +361,22 @@ func _connect_panels() -> void:
 	_sea_panel.unit_chosen.connect(func(id: int) -> void:
 		_select_unit(id)
 		_open(_army_panel))
-	_map.unit_clicked.connect(func(id: int) -> void:
+	_map.unit_clicked.connect(func(id: int, add: bool) -> void:
 		Sounds.play("map")
-		_select_unit(id)
+		_select_unit(id, add)
 		_open(_army_panel))
+	_map.units_boxed.connect(func(units: Array[int], add: bool) -> void:
+		if _picking_land():
+			return
+		_select_units(units, add)
+		if not units.is_empty():
+			Sounds.play("map")
+			_open(_army_panel))
 	_map.province_right_clicked.connect(func(id: String) -> void:
-		if state.units.has(_map.selected_unit):
+		if not _army_panel.chosen_units().is_empty():
 			_move_units(id))
 	_army_panel.unit_chosen.connect(_select_unit)
+	_army_panel.units_chosen.connect(_select_units)
 	_nations.country_chosen.connect(func(country: String) -> void:
 		if not state.countries[country].provinces.is_empty():
 			_map.look_at_province(state.countries[country].provinces[0].id))
@@ -430,6 +440,10 @@ func _connect_panels() -> void:
 		panel.order.connect(_give_order)
 
 
+func _picking_land() -> bool:
+	return _nations.clients.picking and _tabs.get_current_tab_control() == _nations.get_parent()
+
+
 func _open(panel: Control) -> void:
 	_tabs.current_tab = panel.get_parent().get_index()
 
@@ -455,27 +469,49 @@ func _move_units(target: String) -> void:
 	var units := _army_panel.chosen_units()
 	_give_order(func() -> String:
 		var problem := ""
-		for unit in units:
-			var answer := Commands.move_unit(state, state.player, unit, target)
+		var known := {}
+		var first: ArmyUnit = null   ## Of the soldiers who now have a way to go.
+		var days := 0
+		var sailing := false
+		var soldiers := units.any(func(id: int) -> bool: return not NavyMechanic.is_ship(state, state.units[id]))
+		for id in units:
+			var unit: ArmyUnit = state.units[id]
+			var ship := NavyMechanic.is_ship(state, unit)
+			if ship and soldiers and Seas.port(state, target) == "":
+				continue   ## The soldiers go inland and the ships stay.
+			var answer := Commands.move_unit(state, state.player, id, target, known)
 			if answer != "":
 				problem = answer
-		if units.is_empty():
-			return "Choose one of your own units first."
-		if problem != "" or state.units[units[0]].route.is_empty():
+			elif ship:
+				sailing = true
+			elif not unit.route.is_empty():
+				first = unit if first == null else first
+				days = maxi(days, MarchingMechanic.days_to_go(state, unit))
+		if first != null or sailing:
+			_set_out()
+		if problem != "":
 			return problem
-		_set_out()
-		return "%s will reach %s in about %d days." % ["The army" if units.size() > 1 else state.units[units[0]].name,
-			state.provinces[target].name, MarchingMechanic.days_to_go(state, state.units[units[0]])])
+		if first == null:
+			return "Setting sail for %s." % state.provinces[target].name if sailing else ""
+		return "%s will reach %s in about %d days." % ["The army" if units.size() > 1 else first.name, state.provinces[target].name, days])
 
 
 func _sail_to(tile: String) -> void:
 	var units := _army_panel.chosen_units()
 	_give_order(func() -> String:
-		for unit in units:
-			var problem := Commands.sail(state, state.player, unit, tile)
-			if problem != "":
-				return problem
-		_set_out()
+		var problem := ""
+		var sailing := false
+		var ships := units.filter(func(id: int) -> bool: return NavyMechanic.is_ship(state, state.units[id]))
+		for id: int in units if ships.is_empty() else ships:   ## Soldiers chosen together with ships stay.
+			var answer := Commands.sail(state, state.player, id, tile)
+			if answer == "":
+				sailing = true
+			else:
+				problem = answer
+		if sailing:
+			_set_out()
+		if problem != "":
+			return problem
 		return "Setting sail for %s." % state.sea_tiles[tile].name)
 
 
@@ -509,9 +545,25 @@ func _select_province(id: String) -> void:
 	_map.refresh()
 
 
-func _select_unit(id: int) -> void:
-	_map.selected_unit = id
-	_army_panel.selected = id
+func _select_unit(id: int, add := false) -> void:
+	_select_units([id] as Array[int], add)
+
+
+func _select_units(ids: Array[int], add := false) -> void:
+	## Stacks are always chosen whole. add: keeps those already chosen. A single unit or stack that was already chosen is then left out.
+	var whole: Array[int] = []
+	for id in ids:
+		if state.units.has(id) and not id in whole:
+			whole.append_array(ArmyMechanic.stack_of(state, state.units[id]))
+	if add:
+		var before := _map.selected_units.filter(func(id: int) -> bool: return state.units.has(id))
+		if ids.size() == 1 and ids[0] in before:
+			whole.assign(before.filter(func(id: int) -> bool: return not id in whole))
+		else:
+			before.append_array(whole.filter(func(id: int) -> bool: return not id in before))
+			whole.assign(before)
+	_map.selected_units = whole
+	_army_panel.selection = whole
 	_army_panel.refresh()
 	_map.refresh_units()
 

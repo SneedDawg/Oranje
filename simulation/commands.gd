@@ -1394,6 +1394,34 @@ static func rally_everyone(state: GameState, country: String) -> String:
 	return ""
 
 
+static func merge_units(state: GameState, country: String, unit_ids: Array[int]) -> String:
+	## Joins units into stacks, one for each place they are in. Soldiers and ships never share one.
+	var places := {}   ## Place -> units
+	var last := 0
+	for unit: ArmyUnit in state.units.values():
+		last = maxi(last, unit.stack)
+		if unit.id in unit_ids and unit.country == country and unit.mustering <= 0:
+			var place := "ships " + unit.tile if NavyMechanic.is_ship(state, unit) else unit.province() + " " + unit.tile
+			places.get_or_add(place, []).append(unit)
+	var merged := false
+	for units: Array in places.values():
+		if units.size() < 2:
+			continue
+		last += 1
+		merged = true
+		for unit: ArmyUnit in units:
+			unit.stack = last
+	return "" if merged else "A stack needs two or more units in the same place, all soldiers or all ships. Units still mustering cannot join."
+
+
+static func split_units(state: GameState, country: String, unit_ids: Array[int]) -> String:
+	for id in unit_ids:
+		var unit: ArmyUnit = state.units.get(id)
+		if unit != null and unit.country == country:
+			unit.stack = 0
+	return ""
+
+
 static func set_foraging(state: GameState, country: String, unit_id: int, on: bool) -> String:
 	## A foraging unit lives off the province it stands in, at the cost of the people there.
 	var unit: ArmyUnit = state.units.get(unit_id)
