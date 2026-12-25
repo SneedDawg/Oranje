@@ -1202,6 +1202,7 @@
 	"standing.json": {
 		"rules": {
 			"named_from": "number",
+			"named_people": "number",
 			"step_up": "number",
 			"step_down": "number",
 			"raised": "number",
