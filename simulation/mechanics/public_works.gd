@@ -39,13 +39,19 @@ static func plan(state: GameState, province: Province, kind: String, to := "") -
 			return {}
 		rules = state.public_works.granaries[level]
 		labour = rules.labour
+	elif state.market_rules.works.has(kind):
+		level = TradeWorksMechanic.level(province, kind) + 1 if kind != "center" else 1
+		if level >= state.market_rules.works[kind].size():
+			return {}
+		rules = state.market_rules.works[kind][level]
+		labour = rules.labour
 	return {"kind": kind, "to": to, "level": level, "goods": rules.goods.duplicate(),
 		"labour": labour, "labour_total": labour, "months": 0}
 
 
 static func price(state: GameState, province: Province, project: Dictionary) -> float:
 	## What the rest of a project should cost at today's prices.
-	var fee: float = state.public_works.governor.fee if project.kind == "governor" and project.months == 0 else 0.0
+	var fee: float = rules_of(state, project).get("fee", 0.0) if project.months == 0 else 0.0
 	return fee + MarketMechanic.cost_at(state, province, project.goods) + project.labour * state.public_works.crews.wage
 
 
@@ -61,6 +67,8 @@ static func rules_of(state: GameState, project: Dictionary) -> Dictionary:
 			return state.public_works.granaries[project.level]
 		"land":   ## Paid for in full when it begins, so it needs no goods and no wages later.
 			return {"name": project.title, "goods": {}, "most_workers": project.labour_total / state.land_rules.works.months}
+	if state.market_rules.works.has(project.kind):
+		return state.market_rules.works[project.kind][project.level]
 	return state.public_works.roads[project.level - 1]
 
 
@@ -102,6 +110,7 @@ static func pay_upkeep(state: GameState) -> void:
 	## A road or harbour that goes unpaid for too long loses a level.
 	_pay_harbours(state)
 	_pay_granaries(state)
+	TradeWorksMechanic.pay_upkeep(state)
 	FortMechanic.pay_upkeep(state)
 	for key: String in state.roads.keys():
 		var road: Dictionary = state.roads[key]
@@ -267,6 +276,9 @@ static func _finish(state: GameState, country: Country, province: Province) -> v
 		province.granary = project.level
 		province.granary_neglect = 0
 		state.log_event(country.id, "%s finished in %s." % [state.public_works.granaries[project.level].name, province.name])
+		return
+	if state.market_rules.works.has(project.kind):
+		TradeWorksMechanic.finish(state, country, province, project)
 		return
 	if project.kind == "defences":
 		province.defences = project.level

@@ -26,6 +26,8 @@ static func run_country(state: GameState, id: String) -> void:
 		DecisionMechanic.rule(state, country, ruler)
 	if month % 12 == 4:
 		WaterMechanic.rule(state, country, ruler)
+	if month % 12 == 2:
+		TradeWorksMechanic.rule(state, country, ruler)
 	if month % 12 == 10:
 		ClientMechanic.rule(state, country, ruler)
 	ClaimRulerMechanic.run(state, country, ruler, month % 12 == 3)
@@ -253,7 +255,7 @@ static func build(state: GameState, country: Country, ruler: Dictionary) -> void
 	var projects := 0
 	for province in country.provinces:
 		projects += province.construction.size()
-	var spare: float = country.treasury - monthly_costs(country) * ruler.saves
+	var spare: float = country.treasury - monthly_costs(country) * ruler.saves - country.center_fund
 	var wealth := clampf(months_saved(country) / (ruler.saves * 3.0), 1.0, 3.0)   ## Rich states build more at once.
 	if projects >= maxf(1.0, state.population_of(country.id) / 10000.0 * rules.projects_per_10000_people) * wealth:
 		return
@@ -304,7 +306,7 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 	for province in country.provinces:
 		if not province.public_work.is_empty():
 			return
-	var spare: float = country.treasury - monthly_costs(country) * ruler.saves
+	var spare: float = country.treasury - monthly_costs(country) * ruler.saves - country.center_fund
 	if spare <= 0.0:
 		return
 	var held := ControlMechanic.targets_of(state, country)
@@ -380,7 +382,9 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 	elif best_kind == "governor":
 		Commands.found_governor(state, country.id, best_place)
 	else:
-		_build_granary(state, country, spare)
+		TradeWorksMechanic.rule_building(state, country, spare)
+		if country.provinces.all(func(place: Province) -> bool: return place.public_work.is_empty()):
+			_build_granary(state, country, spare)
 
 
 static func _possible_roads(state: GameState, country: Country) -> Array[PackedStringArray]:

@@ -525,10 +525,13 @@ static func _pay_merchants(state: GameState, country: Country) -> void:
 	var each := {}   ## Market center -> coins for one merchant.
 	for province in country.provinces:
 		if not each.has(province.market):
-			each[province.market] = TradeMechanic.each_earns(state.market_at(province)) * country.trade.get("kept", 1.0)
+			each[province.market] = TradeMechanic.each_earns(state.market_at(province), country.id) * country.trade.get("kept", 1.0)
+		var merchants := province.people_in("merchants") if province.post_income > 0.0 else 0.0
+		if province.post_income > 0.0 and merchants <= 0.0:   ## An agent of the state runs the post until merchants come.
+			country.note_money("Trading posts", province.post_income)
 		for pop in province.pops:
 			if pop.pop_class == "merchants":
-				pop.income += each[province.market]
+				pop.income += each[province.market] + province.post_income / maxf(merchants, 1.0)
 
 
 static func _add_odd_jobs(state: GameState, country: Country) -> void:

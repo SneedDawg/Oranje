@@ -252,6 +252,8 @@ static func prospects(state: GameState, province: Province, offer: Dictionary) -
 		# With no merchants in the market, the first ones could carry the cargoes nobody takes now.
 		var trade: float = min(state.rules.merchants.trade_value_per_person, market.missed_trade / newcomer)
 		result.merchants = trade * market.missed_profit / maxf(market.missed_trade, 1.0) / WorkMechanic.needs_here(province, offer, "merchants")
+	if not people.has("merchants") and province.post_income > 0.0:
+		result.merchants = maxf(result.get("merchants", 0.0), province.post_income / newcomer / WorkMechanic.needs_here(province, offer, "merchants"))
 	return result
 
 

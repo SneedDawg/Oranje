@@ -386,6 +386,11 @@ func _connect_panels() -> void:
 		_market_panel.center = center
 		_open(_market_panel)
 		_market_panel.refresh())
+	_market_panel.province_opened.connect(func(id: String) -> void:
+		_select_province(id)
+		_map.look_at_province(id)
+		_province_panel.show_page("Trade")
+		_open(_province_panel))
 	_market_panel.place_chosen.connect(func(id: String) -> void:
 		_mode_buttons["Markets"].button_pressed = true
 		_map.mode = "Markets"
@@ -421,7 +426,7 @@ func _connect_panels() -> void:
 		_give_order(func() -> String: return Commands.answer_event(state, state.player, choice)))
 	_state_panel.event_opened.connect(func() -> void:
 		_notices.add([EventMechanic.card(state, state.countries[state.player])] as Array[Dictionary]))
-	for panel in [_province_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _nations]:
+	for panel in [_province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _nations]:
 		panel.order.connect(_give_order)
 
 

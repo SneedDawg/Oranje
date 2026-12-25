@@ -159,14 +159,14 @@ static func stock_wanted(state: GameState, market: Market, good: String) -> floa
 	## The stock at which a good sells for its base price.
 	if good == "grain":
 		return grain_needed_until_harvest(state, market) + market.demand.grain * 2.0
-	return market.demand[good] * (1.0 + state.rules.market.stock_months_wanted) + state.goods[good].reserve * market.size
+	return market.demand[good] * (1.0 + state.rules.market.stock_months_wanted + TradeWorksMechanic.warehouse(state, market).stock_months) + state.goods[good].reserve * market.size
 
 
 static func stock_kept(state: GameState, market: Market, good: String) -> float:
 	## What merchants leave at home when they sell abroad.
 	if good == "grain":
 		return grain_needed_until_harvest(state, market) * 1.2 + market.demand.grain * 2.0
-	return market.demand[good] * (0.5 + state.rules.market.stock_months_wanted) + state.goods[good].reserve * market.size
+	return market.demand[good] * (0.5 + state.rules.market.stock_months_wanted + TradeWorksMechanic.warehouse(state, market).stock_months) + state.goods[good].reserve * market.size
 
 
 static func grain_held(market: Market) -> float:
@@ -181,6 +181,7 @@ static func move_prices(state: GameState) -> void:
 
 static func _move_prices(state: GameState, market: Market) -> void:
 	var rules: Dictionary = state.rules.market
+	var kept: float = 1.0 - TradeWorksMechanic.warehouse(state, market).spoils
 	for good: String in state.goods:
 		var entry: Dictionary = state.goods[good]
 		var wanted := stock_wanted(state, market, good)
@@ -188,4 +189,4 @@ static func _move_prices(state: GameState, market: Market) -> void:
 		var ratio: float = wanted / max(available, 1.0)
 		var target: float = entry.base_price * clampf(pow(ratio, rules.price_reacts), rules.lowest_price, rules.highest_price)
 		market.prices[good] = lerpf(market.prices[good], target, rules.price_speed)
-		market.stock[good] *= 1.0 - entry.spoilage
+		market.stock[good] *= 1.0 - entry.spoilage * kept

@@ -375,7 +375,9 @@ func _paint_provinces() -> void:
 			"Land worth":
 				color = WORTH_COLORS.get(province.worth, Color.WHITE)
 			"Markets":   ## The colour of the nation that holds the center, paler where access is poor.
-				if not state.markets.has(province.market):
+				if province.owner == "" and state.markets.has(province.barter.get("center", "")):   ## Land that only barters is paler still.
+					color = Color("efe9d6").lerp(_market_color(province.barter.center), 0.18)
+				elif not state.markets.has(province.market):
 					style = NO_COLOR
 				else:
 					color = Color("efe9d6").lerp(_market_color(province.market), 0.15 + 0.85 * MarketAreaMechanic.access(state, province))

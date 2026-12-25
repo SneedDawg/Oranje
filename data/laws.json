@@ -85,6 +85,12 @@
     "forbidden": {"name": "Forbidden", "leaves": 1.0, "trust": 10, "forbids": true, "quarrels": 0.7, "answer": "home", "description": "Nobody may settle beyond the border. Soldiers turn back those who try."}
   },
   "menu_help": "by_order: the government changes it alone at any time, without a vote. The laws shown in the Laws tab. needs_slavery: hidden where slavery is forbidden. field: the name of the setting in countries.json. To add a law, give it a section in this file and a line here. List its settings from one end of the scale to the other, because estates ask for one step at a time. With no_scale the order means nothing. needs_assembly: hidden where there is none. calm: the views below move the satisfaction of estates and nobody's militancy. weight: multiplies the satisfaction that the views on this law move. needs_institution: hidden until the nation has embraced it, or enough of its people live with it. cause: the part of militancy (revolts.json) that views on this law belong to, rights if left out.",
+  "trade_help": "Who controls the trade of the provinces. List it from open to closed. pushes_away: days by which foreign market centers seem further away to the nation's provinces, so that they stay with its own centers. Over water it works only as well as the nation holds the sea there. advantage: added to 1 for its merchants when several nations want the same cargo. The other keys are those of rank.",
+  "trade": {
+    "free": {"name": "Free trade", "pushes_away": 0, "advantage": 0.15, "description": "Every province trades at the market that suits it best, whoever owns it."},
+    "protected": {"name": "Protected trade", "pushes_away": 5, "advantage": 0, "description": "Provinces keep to your own market centers unless a foreign one is clearly nearer."},
+    "mercantilism": {"name": "Mercantilism", "pushes_away": 15, "advantage": -0.25, "effects": {"trade": -0.1}, "description": "Provinces must use your own market centers even where a foreign one is much nearer."}
+  },
   "menu": {
     "meetings": {"name": "Meetings", "field": "meeting_law", "needs_assembly": true, "calm": true},
     "faith": {"name": "Faith", "field": "faith_law", "calm": true},
@@ -93,6 +99,7 @@
     "land": {"name": "Land", "field": "land_law", "no_scale": true, "cause": "land"},
     "peoples": {"name": "Peoples", "field": "peoples_law", "calm": true, "cause": "national"},
     "border": {"name": "Border", "field": "border_law", "by_order": true, "cause": "land"},
+    "trade": {"name": "Trade", "field": "trade_law", "calm": true},
     "marriage": {"name": "Marriage", "field": "marriage_law", "cause": "national"},
     "castes": {"name": "Mixed ancestry", "field": "caste_law", "cause": "national"},
     "slavery": {"name": "Slavery", "field": "slavery_law"},
@@ -101,6 +108,13 @@
   },
   "views_help": "What each group thinks of each setting, from -1 (hates it) to 1 (wants it). Settings left out count as 0. A pop adds up every group it belongs to: its class (or owners, for gentry who own people), clerisy_clerical or clerisy_secular for clerisy that lean that way (clerisy.json), first_people or others (not kin of the first people), state_faith or other_faith, the way of life it follows (ways.json), and kin_of_enslaved (free people whose own people are held in this country). Enslaved pops only count as enslaved.",
   "views": {
+    "trade": {
+      "merchants": {"free": 0.4, "mercantilism": -0.1},
+      "farmers": {"free": 0.2, "mercantilism": -0.3},
+      "artisans": {"free": -0.3, "mercantilism": 0.4},
+      "gentry": {"free": 0.1, "mercantilism": -0.1},
+      "owners": {"free": 0.2, "mercantilism": -0.2}
+    },
     "peoples": {
       "clerisy_secular": {"one_people": -0.4, "kin_first": -0.1, "toleration": 0.2, "equal": 0.3},
       "first_people": {"one_people": 0.2, "kin_first": 0.2, "toleration": -0.05, "equal": -0.4},

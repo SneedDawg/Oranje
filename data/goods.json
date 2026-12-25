@@ -23,6 +23,7 @@
     "furniture": {"name": "Furniture", "type": "Artisan", "base_price": 3.3, "bulk": 1.5, "spoilage": 0.02, "reserve": 0, "start_stock": 250},
     "lamp_oil": {"name": "Lamp oil", "type": "Agricultural", "base_price": 1.5, "bulk": 0.6, "spoilage": 0.02, "reserve": 0, "start_stock": 60},
     "clothes": {"name": "Clothes", "type": "Artisan", "base_price": 1.7, "bulk": 0.3, "spoilage": 0.03, "reserve": 0, "start_stock": 2600},
+    "furs": {"name": "Furs", "type": "Luxury", "base_price": 3, "bulk": 0.2, "spoilage": 0.03, "reserve": 0, "start_stock": 40},
     "fine_clothes": {"name": "Fine clothes", "type": "Luxury", "base_price": 6, "bulk": 0.2, "spoilage": 0.03, "reserve": 0, "start_stock": 300},
     "silverware": {"name": "Silverware", "type": "Luxury", "base_price": 12.5, "bulk": 0.1, "spoilage": 0.01, "reserve": 0, "start_stock": 110},
     "refined_sugar": {"name": "Refined sugar", "type": "Luxury", "base_price": 2.4, "bulk": 0.5, "spoilage": 0.03, "reserve": 0, "start_stock": 280}

@@ -158,6 +158,7 @@ func _add_country(state: GameState, id: String, entry: Dictionary) -> void:
 	country.trust = float(state.laws.border[entry.border_law].trust)
 	country.rank_law = entry.rank_law
 	country.press_law = entry.press_law
+	country.trade_law = entry.trade_law
 	country.meeting_law = entry.meeting_law
 	country.faith_law = entry.faith_law
 	country.faith = state.faith_rules.states.get(id, {}).get("faith", "")
@@ -394,7 +395,7 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 		if not taste.is_empty():
 			_need(state.claims_rules.get("terms", {}), taste.get("terms", ""), "rulers.json", ruler)
 			_need(state.claims_rules.get("how", {}), taste.get("how", ""), "rulers.json", ruler)
-	for road: Dictionary in state.public_works.get("roads", []) + state.public_works.get("harbours", []) + state.public_works.get("defences", []) + state.public_works.get("granaries", []) + [state.public_works.get("governor", {"goods": {}})]:
+	for road: Dictionary in state.public_works.get("roads", []) + state.public_works.get("harbours", []) + state.public_works.get("defences", []) + state.public_works.get("granaries", []) + [state.public_works.get("governor", {"goods": {}})] + _trade_levels(state):
 		for good: String in road.goods:
 			_need(state.goods, good, "public_works.json", road.name)
 	for pop_class: String in state.public_works.get("crews", {}).get("classes", []):
@@ -662,3 +663,11 @@ func _check_effects(state: GameState, effects: Array, file: String, id: String) 
 func _need(known: Dictionary, key: String, file: String, where: String) -> void:
 	if not known.has(key):
 		problems.append("%s: \"%s\" mentions \"%s\", which does not exist." % [file, where, key])
+
+
+func _trade_levels(state: GameState) -> Array:
+	## Every level of every trade building in markets.json.
+	var result := []
+	for levels: Array in state.market_rules.get("works", {}).values():
+		result += levels
+	return result

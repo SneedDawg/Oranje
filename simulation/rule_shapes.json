@@ -297,6 +297,12 @@
 			"high_tariff": "number",
 			"other_buyers": "number",
 			"premium": "number",
+			"own_merchants": "number",
+			"trade_law": {
+				"free": "number",
+				"protected": "number",
+				"mercantilism": "number"
+			},
 			"target_trade": "number",
 			"union_ally": "number",
 			"freedom": "number"
@@ -615,7 +621,65 @@
 		"move_if_easier_by_days": "number",
 		"least_access": "number",
 		"local_closes_after_months": "number",
-		"ports_tried": "number"
+		"ports_tried": "number",
+		"advantage": {
+			"owner": "number",
+			"presence": "number"
+		},
+		"founding": {
+			"merchants": "number",
+			"days_from_own": "number",
+			"people": "number",
+			"join_if_nearer_by_days": "number",
+			"standing": "number",
+			"fails_below_merchants": "number",
+			"fails_after_months": "number",
+			"rulers_share": "number",
+			"rulers_access": "number",
+			"rulers_every_years": "number",
+			"rulers_save": "number"
+		},
+		"works": {
+			"center": "list",
+			"hall": "list",
+			"warehouse": "list",
+			"post": "list",
+			"exchange": "list"
+		},
+		"foreign_post": {
+			"merchants": "number",
+			"presence": "number"
+		},
+		"contracts": {
+			"most": "number",
+			"stock_months": "number",
+			"profit": "number"
+		},
+		"barter": {
+			"gives": {
+				"pine_forest": {
+					"furs": "number"
+				},
+				"tundra": {
+					"furs": "number"
+				},
+				"forest": {
+					"furs": "number"
+				},
+				"jungle": {
+					"indigo": "number"
+				},
+				"mountains": {
+					"silver": "number"
+				}
+			},
+			"post_gathers": "number",
+			"takes": "list",
+			"paid": "number",
+			"least_access": "number",
+			"living": "number",
+			"welcome": "number"
+		}
 	},
 	"food.json": {
 		"stores": {

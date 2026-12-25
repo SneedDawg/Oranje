@@ -49,6 +49,8 @@ static func _choose(state: GameState, country: Country, id: String) -> void:
 				project = _best_building(state, country, id, "works")
 			"road":
 				project = _best_road(state, country)
+			"trade":
+				project = _best_trade_work(state, country)
 			"bread":
 				project = _hungriest(state, country)
 		if project.is_empty():
@@ -126,6 +128,28 @@ static func _best_road(state: GameState, country: Country) -> Dictionary:
 	return best
 
 
+static func _best_trade_work(state: GameState, country: Country) -> Dictionary:
+	## A market hall where cargoes stay behind for want of merchants, or else a warehouse at a busy center.
+	var best := {}
+	var most := 0.0
+	for province in country.provinces:
+		var merchants := province.people_in("merchants")
+		if merchants <= 0.0 or not province.public_work.is_empty():
+			continue
+		var market := state.market_at(province)
+		if market.missed_profit > market.merchant_income * 0.1 and merchants > most and TradeWorksMechanic.problem(state, country, province, "hall") == "":
+			most = merchants
+			best = {"province": province.id, "job": "hall", "people": merchants}
+	if not best.is_empty():
+		return best
+	for province in country.provinces:
+		var merchants := province.people_in("merchants")
+		if state.markets.has(province.id) and merchants > most and province.public_work.is_empty() and TradeWorksMechanic.problem(state, country, province, "warehouse") == "":
+			most = merchants
+			best = {"province": province.id, "job": "warehouse", "people": merchants}
+	return best
+
+
 static func _hungriest(state: GameState, country: Country) -> Dictionary:
 	var best := {}
 	var most: float = state.rules.pops.normal_size
@@ -151,6 +175,8 @@ static func _is_possible(state: GameState, country: Country, project: Dictionary
 		"works":
 			return not province.construction.any(func(other: Dictionary) -> bool: return other.job == project.job) \
 				and WorkMechanic.free_places(state, province, project.job) < state.rules.pops.normal_size
+		"trade":
+			return province.public_work.is_empty() and TradeWorksMechanic.problem(state, country, province, project.job) == ""
 		"road":
 			return province.public_work.is_empty() and PublicWorksMechanic.problem_with_road(state, province, project.to) == "" \
 				and state.provinces[project.to].owner == country.id
@@ -164,6 +190,8 @@ static func cost_of(state: GameState, country: Country, project: Dictionary) -> 
 			return LandMechanic.price_per_place(state, province) * state.land_rules.works.estate_places
 		"works":
 			return BuildingMechanic.cost(state, project.job, country)
+		"trade":
+			return PublicWorksMechanic.price(state, province, PublicWorksMechanic.plan(state, province, project.job))
 		"road":
 			var plan := PublicWorksMechanic.plan(state, province, "road", project.to)
 			return PublicWorksMechanic.price(state, province, plan) if not plan.is_empty() else 0.0
@@ -179,6 +207,8 @@ static func _what(state: GameState, project: Dictionary) -> String:
 			return EstateMechanic.with_article(str(entry.get("building_name", entry.name)).to_lower())
 		"road":
 			return EstateMechanic.with_article(str(state.public_works.roads[Travel.road_level(state, project.province, project.to)].name).to_lower())
+		"trade":
+			return EstateMechanic.with_article(String(TradeWorksMechanic.next(state, state.provinces[project.province], project.job).name).to_lower())
 	return "bread"
 
 
@@ -200,6 +230,11 @@ static func _begin(state: GameState, country: Country, id: String) -> void:
 	var cost: float = project.cost
 	estate.purse -= cost
 	match project.type:
+		"trade":
+			country.note_money("Gifts from estates", cost)
+			province.public_work = PublicWorksMechanic.plan(state, province, project.job)
+			province.public_work.backer = id
+			province.public_work.gift = cost
 		"road":
 			# Road crews are paid month by month from the treasury, so the estate hands over the money now.
 			country.note_money("Gifts from estates", cost)
@@ -228,4 +263,4 @@ static func stopped(state: GameState, country: Country, work: Dictionary) -> voi
 	var back := minf(work.gift, maxf(0.0, country.treasury))
 	country.note_money("Gifts from estates", -back)
 	estate.purse += back
-	EstateMechanic.remember(state, estate, "You gave up the road to %s" % state.provinces[work.to].name, state.estate_rules.rules.memories.road_stopped)
+	EstateMechanic.remember(state, estate, "You gave up the road to %s" % state.provinces[work.to].name if work.to != "" else "You gave up the %s" % String(PublicWorksMechanic.rules_of(state, work).name).to_lower(), state.estate_rules.rules.memories.road_stopped)
