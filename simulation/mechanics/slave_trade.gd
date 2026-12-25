@@ -151,7 +151,7 @@ static func arrive(state: GameState, country: Country, harbour: Province, home: 
 	pop.owner = owner
 	pop.usual_income = MarketMechanic.needs_at(state, home, "enslaved")
 	pop.living_standard = pop.usual_income / MarketMechanic.needs_at(state, home, state.classes.enslaved.measured_by)
-	pop.used_to = 1.0   ## They remember being free.
+	pop.expected = state.rules.expectations.plain_life   ## They remember being free.
 	pop.job = opening(state, home, people).get("job", "")
 	var facts := {"country": country, "enslaved": {culture: true}, "owners": {}, "first": {}, "rank": {}, "law_points": {}}
 	pop.consciousness = state.classes.enslaved.awareness

@@ -21,7 +21,7 @@ static func new_estate() -> Dictionary:
 		"dues": 0.0,            ## Collected last month.
 		"people": 0.0,
 		"living": 1.0,          ## Average living standard, and the one its people are used to.
-		"used_to": 1.0,
+		"expected": 0.9,
 		"taxable": 0.0,         ## What its people earn in a month before tax.
 		"control": 1.0,         ## How much of a tax on it the state can collect.
 		"seated": 1.0,          ## Share of its people, by weight, whose standing lets them count for seats in an assembly.
@@ -109,7 +109,7 @@ static func _count(state: GameState, country: Country) -> Dictionary:
 	## Counts people, living standards and incomes. Returns the estates that are new here.
 	var sums := {}
 	for id: String in state.estate_rules.estates:
-		sums[id] = {"people": 0.0, "living": 0.0, "used_to": 0.0, "taxable": 0.0, "held": 0.0, "weight": 0.0, "seated": 0.0}
+		sums[id] = {"people": 0.0, "living": 0.0, "expected": 0.0, "taxable": 0.0, "held": 0.0, "weight": 0.0, "seated": 0.0}
 	for province in country.provinces:
 		for pop in province.pops:
 			if not sums.has(pop.pop_class):
@@ -122,7 +122,7 @@ static func _count(state: GameState, country: Country) -> Dictionary:
 			sum.seated += weight if StandingMechanic.entry(state, country.id, pop.culture).seats and FaithMechanic.may_hold_office(state, country, pop) else 0.0
 			sum.people += pop.size
 			sum.living += pop.living_standard * pop.size
-			sum.used_to += pop.used_to * pop.size
+			sum.expected += pop.expected * pop.size
 			sum.taxable += earned
 			sum.held += earned * reached
 	var added := {}
@@ -138,7 +138,7 @@ static func _count(state: GameState, country: Country) -> Dictionary:
 		var estate: Dictionary = country.estates[id]
 		estate.people = sum.people
 		estate.living = sum.living / sum.people
-		estate.used_to = sum.used_to / sum.people
+		estate.expected = sum.expected / sum.people
 		estate.taxable = sum.taxable
 		estate.seated = sum.seated / maxf(sum.weight, 0.001)
 		estate.control = sum.held / maxf(sum.taxable, 0.001)
@@ -220,11 +220,8 @@ static func causes(state: GameState, country: Country, id: String, taxes: Dictio
 	result["Taxes of %d%%" % roundi(rate * 100.0)] = clampf(-over * (rules.tax_above if over > 0.0 else rules.tax_below), rules.tax_points[0], rules.tax_points[1])
 
 	var level: float = living if living >= 0.0 else estate.living
-	var change: float = level / maxf(estate.used_to, 0.01) - 1.0
-	result.merge(_within({
-		"Living standard": (level - rules.living_normal) * rules.living_level,
-		"Life is getting %s" % ("better" if change > 0.0 else "worse"): change * rules.living_change,
-	}, rules.living_points))
+	var beyond := ExpectationMechanic.gap(level, estate.expected)
+	result["Living standard %.2f, expected %.2f" % [level, estate.expected]] = clampf(beyond * (rules.living_beyond if beyond > 0.0 else rules.living_short), rules.living_points[0], rules.living_points[1])
 
 	var unfair := {}
 	var others := 0.0

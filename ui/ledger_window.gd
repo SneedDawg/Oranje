@@ -18,7 +18,7 @@ const SUBJECTS := {
 	"Peoples": {"all": "culture/"},
 	"Births and deaths": {"series": {"born": ["Births", "4a7f30"], "died": ["Deaths", "b5402c"]}, "flow": true},
 	"Migration": {"series": {"came": ["Came", "2a62a8"], "left": ["Left", "c98a1c"]}, "flow": true},
-	"Living standard": {"series": {"living": ["Everyone", "2a1b10"]}, "with": "living/", "figure": "%.2f"},
+	"Living standard": {"series": {"living": ["Everyone", "2a1b10"], "expected": ["What everyone expects", "8a7f70"]}, "with": "living/", "figure": "%.2f"},
 	"Food": {"series": {"food": ["Food needs met", "4a7f30"]}, "figure": "%"},
 	"Workforce": {"series": {"idle/unemployed": ["Unemployed", "b5402c"], "idle/odd_jobs": ["On odd jobs", "c98a1c"], "idle/farmers": ["Farmers without fields", "4a7f30"]}, "stacked": true},
 	"Unrest": {"series": {"militancy": ["Militancy", "b5402c"], "consciousness": ["Consciousness", "2a62a8"]}, "figure": "%.1f", "from_zero": true},

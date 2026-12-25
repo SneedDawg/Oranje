@@ -8,7 +8,7 @@ const MOST := 10.0
 ## Which part of militancy a cause belongs to. Causes that are not listed are sorted in causes(). What is in neither
 ## place, such as everyday complaints, belongs to no part.
 const KINDS := {
-	"Poverty": "hunger", "Hunger": "hunger", "Food subsidy was cut": "hunger", "Food subsidy is not paid": "hunger", "Life is getting worse": "hunger", "Taxes": "hunger", "War": "hunger", "An unjust war": "rights",
+	"Life is worse than they expect": "hunger", "Hunger": "hunger", "Food subsidy was cut": "hunger", "Food subsidy is not paid": "hunger", "Taxes": "hunger", "War": "hunger", "An unjust war": "rights",
 	"Held as property": "slave", "Deadly work": "slave", "Lost land": "national", "Ranked lower by law": "national",
 	"Faith law": "religious", "Other faiths have equal rights": "zealot", "No say in government": "rights",
 	"Learned, but without a post": "rights",
@@ -23,7 +23,7 @@ static func begin(state: GameState) -> void:
 			var town := town_share(state, province)
 			var news := _free_land_nearby(state, province)
 			for pop in province.pops:
-				pop.used_to = pop.living_standard
+				pop.expected = ExpectationMechanic.from_living(state, pop.living_standard)
 				pop.militancy = total(causes(state, context, pop))
 				pop.consciousness = awareness(state, pop, town, news)
 
@@ -53,7 +53,7 @@ static func run_country(state: GameState, id: String) -> void:
 		var news := _free_land_nearby(state, province)
 		for pop in province.pops:
 			if settling:
-				pop.used_to = pop.living_standard
+				pop.expected = ExpectationMechanic.from_living(state, pop.living_standard)
 			var level := total(causes(state, context, pop))
 			var angers: float = rules.enslaved_angers_monthly if SlaveryMechanic.is_owned(state, pop) else rules.angers_monthly
 			pop.militancy = lerpf(pop.militancy, level, angers if level > pop.militancy else rules.calms_monthly)
@@ -64,7 +64,7 @@ static func run_country(state: GameState, id: String) -> void:
 					aware = minf(aware + waking.level, MOST)
 					stir(pop, 0.0, waking.monthly)
 			pop.consciousness = lerpf(pop.consciousness, aware, rules.learns_monthly if aware > pop.consciousness else rules.forgets_monthly)
-			pop.used_to = lerpf(pop.used_to, pop.living_standard, 1.0 / rules.living_memory_months)
+			ExpectationMechanic.run_pop(state, country, pop)
 		_food_riot(state, country, province)
 		_flight(state, province)
 
@@ -81,15 +81,11 @@ static func causes(state: GameState, context: Dictionary, pop: Pop) -> Dictionar
 	var rules: Dictionary = state.rules.unrest
 	var country: Country = context.country
 	var result := {"Everyday complaints": rules.everyday}
-	if pop.living_standard < rules.poor_below:
-		result["Poverty"] = (rules.poor_below - pop.living_standard) * rules.poverty
-	elif pop.living_standard > 1.0:
-		result["Good living"] = -minf((pop.living_standard - 1.0) * rules.good_living, rules.good_living_most)
+	var life := ExpectationMechanic.militancy(state, pop)
+	if life != 0.0:
+		result["Life is worse than they expect" if life > 0.0 else "Life is better than they expect"] = life
 	if pop.food < 0.99:
 		result["Hunger"] = (1.0 - pop.food) * rules.hunger
-	var fall := 1.0 - pop.living_standard / maxf(pop.used_to, 0.01)
-	if fall > 0.05:
-		result["Life is getting worse"] = fall * rules.falling
 	if SlaveryMechanic.is_owned(state, pop):
 		var law: Dictionary = state.laws.slavery[country.slavery_law]
 		result["Held as property"] = law.get("anger", 0.0) + pop.consciousness * rules.aware_of_bondage

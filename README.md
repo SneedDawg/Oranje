@@ -581,7 +581,7 @@ The Estates tab shows them. Everything is in `data/estates.json`, with an explan
 - **Who belongs:** every free person, by class: gentry, merchants, Clerisy, craftsmen, farmers and labourers.
 - **Taxes:** each estate has its own rate, from 0% to 30%. Starting rates are in `countries.json`: `tax` for all, and `"taxes": {"gentry": 0.05}` for an exception. Computer rulers move within `lowest_tax` and `highest_tax` in `rulers.json`.
 - **Power** adds up to 100% together with the state. An estate counts its numbers times wealth and awareness, and 20% more for each privilege. The state counts control, paid officials and soldiers.
-- **Satisfaction** starts at 50. Causes are taxes, living standards, fair shares, privileges, and laws and memories. The numbers are under `rules`.
+- **Satisfaction** starts at 50. Causes are taxes, living standards next to what its people expect, fair shares, privileges, and laws and memories. The numbers are under `rules`.
 - **Help and harm:** above 55 an estate helps you and below 40 it harms you, more so if it is powerful (`gifts` and `threats`).
 - **Ultimatums:** a strong estate below 28 may send one. Refuse, or let it lapse, and it does its worst for two years.
 - **Land:** what an estate owns counts for its power. Each estate is content or not with its share next to what it is used to, and dislikes another estate that owns too much.
@@ -616,7 +616,8 @@ Fifteen faiths are in `faiths.json`. Every pop has one and every state follows o
 
 Both run from 0 to 10, and every number is in `rules.json` under `unrest`, `petitions` and `revolts`.
 
-- **Militancy** is how angry a pop is. Hunger, poverty, falling living standards, high taxes, bad laws, being enslaved and deadly work each add points. Good living takes some away. A pop moves slowly toward the total.
+- **Militancy** is how angry a pop is. Hunger, a life worse than they expect, high taxes, bad laws, being enslaved and deadly work each add points. A life better than they expect takes some away. A pop moves slowly toward the total.
+- **Expected living standard:** what people have come to expect, shown in the pop window. It moves toward 90% of the best life they know: their own, or nearer to the average of their class in the nation the more conscious they are. Above 0.9 they get used to only half of it, so wealth keeps some of its calm. It rises within a few years and falls over about ten. Below it, people also leave and change class sooner. Those who change class expect the life they had before. The numbers are under `expectations` in `rules.json`, and the rule is `simulation/mechanics/expectations.gd`.
 - **Consciousness** is how clearly it sees a cause and a remedy. Towns, workshops, service in the army, free land next door and news of risings raise it. It fades very slowly.
 - **Slights and consciousness:** anger over a people's standing and over the marriage and ancestry laws counts 25% at consciousness 0 and 100% from 6. This holds for every people except the state's first people.
 - **Headmen:** a people that fills over half of a province, and is not the state's first people, is led by its own headmen there. Its militancy is 1 lower, it feels half the anger over the faith law, and it pays 10% less tax. This ends if its land was taken, its estate's tax is above 20%, its faith is forbidden, or it is outlawed. A charter takes its place. No state is named anywhere in this rule.

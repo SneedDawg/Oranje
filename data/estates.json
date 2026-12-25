@@ -1,7 +1,7 @@
 {
  "_help": "The six estates: gentry, merchants, clerisy, craftsmen, farmers and labourers. Together they are every free person in a country, sorted by class. Each has power, satisfaction and its own tax rate. The rules are in simulation/mechanics/estates.gd, estate_deals.gd and estate_projects.gd. The starting tax rates are in countries.json.",
  "tax_help": "All rates are shares of income. tax_neutral pleases and angers nobody. Each point (0.01) above it costs tax_above satisfaction and each point below gives tax_below, within tax_points. tax_cut_asked: the cut that petitions, bargains and rebels ask for.",
- "satisfaction_help": "Satisfaction starts at 50. living_normal is the living standard that counts as 0. living_level multiplies the distance from it, and living_change how much better or worse life is than people are used to. share_points: a point lost for each point of tax above the average of the other estates, and rival_points for each point of power a rival holds above rival_from. privilege_first is what the first privilege is worth, each later one privilege_next times the one before, up to privilege_most, fading over privilege_years. law_points and policy_points multiply opinions from -1 to 1. Laws, policies and memories together stay within memory_points. satisfaction_drift: share of the way it moves each month.",
+ "satisfaction_help": "Satisfaction starts at 50. living_beyond: points for a life 100% better than the estate expects. living_short: points lost for one 100% worse. Both stay within living_points. share_points: a point lost for each point of tax above the average of the other estates, and rival_points for each point of power a rival holds above rival_from. privilege_first is what the first privilege is worth, each later one privilege_next times the one before, up to privilege_most, fading over privilege_years. law_points and policy_points multiply opinions from -1 to 1. Laws, policies and memories together stay within memory_points. satisfaction_drift: share of the way it moves each month.",
  "power_help": "An estate weighs its numbers times wealth times awareness, and privilege_weight times that for each privilege. Its land adds more: see owners in land.json. The state weighs state_control of all the estates together, times control and paid officials, and state_soldiers for each soldier's worth.",
  "deals_help": "full_reach_at: power at which an estate can help or harm at full strength. helps_above, harms_below and full_within: the satisfaction where that starts, and how much further to full strength. ultimatum_: how unsatisfied and strong an estate must be, and the chance each month. furious_months: how long a refused ultimatum or broken promise is punished. can_refuse_above: an estate with more power than this cannot be made to give up a privilege. dues, purse_: what members pay into a common purse and what its upkeep costs. bargain_share: share of the purse paid for a promise. What estates lend is in debt.json. rulers_give_monthly: chance that a computer ruler buys off an angry estate.",
  "effects_help": "gifts apply above helps_above and threats below harms_below, both growing with power. A privilege applies in full. Effects are added to 1. effect_words are how the Estates tab names them.",
@@ -18,9 +18,8 @@
    -30,
    15
   ],
-  "living_normal": 0.9,
-  "living_level": 25,
-  "living_change": 40,
+  "living_beyond": 30,
+  "living_short": 50,
   "living_points": [
    -25,
    20

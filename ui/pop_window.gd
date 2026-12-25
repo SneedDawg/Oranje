@@ -101,6 +101,7 @@ func _show_life(pop: Pop, place: Province) -> void:
 	var ruled := place.owner != ""
 	_pair("Faith", FaithMechanic.name_of(state, pop.faith), state.faith_rules.faiths[pop.faith].about if pop.faith != "" else "")
 	_pair("Living standard", "%.2f" % pop.living_standard, "Income divided by the cost of their basic list of goods. 1.00 buys all of it. Above that, it counts the comforts they can buy.", Style.living_color(pop.living_standard))
+	_pair("Expected living", "%.2f" % pop.expected, "The living standard they have come to expect. A better life raises it within a few years. A worse one lowers it over about ten years.\nLife below it raises militancy, and makes them likelier to leave or change class. Life above it lowers militancy.")
 	_pair("Food", "%d%%" % roundi(pop.food * 100.0), "Share of the food they need that they had last month.", Style.BAD if pop.food < 0.9 else Style.TEXT)
 	_pair("Fuel", "%d%%" % roundi(pop.warmth * 100.0), "Share of the fuel they need at home that they had last month.", Style.BAD if pop.warmth < 0.9 else Style.TEXT)
 	_pair("Income", "%.2f" % pop.income if ruled else "None", "Coins for each person last month, after tax.")
