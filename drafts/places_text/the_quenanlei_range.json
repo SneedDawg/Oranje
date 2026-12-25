@@ -1,0 +1,218 @@
+{
+  "selansung": {
+    "name": "Shkela",
+    "description": "Pine bluffs above a cold cove, with three watchtowers sharing one ladder."
+  },
+  "erudrim": {
+    "name": "Vashkor",
+    "description": "Wide valley meadows where nine tower families keep the 1204 feud tariff."
+  },
+  "namigar": {
+    "name": "Zhelshet",
+    "description": "Walnut groves along the tidewater dye the dark red coats of two valleys."
+  },
+  "maelpol": {
+    "name": "Kregvi",
+    "description": "Driftwood beaches below steep woods, guarded by four narrow stone keeps."
+  },
+  "quenepol": {
+    "name": "Valshe",
+    "description": "Goats graze a shaded forest clearing under the shadow of six stone towers."
+  },
+  "selanrak": {
+    "name": "Sesyal",
+    "description": "Iron mines cut into wet hills; ore carts pay duty twice, in paper and beads."
+  },
+  "rinadai": {
+    "name": "Syulim",
+    "description": "Retting ponds line the coastal woods, turning flax stalks into official robes."
+  },
+  "oroorqir": {
+    "name": "Nerye",
+    "description": "Stacked clay houses climb the wooded slope, each roof reached by a pulled ladder."
+  },
+  "idoapol": {
+    "name": "Wisye",
+    "description": "Salt pans, timber yards, and tobacco sheds crowd this wet strip of coast."
+  },
+  "tamenath": {
+    "name": "Pyurni",
+    "description": "Hillside rice and maize terraces farmed by heirs who missed their oral exam."
+  },
+  "idoepol": {
+    "name": "Seolmi",
+    "description": "Seat of the Kept Sun; foreign ships stop at the bridge island to face a clerk."
+  },
+  "voralei": {
+    "name": "Gwaltor",
+    "description": "High pasture ridges producing white wool for wraps and curing sharp leaf."
+  },
+  "oronath": {
+    "name": "Dwemor",
+    "description": "Rock-cut chapels overlook damp woods, their iron bells audible two valleys off."
+  },
+  "idoupol": {
+    "name": "Wenzeg",
+    "description": "Broad upland grass where the king's tent court pitched camp four summers ago."
+  },
+  "erurak": {
+    "name": "Gwebok",
+    "description": "Small grazing valley with a married priest and three disputing sheepfolds."
+  },
+  "ketudrim": {
+    "name": "Kil Bregun",
+    "description": "Abbey woods named for a worn saint; debtors fast outside its cedar gate."
+  },
+  "haurak": {
+    "name": "Tewzel",
+    "description": "Timbered gorge holding a cliff monastery whose psalms echo off the crags."
+  },
+  "maelrak": {
+    "name": "Shogva",
+    "description": "Sheltered grain and cotton flats split between two clans still settling a debt."
+  },
+  "eruesung": {
+    "name": "Dvushesh",
+    "description": "Open grassland dotted with square towers whose doors sit twelve feet up."
+  },
+  "tampol": {
+    "name": "Zhekvin",
+    "description": "Meadow crossing where elders keep spare scarves ready for market-day quarrels."
+  },
+  "rinethun": {
+    "name": "Vakvok",
+    "description": "Grassy spurs above a creek, holding seven towers and one contested bridge."
+  },
+  "erugar": {
+    "name": "Zholsho",
+    "description": "Warm valley cotton plots watered by ditches dug after a three-year truce."
+  },
+  "lirnath": {
+    "name": "Shovren",
+    "description": "Forest ridge where a single iron cross sits atop the tallest clan tower."
+  },
+  "oskewen": {
+    "name": "Shtorma",
+    "description": "High grass plateau where Zegwa's tax envoys were handed a written price list."
+  },
+  "maelewen": {
+    "name": "Tvushan",
+    "description": "Sawpits cut into dense woodland supply straight beams for tall ladder-houses."
+  },
+  "rinarak": {
+    "name": "Zhovel",
+    "description": "Short grass and flint outcrops, with sheep pens built flush against tower walls."
+  },
+  "namlei": {
+    "name": "Zhvoren",
+    "description": "Quiet pasture hollows where guests are defended first and billed by their kin."
+  },
+  "lirorsung": {
+    "name": "Dulsharva",
+    "description": "Heavy forest slopes dragged clear of fallen oak for winter fuel and rafters."
+  },
+  "selormon": {
+    "name": "Zhorvusak",
+    "description": "Felled seaside pines are trimmed for long spars and dragged down muddy tracks."
+  },
+  "eruorgar": {
+    "name": "Gvuterko",
+    "description": "Wind-bent pines cling to rocky headlands above a surf-beaten pebble shore."
+  },
+  "namesung": {
+    "name": "Kvuskino",
+    "description": "Resin pinewoods far from the sea shelter three rival tower families."
+  },
+  "quenanlei": {
+    "name": "Tshulva",
+    "description": "Steep pine coast where smoke from hearth towers guides small boats home."
+  },
+  "namgar": {
+    "name": "Tarvomu",
+    "description": "Deep spruce and pine hollows cut by cold brooks and narrow mule paths."
+  },
+  "maelanmon": {
+    "name": "Manyal",
+    "description": "Rain-soaked mountain passes linking upland granaries to the eastern strip."
+  },
+  "idoimon": {
+    "name": "Ryonrel",
+    "description": "Mountain iron seams worked by fourth-generation heirs earning back lost rank."
+  },
+  "quendrim": {
+    "name": "Yolsen",
+    "description": "Tiled coastal clay town famous for leaf curing, coarse cloth, and strict tutors."
+  },
+  "ketudai": {
+    "name": "Sapya",
+    "description": "Hilly maize and rice plots terraced behind stone walls against autumn washouts."
+  },
+  "rinwen": {
+    "name": "Yoril",
+    "description": "Cold peaks where border watchposts pull up their ladders before nightfall."
+  },
+  "quenidai": {
+    "name": "Horyu",
+    "description": "Humid forest shore drying tobacco leaves and weaving hemp under wide eaves."
+  },
+  "maelnath": {
+    "name": "Binvarvul",
+    "description": "Pine shore with stone smokehouses curing herring salted in wooden tubs."
+  },
+  "rinanwen": {
+    "name": "Skorvi",
+    "description": "Sheltered pine inlet where clans dry herring nets beside low stone keeps."
+  },
+  "oskorsung": {
+    "name": "Tvetarver",
+    "description": "Dark pine ridges away from the sea, linked by footpaths between four towers."
+  },
+  "tamqir": {
+    "name": "Kvurishkik",
+    "description": "Mossy pines where young men pay a debt of their own before growing moustaches."
+  },
+  "vorandai": {
+    "name": "Wesan",
+    "description": "Busy coastal fish market under tiled roofs, audited in both paper and shell."
+  },
+  "tamormon": {
+    "name": "Milorni",
+    "description": "Wooded valley town where candidates recite tax statutes aloud from memory."
+  },
+  "oskimon": {
+    "name": "Hilsolni",
+    "description": "Tobacco barns stack three stories up a wooded bluff facing the eastern sea."
+  },
+  "oroawen": {
+    "name": "Nyeryom",
+    "description": "Forested ridges holding reserve grain lofts built after the 1598 flood."
+  },
+  "quenedrim": {
+    "name": "Kelnetyo",
+    "description": "Clay terraces bordered by bamboo groves and a twin-register archive hall."
+  },
+  "quengar": {
+    "name": "Kerneor",
+    "description": "Sea-facing hills grazing thick-fleeced flocks for wide-collared official coats."
+  },
+  "vordrim": {
+    "name": "Zhenvozhat",
+    "description": "Barley and rye flats below southern border towers facing Seora's walls."
+  },
+  "ketuirak": {
+    "name": "Dvokvoroltek",
+    "description": "Border forest supplying stout oak doors and long siege ladders alike."
+  },
+  "vorelei": {
+    "name": "Kravni",
+    "description": "Rolling grain country where raiders once came home without plunder from Seora."
+  },
+  "orodrim": {
+    "name": "Tazhugverkem",
+    "description": "Short upland grass between two creeks, watched from five square slate towers."
+  },
+  "oskisung": {
+    "name": "Zhanorkogvik",
+    "description": "Southern pasture slopes where feuds settle quickly before autumn harvest."
+  }
+}
