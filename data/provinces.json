@@ -4426,11 +4426,11 @@
       "pops": [{"culture": "ikarran", "farmers": 2}]
     },
     "quinamarca": {
-      "name": "Quinamarca", "number": 193, "km2": 36967, "area": "quinamarca", "ground": "grassland", "owner": "", "center": [1179, 1536],
-      "description": "Grassland", "worth": "Rich", "known_for": ["tobacco"], "fertility": 0.99,
+      "name": "Quinamarca", "number": 193, "km2": 36967, "area": "quinamarca", "ground": "grassland", "owner": "quinta_marca", "center": [1179, 1536],
+      "description": "Horse pasture around an old Castaran fort that the crown forgot", "worth": "Rich", "known_for": ["wool", "tobacco"], "fertility": 0.99, "granary": 1, "defences": 1,
       "neighbours": ["vekar", "yahua", "masari", "sanara"],
-      "slots": {"grain_farm": 20, "tobacco_field": 5, "silver_mine": 1},
-      "pops": [{"culture": "castaran", "farmers": 3}, {"culture": "veshari", "farmers": 2}, {"culture": "nahuri", "farmers": 1}]
+      "slots": {"grain_farm": 20, "tobacco_field": 5, "pasture": 5, "silver_mine": 1},
+      "pops": [{"culture": "castaran", "farmers": 11, "labourers": 1, "merchants": 1, "gentry": 1, "clerisy": 1}, {"culture": "quinturi", "farmers": 6, "labourers": 1}, {"culture": "nahuri", "farmers": 3}]
     },
     "sanara": {
       "name": "Sanara", "number": 633, "km2": 16462, "area": "quinamarca", "ground": "mountains", "owner": "", "center": [1185, 1501],

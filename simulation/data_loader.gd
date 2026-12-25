@@ -98,6 +98,7 @@ func new_game() -> GameState:
 		return null
 
 	ClientMechanic.bring_in_types(state)
+	BlendingMechanic.begin(state)
 	state.player = countries_file.player
 	var start: Dictionary = state.rules.start
 	state.calendar.year = int(start.year)
@@ -373,8 +374,13 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 		if state.families[family].has("within"):
 			_need(state.families, state.families[family].within, "cultures.json", family)
 	for culture: String in state.cultures:
+		var parents: Array = state.cultures[culture].get("parents", [])
 		if state.cultures[culture].has("family"):
 			_need(state.families, state.cultures[culture].family, "cultures.json", culture)
+		elif parents.size() != 2 or str(parents[0]) >= str(parents[1]):
+			problems.append("cultures.json: %s needs a family, or two parents in alphabetical order." % culture)
+		for parent: String in parents:
+			_need(state.cultures, parent, "cultures.json", culture)
 		_check_varies(state, culture)
 		var problem := Genes.problem_with(state.gene_slots, state.cultures[culture].genes)
 		if problem != "":

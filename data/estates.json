@@ -149,7 +149,8 @@
     "nine_harbours": "Spring Owners",
     "zegwa": "Great Lords",
     "samber": "Quay Families",
-    "upper_storehouses": "Terrace Lineages"
+    "upper_storehouses": "Terrace Lineages",
+    "quinta_marca": "Founders' Families"
    },
    "policies": {
     "food_subsidy": {"none": 0, "relief": 0, "cheap": -0.3, "all": -0.6},
@@ -245,7 +246,8 @@
     "seora": "Licensed Traders",
     "nine_harbours": "Sledge Partners",
     "samber": "Two Winds Exchange",
-    "upper_storehouses": "Pass Carriers"
+    "upper_storehouses": "Pass Carriers",
+    "quinta_marca": "Horse Dealers"
    },
    "policies": {
     "food_subsidy": {"none": 0, "relief": 0, "cheap": -0.2, "all": -0.5},
@@ -385,7 +387,8 @@
     "seora": "Terrace Wards",
     "zegwa": "Valley Meetings",
     "samber": "Season Villages",
-    "upper_storehouses": "Labour Day Villages"
+    "upper_storehouses": "Labour Day Villages",
+    "quinta_marca": "Ranch Musters"
    },
    "policies": {
     "food_subsidy": {"none": 0, "relief": 0, "cheap": 0, "all": 0.3},
@@ -511,7 +514,8 @@
     "nine_harbours": "Tide Readers",
     "zegwa": "Chapter of Abbots",
     "samber": "Keepers of Two Calendars",
-    "upper_storehouses": "Keepers of the Count"
+    "upper_storehouses": "Keepers of the Count",
+    "quinta_marca": "Mission Brothers"
    },
    "policies": {
     "learning": {

@@ -1,6 +1,6 @@
 # Project Hughes prototype
 
-A strategy game set in the 1650s. You rule the Commonwealth of Merrow: 26 provinces, nine cultures and 22,700 people. Fifteen other nations share the map and run themselves. Another 148,000 people live in 549 provinces that have no state.
+A strategy game set in the 1650s. You rule the Commonwealth of Merrow: 26 provinces, nine cultures and 22,700 people. Sixteen other nations share the map and run themselves. Another 147,000 people live in 548 provinces that have no state.
 
 ## What is in this folder
 
@@ -527,7 +527,7 @@ The numbers are in `units.json` and `patterns.json`, and the rules in `equipment
 - **Traits that are only described:** six characters of the gene code never show on the portrait: height, build, a small mark, table, music and homes. They have `"drawn": false` in `portraits.json`. The Province tab lists them for the chosen pop, and the Encyclopedia gives averages. Food and comfort in childhood add or take a few centimetres of height (`body` in `rules.json`). None of it changes how a pop performs.
 - **Beauty:** each people admires up to three traits, under `prizes` in `cultures.json`. Tastes change every few decades: hunger brings in full builds, the rich set fashions, and people ranked low by law may come to prize what sets them apart. Admired traits spread faster within a people. The rates are under `beauty` in `rules.json`.
 
-- **Culture families** are in `cultures.json` under `families`. Each people names its smallest family, and each family can sit `within` a bigger one. The smallest family two peoples share sets how different they are. `varies` lists the looks found among a people, so not everyone is identical.
+- **Culture families** are in `cultures.json` under `families`. Each people names its smallest family, and each family can sit `within` a bigger one. A mixed people that exists when the game starts names its two `parents` instead, as the Quinturi of Quinta Marca do, and then follows the same rules as one born during play. The smallest family two peoples share sets how different they are. `varies` lists the looks found among a people, so not everyone is identical.
 
 ### Ways of life
 
