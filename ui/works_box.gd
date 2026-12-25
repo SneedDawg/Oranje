@@ -54,8 +54,8 @@ func _init() -> void:
 		var material: String = _picker.get_item_metadata(index)
 		order.emit(func() -> String: return Commands.set_material(state, state.player, province_id, site, material)))
 	_hold.focus_mode = Control.FOCUS_NONE
-	_hold.text = "Hold at this method"
-	_hold.tooltip_text = "Merchants will not pay for a better working method here."
+	_hold.text = "Lock Production Method"
+	_hold.tooltip_text = "Merchants will not pay for a better production method here."
 	_hold.toggled.connect(func(on: bool) -> void:
 		var site := chosen
 		order.emit(func() -> String: return Commands.hold_method(state, state.player, province_id, site, on)))
@@ -270,7 +270,7 @@ func _show_facts(province: Province, site: String) -> void:
 	Style.clear(_facts)
 	var trade: Dictionary = province.trades.get(site, {})
 	var method := MethodMechanic.method_of(province, site)
-	_fact("Working method", MethodMechanic.name_of(state, method))
+	_fact("Production method", MethodMechanic.name_of(state, method))
 	var people := _people(province, site)
 	var shares: Array[String] = []
 	var jobs := MethodMechanic.jobs_of(state, site)
@@ -417,7 +417,7 @@ func _show_orders(province: Province, site: String, mine: bool) -> void:
 				" %+d%%" % roundi((then / now - 1.0) * 100.0) if now > 0.0 else " more", now, then]
 		words.append(text)
 	if fixed.get("hold", false):
-		words.append("Held by you at this working method.")
+		words.append("Production method locked by you.")
 	_fixed.text = "\n".join(words)
 	_fixed.visible = not words.is_empty()
 	_picker.visible = open.size() > 1
