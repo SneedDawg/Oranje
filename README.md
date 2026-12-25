@@ -118,6 +118,8 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `roads.json` | The roads at the start of a game |
 | `public_works.json` | Road levels, governors, travel speeds, and how control fades |
 | `land.json` | Fields, woods, clearing, upkeep, soil and who owns the land, with each province's measured size, trees, marsh, slopes and rain |
+| `rivers.json` | Each river system: its water capacity, the provinces on it and the share of their land beside it |
+| `water.json` | Great water projects, who pays for them, dry years, and how computer rulers choose |
 | `assembly.json` | Who has seats, how opinions and votes are counted, and what dissolving costs |
 | `claims.json` | How nations claim land without a state: costs, time, and what makes people welcome or refuse them |
 | `histories.json` | What the encyclopedia tells about each nation before the game starts |
@@ -422,6 +424,18 @@ The rules are in `standing.gd`, `charters.gd` and `resettling.gd`, the numbers i
 - **Reaction:** supporters calm down and opponents grow angrier, by `swing`. When forbidding slavery you may pay the owners, which softens them and costs the treasury. The people who were enslaved get nothing.
 - **Who wants what:** `views` in `laws.json` scores each setting for each group from -1 to 1. A group's influence is its numbers times its wealth and consciousness.
 - **To add a law,** give it a section and a line under `menu` in `laws.json`. The Laws tab shows it by itself. What the law does still needs code.
+
+### Rivers and great water projects
+
+The Water page of the Province tab plans them, and the Water map mode shows them. The settings are in `data/water.json`, and the rules in `simulation/mechanics/water.gd`.
+
+- **Capacity:** each river has one whole number, the same for all provinces on it. Projects use it up for as long as they stand, whichever nation built them.
+- **Projects:** water the banks (1), a long canal to dry land in the next area (2), open the river to boats (1), great mills (1). Each takes ten years. A nation builds one at a time.
+- **Who pays:** the state pays in full. Gentry, a company or forced labour lower the price for the state. Gentry take a share of the better land, a company takes tolls for 40 years, and forced labour costs harvests and raises militancy.
+- **Upkeep** is 2% of the price a year. After two years unpaid, the project falls apart and its water is free again.
+- **Dry years** strike a region for twelve months and cut its harvest where rain is low. Watered land loses half as much. If half a river's provinces are dry, its capacity falls by a third, but never below 1.
+- **A low river:** when the projects no longer fit, their owner is asked once who gets the water: fields, boats or mills. The event is `river_low` in `events.json`, and its answers use the effect `{"type": "water", ...}`.
+- `python3 tools/map/rivers.py . WORK` makes `rivers.json` again after the map's rivers change.
 
 ### Land and owners
 

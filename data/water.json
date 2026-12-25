@@ -1,0 +1,29 @@
+{
+  "_help": "Rivers and the great projects that use their water. Which provinces a river runs through is in rivers.json. The rules are in simulation/mechanics/water.gd.",
+  "projects_help": "What each kind takes from a river (water), and its price: for each farmer's place on watered or drained land, or for each province. years: how long it takes. upkeep_yearly: share of the price paid each year once it stands. neglect_months: it falls apart after so many unpaid months.",
+  "years": 10,
+  "upkeep_yearly": 0.02,
+  "neglect_months": 24,
+  "projects": {
+    "banks": {"name": "Water the banks", "water": 1, "price_per_place": 8.0, "price_per_province": 0},
+    "canal": {"name": "Long canal", "water": 2, "price_per_place": 12.0, "price_per_province": 0},
+    "boats": {"name": "Open the river to boats", "water": 1, "price_per_place": 0, "price_per_province": 3000},
+    "mills": {"name": "Great mills", "water": 1, "price_per_place": 0, "price_per_province": 10000}
+  },
+  "fields_help": "Land with less rain than dry_below gains from water: one point of grain and other crops for each point of rain it lacks, up to most_gain. canal_reaches: share of a dry province that a long canal waters. Marsh over wet_from is drained along the banks, drains of it at most. least_bank: a province with less land along the river has none to water. least_places: a smaller project is not worth it.",
+  "fields": {"dry_below": 0.8, "canal_below": 0.7, "most_gain": 0.45, "canal_reaches": 0.25, "wet_from": 0.1, "drains": 0.5, "least_bank": 0.05, "least_places": 100},
+  "boats_speed": 2.5,
+  "mills_add": 0.25,
+  "fish_lost": 0.3,
+  "payers_help": "share: how much of the price the state pays. kinds: the projects each will pay for. land: share of the improved land the payer takes. toll: share of the pay in the works that goes to merchants, for toll_years, and coins a month for each 1,000 coins of the price on boats. hands: share of farm work lost while it lasts. militancy: points along the river.",
+  "payers": {
+    "state": {"name": "The state", "share": 1.0, "kinds": ["banks", "canal", "boats", "mills"], "land": 0, "toll": 0, "toll_years": 0, "boat_toll": 0, "hands": 0, "militancy": 0},
+    "gentry": {"name": "The gentry", "share": 0.5, "kinds": ["banks", "canal"], "land": 0.25, "toll": 0, "toll_years": 0, "boat_toll": 0, "hands": 0, "militancy": 0},
+    "company": {"name": "A company", "share": 0.4, "kinds": ["boats", "mills"], "land": 0, "toll": 0.05, "toll_years": 40, "boat_toll": 2.0, "hands": 0, "militancy": 0},
+    "forced": {"name": "Forced labour", "share": 0.5, "kinds": ["banks", "canal", "boats", "mills"], "land": 0, "toll": 0, "toll_years": 0, "boat_toll": 0, "hands": 0.1, "militancy": 1.0}
+  },
+  "dry_help": "Each region throws once a year, in the month named. chance_dry holds where rain is dry_rain or less, chance_wet where it is wet_rain or more. A dry year lasts twelve months. harm: share of the harvest lost where rain is worst_rain or less, none from dry_below up. protects: how much of that loss, and of the chance of a failed harvest, water takes away on the land it reaches. river_keeps: share of a river's capacity left when half its provinces are dry. parched: militancy of farmers whose fields go without.",
+  "dry": {"month": 5, "chance_dry": 0.08, "chance_wet": 0.02, "dry_rain": 0.3, "wet_rain": 1.0, "harm": 0.5, "worst_rain": 0.2, "protects": 0.5, "river_keeps": 0.667, "parched": 1.0},
+  "rulers_help": "What computer rulers do. pays_back_years: they build what earns most over so many years, after its price. of_taxes: the most of a month's taxes that may go to a project. grain_worth: coins they count for each month of farm work gained. keeps_spare: water they leave free on rivers with at least spare_from.",
+  "rulers": {"pays_back_years": 40, "of_taxes": 0.25, "keeps_spare": 1, "spare_from": 4, "takes_gentry_below": 0.4}
+}
