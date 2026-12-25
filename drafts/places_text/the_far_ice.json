@@ -1,0 +1,50 @@
+{
+  "sarryn": {
+    "name": "Pekessin Bay",
+    "description": "Steaming gravel bay where warm seeps keep a narrow ice-free channel open."
+  },
+  "aldgadur": {
+    "name": "Truks",
+    "description": "Frozen inland tundra broken by one lukewarm sulphur seep and lichen rock."
+  },
+  "kergadur": {
+    "name": "Trisk",
+    "description": "Drift-ice coast strewn with yellow crust from dormant thermal vents."
+  },
+  "velmahol": {
+    "name": "Lildol Bight",
+    "description": "Bleak arctic bight where winter pack ice grinds against black shingle."
+  },
+  "velgamek": {
+    "name": "Nusk",
+    "description": "Snow-swept headland sheltering a stone cairn stacked by wandering Hessok."
+  },
+  "aldukut": {
+    "name": "Vusaskenket",
+    "description": "Cold tundra shore whose faint ground warmth melts snow only in July."
+  },
+  "khalevar": {
+    "name": "Skaul",
+    "description": "Volcanic fog island sounding a low stone horn for every boat approaching home."
+  },
+  "jorhol": {
+    "name": "Klaun",
+    "description": "Misty cliff fishery whose gut-sewn crews steer reefs by drumbeat and gull call."
+  },
+  "tuvanar": {
+    "name": "Sanaur",
+    "description": "Double-inked islanders here foster every seven-year-old across the northern sound."
+  },
+  "iskganar": {
+    "name": "Solmik",
+    "description": "Fog-bound volcanic hills above fish shoals and collapsed turf boat sheds."
+  },
+  "hedigai": {
+    "name": "Mernau",
+    "description": "Black-rock coastal hills showing dark iron veins above pounding arctic surf."
+  },
+  "velkut": {
+    "name": "Vukil Crag",
+    "description": "Sheer volcanic islet whose distinctive surf boom guides Aukelin boats in fog."
+  }
+}
