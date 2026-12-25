@@ -323,7 +323,7 @@ func _show_bargains(country: Country, estate: Dictionary, entry: Dictionary) -> 
 	var offer := EstateDeals.loan_offer(state, id, estate)
 	if offer >= 1.0:
 		_add_order("Borrow %s coins" % Style.number(offer), func() -> String: return Commands.borrow(state, state.player, id))
-		_details.add_child(Style.wrapped("Repaid over %d months, with %d%% on top." % [int(rules.loan_months), roundi(rules.loan_interest * 100.0)]))
+		_details.add_child(Style.wrapped("Repaid over %d months, with %d%% on top." % [int(rules.loan_months), roundi(EstateDeals.loan_interest(state, state.countries[state.player]) * 100.0)]))
 
 
 func _add_order(text: String, action: Callable) -> void:

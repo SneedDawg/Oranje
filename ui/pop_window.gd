@@ -106,6 +106,7 @@ func _show_life(pop: Pop, place: Province) -> void:
 	_pair("Savings", "%.2f" % pop.savings if ruled else "None", "Coins kept by each person.")
 	_pair("Militancy", "%.1f" % pop.militancy if ruled else "None", "0 to 10: how angry they are.", Style.anger_color(pop.militancy) if ruled else Style.TEXT)
 	_pair("Consciousness", "%.1f" % pop.consciousness if ruled else "None", "0 to 10: how clearly they see a cause and a remedy.")
+	_pair("Can read", "%d%%" % roundi(pop.literacy * 100.0) if ruled else "None", "Share of them who can read. Readers raise research and become conscious sooner.")
 	_pair("Height", "%d cm" % roundi(BodyMechanic.height(state, pop)), "A grown man.")
 	_pair("Years here", str(pop.months_here / 12), "Years since they came to this province.")
 

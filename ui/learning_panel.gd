@@ -1,6 +1,6 @@
 class_name LearningPanel
 extends VBoxContainer
-## The institutions: how many of the player's people live with each, where it comes from, and what embracing it costs and does.
+## Two pages: techs (see TechsPage) and the institutions, with how many of the player's people live with each, where it comes from, and what embracing it costs and does.
 
 signal order(action: Callable)
 signal map_wanted(institution: String)
@@ -9,16 +9,35 @@ const ROUTES_SHOWN := 3
 
 var state: GameState
 var _shown := VBoxContainer.new()
+var _techs := TechsPage.new()
+var _pages := {}          ## Name -> its button.
 
 
 func _init() -> void:
 	add_child(Style.label("Learning", Style.TEXT, 22))
+	var row := HBoxContainer.new()
+	var group := ButtonGroup.new()
+	for page: String in ["Techs", "Institutions"]:
+		_pages[page] = Style.button(page, func() -> void: refresh.call_deferred())
+		_pages[page].toggle_mode = true
+		_pages[page].button_group = group
+		row.add_child(_pages[page])
+	_pages.Techs.set_pressed_no_signal(true)
+	add_child(row)
+	_techs.order.connect(func(action: Callable) -> void: order.emit(action))
+	add_child(_techs)
 	_shown.add_theme_constant_override("separation", 6)
 	add_child(_shown)
 
 
 func refresh() -> void:
 	Style.clear(_shown)
+	_techs.visible = _pages.Techs.button_pressed
+	_shown.visible = not _techs.visible
+	if _techs.visible:
+		_techs.state = state
+		_techs.refresh()
+		return
 	var country: Country = state.countries[state.player]
 	var embracing: Dictionary = state.institution_rules.embracing
 	_shown.add_child(Style.wrapped("Institutions pass from area to area by land and by sea. Once %d%% of your people live with one, the state can embrace it for %s coins for each person who does not." % [
@@ -46,15 +65,7 @@ func _show(country: Country, institution: String) -> void:
 	var embraced := country.embraced.has(institution)
 	_shown.add_child(Style.heading("%s: embraced" % entry.name if embraced else entry.name))
 	_shown.add_child(Style.wrapped(entry.about, Style.TEXT))
-	var bar := ProgressBar.new()
-	bar.max_value = 100.0
-	bar.value = InstitutionMechanic.share(country, institution) * 100.0
-	bar.show_percentage = false
-	bar.custom_minimum_size.y = 12
-	var filled := StyleBoxFlat.new()
-	filled.bg_color = Style.ACCENT
-	bar.add_theme_stylebox_override("fill", filled)
-	_shown.add_child(bar)
+	_shown.add_child(TechsPage.bar(InstitutionMechanic.share(country, institution)))
 	_shown.add_child(Style.wrapped(_spread_text(country, institution), Style.TEXT))
 	var effects := InstitutionMechanic.effect_text(state, country, institution)
 	if effects != "":

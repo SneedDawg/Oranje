@@ -229,7 +229,7 @@ static func awareness(state: GameState, pop: Pop, town: float, free_land_nearby:
 	## The consciousness a pop would settle at.
 	var rules: Dictionary = state.rules.unrest
 	var level: float = state.classes[pop.pop_class].get("awareness", 1.0) + town * rules.town_awareness
-	level += ClerisyMechanic.awareness(state, pop) + LawEffectMechanic.awareness(state, pop)
+	level += ClerisyMechanic.awareness(state, pop) + LawEffectMechanic.awareness(state, pop) + LiteracyMechanic.awareness(state, pop)
 	if pop.veteran:
 		level += rules.veteran_awareness
 	if free_land_nearby and SlaveryMechanic.is_owned(state, pop):

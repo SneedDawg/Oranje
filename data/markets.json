@@ -13,7 +13,7 @@
 	"founding": {"_help": "What a nation needs to found a market center. merchants: in the town. days_from_own: least travel to any center it owns. people: its own people who would change to the new market. join_if_nearer_by_days: they join at once if the way is at least this much shorter. standing: what the nation that owned their old market thinks of it. fails_below_merchants and fails_after_months: a founded center with fewer merchants than this for so long closes. rulers_share: computer rulers save for a center when this share of their people use a foreign market or have poor access. rulers_access: what counts as poor. rulers_every_years: the least time between two. rulers_save: the part of their spare money they put aside each year.",
 		"merchants": 100, "days_from_own": 10, "people": 3000, "join_if_nearer_by_days": 10, "standing": -20, "fails_below_merchants": 50, "fails_after_months": 120,
 		"rulers_share": 0.25, "rulers_access": 0.5, "rulers_every_years": 20, "rulers_save": 0.5},
-	"works_help": "The levels of each trade building. fee: coins when work begins. carries: how much more the merchants of the province carry. stock_months: how many more months of goods the market keeps. spoils: how much less spoils at the center. reach_days: how far it gathers barter. advantage: see above. merchants: needed in the province to build it. The rest is as in public_works.json.",
+	"works_help": "The levels of each trade building. fee: coins when work begins. carries: how much more the merchants of the province carry. stock_months: how many more months of goods the market keeps. spoils: how much less spoils at the center. reach_days: how far it gathers barter. advantage: see above. merchants, people: needed in the province to build it. The university is for research and not for trade: see research.json. The rest is as in public_works.json.",
 	"works": {
 		"center": [
 			{"name": "None", "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
@@ -38,6 +38,10 @@
 		"exchange": [
 			{"name": "None", "advantage": 0, "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
 			{"name": "Exchange", "fee": 5000, "advantage": 0.25, "merchants": 800, "institution": "joint_stock", "harbour": 2, "goods": {"timber": 1500, "tools": 300, "furniture": 200}, "labour": 5000, "most_workers": 400, "upkeep": 80}
+		],
+		"university": [
+			{"name": "None", "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
+			{"name": "University", "fee": 4000, "people": 1000, "institution": "print_culture", "goods": {"timber": 600, "tools": 100, "furniture": 100}, "labour": 1500, "most_workers": 300, "upkeep": 40}
 		]
 	},
 	"foreign_post": {"_help": "A trading post at the market center of another nation, by agreement. merchants: it carries as much as this many merchants. presence: what it adds in the waters off that town.", "merchants": 150, "presence": 0.05},

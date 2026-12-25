@@ -45,12 +45,17 @@ static func death_rate(state: GameState, pop: Pop) -> float:
 static func death_causes(state: GameState, pop: Pop) -> Dictionary:
 	## Cause -> share of the pop it kills in a year, before any outbreak.
 	var rules: Dictionary = state.rules.births_and_deaths
-	var causes := {"Age and illness": rules.deaths_yearly, "Hunger": rules.hunger_deaths_yearly * (1.0 - pop.food)}
+	var causes := {"Age and illness": rules.deaths_yearly * _held_back(state, pop, "deaths"), "Hunger": rules.hunger_deaths_yearly * (1.0 - pop.food)}
 	if pop.job != "" and SlaveryMechanic.is_owned(state, pop):
 		causes["Dangerous work"] = state.jobs[pop.job].get("wears_out", 0.0) * SlaveryMechanic.law_at(state, pop).get("deadly_work", 1.0)
 	if is_jobless(state, pop):
 		causes["No steady work"] = rules.jobless_deaths_yearly
 	return causes
+
+
+static func _held_back(state: GameState, pop: Pop, effect: String) -> float:
+	var owner: String = state.provinces[pop.province].owner
+	return state.countries[owner].effect(effect) if owner != "" else 1.0
 
 
 static func birth_causes(state: GameState, pop: Pop) -> Dictionary:
@@ -114,6 +119,8 @@ static func spread_disease(state: GameState) -> void:
 	for province in newly_sick:
 		province.sick_months = int(rules.months)
 		province.outbreak_severity = state.rng.randf_range(rules.kills_min, rules.kills_max) / rules.months
+		if province.owner != "":
+			province.outbreak_severity *= state.countries[province.owner].effect("outbreaks")
 		state.log_event(province.owner, "Disease has broken out in %s." % province.name, "trouble", province.id)
 
 

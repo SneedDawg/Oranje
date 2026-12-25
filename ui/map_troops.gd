@@ -201,7 +201,7 @@ func _make_army(units: Array) -> Dictionary:
 		elif not first.route.is_empty() and first.mustering <= 0 and not first.by_sea_next(state) and (first.days_left > 0 or first.waiting == ""):
 			army.doing = "march"
 			army.to = _road(first.province(), first.route[0])
-			_pace(army, first.days_left, MarchingMechanic.days_between(state, first.province(), first.route[0]))
+			_pace(army, first.days_left, MarchingMechanic.days_between(state, first.province(), first.route[0], first.country))
 	return army
 
 
@@ -219,7 +219,7 @@ func _put_frigate(army: Dictionary, unit: ArmyUnit) -> void:
 	army.doing = "march"
 	var next: String = unit.voyage[0]
 	army.to = _voyage(unit, [unit.tile, next], map.tile_middle(unit.tile), map.tile_middle(next))
-	_pace(army, unit.days_left, maxi(1, Seas.days(state, Seas.far(state, unit.tile, next))))
+	_pace(army, unit.days_left, maxi(1, Seas.days(state, Seas.far(state, unit.tile, next), unit.country)))
 
 
 func _line_up(place: String, armies: Array) -> void:

@@ -39,7 +39,7 @@
 			"about": "Rank sinks with every generation unless it is earned again. It makes two more rank laws possible: Renewed by the state, and Lapsing."
 		},
 		"natural_philosophy": {
-			"name": "Natural philosophy", "from": 1720, "waits_for": "research",
+			"name": "Natural philosophy", "from": 1720,
 			"needs": {"holds": ["print_culture"], "posts": 300, "leaning": 60},
 			"feeds": {"what": "posts", "little": 0.0, "much": 0.02}, "feeds_text": "Clerisy in posts",
 			"effects": {},
@@ -71,19 +71,19 @@
 			"born": "an area with print culture, in a nation of 20,000 people with an average consciousness of 6"
 		},
 		"public_schooling": {
-			"name": "Public schooling", "from": 1850, "waits_for": "literacy",
+			"name": "Public schooling", "from": 1850,
 			"needs": {"capital": true, "schooled_years": 20},
 			"feeds": {"what": "state_posts", "little": 0.0, "much": 0.01}, "feeds_text": "Clerisy paid by the state",
 			"objects": "gentry", "effects": {},
-			"about": "The state runs schools, and expects every child to attend.",
+			"about": "The state runs schools, and expects every child to attend. Teachers the state pays reach twice as many people.",
 			"born": "the capital of a nation whose state has paid many learned people for twenty years"
 		},
 		"industrial_science": {
-			"name": "Industrial science", "from": 1850, "waits_for": "research",
+			"name": "Industrial science", "from": 1850,
 			"needs": {"holds": ["natural_philosophy", "factory_system"], "posts": 500},
 			"feeds": {"what": "works", "little": 0.0, "much": 0.2}, "feeds_text": "people at work in workshops",
 			"objects": "artisans", "effects": {},
-			"about": "Works keep laboratories, and hire the learned to improve what they make.",
+			"about": "Works keep laboratories, and hire the learned to improve what they make. Posts in universities make half as much research again.",
 			"born": "an area with natural philosophy and the factory system, in a nation with 500 Clerisy in posts"
 		}
 	}

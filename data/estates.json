@@ -124,7 +124,12 @@
   "gentry_sells": "Land the gentry sell",
   "patrons": "What patrons pay the Clerisy",
   "fees_artisans": "Fees craftsmen pay the Clerisy",
-  "works_output": "Goods made in workshops"
+  "works_output": "Goods made in workshops",
+  "grain": "Grain a farmer grows",
+  "outbreaks": "Deaths in an outbreak of disease",
+  "deaths": "Deaths from age and illness",
+  "ship_speed": "Speed of ships",
+  "loan_interest": "Interest on loans"
  },
  "estates_help": "The key is the class. bodies: what the estate calls its own assembly in each country. policies: what it thinks of other policies, from -1 to 1. embargo: the same for each embargo in force.",
  "estates": {

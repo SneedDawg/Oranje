@@ -89,6 +89,8 @@ static func bulk_of(state: GameState, market: Market, basket: Dictionary) -> flo
 
 static func made_by(country: Country, entry: Dictionary) -> float:
 	## What one worker makes in a month, before soil.
+	if entry.makes == "grain":
+		return entry.amount * country.effect("grain")
 	return entry.amount * (country.effect("works_output") if entry.building == "works" else 1.0)
 
 

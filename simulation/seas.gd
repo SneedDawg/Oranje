@@ -59,8 +59,8 @@ static func voyage(state: GameState, from: String, to: String) -> Array[String]:
 	return way(state, port(state, from), port(state, to))
 
 
-static func days(state: GameState, units: float) -> int:
-	return maxi(1, ceili(units / state.rules.travel.sea_units_a_day))
+static func days(state: GameState, units: float, country := "") -> int:
+	return maxi(1, ceili(units / Routes.ship_speed(state, country)))
 
 
 # --- Harbours ---

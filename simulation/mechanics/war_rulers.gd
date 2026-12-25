@@ -195,12 +195,12 @@ static func _trip(state: GameState, country: Country, province: Province, ways: 
 	var best := {"days": INF, "fare": 0.0}
 	for id: String in province.neighbours:
 		if ways.has(id):
-			var days: float = ways[id].days + MarchingMechanic.days_between(state, id, province.id)
+			var days: float = ways[id].days + MarchingMechanic.days_between(state, id, province.id, country.id)
 			if days < best.days:
 				best = {"days": days, "fare": 0.0}
 	for from: String in state.sea.get(province.id, {}):
 		if ways.has(from) and state.provinces[from].owner == country.id:
-			var days: float = ways[from].days + MarchingMechanic.days_between(state, from, province.id) + state.war_rules.landing.gather_ships_days
+			var days: float = ways[from].days + MarchingMechanic.days_between(state, from, province.id, country.id) + state.war_rules.landing.gather_ships_days
 			if days < best.days:
 				best = {"days": days, "fare": Seas.fare(state, from, province.id, true)}
 	return best if best.days < INF else {"days": 360.0, "fare": 0.0}

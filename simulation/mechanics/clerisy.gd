@@ -3,7 +3,7 @@ extends RefCounted
 ## The clerisy: clergy, teachers, printers, lawyers and physicians. They make no goods. Each month they are paid from
 ## church land and offerings, by patrons, by the state and by fees. Who pays them decides whether they lean towards
 ## the church or the world. Every number is in data/clerisy.json.
-## Province.learned keeps last month's posts and pay. Research can later ask posts().
+## Province.learned keeps last month's posts and pay. ResearchMechanic and LiteracyMechanic ask posts().
 
 const CLASS := "clerisy"
 const SOURCES: Array[String] = ["church", "gentry", "merchants", "fees", "state"]
@@ -163,6 +163,7 @@ static func join(state: GameState, pop: Pop) -> void:
 		pop.split_off(group, newcomers)
 	newcomers.pop_class = CLASS
 	newcomers.job = ""
+	newcomers.literacy = 1.0
 
 
 # --- Clerical or secular ---

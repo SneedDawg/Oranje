@@ -144,7 +144,7 @@ static func _retreat(state: GameState, province: Province, units: Array) -> void
 			state.units.erase(unit.id)
 			continue
 		unit.route = [best] as Array[String]
-		unit.days_left = MarchingMechanic.days_between(state, province.id, best)
+		unit.days_left = MarchingMechanic.days_between(state, province.id, best, unit.country)
 		unit.retreating = true
 		unit.garrison = false
 		MarchingMechanic.cancel_ship(unit)

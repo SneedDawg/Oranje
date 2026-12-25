@@ -110,7 +110,7 @@ static func days_between(state: GameState, country: String, from: String, to: St
 	units += _easiest_ways(state, country, start).get(end, INF)
 	# Ships do not really pass through the middle of every tile, so this is measured against the true distance.
 	var by_tiles := Seas.to_port(state, from) + Seas.far(state, start, end) + Seas.to_port(state, to)
-	return units * minf(1.0, Routes.at_sea(state, from, to) / maxf(by_tiles, 1.0)) / state.rules.travel.sea_units_a_day
+	return units * minf(1.0, Routes.at_sea(state, from, to) / maxf(by_tiles, 1.0)) / Routes.ship_speed(state, country)
 
 
 static func _easiest_ways(state: GameState, country: String, start: String) -> Dictionary:

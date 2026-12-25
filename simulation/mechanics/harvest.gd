@@ -15,7 +15,7 @@ static func run(state: GameState) -> void:
 			if roll.name == "failed" and state.rng.randf() < province.watered * state.water_rules.dry.protects:
 				roll = _named(state, "poor")   ## Water from the river saves what the sky does not give.
 			province.last_harvest = roll.name
-			var amount: float = province.grain_labour * state.jobs.grain_farm.amount * province.fertility * WaysMechanic.soil(state, province) * roll.multiplier * (1.0 - WaterMechanic.harvest_lost(state, province))
+			var amount: float = province.grain_labour * WorkMechanic.made_by(country, state.jobs.grain_farm) * province.fertility * WaysMechanic.soil(state, province) * roll.multiplier * (1.0 - WaterMechanic.harvest_lost(state, province))
 			province.grain_labour = 0.0
 			amounts[province] = amount
 			total += amount
