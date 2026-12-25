@@ -20,6 +20,7 @@ var boarding := 0               ## Days until its ships are gathered. 0 means no
 var landing := false            ## Whether its ships are fitted out for a landing in wartime.
 var waiting := ""               ## Why it cannot set out, for the interface.
 var days_marched := 0           ## On the road this month.
+var days_here := 0              ## Since it last marched. See BattleMechanic.is_dug_in.
 
 var raised_in := ""            ## The province its men came from and its recruits come from. See EquipmentMechanic.recruit.
 var home := ""                 ## Rebels only. The province where it took up arms.

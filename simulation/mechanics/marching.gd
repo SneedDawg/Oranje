@@ -111,20 +111,22 @@ static func move_one_day(state: GameState, unit: ArmyUnit) -> void:
 	if not unit.at_sea:
 		unit.days_marched += 1
 	else:
+		var lost: float = state.rules.armies.lost_a_day_at_sea * BattleMechanic.known(state, unit.country, "sea_deaths")
 		if not state.wars.is_empty():
-			WarRecordMechanic.lose(state, unit.country, "sea", unit.pop.size * state.rules.armies.lost_a_day_at_sea)
-		unit.pop.size *= 1.0 - state.rules.armies.lost_a_day_at_sea
+			WarRecordMechanic.lose(state, unit.country, "sea", unit.pop.size * lost)
+		unit.pop.size *= 1.0 - lost
 		if unit.days_left > 0:
 			_follow_voyage(state, unit)
 	if unit.days_left <= 0:
 		if unit.landing and unit.at_sea and WarMechanic.at_war(state, unit.country, WarMechanic.holder(state.provinces[unit.route[0]])):
-			unit.morale = minf(unit.morale, state.war_rules.landing.morale)
+			unit.morale = minf(unit.morale, minf(1.0, state.war_rules.landing.morale * BattleMechanic.known(state, unit.country, "landing")))
 		unit.landing = false
 		unit.at_sea = false
 		unit.retreating = false
 		unit.tile = ""
 		unit.voyage.clear()
 		unit.pop.province = unit.route.pop_front()
+		unit.days_here = 0
 		if unit.route.is_empty():
 			state.log_event(unit.country, "%s has arrived in %s." % [unit.name, state.provinces[unit.province()].name])
 

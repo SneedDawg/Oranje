@@ -13,7 +13,7 @@ const FRAME := 1.0 / 30.0      ## Seconds between drawings.
 const CELL := 10.0             ## Map units for one square of the grid that ships find their way on.
 const LEAP := 80.0             ## Map units. Anything that moves further at once is simply put there.
 const FIGURE_HEIGHT := 10.0    ## Of one man, in units of the drawings.
-const SHIP_PICTURES := {"war_boats": "warboat", "ship_of_the_line": "liner", "ironclad": "liner", "steel_battleship": "liner"}   ## Kind of warship -> picture. The rest look like frigates.
+const SHIP_PICTURES := {"war_boats": "warboat", "torpedo_boat": "warboat", "ship_of_the_line": "liner", "ironclad": "liner", "steel_battleship": "liner"}   ## Kind of warship -> picture. The rest look like frigates.
 
 var state: GameState
 var map: MapView

@@ -64,6 +64,15 @@ static func first_pattern(state: GameState, country: Country, type: String) -> S
 	return newest(state, country, kind.arms) if kind.weapons_per_man > 0.0 else patterns_of(state, kind.arms)[0]
 
 
+static func is_outdated(state: GameState, country: Country, tech: String) -> bool:
+	## Whether a tech opens a weapon that is worse than one the nation knows.
+	for pattern: String in state.pattern_rules.patterns:
+		if about(state, pattern).get("tech", "") == tech and not country.techs.has(tech):
+			var all := patterns_of(state, about(state, pattern).arms)
+			return all.find(newest(state, country, about(state, pattern).arms)) > all.find(pattern)
+	return false
+
+
 static func note_first(state: GameState, country: Country, pattern: String) -> void:
 	## The year the nation's first unit had a pattern.
 	if not country.patterns_since.has(pattern):
@@ -77,6 +86,7 @@ static func weapons_needed(state: GameState, unit: ArmyUnit) -> float:
 	if each <= 0.0 and kind.has("arms"):
 		var old: float = about(state, pattern_of(state, unit)).needs.get("weapons", 0.0)
 		each = old if unit.next_pattern == "" else lerpf(old, about(state, unit.next_pattern).needs.get("weapons", 0.0), unit.swapped)
+		each *= BattleMechanic.known(state, unit.country, "trade_muskets")
 	return each * unit.pop.size
 
 
@@ -149,7 +159,7 @@ static func _swap(state: GameState, country: Country, unit: ArmyUnit) -> void:
 	var needs: Dictionary = about(state, to).needs
 	var part := minf(1.0 - unit.swapped, 1.0 / rules(state).swap_months)
 	for good: String in needs:
-		var full: float = needs[good] * unit.pop.size
+		var full: float = needs[good] * unit.pop.size * (country.effect("trade_muskets") if about(state, to).arms == "trade_arms" else 1.0)
 		part = minf(part, SupplyMechanic.issue(state, country, unit, good, part * full) / full)
 	if part <= 0.001:
 		return
@@ -203,13 +213,16 @@ static func name_of(state: GameState, pattern: String) -> String:
 	return String(about(state, pattern).name).to_lower()
 
 
-static func tech_lines(state: GameState, tech: String) -> PackedStringArray:
+static func tech_lines(state: GameState, country: Country, tech: String) -> PackedStringArray:
 	## What a tech changes for units, with the numbers before and after.
 	var lines := PackedStringArray()
 	var before := {}   ## Arms -> the pattern before.
 	for pattern: String in state.pattern_rules.patterns:
 		var entry := about(state, pattern)
 		if entry.get("tech", "") == tech:
+			if is_outdated(state, country, tech):
+				lines.append("Your units already have a better weapon.")
+				continue
 			var old: Dictionary = before.get(entry.arms, entry)
 			for type: String in state.unit_types:
 				var kind: Dictionary = state.unit_types[type]
@@ -223,5 +236,6 @@ static func tech_lines(state: GameState, tech: String) -> PackedStringArray:
 				if not old.needs.has(good):
 					lines.append("Each unit takes %d %s." % [entry.needs[good] * state.rules.armies.men, state.goods[good].name.to_lower()])
 			lines.append("A unit swaps its weapons over %d months, if the goods arrive." % rules(state).swap_months)
-		before[entry.arms] = entry
+		if not entry.has("tech") or country.techs.has(entry.tech) or not before.has(entry.arms):   ## What the nation has now.
+			before[entry.arms] = entry
 	return lines
