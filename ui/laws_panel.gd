@@ -276,6 +276,9 @@ func _numbers(kind: String, country: Country) -> String:
 			return _standings(country)
 		"household":
 			return HouseholdMechanic.law_text(state, country, _looked_at.get("household", country.household_law))
+		"works":
+			var sums := WorksOwnerMechanic.summary(state, country)
+			return " Last month %s coins of profit left for other nations, and your merchants received %s from abroad. The Ledger lists all works." % [Style.number(sums.abroad), Style.number(sums.from_abroad)]
 		"rank", "press", "trade":
 			return LawEffectMechanic.law_text(state, country, kind, _looked_at.get(kind, PoliticsMechanic.current(state, country, kind)))
 	return ""

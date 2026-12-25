@@ -287,6 +287,8 @@ func refresh() -> void:
 		var what: String = MethodMechanic.building_name(state, project.job)
 		if project.has("method"):
 			what += ", %s" % MethodMechanic.name_of(state, project.method).to_lower()
+		elif project.get("levels", 1) > 1:
+			what += ", %d levels" % project.levels
 		_summary.text += "\nBuilding: %s, %d days left." % [what, project.days_left]
 
 	_show_market(province)

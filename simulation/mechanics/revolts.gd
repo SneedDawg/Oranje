@@ -400,7 +400,7 @@ static func _lay_waste(state: GameState, province: Province, revolt: Revolt) -> 
 	for job: String in province.slots:
 		if state.jobs[job].building == "works" and province.slots[job] > 0:
 			var burned := ceili(province.slots[job] * rules.works)
-			province.slots[job] -= burned
+			WorksOwnerMechanic.lose_levels(province, job, burned)
 			damage.works += burned
 			damage.coins += burned * BuildingMechanic.cost(state, job, country, province)
 	var room := LandMechanic.room(state, province)

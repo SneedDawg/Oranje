@@ -138,13 +138,70 @@ func test_a_manufactory_makes_more_and_pays_its_owner() -> void:
 	home.construction[0].days_left = 1
 	BuildingMechanic.run_day(state)
 	_close(MethodMechanic.output(state, home, "cloth_works"), before * 1.25, "output of a manufactory")
+	home.trades.cloth_works.owned = {"state": 100.0}
 	home.trades.cloth_works.costs = 50.0
-	_close(MethodMechanic.owners_take(state, home, "cloth_works", 1050.0, 1.0), 850.0, "what the workers keep")
-	MethodMechanic.pay_owners(state, country)
-	_close(country.budget["State works"], 150.0, "what the state receives")
+	_close(MethodMechanic.owners_take(state, home, "cloth_works", 1050.0, 1.0), 800.0, "what the workers keep")
+	WorksOwnerMechanic.pay(state, country)
+	_close(country.budget["State works"], 200.0, "what the state receives")
 	_check(Commands.improve_works(state, "merrow", home.id, "cloth_works") != "", "machines came without the factory system")
 	_check(Commands.set_material(state, "merrow", home.id, "cloth_works", "linen_works") == "", "could not fix the material")
 	_check(home.workers_in("linen_works") == 500.0 and MethodMechanic.is_barred(state, home, "cotton_works"), "the choice of material did nothing")
+
+
+func test_works_have_owners_who_can_change() -> void:
+	var state := _new_game()
+	var home: Province = state.provinces.port_merrow
+	var country: Country = state.countries.merrow
+	country.treasury = 100000.0
+	home.slots.cloth_works = 3
+	home.trades.cloth_works.owned = {"merchants": 8400.0}
+	home.trades.cloth_works.usual = 70.0
+	_check(Commands.build(state, "merrow", home.id, "cloth_works", 2) == "", "could not build")
+	home.construction[0].days_left = 1
+	BuildingMechanic.run_day(state)
+	_check(home.slots.cloth_works == 5, "two levels were not added")
+	_close(WorksOwnerMechanic.stakes(home, "cloth_works").merchants, 0.6, "stake of the merchants")
+	_close(MethodMechanic.size_gain(state, home, "cloth_works"), 1.08, "gain from size")
+	country.estates.merchants.purse = 1000000.0
+	_check(Commands.sell_works(state, "merrow", home.id, "cloth_works") == "", "could not sell")
+	_check(WorksOwnerMechanic.stakes(home, "cloth_works").keys() == ["merchants"], "the state still owns a part")
+	home.trades.cloth_works.owned["abroad verhaven"] = 5600.0
+	var purse: float = country.estates.merchants.purse
+	_check(Commands.buy_out_works(state, "merrow", home.id, "cloth_works", "merchants") == "" and country.estates.merchants.purse > purse, "could not buy out")
+	_check(Commands.seize_works(state, "merrow", home.id, "cloth_works", "abroad verhaven") == "", "could not seize")
+	_check(WarMechanic.cause(state, "verhaven", "merrow", "payment", "") != "", "seizing gave no cause for war")
+	_check(WorksOwnerMechanic.problem(state, country, "merchants") != "", "merchants still build after a seizure")
+
+
+func test_foreign_merchants_build_and_take_their_profit_home() -> void:
+	var state := _whole_world()
+	var home: Province = state.provinces.port_merrow
+	var merrow: Country = state.countries.merrow
+	var verhaven: Country = state.countries.verhaven
+	var payer := "abroad verhaven"
+	_check(WorksOwnerMechanic.problem(state, merrow, payer) != "", "the law did not stop them")
+	merrow.works_law = "foreign"
+	_check(WorksOwnerMechanic.problem(state, merrow, payer) == "", WorksOwnerMechanic.problem(state, merrow, payer))
+	_check(home in WorksOwnerMechanic.reach(state, merrow, payer), "they do not reach Port Merrow")
+	verhaven.estates.merchants.purse = 50000.0
+	verhaven.estates.merchants.project = {"type": "works", "province": home.id, "host": "merrow", "job": "cloth_works", "levels": 2, "payer": payer, "to": "", "people": 0.0, "since": 0, "cost": 5600.0}
+	EstateProjects._begin(state, verhaven, "merchants")
+	home.construction[-1].days_left = 1
+	BuildingMechanic.run_day(state)
+	home.trades.cloth_works.earned = 700.0
+	var before := _merchants_income(verhaven)
+	WorksOwnerMechanic.pay(state, merrow)
+	_check(home.slots.cloth_works == 7 and WorksOwnerMechanic.stakes(home, "cloth_works").has(payer), "they own nothing")
+	_check(_merchants_income(verhaven) > before + 150.0, "their profit did not come home")
+
+
+func _merchants_income(country: Country) -> float:
+	var total := 0.0
+	for province in country.provinces:
+		for pop in province.pops:
+			if pop.pop_class == "merchants":
+				total += pop.income * pop.size
+	return total
 
 
 func test_weavers_choose_the_best_paid_material() -> void:

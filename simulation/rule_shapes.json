@@ -875,6 +875,23 @@
 				"needs": "any_text"
 			}
 		},
+		"levels": {
+			"gain": "number",
+			"most": "number"
+		},
+		"owners": {
+			"by_hand": "number",
+			"price_years": "number",
+			"remembers_months": "number",
+			"least_price": "number",
+			"seized_satisfaction": "number",
+			"seized_standing": "number",
+			"seized_years": "number",
+			"abroad_needs": "any_text",
+			"payback_months": "number",
+			"most_levels": "number",
+			"small_level": "number"
+		},
 		"rules": {
 			"power": "any_text",
 			"electric": "any_text",
@@ -883,7 +900,8 @@
 			"private_payback_months": "number",
 			"state_payback_months": "number",
 			"empty_below": "number",
-			"empty_months": "number"
+			"empty_months": "number",
+			"close_months": "number"
 		}
 	},
 	"land.json": {

@@ -33,7 +33,7 @@ static func pay_country(state: GameState, id: String) -> void:
 		rents[province] = province.rent_due
 		province.rent_due = 0.0
 	OwnersMechanic.pay_rents(state, country, rents)
-	MethodMechanic.pay_owners(state, country)
+	WorksOwnerMechanic.pay(state, country)
 	SlaveryMechanic.settle_estates(state, country)
 	StateSlaveryMechanic.settle(state, country)
 	_pay_merchants(state, country)

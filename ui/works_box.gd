@@ -1,6 +1,6 @@
 class_name WorksBox
 extends VBoxContainer
-## The works of a province: one entry for each building, with its working method, materials and owners. Orders go out
+## The works of a province: one entry for each building, with its level, working method, materials and owners. Orders go out
 ## through the "order" signal. Entries are kept between refreshes so that buttons never vanish under the mouse.
 
 signal order(action: Callable)
@@ -29,12 +29,16 @@ func _add_entry(site: String) -> void:
 	title.mouse_filter = Control.MOUSE_FILTER_STOP
 	title.tooltip_text = _recipes(site)
 	var workers := Style.label("")
-	var build := Style.small(Style.button("", func() -> void:
-		order.emit(func() -> String: return Sounds.play_if_done(Commands.build(state, state.player, province_id, site), "build_start"))))
-	for part: Control in [title, workers, build]:
+	var build := {}   ## Levels -> its button.
+	for part: Control in [title, workers]:
 		top.add_child(part)
+	for levels: int in [1, int(state.method_rules.owners.most_levels)]:
+		build[levels] = Style.small(Style.button("", func() -> void:
+			order.emit(func() -> String: return Sounds.play_if_done(Commands.build(state, state.player, province_id, site, levels), "build_start"))))
+		top.add_child(build[levels])
 	box.add_child(top)
 	var about := Style.wrapped("", Style.TEXT)
+	var stakes := VBoxContainer.new()
 	var fixed := Style.wrapped("", Style.ACCENT)
 	var choices := HBoxContainer.new()
 	var picker := OptionButton.new()
@@ -55,10 +59,10 @@ func _add_entry(site: String) -> void:
 	var pay := Style.small(Style.button("", func() -> void:
 		order.emit(func() -> String: return Sounds.play_if_done(Commands.improve_works(state, state.player, province_id, site), "build_start"))))
 	pay.size_flags_horizontal = SIZE_SHRINK_BEGIN
-	for part: Control in [about, fixed, choices, better, pay]:
+	for part: Control in [about, stakes, fixed, choices, better, pay]:
 		box.add_child(part)
 	add_child(box)
-	_rows[site] = {"box": box, "workers": workers, "build": build, "about": about, "fixed": fixed, "choices": choices, "picker": picker, "hold": hold, "better": better, "pay": pay}
+	_rows[site] = {"box": box, "title": title, "stakes": stakes, "owners": {}, "workers": workers, "build": build, "about": about, "fixed": fixed, "choices": choices, "picker": picker, "hold": hold, "better": better, "pay": pay}
 
 
 func _recipes(site: String) -> String:
@@ -90,13 +94,18 @@ func refresh() -> void:
 			people += province.workers_in(job)
 		row.workers.text = "%s / %s workers" % [Style.number(people), Style.number(WorkMechanic.places(state, province, site))] if stands else ""
 		var price := BuildingMechanic.cost(state, site, country, province)
-		row.build.visible = can_build
-		row.build.text = "+100 (%s)" % Style.number(price)
-		row.build.disabled = country.treasury < price
-		for part: String in ["about", "fixed", "choices", "better", "pay"]:
+		row.title.text = MethodMechanic.building_name(state, site) + (", level %d" % province.slots[site] if stands else "")
+		for levels: int in row.build:
+			var button: Button = row.build[levels]
+			button.visible = can_build
+			button.text = "+%d (%s)" % [levels, Style.number(price * levels)]
+			button.disabled = country.treasury < price * levels
+			button.tooltip_text = _bigger(province, site, levels)
+		for part: String in ["about", "stakes", "fixed", "choices", "better", "pay"]:
 			row[part].visible = stands
 		if stands:
 			row.about.text = _about(country, province, site, people)
+			_show_stakes(country, province, site, row, mine)
 			_show_orders(province, site, row, mine)
 			_show_better(country, province, site, row, mine, people)
 
@@ -117,17 +126,13 @@ func _about(country: Country, province: Province, site: String, people: float) -
 			var words := ", ".join(shares)
 			text += " %s." % (words.left(1).to_upper() + words.substr(1))
 		text += " Workers earn %.2f a month." % (pay / people)
-	if method == MethodMechanic.HAND:
+	var size := roundi((MethodMechanic.size_gain(state, province, site) - 1.0) * 100.0)
+	if size > 0:
+		text += " Output for each worker from size +%d%%." % size
+	var trade: Dictionary = province.trades.get(site, {})
+	if trade.is_empty():
 		return text
-	var trade: Dictionary = province.trades[site]
-	var all := 0.0
-	for payer: String in trade.owned:
-		all += trade.owned[payer]
-	var owners: Array[String] = []
-	for payer: String in trade.owned:
-		owners.append("%s %d%%" % ["the state" if payer == "state" else EstateMechanic.name_of(state, payer), roundi(100.0 * trade.owned[payer] / maxf(all, 1.0))])
-	text += "\nOwned by %s. Owners receive %d%% of earnings, %s coins last month." % [Chronicle.join_words(owners),
-		roundi(MethodMechanic.owner_share(state, province, site) * 100.0), Style.number(trade.received)]
+	text += "\nOwners receive %d%% of earnings, %s coins last month." % [roundi(MethodMechanic.owner_share(state, province, site) * 100.0), Style.number(trade.received)]
 	if method == "machines":
 		match MethodMechanic.power(state, province):
 			"mills":
@@ -139,6 +144,91 @@ func _about(country: Country, province: Province, site: String, people: float) -
 	if trade.supplied < 0.95:
 		text += "\nOnly %d%% of the tools and fuel they need could be bought last month. The gain from the method and the owners' share fall by as much." % roundi(trade.supplied * 100.0)
 	return text
+
+
+func _bigger(province: Province, site: String, levels: int) -> String:
+	var now: int = province.slots.get(site, 0)
+	var hundred := int(state.rules.pops.normal_size)
+	var text := "Level %d → %d. Places %d → %d." % [now, now + levels, now * hundred, (now + levels) * hundred]
+	var before := roundi((MethodMechanic.size_gain(state, province, site) - 1.0) * 100.0)
+	var after := roundi((MethodMechanic.size_gain(state, province, site, now + levels) - 1.0) * 100.0)
+	if after != before:
+		text += "\nOutput and material for each worker from size: +%d%% → +%d%%." % [before, after]
+	return text + "\nReady in %d months. The state owns what it pays for." % roundi(BuildingMechanic.days(state, site) / 30.4)
+
+
+func _owner_name(payer: String) -> String:
+	var name := WorksOwnerMechanic.name_of(state, payer)
+	return name if payer == WorksOwnerMechanic.STATE or WorksOwnerMechanic.home_of(payer) != "" else "the " + name
+
+
+func _show_stakes(country: Country, province: Province, site: String, row: Dictionary, mine: bool) -> void:
+	## One line for each owner, with what the state can do about its stake.
+	var shares := WorksOwnerMechanic.stakes(province, site)
+	if row.owners.keys() != shares.keys():
+		Style.clear(row.stakes)
+		row.owners = {}
+		for payer: String in shares:
+			row.owners[payer] = _add_stake(row.stakes, site, payer)
+	for payer: String in shares:
+		var parts: Dictionary = row.owners[payer]
+		var text := WorksOwnerMechanic.name_of(state, payer)
+		text = "%s%s %d%%, %s coins last month" % [text.left(1).to_upper(), text.substr(1), roundi(shares[payer] * 100.0), Style.number(province.trades[site].received * shares[payer])]
+		var price := WorksOwnerMechanic.price(state, country, province, site, payer)
+		parts.text.text = text
+		parts.trade.visible = mine
+		parts.seize.visible = mine and payer != WorksOwnerMechanic.STATE
+		if not mine:
+			continue
+		if payer == WorksOwnerMechanic.STATE:
+			var problem := Commands.problem_with_selling(state, state.player, province_id, site)
+			var share := WorksOwnerMechanic.buyers_share(state, country, province, site)
+			parts.trade.visible = not state.jobs[site].get("state_only", false)
+			parts.trade.text = "Sell (%s)" % Style.number(price * share) if problem == "" else "Sell"
+			parts.trade.disabled = problem != ""
+			parts.trade.tooltip_text = problem if problem != "" else "Your merchants pay %s coins from their purse. The state's stake %d%% → %d%%.%s" % [Style.number(price * share),
+				roundi(shares[payer] * 100.0), roundi(shares[payer] * (1.0 - share) * 100.0), " They cannot pay for all of it." if share < 1.0 else ""]
+			continue
+		parts.trade.text = "Buy out (%s)" % Style.number(price)
+		parts.trade.disabled = country.treasury < price
+		parts.trade.tooltip_text = "The state's stake %d%% → %d%%. The price is %d years of usual profit." % [roundi(shares.get(WorksOwnerMechanic.STATE, 0.0) * 100.0),
+			roundi((shares.get(WorksOwnerMechanic.STATE, 0.0) + shares[payer]) * 100.0), int(WorksOwnerMechanic.rules(state).price_years)]
+		parts.seize.text = "Confirm: seize" if parts.sure else "Seize"
+		parts.seize.tooltip_text = _seizing(country, province, site, payer)
+
+
+func _add_stake(box: VBoxContainer, site: String, payer: String) -> Dictionary:
+	var parts := {"sure": false}
+	parts.text = Style.wrapped("", Style.TEXT)
+	parts.text.size_flags_horizontal = SIZE_EXPAND_FILL
+	parts.trade = Style.small(Style.button("", func() -> void:
+		order.emit(func() -> String:
+			if payer == WorksOwnerMechanic.STATE:
+				return Commands.sell_works(state, state.player, province_id, site)
+			return Commands.buy_out_works(state, state.player, province_id, site, payer))))
+	parts.seize = Style.small(Style.button("Seize", func() -> void:   ## The first press only asks.
+		if not parts.sure:
+			parts.sure = true
+			refresh()
+			return
+		parts.sure = false
+		order.emit(func() -> String: return Commands.seize_works(state, state.player, province_id, site, payer))))
+	var line := HBoxContainer.new()
+	for part: String in ["text", "trade", "seize"]:
+		line.add_child(parts[part])
+	box.add_child(line)
+	return parts
+
+
+func _seizing(country: Country, province: Province, site: String, payer: String) -> String:
+	var rules := WorksOwnerMechanic.rules(state)
+	var home := WorksOwnerMechanic.home_of(payer)
+	var text := "The state takes this stake without paying."
+	if home != "":
+		text += " %s thinks %d less of you and has a just cause for war." % [state.countries[home].name, int(rules.seized_standing)]
+	else:
+		text += " Satisfaction of the %s %+.1f." % [EstateMechanic.name_of(state, payer), WorksOwnerMechanic.anger(state, country, province, site, payer)]
+	return text + " Nobody but the state builds works in your nation for %d years." % int(rules.seized_years)
 
 
 func _show_orders(province: Province, site: String, row: Dictionary, mine: bool) -> void:
@@ -184,7 +274,7 @@ func _show_better(country: Country, province: Province, site: String, row: Dicti
 	var coming := MethodMechanic.under_way(province, site)
 	if not coming.is_empty():
 		row.better.text = "%s: ready in %d days, paid for by %s." % [MethodMechanic.name_of(state, coming.method), coming.days_left,
-			"the state" if coming.payer == "state" else "the " + EstateMechanic.name_of(state, coming.payer)]
+			_owner_name(coming.payer)]
 		return
 	var method := MethodMechanic.next(state, province, site)
 	row.better.visible = mine and method != ""
@@ -204,7 +294,15 @@ func _show_better(country: Country, province: Province, site: String, row: Dicti
 		text += " %s made %+d%%. %s → %s a month. Material used %+d%%. %s → %s a month." % [state.goods[state.jobs[site].makes].name,
 			more, Style.number(now.made), Style.number(then.made), roundi((then.used / maxf(now.used, 0.01) - 1.0) * 100.0), Style.number(now.used), Style.number(then.used)]
 		text += " Workers' pay %.2f → %.2f." % [now.worker, then.worker]
-		text += " The treasury receives %d%% of earnings, about %s coins a month." % [roundi(about.owner * 100.0), Style.number(then.owner)]
+		var stakes := WorksOwnerMechanic.stakes(province, site)
+		var paid := 0.0
+		for coins: float in province.trades.get(site, {}).get("owned", {}).values():
+			paid += coins
+		var before: float = stakes.get(WorksOwnerMechanic.STATE, 0.0)
+		var after := (paid * before + price) / maxf(paid + price, 1.0)
+		text += " Owners receive %d%% → %d%% of earnings. The state's stake grows, %d%% → %d%%, and brings %s → %s coins a month." % [
+			roundi(MethodMechanic.owner_share(state, province, site) * 100.0), roundi(about.owner * 100.0), roundi(before * 100.0), roundi(after * 100.0),
+			Style.number(now.owner * before), Style.number(then.owner * after)]
 	row.better.text = text + " Ready in %d months." % roundi(about.days / 30.4)
 	row.pay.visible = true
 	row.pay.text = "%s (%s)" % [about.name, Style.number(price)]

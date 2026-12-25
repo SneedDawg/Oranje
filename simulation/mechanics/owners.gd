@@ -102,6 +102,14 @@ static func pay_class(country: Country, province: Province, pop_class: String, m
 	return false
 
 
+static func pay_nation(country: Country, pop_class: String, money: float) -> bool:
+	## The same for everyone of that class in a nation.
+	var people := _landed(country.provinces, pop_class)
+	if people > 0.0:
+		_pay(country.provinces, pop_class, money / people)
+	return people > 0.0
+
+
 static func _landed(provinces: Array, pop_class: String) -> float:
 	var people := 0.0
 	for province: Province in provinces:
