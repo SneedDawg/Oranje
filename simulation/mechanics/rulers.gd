@@ -169,6 +169,25 @@ static func review_subsidy(state: GameState, country: Country) -> void:
 		Commands.set_food_subsidy(state, country.id, "relief")
 
 
+static func _build_health(state: GameState, country: Country, spare: float) -> bool:
+	## Town works in the largest town that lacks them, then quarantine stations in ports with docks. True once work begins.
+	for kind: String in ["town", "quarantine"]:
+		var best: Province = null
+		var most := 0.0
+		for province in country.provinces:
+			var people := HealthMechanic.townspeople(province)
+			if people <= most or kind == "quarantine" and not HealthMechanic.is_port(state, province) or TradeWorksMechanic.problem(state, country, province, kind) != "":
+				continue
+			var project := PublicWorksMechanic.plan(state, province, kind)
+			if PublicWorksMechanic.price(state, province, project) > spare * 0.5 or not _can_supply(state.market_at(province), project):
+				continue
+			most = people
+			best = province
+		if best != null:
+			return Commands.build_trade_work(state, country.id, best.id, kind) == ""
+	return false
+
+
 static func _build_granary(state: GameState, country: Country, spare: float) -> void:
 	## Where most people would go hungry if grain stopped coming: the largest such town with the smallest granary.
 	var best: Province = null
@@ -385,7 +404,8 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 	else:
 		TradeWorksMechanic.rule_building(state, country, spare)
 		if country.provinces.all(func(place: Province) -> bool: return place.public_work.is_empty()):
-			_build_granary(state, country, spare)
+			if not _build_health(state, country, spare):
+				_build_granary(state, country, spare)
 
 
 static func _possible_roads(state: GameState, country: Country) -> Array[PackedStringArray]:

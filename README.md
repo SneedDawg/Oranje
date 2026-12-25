@@ -131,7 +131,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `clerisy.json` | Who pays the Clerisy, how many learned people the state can pay, and what makes them clerical or secular |
 | `hospital.json` | The light and hospital of Saint Orlane: dues, gifts, wages and physicians |
 | `rulers.json` | How each computer-run country behaves |
-| `markets.json` | Where market centers stand, what carrying and dues cost, and when provinces change markets |
+| `markets.json` | Where market centers stand, what carrying and dues cost, and when provinces change markets; ports, roads, town works and quarantine stations under `works` |
 | `food.json` | How much food provinces store, what hunger and full stores do to births, and the food subsidies |
 | `fuel.json` | What homes burn, what woods and bogs give, what cold does, and where coal lies |
 | `homeland.json` | What the Old World buys and sells, its prices, and how fast it grows |
@@ -268,6 +268,17 @@ All numbers here are in `markets.json`, except the trade law, which is in `laws.
 - A **trading post** in your own province gathers four times as much from the lands within 20 days. Its income goes to the merchants of the province, or to the treasury until merchants live there. A post at another nation's market center is a treaty (Nations tab) and gives your merchants 5% advantage there. An embargo ends it.
 - **State contracts** (Market tab, at most two): merchants bring the good you name to the market of your capital first, and the treasury pays what they lose on it.
 - Computer rulers choose trade laws, save for a center when many of their people have poor access or depend on a foreign market, and build trading posts and exchanges.
+
+### Disease and towns
+
+The rates are under `disease` in `rules.json`, town works and quarantine stations under `works` in `markets.json`, and the rule is `simulation/mechanics/health.gd`.
+
+- **Foul towns:** townspeople are everyone but farmers and enslaved people. Each 1,000 above the first 1,000 add 0.08 points to yearly deaths, at most 0.2. This slows the growth of a neglected town.
+- **Outbreaks** last three months, kill 4 to 10% of the people there, and leave a province safe for two years. They begin more often in towns, pass on faster to and from towns, and cross the sea between harbours with docks whose nations may trade.
+- **Town works** (Health page of the Province tab, from 1,000 townspeople): wells and drains take away 40% of both dangers, an aqueduct and paved streets 80%. The aqueduct also draws 25% more newcomers. Tolum and Veshkar begin with wells.
+- **Quarantine station** (a harbour with a wharf): 60% fewer outbreaks come in by sea, and freight through the harbour costs 10% more.
+- **A sick town** asks its nation whether to close it. Closed, it passes on 75% less sickness. Until the sickness ends, its merchants carry nothing, no cargo passes through its market or harbour, and its people gain 1 militancy.
+- Upkeep that goes unpaid for two years costs a level. Computer rulers build town works in their largest towns first.
 
 ### Pops: merging and moving in portions
 
