@@ -82,7 +82,7 @@ static func _land(state: GameState, wave: Dictionary, country: Country) -> void:
 	var pop_class: String = classes.keys()[state.rng.rand_weighted(PackedFloat32Array(classes.values()))]
 	var genes := Genes.vary(state, state.cultures[wave.culture].genes)
 	var pop := state.add_pop(wave.culture, genes, pop_class, place.id, state.rules.pops.normal_size)
-	var needs := MarketMechanic.needs_cost(state, country.market, pop_class)
+	var needs := MarketMechanic.needs_at(state, place, pop_class)
 	pop.usual_income = needs
 	pop.savings = needs * state.rules.market.savings_months / 2.0
 	InstitutionMechanic.bring(state, pop.size, place, InstitutionMechanic.from_ships(state))

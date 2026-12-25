@@ -6,12 +6,15 @@ signal order(action: Callable)
 signal culture_chosen(culture: String)
 signal pop_opened(id: int)          ## The player wants the details of a pop.
 signal ledger_opened(province: String)
+signal market_opened(center: String)
 
 var state: GameState
 var province_id := ""
 
 var _title := Style.label("", Style.TEXT, 22)
 var _summary := Style.wrapped("")
+var _market := Style.wrapped("", Style.TEXT)
+var _to_market: Button
 var _rising := VBoxContainer.new()
 var _rising_text := Style.wrapped("", Style.BAD)
 var _terms: Button
@@ -64,6 +67,10 @@ var _job_rows := {}   ## job id -> {places, pay, build}
 func _init() -> void:
 	add_child(_title)
 	add_child(_summary)
+	add_child(_market)
+	_to_market = Style.small(Style.button("", func() -> void: market_opened.emit(state.provinces[province_id].market)))
+	_to_market.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	add_child(_to_market)
 	_rising.add_child(Style.heading("Revolt"))
 	_rising.add_child(_rising_text)
 	_terms = Style.button("", func() -> void:
@@ -236,6 +243,7 @@ func refresh() -> void:
 			continue
 		_summary.text += "\nBuilding: %s, %d days left." % [state.jobs[project.job].name, project.days_left]
 
+	_show_market(province)
 	var threat := RebelMarchMechanic.threat_to(state, province_id)
 	_rising.visible = state.revolts.has(province_id) or threat != null
 	if threat != null and not state.revolts.has(province_id):
@@ -302,8 +310,8 @@ func refresh() -> void:
 			for good: String in state.unit_types[type].get("goods", {}):
 				_raise[type].tooltip_text += "\nTakes %d %s." % [state.unit_types[type].goods[good], state.goods[good].name.to_lower()]
 			_raise_row.add_child(_raise[type])
-		var cost: float = state.rules.armies.men * state.unit_types[type].weapons_per_man * state.countries[state.player].market.prices.weapons
-		cost += state.countries[state.player].market.cost_of(state.unit_types[type].get("goods", {}))
+		var cost: float = state.rules.armies.men * state.unit_types[type].weapons_per_man * state.market_at(province).prices.weapons
+		cost += state.market_at(province).cost_of(state.unit_types[type].get("goods", {}))
 		_raise[type].visible = province.harbour >= state.unit_types[type].get("harbour", 0)
 		_raise[type].text = "%s (%s)" % [state.unit_types[type].name, Style.number(cost) + " coins" if cost > 0.0 else "free"]
 	_raise_title.visible = mine
@@ -319,6 +327,30 @@ func refresh() -> void:
 		_ban.tooltip_text = _ban_text(province)
 	if province.no_slavery:
 		_summary.text += "\nSlavery is forbidden here."
+
+
+func _show_market(province: Province) -> void:
+	## Where its goods go, and what the way there costs.
+	_market.visible = state.markets.has(province.market)
+	_to_market.visible = _market.visible
+	if not _market.visible:
+		return
+	var market := state.market_at(province)
+	var center: Province = state.provinces[market.center]
+	_to_market.text = "Open the market of %s" % center.name
+	if center == province:
+		_market.text = "A market center stands here. It serves %d provinces." % market.provinces.size()
+		return
+	_market.text = "Market: %s, %d days away" % [center.name, roundi(MarketAreaMechanic.days_to(market, province))]
+	var landed := market.landed[province.number]
+	if landed != "":
+		_market.text += " by sea from %s to %s" % [state.provinces[landed].name, state.provinces[market.boarded[province.number]].name]
+	else:
+		_market.text += " overland"
+	_market.text += ".\nMarket access %d%%. Carrying grain there costs %d%% of its usual price." % [
+		roundi(MarketAreaMechanic.access(state, province) * 100.0), roundi((1.0 - MarketAreaMechanic.access(state, province)) * 100.0)]
+	if province.bread_grown < 0.995:
+		_market.text += " People here buy %d%% of their grain from the market." % roundi((1.0 - province.bread_grown) * 100.0)
 
 
 func _ban_text(province: Province) -> String:

@@ -124,8 +124,8 @@ static func in_words(state: GameState, province: Province) -> String:
 static func pay_upkeep(state: GameState) -> void:
 	## After taxes: whoever owns improved land keeps it up from what is left. Farmers eat first.
 	for country: Country in state.countries.values():
-		var needs := MarketMechanic.needs_cost(state, country.market, "farmers")
 		for province in country.provinces:
+			var needs := MarketMechanic.needs_at(state, province, "farmers")
 			var unpaid := 0.0
 			var bill := upkeep_bill(state, province)
 			if bill > 0.0:
@@ -167,7 +167,6 @@ static func _pay_share(state: GameState, country: Country, province: Province, o
 
 static func cannot_keep_up(state: GameState, country: Country, rate: float) -> float:
 	## Share of farm families who could not keep up their land under another tax on farmers. For the Estates tab.
-	var needs: float = MarketMechanic.needs_cost(state, country.market, "farmers") * state.land_rules.upkeep.can_pay_above
 	var now := country.tax_on("farmers")
 	var failed := 0.0
 	var all := 0.0
@@ -175,6 +174,7 @@ static func cannot_keep_up(state: GameState, country: Country, rate: float) -> f
 		var people := province.people_in("farmers")
 		if people <= 0.0:
 			continue
+		var needs: float = MarketMechanic.needs_at(state, province, "farmers") * state.land_rules.upkeep.can_pay_above
 		var each: float = upkeep_bill(state, province) * (province.owners.get("farmers", 0.0) + province.owners.get("kept", 0.0)) / people
 		for pop in province.pops:
 			if pop.pop_class == "farmers":

@@ -840,27 +840,28 @@ static func raise_unit(state: GameState, country: String, pop_id: int, type := "
 	if matching < men:
 		return "A unit needs %d people of the same culture and class." % men
 	var owner: Country = state.countries[country]
+	var market := state.market_at(home)
 	var weapons: float = 0.0 if own_weapons else men * kind.weapons_per_man
-	var cost: float = weapons * owner.market.prices.weapons * owner.effect("weapons")
-	if owner.market.stock.weapons < weapons:
-		owner.market.demand.weapons += weapons
-		return "The market has only %d weapons. A unit needs %d." % [owner.market.stock.weapons, weapons]
+	var cost: float = weapons * market.prices.weapons * owner.effect("weapons")
+	if market.stock.weapons < weapons:
+		market.demand.weapons += weapons
+		return "The market has only %d weapons. A unit needs %d." % [market.stock.weapons, weapons]
 	if owner.treasury < cost:
 		return "You need %d coins for weapons." % cost
 
 	var goods: Dictionary = kind.get("goods", {})
 	for good: String in goods:
-		if owner.market.stock[good] < goods[good]:
-			owner.market.demand[good] += goods[good]
-			return "The market has only %d %s. This needs %d." % [owner.market.stock[good], state.goods[good].name.to_lower(), goods[good]]
-	var materials := owner.market.cost_of(goods)
+		if market.stock[good] < goods[good]:
+			market.demand[good] += goods[good]
+			return "The market has only %d %s. This needs %d." % [market.stock[good], state.goods[good].name.to_lower(), goods[good]]
+	var materials := market.cost_of(goods)
 	if owner.treasury < cost + materials:
 		return "You need %d coins." % (cost + materials)
 	for good: String in goods:
-		owner.market.take(good, goods[good])
+		market.take(good, goods[good], country)
 	if materials > 0.0:
 		owner.note_money("Shipbuilding", -materials)
-	owner.market.take("weapons", weapons)
+	market.take("weapons", weapons, country)
 	if cost > 0.0:
 		owner.note_money("Weapons", -cost)
 	_make_exact_size(state, home, pop, men)

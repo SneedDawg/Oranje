@@ -308,7 +308,7 @@ static func _food_riot(state: GameState, country: Country, province: Province) -
 			missing += (1.0 - pop.food) * pop.size
 	if rioters.is_empty() or state.rng.randf() > rules.riot_chance_monthly * restraint(state, province, people):
 		return
-	var share := country.market.take("grain", missing) / missing
+	var share := state.market_at(province).take("grain", missing, country.id) / missing
 	for pop in rioters:
 		pop.food += (1.0 - pop.food) * share
 		stir(pop, -rules.riot_relief)

@@ -20,9 +20,7 @@ static func look_around(state: GameState, plan: Dictionary, first := 0, last := 
 		if province.owner == "":
 			outlook[province.id] = {}   ## People go there for land and not for wages. See SettlingMechanic.
 			continue
-		if not offered.has(province.owner):
-			offered[province.owner] = WorkMechanic.offers(state, state.countries[province.owner])
-		outlook[province.id] = prospects(state, province, offered[province.owner])
+		outlook[province.id] = prospects(state, province, WorkMechanic.offer_at(state, offered, province))
 
 
 static func weigh_coasts(state: GameState, plan: Dictionary) -> void:
@@ -222,7 +220,7 @@ static func note_movement(state: GameState, country: String, side: String, cultu
 
 
 static func prospects(state: GameState, province: Province, offer: Dictionary) -> Dictionary:
-	## Class -> the living standard a newcomer of that class could expect here. offer is from WorkMechanic.offers.
+	## Class -> the living standard a newcomer of that class could expect here. offer is from WorkMechanic.offer_at.
 	var living := {}
 	var people := {}
 	var jobless := {}
@@ -245,14 +243,15 @@ static func prospects(state: GameState, province: Province, offer: Dictionary) -
 	for pop_class: String in state.classes:
 		if best_open_pay.get(pop_class, 0.0) > 0.0:
 			result[pop_class] = best_open_pay[pop_class] * (1.0 - country.tax_on(pop_class)) \
-				/ offer.needs[pop_class]
+				/ WorkMechanic.needs_here(province, offer, pop_class)
 		else:
 			result[pop_class] = living[pop_class] / people[pop_class] if people.has(pop_class) else 0.0
 	result[ClerisyMechanic.CLASS] = ClerisyMechanic.prospect(state, province)
-	if not people.has("merchants") and country.market.merchant_income <= 0.0:
-		# With no merchants in the country, the first ones could carry the cargoes nobody takes now.
-		var trade: float = min(state.rules.merchants.trade_value_per_person, country.market.missed_trade / newcomer)
-		result.merchants = trade * country.market.missed_profit / maxf(country.market.missed_trade, 1.0) / offer.needs.merchants
+	var market := state.market_at(province)
+	if not people.has("merchants") and market.merchant_income <= 0.0:
+		# With no merchants in the market, the first ones could carry the cargoes nobody takes now.
+		var trade: float = min(state.rules.merchants.trade_value_per_person, market.missed_trade / newcomer)
+		result.merchants = trade * market.missed_profit / maxf(market.missed_trade, 1.0) / WorkMechanic.needs_here(province, offer, "merchants")
 	return result
 
 

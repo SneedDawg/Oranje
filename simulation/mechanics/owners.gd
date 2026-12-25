@@ -47,11 +47,10 @@ static func _people(country: Country, pop_class: String) -> float:
 static func guess_worth(state: GameState, province: Province) -> float:
 	## What the land should earn in a month, before there is a month to go by.
 	var worth := 0.0
-	var market := state.market_at(province)
 	for pop in province.pops:
 		if pop.job != "" and state.jobs[pop.job].building == "land":
 			var entry: Dictionary = state.jobs[pop.job]
-			worth += pop.size * maxf(0.0, entry.amount * market.prices[entry.makes] * (province.fertility if entry.makes == "grain" else 1.0) - market.cost_of(entry.uses))
+			worth += pop.size * maxf(0.0, entry.amount * MarketMechanic.price_for_makers(state, province, entry.makes) * (province.fertility if entry.makes == "grain" else 1.0) - MarketMechanic.cost_at(state, province, entry.uses))
 	return maxf(worth, province.people_in("farmers"))
 
 
@@ -149,7 +148,7 @@ static func pulls(state: GameState, country: Country, province: Province, law :=
 		return {holder: 1.0}
 	var rules: Dictionary = state.land_rules.owners
 	var part := province.population() / maxf(state.population_of(country.id), 1.0)
-	var spent: float = MarketMechanic.needs_cost(state, country.market, "farmers") * rules.lives_on   ## Land is bought from what is left.
+	var spent: float = MarketMechanic.needs_at(state, province, "farmers") * rules.lives_on   ## Land is bought from what is left.
 	var result := {}
 	var all := 0.0
 	for owner: String in ["gentry", "merchants", "farmers"]:

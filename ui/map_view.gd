@@ -12,7 +12,7 @@ signal tile_right_clicked(tile: String)
 signal unit_clicked(unit: int)
 
 const MAP_SIZE := Vector2(3000, 2150)   ## Map units. The pictures may be any size of the same shape.
-const MODES := ["Nations", "Diplomacy", "Terrain", "Land worth", "Fields", "Landowners", "Settlers", "Culture", "Faith", "Living standard", "Population", "Control", "Sea presence", "Militancy", "Consciousness", "Institutions"]
+const MODES := ["Nations", "Diplomacy", "Terrain", "Land worth", "Markets", "Fields", "Landowners", "Settlers", "Culture", "Faith", "Living standard", "Population", "Control", "Sea presence", "Militancy", "Consciousness", "Institutions"]
 const WORTH_COLORS := {"Poor": Color("b4b6b8"), "Fair": Color("e6e2c4"), "Good": Color("9cc47c"), "Rich": Color("f0bb3c")}
 const CLOSEST := 8.0
 const NAMES_FROM := 2.1      ## Zoom at which province names replace country names.
@@ -374,6 +374,13 @@ func _paint_provinces() -> void:
 				style = NO_COLOR
 			"Land worth":
 				color = WORTH_COLORS.get(province.worth, Color.WHITE)
+			"Markets":   ## The colour of the nation that holds the center, paler where access is poor.
+				if not state.markets.has(province.market):
+					style = NO_COLOR
+				else:
+					color = Color("efe9d6").lerp(_market_color(province.market), 0.15 + 0.85 * MarketAreaMechanic.access(state, province))
+					if province.market == province.id:
+						color = color.darkened(0.25)
 			"Fields":   ## Woods to pale fields to gold where they are improved.
 				color = Color("5d7a55").lerp(Color("eadfa6"), clampf(province.land.fields * 1.3, 0.0, 1.0)).lerp(Color("cf9a1f"), clampf(province.land.improved * 1.5, 0.0, 1.0))
 			"Settlers":   ## At home, green where people came for land this year. Beyond the border, the colour of the nation they left.
@@ -424,6 +431,19 @@ func _paint_provinces() -> void:
 		_colors.set_pixelv(_place_in_list(province.number, 1), Color8(owners.find(province.owner) + 1,
 			style + 8 * int(province.sick_months > 0) + 16 * int(province.id == selected_province), area % 256, area / 256))
 	_colors_texture.update(_colors)
+
+
+func _market_color(center: String) -> Color:
+	## Other centers of the same nation get other shades.
+	var color: Color = state.countries[state.provinces[center].owner].color if state.provinces[center].owner != "" else Color.GRAY
+	var shade := 0
+	for id: String in state.markets:
+		if id == center:
+			break
+		if state.provinces[id].owner == state.provinces[center].owner:
+			shade += 1
+	color.h = fposmod(color.h + 0.09 * shade, 1.0)
+	return color
 
 
 func _tie_color(country: String) -> Color:
@@ -556,7 +576,16 @@ func _draw_names() -> void:
 		_draw_rising(middle_of(state.provinces[id]) + Vector2(0, -12), state.revolts[id].gathering > 0, state.revolts[id].held)
 		if state.revolts[id].target != "":
 			_draw_march(middle_of(state.provinces[id]), middle_of(state.provinces[state.revolts[id].target]), state.revolts[id].leaving > 0)
-	if _zoom < NAMES_FROM:
+	if mode == "Markets":
+		for id: String in state.markets:
+			var spot := middle_of(state.provinces[id])
+			if view.has_point(spot):
+				_names.draw_circle(spot, 7.0, PAPER)
+				_names.draw_arc(spot, 7.0, 0.0, TAU, 32, INK, 2.0, true)
+				_names.draw_circle(spot, 3.0, INK)
+				if _zoom < NAMES_FROM:
+					_write(_caps, spot + Vector2(0, -20), state.provinces[id].name, 18)
+	elif _zoom < NAMES_FROM:
 		for country: Country in state.countries.values():
 			if not country.provinces.is_empty():
 				_draw_country(country)

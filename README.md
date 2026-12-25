@@ -124,6 +124,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `clerisy.json` | Who pays the Clerisy, how many learned people the state can pay, and what makes them clerical or secular |
 | `hospital.json` | The light and hospital of Saint Orlane: dues, gifts, wages and physicians |
 | `rulers.json` | How each computer-run country behaves |
+| `markets.json` | Where market centers stand, what carrying and dues cost, and when provinces change markets |
 | `homeland.json` | What the Old World buys and sells, its prices, and how fast it grows |
 | `arrivals.json` | Who comes by ship from the Old World, where and when |
 | `slave_trade.json` | The price, credit and deaths in the trade in captives, and which peoples are sold |
@@ -198,12 +199,24 @@ All the numbers are in `claims.json`.
 - **Rivals:** several nations can claim the same province. Whoever finishes first gets it.
 - What each computer-run nation likes is under `claims` in `rulers.json`.
 
+### Markets
+
+- A market belongs to a place. Thirteen provinces have a **market center** when the game starts (`centers` in `markets.json`), and every other province uses the center that is easiest to reach, even across a border. Prices, stocks and workshop supplies are shared by everyone in that market. The rule is `simulation/mechanics/market_areas.gd`.
+- **Market access** is the share of the price of grain that is left after carrying it to the center. Each day on the way costs `carrying_a_day`, times the `bulk` of the good, and more when the good is dear. Makers earn that much less for what they send, and people pay that much more for what they buy. Grain that is eaten where it grew is not carried.
+- Better roads and harbours shorten the way. Over sea it depends on the presence of the nation that owns the center: without any, ships take three times as long.
+- Each province looks for an easier market once a year and changes if the way is at least 10 days shorter.
+- Whoever holds the province of a center owns it, and collects its dues and tariffs. A nation without a center collects none.
+- An **embargo** shuts provinces out of the other nation's markets from the next month. They go to the best market still open to them. If none gives more than 30% access, the largest town among them opens a local market, which closes once a better one has been open to it for a year. War alone does not stop trade.
+- The army buys in the market where it stands, and the government in the market of the capital.
+- The **Markets** map mode shows the areas, paler where access is poor. The **Market** tab has a page for every market.
+
 ### Trade
 
-- Each nation has its own market. Merchants carry goods wherever the price there, less tariff and freight, beats the price at home. The most profitable cargoes go first.
+- Merchants carry goods between market centers wherever the price there, less freight, dues and tariff, beats the price here. The most profitable cargoes go first.
+- Inside one market there are no dues or tariffs, only the cost of carrying. Between two centers of one nation 1% is lost. Between centers of two nations each owner takes 3% dues, and the nation the goods enter adds its tariff. An overlord and its subject take no dues from each other.
 - Merchants limit it: each can carry `trade_value_per_person` coins of goods a month (`merchants` in `rules.json`). Their profit is their income.
-- They only sell what the country can spare. Grain needed before the next harvest stays home.
-- Freight depends on distance, by land or sea, and on each good's `bulk` in `goods.json`. The rates are under `trade` in `rules.json`.
+- They only sell what the market can spare. Grain needed before the next harvest stays.
+- Freight depends on the days between the two centers and on each good's `bulk` in `goods.json`. The rates are in `markets.json`.
 - Merrow, Karsholm, Verhaven and New Armance can also trade with a homeland (`homeland` in `countries.json`). It pays less the more you send. At most a quarter of merchants' capacity goes there.
 - Officials are paid by the cost of living, so cheap imports also make the state cheaper to run.
 

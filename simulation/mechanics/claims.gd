@@ -301,7 +301,7 @@ static func bring_food(state: GameState, country: Country, province: Province) -
 	var each := 0.0
 	for tier: String in MarketMechanic.TIERS:
 		each += state.classes.farmers.needs[tier].get("grain", 0.0)
-	country.market.stock.grain += each * province.population() * posmod(state.calendar.months_until(int(state.rules.harvest.month)), 12)
+	state.market_at(province).stock.grain += each * province.population() * posmod(state.calendar.months_until(int(state.rules.harvest.month)), 12)
 
 
 static func _use_force(state: GameState, country: Country, province: Province, anger: float) -> float:

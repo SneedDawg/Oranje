@@ -28,11 +28,7 @@ var sea_far := {}            ## tile -> {tile -> distance}.
 var sea_days := {}           ## Ways across the sea for each country, worked out when needed. See PresenceMechanic.
 var presence := {}           ## country -> {tile -> 0 to 1}. See PresenceMechanic.
 var to_west_edge := {}       ## coastal province -> distance to the ships from the Old World.
-var freight := {}            ## "country+country" -> cost of carrying. Worked out when needed. See Routes.
-var voyages := {}            ## "country+country" -> the shortest voyage between them. Worked out when needed. See Routes.
-var land_ways := {}          ## country -> {province -> steps overland}. Worked out when needed. See Routes.
 var open_days := {}          ## province -> {neighbour -> days without a road}. The ground never changes. See Travel.
-var passing := {}            ## "country+country" -> whether ships between them pass the light. Worked out when needed.
 var hospital := {}           ## How the light and the hospital are doing. See HospitalMechanic.
 var caste_names := {}        ## From data/castes.json.
 var texts := {}              ## Sentences from data/encyclopedia.json.
@@ -44,6 +40,8 @@ var notices: Array[Dictionary] = []   ## News for the player that the interface 
 
 var calendar := Calendar.new()
 var countries := {}   ## id -> Country
+var markets := {}     ## Province id of its center -> Market. See MarketAreaMechanic.
+var market_rules := {}   ## From data/markets.json.
 var provinces := {}   ## id -> Province
 var units := {}       ## id -> ArmyUnit
 var revolts := {}     ## province id -> Revolt
@@ -161,12 +159,11 @@ func give_province(province: Province, country: String) -> void:
 			var other: Province = provinces.get(id)
 			if other != null and other.public_work.get("to", "") == province.id and country != "" and other.owner != country:
 				other.public_work = {}
-	for changed in [province.owner, country]:
-		Routes.forget(self, changed)
 	province.owner = country
 	if country != "":
 		countries[country].provinces.append(province)
 	PlaceNames.give(self, province)
+	MarketAreaMechanic.new_owner(self, province)
 
 
 func units_of(country: String) -> Array[ArmyUnit]:
@@ -221,7 +218,24 @@ func everyone_in(province: Province) -> Array[Pop]:
 
 
 func market_at(province: Province) -> Market:
-	return countries[province.owner].market
+	## Where its people buy and sell. While a game is being set up, and for land without a state, only the usual prices.
+	return markets[province.market] if markets.has(province.market) else _usual_prices()
+
+
+func home_market(country: Country) -> Market:
+	## Where the government itself buys: the market of the capital.
+	var capital: Province = provinces.get(country.capital)
+	if capital != null and capital.owner == country.id:
+		return market_at(capital)
+	return market_at(country.provinces[0]) if not country.provinces.is_empty() else _usual_prices()
+
+
+func _usual_prices() -> Market:
+	var market := Market.new()
+	market.setup(goods)
+	for good: String in market.stock:
+		market.stock[good] = 0.0
+	return market
 
 
 func marriage_law_in(country: String) -> Dictionary:

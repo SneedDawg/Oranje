@@ -1,16 +1,27 @@
 class_name Market
 extends RefCounted
-## One country's shared market.
+## One market. It stands in a province, its center, and serves the area around it, whoever rules there.
+## See MarketAreaMechanic for which provinces belong to it.
 
-var size := 1.0        ## 1 for a country of 21,600 people. Scales opening stocks and reserves.
+var center := ""       ## Province id. The market belongs to whoever owns that province.
+var local := false     ## Opened by people who were shut out of every other market.
+var better_since := -1 ## For a local market: month since when a better one has been open to its people, or -1.
+var provinces: Array[Province] = []   ## The provinces it serves. Kept up to date by MarketAreaMechanic.
+var days := PackedFloat32Array()      ## By number of the province: days of carrying to the center.
+var boarded := PackedStringArray()    ## The same: the coast near the center where ships load for the province, or "" overland.
+var landed := PackedStringArray()     ## The same: the coast near the province where they call.
+var to_homeland := INF                ## Coins to carry one unit of bulk 1 to or from the Old World.
+
+var size := 1.0        ## 1 for a market of 21,600 people. Scales opening stocks and reserves.
 var prices := {}
 var stock := {}
 var made := {}         ## Produced this month.
 var demand := {}       ## Wanted this month, by pops, workshops and the state.
-var sold := {}         ## Actually bought at home this month.
+var sold := {}         ## Actually bought here this month.
 var exported := {}
 var imported := {}
-var partners := {}     ## Country id, or "homeland" -> last month's value [sold to them, bought from them].
+var sellers := {}      ## Country id -> value its people sold here this month.
+var buyers := {}       ## Country id -> value its people and state bought here this month.
 var spare := {}        ## Goods new workshops could count on: last month's surplus and part of the stock.
 var input_supply := {} ## job id -> share of its inputs it could get last month.
 var grain_revenue := 0.0
@@ -31,7 +42,8 @@ func setup(goods: Dictionary) -> void:
 func start_month() -> void:
 	last_grain_revenue = grain_revenue
 	grain_revenue = 0.0
-	partners = {}
+	sellers = {}
+	buyers = {}
 	for good: String in prices:
 		spare[good] = made.get(good, 0.0) - sold.get(good, 0.0) + 0.25 * stock[good]
 		made[good] = 0.0
@@ -53,8 +65,8 @@ func claim_inputs(uses: Dictionary, workers: float) -> void:
 		spare[good] -= uses[good] * workers
 
 
-func take(good: String, wanted: float) -> float:
-	## Buys up to the wanted amount. Returns what was actually available.
+func take(good: String, wanted: float, buyer := "") -> float:
+	## Buys up to the wanted amount. Returns what was actually available. buyer is a country, for the records of trade.
 	if wanted <= 0.0:
 		return 0.0
 	demand[good] += wanted
@@ -63,10 +75,21 @@ func take(good: String, wanted: float) -> float:
 	sold[good] += got
 	if good == "grain":
 		grain_revenue += got * prices[good]
+	if buyer != "":
+		note_buyer(buyer, got * prices[good])
 	return got
 
 
+func note_buyer(country: String, value: float) -> void:
+	buyers[country] = buyers.get(country, 0.0) + value
+
+
+func note_seller(country: String, value: float) -> void:
+	sellers[country] = sellers.get(country, 0.0) + value
+
+
 func cost_of(basket: Dictionary) -> float:
+	## At the center itself. People elsewhere also pay for carrying: see MarketMechanic.cost_at.
 	var total := 0.0
 	for good: String in basket:
 		total += basket[good] * prices[good]

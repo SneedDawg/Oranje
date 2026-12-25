@@ -1,7 +1,7 @@
 class_name SupplyMechanic
 extends RefCounted
 ## Feeds and arms the army. A unit eats, in this order: what it forages, if it has been told to;
-## what reaches it from its country's market; the stores of supply units beside it; and its ship's rations.
+## what reaches it from the market where it stands, or that of the capital; the stores of supply units beside it; and its ship's rations.
 ## Marching makes everyone eat more.
 
 
@@ -88,13 +88,19 @@ static func market_share(unit: ArmyUnit) -> float:
 static func _buy_marching_food(state: GameState, country: Country, unit: ArmyUnit) -> void:
 	## Soldiers buy ordinary food out of their pay. The state pays for the extra that marching takes.
 	var extra := (food_needed(state, unit) - maxf(unit.pop.size, unit.foraged)) * unit.line
-	unit.extra_food = buy(country, "grain", extra)
+	unit.extra_food = buy(country, market_of(state, unit), "grain", extra)
 
 
-static func buy(country: Country, good: String, amount: float) -> float:
+static func market_of(state: GameState, unit: ArmyUnit) -> Market:
+	## At home the market of the province it stands in. Elsewhere supplies come from the capital.
+	var place: Province = state.provinces[unit.province()]
+	return state.market_at(place) if place.owner == unit.country and not unit.at_sea else state.home_market(state.countries[unit.country])
+
+
+static func buy(country: Country, market: Market, good: String, amount: float) -> float:
 	## Buys for the army as far as the market and the treasury can go.
-	var price: float = country.market.prices[good]
-	var got := country.market.take(good, minf(amount, maxf(0.0, country.treasury) / price))
+	var price: float = market.prices[good]
+	var got := market.take(good, minf(amount, maxf(0.0, country.treasury) / price), country.id)
 	if got > 0.0:
 		country.note_money("Army supplies", -got * price)
 	return got
@@ -112,7 +118,7 @@ static func _arm(state: GameState, country: Country, unit: ArmyUnit) -> void:
 
 
 static func _issue(state: GameState, country: Country, unit: ArmyUnit, good: String, amount: float) -> float:
-	var got := buy(country, good, amount * unit.line)
+	var got := buy(country, market_of(state, unit), good, amount * unit.line)
 	return got + take_from_stores(state, unit, good, amount - got)
 
 
@@ -142,7 +148,7 @@ static func _fill_stores(state: GameState, country: Country, unit: ArmyUnit) -> 
 	for good: String in ArmyMechanic.kind(state, unit).get("carries", {}):
 		var missing: float = room_for(state, unit, good) - unit.stores.get(good, 0.0)
 		if missing > 0.0:
-			unit.stores[good] = unit.stores.get(good, 0.0) + buy(country, good, missing * unit.line * state.rules.armies.stores_filled_monthly)
+			unit.stores[good] = unit.stores.get(good, 0.0) + buy(country, market_of(state, unit), good, missing * unit.line * state.rules.armies.stores_filled_monthly)
 		else:
 			unit.stores[good] = room_for(state, unit, good)   ## Fewer men can carry less.
 
@@ -151,7 +157,7 @@ static func load_rations(state: GameState, unit: ArmyUnit) -> void:
 	## Food for a voyage, bought at the coast it leaves or taken from the stores there.
 	var wanted: float = maxf(0.0, state.rules.armies.ship_carries_months - unit.rations) * unit.pop.size
 	var place: Province = state.provinces[unit.province()]
-	var got := buy(state.countries[unit.country], "grain", wanted) if place.owner == unit.country else 0.0
+	var got := buy(state.countries[unit.country], market_of(state, unit), "grain", wanted) if place.owner == unit.country else 0.0
 	if ArmyMechanic.kind(state, unit).category != "supply":
 		got += take_from_stores(state, unit, "grain", wanted - got)
 	unit.rations += got / unit.pop.size
