@@ -1,0 +1,16 @@
+{
+  "_help": "What other peoples call a province once they own it. province id -> {people or family from cultures.json: name}. The game takes the name of the owner's primary people, then of its closest family, then of wider families, and otherwise the name in provinces.json. Land without a state always has the name in provinces.json. List only provinces that have another name. At most 18 characters, and no name that another province has.",
+  "names": {
+    "kongshavn": {"tamrin": "Kingshaven"},
+    "koldvik": {"tamrin": "Coldwick"},
+    "ravnmark": {"tamrin": "Ravenmark"},
+    "nieuw_verhaven": {"tamrin": "New Verhaven"},
+    "hoogdijk": {"tamrin": "Highdyke"},
+    "zwartedijk": {"tamrin": "Blackdyke"},
+    "port_royan": {"tamrin": "Port Royan"},
+    "belle_indigue": {"tamrin": "Fair Indigo"},
+    "otanotic": {"tamrin": "Ottanock"},
+    "keminoke": {"tamrin": "Kemnock"},
+    "winquapee": {"tamrin": "Winkapy"}
+  }
+}

@@ -32,6 +32,7 @@ The exact keys, types and limits of every entry are in `simulation/data_shapes.g
 - **provinces**: name, number, area (an id in areas.json), ground, owner (`""` = no state), center `[x 0-3000, y 0-2150]`, description, worth (Poor, Fair, Good, Rich), known_for (goods, `harbour`, `canal`), fertility 0-2, neighbours, slots `{job: places}`, pops `[{culture, class: count}]`, harbour? 0-3, defences? 0-3.
   - One pop is 100 people, so counts are whole numbers. Neighbours must name each other. Enslaved pops need gentry in the same province.
   - **Do not add, remove or renumber provinces.** Their numbers are painted into the map, and saves break. Text, fertility, slots and pops are fine to change.
+- **province names**: `{province id: {people or family: name}}`. See "Province names" below.
 - **countries**: name, capital, map_name, color, treasury, tax 0-1, one id from `laws.json` for each law, tariff, first_people, style (native, colonizer), ruler. Do not add or remove countries: saves break.
 - **goods**: name, type (Agricultural, Mineral, Manufactured, Artisan, Luxury), base_price, bulk, spoilage 0-1, reserve, start_stock. A new good needs a job that makes it and a use.
 - **jobs**: name, class, makes, amount, uses `{good: amount}`, building, and optional field, gang_work, wears_out, needs_way, building_name, shares.
@@ -40,6 +41,22 @@ The exact keys, types and limits of every entry are in `simulation/data_shapes.g
 
 There is **no modifiers file**. Lasting changes come from event and decision effects, laws, charters and customs.
 These ids are named in code and must keep their meaning: all classes, all news kinds, all units, `grain`, `weapons`, `gunpowder`, `timber`, `lamp_oil`, `grain_farm`, `forest`.
+
+### Province names
+`data/province_names.json` holds what a province is called once a nation of another people owns it. You may add entries to it when asked.
+```json
+{"names": {
+  "kongshavn": {"tamrin": "Kingshaven"},
+  "example_id": {"tamrin": "English-like name", "armance": "French-like name", "new_world": "one name for a whole broad family"}
+}}
+```
+- **Which name shows:** the owner's primary people (`first_people`), then its family, then each wider family (`within`), then the name in `provinces.json`. For Tamrin that is `tamrin`, `low_coast`, `northsea`, `old_world`. A people born in the game from one parent uses its parent's names. Land without a state always shows the name in `provinces.json`. The names of areas never change.
+- **Keys** are ids of peoples or families in `data/cultures.json`. Nothing else, and no country ids.
+- **Write few entries.** Leave a province out if nobody would call it something else. Start with land next to another people's nation.
+- **Skip the provinces in `docs/place-names/places-to-name.csv`** until their final names are in `data/provinces.json`. Their names there are placeholders.
+- **Prefer a people to a family.** `low_coast` also holds Haverin, who are Dutch-like, so English-like names belong under `tamrin`. Use a family only if all its peoples would say the name.
+- **A family name also reaches the people who gave the place its usual name.** `old_world` on Kongshavn would rename it for Ostren too, from the first day. Give that people its own line with the usual name, or do not use the family.
+- **Names:** 1 to 18 characters, plain ASCII letters, spaces, hyphens and apostrophes. Adapt the usual name by sound (Otanotic, Ottanock) or by meaning (Hoogdijk, Highdyke). No name that another province has, there or in `provinces.json`.
 
 ### Events
 Events name **conditions, never a country**. Never write an event for one nation only. `decisions.json` shares the conditions and effects.

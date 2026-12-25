@@ -20,6 +20,7 @@ var waiting_to_sail := {}    ## Number of a wave in arrivals -> people gathering
 var sea := {}                ## coastal province -> {coastal province -> distance}. See Routes.
 var areas := {}              ## From data/areas.json: a name and a region for each.
 var regions := {}            ## From data/regions.json.
+var place_names := {}        ## From data/province_names.json. See PlaceNames.
 var sea_tiles := {}          ## From data/sea_tiles.json. See Seas.
 var ports := {}              ## coastal province -> its sea tile.
 var sea_ways := {}           ## tile -> {tile -> the next tile on the way there}.
@@ -165,6 +166,7 @@ func give_province(province: Province, country: String) -> void:
 	province.owner = country
 	if country != "":
 		countries[country].provinces.append(province)
+	PlaceNames.give(self, province)
 
 
 func units_of(country: String) -> Array[ArmyUnit]:

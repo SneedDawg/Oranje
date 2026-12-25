@@ -14,6 +14,7 @@ extends RefCounted
 ##   one_of a|b                           one of these texts
 ##   texts, spot, range                   a list of texts, [x, y] on the map, [least, most]
 ##   amounts                              an object of numbers from 0 up, such as {"grain": 1}
+const LONGEST_PLACE_NAME := 18
 const LAW := {"name": "text", "description": "text"}
 const ENTRIES := {
 	"goods.json": {"goods": {"name": "text", "type": "one_of Agricultural|Mineral|Manufactured|Artisan|Luxury", "base_price": "number 0.01",
@@ -39,6 +40,7 @@ const ENTRIES := {
 		"harbour?": "whole 0 3", "defences?": "whole 0 3"}},
 	"areas.json": {"areas": {"name": "text", "region": "text"}},
 	"regions.json": {"regions": {"name": "text"}},
+	"province_names.json": {"names": {}},   ## Its keys are peoples and families. See _check_place_names.
 	"land.json": {"provinces": {"size": "number 1", "trees": "number 0 1", "wet": "number 0 1", "steep": "number 0 1", "rain": "number 0 2"}},
 	"sea_tiles.json": {"tiles": {"name": "text", "number": "whole 0 32510", "center": "spot", "neighbours": "object", "coasts": "object"}},
 	"histories.json": {"nations": {"called": "text", "government": "text", "story": "text", "timeline": "list", "neighbours": "object"}},
@@ -130,7 +132,7 @@ static func check_file(file: String, data: Dictionary) -> Array[String]:
 			problems.append("%s needs a section called \"%s\", written in { }." % [file, section])
 			continue
 		for id: String in data[section]:
-			check(data[section][id], ENTRIES[file][section], file, id, problems)
+			check(data[section][id], ENTRIES[file][section], file, id, problems, file == "province_names.json")
 	if RULE_FILES.has(file):
 		if _rules.is_empty():
 			_rules = JSON.parse_string(FileAccess.get_file_as_string(RULES))
@@ -163,6 +165,8 @@ static func check_file(file: String, data: Dictionary) -> Array[String]:
 						check(data.nations[id].timeline[i], TIMELINE, file, "%s, line %d of the timeline" % [id, i + 1], problems)
 		"provinces.json":
 			_check_pops(data, problems)
+		"province_names.json":
+			_check_place_names(data, problems)
 		"sea.json":
 			for list: String in ["coasts", "to_west_edge", "distance"]:
 				if not data.get(list) is Array or data[list].is_empty():
@@ -354,6 +358,21 @@ static func _check_effects(effects: Variant, file: String, id: String, problems:
 			var shape: Dictionary = EFFECTS[effect.type].duplicate()
 			shape.type = "text"
 			check(effect, shape, file, "%s (%s)" % [where, effect.type], problems)
+
+
+static func _check_place_names(data: Dictionary, problems: Array[String]) -> void:
+	if not data.get("names") is Dictionary:
+		return
+	for id: String in data.names:
+		if not data.names[id] is Dictionary:
+			continue
+		for people: String in data.names[id]:
+			var name: Variant = data.names[id][people]
+			var wrong := problem_with(name, "text")
+			if wrong == "" and name.length() > LONGEST_PLACE_NAME:
+				wrong = "should have at most %d characters" % LONGEST_PLACE_NAME
+			if wrong != "":
+				problems.append("province_names.json: the %s name of \"%s\" %s, but it is %s." % [people, id, wrong, _say(name)])
 
 
 static func _check_pops(data: Dictionary, problems: Array[String]) -> void:

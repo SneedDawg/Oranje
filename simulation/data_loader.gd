@@ -55,6 +55,7 @@ func new_game() -> GameState:
 	state.gene_slots = _read("portraits.json").get("slots", [])
 	state.areas = _section("areas.json", "areas")
 	state.regions = _section("regions.json", "regions")
+	state.place_names = _section("province_names.json", "names")
 	var sea_tiles := _section("sea_tiles.json", "tiles")
 	var countries_file := _read("countries.json")
 	var countries: Dictionary = countries_file.get("countries", {})
@@ -66,6 +67,8 @@ func new_game() -> GameState:
 		_check_links(state, countries, provinces, countries_file.get("player", ""))
 		_check_trade(state, countries, sea)
 		_check_roads(state, provinces, roads)
+		if only_country == "":
+			_check_place_names(state, provinces)
 		_check_histories(state, countries)
 		_check_clients(state)
 		_check_faiths(state, countries)
@@ -178,6 +181,7 @@ func _add_sea(state: GameState, provinces: Dictionary, sea: Dictionary) -> void:
 func _add_province(state: GameState, id: String, entry: Dictionary) -> void:
 	var province := Province.new()
 	province.id = id
+	province.base_name = entry.name
 	province.name = entry.name
 	province.description = entry.description
 	province.fertility = float(entry.fertility)
@@ -413,6 +417,20 @@ func _check_roads(state: GameState, provinces: Dictionary, roads: Array) -> void
 			problems.append("roads.json: %s and %s are not neighbours." % [from, to])
 		if road.get("level", 0) < 1 or road.get("level", 0) > state.public_works.get("roads", []).size():
 			problems.append("roads.json: the road from %s to %s has a level that public_works.json does not list." % [from, to])
+
+
+func _check_place_names(state: GameState, provinces: Dictionary) -> void:
+	var used := {}   ## name -> the province that has it
+	for id: String in provinces:
+		used[provinces[id].name] = id
+	for id: String in state.place_names:
+		_need(provinces, id, "province_names.json", "names")
+		for people: String in state.place_names[id]:
+			if not state.cultures.has(people) and not state.families.has(people):
+				problems.append("province_names.json: \"%s\" mentions \"%s\", which is neither a people nor a family in cultures.json." % [id, people])
+			var name: String = state.place_names[id][people]
+			if used.get_or_add(name, id) != id:
+				problems.append("province_names.json: %s and %s would both be called \"%s\"." % [used[name], id, name])
 
 
 func _check_varies(state: GameState, culture: String) -> void:

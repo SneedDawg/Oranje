@@ -213,7 +213,10 @@ static func _change(state: GameState, country: Country, primary: String, law: St
 	for province in country.provinces:
 		for pop in province.pops:
 			before[pop.culture] = of(state, country.id, pop.culture)
-	country.first_people = primary
+	if country.first_people != primary:
+		country.first_people = primary
+		for province in country.provinces:
+			PlaceNames.give(state, province)
 	country.peoples_law = law
 	country.exceptions = exceptions
 	forget(state, country.id)

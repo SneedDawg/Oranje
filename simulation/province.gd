@@ -2,7 +2,8 @@ class_name Province
 extends RefCounted
 
 var id: String
-var name: String
+var name: String              ## What its owner calls it now. See PlaceNames.
+var base_name: String         ## Its name in provinces.json, and without a state.
 var description: String
 var owner: String             ## Country id. Empty for land without a state. Change it with GameState.give_province.
 var fertility: float
