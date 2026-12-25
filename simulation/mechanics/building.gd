@@ -11,11 +11,11 @@ static func cost(state: GameState, job: String, country: Country, province: Prov
 	return usual if province == null else usual + MethodMechanic.extra_place_cost(state, country, province, WorkMechanic.site(state, job))
 
 
-static func begin(state: GameState, country: Country, province: Province, job: String, payer: String) -> void:
+static func begin(state: GameState, country: Country, province: Province, job: String, payer: String, levels := 1) -> void:
 	## Whoever calls this has already paid.
 	job = WorkMechanic.site(state, job)
 	province.construction.append({"job": job, "days_left": days(state, job), "payer": payer,
-		"coins": MethodMechanic.extra_place_cost(state, country, province, job)})
+		"levels": levels, "coins": cost(state, job, country, province) * levels})
 
 
 static func days(state: GameState, job: String) -> int:
@@ -36,7 +36,7 @@ static func run_day(state: GameState) -> void:
 				province.construction.erase(project)
 				MethodMechanic.finish(state, province, project)
 			elif project.days_left <= 0:
-				MethodMechanic.note_payment(province, project.job, project.get("payer", "state"), project.get("coins", 0.0))
-				province.slots[project.job] = province.slots.get(project.job, 0) + 1
+				WorksOwnerMechanic.note_payment(state, province, project.job, project.get("payer", WorksOwnerMechanic.STATE), project.get("coins", 0.0))
+				province.slots[project.job] = province.slots.get(project.job, 0) + int(project.get("levels", 1))
 				province.construction.erase(project)
 				state.log_event(province.owner, "%s finished in %s." % [state.jobs[project.job].get("building_name", state.jobs[project.job].name), province.name])

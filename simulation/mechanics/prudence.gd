@@ -39,7 +39,7 @@ static func coming(state: GameState, market: Market, good: String) -> float:
 		for project in province.construction:
 			if not state.jobs.has(project.job) or state.jobs[project.job].makes != good:   ## Such as a clearing.
 				continue
-			var places := hundred
+			var places: float = hundred * project.get("levels", 1)
 			var pace := 1.0
 			if project.has("method"):
 				places *= province.slots.get(project.job, 0)
@@ -48,13 +48,13 @@ static func coming(state: GameState, market: Market, good: String) -> float:
 	return total
 
 
-static func gain(state: GameState, country: Country, province: Province, job: String, earned: Dictionary) -> float:
-	## Expected pay after tax of another 100 places, next to what those who would work there earn now.
+static func gain(state: GameState, country: Country, province: Province, job: String, earned: Dictionary, levels := 1) -> float:
+	## Expected pay after tax of another 100 places, or more levels of 100, next to what those who would work there earn now.
 	## earned is from RulerMechanic.average_income.
 	var entry: Dictionary = state.jobs[job]
 	var hundred: float = state.rules.pops.normal_size
 	var now: float = earned.get(entry["class"], 0.0)
 	if WorkMechanic.jobless(state, province, entry["class"]) >= hundred:
 		now = minf(now, province.odd_jobs_pay)   ## People there are waiting for this work.
-	var factor := price_factor(state, state.market_at(province), entry.makes, hundred * entry.amount)
+	var factor := price_factor(state, state.market_at(province), entry.makes, hundred * levels * entry.amount)
 	return WorkMechanic.pay_for(state, province, job, factor) * (1.0 - country.tax_on(entry["class"])) / maxf(now, 0.1)

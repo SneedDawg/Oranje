@@ -2,9 +2,12 @@ class_name LedgerWindow
 extends MapWindow
 ## The ledger: graphs and figures of the people of a country or a province, from RecordsMechanic.
 
+signal works_opened(province: String)
+
 const MOST_LINES := 7          ## Peoples with their own colour. The rest are counted together.
 const REST := Color("8c8375")
 const PROVINCES := "Provinces"
+const WORKS := "Works"
 const SCALES := {"1 year": 12, "5 years": 60, "10 years": 120, "Whole game": 0}   ## Months shown.
 
 ## series: what is drawn, in order. all: every series that starts with this, stacked. figure: how numbers are written.
@@ -38,6 +41,7 @@ var _chart := RecordChart.new()
 var _note := Style.wrapped("")
 var _table := GridContainer.new()
 var _list := GridContainer.new()   ## Every province of the country side by side.
+var _works := GridContainer.new()  ## Every works of the country, with its owners.
 var _lines: Array[Dictionary] = []
 var _dates: Array[String] = []
 var _moment := -1              ## The date the mouse points at, or -1 for the latest.
@@ -62,7 +66,7 @@ func _init() -> void:
 		province = _provinces.get_item_metadata(index)
 		refresh())
 	body.add_child(places)
-	for title: String in SUBJECTS.keys() + [PROVINCES]:
+	for title: String in SUBJECTS.keys() + [PROVINCES, WORKS]:
 		var button := Style.small(Style.button(title, func() -> void:
 			subject = title
 			refresh()))
@@ -88,6 +92,9 @@ func _init() -> void:
 	Style.ledger(_list)
 	page.add_child(_table)
 	page.add_child(_list)
+	_works.columns = 6
+	Style.ledger(_works, true, 5)
+	page.add_child(_works)
 	var scroll := Style.scroller(page, "Figures")
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	body.add_child(scroll)
@@ -104,7 +111,7 @@ func _choice(text: String, action: Callable) -> Button:
 func open(new_country: String, new_province := "") -> void:
 	country = new_country
 	province = new_province
-	if province != "" and subject == PROVINCES:
+	if province != "" and subject in [PROVINCES, WORKS]:
 		subject = "Population"
 	show()
 	refresh()
@@ -124,19 +131,23 @@ func refresh() -> void:
 		return
 	if province != "":
 		country = state.provinces[province].owner   ## It may have changed hands.
-	if province != "" and subject == PROVINCES:
+	if province != "" and subject in [PROVINCES, WORKS]:
 		subject = "Population"
 	_show_places()
 	for button: Button in _subjects.get_children():
 		button.set_pressed_no_signal(button.text == subject)
-		button.visible = button.text != PROVINCES or province == ""
+		button.visible = not button.text in [PROVINCES, WORKS] or province == ""
 	_list.visible = subject == PROVINCES
-	_table.visible = not _list.visible
-	_chart.visible = not _list.visible
-	_spans.visible = not _list.visible
+	_works.visible = subject == WORKS
+	_table.visible = not _list.visible and not _works.visible
+	_chart.visible = _table.visible
+	_spans.visible = _table.visible
 	if _list.visible:
 		_note.visible = false
 		_show_list()
+		return
+	if _works.visible:
+		_show_works()
 		return
 	_shares_button.visible = SUBJECTS[subject].has("all")
 	for title: String in _scale_buttons:
@@ -381,3 +392,43 @@ func _show_list() -> void:
 		_list.add_child(Style.label("%.2f" % living if not record.is_empty() else "", Style.living_color(living)))
 		var anger: float = record.militancy[-1] if not record.is_empty() else 0.0
 		_list.add_child(Style.label("%.1f" % anger if not record.is_empty() else "", Style.anger_color(anger)))
+
+
+func _show_works() -> void:
+	## The most profitable first.
+	Style.clear(_works)
+	var nation: Country = state.countries[country]
+	var sums := WorksOwnerMechanic.summary(state, nation)
+	var parts: Array[String] = []
+	for payer: String in sums.profit:
+		parts.append("%s %s" % [WorksOwnerMechanic.name_of(state, payer), Style.number(sums.profit[payer])])
+	_note.visible = true
+	_note.text = "Profit of owners last month, in coins: %s.\nLeft for other nations: %s. Came from works in other nations: %s." % [", ".join(parts) if not parts.is_empty() else "none",
+		Style.number(sums.abroad), Style.number(sums.from_abroad)]
+	for title: String in ["Works", "Level", "Method", "Owners", "Workers", "Profit"]:
+		_works.add_child(Style.label(title))
+	var rows: Array[Dictionary] = []
+	for place in nation.provinces:
+		for site: String in place.trades:
+			if place.slots.get(site, 0) > 0:
+				rows.append({"place": place, "site": site, "profit": place.trades[site].received})
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.profit > b.profit)
+	for row in rows:
+		var place: Province = row.place
+		var site: String = row.site
+		var name := Style.small(Style.button("%s, %s" % [MethodMechanic.building_name(state, site), place.name], func() -> void: works_opened.emit(place.id)))
+		name.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var people := 0.0
+		for job in MethodMechanic.jobs_of(state, site):
+			people += place.workers_in(job)
+		var shares := WorksOwnerMechanic.stakes(place, site)
+		var owners: Array[String] = []
+		for payer: String in shares:
+			var called := WorksOwnerMechanic.name_of(state, payer)
+			owners.append("%s%s %d%%" % [called.left(1).to_upper(), called.substr(1), roundi(shares[payer] * 100.0)])
+		_works.add_child(name)
+		_works.add_child(Style.label(str(place.slots[site])))
+		_works.add_child(Style.label(MethodMechanic.name_of(state, MethodMechanic.method_of(place, site))))
+		_works.add_child(Style.label("\n".join(owners)))
+		_works.add_child(Style.label("%s / %s" % [Style.number(people), Style.number(WorkMechanic.places(state, place, site))]))
+		_works.add_child(Style.label(Style.number(row.profit)))

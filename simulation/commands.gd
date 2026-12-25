@@ -635,6 +635,10 @@ static func _set_plain_law(state: GameState, country: String, kind: String, law:
 	return ""
 
 
+static func set_works_law(state: GameState, country: String, law: String) -> String:
+	return _set_plain_law(state, country, "works", law)
+
+
 static func set_immigration_law(state: GameState, country: String, law: String) -> String:
 	if not state.laws.immigration.has(law):
 		return "There is no immigration law called %s." % law
@@ -733,7 +737,8 @@ static func set_settlement(state: GameState, country: String, province: String) 
 	return ""
 
 
-static func build(state: GameState, country: String, province: String, job: String) -> String:
+static func build(state: GameState, country: String, province: String, job: String, levels := 1) -> String:
+	## levels: how many times 100 places. Only works can grow by more than one at once.
 	var place: Province = state.provinces[province]
 	if place.owner != country:
 		return "You can only build in your own provinces."
@@ -746,11 +751,12 @@ static func build(state: GameState, country: String, province: String, job: Stri
 			return "There is no more coal near the surface in %s." % place.name
 		return "%s cannot be built in %s." % [state.jobs[job].name, place.name]
 	job = WorkMechanic.site(state, job)
-	var cost := BuildingMechanic.cost(state, job, state.countries[country], place)
+	levels = clampi(levels, 1, int(state.method_rules.owners.most_levels)) if state.jobs[job].building == "works" else 1
+	var cost := BuildingMechanic.cost(state, job, state.countries[country], place) * levels
 	if state.countries[country].treasury < cost:
 		return "You need %d coins." % cost
 	state.countries[country].note_money("Building", -cost)
-	BuildingMechanic.begin(state, state.countries[country], place, job, "state")
+	BuildingMechanic.begin(state, state.countries[country], place, job, WorksOwnerMechanic.STATE, levels)
 	return ""
 
 
@@ -768,6 +774,85 @@ static func improve_works(state: GameState, country: String, province: String, j
 	nation.note_money("Building", -cost)
 	MethodMechanic.begin(state, nation, place, job, "state")
 	return ""
+
+
+static func buy_out_works(state: GameState, country: String, province: String, site: String, payer: String) -> String:
+	## The state pays an owner for its whole stake. The coins go to the purse of the estate, or of the merchants abroad.
+	var nation: Country = state.countries[country]
+	var place: Province = state.provinces[province]
+	var problem := _problem_with_stake(state, country, place, site, payer)
+	if problem != "":
+		return problem
+	var cost := WorksOwnerMechanic.price(state, nation, place, site, payer)
+	if nation.treasury < cost:
+		return "You need %d coins." % ceili(cost)
+	nation.note_money("Works bought and sold", -cost)
+	var purse := WorksOwnerMechanic.purse_of(state, nation, payer)
+	if not purse.is_empty():
+		purse.purse += cost
+	WorksOwnerMechanic.hand_over(place, site, payer, WorksOwnerMechanic.STATE)
+	return ""
+
+
+static func problem_with_selling(state: GameState, country: String, province: String, site: String) -> String:
+	var nation: Country = state.countries[country]
+	var place: Province = state.provinces[province]
+	if place.owner != country:
+		return "You can only sell works in your own provinces."
+	if not WorksOwnerMechanic.stakes(place, site).has(WorksOwnerMechanic.STATE):
+		return "The state owns nothing here."
+	if state.jobs[site].get("state_only", false):
+		return "Only the state can own this."
+	if RebellionMechanic.is_held(state, province):
+		return "Rebels hold %s." % place.name
+	var barred := WorksOwnerMechanic.problem(state, nation, "merchants")
+	if barred != "":
+		return barred
+	if not nation.estates.has("merchants"):
+		return "You have no merchants who could buy it."
+	return "" if WorksOwnerMechanic.buyers_share(state, nation, place, site) >= 0.05 else "Your merchants have too few coins in their purse."
+
+
+static func sell_works(state: GameState, country: String, province: String, site: String) -> String:
+	## To the nation's merchants, who pay from their purse. If it holds too little, they buy a part.
+	var problem := problem_with_selling(state, country, province, site)
+	if problem != "":
+		return problem
+	var nation: Country = state.countries[country]
+	var place: Province = state.provinces[province]
+	var share := WorksOwnerMechanic.buyers_share(state, nation, place, site)
+	var coins := WorksOwnerMechanic.price(state, nation, place, site, WorksOwnerMechanic.STATE) * share
+	nation.estates.merchants.purse -= coins
+	nation.note_money("Works bought and sold", coins)
+	WorksOwnerMechanic.hand_over(place, site, WorksOwnerMechanic.STATE, "merchants", share)
+	return ""
+
+
+static func seize_works(state: GameState, country: String, province: String, site: String, payer: String) -> String:
+	## Takes a stake without paying. The owners remember, and nobody else builds works here for years.
+	var nation: Country = state.countries[country]
+	var place: Province = state.provinces[province]
+	var problem := _problem_with_stake(state, country, place, site, payer)
+	if problem != "":
+		return problem
+	var rules := WorksOwnerMechanic.rules(state)
+	var home := WorksOwnerMechanic.home_of(payer)
+	if home != "":
+		DiplomacyMechanic.remember(state, home, country, "Seized our merchants' works", -float(rules.seized_standing), float(rules.seized_standing))
+		state.log_event(home, "%s has seized what your merchants owned in %s." % [nation.name, place.name], "diplomacy", province)
+	elif nation.estates.has(payer):
+		EstateMechanic.remember(state, nation.estates[payer], "Works seized in %s" % place.name, WorksOwnerMechanic.anger(state, nation, place, site, payer))
+	nation.works_seized = PoliticsMechanic.months(state)
+	WorksOwnerMechanic.hand_over(place, site, payer, WorksOwnerMechanic.STATE)
+	return ""
+
+
+static func _problem_with_stake(state: GameState, country: String, place: Province, site: String, payer: String) -> String:
+	if place.owner != country:
+		return "You can only do this in your own provinces."
+	if payer == WorksOwnerMechanic.STATE or not WorksOwnerMechanic.stakes(place, site).has(payer):
+		return "They own nothing here."
+	return "Rebels hold %s." % place.name if RebellionMechanic.is_held(state, place.id) else ""
 
 
 static func set_material(state: GameState, country: String, province: String, job: String, material: String) -> String:

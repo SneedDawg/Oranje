@@ -46,7 +46,9 @@ static func _choose(state: GameState, country: Country, id: String) -> void:
 			"farm":
 				project = _best_clearing(state, country, id)
 			"works":
-				project = _best_building(state, country, id, "works")
+				project = _best_building(state, country, id)
+			"abroad":
+				project = _best_abroad(state, country)
 			"method":
 				project = MethodMechanic.best(state, country, id)
 			"road":
@@ -57,43 +59,78 @@ static func _choose(state: GameState, country: Country, id: String) -> void:
 				project = _hungriest(state, country)
 		if project.is_empty():
 			continue
-		project.merge({"type": type, "to": "", "job": "", "people": 0.0, "since": PoliticsMechanic.months(state)})
+		project.merge({"type": type, "to": "", "job": "", "people": 0.0, "host": "", "since": PoliticsMechanic.months(state)})
 		project.cost = cost_of(state, country, project)
 		country.estates[id].project = project
 		return
 	_rest(state, country.estates[id])
 
 
-static func _best_building(state: GameState, country: Country, id: String, building: String) -> Dictionary:
-	## Where its own members live, the work that pays best, above all where people are idle.
-	var normal: float = state.rules.pops.normal_size
-	var at_home := {}
-	for province in country.provinces:
-		if province.pops.any(func(pop: Pop) -> bool: return pop.pop_class == id):
-			at_home[province.id] = true
+static func _best_building(state: GameState, country: Country, payer: String) -> Dictionary:
+	## Where the payer would put money, the works that pay workers best, above all where people are idle. Merchants also ask
+	## what they would earn themselves. As many levels as the idle can fill and the purse can pay for.
 	var best := {}
+	if WorksOwnerMechanic.problem(state, country, payer) != "":
+		return best
+	var normal: float = state.rules.pops.normal_size
+	var rules := WorksOwnerMechanic.rules(state)
 	var most := 0.0
 	var earned := RulerMechanic.average_income(country)
-	for province in country.provinces:
-		if not at_home.has(province.id):
-			continue
+	var merchants := payer == "merchants" or WorksOwnerMechanic.home_of(payer) != ""
+	for province in WorksOwnerMechanic.reach(state, country, payer):
 		for job: String in state.jobs:
 			var entry: Dictionary = state.jobs[job]
-			if entry.building != building or entry.has("shares") or entry.get("state_only", false) or not Commands.can_build(state, province, job) \
+			if entry.building != "works" or entry.has("shares") or entry.get("state_only", false) or not Commands.can_build(state, province, job) \
 					or WorkMechanic.free_places(state, province, job) >= normal \
 					or province.construction.any(func(other: Dictionary) -> bool: return other.job == job):
 				continue
 			var way := MethodMechanic.best_job(state, province, job, normal)
-			if not state.market_at(province).has_inputs(state.jobs[way].uses, normal):
+			var market := state.market_at(province)
+			if not market.has_inputs(state.jobs[way].uses, normal):
 				continue
 			if PrudenceMechanic.gain(state, country, province, way, earned) < 1.0 + state.rules.rulers.pays_better_by:
+				continue
+			if merchants and WorksOwnerMechanic.pays_back(state, country, province, job, way, PrudenceMechanic.price_factor(state, market, entry.makes, normal * entry.amount)) > rules.payback_months:
 				continue
 			var idle := WorkMechanic.jobless(state, province, entry["class"])
 			var score := WorkMechanic.pay_for(state, province, way) * (1.0 + idle / normal)
 			if score > most:
 				most = score
-				best = {"province": province.id, "job": job, "people": idle}
+				best = {"province": province.id, "job": job, "people": idle, "payer": payer}
+	if best.is_empty():
+		return best
+	var place: Province = state.provinces[best.province]
+	var purse: float = WorksOwnerMechanic.purse_of(state, country, payer).get("purse", 0.0)
+	best.levels = clampi(mini(int(best.people / normal), int(purse / BuildingMechanic.cost(state, best.job, country, place))), 1, int(rules.most_levels))
+	var chosen := MethodMechanic.best_job(state, place, best.job, normal)
+	while best.levels > 1 and (PrudenceMechanic.gain(state, country, place, chosen, earned, best.levels) < 1.0 + state.rules.rulers.pays_better_by \
+			or not state.market_at(place).has_inputs(state.jobs[chosen].uses, normal * best.levels)):
+		best.levels -= 1
 	return best
+
+
+static func _best_abroad(state: GameState, country: Country) -> Dictionary:
+	## What the merchants of this nation would pay for in another: a better method, or else more places.
+	var payer := WorksOwnerMechanic.ABROAD + country.id
+	var best := {}
+	for host: Country in state.countries.values():
+		if host == country or host.provinces.is_empty() or WorksOwnerMechanic.problem(state, host, payer) != "":
+			continue
+		var found := MethodMechanic.best(state, host, payer)
+		if found.is_empty():
+			found = _best_building(state, host, payer)
+		## Methods first, then wherever most people are idle.
+		if not found.is_empty() and (best.is_empty() or found.has("method") and not best.has("method") or found.has("method") == best.has("method") and found.people > best.people):
+			best = found
+			best.host = host.id
+	if not best.is_empty():
+		best.type = "method" if best.has("method") else "works"
+	return best
+
+
+static func _host(state: GameState, country: Country, project: Dictionary) -> Country:
+	## Whose province it is: another nation's if merchants invest abroad.
+	return state.countries[project.host] if project.get("host", "") != "" else country
 
 
 static func _best_clearing(state: GameState, country: Country, id: String) -> Dictionary:
@@ -174,6 +211,7 @@ static func _hungriest(state: GameState, country: Country) -> Dictionary:
 static func _is_possible(state: GameState, country: Country, project: Dictionary) -> bool:
 	## Whether it still makes sense. The world moves on while a group waits.
 	var province: Province = state.provinces[project.province]
+	country = _host(state, country, project)
 	if province.owner != country.id:
 		return false
 	match project.type:
@@ -184,7 +222,7 @@ static func _is_possible(state: GameState, country: Country, project: Dictionary
 			return _can_clear(state, province)
 		"works":
 			var normal: float = state.rules.pops.normal_size
-			return not province.construction.any(func(other: Dictionary) -> bool: return other.job == project.job) \
+			return WorksOwnerMechanic.problem(state, country, project.get("payer", "state")) == "" and not province.construction.any(func(other: Dictionary) -> bool: return other.job == project.job) \
 				and WorkMechanic.free_places(state, province, project.job) < normal \
 				and PrudenceMechanic.gain(state, country, province, MethodMechanic.best_job(state, province, project.job, normal), RulerMechanic.average_income(country)) >= 1.0
 		"trade":
@@ -197,11 +235,12 @@ static func _is_possible(state: GameState, country: Country, project: Dictionary
 
 static func cost_of(state: GameState, country: Country, project: Dictionary) -> float:
 	var province: Province = state.provinces[project.province]
+	country = _host(state, country, project)
 	match project.type:
 		"farm":
 			return LandMechanic.price_per_place(state, province) * state.land_rules.works.estate_places
 		"works":
-			return BuildingMechanic.cost(state, project.job, country, province)
+			return BuildingMechanic.cost(state, project.job, country, province) * project.get("levels", 1)
 		"method":
 			return MethodMechanic.price(state, country, province, project.job, project.method)
 		"trade":
@@ -221,7 +260,8 @@ static func _what(state: GameState, project: Dictionary) -> String:
 			return "machines for the %s" % works if project.method == "machines" else "a %s for the %s" % [MethodMechanic.name_of(state, project.method).to_lower(), works]
 		"works":
 			var entry: Dictionary = state.jobs[project.job]
-			return EstateMechanic.with_article(str(entry.get("building_name", entry.name)).to_lower())
+			var called := str(entry.get("building_name", entry.name)).to_lower()
+			return EstateMechanic.with_article(called) if project.get("levels", 1) == 1 else "%d levels of %s" % [project.levels, called]
 		"road":
 			return EstateMechanic.with_article(str(state.public_works.roads[Travel.road_level(state, project.province, project.to)].name).to_lower())
 		"trade":
@@ -261,9 +301,9 @@ static func _begin(state: GameState, country: Country, id: String) -> void:
 		"farm":
 			province.construction.append({"job": "clearing", "days_left": int(state.land_rules.works.estate_days), "places": state.land_rules.works.estate_places, "estate": id})
 		"works":
-			BuildingMechanic.begin(state, country, province, project.job, id)
+			BuildingMechanic.begin(state, _host(state, country, project), province, project.job, project.get("payer", id), int(project.get("levels", 1)))
 		"method":
-			MethodMechanic.begin(state, country, province, project.job, id)
+			MethodMechanic.begin(state, _host(state, country, project), province, project.job, project.get("payer", id))
 		"bread":
 			var hungry := 0.0
 			for pop in province.pops:
@@ -272,6 +312,8 @@ static func _begin(state: GameState, country: Country, id: String) -> void:
 				var share: float = (1.0 - pop.food) / hungry if hungry > 0.0 else 1.0 / province.population()
 				pop.savings += cost * maxf(0.0, share)
 	state.log_event(country.id, "The %s pay for %s with their own money." % [EstateMechanic.name_of(state, id), title(state, project)], "project", project.province)
+	if project.get("host", "") != "":
+		state.log_event(project.host, "Merchants of %s pay for %s." % [country.map_name, title(state, project)], "project", project.province)
 
 
 static func stopped(state: GameState, country: Country, work: Dictionary) -> void:
