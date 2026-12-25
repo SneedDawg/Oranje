@@ -1,14 +1,18 @@
 class_name EncyclopediaPanel
 extends VBoxContainer
-## Describes every people, every class through its ClassPage, every faith through its FaithPage and every nation through its NationPage.
+## Describes every people, every class through its ClassPage, every faith through its FaithPage, every nation through its NationPage
+## and every war through its WarsPage.
 ## The history since the start and the numbers come from the running game.
+
+signal war_chosen(id: int)
 
 var state: GameState
 var selected := ""            ## The people being shown.
-var part := "Peoples"        ## Peoples, Classes, Faiths or Nations.
+var part := "Peoples"        ## Peoples, Classes, Faiths, Nations or Wars.
 var class_page := ClassPage.new()
 var faith_page := FaithPage.new()
 var nation_page := NationPage.new()
+var wars_page := WarsPage.new()
 var _peoples := VBoxContainer.new()
 var _part_buttons := {}       ## Part -> its button.
 var _homes := HomesTable.new()
@@ -22,7 +26,7 @@ var _entry := VBoxContainer.new()
 
 func _init() -> void:
 	var parts := HBoxContainer.new()
-	for title: String in ["Peoples", "Classes", "Faiths", "Nations"]:
+	for title: String in ["Peoples", "Classes", "Faiths", "Nations", "Wars"]:
 		var button := Style.button(title, _show_part.bind(title))
 		_part_buttons[title] = button
 		button.toggle_mode = true
@@ -33,9 +37,12 @@ func _init() -> void:
 	add_child(class_page)
 	add_child(faith_page)
 	add_child(nation_page)
+	add_child(wars_page)
 	for part: Control in [_list, HSeparator.new(), _title, _summary, _faces, _entry]:
 		_peoples.add_child(part)
 	nation_page.culture_chosen.connect(show_people)
+	for page: Control in [nation_page, wars_page]:
+		page.war_chosen.connect(func(id: int) -> void: war_chosen.emit(id))
 
 
 func show_people(culture: String) -> void:
@@ -60,8 +67,9 @@ func refresh() -> void:
 	class_page.visible = part == "Classes"
 	faith_page.visible = part == "Faiths"
 	nation_page.visible = part == "Nations"
+	wars_page.visible = part == "Wars"
 	if part != "Peoples":
-		var page: Control = {"Classes": class_page, "Faiths": faith_page, "Nations": nation_page}[part]
+		var page: Control = {"Classes": class_page, "Faiths": faith_page, "Nations": nation_page, "Wars": wars_page}[part]
 		page.state = state
 		page.refresh()
 		return

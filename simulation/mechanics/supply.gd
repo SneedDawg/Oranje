@@ -1,6 +1,6 @@
 class_name SupplyMechanic
 extends RefCounted
-## Feeds and arms the army. A unit eats, in this order: what it forages, if it has been told to;
+## Feeds and arms the army. A unit eats, in this order: what it forages, if it has been told to or stands on enemy land;
 ## what reaches it from the market where it stands, or that of the capital; the stores of supply units beside it; and its ship's rations.
 ## Marching makes everyone eat more.
 
@@ -88,7 +88,7 @@ static func market_share(unit: ArmyUnit) -> float:
 static func _buy_marching_food(state: GameState, country: Country, unit: ArmyUnit) -> void:
 	## Soldiers buy ordinary food out of their pay. The state pays for the extra that marching takes.
 	var extra := (food_needed(state, unit) - maxf(unit.pop.size, unit.foraged)) * unit.line
-	unit.extra_food = buy(country, market_of(state, unit), "grain", extra)
+	unit.extra_food += buy(country, market_of(state, unit), "grain", extra)
 
 
 static func market_of(state: GameState, unit: ArmyUnit) -> Market:
@@ -175,17 +175,31 @@ static func larder(state: GameState, province: Province) -> float:
 
 static func _forage(state: GameState, unit: ArmyUnit) -> void:
 	unit.foraged = 0.0
-	if not unit.foraging or unit.at_sea or unit.mustering > 0 or FortMechanic.is_surrounded(state, unit):
+	unit.extra_food = 0.0
+	if unit.at_sea or unit.mustering > 0 or FortMechanic.is_surrounded(state, unit):
 		return
 	var place: Province = state.provinces[unit.province()]
+	if unit.foraging:
+		unit.foraged = _take_from_larder(state, place, food_needed(state, unit))
+	elif unit.line < 1.0 and place.owner != "" and WarMechanic.at_war(state, unit.country, place.owner):
+		## Whatever neither the supply line nor the supply units beside it bring, it takes from the enemy's people.
+		var missing := food_needed(state, unit) * (1.0 - unit.line)
+		var from_stores := take_from_stores(state, unit, "grain", missing)
+		var taken := _take_from_larder(state, place, missing - from_stores)
+		unit.foraged = minf(taken, unit.pop.size * (1.0 - unit.line))
+		unit.extra_food = from_stores + taken - unit.foraged
+
+
+static func _take_from_larder(state: GameState, place: Province, wanted: float) -> float:
 	var left := larder(state, place)
-	if left <= 0.0:
-		return
-	unit.foraged = minf(food_needed(state, unit), left)
-	place.plundered += (1.0 - place.plundered) * unit.foraged / left
-	place.taken_by_army += unit.foraged
+	if left <= 0.0 or wanted <= 0.0:
+		return 0.0
+	var taken := minf(wanted, left)
+	place.plundered += (1.0 - place.plundered) * taken / left
+	place.taken_by_army += taken
 	if place.owner != "":
-		place.state_grain -= unit.foraged - FoodMechanic.take(state, place, unit.foraged, false)
+		place.state_grain -= taken - FoodMechanic.take(state, place, taken, false)
+	return taken
 
 
 static func _hurt_locals(state: GameState) -> void:

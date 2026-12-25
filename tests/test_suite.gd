@@ -3595,6 +3595,38 @@ func _war(state: GameState) -> Dictionary:
 	return WarMechanic.between(state, "merrow", "verhaven")
 
 
+func test_a_war_leaves_a_record_with_its_loot() -> void:
+	var state := _whole_world()
+	var war := _war(state)
+	_check(Commands.set_conduct(state, "merrow", war.id, "loot") == "", "the order was refused")
+	_check(Commands.set_conduct(state, "concord", war.id, "loot") != "", "an outsider gave orders")
+	var unit := _company(state)
+	unit.pop.province = "zoutmonde"
+	unit.pop.size = 1000.0
+	var place: Province = state.provinces.zoutmonde
+	var before := place.population()
+	var coins: float = state.countries.merrow.treasury
+	for i in 30:
+		BattleMechanic.run_day(state)
+	PeaceMechanic.end(state, war, PeaceMechanic.even())
+	_check(state.wars.is_empty() and state.war_history.size() == 1, "the war was not recorded")
+	var record := WarRecordMechanic.find(state, war.id)
+	_check(record.losses.verhaven.get("looters", 0.0) > 0.0 and place.population() < before, "nobody died of the looting")
+	_check(state.countries.merrow.treasury > coins and place.looted > 0.9, "there was no loot")
+	_check(DiplomacyMechanic.standing_parts(state, "verhaven", "merrow").has("Infamy"), "the victims do not mind")
+
+
+func test_infamy_follows_kinship_and_the_end_of_slavery() -> void:
+	var state := _whole_world()
+	var natives := {"ikarran/": 1.0}
+	_check(LootingMechanic.care(state, "karsholm", "ikarra", natives, "loot") < 0.1, "settlers mind what happens to strangers")
+	_check(LootingMechanic.care(state, "karsholm", "ikarra", {"tamrin/": 1.0}, "loot") > 0.4, "settlers do not mind what happens to their own kind")
+	_check(LootingMechanic.care(state, "nahuri", "ikarra", natives, "loot") > LootingMechanic.care(state, "karsholm", "ikarra", natives, "loot"), "natives mind no more than settlers")
+	_check(LootingMechanic.care(state, "concord", "ikarra", natives, "captives") == 1.0, "a nation without slavery accepts slave raids")
+	state.countries.karsholm.peoples_law = "equal"
+	_check(LootingMechanic.care(state, "karsholm", "ikarra", natives, "loot") == 1.0, "equal standing changes nothing")
+
+
 func test_an_army_takes_a_province_and_wins_it() -> void:
 	var state := _whole_world()
 	_check(not MarchingMechanic.may_enter(state, "merrow", "zoutmonde"), "their land is open in peace")

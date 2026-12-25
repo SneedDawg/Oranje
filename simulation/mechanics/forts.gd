@@ -150,6 +150,7 @@ static func besiege(state: GameState, province: Province, here: Dictionary, insi
 	if province.siege_by == "":
 		WarMechanic.tell(state, WarMechanic.between(state, first, holder), "%s has surrounded the fort of %s. Its food lasts %d days." % [
 			state.countries[first].name, province.name, food_days(state, province)], "battle", province.id)
+		WarRecordMechanic.note_siege(state, WarMechanic.between(state, first, holder), province, first, men, holder, men_in(inside))
 	province.siege_by = first
 	province.siege = 0.0
 	province.fort_food = maxf(0.0, province.fort_food - 1.0 / (rules(state).food_months * 30.0))
@@ -166,6 +167,7 @@ static func fall(state: GameState, province: Province, how: String) -> void:
 		state.units.erase(unit.id)
 	province.fort_food = 0.0
 	var by := province.siege_by if province.siege_by != "" else province.storm_by
+	WarRecordMechanic.note_fall(state, WarMechanic.between(state, by, holder), province, holder, men, province.storm_by != "")
 	WarMechanic.tell(state, WarMechanic.between(state, by, holder), "The fort of %s has fallen to %s. %s %d men laid down their arms." % [
 		province.name, state.countries[by].name, how, roundi(men)], "battle", province.id)
 
