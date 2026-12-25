@@ -22,6 +22,19 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 		_found_cultures(state, province)
 
 
+static func begin(state: GameState) -> void:
+	## Gives the mixed peoples in data/cultures.json what one born during the game has.
+	for culture: String in state.cultures:
+		var entry: Dictionary = state.cultures[culture]
+		if entry.has("family") or not entry.has("parents"):
+			continue
+		var pair: Array = entry.parents
+		entry.band = "middle"
+		entry.caste = false
+		entry.ancestry = Ancestry.average([Ancestry.of_culture(state, pair[0]), Ancestry.of_culture(state, pair[1])])
+		entry.ancestors = ancestors(state, pair[0]) + ancestors(state, pair[1])
+
+
 # --- Who can mix ---
 
 static func pairs_in(state: GameState, country: String, people: Dictionary) -> Array[Array]:
