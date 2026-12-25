@@ -221,7 +221,7 @@ static func _live_on(state: GameState, country: Country, province: Province) -> 
 	land.gained *= 11.0 / 12.0
 	land.lost *= 11.0 / 12.0
 	var hands := farm_hands(state, province)
-	_clear(state, country, province, hands)
+	_clear(state, country, province, {"working": hands.working, "idle": hands.idle + WorkMechanic.jobless(state, province, "labourers")})   ## Labourers without work clear land for themselves too.
 	_build_up(state, country, province)
 	_go_wild(state, province, hands)
 	land.soil = lerpf(land.soil, _soil_goal(state, province), 1.0 / (state.land_rules.soil.settles_years * 12.0))

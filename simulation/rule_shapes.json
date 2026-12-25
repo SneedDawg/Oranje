@@ -1310,6 +1310,7 @@
 			"appeal_range": "list"
 		},
 		"class_change": {
+			"back_to_land_monthly": "number",
 			"chance_yearly": "number",
 			"max_chance_yearly": "number",
 			"must_be_better_by": "number"
