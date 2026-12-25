@@ -1240,7 +1240,12 @@
 			"ban_next_door": "number",
 			"ban_satisfaction": "list",
 			"ban_satisfaction_most": "number",
-			"ban_forced_sale": "number"
+			"ban_forced_sale": "number",
+			"state_output": "number",
+			"state_awareness": "number",
+			"state_buys_monthly": "number",
+			"seized_satisfaction": "number",
+			"no_resale_years": "number"
 		},
 		"laws": {
 			"swing": "number",
@@ -1361,7 +1366,9 @@
 			"granary_for_people": "number",
 			"slavery_banned_control": "number",
 			"slavery_allowed_control": "number",
-			"slavery_banned_people": "number"
+			"slavery_banned_people": "number",
+			"takes_slaves_above": "number",
+			"takes_slaves_when_rich": "number"
 		},
 		"stateless": {
 			"appeal": "number",

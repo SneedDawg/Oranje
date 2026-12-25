@@ -17,7 +17,7 @@ var size: float
 var job := ""              ## Empty when jobless, and for merchants, gentry and soldiers.
 var months_here := 0       ## Months since it came to this province.
 var veteran := false       ## Settled here from an army.
-var owner := 0             ## The gentry pop that holds an enslaved pop as property, or 0. See SlaveryMechanic.
+var owner := 0             ## The gentry pop that holds an enslaved pop as property, SlaveryMechanic.STATE, or 0. See SlaveryMechanic.
 var governs := false       ## Staffs a governor's seat and lives on its salary. See GovernorMechanic.
 var crew_share := 0.0      ## Share of this month spent on roads and other public works.
 var unit := 0              ## Army unit id, or 0 for a civilian pop.
