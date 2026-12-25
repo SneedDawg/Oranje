@@ -783,14 +783,20 @@
 		"scale": {
 			"regional_provinces": "number",
 			"regional_share": "number",
+			"leaving_provinces": "number",
+			"leaving_share": "number",
 			"overthrow_provinces": "number",
 			"overthrow_share": "number",
 			"months": "number",
 			"leaves_alone_months": "number",
-			"next_door": "number",
 			"liberties_tax": "number",
 			"liberties_control": "number",
 			"still_angers": "list"
+		},
+		"sympathy": {
+			"grievance": "number",
+			"least": "number",
+			"spreads": "number"
 		},
 		"march": {
 			"least_men": "number",

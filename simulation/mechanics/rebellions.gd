@@ -105,13 +105,18 @@ static func share_held(country: Country, party: Dictionary) -> float:
 
 static func _scale(state: GameState, country: Country, party: Dictionary) -> String:
 	## Only rebels who want the state itself can overthrow it. The others get no more than a region is worth.
+	## A people that wants to leave needs most of the area that backs it, however small that is in a large state.
 	var rules: Dictionary = state.revolt_rules.scale
 	var count: int = party.provinces.size()
 	var share := share_held(country, party)
 	var all := count >= country.provinces.size()
 	if aim_of(party.lead) == "state" and (all or count >= rules.overthrow_provinces and share > rules.overthrow_share and state.provinces[country.capital] in party.provinces):
 		return "overthrow"
-	return "regional" if all or count >= rules.regional_provinces and share >= rules.regional_share else "local"
+	if all:
+		return "regional"
+	if aim_of(party.lead) == "leave":
+		return "regional" if count >= rules.leaving_provinces and SympathyMechanic.share_of_area(state, country, party) >= rules.leaving_share else "local"
+	return "regional" if count >= rules.regional_provinces and share >= rules.regional_share else "local"
 
 
 # --- The clock ---
