@@ -2,12 +2,13 @@ class_name LedgerWindow
 extends MapWindow
 ## The ledger: graphs and figures of the people of a country or a province, from RecordsMechanic.
 
-signal works_opened(province: String)
+signal works_opened(province: String, site: String)
 
 const MOST_LINES := 7          ## Peoples with their own colour. The rest are counted together.
 const REST := Color("8c8375")
 const PROVINCES := "Provinces"
 const WORKS := "Works"
+const WORKS_ORDERS := ["Most profit first", "Most workers first", "Most open places first", "Highest level first", "By province"]
 const SCALES := {"1 year": 12, "5 years": 60, "10 years": 120, "Whole game": 0}   ## Months shown.
 
 ## series: what is drawn, in order. all: every series that starts with this, stacked. figure: how numbers are written.
@@ -41,6 +42,9 @@ var _chart := RecordChart.new()
 var _note := Style.wrapped("")
 var _table := GridContainer.new()
 var _list := GridContainer.new()   ## Every province of the country side by side.
+var _works_choices := HBoxContainer.new()
+var _works_kinds := OptionButton.new()    ## Which buildings are listed.
+var _works_orders := OptionButton.new()   ## In what order.
 var _works := GridContainer.new()  ## Every works of the country, with its owners.
 var _lines: Array[Dictionary] = []
 var _dates: Array[String] = []
@@ -80,6 +84,14 @@ func _init() -> void:
 	_spans.add_child(Style.spacer(12))
 	_spans.add_child(_shares_button)
 	body.add_child(_spans)
+	for list: OptionButton in [_works_kinds, _works_orders]:
+		list.focus_mode = FOCUS_NONE
+		Style.small(list)
+		list.item_selected.connect(func(_index: int) -> void: refresh())
+		_works_choices.add_child(list)
+	for title: String in WORKS_ORDERS:
+		_works_orders.add_item(title)
+	body.add_child(_works_choices)
 	body.add_child(_note)
 	_chart.pointed_at.connect(func(moment: int) -> void:
 		_moment = moment
@@ -139,6 +151,7 @@ func refresh() -> void:
 		button.visible = not button.text in [PROVINCES, WORKS] or province == ""
 	_list.visible = subject == PROVINCES
 	_works.visible = subject == WORKS
+	_works_choices.visible = _works.visible
 	_table.visible = not _list.visible and not _works.visible
 	_chart.visible = _table.visible
 	_spans.visible = _table.visible
@@ -395,8 +408,14 @@ func _show_list() -> void:
 
 
 func _show_works() -> void:
-	## The most profitable first.
+	## Every works of the kind and in the order the player chose.
 	Style.clear(_works)
+	if _works_kinds.item_count == 0:
+		_add_choice(_works_kinds, "All works", "", "")
+		for site: String in state.jobs:
+			if state.jobs[site].building == "works" and not state.jobs[site].has("shares"):
+				_add_choice(_works_kinds, MethodMechanic.building_name(state, site), site, "")
+	var kind: String = _works_kinds.get_selected_metadata()
 	var nation: Country = state.countries[country]
 	var sums := WorksOwnerMechanic.summary(state, nation)
 	var parts: Array[String] = []
@@ -405,30 +424,48 @@ func _show_works() -> void:
 	_note.visible = true
 	_note.text = "Profit of owners last month, in coins: %s.\nLeft for other nations: %s. Came from works in other nations: %s." % [", ".join(parts) if not parts.is_empty() else "none",
 		Style.number(sums.abroad), Style.number(sums.from_abroad)]
-	for title: String in ["Works", "Level", "Method", "Owners", "Workers", "Profit"]:
-		_works.add_child(Style.label(title))
+	var titles := {"Works": "", "Level": "Each level has places for %d workers" % int(state.rules.pops.normal_size), "Method": "", "Owners": "",
+		"Workers": "People at work, and places for them", "Profit": "Coins the owners received last month"}
+	for title: String in titles:
+		var heading := _figure_cell(title) if title in ["Level", "Workers"] else Style.label(title)
+		heading.tooltip_text = titles[title]
+		heading.mouse_filter = MOUSE_FILTER_PASS
+		_works.add_child(heading)
 	var rows: Array[Dictionary] = []
 	for place in nation.provinces:
 		for site: String in place.trades:
-			if place.slots.get(site, 0) > 0:
-				rows.append({"place": place, "site": site, "profit": place.trades[site].received})
-	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.profit > b.profit)
+			if place.slots.get(site, 0) == 0 or kind not in ["", site]:
+				continue
+			var people := 0.0
+			for job in MethodMechanic.jobs_of(state, site):
+				people += place.workers_in(job)
+			var places := WorkMechanic.places(state, place, site)
+			rows.append({"place": place, "site": site, "profit": place.trades[site].received, "people": people, "places": places,
+				"open": places - people, "level": place.slots[site]})
+	var by: String = ["profit", "people", "open", "level", ""][maxi(0, _works_orders.selected)]
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if by != "" and a[by] != b[by]:
+			return a[by] > b[by]
+		return a.place.name < b.place.name if a.place != b.place else a.site < b.site)
 	for row in rows:
 		var place: Province = row.place
 		var site: String = row.site
-		var name := Style.small(Style.button("%s, %s" % [MethodMechanic.building_name(state, site), place.name], func() -> void: works_opened.emit(place.id)))
+		var name := Style.small(Style.button("%s, %s" % [MethodMechanic.building_name(state, site), place.name], func() -> void: works_opened.emit(place.id, site)))
 		name.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var people := 0.0
-		for job in MethodMechanic.jobs_of(state, site):
-			people += place.workers_in(job)
 		var shares := WorksOwnerMechanic.stakes(place, site)
 		var owners: Array[String] = []
 		for payer: String in shares:
 			var called := WorksOwnerMechanic.name_of(state, payer)
 			owners.append("%s%s %d%%" % [called.left(1).to_upper(), called.substr(1), roundi(shares[payer] * 100.0)])
 		_works.add_child(name)
-		_works.add_child(Style.label(str(place.slots[site])))
+		_works.add_child(_figure_cell(str(row.level)))
 		_works.add_child(Style.label(MethodMechanic.name_of(state, MethodMechanic.method_of(place, site))))
 		_works.add_child(Style.label("\n".join(owners)))
-		_works.add_child(Style.label("%s / %s" % [Style.number(people), Style.number(WorkMechanic.places(state, place, site))]))
+		_works.add_child(_figure_cell("%s / %s" % [Style.number(row.people), Style.number(row.places)]))
 		_works.add_child(Style.label(Style.number(row.profit)))
+
+
+static func _figure_cell(text: String) -> Label:
+	var cell := Style.label(text)
+	cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	return cell
