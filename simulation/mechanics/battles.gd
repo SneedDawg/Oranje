@@ -59,6 +59,11 @@ static func meets_enemy(state: GameState, unit: ArmyUnit) -> bool:
 		return not other.at_sea and not other.retreating and not NavyMechanic.is_ship(state, other) and not FortMechanic.in_fort(state, other) and WarMechanic.at_war(state, unit.country, other.country))
 
 
+static func known(state: GameState, country: String, effect: String) -> float:
+	## What a nation's techs and customs multiply a rule by. Rebels have neither.
+	return state.countries[country].effect(effect) if state.countries.has(country) else 1.0
+
+
 static func man_strength(state: GameState, unit: ArmyUnit, province: Province) -> float:
 	## How much one of its men counts here, with what they carry, before supplies, morale and the ground a defender holds.
 	var kind := ArmyMechanic.kind(state, unit)
@@ -68,6 +73,10 @@ static func man_strength(state: GameState, unit: ArmyUnit, province: Province) -
 		value = kind.fights_at_home
 	if province.ground in kind.get("open_ground", []):
 		value = _charge(state, unit, province)
+	if kind.has("open_ground"):
+		value *= known(state, unit.country, "horse_strength")
+	if kind.get("arms", "") == "small_arms" and province.ground in state.war_rules.land.rough_ground:
+		value *= known(state, unit.country, "rough_ground")
 	if kind.has("fights_alone") and not _has_foot(state, unit):
 		value *= kind.fights_alone
 	return value * EquipmentMechanic.blend(state, unit, "strength")
@@ -81,7 +90,10 @@ static func _charge(state: GameState, unit: ArmyUnit, province: Province) -> flo
 		if other.at_sea or other.retreating or not ArmyMechanic.holds_land(state, other) or not WarMechanic.at_war(state, unit.country, other.country):
 			continue
 		men += other.pop.size
-		sum += other.pop.size * EquipmentMechanic.blend(state, other, "horse", state.war_rules.land.charge)
+		var charge := EquipmentMechanic.blend(state, other, "horse", state.war_rules.land.charge)
+		if ArmyMechanic.kind(state, other).get("arms", "") == "small_arms":
+			charge *= known(state, other.country, "enemy_horse")
+		sum += other.pop.size * charge
 	return sum / men if men > 0.0 else float(state.war_rules.land.charge)
 
 
@@ -109,10 +121,21 @@ static func strength(state: GameState, unit: ArmyUnit, province: Province) -> fl
 	if unit.mustering > 0:
 		power *= 0.5
 	if province.storm_by != "" and FortMechanic.in_fort(state, unit):
-		power *= FortMechanic.walls(state, province)
+		power *= FortMechanic.walls(state, province) * _foot_defence(state, unit)
 	elif RevoltMechanic.holds_ground(state, unit, province):
-		power *= rules.ground.get(province.ground, 1.0)
+		power *= rules.ground.get(province.ground, 1.0) * _foot_defence(state, unit)
+		if is_dug_in(state, unit):
+			power *= known(state, unit.country, "trenches")
 	return power
+
+
+static func _foot_defence(state: GameState, unit: ArmyUnit) -> float:
+	return known(state, unit.country, "foot_defence") if ArmyMechanic.kind(state, unit).get("arms", "") == "small_arms" else 1.0
+
+
+static func is_dug_in(state: GameState, unit: ArmyUnit) -> bool:
+	## Whether Foot has stood long enough in one province to have trenches, once its nation knows how.
+	return unit.days_here >= state.war_rules.land.trench_days and ArmyMechanic.kind(state, unit).get("arms", "") == "small_arms" and known(state, unit.country, "trenches") > 1.0
 
 
 static func power_of(state: GameState, units: Array, province: Province) -> float:
@@ -149,7 +172,7 @@ static func _fight(state: GameState, province: Province, sides: Dictionary) -> b
 		for foe: String in foes[country]:
 			against += power[foe] * power[country] / maxf(opposed[foe], 1.0)
 		var share: float = clampf(against / maxf(power[country], 1.0), 0.1, 6.0) * state.rng.randf_range(1.0 - rules.luck, 1.0 + rules.luck)
-		var deaths := minf(share * rules.deaths_daily, rules.most_deaths_daily)
+		var deaths := minf(share * rules.deaths_daily, rules.most_deaths_daily) * known(state, country, "battle_deaths")
 		var men := 0.0
 		var lost := 0.0
 		var morale := 0.0
@@ -190,11 +213,14 @@ static func _fight(state: GameState, province: Province, sides: Dictionary) -> b
 static func _pursue(state: GameState, country: String, sides: Dictionary, foes: Array, record: Dictionary) -> void:
 	## Riders cut down part of an army that flees, unless it has as many riders of its own.
 	var chasing := 0.0
+	var skill := 1.0
 	for foe: String in foes:
 		chasing += riders(state, sides[foe])
+		if riders(state, sides[foe]) > 0.0:
+			skill = maxf(skill, known(state, foe, "pursuit"))
 	if chasing <= riders(state, sides[country]):
 		return
-	var share: float = state.war_rules.land.pursuit
+	var share: float = state.war_rules.land.pursuit * skill
 	var lost := 0.0
 	for unit: ArmyUnit in sides[country]:
 		lost += unit.pop.size * share
@@ -363,4 +389,4 @@ static func _take(state: GameState, province: Province, country: String) -> void
 static func _rest(state: GameState, fighting: Dictionary) -> void:
 	for unit: ArmyUnit in state.units.values():
 		if unit.morale < 1.0 and not fighting.has(unit.province()):
-			unit.morale = minf(1.0, unit.morale + state.war_rules.land.morale_recovers_daily * maxf(0.2, unit.supply))
+			unit.morale = minf(1.0, unit.morale + state.war_rules.land.morale_recovers_daily * known(state, unit.country, "morale") * maxf(0.2, unit.supply))

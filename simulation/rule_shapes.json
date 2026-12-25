@@ -517,7 +517,25 @@
 			"deaths": "any_text",
 			"ship_speed": "any_text",
 			"home_fuel": "any_text",
-			"loan_interest": "any_text"
+			"loan_interest": "any_text",
+			"fort_walls": "any_text",
+			"siege_guns": "any_text",
+			"trade_muskets": "any_text",
+			"landing": "any_text",
+			"supply_lost": "any_text",
+			"pursuit": "any_text",
+			"morale": "any_text",
+			"liner_guns": "any_text",
+			"ship_wear": "any_text",
+			"frigate_catches": "any_text",
+			"sea_deaths": "any_text",
+			"march_speed": "any_text",
+			"battle_deaths": "any_text",
+			"horse_strength": "any_text",
+			"rough_ground": "any_text",
+			"trenches": "any_text",
+			"foot_defence": "any_text",
+			"enemy_horse": "any_text"
 		}
 	},
 	"events.json": {
@@ -1851,7 +1869,9 @@
 			"morale_recovers_daily": "number",
 			"luck": "number",
 			"charge": "number",
-			"pursuit": "number"
+			"pursuit": "number",
+			"rough_ground": "list",
+			"trench_days": "number"
 		},
 		"sea": {
 			"hull_daily": "number",
@@ -1990,6 +2010,7 @@
 			"least_companies": "number",
 			"most_companies": "number",
 			"warships": "number",
+			"torpedo_boats": "number",
 			"mothballs_below": "number",
 			"mans_ships_above": "number",
 			"ships_of_the_line": "number",

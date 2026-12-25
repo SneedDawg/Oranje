@@ -58,7 +58,7 @@ static func resistance(state: GameState, revolt: Revolt, province: Province) -> 
 	var sum := RevoltMechanic._locals(state, province, revolt)
 	for unit in state.units_in(province.id):
 		if unit.country == revolt.country and not unit.at_sea and not unit.retreating and not NavyMechanic.is_ship(state, unit):
-			sum += BattleMechanic.strength(state, unit, province) * (FortMechanic.rules(state).storm if FortMechanic.in_fort(state, unit) else 1.0)
+			sum += BattleMechanic.strength(state, unit, province) * (FortMechanic.full_walls(state, province) if FortMechanic.in_fort(state, unit) else 1.0)
 	return sum
 
 

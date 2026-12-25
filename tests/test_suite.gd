@@ -4853,6 +4853,68 @@ func test_a_unit_gets_a_new_pattern_over_six_months() -> void:
 	_check(unit.next_pattern == "", "repairs only should stop new patterns")
 
 
+func _learn(state: GameState, country: String, techs: Array) -> void:
+	for tech: String in techs:
+		state.countries[country].techs[tech] = 0
+	state.countries[country].effects = EstateDeals.effects_of(state, state.countries[country])
+
+
+func test_fort_techs_change_the_walls() -> void:
+	var state := _whole_world()
+	_war(state)
+	var place: Province = state.provinces.port_merrow
+	place.storm_by = "verhaven"
+	var before := FortMechanic.walls(state, place)
+	_learn(state, "merrow", ["star_forts"])
+	_close(FortMechanic.walls(state, place) - before, 1.0, "star forts", 0.01)
+	_learn(state, "merrow", ["concrete_forts"])
+	_close(FortMechanic.walls(state, place) - before, 2.0, "concrete forts", 0.01)
+	_full_market(state)
+	var guns := _company(state, "port_merrow", "battery")
+	guns.country = "verhaven"
+	_close(FortMechanic.walls(state, place) - before, 1.5, "one battery outside", 0.01)
+	_learn(state, "verhaven", ["siege_trenches"])
+	_close(FortMechanic.walls(state, place) - before, 1.25, "siege trenches", 0.01)
+
+
+func test_soldiers_techs_change_strength_supply_and_marching() -> void:
+	var state := _new_game()
+	_full_market(state)
+	var foot := _company(state)
+	var horse := _company(state, "port_merrow", "horse")
+	var place: Province = state.provinces.port_merrow
+	place.ground = "forest"
+	var riders := BattleMechanic.man_strength(state, horse, place)
+	var defends := BattleMechanic.strength(state, foot, place)
+	foot.days_here = 30
+	_learn(state, "merrow", ["revolver"])
+	_close(BattleMechanic.man_strength(state, horse, place) / riders, 1.2, "revolver", 0.01)
+	_learn(state, "merrow", ["skirmishers"])
+	_close(BattleMechanic.strength(state, foot, place) / defends, 1.15, "skirmishers in the woods", 0.01)
+	_learn(state, "merrow", ["field_trenches"])
+	_close(BattleMechanic.strength(state, foot, place) / defends, 1.15 * 1.2, "trenches", 0.01)
+	foot.days_here = 0
+	_close(BattleMechanic.strength(state, foot, place) / defends, 1.15, "no trenches on the first day", 0.01)
+	_learn(state, "merrow", ["machine_guns"])
+	_close(BattleMechanic.strength(state, foot, place) / defends, 1.15 * 1.25, "machine guns", 0.01)
+	_learn(state, "merrow", ["supply_magazines", "general_staff", "army_corps"])
+	_close(state.rules.armies.supply_lost_per_province * state.countries.merrow.effect("supply_lost"), 0.1, "supplies lost for each province", 0.001)
+	_close(ArmyMechanic.march_time(state, foot), 1.0 / 1.2, "time on the road", 0.01)
+
+
+func test_nations_learn_only_what_they_can_use() -> void:
+	var state := _whole_world()
+	var merrow: Country = state.countries.merrow
+	_check(ResearchMechanic.problem(state, merrow, "village_gunsmiths") != "", "Merrow raises no warriors")
+	_check(ResearchMechanic.problem(state, state.countries.ikarra, "village_gunsmiths") == "", "Ikarra should be able to learn from its smiths")
+	for province in merrow.provinces:
+		province.defences = 0
+	_check(not ResearchMechanic.is_useful(state, merrow, "star_forts"), "star forts without a fort")
+	merrow.techs.rifle_musket = 0
+	_check(not ResearchMechanic.is_useful(state, merrow, "percussion_musket"), "an older musket")
+	_check(EquipmentMechanic.newest(state, merrow, "small_arms") == "rifle_musket", "the newest musket")
+
+
 func test_horse_and_batteries_need_foot() -> void:
 	var state := _new_game()
 	_full_market(state)

@@ -53,15 +53,16 @@ static func feed(state: GameState) -> void:
 static func supply_lines(state: GameState, country: String) -> Dictionary:
 	## Province -> share of its supplies that can get there overland. Full near home, less further out.
 	var rules: Dictionary = state.rules.armies
+	var lost: float = rules.supply_lost_per_province * state.countries[country].effect("supply_lost")
 	var steps := Routes.steps_from(state, country, func(id: String) -> bool: return MarchingMechanic.may_enter(state, country, id))
 	var result := {}
 	for id: String in steps:
-		result[id] = clampf(1.0 - (steps[id] - rules.full_supply_within) * rules.supply_lost_per_province, 0.0, 1.0)
-	_supply_by_sea(state, country, result)
+		result[id] = clampf(1.0 - (steps[id] - rules.full_supply_within) * lost, 0.0, 1.0)
+	_supply_by_sea(state, country, result, lost)
 	return result
 
 
-static func _supply_by_sea(state: GameState, country: String, lines: Dictionary) -> void:
+static func _supply_by_sea(state: GameState, country: String, lines: Dictionary, lost: float) -> void:
 	## Ships land supplies on any coast that is not blockaded, the more the better it knows the water.
 	## The provinces behind that coast get a little less.
 	var rules: Dictionary = state.rules.armies
@@ -75,7 +76,7 @@ static func _supply_by_sea(state: GameState, country: String, lines: Dictionary)
 		lines[coast] = maxf(lines.get(coast, 0.0), landed)
 		for next in state.provinces[coast].neighbours:
 			if MarchingMechanic.may_enter(state, country, next):
-				lines[next] = maxf(lines.get(next, 0.0), landed - rules.supply_lost_per_province)
+				lines[next] = maxf(lines.get(next, 0.0), landed - lost)
 
 
 static func food_needed(state: GameState, unit: ArmyUnit) -> float:

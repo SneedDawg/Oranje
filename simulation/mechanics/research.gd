@@ -103,6 +103,7 @@ static func cost_parts(state: GameState, country: Country, tech: String) -> Dict
 
 static func cost(state: GameState, country: Country, tech: String) -> float:
 	var result: float = rules(state).ages[int(about(state, tech).age) - 1].cost * sqrt(maxf(state.population_of(country.id), 1.0) / rules(state).costs.usual_people)
+	result *= about(state, tech).get("cost", 1.0)
 	var parts := cost_parts(state, country, tech)
 	for part: String in parts:
 		result *= parts[part]
@@ -158,6 +159,8 @@ static func problem(state: GameState, country: Country, tech: String, as_if_know
 	var entry := about(state, tech)
 	if country.techs.has(tech):
 		return "You know this already."
+	if not is_for(state, country, tech):
+		return "Only peoples who raise Warriors have a use for this."
 	if entry.has("waits_for"):
 		return "This needs %s, which will come to the game later." % entry.waits_for
 	if entry.has("institution") and not country.embraced.has(entry.institution):
@@ -166,6 +169,25 @@ static func problem(state: GameState, country: Country, tech: String, as_if_know
 		if not country.techs.has(before) and not before in as_if_known:
 			return "You must first learn %s." % String(about(state, before).name).to_lower()
 	return ""
+
+
+static func is_for(state: GameState, country: Country, tech: String) -> bool:
+	## Whether nations of its kind can learn it at all.
+	return about(state, tech).get("society", country.society) == country.society
+
+
+static func is_useful(state: GameState, country: Country, tech: String) -> bool:
+	## Whether the nation has what a tech is about. The Clerisy skip the others when nobody tells them what to learn.
+	if EquipmentMechanic.is_outdated(state, country, tech):
+		return false
+	match about(state, tech).get("useful_with", ""):
+		"coast":
+			return country.provinces.any(func(province: Province) -> bool: return Routes.is_coast(state, province.id))
+		"fort":
+			return country.provinces.any(func(province: Province) -> bool: return province.defences >= FortMechanic.fort_level(state))
+		"foot":
+			return ArmyMechanic.foot_of(state, country.id) == "company"
+	return true
 
 
 static func open_to(state: GameState, country: Country) -> Array[String]:
@@ -187,13 +209,15 @@ static func tidy_queue(state: GameState, country: Country) -> void:
 
 
 static func next_tech(state: GameState, country: Country) -> String:
-	## The first in the queue, or else the one that takes the fewest points.
+	## The first in the queue, or else the one that takes the fewest points. Small techs do not go first because they are small.
 	if not country.queue.is_empty():
 		return country.queue[0]
 	var best := ""
 	var least := INF
 	for tech in open_to(state, country):
-		var points_left := left(state, country, tech)
+		if not is_useful(state, country, tech):
+			continue
+		var points_left := left(state, country, tech) / float(about(state, tech).get("cost", 1.0))
 		if points_left < least:
 			least = points_left
 			best = tech
@@ -290,7 +314,7 @@ static func _learn_from_others(state: GameState, country: Country) -> void:
 
 
 static func masters_price(state: GameState, tech: String) -> float:
-	return rules(state).ages[int(about(state, tech).age) - 1].masters
+	return rules(state).ages[int(about(state, tech).age) - 1].masters * about(state, tech).get("cost", 1.0)
 
 
 static func masters_name(state: GameState, tech: String) -> String:
@@ -424,7 +448,7 @@ static func effect_text(state: GameState, country: Country, tech: String) -> Str
 	for type: String in state.unit_types:
 		if state.unit_types[type].get("tech", "") == tech:
 			lines.append("Opens a warship: %s. It is built where the harbour works are at least: %s." % [state.unit_types[type].name.to_lower(), String(state.public_works.harbours[int(state.unit_types[type].harbour)].name).to_lower()])
-	lines.append_array(EquipmentMechanic.tech_lines(state, tech))
+	lines.append_array(EquipmentMechanic.tech_lines(state, country, tech))
 	if entry.has("changes"):
 		lines.append(entry.changes)
 	if entry.has("literacy"):

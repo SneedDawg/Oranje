@@ -59,7 +59,7 @@ static func march_time(state: GameState, unit: ArmyUnit) -> float:
 		var other: ArmyUnit = state.units[id]
 		if other == unit or other.province() == unit.province() and not other.route.is_empty() and other.route[0] == unit.route[0] and not other.at_sea and other.mustering == 0:
 			slowest = maxf(slowest, kind(state, other).get("march", 1.0) * EquipmentMechanic.blend(state, other, "march"))
-	return slowest
+	return slowest / BattleMechanic.known(state, unit.country, "march_speed")
 
 
 static func take_into_service(state: GameState, country: Country, pop: Pop, type: String) -> ArmyUnit:
@@ -101,6 +101,7 @@ static func run_day(state: GameState) -> void:
 			NavyMechanic.sail_one_day(state, unit)
 		else:
 			MarchingMechanic.move_one_day(state, unit)
+			unit.days_here = 0 if unit.at_sea or unit.days_left > 0 or unit.retreating else unit.days_here + 1
 
 
 static func _ready(state: GameState, unit: ArmyUnit) -> void:
