@@ -21,6 +21,7 @@ Claude is the lead engineer and puts everything into the game. You deliver pictu
 | `ui/*.gd` | Map and panels, built in code | Not without a task |
 | `map/`, `portraits/` | Pictures that hold **data** | **Never touch** |
 | `docs/look/` | Pictures of the approved style | Look |
+| `docs/place-names/` | Open task: `brief.md` asks for the names of 466 provinces and 19 regions, listed in `places-to-name.csv` | Read, and deliver into `drafts/` |
 
 Off limits: `simulation/simulation.gd`, `save_game.gd`, `data_loader.gd`, `data_shapes.gd`, `rule_shapes.json`, `data/portraits.json`, `data/sea.json`, `data/sea_tiles.json`, `project.godot`, every `.import` and `.uid` file.
 
