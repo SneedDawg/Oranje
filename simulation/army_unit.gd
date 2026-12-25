@@ -28,7 +28,8 @@ var morale := 1.0               ## 0 to 1. A side whose morale breaks retreats.
 var retreating := false         ## Falling back. It cannot fight or take orders until it arrives.
 var garrison := false           ## Whether it is inside the fort of its province. See FortMechanic.
 var hull := 1.0                 ## Ships only. 0 to 1.
-var patrol := true              ## Ships only. Whether it patrols the tile it is in.
+var patrol := true              ## Ships only. Whether it patrols the tile it is in. If not, it lies in port where there is one.
+var laid_up := false            ## Ships only. Mothballed, with only a watch aboard, or being fitted out again. See NavyMechanic.
 
 var stores := {}                ## good -> amount. Only supply units have any.
 var rations := 0.0              ## Months of food for each man, loaded for a sea crossing.

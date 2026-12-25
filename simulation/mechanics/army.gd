@@ -73,6 +73,8 @@ static func apply_losses(state: GameState) -> void:
 	for unit: ArmyUnit in state.units.values():
 		var keep := minf(unit.paid, unit.pop.food)
 		unit.supply = minf(keep, minf(unit.gunpowder, unit.weapons))
+		if unit.laid_up:   ## The harbour replaces men of the watch.
+			continue
 		var shortage: float = max(1.0 - keep, (1.0 - unit.gunpowder) * rules.gunpowder_shortage_effect)
 		var losses: float = rules.deaths_yearly / 12.0 + rules.monthly_loss_without_supply * shortage
 		if not unit.at_sea:

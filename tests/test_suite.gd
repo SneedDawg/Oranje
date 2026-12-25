@@ -4172,6 +4172,55 @@ func test_a_patrol_blockades_and_sinks_troopships() -> void:
 	_check(not state.units.has(transport.id), "a troopship slipped past for 200 days")
 
 
+func test_ships_in_port_are_safe_and_mothballed_ones_cost_little() -> void:
+	var state := _whole_world()
+	_war(state)
+	var ours := _company(state)
+	var home: Province = state.provinces[ours.province()]
+	home.harbour = 2
+	home.occupier = ""
+	ours.type = "frigate"
+	NavyMechanic.launch(state, ours)
+	var enemy := _company(state)
+	enemy.type = "frigate"
+	enemy.country = "verhaven"
+	enemy.at_sea = true
+	enemy.tile = ours.tile
+	_check(Commands.mothball(state, ours.country, ours.id) != "", "mothballed a ship on patrol")
+	ours.patrol = false
+	for i in 5:
+		NavyMechanic.fight_one_day(state)
+	_close(ours.hull, 1.0, "hull in port")
+	ours.hull = 0.5
+	NavyMechanic.sail_one_day(state, ours)
+	_close(ours.hull, 0.5 + NavyMechanic.repairs_daily(state, home.id), "hull after a day of repairs")
+	var crew := ours.pop.size
+	var people := home.population()
+	_check(Commands.mothball(state, ours.country, ours.id) == "", "could not mothball in port")
+	_close(ours.pop.size, crew * 0.1, "the watch")
+	_close(home.population(), people + crew * 0.9, "people of the port")
+	ArmyMechanic.apply_losses(state)
+	_check(state.units.has(ours.id), "the watch broke up")
+	_check(Commands.sail(state, ours.country, ours.id, ours.tile) != "", "a mothballed ship sailed")
+	state.countries[ours.country].treasury = 100000.0
+	for good: String in state.market_at(home).stock:
+		state.market_at(home).stock[good] = 100000.0
+	state.add_pop(ours.pop.culture, ours.pop.genes, "farmers", home.id, 1000.0)
+	_check(Commands.return_to_service(state, ours.country, ours.id) == "", "could not return to service")
+	_close(ours.pop.size, 100.0, "the new crew")
+	_check(ours.mustering == 24, "fitting out took %d days" % ours.mustering)
+	for i in 24:
+		ArmyMechanic.run_day(state)
+	_check(not ours.laid_up and NavyMechanic.in_port(state, ours), "it is not back in port")
+	_check(Commands.sail(state, ours.country, ours.id, ours.tile) == "", "it could not go on patrol")
+	NavyMechanic.fight_one_day(state)
+	_check(ours.hull < 1.0, "the enemy outside did not fight it")
+	Commands.go_into_port(state, ours.country, ours.id)
+	_check(Commands.mothball(state, ours.country, ours.id) == "", "could not mothball again")
+	BattleMechanic._take(state, home, "verhaven")
+	_check(not state.units.has(ours.id), "the enemy did not burn it")
+
+
 func test_warships_need_their_tech() -> void:
 	var state := _whole_world()
 	var vesh: Country = state.countries.vesh

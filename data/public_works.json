@@ -12,10 +12,10 @@
     {"name": "Railway", "speed": 6.0, "goods": {"timber": 2000, "tools": 1000, "bar_iron": 4000}, "labour": 12000, "most_workers": 800, "upkeep": 150, "fuel": 60, "opened_by": "railway"}
   ],
   "harbours": [
-    {"name": "Open beach", "presence": 0, "loads": 1, "loading_days": 10, "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
-    {"name": "Wharf", "presence": 0.2, "loads": 2, "loading_days": 5, "goods": {"timber": 300, "tools": 60}, "labour": 600, "most_workers": 200, "upkeep": 10},
-    {"name": "Docks", "presence": 0.45, "loads": 5, "loading_days": 0, "goods": {"timber": 800, "tools": 200, "bar_iron": 150}, "labour": 2000, "most_workers": 300, "upkeep": 25},
-    {"name": "Naval yard", "presence": 0.8, "loads": 8, "loading_days": 0, "goods": {"timber": 2000, "tools": 600, "bar_iron": 600}, "labour": 6000, "most_workers": 500, "upkeep": 80}
+    {"name": "Open beach", "presence": 0, "loads": 1, "loading_days": 10, "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0, "repairs": 1, "shipbuilding": 1},
+    {"name": "Wharf", "repairs": 1, "shipbuilding": 1, "presence": 0.2, "loads": 2, "loading_days": 5, "goods": {"timber": 300, "tools": 60}, "labour": 600, "most_workers": 200, "upkeep": 10},
+    {"name": "Docks", "repairs": 1.5, "shipbuilding": 1.25, "presence": 0.45, "loads": 5, "loading_days": 0, "goods": {"timber": 800, "tools": 200, "bar_iron": 150}, "labour": 2000, "most_workers": 300, "upkeep": 25},
+    {"name": "Naval yard", "repairs": 2.5, "shipbuilding": 1.5, "presence": 0.8, "loads": 8, "loading_days": 0, "goods": {"timber": 2000, "tools": 600, "bar_iron": 600}, "labour": 6000, "most_workers": 500, "upkeep": 80}
   ],
   "granaries_help": "The levels of a granary. months: food it adds to what barns and towns in the province store. lost_monthly: the share of all grain in the province that spoils.",
   "granaries": [

@@ -27,6 +27,8 @@ var _details := Style.wrapped("", Style.TEXT)
 var _foraging := CheckButton.new()
 var _garrison := CheckButton.new()
 var _patrol := CheckButton.new()
+var _port: Button
+var _mothball: Button
 var _to_rally: Button
 var _disband: Button
 
@@ -90,6 +92,17 @@ func _init() -> void:
 	_patrol.toggled.connect(func(on: bool) -> void:
 		_order_units(func(unit: int) -> String: return Commands.set_patrol(state, state.player, unit, on), true))
 	add_child(_patrol)
+	_port = Style.button("Go into port", func() -> void:
+		_order_units(func(unit: int) -> String: return Commands.go_into_port(state, state.player, unit), true))
+	_port.tooltip_text = "Sails to your nearest harbour that can take the ship. In port it cannot be attacked and is repaired, but it gives no presence and does not break a blockade."
+	add_child(_port)
+	_mothball = Style.button("Mothball", func() -> void:
+		var back: bool = state.units[_first_ship()].laid_up
+		_order_units(func(unit: int) -> String:
+			if state.units[unit].laid_up != back:
+				return ""   ## Ships of the other kind keep as they are.
+			return Commands.return_to_service(state, state.player, unit) if back else Commands.mothball(state, state.player, unit), true))
+	add_child(_mothball)
 	_to_rally = Style.button("Send to the nearest rally point", func() -> void:
 		_order_units(func(unit: int) -> String: return Commands.rally_unit(state, state.player, unit)))
 	add_child(_to_rally)
@@ -168,12 +181,15 @@ func refresh() -> void:
 	_count.text = "%d units selected, %s men. Orders go to all of them." % [units.size(), Style.number(units.reduce(func(men: float, id: int) -> float: return men + state.units[id].pop.size, 0.0))]
 	_foraging.visible = not soldiers.is_empty()
 	_to_rally.visible = not soldiers.is_empty()
-	_patrol.visible = not ships.is_empty()
+	_patrol.visible = ships.any(func(id: int) -> bool: return not state.units[id].laid_up)
+	_port.visible = ships.any(func(id: int) -> bool: return state.units[id].mustering == 0 and not state.units[id].laid_up and not NavyMechanic.in_port(state, state.units[id]))
+	_mothball.visible = not ships.is_empty()
 	_details.text = "No unit chosen." if chosen == null else _describe(chosen)
 	_garrison.visible = chosen != null and (chosen.garrison or FortMechanic.problem_with_garrison(state, chosen) == "")
 	var ship := chosen != null and NavyMechanic.is_ship(state, chosen)
 	if not ships.is_empty():
 		_patrol.set_pressed_no_signal(state.units[ships[0]].patrol)
+		_show_mothball(ships)
 	if not soldiers.is_empty():
 		_foraging.set_pressed_no_signal(state.units[soldiers[0]].foraging)
 		_to_rally.disabled = points.is_empty() or soldiers.all(func(id: int) -> bool: return state.units[id].at_sea)
@@ -184,6 +200,39 @@ func refresh() -> void:
 		_garrison.set_pressed_no_signal(chosen.garrison)
 		_disband.text = "Disband %s and settle here" % chosen.name   ## Only this one, also when more are chosen.
 		_disband.disabled = chosen.at_sea and not ship or state.provinces[chosen.province()].owner != state.player
+
+
+func _first_ship() -> int:
+	for id in chosen_units():
+		if NavyMechanic.is_ship(state, state.units[id]):
+			return id
+	return 0
+
+
+func _show_mothball(ships: Array) -> void:
+	## One button for all chosen ships. It does what fits the first of them.
+	var unit: ArmyUnit = state.units[ships[0]]
+	var kind := ArmyMechanic.kind(state, unit)
+	var rules: Dictionary = state.war_rules.mothball
+	var pay: float = kind.pay_per_man * state.countries[state.player].effect("soldier_pay")
+	if unit.laid_up:
+		_mothball.text = "Return to service"
+		_mothball.disabled = unit.mustering > 0
+		var men := ArmyMechanic.men_in(state, unit.type)
+		var parts: Array[String] = []
+		var goods := NavyMechanic.refit_goods(state, unit)
+		for good: String in goods:
+			parts.append("%d %s" % [roundi(goods[good]), state.goods[good].name.to_lower()])
+		_mothball.tooltip_text = "Each ship takes %d days and a crew of %d from its port. Materials: %s.\nPay: %d → %d coins a month." % [
+			NavyMechanic.refit_days(state, unit), men, Chronicle.join_words(parts), roundi(unit.pop.size * pay), roundi(men * pay)]
+		return
+	var problem := NavyMechanic.problem_with_mothballing(state, unit)
+	_mothball.text = "Mothball"
+	_mothball.disabled = problem != ""
+	_mothball.tooltip_text = "Pay, food and gunpowder %+d%%. Pay: %d → %d coins a month.\n%d of the crew of %d go back to work in the port. An enemy who occupies the port burns the ship." % [
+		roundi((rules.watch - 1.0) * 100.0), roundi(unit.pop.size * pay), roundi(unit.pop.size * pay * rules.watch), roundi(unit.pop.size * (1.0 - rules.watch)), roundi(unit.pop.size)]
+	if problem != "":
+		_mothball.tooltip_text = problem + "\n" + _mothball.tooltip_text
 
 
 func _add_stack(root: TreeItem, first: ArmyUnit) -> TreeItem:
@@ -220,11 +269,17 @@ func _where(unit: ArmyUnit) -> String:
 
 func _doing(unit: ArmyUnit) -> String:
 	if unit.mustering > 0:
-		return "Being built" if NavyMechanic.is_ship(state, unit) else "Mustering"
+		return "Fitting out" if unit.laid_up else "Being built" if NavyMechanic.is_ship(state, unit) else "Mustering"
 	if unit.retreating:
 		return "Retreating"
 	if NavyMechanic.is_ship(state, unit):
-		return "Sailing" if not unit.voyage.is_empty() else "On patrol" if unit.patrol else "Repairing" if unit.hull < 1.0 else "At rest"
+		if unit.laid_up:
+			return "Mothballed"
+		if not unit.voyage.is_empty():
+			return "Sailing"
+		if unit.patrol:
+			return "On patrol"
+		return "At rest" if not NavyMechanic.in_port(state, unit) else "Repairing" if unit.hull < 1.0 else "In port"
 	if BattleMechanic.in_battle(state, unit):
 		return "Fighting"
 	if unit.garrison:
@@ -247,7 +302,14 @@ func _describe(unit: ArmyUnit) -> String:
 	if unit.mustering > 0:
 		lines.append("Ready to move in %d days." % unit.mustering)
 	if NavyMechanic.is_ship(state, unit):
-		lines.append("Hull %d%%. Home port: %s. Right-click any sea tile to sail there. It is repaired at rest in a tile with your docks." % [roundi(unit.hull * 100.0), state.provinces[unit.province()].name])
+		lines.append("Hull %d%%. Home port: %s." % [roundi(unit.hull * 100.0), state.provinces[unit.province()].name])
+		if unit.laid_up:
+			lines.append("Mothballed, with %d men aboard to keep it. It cannot be attacked at sea, but an enemy who occupies %s burns it." % [roundi(unit.pop.size), state.provinces[unit.province()].name])
+		elif NavyMechanic.in_port(state, unit):
+			var port := NavyMechanic.haven(state, unit)
+			lines.append("In port in %s. It cannot be attacked there, and regains %s%% of its hull a day." % [state.provinces[port].name, String.num(NavyMechanic.repairs_daily(state, port) * 100.0, 1)])
+		else:
+			lines.append("Right-click the sea to patrol there, or one of your harbours to go into port.")
 	else:
 		lines.append("Morale %d%%." % roundi(unit.morale * 100.0))
 	if unit.garrison:

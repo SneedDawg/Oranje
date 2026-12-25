@@ -362,9 +362,12 @@ func refresh() -> void:
 			for good: String in state.unit_types[type].get("goods", {}):
 				_raise[type].tooltip_text += "\nTakes %d %s." % [state.unit_types[type].goods[good], state.goods[good].name.to_lower()]
 			_raise_row.add_child(_raise[type])
+			_raise[type].set_meta("about", _raise[type].tooltip_text)
 		var cost: float = ArmyMechanic.men_in(state, type) * state.unit_types[type].weapons_per_man * state.market_at(province).prices.weapons
 		cost += state.market_at(province).cost_of(state.unit_types[type].get("goods", {}))
 		_raise[type].visible = province.harbour >= state.unit_types[type].get("harbour", 0) and (not state.unit_types[type].has("tech") or state.countries[state.player].techs.has(state.unit_types[type].tech))
+		if mine and state.unit_types[type].category == "ships" and _raise[type].visible:
+			_raise[type].tooltip_text = "%s\nBuilt in %d days here." % [_raise[type].get_meta("about"), NavyMechanic.build_days(state, type, province)]
 		_raise[type].text = "%s (%s)" % [state.unit_types[type].name, Style.number(cost) + " coins" if cost > 0.0 else "free"]
 	_raise_title.visible = mine
 	_raise_row.visible = mine
@@ -506,6 +509,8 @@ func _show_harbour(province: Province) -> void:
 	var tile := Seas.port(state, province.id)
 	_harbour.text = "Harbour: %s, on %s, where %s %d%% presence." % [now.name, state.sea_tiles[tile].name,
 		"you have" if province.owner == state.player else "they have", roundi(PresenceMechanic.of(state, province.owner, tile) * 100.0)]
+	if province.harbour > 0:
+		_harbour.text += " Ships in port regain %s%% of their hull a day." % String.num(NavyMechanic.repairs_daily(state, province.id) * 100.0, 1)
 	if not _improve.visible:
 		return
 	var plan := PublicWorksMechanic.plan(state, province, "harbour")
@@ -513,6 +518,12 @@ func _show_harbour(province: Province) -> void:
 	_improve.text = "Build %s (about %s coins)" % [next.name, Style.number(PublicWorksMechanic.price(state, province, plan))]
 	_improve.tooltip_text = "%s, and %s months of labour. Upkeep %d coins a month.\nIt adds up to %d%% presence in the seas nearby, so your control crosses them faster. %d units can sail each month, after %d days of loading." % [
 		_goods_text(plan.goods).capitalize(), Style.number(plan.labour), next.upkeep, roundi((next.presence - now.presence) * 100.0), next.loads, next.loading_days]
+	if next.repairs != now.repairs:
+		var daily: float = state.war_rules.sea.repairs_daily * 100.0
+		_improve.tooltip_text += "\nShip repairs %+d%%. %s%% → %s%% of the hull a day." % [roundi((next.repairs / now.repairs - 1.0) * 100.0), String.num(now.repairs * daily, 1), String.num(next.repairs * daily, 1)]
+	if next.shipbuilding != now.shipbuilding:
+		var days: float = state.unit_types.frigate.muster_days * state.countries[province.owner].effect("muster")
+		_improve.tooltip_text += "\nShipbuilding speed %+d%%. A frigate takes %d → %d days." % [roundi((next.shipbuilding / now.shipbuilding - 1.0) * 100.0), roundi(days / now.shipbuilding), roundi(days / next.shipbuilding)]
 
 
 func _show_granary(province: Province) -> void:
