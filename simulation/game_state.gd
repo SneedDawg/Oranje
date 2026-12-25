@@ -69,6 +69,7 @@ var next_war := 1
 var diplomacy_rules := {}   ## From data/diplomacy.json, with the types of clients.json among its pacts.
 var client_rules := {}      ## From data/clients.json.
 var former_nations := {}    ## Nations of the past, from data/former_nations.json.
+var nation_rules := {}      ## From data/nations.json.
 var next_client := 1
 var pacts := {}          ## id -> agreement between two nations. See DiplomacyMechanic.
 var next_pact := 1

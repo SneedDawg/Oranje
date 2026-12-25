@@ -58,6 +58,7 @@ var quiet_until := 0          ## Month before which nobody dares another rising.
 var liberties := {}           ## What its rebels won: {since, kinds}. See RebellionMechanic.
 var freed := 0.0               ## People who escaped or won their freedom and came to live here. See ClientTypeMechanic.freed_in.
 var weak_years := 0            ## Years a computer ruler has failed to hold it. See ClientMechanic.rule.
+var neglected := 0             ## Months under little control, less those under more. See NationMechanic.note_neglect.
 var treaty := {}              ## What the owner promised the people here, or empty. See TreatyMechanic.
 var lost_land := {}           ## Whose land was taken and when, or empty. See TreatyMechanic.
 var newcomers := 0.0          ## People who came here for new land in about the last 12 months. See SettlingMechanic.

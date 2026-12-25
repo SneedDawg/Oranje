@@ -90,7 +90,7 @@ static func _next_step(state: GameState, country: Country, party: Dictionary) ->
 	var aim := RebellionMechanic.aim_of(party.lead)
 	match aim:
 		"leave":
-			return _weakest(state, party, func(place: Province) -> bool: return place.population() > 0.0 and _share_of(place, party.lead.culture) > 0.5)
+			return _weakest(state, party, func(place: Province) -> bool: return place.population() > 0.0 and (_share_of(place, party.lead.culture) > 0.5 if party.lead.kind == "national" else NationMechanic.is_neglected(state, place)))
 		"law", "state":
 			if not state.provinces[country.capital] in party.provinces:
 				return _road(state, party, country.capital)

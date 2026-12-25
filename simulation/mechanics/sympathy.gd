@@ -13,6 +13,8 @@ static func backs(state: GameState, context: Dictionary, revolt: Revolt, pop: Po
 		return true
 	if revolt.demand.get("asks", "") == "primary":
 		return pop.culture == revolt.demand.culture
+	if revolt.demand.get("asks", "") == "leave" and revolt.kind != "national":   ## Everyone the state has forgotten.
+		return NationMechanic.is_neglected(state, state.provinces[pop.province])
 	if not revolt.classes.is_empty():
 		return pop.pop_class in revolt.classes
 	match revolt.kind:

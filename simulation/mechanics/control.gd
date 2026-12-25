@@ -13,6 +13,7 @@ static func run(state: GameState) -> void:
 		for province in country.provinces:
 			province.control_target = targets[province.id] if province.occupier == "" else 0.0
 			province.control = minf(move_toward(province.control, province.control_target, step), RebellionMechanic.most_control(state, province))
+			NationMechanic.note_neglect(state, province)
 
 
 static func settle(state: GameState) -> void:
