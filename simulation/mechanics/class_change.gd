@@ -1,6 +1,6 @@
 class_name ClassMechanic
 extends RefCounted
-## People move into another class when it is clearly better off.
+## People move into another class when it is clearly better off. Labourers without work take up open fields much sooner.
 
 
 static func run(state: GameState, first := 0, last := 1 << 30) -> void:
@@ -10,7 +10,10 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 	for province: Province in state.provinces.values().slice(first, last):
 		if province.owner == "":
 			continue
-		var outlook := MigrationMechanic.prospects(state, province, WorkMechanic.offer_at(state, offered, province))
+		var offer := WorkMechanic.offer_at(state, offered, province)
+		var outlook := MigrationMechanic.prospects(state, province, offer)
+		_go_to_the_land(state, province, offer, outlook.farmers)
+		_count_the_jobless(state, province, outlook)
 		var joining: Array[Pop] = []
 		for pop: Pop in province.pops.duplicate():
 			if pop.revolt != 0 or pop.governs:
@@ -40,3 +43,45 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 				part.job = ""
 		for pop in joining:
 			ClerisyMechanic.join(state, pop)
+
+
+static func _go_to_the_land(state: GameState, province: Province, offer: Dictionary, farm_life: float) -> void:
+	## Labourers without work, or on odd jobs, become farmers while fields stand open. Farmers without land come first.
+	## farm_life: the living standard they could expect.
+	var idle: Array = province.pops.filter(func(pop: Pop) -> bool: return pop.pop_class == "labourers" and pop.revolt == 0 and not pop.governs and PopulationMechanic.is_jobless(state, pop))
+	if idle.is_empty():
+		return
+	var country: Country = state.countries[province.owner]
+	var free := WorkMechanic.free_here(state, province, offer)
+	var to_strangers := free if province.treaty.is_empty() else TreatyMechanic.open_to_newcomers(state, province, free)
+	var barred := CharterMechanic.bars(state, province)
+	var taken := WorkMechanic.jobless(state, province, "farmers")
+	for pop: Pop in idle:
+		if farm_life < pop.living_standard or not CasteMechanic.may_enter(state, province.owner, pop.culture, pop.pop_class, "farmers") or not WaysMechanic.may_enter(state, pop, "farmers"):
+			continue
+		var open := free if TreatyMechanic.protects(province, pop) else to_strangers
+		if not barred.is_empty():
+			open = CharterMechanic.open_to(state, barred, pop.culture, open)
+		var room := WorkMechanic.room_at(open, offer.fields, "grain_farm") - taken
+		if room < state.rules.pops.fewest_move:
+			continue
+		var chance: float = state.rules.class_change.back_to_land_monthly * country.effect("become_farmers") * country.effect("change_class")
+		var people := minf(Portions.how_many(state, pop, chance), room)
+		if people > 0.0:
+			var part := Portions.take(state, pop, people)
+			ExpectationMechanic.change_class(state, part, "farmers")
+			part.job = ""
+			taken += people
+
+
+static func _count_the_jobless(state: GameState, province: Province, outlook: Dictionary) -> void:
+	## Where many of a class lack work, whoever joins it can expect to live like them, and not like those with a job.
+	var people := {}
+	var living := {}
+	for pop in province.pops:
+		if PopulationMechanic.is_jobless(state, pop):
+			people[pop.pop_class] = people.get(pop.pop_class, 0.0) + pop.size
+			living[pop.pop_class] = living.get(pop.pop_class, 0.0) + pop.living_standard * pop.size
+	for pop_class: String in people:
+		if people[pop_class] >= state.rules.pops.normal_size:
+			outlook[pop_class] = minf(outlook[pop_class], living[pop_class] / people[pop_class])
