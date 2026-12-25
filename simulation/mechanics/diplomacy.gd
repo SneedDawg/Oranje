@@ -130,11 +130,37 @@ static func alarm(state: GameState, taker: String, victim: String, points: float
 		remember(state, id, taker, "Conquests", -points * (rules.conquest_near if near else rules.conquest_far), rules.conquest_most)
 
 
+static func unjust_war_costs(state: GameState, attacker: String) -> Dictionary:
+	## Country -> standing the attacker would lose with it by a war without a just cause. The war panel shows the same.
+	var rules: Dictionary = state.diplomacy_rules.standing
+	var costs := {}
+	for id: String in state.countries:
+		if id == attacker or state.countries[id].provinces.is_empty():
+			continue
+		var before: float = _still(state, state.memories.get(id + ">" + attacker, {}).get("Unjust wars", {"points": 0.0, "month": 0}))
+		var points: float = rules.unjust_near if can_reach(state, attacker, id) else rules.unjust_far
+		costs[id] = clampf(rules.unjust_most + before, 0.0, points)
+	return costs
+
+
+static func condemn(state: GameState, attacker: String) -> void:
+	## Other nations think less of one that attacks without a just cause.
+	var costs := unjust_war_costs(state, attacker)
+	for id: String in costs:
+		remember(state, id, attacker, "Unjust wars", -costs[id], state.diplomacy_rules.standing.unjust_most)
+
+
+static func share_border(state: GameState, a: String, b: String) -> bool:
+	for province in state.countries[b].provinces:
+		if province.neighbours.any(func(id: String) -> bool: return state.provinces[id].owner == a):
+			return true
+	return false
+
+
 static func can_reach(state: GameState, from: String, to: String) -> bool:
 	var taste: Dictionary = state.rulers.get(state.countries[from].ruler, {}).get("war", {})
-	for province in state.countries[to].provinces:
-		if province.neighbours.any(func(id: String) -> bool: return state.provinces[id].owner == from):
-			return true
+	if share_border(state, from, to):
+		return true
 	return (from == state.player or taste.get("by_sea", false)) and not WarMechanic.targets(state, from, to).is_empty()
 
 
