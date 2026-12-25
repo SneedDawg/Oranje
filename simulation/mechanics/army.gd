@@ -10,6 +10,16 @@ static func kind(state: GameState, unit: ArmyUnit) -> Dictionary:
 	return state.unit_types[unit.type]
 
 
+static func stack_of(state: GameState, unit: ArmyUnit) -> Array[int]:
+	## The unit and everyone in its stack, the unit itself first.
+	var result: Array[int] = [unit.id]
+	if unit.stack != 0:
+		for other in state.units_of(unit.country):
+			if other.stack == unit.stack and other != unit:
+				result.append(other.id)
+	return result
+
+
 static func run_day(state: GameState) -> void:
 	for unit: ArmyUnit in state.units.values():
 		if unit.mustering > 0:
