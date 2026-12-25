@@ -57,7 +57,7 @@ static func steps_from(state: GameState, country: String, may_pass: Callable) ->
 static func freight(state: GameState, a: String, b: String) -> float:
 	## What it costs to carry one unit of bulk 1 between two market centers.
 	var way := _way(state, a, b)
-	return (state.market_rules.loading + way.days * state.market_rules.carrying_a_day) * HospitalMechanic.danger(state, a, b) * _checks(state, way.from) * _checks(state, way.to)
+	return (state.market_rules.loading + way.days * state.market_rules.between_centers_a_day) * HospitalMechanic.danger(state, a, b) * _checks(state, way.from) * _checks(state, way.to)
 
 
 static func _checks(state: GameState, port: String) -> float:

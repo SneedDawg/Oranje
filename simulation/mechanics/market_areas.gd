@@ -188,7 +188,7 @@ static func measure(state: GameState, market: Market) -> void:
 	market.to_homeland = INF
 	for coast: String in state.to_west_edge:
 		market.to_homeland = minf(market.to_homeland, state.homeland.freight + state.homeland.freight_per_map_unit * state.to_west_edge[coast]
-			+ market.days[state.provinces[coast].number] * state.market_rules.carrying_a_day)
+			+ market.days[state.provinces[coast].number] * state.market_rules.between_centers_a_day)
 	for province in market.provinces:
 		province.haul = haul_to(state, market, province)
 
