@@ -56,6 +56,7 @@ var _objects := MapObjects.new()
 var _names := Control.new()
 var _words := Control.new()   ## Only the lettering, which is drawn pixel for pixel to stay crisp.
 var _written: Array[Array] = []   ## What _words shows: font, start, text, width, size, edge, edge colour, ink.
+var _works := MapWorks.new()
 var _troops := MapTroops.new()
 var _box_edge := Control.new()
 var _numbers: Image                   ## map/raised.png, which province shows at each spot of the picture.
@@ -85,13 +86,14 @@ func _init() -> void:
 	add_child(_painter)
 	_painted.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_painted.texture = _painter.get_texture()
-	for layer: Control in [_painted, _hover, _names, _words, _troops, _box_edge]:
+	for layer: Control in [_painted, _hover, _works, _names, _words, _troops, _box_edge]:
 		layer.mouse_filter = MOUSE_FILTER_IGNORE
 		add_child(layer)
 	_roads.draw.connect(_draw_roads)
 	_names.draw.connect(_draw_names)
 	_words.draw.connect(_draw_words)
 	_words.texture_filter = TEXTURE_FILTER_NEAREST
+	_works.map = self
 	_troops.map = self
 	_box_edge.draw.connect(_draw_box)
 
@@ -117,6 +119,7 @@ func setup() -> void:
 	_colors = _color_list(_by_number)
 	_colors_texture = ImageTexture.create_from_image(_colors)
 	_objects.state = state
+	_works.state = state
 	_troops.state = state
 	var paint := ShaderMaterial.new()
 	paint.shader = load("res://ui/map.gdshader")
@@ -140,11 +143,13 @@ func refresh() -> void:
 	_paint_provinces()
 	_paint_seas()
 	_objects.update()
+	_works.refresh()
 	if is_inside_tree():
 		_place()
 	_painter.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_roads.queue_redraw()
 	_names.queue_redraw()
+	_works.queue_redraw()
 	_troops.refresh()
 	_troops.redraw()
 
@@ -155,7 +160,8 @@ func refresh_units() -> void:
 
 
 func show_time(running: bool, day_part: float) -> void:
-	## Call every frame, so that troops move with the days.
+	## Call every frame, so that troops and workmen move with the days.
+	_works.running = running
 	_troops.running = running
 	_troops.day_part = day_part
 
@@ -200,6 +206,7 @@ func _place() -> void:
 	_hover.position = to_screen(Vector2.ZERO)
 	(_hover.material as ShaderMaterial).set_shader_parameter("pixel", _numbers.get_width() / _picture.size.x)
 	_names.size = size
+	_works.size = size
 	_troops.size = size
 	_box_edge.size = size
 	var paint: ShaderMaterial = _picture.material
@@ -209,6 +216,7 @@ func _place() -> void:
 	_painter.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_roads.queue_redraw()
 	_names.queue_redraw()
+	_works.queue_redraw()
 	_troops.refresh()
 	_troops.redraw()
 
