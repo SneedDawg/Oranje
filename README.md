@@ -423,7 +423,7 @@ A way is a habit, not a trait in the blood. A people starts with the one named u
 - **Squatting** (Wendlowers): they settle empty land more eagerly than anyone else. See Settling. The more of them live in a province without a state, the more welcome your nation is if you claim it. The peoples who were there first dislike that nobody asked, which lowers the welcome a little and angers them when the claim succeeds.
 - **Common purse** (Halmric): farmers, labourers and artisans pool their money each month, and farm 10% better. The village owns its land as one, so none of it is sold. They never rise above artisans and refuse to bear arms, though they will go as porters.
 - **Ash farming** (Metsalen): each April they may burn woods for fields. The land law decides who owns the new fields. The grain is rich for three years, poor after seven, and the woods return after 25.
-- **Shore whaling** (Arrazti): a coast where they live can have a whaling station, which makes lamp oil. Each of them keeps two people at work there. The hospital of Saint Orlane buys the oil for its light.
+- **Shore whaling** (Arrazti): a coast where they live can have a whaling station, which makes lamp oil. Each of them keeps two people at work there. Only people on a coast can learn it or live by it, and those who move inland slowly forget it. The hospital of Saint Orlane buys the oil for its light.
 
 ### Events and decisions
 
