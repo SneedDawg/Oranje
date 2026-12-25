@@ -11,3 +11,4 @@
 | `ui_march.wav` | Made for this game with Gemini | None needed |
 | `ui_refused.wav` | Made for this game with Gemini | None needed |
 | `ui_news.wav` | Made for this game with Gemini | None needed |
+| `build_start.wav` | Made for this game with Gemini | None needed |

@@ -40,6 +40,13 @@ static func play(action := CLICK, pitch_jitter := PITCH_JITTER) -> void:
 		_player.play_sound(action, pitch_jitter)
 
 
+static func play_if_done(problem: String, action: String) -> String:
+	## Plays the sound of an action when an order was carried out, so when there is no problem. Hands the problem on.
+	if problem == "":
+		play(action)
+	return problem
+
+
 static func set_sound(control: Control, action: String) -> Control:
 	## Gives a control the sound of another action instead of "click", or "" to keep it silent.
 	control.set_meta(SOUND_META, action)
