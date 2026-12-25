@@ -1977,6 +1977,40 @@ func test_forbidden_ground_frees_people_who_reach_it() -> void:
 	_check(pops[1].province == "new_accord" and pops[1].owner == 0 and pops[1].pop_class == "farmers", "still enslaved in Concord")
 
 
+func test_cheap_goods_sell_more_and_make_life_better() -> void:
+	var state := _new_game()
+	var town: Province = state.provinces.port_merrow
+	var market := state.market_at(town)
+	state.calendar.year += 10   ## The habit of buying comforts has grown.
+	var pop: Pop = town.pops.filter(func(one: Pop) -> bool: return one.pop_class == "labourers")[0]
+	var needed := MarketMechanic.needs_at(state, town, "labourers")
+	pop.usual_income = needed * 2.0
+	var before := MarketMechanic.comforts_for_a_coin(state, town, "labourers")
+	var living := MarketMechanic.living(2.0, MarketMechanic.dearness_of_comforts(state, market, "labourers"))
+	_close(MarketMechanic.money_for_comforts(state, pop, needed, needed), needed * 0.8, "money for comforts")
+	market.prices.clothes *= 0.5
+	_check(MarketMechanic.comforts_for_a_coin(state, town, "labourers").goods.clothes > before.goods.clothes * 1.9, "half the price did not sell twice as much")
+	_check(MarketMechanic.living(2.0, MarketMechanic.dearness_of_comforts(state, market, "labourers")) > living, "cheap clothes did not make life better")
+	market.prices.clothes = state.goods.clothes.base_price * 2.0
+	_check(not MarketMechanic.comforts_for_a_coin(state, town, "labourers").goods.has("clothes"), "people bought dear clothes as a comfort")
+	pop.usual_income = needed * 0.8
+	_close(MarketMechanic.money_for_comforts(state, pop, needed, needed), 0.0, "comforts of a poor pop")
+
+
+func test_factories_let_made_goods_get_cheaper() -> void:
+	var state := _new_game()
+	var market := state.market_at(state.provinces.port_merrow)
+	var owner: Country = state.countries[state.provinces[market.center].owner]
+	var usual: float = state.goods.clothes.base_price
+	for knows: bool in [false, true]:
+		if knows:
+			owner.embraced["factory_system"] = 0
+		for month in 60:
+			market.stock.clothes = 10000000.0
+			MarketMechanic.move_prices(state)
+		_close(market.prices.clothes, usual * (state.rules.market.lowest_price_made if knows else state.rules.market.lowest_price), "price of clothes nobody needs", 0.01)
+
+
 func test_living_standard_is_measured_against_a_free_farmer() -> void:
 	var state := _new_game()
 	var pops := _estate(state, 1, "saltreach")

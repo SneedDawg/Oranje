@@ -417,6 +417,12 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 		for tier: String in entry.needs:
 			for good: String in entry.needs[tier]:
 				_need(state.goods, good, "classes.json", pop_class)
+		var shares := 0.0
+		for good: String in entry.get("comforts", {}):
+			_need(state.goods, good, "classes.json", pop_class)
+			shares += entry.comforts[good]
+		if entry.has("comforts") and absf(shares - 1.0) > 0.001:
+			problems.append("classes.json: the comforts of \"%s\" add up to %.2f. They must add up to 1." % [pop_class, shares])
 	for ruler: String in state.rulers:
 		var taste: Dictionary = state.rulers[ruler].get("claims", {})
 		if not taste.is_empty():
@@ -659,6 +665,7 @@ func _check_institutions(state: GameState, countries: Dictionary) -> void:
 	for place: String in state.institution_rules.places:
 		for id: String in state.institution_rules.places[place].holds:
 			_need(institutions, id, "institutions.json", place)
+	_need(institutions, state.rules.market.made_cheaper_with, "rules.json", "market")
 	for kind: String in state.laws.menu:
 		if state.laws.menu[kind].has("needs_institution"):
 			_need(institutions, state.laws.menu[kind].needs_institution, "laws.json", kind)
