@@ -230,6 +230,8 @@ static func _write_petition(state: GameState, country: Country) -> void:
 			demands.append(cut)
 	if not country.granary_open:
 		demands.append({"asks": "granary"})
+	if FoodMechanic.aid_is_wanted(state, country):
+		demands.append({"asks": "subsidy", "level": "relief"})
 	var best := {}
 	var most := 0.0
 	var all := 0.0
@@ -303,6 +305,8 @@ static func backers(state: GameState, facts: Dictionary, demand: Dictionary) -> 
 					wants = pop.pop_class == demand.estate and UnrestMechanic.tax_points(state, facts.country.tax_on(demand.estate)) >= rules.taxes_hurt_at and pop.living_standard < 1.0
 				"granary":
 					wants = pop.owner == 0 and pop.food < 0.95
+				"subsidy":
+					wants = pop.owner == 0 and pop.pop_class in state.food_rules.subsidies[demand.level].classes and pop.living_standard < 1.0
 			if wants:
 				result.append(pop)
 	return result
@@ -330,6 +334,8 @@ static func grant(state: GameState, country: Country, demand: Dictionary, by_for
 			return Commands.set_tariff(state, country.id, demand.level)
 		"granary":
 			return Commands.set_granary(state, country.id, true)
+		"subsidy":
+			return Commands.set_food_subsidy(state, country.id, demand.level)
 		"privilege":
 			if not AssemblyMechanic.is_settled(state, country, demand):
 				EstateDeals.grant_privilege(state, country, demand.estate, demand.privilege)

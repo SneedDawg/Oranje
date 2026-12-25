@@ -176,7 +176,9 @@ static func run_day(state: GameState) -> void:
 	var top := fort_level(state)
 	for province: Province in state.provinces.values():
 		if province.defences == top and province.siege_by == "" and province.fort_food < 1.0:
-			province.fort_food = minf(1.0, province.fort_food + refill)
+			## Out of the store of the province, for a full garrison.
+			var needed: float = refill * rules(state).food_months * rules(state).garrison * state.rules.armies.men
+			province.fort_food = minf(1.0, province.fort_food + refill * FoodMechanic.take(state, province, needed, false) / needed)
 	for unit: ArmyUnit in state.units.values():
 		if unit.garrison:
 			var province: Province = state.provinces[unit.province()]

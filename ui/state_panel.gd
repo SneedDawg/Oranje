@@ -13,6 +13,9 @@ var _decisions := VBoxContainer.new()
 var _taxes := Style.wrapped("", Style.TEXT)
 var _granary := CheckButton.new()
 var _granary_note := Style.wrapped("")
+var _subsidies := HFlowContainer.new()
+var _subsidy_buttons := {}   ## Level -> Button.
+var _subsidy_note := Style.wrapped("")
 var _settlement := Style.wrapped("", Style.TEXT)
 var _control := Style.wrapped("", Style.TEXT)
 var _odd_jobs := Style.wrapped("", Style.TEXT)
@@ -33,13 +36,16 @@ func _init() -> void:
 	var estates := Style.button("Change taxes", func() -> void: estates_opened.emit())
 	estates.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	add_child(estates)
-	add_child(Style.heading("Granary"))
-	_granary.text = "Store grain and feed the hungry"
+	add_child(Style.heading("Food"))
+	_granary.text = "State granary: store grain in every province and feed the hungry"
 	_granary.focus_mode = Control.FOCUS_NONE
 	_granary.toggled.connect(func(on: bool) -> void:
 		order.emit(func() -> String: return Commands.set_granary(state, state.player, on)))
 	add_child(_granary)
 	add_child(_granary_note)
+	add_child(Style.label("Food subsidy", Style.TEXT))
+	add_child(_subsidies)
+	add_child(_subsidy_note)
 	add_child(Style.heading("Settlement"))
 	add_child(_settlement)
 	add_child(Style.heading("Control"))
@@ -88,7 +94,10 @@ func refresh() -> void:
 	_show_decisions(country)
 	_taxes.text = tax_text(state, country)
 	_granary.set_pressed_no_signal(country.granary_open)
-	_granary_note.text = "%s grain in store. It buys only what the market can spare." % Style.number(country.granary)
+	var grain := FoodMechanic.state_grain_of(country)
+	_granary_note.text = "%s grain in store, food for %.1f months. It buys only what the markets can spare, up to %d months for every province." % [
+		Style.number(grain), grain / maxf(state.population_of(country.id), 1.0), int(state.food_rules.stores.state_months)]
+	_show_subsidies(country)
 	_settlement.text = "Attracting settlers to %s." % state.provinces[country.settlement_province].name \
 		if country.settlement_province != "" else "Not attracting settlers. Choose a province to start."
 	_settlement.text += "\nIn the last year %s people settled new land in your provinces and %s beyond the border. Border law: %s." % [
@@ -118,6 +127,29 @@ func refresh() -> void:
 		_people.add_child(_culture_name(culture) if state.cultures[culture].has("born") else Style.label(state.cultures[culture].name, Style.on_paper(Color(state.cultures[culture].color))))
 		_people.add_child(Style.label(Style.number(people[culture])))
 		_people.add_child(Style.label("%d%%" % roundi(100.0 * people[culture] / everyone)))
+
+
+func _show_subsidies(country: Country) -> void:
+	if _subsidy_buttons.is_empty():
+		var group := ButtonGroup.new()
+		for level: String in state.food_rules.subsidies:
+			var button := Style.small(Style.button(state.food_rules.subsidies[level].name, func() -> void:
+				order.emit(func() -> String: return Commands.set_food_subsidy(state, state.player, level))))
+			button.toggle_mode = true
+			button.button_group = group
+			_subsidy_buttons[level] = button
+			_subsidies.add_child(button)
+	for level: String in _subsidy_buttons:
+		var entry: Dictionary = state.food_rules.subsidies[level]
+		_subsidy_buttons[level].set_pressed_no_signal(level == country.food_subsidy)
+		_subsidy_buttons[level].tooltip_text = entry.text
+		if entry.share > 0.0:
+			_subsidy_buttons[level].tooltip_text += "\nCost at today's prices: about %s coins a month." % Style.number(FoodMechanic.subsidy_cost(state, country, level))
+	_subsidy_note.text = state.food_rules.subsidies[country.food_subsidy].text
+	if country.food_subsidy != "none":
+		_subsidy_note.text += " It cost %s coins last month. Those who lose it stay angry for up to %d months." % [Style.number(country.food_aid), int(state.food_rules.cut.months)]
+	if country.aid_paid < 0.99:
+		_subsidy_note.text += " The treasury could pay only %d%% of it." % roundi(country.aid_paid * 100.0)
 
 
 func _show_decisions(country: Country) -> void:

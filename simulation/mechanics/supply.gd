@@ -166,9 +166,11 @@ static func load_rations(state: GameState, unit: ArmyUnit) -> void:
 # --- Foraging ---
 
 static func larder(state: GameState, province: Province) -> float:
-	## Grain an army could still take here. It fills up again over the following months.
+	## Grain an army could still take here in a month. It fills up again over the following months. In a nation it comes
+	## out of the store of the province, so there is no more than that holds.
 	var rules: Dictionary = state.rules.armies
-	return (province.population() * rules.larder_per_person + province.fertility * rules.larder_from_land) * (1.0 - province.plundered)
+	var found: float = (province.population() * rules.larder_per_person + province.fertility * rules.larder_from_land) * (1.0 - province.plundered)
+	return found if province.owner == "" else minf(found, province.store + province.state_grain)
 
 
 static func _forage(state: GameState, unit: ArmyUnit) -> void:
@@ -182,12 +184,17 @@ static func _forage(state: GameState, unit: ArmyUnit) -> void:
 	unit.foraged = minf(food_needed(state, unit), left)
 	place.plundered += (1.0 - place.plundered) * unit.foraged / left
 	place.taken_by_army += unit.foraged
+	if place.owner != "":
+		place.state_grain -= unit.foraged - FoodMechanic.take(state, place, unit.foraged, false)
 
 
 static func _hurt_locals(state: GameState) -> void:
-	## What an army forages comes off the tables of the people who live there.
+	## Where people have no stores, what an army forages comes off their tables. Elsewhere they go hungry once the store is empty.
 	for province: Province in state.provinces.values():
 		if province.taken_by_army <= 0.0:
+			continue
+		if province.owner != "":
+			state.log_event(province.owner, "An army foraged in %s. Its stores hold food for %.1f months." % [province.name, FoodMechanic.months_stored(state, province)], "trouble", province.id)
 			continue
 		var share := minf(1.0, province.taken_by_army / maxf(province.population(), 1.0))
 		for pop in province.pops:

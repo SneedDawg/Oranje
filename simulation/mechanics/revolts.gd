@@ -665,7 +665,7 @@ static func demand_text(state: GameState, demand: Dictionary) -> String:
 			var name := EstateMechanic.name_of(state, demand.estate)
 			var text := "the tax on %s at %d%%" % [name, roundi(demand.rate * 100.0)]
 			return text if demand.privilege == "" else "%s, and %s for them" % [text, String(state.estate_rules.estates[demand.estate].privileges[demand.privilege].name).to_lower()]
-		"taxes", "tariff", "granary", "privilege", "end_privilege":
+		"taxes", "tariff", "granary", "subsidy", "privilege", "end_privilege":
 			return EstateDeals.demand_text(state, demand)
 		"primary":
 			return "the state to be that of the %s" % state.cultures[demand.culture].name
@@ -801,7 +801,7 @@ static func _is_met(state: GameState, province: Province, revolt: Revolt, rebels
 				and (revolt.demand.privilege == "" or country.estates[revolt.demand.estate].privileges.has(revolt.demand.privilege))
 		"primary":
 			return AssemblyMechanic.is_settled(state, state.countries[province.owner], revolt.demand)
-		"taxes", "tariff", "granary", "privilege", "end_privilege":
+		"taxes", "tariff", "granary", "subsidy", "privilege", "end_privilege":
 			return revolt.demand.has("by") and AssemblyMechanic.is_settled(state, state.countries[province.owner], revolt.demand)
 	return false
 

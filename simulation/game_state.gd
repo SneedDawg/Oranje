@@ -42,6 +42,7 @@ var calendar := Calendar.new()
 var countries := {}   ## id -> Country
 var markets := {}     ## Province id of its center -> Market. See MarketAreaMechanic.
 var market_rules := {}   ## From data/markets.json.
+var food_rules := {}      ## From food.json.
 var provinces := {}   ## id -> Province
 var units := {}       ## id -> ArmyUnit
 var revolts := {}     ## province id -> Revolt

@@ -129,9 +129,9 @@ static func opinions(state: GameState, country: Country, issue: Dictionary) -> D
 			var views: Dictionary = state.client_rules.types[issue.plan.type].estates
 			for id: String in result:
 				result[id] = views.get(id, 0.0) + rules.habit
-		"tariff", "granary":
-			var policy := "tariff" if issue.asks == "tariff" else "granary_open"
-			var wanted: String = issue.level if issue.asks == "tariff" else "true"
+		"tariff", "granary", "subsidy":
+			var policy: String = {"tariff": "tariff", "granary": "granary_open", "subsidy": "food_subsidy"}[issue.asks]
+			var wanted: String = issue.get("level", "true")
 			for id: String in result:
 				var views: Dictionary = state.estate_rules.estates[id].policies.get(policy, {})
 				result[id] = (views.get(wanted, 0.0) - views.get(str(country.get(policy)), 0.0)) * rules.policy
@@ -213,6 +213,8 @@ static func title(state: GameState, issue: Dictionary) -> String:
 			return "No tariffs" if issue.level == "none" else "%s tariffs" % issue.level.capitalize()
 		"granary":
 			return "Open the state granary"
+		"subsidy":
+			return "Food subsidy: %s" % state.food_rules.subsidies[issue.level].name.to_lower()
 		"primary":
 			return "The %s as the primary people" % state.cultures[issue.culture].name
 		"standing":
@@ -433,6 +435,9 @@ static func _enact(state: GameState, country: Country, issue: Dictionary) -> voi
 		"granary":
 			Commands.set_granary(state, country.id, true)
 			country.assembly.held.granary = true
+		"subsidy":
+			Commands.set_food_subsidy(state, country.id, issue.level)
+			country.assembly.held.subsidy = true
 		"privilege":
 			EstateDeals.grant_privilege(state, country, issue.estate, issue.privilege)
 		"end_privilege":

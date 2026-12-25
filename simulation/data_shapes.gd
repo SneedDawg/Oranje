@@ -37,7 +37,7 @@ const ENTRIES := {
 		"society?": "text", "learning?": "text"}},
 	"provinces.json": {"provinces": {"name": "text", "number": "whole 0 32510", "area": "text", "ground": "text", "owner": "any_text", "center": "spot", "description": "any_text",
 		"worth": "one_of Poor|Fair|Good|Rich", "known_for": "texts", "fertility": "number 0 2", "neighbours": "texts", "slots": "amounts", "pops": "list",
-		"harbour?": "whole 0 3", "defences?": "whole 0 3"}},
+		"harbour?": "whole 0 3", "granary?": "whole 0 3", "defences?": "whole 0 3"}},
 	"areas.json": {"areas": {"name": "text", "region": "text"}},
 	"regions.json": {"regions": {"name": "text"}},
 	"province_names.json": {"names": {}},   ## Its keys are peoples and families. See _check_place_names.
@@ -129,7 +129,7 @@ const RULES := "res://simulation/rule_shapes.json"
 const RULE_FILES := {
 	"assembly.json": [], "claims.json": [], "clerisy.json": ["leaning/faith"], "clients.json": ["origins", "types"], "diplomacy.json": ["pacts"], "encyclopedia.json": [],
 	"estates.json": ["estates", "temperaments", "people"], "events.json": ["events"], "faiths.json": ["faiths", "followers", "states"], "homeland.json": ["buys", "sells"], "institutions.json": ["institutions", "places"],
-	"hospital.json": [], "markets.json": [], "land.json": ["starts", "provinces"], "public_works.json": ["governor/goods"], "revolts.json": ["kinds"], "rules.json": ["tariffs"],
+	"hospital.json": [], "markets.json": [], "food.json": ["subsidies"], "land.json": ["starts", "provinces"], "public_works.json": ["governor/goods"], "revolts.json": ["kinds"], "rules.json": ["tariffs"],
 	"settling.json": ["kinds", "ways", "answers"], "slave_trade.json": ["peoples"], "standing.json": ["standings", "rights", "duties"], "nations.json": [], "war.json": [], "water.json": [], "ways.json": ["ways"],
 }
 static var _rules := {}

@@ -16,6 +16,7 @@ static func run_country(state: GameState, id: String) -> void:
 		review_taxes(state, country, ruler)
 		review_tariff(state, country, ruler)
 		review_granary(state, country, ruler)
+		review_subsidy(state, country)
 	if month % 12 == 8:
 		InstitutionMechanic.rule(state, country)
 	if month % 12 == 6:
@@ -157,6 +158,29 @@ static func _seek_law(state: GameState, country: Country, kind: String, law: Str
 	if not country.assembly.is_empty() and country.assembly.yours.is_empty():
 		Commands.bring_issue(state, country.id, {"asks": "law", "kind": kind, "law": law})
 	return false
+
+
+static func review_subsidy(state: GameState, country: Country) -> void:
+	## Relief costs nothing in good years, so every ruler with some money offers it and leaves it there.
+	if country.food_subsidy == "none" and months_saved(country) >= 3.0:
+		Commands.set_food_subsidy(state, country.id, "relief")
+
+
+static func _build_granary(state: GameState, country: Country, spare: float) -> void:
+	## Where most people would go hungry if grain stopped coming: the largest such town with the smallest granary.
+	var best: Province = null
+	var most := 0.0
+	for province in country.provinces:
+		if province.bread_grown > 0.7 or FortMechanic.level(state, province).get("garrison", 0) == 0 and province.population() < state.rules.rulers.granary_for_people:
+			continue
+		var project := PublicWorksMechanic.plan(state, province, "granary")
+		var weight := province.population() / (1.0 + province.granary * 3.0)
+		if weight <= most or project.is_empty() or PublicWorksMechanic.price(state, province, project) > spare * 0.5 or not _can_supply(state.market_at(province), project):
+			continue
+		most = weight
+		best = province
+	if best != null:
+		Commands.build_granary(state, country.id, best.id)
 
 
 static func review_granary(state: GameState, country: Country, ruler: Dictionary) -> void:
@@ -355,6 +379,8 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 		Commands.build_harbour(state, country.id, best_place)
 	elif best_kind == "governor":
 		Commands.found_governor(state, country.id, best_place)
+	else:
+		_build_granary(state, country, spare)
 
 
 static func _possible_roads(state: GameState, country: Country) -> Array[PackedStringArray]:

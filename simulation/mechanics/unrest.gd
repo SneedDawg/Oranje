@@ -8,7 +8,7 @@ const MOST := 10.0
 ## Which part of militancy a cause belongs to. Causes that are not listed are sorted in causes(). What is in neither
 ## place, such as everyday complaints, belongs to no part.
 const KINDS := {
-	"Poverty": "hunger", "Hunger": "hunger", "Life is getting worse": "hunger", "Taxes": "hunger", "War": "hunger", "An unjust war": "rights",
+	"Poverty": "hunger", "Hunger": "hunger", "Food subsidy was cut": "hunger", "Food subsidy is not paid": "hunger", "Life is getting worse": "hunger", "Taxes": "hunger", "War": "hunger", "An unjust war": "rights",
 	"Held as property": "slave", "Deadly work": "slave", "Lost land": "national", "Ranked lower by law": "national",
 	"Faith law": "religious", "Other faiths have equal rights": "zealot", "No say in government": "rights",
 	"Learned, but without a post": "rights",
@@ -120,6 +120,7 @@ static func causes(state: GameState, context: Dictionary, pop: Pop) -> Dictionar
 	for cause: String in faith:   ## Under their own headmen a village keeps its old worship.
 		result[cause] = faith[cause] * (rules.headmen_faith if own_headmen else 1.0)
 	result.merge(ClerisyMechanic.militancy(state, country, pop))
+	result.merge(FoodMechanic.militancy(state, country, pop))
 	result.merge(LawEffectMechanic.militancy(state, context, pop))
 	result.merge(ClientTypeMechanic.militancy(state, context, pop))
 	if not country.embraced.is_empty():
@@ -309,7 +310,9 @@ static func _food_riot(state: GameState, country: Country, province: Province) -
 			missing += (1.0 - pop.food) * pop.size
 	if rioters.is_empty() or state.rng.randf() > rules.riot_chance_monthly * restraint(state, province, people):
 		return
-	var share := state.market_at(province).take("grain", missing, country.id) / missing
+	var share := FoodMechanic.take(state, province, missing, false) / missing
+	if share <= 0.0:
+		return   ## The stores are empty.
 	for pop in rioters:
 		pop.food += (1.0 - pop.food) * share
 		stir(pop, -rules.riot_relief)

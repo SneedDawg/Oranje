@@ -1,7 +1,7 @@
 {
   "_help": "base_price: normal price in coins. bulk: how costly one unit is to carry. Freight prices are for bulk 1. spoilage: share of stock lost each month. reserve: stock the market tries to keep on hand. start_stock: amount when the game begins. Starting grain comes from the last harvest.",
   "goods": {
-    "grain": {"name": "Grain", "type": "Agricultural", "base_price": 0.7, "bulk": 3, "spoilage": 0.01, "reserve": 0, "start_stock": 0},
+    "grain": {"name": "Grain", "type": "Agricultural", "base_price": 0.7, "bulk": 3, "spoilage": 0.025, "reserve": 0, "start_stock": 0},
     "fish": {"name": "Fish", "type": "Agricultural", "base_price": 0.6, "bulk": 1, "spoilage": 0.08, "reserve": 0, "start_stock": 800},
     "wool": {"name": "Wool", "type": "Agricultural", "base_price": 0.5, "bulk": 0.8, "spoilage": 0.05, "reserve": 0, "start_stock": 4000},
     "fiber": {"name": "Fiber crops", "type": "Agricultural", "base_price": 0.55, "bulk": 0.8, "spoilage": 0.03, "reserve": 0, "start_stock": 1200},

@@ -1,6 +1,6 @@
 class_name GovernmentMechanic
 extends RefCounted
-## Taxes, administration, the granary and settlement. Each estate has its own tax rate. Only the share of a tax that control allows is collected.
+## Taxes, administration and settlement. Each estate has its own tax rate. Only the share of a tax that control allows is collected.
 ## Officials who go unpaid keep part of it for themselves, and their hold on the country weakens: see ControlMechanic.
 
 
@@ -35,10 +35,6 @@ static func spend(state: GameState) -> void:
 		_pay_officials(state, country)
 		if country.settlement_province != "":
 			_pay(country, "Settlement", rules.settlement_monthly_cost)
-		if country.granary_open:
-			_fill_granary(state, country)
-		_feed_the_hungry(state, country)
-		country.granary *= 1.0 - state.goods.grain.spoilage
 
 
 static func _pay_officials(state: GameState, country: Country) -> void:
@@ -70,36 +66,3 @@ static func settlement_is_funded(state: GameState, country: Country) -> bool:
 
 static func _pay(country: Country, label: String, cost: float) -> void:
 	country.note_money(label, -min(cost, max(0.0, country.treasury)))
-
-
-static func _fill_granary(state: GameState, country: Country) -> void:
-	## Buys only grain the market can spare.
-	var market := state.home_market(country)
-	var target: float = state.population_of(country.id) * state.rules.government.granary_months
-	var spare: float = market.stock.grain - MarketMechanic.grain_needed_until_harvest(state, market)
-	var amount: float = min(target - country.granary, spare, target / 4.0, country.treasury / market.prices.grain)
-	if amount <= 0.0:
-		return
-	market.stock.grain -= amount
-	market.grain_revenue += amount * market.prices.grain
-	market.note_buyer(country.id, amount * market.prices.grain)
-	country.granary += amount
-	_pay(country, "Granary", amount * market.prices.grain)
-
-
-static func _feed_the_hungry(state: GameState, country: Country) -> void:
-	if not country.granary_open or country.granary <= 0.0:
-		return
-	var hungry: Array[Pop] = []
-	var missing := 0.0
-	for province in state.provinces_of(country.id):
-		for pop in province.pops:
-			if pop.food < 1.0:
-				hungry.append(pop)
-				missing += (1.0 - pop.food) * pop.size
-	if missing <= 0.0:
-		return
-	var share: float = min(1.0, country.granary / missing)
-	country.granary -= missing * share
-	for pop in hungry:
-		pop.food += (1.0 - pop.food) * share

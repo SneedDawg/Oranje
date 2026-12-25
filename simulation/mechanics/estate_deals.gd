@@ -146,6 +146,8 @@ static func demand_text(state: GameState, demand: Dictionary) -> String:
 			return "no tariffs" if demand.level == "none" else "%s tariffs" % demand.level
 		"granary":
 			return "the state granary opened"
+		"subsidy":
+			return "help with the price of food"
 		"privilege", "end_privilege":
 			var privilege: String = state.estate_rules.estates[demand.estate].privileges[demand.privilege].name
 			return ("%s for the %s" if demand.asks == "privilege" else "an end to %s of the %s") % [privilege.to_lower(), EstateMechanic.name_of(state, demand.estate)]
@@ -177,6 +179,8 @@ static func demands(state: GameState, country: Country, id: String) -> Array[Dic
 			"points": (policies.tariff[level] - policies.tariff.get(country.tariff, 0.0)) * rules.policy_points})
 	if policies.has("granary_open") and not country.granary_open:
 		result.append({"asks": "granary", "points": (policies.granary_open["true"] - policies.granary_open["false"]) * rules.policy_points})
+	if policies.has("food_subsidy") and FoodMechanic.aid_is_wanted(state, country):
+		result.append({"asks": "subsidy", "level": "relief", "points": policies.food_subsidy.relief * rules.policy_points})
 	result = result.filter(func(demand: Dictionary) -> bool: return demand.points >= rules.worth_asking)
 	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.points > b.points)
 	return result
@@ -201,6 +205,8 @@ static func is_met(state: GameState, country: Country, demand: Dictionary) -> bo
 			return now >= asked if asked > before else now <= asked
 		"granary":
 			return country.granary_open
+		"subsidy":
+			return country.food_subsidy != "none"
 	return true
 
 

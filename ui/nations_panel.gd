@@ -154,7 +154,7 @@ func refresh() -> void:
 	for id: String in EstateMechanic.by_power(country).slice(0, 3):
 		strongest.append("%s %d%%" % [EstateMechanic.name_of(state, id).capitalize(), roundi(country.estates[id].power * 100.0)])
 	_fact("Strongest estates", "\n".join(strongest) if not strongest.is_empty() else "None")
-	_fact("Granary", "%s grain, %s" % [Style.number(country.granary), "open" if country.granary_open else "closed"])
+	_fact("Granary", "%s grain, %s" % [Style.number(FoodMechanic.state_grain_of(country)), "open" if country.granary_open else "closed"])
 	_fact("Tariff", "%d%%" % roundi(state.rules.tariffs[country.tariff] * 100.0))
 	_moves.text = _movement(country)
 	var lines: Array[String] = []

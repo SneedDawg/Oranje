@@ -875,10 +875,10 @@ func test_granary_feeds_the_hungry() -> void:
 	var state := _new_game()
 	var country := _player(state)
 	country.granary_open = true
-	country.granary = 100000.0
+	state.provinces.port_merrow.state_grain = 100000.0
 	var pop: Pop = state.provinces.port_merrow.pops[0]
 	pop.food = 0.3
-	GovernmentMechanic.spend(state)
+	FoodMechanic.run(state)
 	_close(pop.food, 1.0, "food")
 
 
@@ -1143,6 +1143,111 @@ func test_foraging_feeds_the_army_and_starves_the_province() -> void:
 	for i in 13:
 		SupplyMechanic.run(state)
 	_check(far.plundered < 0.01, "the province did not recover")
+
+
+func _grain_of(state: GameState) -> float:
+	var total := 0.0
+	for market: Market in state.markets.values():
+		total += MarketMechanic.grain_held(market)
+	return total
+
+
+func test_the_harvest_fills_barns_first_and_loses_no_grain() -> void:
+	var state := _new_game()
+	var market := state.home_market(_player(state))
+	var before := _grain_of(state)
+	var amounts := {}
+	for place in market.provinces:
+		amounts[place] = place.population() * (30.0 if place.id == "aldermoor" else 6.0)
+		before += amounts[place]
+	FoodMechanic.bring_in(state, market, amounts)
+	_close(_grain_of(state), before, "grain after the harvest", 1.0)
+	var rich: Province = state.provinces.aldermoor
+	_check(FoodMechanic.months_stored(state, rich) >= 13.0 and rich.grain_sent > 0.0, "a rich province kept too little or sold nothing")
+	var shares := 0.0
+	for place in market.provinces:
+		_check(place.store_own <= place.store + 0.001, "%s owns more grain than it holds" % place.id)
+		shares += place.harvest_share
+	_close(shares, 1.0, "shares of the sales")
+
+
+func test_people_eat_from_their_store_and_starve_when_cut_off() -> void:
+	var state := _new_game()
+	var town: Province = state.provinces.port_merrow
+	var market := state.market_at(town)
+	market.stock.grain = 1000000.0
+	for pop in town.pops:
+		pop.savings = 100.0
+	town.store = town.population() * 1.5
+	town.store_own = 0.0
+	town.siege_by = "vesh"
+	MarketMechanic.shop(state)
+	_close(town.pops[0].food, 1.0, "food with a store")
+	FoodMechanic.run(state)
+	_check(town.store < town.population() * 0.6, "grain came through a siege")
+	MarketMechanic.shop(state)
+	_check(town.pops[0].food < 0.8 and town.pops[0].food > 0.2, "half a month of food went too far or not at all")
+	town.siege_by = ""
+	FoodMechanic.run(state)
+	_close(FoodMechanic.months_stored(state, town), state.food_rules.stores.town_months, "months in store after the siege", 0.01)
+	MarketMechanic.shop(state)
+	_close(town.pops[0].food, 1.0, "food after the siege")
+
+
+func test_stores_and_hunger_change_births() -> void:
+	var state := _new_game()
+	var pop := _first_pop(state, "port_merrow", "labourers")
+	var town: Province = state.provinces.port_merrow
+	pop.living_standard = 1.0
+	pop.food = 1.0
+	var births := {}
+	for months: float in [0.0, 2.0, 4.0]:
+		town.stored_lately = PackedFloat32Array([12.0, months, 9.0])
+		births[months] = PopulationMechanic.birth_rate(state, pop) * 12.0
+	_close(births[4.0] - births[2.0], 0.003, "births with a full store", 1e-5)
+	_close(births[2.0] - births[0.0], 0.003, "births with an empty store", 1e-5)
+	pop.food = 0.9
+	town.stored_lately = PackedFloat32Array([2.0])
+	_close(PopulationMechanic.birth_rate(state, pop) * 12.0, births[2.0] * 0.8, "births when a tenth of the food is missing", 1e-5)
+
+
+func test_a_subsidy_costs_the_state_and_feeds_the_poor() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var poor := _first_pop(state, "port_merrow", "labourers")
+	var fed := {}
+	for level: String in ["none", "all"]:
+		_check(Commands.set_food_subsidy(state, "merrow", level) == "", "the order failed")
+		country.treasury = 100000.0
+		poor.savings = 0.0
+		poor.income = 0.3 * MarketMechanic.food_cost(state, state.provinces.port_merrow)
+		MarketMechanic.shop(state)
+		fed[level] = poor.food
+	_close(fed.all, fed.none * 2.0, "food at half price", 0.05)
+	_check(country.food_aid > 0.0 and country.treasury < 100000.0, "nobody paid for it")
+	_check(FoodMechanic.militancy(state, country, poor).is_empty(), "they complain of a subsidy")
+	Commands.set_food_subsidy(state, "merrow", "none")
+	_check(FoodMechanic.militancy(state, country, poor).has("Food subsidy was cut"), "nobody minds losing it")
+	Commands.set_food_subsidy(state, "merrow", "all")
+	country.treasury = 0.0
+	MarketMechanic.shop(state)
+	_check(country.treasury >= 0.0 and FoodMechanic.militancy(state, country, poor).has("Food subsidy is not paid"), "an empty treasury paid")
+
+
+func test_a_granary_holds_more_food() -> void:
+	var state := _new_game()
+	var town: Province = state.provinces.port_merrow
+	_player(state).treasury = 100000.0
+	_check(Commands.build_granary(state, "merrow", "port_merrow") == "", "could not begin a granary")
+	town.public_work.goods = {}
+	town.public_work.labour = 0.0
+	PublicWorksMechanic.pay_crews(state)
+	_check(town.granary == 1, "it was never finished")
+	state.market_at(town).stock.grain = 1000000.0
+	town.store = 0.0
+	town.store_own = 0.0
+	FoodMechanic.run(state)
+	_close(FoodMechanic.months_stored(state, town), 4.0, "months in store", 0.01)
 
 
 # --- Trade ---
@@ -2699,7 +2804,7 @@ func test_rulers_build_roads_that_pay() -> void:
 		province.public_work = {}
 		province.taxable = 0.0
 	RulerMechanic.build_public_work(state, country, state.rulers.careful_council)
-	_check(not country.provinces.any(func(place: Province) -> bool: return not place.public_work.is_empty()), "built a road that brings in nothing")
+	_check(not country.provinces.any(func(place: Province) -> bool: return place.public_work.get("kind", "") == "road"), "built a road that brings in nothing")
 
 
 func test_a_rich_ruler_seats_a_governor() -> void:

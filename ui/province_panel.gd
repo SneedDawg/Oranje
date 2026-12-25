@@ -30,6 +30,8 @@ var _works_buttons := HFlowContainer.new()
 var _roads := GridContainer.new()   ## One row for each neighbour a road leads to, or could.
 var _harbour := Style.wrapped("", Style.TEXT)
 var _improve: Button   ## The next level of harbour works.
+var _granary := Style.wrapped("", Style.TEXT)
+var _store: Button     ## The next level of the granary.
 var _defences := Style.wrapped("", Style.TEXT)
 var _defend: Button    ## The next step of the defences.
 var _storm: Button     ## Shown while your army surrounds the fort.
@@ -108,7 +110,7 @@ func _init() -> void:
 	_pages.Water.add_child(_water)
 	_pages.Roads.add_child(_realm)
 	_realm.add_child(Style.heading("Control, roads and defences"))
-	for row: Control in [_control, _road, _roads, _harbour, _defences, _work, _works_buttons]:
+	for row: Control in [_control, _road, _roads, _harbour, _granary, _defences, _work, _works_buttons]:
 		_realm.add_child(row)
 	_roads.columns = 3
 	Style.ledger(_roads, false, 9)
@@ -116,6 +118,8 @@ func _init() -> void:
 		order.emit(func() -> String: return Commands.found_governor(state, state.player, province_id)))
 	_improve = Style.button("", func() -> void:
 		order.emit(func() -> String: return Commands.build_harbour(state, state.player, province_id)))
+	_store = Style.button("", func() -> void:
+		order.emit(func() -> String: return Commands.build_granary(state, state.player, province_id)))
 	_defend = Style.button("", func() -> void:
 		order.emit(func() -> String: return Commands.build_defences(state, state.player, province_id)))
 	_storm = Style.button("", func() -> void:
@@ -130,7 +134,7 @@ func _init() -> void:
 		order.emit(func() -> String: return Commands.close_governor(state, state.player, province_id)))
 	_dismiss.tooltip_text = "The household goes back to ordinary life. The building is lost."
 	Style.seal(_found)
-	for button: Button in [_improve, _defend, _found, _stop, _dismiss]:
+	for button: Button in [_improve, _store, _defend, _found, _stop, _dismiss]:
 		_works_buttons.add_child(button)
 	_pages.People.add_child(Style.heading("Cultures"))
 	_pages.People.add_child(_bar)
@@ -233,6 +237,8 @@ func refresh() -> void:
 	else:
 		_summary.text += ".\nPart of %s. %s people. Last harvest: %s." % [state.countries[province.owner].name,
 			Style.number(province.population()), province.last_harvest]
+	if province.owner != "":
+		_summary.text += "\n" + FoodMechanic.text(state, province)
 	_summary.text += "\nArea: %s. Region: %s." % [state.areas[province.area].name, state.regions[state.areas[province.area].region].name]
 	if province.occupier != "":
 		_summary.text += "\nOccupied by %s. It pays no tax and raises no soldiers." % state.countries[province.occupier].name
@@ -243,7 +249,7 @@ func refresh() -> void:
 		_summary.text += "\n%s is taking it: %d%% done." % [state.countries[province.siege_by].name, roundi(province.siege * 100.0)]
 	_show_storm(province, manned)
 	if province.plundered > 0.05:
-		_summary.text += "\nArmies have stripped %d%% of its food stores." % roundi(province.plundered * 100.0)
+		_summary.text += "\nArmies have taken %d%% of the food they can find here." % roundi(province.plundered * 100.0)
 	for project in province.construction:
 		if project.job == "clearing":
 			_summary.text += "\nThe %s are clearing land for %d farmers, %d days left." % [EstateMechanic.name_of(state, project.estate), roundi(project.places), project.days_left]
@@ -356,8 +362,6 @@ func _show_market(province: Province) -> void:
 		_market.text += " overland"
 	_market.text += ".\nMarket access %d%%. Carrying grain there costs %d%% of its usual price." % [
 		roundi(MarketAreaMechanic.access(state, province) * 100.0), roundi((1.0 - MarketAreaMechanic.access(state, province)) * 100.0)]
-	if province.bread_grown < 0.995:
-		_market.text += " People here buy %d%% of their grain from the market." % roundi((1.0 - province.bread_grown) * 100.0)
 
 
 func _ban_text(province: Province) -> String:
@@ -434,6 +438,7 @@ func _show_realm(province: Province, mine: bool) -> void:
 			_work.text += " Still needs %s." % short
 	_works_buttons.visible = mine
 	_show_harbour(province)
+	_show_granary(province)
 	_show_defences(province)
 	_stop.visible = not project.is_empty()
 	_dismiss.visible = province.has_seat
@@ -464,6 +469,24 @@ func _show_harbour(province: Province) -> void:
 	_improve.text = "Build %s (about %s coins)" % [next.name, Style.number(PublicWorksMechanic.price(state, province, plan))]
 	_improve.tooltip_text = "%s, and %s months of labour. Upkeep %d coins a month.\nIt adds up to %d%% presence in the seas nearby, so your control crosses them faster. %d units can sail each month, after %d days of loading." % [
 		_goods_text(plan.goods).capitalize(), Style.number(plan.labour), next.upkeep, roundi((next.presence - now.presence) * 100.0), next.loads, next.loading_days]
+
+
+func _show_granary(province: Province) -> void:
+	var levels: Array = state.public_works.granaries
+	var now: Dictionary = levels[province.granary]
+	_granary.text = "Granary: none." if province.granary == 0 else "%s: barns and towns here store food for %d more months." % [now.name, now.months]
+	_store.visible = province.public_work.is_empty() and province.granary + 1 < levels.size()
+	if not _store.visible:
+		return
+	var plan := PublicWorksMechanic.plan(state, province, "granary")
+	var next: Dictionary = levels[province.granary + 1]
+	_store.text = "Build %s (about %s coins)" % [next.name.to_lower(), Style.number(PublicWorksMechanic.price(state, province, plan))]
+	var goods := _goods_text(plan.goods)
+	var town: float = state.food_rules.stores.town_months
+	_store.tooltip_text = "%s, and %s months of labour. Upkeep %d coins a month.\nFood a town keeps in store +%d%%. %d → %d months." % [
+		goods.left(1).to_upper() + goods.substr(1), Style.number(plan.labour), next.upkeep, roundi(((town + next.months) / (town + now.months) - 1.0) * 100.0), int(town + now.months), int(town + next.months)]
+	if next.lost_monthly != now.lost_monthly:
+		_store.tooltip_text += "\nGrain that spoils %+d%%. %.1f%% → %.1f%% a month." % [roundi((next.lost_monthly / now.lost_monthly - 1.0) * 100.0), now.lost_monthly * 100.0, next.lost_monthly * 100.0]
 
 
 func _show_defences(province: Province) -> void:
@@ -527,7 +550,7 @@ func _show_roads(province: Province, mine: bool) -> void:
 			rules.name.to_lower(), other.name, Style.number(PublicWorksMechanic.price(state, province, plan)), _goods_text(plan.goods), Style.number(plan.labour), province.name,
 			roundi(Travel.days_without_road(state, province.id, id) / rules.speed), rules.upkeep]
 		if build.disabled:
-			build.tooltip_text = "%s can only work on one road, harbour, defence, clearing or governor's seat at a time." % province.name
+			build.tooltip_text = "%s can only work on one road, harbour, granary, defence, clearing or governor's seat at a time." % province.name
 		_roads.add_child(build)
 	_roads.visible = _roads.get_child_count() > 0
 

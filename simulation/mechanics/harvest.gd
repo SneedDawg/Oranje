@@ -7,10 +7,11 @@ static func run(state: GameState) -> void:
 	if state.calendar.month != int(state.rules.harvest.month):
 		return
 	var amounts := {}
+	var weather := {}   ## Region or area -> the harvest most of its provinces share.
 	for country: Country in state.countries.values():
 		var total := 0.0
 		for province in state.provinces_of(country.id):
-			var roll := _roll(state)
+			var roll := _weather(state, province, weather)
 			if roll.name == "failed" and state.rng.randf() < province.watered * state.water_rules.dry.protects:
 				roll = _named(state, "poor")   ## Water from the river saves what the sky does not give.
 			province.last_harvest = roll.name
@@ -23,22 +24,23 @@ static func run(state: GameState) -> void:
 				state.log_event(country.id, "The harvest failed in %s." % province.name, "trouble", province.id)
 		state.log_event(country.id, "The harvest will feed everyone for %d months." % (total / max(state.population_of(country.id), 1.0)))
 	for market: Market in state.markets.values():
-		bring_in(state, market, amounts)
+		FoodMechanic.bring_in(state, market, amounts)
 
 
-static func bring_in(state: GameState, market: Market, amounts: Dictionary) -> void:
-	## Puts the harvest of its provinces into a market, and notes how much of it each will have to carry.
-	## amounts: province -> grain.
-	var total := 0.0
-	for province in market.provinces:
-		total += amounts[province]
-	for province in market.provinces:
-		province.harvest_share = amounts[province] / maxf(total, 1.0)
-		var eaten: float = province.population() * state.classes.farmers.needs.food.grain * 12.0
-		province.bread_grown = clampf(amounts[province] / maxf(eaten, 1.0), 0.0, 1.0)
-		province.grain_sent = clampf(1.0 - eaten / maxf(amounts[province], 1.0), 0.0, 1.0)
-	market.stock.grain += total
-	market.made.grain += total
+static func _weather(state: GameState, province: Province, known: Dictionary) -> Dictionary:
+	## A bad year seldom stops at the border of a province. Some share it with the whole region, some with their area.
+	var pick := state.rng.randf()
+	var shared: Dictionary = state.rules.harvest.shared
+	var where := ""
+	if pick < shared.region:
+		where = "region " + state.areas[province.area].region
+	elif pick < shared.region + shared.area:
+		where = "area " + province.area
+	if where == "":
+		return _roll(state)
+	if not known.has(where):
+		known[where] = _roll(state)
+	return known[where]
 
 
 static func _named(state: GameState, name: String) -> Dictionary:

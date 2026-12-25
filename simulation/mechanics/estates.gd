@@ -333,6 +333,8 @@ static func _policy_text(country: Country, policy: String) -> String:
 			return "No tariffs" if country.tariff == "none" else "%s tariffs" % country.tariff.capitalize()
 		"granary_open":
 			return "Granary open" if country.granary_open else "Granary closed"
+		"food_subsidy":
+			return "Food subsidy"
 		"learning":
 			return "State pays learned people: %s" % country.learning
 	return policy.capitalize()

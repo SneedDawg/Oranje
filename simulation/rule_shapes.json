@@ -617,6 +617,35 @@
 		"local_closes_after_months": "number",
 		"ports_tried": "number"
 	},
+	"food.json": {
+		"stores": {
+			"barn_months": "number",
+			"town_months": "number",
+			"state_months": "number",
+			"lost_monthly": "number",
+			"fish_most": "number",
+			"fish_from": "number",
+			"fish_all": "number"
+		},
+		"growth": {
+			"usual_months": "number",
+			"full_months": "number",
+			"births_change": "number",
+			"births_lost_to_hunger": "number",
+			"short_months": "number",
+			"newcomers_when_short": "number",
+			"leave_when_hungry": "number"
+		},
+		"warning": {
+			"months": "number",
+			"arrives": "number",
+			"again_after_months": "number"
+		},
+		"cut": {
+			"anger": "number",
+			"months": "number"
+		}
+	},
 	"land.json": {
 		"fields": {
 			"typical_size": "number",
@@ -733,6 +762,7 @@
 		},
 		"roads": "list",
 		"harbours": "list",
+		"granaries": "list",
 		"defences": "list",
 		"crews": {
 			"wage": "number",
@@ -860,6 +890,10 @@
 		},
 		"harvest": {
 			"month": "number",
+			"shared": {
+				"region": "number",
+				"area": "number"
+			},
 			"rolls": "list"
 		},
 		"work": {
@@ -1069,7 +1103,6 @@
 			"officials_patience_months": "number",
 			"tax_kept_honest_when_unpaid": "number",
 			"administration_per_person": "number",
-			"granary_months": "number",
 			"settlement_monthly_cost": "number"
 		},
 		"rulers": {
@@ -1088,6 +1121,7 @@
 			"answers_chance_monthly": "number",
 			"terms_chance_monthly": "number",
 			"terms_when_marching": "number",
+			"granary_for_people": "number",
 			"slavery_banned_control": "number",
 			"slavery_allowed_control": "number",
 			"slavery_banned_people": "number"

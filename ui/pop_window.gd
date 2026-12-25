@@ -131,6 +131,12 @@ func _show_growth(pop: Pop) -> void:
 	var total: float = next.born
 	_growth.add_child(Style.label("Expected in the next 12 months: births"))
 	_growth.add_child(_change(next.born, 1))
+	if next.born > 0.0:
+		var causes := PopulationMechanic.birth_causes(state, pop)
+		for cause: String in causes:
+			if absf(causes[cause] * pop.size) >= 0.05:
+				_growth.add_child(Style.label("    " + cause, Style.QUIET))
+				_growth.add_child(Style.label(Style.signed(causes[cause] * pop.size, 1), Style.QUIET))
 	for cause: String in next.died:
 		if next.died[cause] >= 0.05:
 			total -= next.died[cause]
