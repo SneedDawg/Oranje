@@ -24,6 +24,8 @@ static func run_country(state: GameState, id: String) -> void:
 		review_laws(state, country, ruler)
 		review_slavery(state, country)
 		DecisionMechanic.rule(state, country, ruler)
+	if month % 12 == 4:
+		WaterMechanic.rule(state, country, ruler)
 	if month % 12 == 10:
 		ClientMechanic.rule(state, country, ruler)
 	ClaimRulerMechanic.run(state, country, ruler, month % 12 == 3)
@@ -43,7 +45,7 @@ static func monthly_costs(country: Country) -> float:
 	## What the state spent last month, without one-off building and weapons.
 	var total := 0.0
 	for line: String in country.budget:
-		if country.budget[line] < 0.0 and not line in ["Building", "Weapons", "Public works", "Deals before a vote", "Paid to owners", "Paid to rebels", "Lost to rebels", "Shipping", "Claims", "Gifts", "War payments", "Subsidies", "Land bought and sold", "Shipbuilding", "Clearing land", "Institutions", "Clients", "Bringing settlers"]:
+		if country.budget[line] < 0.0 and not line in ["Building", "Weapons", "Public works", "Deals before a vote", "Paid to owners", "Paid to rebels", "Lost to rebels", "Shipping", "Claims", "Gifts", "War payments", "Subsidies", "Land bought and sold", "Shipbuilding", "Clearing land", "Institutions", "Clients", "Bringing settlers", "Water works"]:
 			total -= country.budget[line]
 	return max(total, 1.0)
 

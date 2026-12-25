@@ -754,6 +754,36 @@ static func _begin_work(state: GameState, country: String, province: String, kin
 	return ""
 
 
+static func start_water_work(state: GameState, country: String, kind: String, river: String, area: String, payer: String) -> String:
+	## Begins a great project on a river. area is "" for boats, which open the whole river.
+	if not state.water_rules.projects.has(kind) or not state.rivers.has(river) or not state.water_rules.payers.has(payer):
+		return "There is no such project."
+	var owner: Country = state.countries[country]
+	var project := WaterMechanic.plan(state, owner, kind, river, area)
+	var problem := WaterMechanic.problem(state, owner, project, payer)
+	if problem == "":
+		WaterMechanic.start(state, owner, project, payer)
+	return problem
+
+
+static func stop_water_work(state: GameState, country: String) -> String:
+	## What was already spent is lost.
+	if state.countries[country].water_work.is_empty():
+		return "You are not building anything on a river."
+	state.countries[country].water_work = {}
+	return ""
+
+
+static func close_water_work(state: GameState, country: String, river: String, number: int) -> String:
+	## Gives up a finished project and frees its water.
+	var projects: Array = state.water.get(river, [])
+	if number < 0 or number >= projects.size() or projects[number].by != country:
+		return "That is not one of your projects."
+	WaterMechanic.give_up(state, projects[number])
+	WaterMechanic.settle(state)
+	return ""
+
+
 static func stop_public_work(state: GameState, country: String, province: String) -> String:
 	## What was already spent is lost.
 	if state.provinces[province].owner != country:

@@ -102,7 +102,7 @@ static func pay_here(state: GameState, province: Province, offer: Dictionary) ->
 			result[job] = pay_for(state, province, job)
 		else:
 			var pay: float = maxf(0.0, offer.pay[job] - province.haul * offer.bulk[job]) * offer.running[job]
-			result[job] = (pay * kept if entry.building == "land" else pay) + offer.home[job]
+			result[job] = (pay * kept if entry.building == "land" else pay) * WaterMechanic.output(state, province, job) + offer.home[job]
 	return result
 
 
@@ -422,6 +422,8 @@ static func _produce(state: GameState, market: Market, shares: Dictionary) -> vo
 				count *= min(1.0, places(state, province, job) / at_site[province][site(state, job)])
 				if entry.get("field", false):
 					count *= crowded[province]
+				if job != "grain_farm":
+					count *= WaterMechanic.output(state, province, job)
 				output += count * made_by(state.countries[province.owner], entry)
 			workers[province] = count
 			total += count

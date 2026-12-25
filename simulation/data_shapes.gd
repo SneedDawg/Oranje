@@ -42,6 +42,7 @@ const ENTRIES := {
 	"regions.json": {"regions": {"name": "text"}},
 	"province_names.json": {"names": {}},   ## Its keys are peoples and families. See _check_place_names.
 	"land.json": {"provinces": {"size": "number 1", "trees": "number 0 1", "wet": "number 0 1", "steep": "number 0 1", "rain": "number 0 2"}},
+	"rivers.json": {"rivers": {"name": "text", "capacity": "whole 1", "provinces": "amounts", "links": "list"}},
 	"sea_tiles.json": {"tiles": {"name": "text", "number": "whole 0 32510", "center": "spot", "neighbours": "object", "coasts": "object"}},
 	"histories.json": {"nations": {"called": "text", "government": "text", "story": "text", "timeline": "list", "neighbours": "object"}},
 	"news.json": {"kinds": {"name": "text", "title": "text", "setting": "one_of pause|show|list", "important": "yes_no", "color": "color"}},
@@ -104,6 +105,7 @@ const EFFECTS := {
 	"end_charter": {},
 	"faith": {},
 	"quarrel": {"answer": "text"},
+	"water": {"first": "one_of fields|boats|mills"},
 	"calm_enslaved": {},
 	"end_custom": {"points": "number -100 100"},
 }
@@ -127,7 +129,7 @@ const RULE_FILES := {
 	"assembly.json": [], "claims.json": [], "clerisy.json": ["leaning/faith"], "clients.json": ["origins", "types"], "diplomacy.json": ["pacts"], "encyclopedia.json": [],
 	"estates.json": ["estates", "temperaments", "people"], "events.json": ["events"], "faiths.json": ["faiths", "followers", "states"], "homeland.json": ["buys", "sells"], "institutions.json": ["institutions", "places"],
 	"hospital.json": [], "markets.json": [], "food.json": ["subsidies"], "land.json": ["starts", "provinces"], "public_works.json": ["governor/goods"], "revolts.json": ["kinds"], "rules.json": ["tariffs"],
-	"settling.json": ["kinds", "ways", "answers"], "slave_trade.json": ["peoples"], "standing.json": ["standings", "rights", "duties"], "war.json": [], "ways.json": ["ways"],
+	"settling.json": ["kinds", "ways", "answers"], "slave_trade.json": ["peoples"], "standing.json": ["standings", "rights", "duties"], "war.json": [], "water.json": [], "ways.json": ["ways"],
 }
 static var _rules := {}
 

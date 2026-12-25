@@ -130,7 +130,7 @@ static func refuses_weapons(state: GameState, pop: Pop) -> bool:
 
 static func soil(state: GameState, province: Province) -> float:
 	## Grain grown here next to what normal soil would give.
-	var usual := LandMechanic.soil(province)
+	var usual := LandMechanic.soil(province) * WaterMechanic.crops(state, province)
 	if province.burns.is_empty():
 		return usual
 	var entry := rules(state, "ash_farming")

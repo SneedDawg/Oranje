@@ -108,6 +108,7 @@ var broken_treaties := {}       ## Province id -> month it broke its treaty ther
 
 var rally_points: Array[String] = []   ## Provinces where new units gather.
 
+var water_work := {}             ## The great water project being built, or empty. See WaterMechanic.
 var food_subsidy := "none"      ## What the state pays towards food. See food.json.
 var food_aid := 0.0             ## Coins it owes for food this month.
 var aid_paid := 1.0             ## Share of the subsidy it could pay last month.

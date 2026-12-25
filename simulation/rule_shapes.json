@@ -890,6 +890,10 @@
 		},
 		"harvest": {
 			"month": "number",
+			"shared": {
+				"region": "number",
+				"area": "number"
+			},
 			"rolls": "list"
 		},
 		"work": {
@@ -1476,6 +1480,115 @@
 			"stronger_by": "number",
 			"load_months": "number",
 			"rest_months": "number"
+		}
+	},
+	"water.json": {
+		"years": "number",
+		"upkeep_yearly": "number",
+		"neglect_months": "number",
+		"projects": {
+			"banks": {
+				"name": "any_text",
+				"water": "number",
+				"price_per_place": "number",
+				"price_per_province": "number"
+			},
+			"canal": {
+				"name": "any_text",
+				"water": "number",
+				"price_per_place": "number",
+				"price_per_province": "number"
+			},
+			"boats": {
+				"name": "any_text",
+				"water": "number",
+				"price_per_place": "number",
+				"price_per_province": "number"
+			},
+			"mills": {
+				"name": "any_text",
+				"water": "number",
+				"price_per_place": "number",
+				"price_per_province": "number"
+			}
+		},
+		"fields": {
+			"dry_below": "number",
+			"canal_below": "number",
+			"most_gain": "number",
+			"canal_reaches": "number",
+			"wet_from": "number",
+			"drains": "number",
+			"least_bank": "number",
+			"least_places": "number"
+		},
+		"boats_speed": "number",
+		"mills_add": "number",
+		"fish_lost": "number",
+		"payers": {
+			"state": {
+				"name": "any_text",
+				"share": "number",
+				"kinds": "list",
+				"land": "number",
+				"toll": "number",
+				"toll_years": "number",
+				"boat_toll": "number",
+				"hands": "number",
+				"militancy": "number"
+			},
+			"gentry": {
+				"name": "any_text",
+				"share": "number",
+				"kinds": "list",
+				"land": "number",
+				"toll": "number",
+				"toll_years": "number",
+				"boat_toll": "number",
+				"hands": "number",
+				"militancy": "number"
+			},
+			"company": {
+				"name": "any_text",
+				"share": "number",
+				"kinds": "list",
+				"land": "number",
+				"toll": "number",
+				"toll_years": "number",
+				"boat_toll": "number",
+				"hands": "number",
+				"militancy": "number"
+			},
+			"forced": {
+				"name": "any_text",
+				"share": "number",
+				"kinds": "list",
+				"land": "number",
+				"toll": "number",
+				"toll_years": "number",
+				"boat_toll": "number",
+				"hands": "number",
+				"militancy": "number"
+			}
+		},
+		"dry": {
+			"month": "number",
+			"chance_dry": "number",
+			"chance_wet": "number",
+			"dry_rain": "number",
+			"wet_rain": "number",
+			"harm": "number",
+			"worst_rain": "number",
+			"protects": "number",
+			"river_keeps": "number",
+			"parched": "number"
+		},
+		"rulers": {
+			"pays_back_years": "number",
+			"of_taxes": "number",
+			"keeps_spare": "number",
+			"spare_from": "number",
+			"takes_gentry_below": "number"
 		}
 	},
 	"ways.json": {

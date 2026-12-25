@@ -2804,7 +2804,7 @@ func test_rulers_build_roads_that_pay() -> void:
 		province.public_work = {}
 		province.taxable = 0.0
 	RulerMechanic.build_public_work(state, country, state.rulers.careful_council)
-	_check(not country.provinces.any(func(place: Province) -> bool: return not place.public_work.is_empty()), "built a road that brings in nothing")
+	_check(not country.provinces.any(func(place: Province) -> bool: return place.public_work.get("kind", "") == "road"), "built a road that brings in nothing")
 
 
 func test_a_rich_ruler_seats_a_governor() -> void:
@@ -3917,7 +3917,14 @@ func test_every_answer_can_be_described_and_given() -> void:
 			state.countries.merrow.assembly = AssemblyMechanic.new_assembly(state)
 			StandingMechanic.set_exception(state, state.countries.merrow, "arrazti", "tolerated")
 			var who := {"way": event.about.way} if event.about.has("way") else {"culture": "arrazti"}
+			if id == "river_low":   ## It is about works on one river.
+				for kind: String in ["banks", "boats", "mills"]:
+					WaterMechanic._finish(state, state.countries.merrow, {"kind": kind, "river": "port_merrow", "area": "" if kind == "boats" else state.provinces.port_merrow.area,
+						"provinces": ["port_merrow"], "water": 1, "price": 3000.0, "payer": "state", "by": "merrow", "begun": 0, "neglect": 0, "works": true, "drained": {}})
+				state.low_rivers.port_merrow = {}
 			var country := _with_event(state, "merrow", id, who, "arrazti" if who.has("culture") else "wendlower", "port_merrow")
+			if id == "river_low":
+				country.event.merge({"river": "port_merrow", "river_name": state.rivers.port_merrow.name})
 			var said := EventMechanic.text(state, country) + EventMechanic.label(state, country, country.event, choice) + "".join(EventMechanic.effect_lines(state, country, country.event, choice))
 			_check(not "{" in said and not EventMechanic.effect_lines(state, country, country.event, choice).is_empty(), "%s %s says %s" % [id, choice, said])
 			var key := EventMechanic.key_of(country.event)
@@ -4338,3 +4345,45 @@ func test_newcomers_bring_what_they_live_with() -> void:
 		all += state.provinces[id].population()
 	InstitutionMechanic.bring(state, all * 0.1, place, {"print_culture": 1.0})
 	_close(state.held[place.area].print_culture, 0.1, "share after settlers came")
+
+
+# --- Rivers and great projects ---
+
+func test_projects_share_a_river_until_it_is_full() -> void:
+	var state := _load("concord")
+	var country := _player_of(state, "concord")
+	country.treasury = 100000.0
+	var area: String = state.provinces.new_accord.area
+	var before := WaterMechanic.crops(state, state.provinces.new_accord)
+	for kind: String in ["banks", "boats"]:
+		_check(Commands.start_water_work(state, "concord", kind, "new_accord", "" if kind == "boats" else area, "state") == "", "could not begin " + kind)
+		_check(Commands.start_water_work(state, "concord", "mills", "new_accord", area, "state") != "", "began two projects at once")
+		country.water_work.months = 1
+		WaterMechanic.run(state)
+	_check(WaterMechanic.used(state, "new_accord") == 2, "the projects did not use the water")
+	_check(WaterMechanic.crops(state, state.provinces.new_accord) > before + 0.1, "watered fields give no more")
+	_check(Travel.step_days(state, "brotherhope", "new_accord") < Travel.days_without_road(state, "brotherhope", "new_accord") / 2.0, "boats are no faster")
+	_check(Commands.start_water_work(state, "concord", "mills", "new_accord", area, "state") != "", "a full river took another project")
+
+
+func test_a_low_river_serves_the_chosen_use_first() -> void:
+	var state := _load("concord")
+	var country := _player_of(state, "concord")
+	country.treasury = 100000.0
+	for kind: String in ["banks", "boats"]:
+		Commands.start_water_work(state, "concord", kind, "new_accord", "" if kind == "boats" else String(state.provinces.new_accord.area), "state")
+		country.water_work.months = 1
+		WaterMechanic.run(state)
+	WaterMechanic.make_dry(state, state.areas[state.provinces.new_accord.area].region)
+	state.low_rivers.new_accord = {}
+	WaterMechanic._ask(state, "new_accord")
+	_check(country.event.get("id", "") == "river_low", "nobody was asked")
+	_check(WaterMechanic.harvest_lost(state, state.provinces.commonfield) > WaterMechanic.harvest_lost(state, state.provinces.new_accord), "water did not protect the harvest")
+	_check(Commands.answer_event(state, "concord", "mills") != "", "mills that do not exist could get the water")
+	Commands.answer_event(state, "concord", "boats")
+	_check(state.provinces.new_accord.parched and not state.boat_ways.is_empty(), "the boats did not get the water")
+
+
+func _player_of(state: GameState, id: String) -> Country:
+	state.player = id
+	return state.countries[id]
