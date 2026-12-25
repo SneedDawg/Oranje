@@ -59,16 +59,57 @@ static func meets_enemy(state: GameState, unit: ArmyUnit) -> bool:
 		return not other.at_sea and not other.retreating and not NavyMechanic.is_ship(state, other) and not FortMechanic.in_fort(state, other) and WarMechanic.at_war(state, unit.country, other.country))
 
 
+static func man_strength(state: GameState, unit: ArmyUnit, province: Province) -> float:
+	## How much one of its men counts here, with what they carry, before supplies, morale and the ground a defender holds.
+	var kind := ArmyMechanic.kind(state, unit)
+	var value: float = kind.get("fights", state.war_rules.land.fights[kind.category])
+	value = kind.get("fights_on", {}).get(province.ground, value)
+	if kind.has("fights_at_home") and unit.raised_in == province.id:
+		value = kind.fights_at_home
+	if province.ground in kind.get("open_ground", []):
+		value = _charge(state, unit, province)
+	if kind.has("fights_alone") and not _has_foot(state, unit):
+		value *= kind.fights_alone
+	return value * EquipmentMechanic.blend(state, unit, "strength")
+
+
+static func _charge(state: GameState, unit: ArmyUnit, province: Province) -> float:
+	## What a rider counts on open ground, by the weapons of the men who face them.
+	var men := 0.0
+	var sum := 0.0
+	for other in state.units_in(province.id):
+		if other.at_sea or other.retreating or not ArmyMechanic.holds_land(state, other) or not WarMechanic.at_war(state, unit.country, other.country):
+			continue
+		men += other.pop.size
+		sum += other.pop.size * EquipmentMechanic.blend(state, other, "horse", state.war_rules.land.charge)
+	return sum / men if men > 0.0 else float(state.war_rules.land.charge)
+
+
+static func _has_foot(state: GameState, unit: ArmyUnit) -> bool:
+	## Whether someone on its side covers the guns.
+	var battle: Dictionary = state.battles.get(unit.province(), {})
+	return state.units_in(unit.province()).any(func(other: ArmyUnit) -> bool:
+		return ArmyMechanic.holds_land(state, other) and not other.at_sea and not other.retreating \
+			and (other.country == unit.country or battle.has(other.country) and not WarMechanic.at_war(state, unit.country, other.country)))
+
+
+static func riders(state: GameState, units: Array) -> float:
+	var men := 0.0
+	for unit: ArmyUnit in units:
+		if ArmyMechanic.kind(state, unit).has("open_ground"):
+			men += unit.pop.size * EquipmentMechanic.share_of(unit, "horses")
+	return men
+
+
 static func strength(state: GameState, unit: ArmyUnit, province: Province) -> float:
 	var rules: Dictionary = state.war_rules.land
-	var kind := ArmyMechanic.kind(state, unit)
-	var power: float = unit.pop.size * kind.get("fights", rules.fights[kind.category]) * (0.4 + 0.6 * unit.supply) * (0.5 + 0.5 * unit.morale)
+	var power: float = unit.pop.size * man_strength(state, unit, province) * (0.4 + 0.6 * unit.supply) * (0.5 + 0.5 * unit.morale)
 	if state.countries.has(unit.country):   ## Rebels keep no customs.
 		power *= state.countries[unit.country].effect("fights")
 	if unit.mustering > 0:
 		power *= 0.5
 	if province.storm_by != "" and FortMechanic.in_fort(state, unit):
-		power *= FortMechanic.rules(state).storm
+		power *= FortMechanic.walls(state, province)
 	elif RevoltMechanic.holds_ground(state, unit, province):
 		power *= rules.ground.get(province.ground, 1.0)
 	return power
@@ -129,6 +170,8 @@ static func _fight(state: GameState, province: Province, sides: Dictionary) -> b
 		WarMechanic.note_losses(state, country, foes[country], lost / 100.0 * state.war_rules.score.per_100_dead)
 		if morale / maxf(men - lost, 1.0) < rules.retreat_below:
 			record.fled = true
+			if not record.has("assault"):
+				_pursue(state, country, sides, foes[country], record)
 			if RevoltMechanic.is_rising(country):
 				RevoltMechanic.break_army(state, province, country)
 			elif FortMechanic.in_fort(state, sides[country][0]):
@@ -142,6 +185,23 @@ static func _fight(state: GameState, province: Province, sides: Dictionary) -> b
 	if not state.wars.is_empty():
 		WarRecordMechanic.fighting_nearby(state, province, killed, sides.keys())
 	return true
+
+
+static func _pursue(state: GameState, country: String, sides: Dictionary, foes: Array, record: Dictionary) -> void:
+	## Riders cut down part of an army that flees, unless it has as many riders of its own.
+	var chasing := 0.0
+	for foe: String in foes:
+		chasing += riders(state, sides[foe])
+	if chasing <= riders(state, sides[country]):
+		return
+	var share: float = state.war_rules.land.pursuit
+	var lost := 0.0
+	for unit: ArmyUnit in sides[country]:
+		lost += unit.pop.size * share
+		unit.pop.size *= 1.0 - share
+	record.lost += lost
+	record.pursued = lost
+	WarRecordMechanic.lose_to(state, country, foes[0], "battle", lost)
 
 
 static func _retreat(state: GameState, province: Province, units: Array) -> void:
@@ -161,6 +221,9 @@ static func _retreat(state: GameState, province: Province, units: Array) -> void
 			most = worth
 			best = id
 	for unit: ArmyUnit in units:
+		if ArmyMechanic.kind(state, unit).get("stays", false):   ## They throw down their weapons and go home.
+			ArmyMechanic.break_up(state, unit)
+			continue
 		if best == "" or unit.mustering > 0:
 			state.log_event(country, "%s was surrounded in %s and has laid down its arms." % [unit.name, province.name], "battle", province.id)
 			var record: Dictionary = state.battles.get(province.id, {}).get(country, {})
@@ -173,7 +236,7 @@ static func _retreat(state: GameState, province: Province, units: Array) -> void
 			state.units.erase(unit.id)
 			continue
 		unit.route = [best] as Array[String]
-		unit.days_left = MarchingMechanic.days_between(state, province.id, best, unit.country)
+		unit.days_left = MarchingMechanic.march_days(state, unit, province.id, best)
 		unit.retreating = true
 		unit.garrison = false
 		MarchingMechanic.cancel_ship(unit)
@@ -186,6 +249,7 @@ static func _finish(state: GameState, province: Province) -> void:
 	WarRecordMechanic.note_battle(state, province, battle)
 	if RevoltMechanic.after_battle(state, province, battle):
 		return
+	_score(state, battle)
 	var words: Array[String] = []
 	var winner := ""
 	var decided := battle.values().any(func(record: Dictionary) -> bool: return record.fled)   ## Peace can end a battle that nobody has won.
@@ -200,6 +264,21 @@ static func _finish(state: GameState, province: Province) -> void:
 		state.log_event(country, text, "battle", province.id)
 	if not battle.has(state.player) and not battle.keys().any(RevoltMechanic.is_rising):
 		state.log_event(state.player, text, "war_abroad", province.id)
+
+
+static func _score(state: GameState, battle: Dictionary) -> void:
+	## Beating an army counts in the war, by the share of the enemy's soldiers who were in it.
+	for loser: String in battle:
+		if not battle[loser].fled or battle[loser].has("assault") or not state.countries.has(loser):
+			continue
+		var winners := battle.keys().filter(func(other: String) -> bool: return not battle[other].fled and WarMechanic.at_war(state, loser, other))
+		if winners.is_empty():
+			continue
+		var all: float = battle[loser].lost + battle[loser].get("captured", 0.0)
+		for unit in state.units_of(loser):
+			if ArmyMechanic.kind(state, unit).category == "soldiers":
+				all += unit.pop.size
+		WarMechanic.note_losses(state, loser, winners, state.war_rules.score.army_beaten * minf(1.0, battle[loser].men / maxf(all, 1.0)))
 
 
 static func break_off(state: GameState, ours: Array, theirs: Array) -> void:
@@ -241,7 +320,7 @@ static func _occupy(state: GameState, here: Dictionary, inside: Dictionary, figh
 				continue
 			var men := 0.0
 			for unit: ArmyUnit in here[id][country]:
-				if unit.mustering == 0 and ArmyMechanic.kind(state, unit).category == "soldiers":
+				if unit.mustering == 0 and ArmyMechanic.holds_land(state, unit):
 					men += unit.pop.size
 			if men <= 0.0:
 				continue

@@ -19,6 +19,12 @@ static func days_between(state: GameState, from: String, to: String, country := 
 	return Routes.sailing_days(state, from, to, country) + Seas.loading_days(state, from)
 
 
+static func march_days(state: GameState, unit: ArmyUnit, from: String, to: String) -> int:
+	## The same for one unit. Guns are slow on the road and warriors are quick.
+	var days := days_between(state, from, to, unit.country)
+	return maxi(1, roundi(days * ArmyMechanic.march_time(state, unit))) if state.provinces[from].neighbours.has(to) else days
+
+
 static func ways_from(state: GameState, country: String, from: String) -> Dictionary:
 	## Every province a unit can reach: {id: {days, before}}, where "before" is the previous stop.
 	## This looks at every pair of coasts, so what does not change on the way is asked only once.
@@ -85,7 +91,7 @@ static func days_to_go(state: GameState, unit: ArmyUnit) -> int:
 	for i in unit.route.size():
 		if not state.provinces[here].neighbours.has(unit.route[i]) and not (i == 0 and unit.at_sea):
 			total += unit.boarding if i == 0 and unit.boarding > 0 else Seas.boarding_days(state, unit.country, unit.route[i])
-		total += unit.days_left if i == 0 and unit.days_left > 0 else days_between(state, here, unit.route[i], unit.country)
+		total += unit.days_left if i == 0 and unit.days_left > 0 else march_days(state, unit, here, unit.route[i])
 		here = unit.route[i]
 	return total
 
@@ -97,6 +103,10 @@ static func move_one_day(state: GameState, unit: ArmyUnit) -> void:
 		return
 	if unit.days_left <= 0 and not _set_out(state, unit):
 		return
+	if not unit.at_sea and not unit.retreating and BattleMechanic.meets_enemy(state, unit):
+		unit.waiting = "Fighting."   ## Armies that meet on the road stop and fight.
+		return
+	unit.waiting = ""
 	unit.days_left -= 1
 	if not unit.at_sea:
 		unit.days_marched += 1
@@ -152,7 +162,7 @@ static func _set_out(state: GameState, unit: ArmyUnit) -> bool:
 		unit.voyage = Seas.voyage(state, unit.province(), unit.route[0])
 		unit.tile = unit.voyage[0]
 		unit.voyage_days = days_between(state, unit.province(), unit.route[0], unit.country)
-	unit.days_left = days_between(state, unit.province(), unit.route[0], unit.country)
+	unit.days_left = march_days(state, unit, unit.province(), unit.route[0])
 	return true
 
 

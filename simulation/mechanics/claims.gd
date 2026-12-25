@@ -91,7 +91,7 @@ static func people_present(state: GameState, country: String, claim: Dictionary)
 
 static func soldiers_at(state: GameState, country: String, province: String) -> Array[ArmyUnit]:
 	return state.units_in(province).filter(func(unit: ArmyUnit) -> bool:
-		return unit.country == country and not unit.at_sea and unit.mustering == 0 and ArmyMechanic.kind(state, unit).category == "soldiers")
+		return unit.country == country and not unit.at_sea and unit.mustering == 0 and ArmyMechanic.holds_land(state, unit))
 
 
 static func welcome_reasons(state: GameState, country: Country, province: Province, terms: String, how: String, gifts := 0) -> Dictionary:

@@ -3,6 +3,8 @@ extends MapWindow
 ## A small window about one battle on land: who fights, how strong they are and what it has cost them so far.
 ## It follows the battle day by day, and shows the outcome once it is over.
 
+signal troops_wanted(country: String, type: String)
+
 const WIDTH := 430
 const FACE := 80
 
@@ -12,6 +14,7 @@ var _battle := {}              ## The record in GameState.battles. Kept here to 
 var _countries: Array = [[], []]   ## The two sides, the player's first.
 var _faces: Array[TextureRect] = []
 var _names: Array[Label] = []
+var _shown: Array[ArmyUnit] = [null, null]   ## Whose faces they are.
 var _balance := Control.new()
 var _parts := [1.0, 1.0]       ## Strength of each side, for the bar.
 var _table := GridContainer.new()
@@ -29,6 +32,11 @@ func _init() -> void:
 	for side in 2:
 		_faces.append(Style.portrait(FACE))
 		_faces[side].texture_filter = TEXTURE_FILTER_LINEAR
+		_faces[side].mouse_filter = MOUSE_FILTER_STOP
+		_faces[side].mouse_default_cursor_shape = CURSOR_POINTING_HAND
+		_faces[side].gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and _shown[side] != null and state.countries.has(_shown[side].country):
+				troops_wanted.emit(_shown[side].country, "company" if state.unit_types[_shown[side].type].has("society") else _shown[side].type))
 		var label := Style.wrapped("", Style.TEXT)
 		label.size_flags_horizontal = SIZE_EXPAND_FILL
 		label.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -45,7 +53,7 @@ func _init() -> void:
 	body.add_child(_table)
 	_add_row("men", "Men fighting", "Soldiers, rebels and porters still in the battle.")
 	_add_row("lost", "Men lost", "Since the battle began, and as a share of everyone who has joined it.")
-	_add_row("strength", "Strength", "Men, their supply and morale, the customs of their nation and the ground they stand on.")
+	_add_row("strength", "Strength", "Men, what they carry, their supply and morale, the customs of their nation and the ground they stand on.")
 	_add_row("morale", "Morale", "")
 	body.add_child(_note)
 
@@ -114,7 +122,7 @@ func _show_battle(place: Province) -> void:
 		if place.storm_by == "" and better > 0.0 and units.any(func(unit: ArmyUnit) -> bool: return RevoltMechanic.holds_ground(state, unit, place)):
 			ground = "%s: strength of %s %+d%%." % [place.ground.replace("_", " ").capitalize(), _side_name(side).replace("The", "the"), roundi(better * 100.0)]
 		elif place.storm_by != "" and units.any(func(unit: ArmyUnit) -> bool: return FortMechanic.in_fort(state, unit)):
-			ground = "Fort: strength of %s %+d%%." % [_side_name(side).replace("The", "the"), roundi((FortMechanic.rules(state).storm - 1.0) * 100.0)]
+			ground = "Fort: strength of %s %+d%%." % [_side_name(side).replace("The", "the"), roundi((FortMechanic.walls(state, place) - 1.0) * 100.0)]
 	_show_losses()
 	_note.text = ground
 	_note.visible = ground != ""
@@ -164,6 +172,8 @@ func _name_side(side: int, units: Array[ArmyUnit]) -> void:
 			largest = unit
 	if largest != null:
 		_faces[side].texture = Portraits.of_pop(state, largest.pop)
+		_shown[side] = largest
+		_faces[side].tooltip_text = "Click to see how they are equipped." if state.countries.has(largest.country) and ArmyMechanic.kind(state, largest).category == "soldiers" else ""
 
 
 func _side_name(side: int) -> String:

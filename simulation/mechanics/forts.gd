@@ -64,8 +64,8 @@ static func problem_with_garrison(state: GameState, unit: ArmyUnit) -> String:
 	var province: Province = state.provinces[unit.province()]
 	if province.defences < fort_level(state) or WarMechanic.holder(province) != unit.country:
 		return "You hold no fort in %s." % province.name
-	if ArmyMechanic.kind(state, unit).category != "soldiers":
-		return "Only soldiers can man a fort."
+	if not ArmyMechanic.holds_land(state, unit):
+		return "Only soldiers on foot can man a fort."
 	if unit.mustering > 0 or unit.at_sea or unit.retreating or unit.days_left > 0 or BattleMechanic.in_battle(state, unit):
 		return "%s is not ready to man a fort." % unit.name
 	if BattleMechanic.meets_enemy(state, unit):
@@ -102,6 +102,12 @@ static func storm_odds(state: GameState, country: String, province: Province, ga
 	return odds
 
 
+static func walls(state: GameState, province: Province) -> float:
+	## How many times its own strength a garrison fights at. Batteries outside bring it down.
+	var guns := _outside(state, province.storm_by, province).filter(func(unit: ArmyUnit) -> bool: return ArmyMechanic.kind(state, unit).get("arms", "") == "guns").size()
+	return maxf(minf(rules(state).storm, rules(state).storm_least), rules(state).storm - guns * rules(state).storm_per_battery)
+
+
 static func _outside(state: GameState, country: String, province: Province) -> Array[ArmyUnit]:
 	return state.units_in(province.id).filter(func(unit: ArmyUnit) -> bool:
 		return unit.country == country and unit.mustering == 0 and not unit.at_sea and not unit.retreating and ArmyMechanic.kind(state, unit).category == "soldiers")
@@ -114,7 +120,7 @@ static func can_surround(state: GameState, province: Province, units: Array) -> 
 
 
 static func _soldiers(state: GameState, units: Array) -> float:
-	return men_in(units.filter(func(unit: ArmyUnit) -> bool: return unit.mustering == 0 and ArmyMechanic.kind(state, unit).category == "soldiers"))
+	return men_in(units.filter(func(unit: ArmyUnit) -> bool: return unit.mustering == 0 and ArmyMechanic.holds_land(state, unit)))
 
 
 # --- Each day, called by BattleMechanic ---
