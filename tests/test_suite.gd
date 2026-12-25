@@ -3715,6 +3715,8 @@ func test_every_answer_can_be_described_and_given() -> void:
 			StandingMechanic.set_exception(state, state.countries.merrow, "arrazti", "tolerated")
 			var who := {"way": event.about.way} if event.about.has("way") else {"culture": "arrazti"}
 			var country := _with_event(state, "merrow", id, who, "arrazti" if who.has("culture") else "wendlower", "port_merrow")
+			if id == "nation_splits":   ## The rule that sets it off names the new nation.
+				country.event.merge({"nation": "concord", "left": 30})
 			var said := EventMechanic.text(state, country) + EventMechanic.label(state, country, country.event, choice) + "".join(EventMechanic.effect_lines(state, country, country.event, choice))
 			_check(not "{" in said and not EventMechanic.effect_lines(state, country, country.event, choice).is_empty(), "%s %s says %s" % [id, choice, said])
 			var key := EventMechanic.key_of(country.event)
@@ -4135,3 +4137,90 @@ func test_newcomers_bring_what_they_live_with() -> void:
 		all += state.provinces[id].population()
 	InstitutionMechanic.bring(state, all * 0.1, place, {"print_culture": 1.0})
 	_close(state.held[place.area].print_culture, 0.1, "share after settlers came")
+
+func _leaving(state: GameState, ids: Array, kind := "national", culture := "tamrin") -> Dictionary:
+	## Rebels who hold these provinces and want to leave: their party.
+	for id: String in ids:
+		var province: Province = state.provinces[id]
+		for pop in province.pops:
+			pop.militancy = 9.0
+		var revolt := RevoltMechanic.begin(state, province, kind, {"asks": "leave", "to": "", "culture": culture})
+		revolt.culture = culture
+		RebellionMechanic.hold(state, province)
+	return RebellionMechanic.party_of(state, state.provinces[ids[0]])
+
+
+func test_a_region_breaks_away_and_the_player_picks_a_side() -> void:
+	var state := _whole_world()
+	var merrow: Country = state.countries.merrow
+	var party := _leaving(state, ["aldermoor", "fairlow", "winterbrook"])
+	merrow.treasury = 10000.0
+	var plan := NationMechanic.plan(state, merrow, party)
+	_check(not plan.is_empty() and plan.land.size() >= 2 and not state.provinces.port_merrow in plan.land, "the plan is %s" % plan)
+	_check(RebellionMechanic.prize_text(state, merrow, party, "regional").contains("to found"), "the player is not told")
+	var people := state.total_population()
+	var coins := merrow.treasury
+	RebellionMechanic.settle(state, merrow, party, "regional", true)
+	var id: String = state.provinces.aldermoor.owner
+	_check(id != "merrow" and id != "" and state.provinces.fairlow.owner == id, "nobody left")
+	if not state.countries.has(id):
+		return
+	_close(state.total_population(), people, "all the people")
+	_check(state.countries[id].treasury > 0.0 and merrow.treasury < coins, "the treasury was not shared")
+	_check(WarMechanic.truce_months(state, "merrow", id) == 60, "there is no truce")
+	_check(state.provinces.aldermoor.control > 0.5, "it does not govern itself")
+	_check(merrow.event.get("id", "") == "nation_splits", "the player is not asked")
+	_check(Commands.answer_event(state, "merrow", "follow") != "There is no such choice to make now." and state.player == id, "the player did not follow them")
+	Simulation.new(state).advance_months(3)
+	var again := DataLoader.new().new_game()
+	_check(SaveGame.unpack(SaveGame.pack(state), again) == "" and again.player == id and again.countries[id].name == state.countries[id].name, "the save lost the new nation")
+
+
+func test_too_few_people_found_no_nation() -> void:
+	var state := _whole_world()
+	var place: Province = state.provinces.winterlow
+	var party := _leaving(state, [place.id], "national", place.largest_culture())
+	state.nation_rules = state.nation_rules.duplicate(true)
+	state.nation_rules.breakaway.least_people = 1000000
+	RebellionMechanic.settle(state, state.countries.merrow, party, "local", true)
+	_check(place.owner == "", "they belong to %s" % place.owner)
+
+
+func test_forgotten_regions_want_to_leave() -> void:
+	var state := _whole_world()
+	var place: Province = state.provinces.winterlow
+	place.control = 0.1
+	place.neglected = 239
+	_check(not NationMechanic.is_neglected(state, place), "forgotten too soon")
+	NationMechanic.note_neglect(state, place)
+	_check(NationMechanic.is_neglected(state, place), "never forgotten")
+	for pop in place.pops:
+		pop.militancy = 9.0
+	var revolt := RevoltMechanic.begin(state, place, "hunger")
+	_check(revolt.demand.asks == "leave" and RebellionMechanic.cause_of(revolt) == "leave", "they want %s" % revolt.demand)
+
+
+func test_peoples_without_a_state_join_together() -> void:
+	var state := _whole_world()
+	var place: Province = state.provinces.winterlow
+	_check(NationMechanic.grievances(state).is_empty(), "somebody lost land already")
+	var formed := 0
+	for people: String in ["tushevan", "kuhiran", "wennatok"]:
+		place.lost_land = {"people": {people: true}, "since": PoliticsMechanic.months(state)}
+		_check(NationMechanic.grievances(state).get(people, "") == "merrow", "the %s forgot who took their land" % people)
+		var land := NationMechanic.confederates(state, people)
+		if land.is_empty():
+			continue
+		formed += 1
+		var areas := {}
+		for province in land:
+			areas[province.area] = true
+			_check(province.owner == "", "%s has a state" % province.name)
+		_check(areas.size() <= 6 and ClientMechanic.people_in(land) >= 3000.0, "%d areas" % areas.size())
+		var id := NationMechanic.confederate(state, people, land, "merrow")
+		_check(state.countries[id].provinces.size() == land.size() and state.countries[id].first_people == people, "%s is wrong" % id)
+		print(state.countries[id].name, " ", land.size(), " ", roundi(ClientMechanic.people_in(land)))
+	_check(formed > 0, "nobody joined together")
+	Simulation.new(state).advance_months(12)
+	place.lost_land.since = -130
+	_check(NationMechanic.grievances(state).is_empty(), "they never forget")

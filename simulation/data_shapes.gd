@@ -104,6 +104,7 @@ const EFFECTS := {
 	"faith": {},
 	"quarrel": {"answer": "text"},
 	"calm_enslaved": {},
+	"guide": {"side": "one_of old|new"},
 	"end_custom": {"points": "number -100 100"},
 }
 const ANSWER := {"label": "text", "suits": "range", "done": "any_text", "effects": "list"}
@@ -123,7 +124,7 @@ const RULE_FILES := {
 	"assembly.json": [], "claims.json": [], "clerisy.json": ["leaning/faith"], "clients.json": ["origins", "types"], "diplomacy.json": ["pacts"], "encyclopedia.json": [],
 	"estates.json": ["estates", "temperaments", "people"], "events.json": ["events"], "faiths.json": ["faiths", "followers", "states"], "homeland.json": ["buys", "sells"], "institutions.json": ["institutions", "places"],
 	"hospital.json": [], "land.json": ["starts", "provinces"], "public_works.json": ["governor/goods"], "revolts.json": ["kinds"], "rules.json": ["tariffs"],
-	"settling.json": ["kinds", "ways", "answers"], "slave_trade.json": ["peoples"], "standing.json": ["standings", "rights", "duties"], "war.json": [], "ways.json": ["ways"],
+	"settling.json": ["kinds", "ways", "answers"], "slave_trade.json": ["peoples"], "standing.json": ["standings", "rights", "duties"], "nations.json": [], "war.json": [], "ways.json": ["ways"],
 }
 static var _rules := {}
 

@@ -128,6 +128,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `units.json` | Kinds of army unit, what they cost and what they carry |
 | `diplomacy.json` | Standing, trust, agreements, gifts and threats, and how computer nations choose |
 | `clients.json` | Types of client state, their price, and when computer nations make them |
+| `nations.json` | When regions break away and when peoples without a state join together |
 | `former_nations.json` | Nations of the past that can be restored as clients |
 | `war.json` | Battles, frigates, occupation, war score and peace |
 | `sea_tiles.json` | The tiles of the sea: names, neighbours and coasts. Names can be changed freely |
@@ -303,6 +304,17 @@ A client is a nation you make out of your own provinces. Open the **Nations** ta
 - **Later:** a client can change type after 10 years. Its land can be taken back in peace after 30 years while its Liberty Desire is below 25. Earlier means war. Each client after the third adds 5 Liberty Desire to all of them.
 - **Computer nations** make one from land they have held at less than 20% control for five years. The types each prefers are `client` in `rulers.json`. They let a grown colony become a dominion once its Liberty Desire reaches 40.
 - A subject cannot have clients of its own yet.
+
+### Nations that form on their own
+
+The numbers are in `nations.json` and the code is in `simulation/mechanics/nations.gd`.
+
+- **Breaking away:** rebels who want to leave and hold out long enough take their land out of the state: 12 months for a region, five years for one province. They join a nation of their own people that is within reach and not allied or bound to the state they leave. Otherwise they found their own, if at least 3,000 people live in the land that backs them. Fewer live without a state.
+- **Who comes along:** the provinces they hold, and those next to them where half the people back the revolt. Soldiers standing in a province keep it. The Laws tab names the nation they would found.
+- **Forgotten land:** people who have lived 20 years under less than 25% control want to govern themselves, whatever their people. Their revolts over hunger, land or rights then ask to leave.
+- **The split:** the new nation gets a share of the treasury and stores by its people, copies the laws and has a truce of five years. The old state keeps a claim to the land.
+- **Your side:** if a quarter of your people or more leave, a card asks whether you stay or guide the new nation. The computer runs the other one.
+- **Confederations:** when a nation has seized land from a people, others of that people without a state may join together within ten years. They need 3,000 people in connected land, and at most six areas join. The chance is 15% a year.
 
 ### Armies
 

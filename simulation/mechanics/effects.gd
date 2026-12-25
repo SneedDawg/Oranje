@@ -5,7 +5,7 @@ extends RefCounted
 ## changes to the data files also reach saved games. To add one, write it in apply() or active(), in lines(),
 ## and in DataShapes.EFFECTS.
 
-const WORDS := ["who", "custom", "place", "people", "share", "faith", "before", "after", "damage", "country", "primary"]   ## What fill() can fill in.
+const WORDS := ["who", "custom", "place", "people", "share", "faith", "before", "after", "damage", "country", "primary", "nation", "left"]   ## What fill() can fill in.
 
 
 static func of(state: GameState, record: Dictionary) -> Array:
@@ -49,6 +49,9 @@ static func apply(state: GameState, country: Country, scope: Dictionary, effects
 							pop.militancy = state.revolt_rules.slave.calms_to
 			"end_custom":
 				CustomMechanic.end(state, country, scope.who.custom, effect.points)
+			"guide":
+				if effect.side == "new":
+					NationMechanic.guide(state, scope.nation)
 			"quarrel":
 				var outside: Province = state.provinces[scope.province]
 				if SettlingMechanic.settlers_from(outside, country.id) > 0.0:   ## They may have left while the choice waited.
@@ -63,6 +66,9 @@ static func problem_with(state: GameState, country: Country, scope: Dictionary, 
 			"standing":
 				if next_standing(state, country, scope.who.culture, int(effect.steps)) == StandingMechanic.of(state, country.id, scope.who.culture):
 					return "Their standing can rise no further."
+			"guide":
+				if effect.side == "new" and state.countries[scope.nation].provinces.is_empty():
+					return "It is no more."
 			"charter":
 				var charter := CharterMechanic.propose(state, country, scope.who.culture, int(effect.get("rights_less", 0)))
 				return "They are gone." if charter.is_empty() else CharterMechanic.problem_with(state, country, scope.who.culture, charter)
@@ -279,7 +285,8 @@ static func must_serve(state: GameState, country: Country, pop: Pop) -> bool:
 static func fill(state: GameState, country: Country, scope: Dictionary, words: String) -> String:
 	return words.format({"who": state.cultures[scope.culture].name if scope.culture != "" else "people",
 		"custom": CustomMechanic.about(state, scope.who.custom).name.to_lower() if scope.get("who", {}).has("custom") else "", "place": state.provinces[scope.province].name,
-		"people": roundi(scope.get("people", 0)), "share": scope.get("share", 0), "faith": FaithMechanic.name_of(state, scope.get("faith", "")), "before": scope.get("before", ""), "after": scope.get("after", ""), "damage": scope.get("damage", ""), "country": country.map_name if country.map_name != "" else country.name,
+		"people": roundi(scope.get("people", 0)), "share": scope.get("share", 0), "faith": FaithMechanic.name_of(state, scope.get("faith", "")), "before": scope.get("before", ""), "after": scope.get("after", ""), "damage": scope.get("damage", ""), "left": scope.get("left", 0),
+		"nation": state.countries[scope.nation].name if scope.has("nation") else "", "country": country.map_name if country.map_name != "" else country.name,
 		"primary": state.cultures[scope.primary].name if scope.get("primary", "") != "" else "old rulers"})
 
 
@@ -358,6 +365,8 @@ static func lines(state: GameState, country: Country, scope: Dictionary, effects
 			"end_custom":
 				result.append_array(CustomMechanic.ending_lines(state, country, scope.who.custom))
 				result.append_array(lines(state, country, scope, [{"type": "estates", "estates": [CustomMechanic.about(state, scope.who.custom).estate], "points": effect.points}]))
+			"guide":
+				result.append(NationMechanic.side_line(state, state.countries[scope.nation] if effect.side == "new" else country))
 			"quarrel":
 				result.append_array(SettlingMechanic.answer_lines(state, country, state.provinces[scope.province], effect.answer))
 	return result
