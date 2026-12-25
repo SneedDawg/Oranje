@@ -89,7 +89,7 @@ static func rule(state: GameState, country: Country, ruler: Dictionary) -> void:
 	for scope in listed(state, country):
 		var taste: Dictionary = state.decisions[scope.id].get("ruler", {})
 		if taste.has("chance"):   ## Something it does when it can well afford it, sooner or later.
-			if state.rng.randf() < taste.chance * ruler.listens and country.treasury >= taste.spare * EffectMechanic.cost_of(state, country, scope, state.decisions[scope.id].effects) and problem_with(state, country, scope) == "":
+			if state.rng.randf() < taste.chance * ruler.get("reforms", ruler.listens) and country.treasury >= taste.spare * EffectMechanic.cost_of(state, country, scope, state.decisions[scope.id].effects) and problem_with(state, country, scope) == "":
 				take(state, country, scope)
 				return
 			continue

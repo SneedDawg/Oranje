@@ -698,281 +698,281 @@
       "name": "Veshkar", "number": 154, "km2": 23403, "area": "veshkar", "ground": "jungle", "owner": "vesh", "center": [1108, 1270],
       "description": "Jungle", "worth": "Rich", "known_for": ["grain", "harbour"], "town_works": 1, "fertility": 1.2, "granary": 1,
       "neighbours": ["supur", "orimira", "madedor", "belrogar"],
-      "slots": {"fishery": 1, "grain_farm": 29, "forest": 1, "salt_pan": 4, "bar_iron_works": 4, "cloth_works": 9, "gunpowder_works": 1, "rum_works": 3, "sugar_works": 2, "fuel_works": 1},
-      "pops": [{"culture": "veshari", "farmers": 20, "labourers": 29, "artisans": 12, "merchants": 4, "gentry": 6, "clerisy": 2}]
+      "slots": {"fishery": 1, "grain_farm": 29, "forest": 1, "salt_pan": 6, "bar_iron_works": 6, "cloth_works": 14, "gunpowder_works": 2, "rum_works": 5, "sugar_works": 3, "fuel_works": 2},
+      "pops": [{"culture": "veshari", "farmers": 22, "labourers": 48, "artisans": 17, "merchants": 6, "gentry": 10, "clerisy": 3}]
     },
     "supur": {
       "name": "Supur", "number": 539, "km2": 22133, "area": "veshkar", "ground": "marsh", "owner": "vesh", "center": [1141, 1255],
       "description": "Marsh", "worth": "Fair", "known_for": [], "fertility": 1.17,
       "neighbours": ["veshkar", "huacay", "orimira"],
-      "slots": {"grain_farm": 7, "forest": 1, "salt_pan": 1, "peat_bog": 2},
-      "pops": [{"culture": "veshari", "farmers": 5, "labourers": 2, "artisans": 1}]
+      "slots": {"grain_farm": 7, "forest": 1, "salt_pan": 2, "peat_bog": 2},
+      "pops": [{"culture": "veshari", "farmers": 5, "labourers": 3, "artisans": 1}]
     },
     "orimira": {
       "name": "Orimira", "number": 540, "km2": 23784, "area": "veshkar", "ground": "marsh", "owner": "vesh", "center": [1151, 1286],
       "description": "Marsh", "worth": "Good", "known_for": ["grain"], "fertility": 1.17,
       "neighbours": ["veshkar", "huacay", "supur", "madedor", "belvemira", "sashapur"],
       "slots": {"grain_farm": 10, "forest": 1, "peat_bog": 1},
-      "pops": [{"culture": "veshari", "farmers": 7, "artisans": 1}]
+      "pops": [{"culture": "veshari", "farmers": 8, "artisans": 1}]
     },
     "madedor": {
       "name": "Madedor", "number": 541, "km2": 15256, "area": "veshkar", "ground": "jungle", "owner": "vesh", "center": [1125, 1297],
       "description": "Jungle", "worth": "Good", "known_for": ["grain"], "fertility": 1.18,
       "neighbours": ["veshkar", "orimira", "belrogar", "belvemira"],
       "slots": {"grain_farm": 13, "forest": 2},
-      "pops": [{"culture": "veshari", "farmers": 9, "artisans": 1, "gentry": 1}]
+      "pops": [{"culture": "veshari", "farmers": 14, "artisans": 1, "gentry": 1}]
     },
     "belrogar": {
       "name": "Belrogar", "number": 542, "km2": 16716, "area": "veshkar", "ground": "grassland", "owner": "vesh", "center": [1104, 1312],
       "description": "Grassland", "worth": "Good", "known_for": ["grain"], "fertility": 1.23,
       "neighbours": ["veshkar", "vamira", "madedor", "belvemira"],
-      "slots": {"grain_farm": 17, "forest": 1, "salt_pan": 1},
-      "pops": [{"culture": "veshari", "farmers": 11, "labourers": 1, "artisans": 1, "gentry": 1}]
+      "slots": {"grain_farm": 17, "forest": 1, "salt_pan": 2},
+      "pops": [{"culture": "veshari", "farmers": 15, "labourers": 2, "artisans": 1, "gentry": 1}]
     },
     "belvemira": {
       "name": "Belvemira", "number": 543, "km2": 22281, "area": "veshkar", "ground": "jungle", "owner": "vesh", "center": [1133, 1323],
       "description": "Jungle", "worth": "Good", "known_for": ["grain"], "fertility": 1.18,
       "neighbours": ["vamira", "nerador", "orimira", "madedor", "belrogar", "sashapur"],
       "slots": {"grain_farm": 19, "forest": 3},
-      "pops": [{"culture": "veshari", "farmers": 13, "artisans": 1, "merchants": 1, "gentry": 1}]
+      "pops": [{"culture": "veshari", "farmers": 20, "artisans": 1, "merchants": 1, "gentry": 1}]
     },
     "vesharat": {
       "name": "Vesharat", "number": 6, "km2": 20504, "area": "vesharat", "ground": "grassland", "owner": "vesh", "center": [1089, 1367],
       "description": "Grassland", "worth": "Good", "known_for": ["grain", "sugar_cane"], "fertility": 1.02,
       "neighbours": ["tamavesh", "lunaath", "vamira", "mavekar", "daropur", "jasari"],
       "slots": {"grain_farm": 7, "cane_field": 4, "saltpetre_pit": 4},
-      "pops": [{"culture": "veshari", "farmers": 8, "labourers": 3, "artisans": 2, "merchants": 1, "gentry": 1, "clerisy": 1}]
+      "pops": [{"culture": "veshari", "farmers": 14, "labourers": 5, "artisans": 3, "merchants": 1, "gentry": 1, "clerisy": 1}]
     },
     "lunaath": {
       "name": "Lunaath", "number": 263, "km2": 26894, "area": "vesharat", "ground": "grassland", "owner": "vesh", "center": [1058, 1338],
       "description": "Grassland", "worth": "Good", "known_for": ["grain", "sugar_cane"], "fertility": 1.04,
       "neighbours": ["vesharat", "marivesh", "vamira", "mavekar"],
       "slots": {"fishery": 1, "grain_farm": 7, "cane_field": 4},
-      "pops": [{"culture": "veshari", "farmers": 8, "labourers": 1, "artisans": 1, "gentry": 1}]
+      "pops": [{"culture": "veshari", "farmers": 14, "labourers": 2, "artisans": 1, "gentry": 1}]
     },
     "vamira": {
       "name": "Vamira", "number": 264, "km2": 23488, "area": "vesharat", "ground": "grassland", "owner": "vesh", "center": [1093, 1338],
       "description": "Grassland", "worth": "Good", "known_for": ["grain", "sugar_cane"], "fertility": 1.04,
       "neighbours": ["vesharat", "lunaath", "nerador", "jasari", "belrogar", "belvemira"],
       "slots": {"grain_farm": 7, "cane_field": 3},
-      "pops": [{"culture": "veshari", "farmers": 7}]
+      "pops": [{"culture": "veshari", "farmers": 12}]
     },
     "mavekar": {
       "name": "Mavekar", "number": 265, "km2": 20694, "area": "vesharat", "ground": "grassland", "owner": "vesh", "center": [1048, 1363],
       "description": "Grassland", "worth": "Good", "known_for": ["grain", "sugar_cane"], "fertility": 1.04,
       "neighbours": ["vesharat", "marivesh", "lunaath", "varovesh", "haralun"],
       "slots": {"grain_farm": 6, "cane_field": 3},
-      "pops": [{"culture": "veshari", "farmers": 6}]
+      "pops": [{"culture": "veshari", "farmers": 10}]
     },
     "varovesh": {
       "name": "Varovesh", "number": 266, "km2": 16568, "area": "vesharat", "ground": "grassland", "owner": "vesh", "center": [1056, 1388],
       "description": "Grassland", "worth": "Good", "known_for": ["grain", "sugar_cane"], "fertility": 1.04,
       "neighbours": ["mavekar", "daropur", "haralun", "sathevel"],
       "slots": {"grain_farm": 5, "cane_field": 2},
-      "pops": [{"culture": "veshari", "farmers": 5}]
+      "pops": [{"culture": "veshari", "farmers": 9}]
     },
     "daropur": {
       "name": "Daropur", "number": 267, "km2": 20568, "area": "vesharat", "ground": "steppe", "owner": "vesh", "center": [1081, 1401],
       "description": "Steppe", "worth": "Good", "known_for": ["grain", "sugar_cane"], "fertility": 0.89,
       "neighbours": ["vesharat", "tamavesh", "varovesh", "sathevel", "sarimira"],
       "slots": {"grain_farm": 4, "cane_field": 2},
-      "pops": [{"culture": "veshari", "farmers": 4}]
+      "pops": [{"culture": "veshari", "farmers": 7}]
     },
     "andravesh": {
       "name": "Andravesh", "number": 21, "km2": 16378, "area": "andravesh", "ground": "jungle", "owner": "vesh", "center": [1198, 1412],
       "description": "Jungle", "worth": "Rich", "known_for": ["grain", "indigo"], "fertility": 1.13,
       "neighbours": ["carimarca", "varora", "sashavesh", "quicu"],
       "slots": {"grain_farm": 9, "indigo_field": 2},
-      "pops": [{"culture": "veshari", "farmers": 8, "artisans": 2, "merchants": 1, "gentry": 1}]
+      "pops": [{"culture": "veshari", "farmers": 14, "artisans": 3, "merchants": 1, "gentry": 1}]
     },
     "varora": {
       "name": "Varora", "number": 290, "km2": 30238, "area": "andravesh", "ground": "jungle", "owner": "vesh", "center": [1176, 1391],
       "description": "Jungle", "worth": "Good", "known_for": ["grain", "indigo"], "fertility": 1.13,
       "neighbours": ["andravesh", "suravel", "sashavesh", "danashan", "nisari", "antacu"],
       "slots": {"grain_farm": 16, "indigo_field": 4},
-      "pops": [{"culture": "veshari", "farmers": 14, "artisans": 1}]
+      "pops": [{"culture": "veshari", "farmers": 24, "artisans": 1}]
     },
     "sashavesh": {
       "name": "Sashavesh", "number": 291, "km2": 23953, "area": "andravesh", "ground": "jungle", "owner": "vesh", "center": [1178, 1427],
       "description": "Jungle", "worth": "Good", "known_for": ["grain", "indigo"], "fertility": 1.13,
       "neighbours": ["carimarca", "andravesh", "karavesh", "varora", "nisari"],
       "slots": {"grain_farm": 10, "indigo_field": 2},
-      "pops": [{"culture": "veshari", "farmers": 8}]
+      "pops": [{"culture": "veshari", "farmers": 14}]
     },
     "tamavesh": {
       "name": "Tamavesh", "number": 42, "km2": 25963, "area": "tamavesh", "ground": "grassland", "owner": "vesh", "center": [1108, 1404],
       "description": "Grassland", "worth": "Rich", "known_for": ["grain", "fiber"], "fertility": 1.2,
       "neighbours": ["vesharat", "daropur", "jasari", "danashan", "nisari", "damira", "sarimira"],
-      "slots": {"grain_farm": 8, "pasture": 2, "bar_iron_works": 1, "cloth_works": 4, "rum_works": 1, "fiber_field": 1},
-      "pops": [{"culture": "veshari", "farmers": 7, "labourers": 6, "artisans": 2, "merchants": 1, "gentry": 1, "clerisy": 1}]
+      "slots": {"grain_farm": 8, "pasture": 2, "bar_iron_works": 2, "cloth_works": 6, "rum_works": 2, "fiber_field": 1},
+      "pops": [{"culture": "veshari", "farmers": 12, "labourers": 10, "artisans": 3, "merchants": 1, "gentry": 1, "clerisy": 1}]
     },
     "nerador": {
       "name": "Nerador", "number": 329, "km2": 20123, "area": "tamavesh", "ground": "grassland", "owner": "vesh", "center": [1135, 1354],
       "description": "Grassland", "worth": "Good", "known_for": ["grain", "fiber"], "fertility": 1.24,
       "neighbours": ["vamira", "jasari", "danashan", "belvemira", "sashapur"],
       "slots": {"grain_farm": 8, "pasture": 2, "fiber_field": 1},
-      "pops": [{"culture": "veshari", "farmers": 7}]
+      "pops": [{"culture": "veshari", "farmers": 12}]
     },
     "jasari": {
       "name": "Jasari", "number": 330, "km2": 13225, "area": "tamavesh", "ground": "steppe", "owner": "vesh", "center": [1115, 1371],
       "description": "Steppe", "worth": "Good", "known_for": ["fiber"], "fertility": 1.09,
       "neighbours": ["vesharat", "tamavesh", "vamira", "nerador", "danashan"],
       "slots": {"grain_farm": 3, "pasture": 1, "fiber_field": 1},
-      "pops": [{"culture": "veshari", "farmers": 3}]
+      "pops": [{"culture": "veshari", "farmers": 5}]
     },
     "danashan": {
       "name": "Danashan", "number": 331, "km2": 28481, "area": "tamavesh", "ground": "grassland", "owner": "vesh", "center": [1143, 1385],
       "description": "Grassland", "worth": "Good", "known_for": ["grain", "fiber"], "fertility": 1.24,
       "neighbours": ["tamavesh", "suravel", "varora", "nerador", "jasari", "nisari", "sashapur"],
       "slots": {"grain_farm": 13, "pasture": 4, "fiber_field": 2},
-      "pops": [{"culture": "veshari", "farmers": 12, "artisans": 1, "gentry": 1}]
+      "pops": [{"culture": "veshari", "farmers": 21, "artisans": 1, "gentry": 1}]
     },
     "nisari": {
       "name": "Nisari", "number": 332, "km2": 18113, "area": "tamavesh", "ground": "jungle", "owner": "vesh", "center": [1139, 1420],
       "description": "Jungle", "worth": "Good", "known_for": ["grain", "fiber"], "fertility": 1.19,
       "neighbours": ["tamavesh", "karavesh", "varora", "sashavesh", "danashan", "damira"],
       "slots": {"grain_farm": 8, "pasture": 2, "fiber_field": 1},
-      "pops": [{"culture": "veshari", "farmers": 7}]
+      "pops": [{"culture": "veshari", "farmers": 12}]
     },
     "damira": {
       "name": "Damira", "number": 333, "km2": 20462, "area": "tamavesh", "ground": "grassland", "owner": "vesh", "center": [1112, 1436],
       "description": "Grassland", "worth": "Good", "known_for": ["grain", "fiber"], "fertility": 1.24,
       "neighbours": ["tamavesh", "karavesh", "nisari", "sarimira", "maramira"],
       "slots": {"grain_farm": 9, "pasture": 3, "fiber_field": 2},
-      "pops": [{"culture": "veshari", "farmers": 8, "artisans": 1}]
+      "pops": [{"culture": "veshari", "farmers": 14, "artisans": 1}]
     },
     "orivane": {
       "name": "Orivane", "number": 152, "km2": 21626, "area": "orivane", "ground": "jungle", "owner": "vesh", "center": [995, 1405],
       "description": "Jungle", "worth": "Rich", "known_for": ["grain", "cotton"], "fertility": 1.15,
       "neighbours": ["vedor", "javel", "ragar", "haralun", "darashan"],
       "slots": {"grain_farm": 11, "cotton_field": 2},
-      "pops": [{"culture": "veshari", "farmers": 7, "artisans": 2, "merchants": 1, "gentry": 2}]
+      "pops": [{"culture": "veshari", "farmers": 12, "artisans": 3, "merchants": 1, "gentry": 3}]
     },
     "ragar": {
       "name": "Ragar", "number": 533, "km2": 23657, "area": "orivane", "ground": "jungle", "owner": "vesh", "center": [999, 1376],
       "description": "Jungle", "worth": "Good", "known_for": ["grain", "cotton"], "fertility": 1.14,
       "neighbours": ["orivane", "marivesh", "javel", "origar", "haralun", "rador"],
       "slots": {"grain_farm": 10, "cotton_field": 2},
-      "pops": [{"culture": "veshari", "farmers": 7}]
+      "pops": [{"culture": "veshari", "farmers": 12}]
     },
     "haralun": {
       "name": "Haralun", "number": 534, "km2": 26238, "area": "orivane", "ground": "grassland", "owner": "vesh", "center": [1025, 1394],
       "description": "Grassland", "worth": "Good", "known_for": ["grain", "cotton"], "fertility": 1.19,
       "neighbours": ["orivane", "marivesh", "mavekar", "varovesh", "ragar", "darashan", "sathevel"],
       "slots": {"grain_farm": 10, "cotton_field": 2},
-      "pops": [{"culture": "veshari", "farmers": 7, "artisans": 1}]
+      "pops": [{"culture": "veshari", "farmers": 12, "artisans": 1}]
     },
     "darashan": {
       "name": "Darashan", "number": 535, "km2": 22726, "area": "orivane", "ground": "jungle", "owner": "vesh", "center": [1004, 1436],
       "description": "Jungle", "worth": "Good", "known_for": ["grain", "cotton"], "fertility": 1.14,
       "neighbours": ["vedor", "orivane", "haralun", "sathevel", "vedevel"],
       "slots": {"grain_farm": 10, "cotton_field": 2},
-      "pops": [{"culture": "veshari", "farmers": 7}]
+      "pops": [{"culture": "veshari", "farmers": 12}]
     },
     "suravel": {
       "name": "Suravel", "number": 171, "km2": 31613, "area": "suravel", "ground": "jungle", "owner": "vesh", "center": [1185, 1356],
       "description": "Jungle", "worth": "Rich", "known_for": ["grain"], "fertility": 1.19,
       "neighbours": ["varora", "danashan", "antacu", "dalun", "sashapur", "sarivel"],
       "slots": {"grain_farm": 17, "forest": 2},
-      "pops": [{"culture": "veshari", "farmers": 11, "labourers": 5, "artisans": 3, "merchants": 1, "gentry": 2}]
+      "pops": [{"culture": "veshari", "farmers": 19, "labourers": 8, "artisans": 4, "merchants": 1, "gentry": 3}]
     },
     "dalun": {
       "name": "Dalun", "number": 585, "km2": 23488, "area": "suravel", "ground": "jungle", "owner": "vesh", "center": [1193, 1315],
       "description": "Jungle", "worth": "Good", "known_for": ["grain"], "fertility": 1.18,
       "neighbours": ["urupampa", "suravel", "quipari", "sashapur", "sarivel"],
       "slots": {"grain_farm": 10, "forest": 2},
-      "pops": [{"culture": "veshari", "farmers": 7, "labourers": 1}]
+      "pops": [{"culture": "veshari", "farmers": 12, "labourers": 2}]
     },
     "sashapur": {
       "name": "Sashapur", "number": 586, "km2": 26302, "area": "suravel", "ground": "jungle", "owner": "vesh", "center": [1162, 1329],
       "description": "Jungle", "worth": "Good", "known_for": ["grain"], "fertility": 1.18,
       "neighbours": ["suravel", "nerador", "danashan", "orimira", "belvemira", "dalun"],
       "slots": {"grain_farm": 10, "forest": 2},
-      "pops": [{"culture": "veshari", "farmers": 7}]
+      "pops": [{"culture": "veshari", "farmers": 12}]
     },
     "sarivel": {
       "name": "Sarivel", "number": 587, "km2": 12294, "area": "suravel", "ground": "grassland", "owner": "vesh", "center": [1205, 1340],
       "description": "Grassland", "worth": "Fair", "known_for": [], "fertility": 1.23,
       "neighbours": ["urucay", "suravel", "antacu", "dalun"],
       "slots": {"grain_farm": 5},
-      "pops": [{"culture": "veshari", "farmers": 3}]
+      "pops": [{"culture": "veshari", "farmers": 5}]
     },
     "ferravesh": {
       "name": "Ferravesh", "number": 182, "km2": 19679, "area": "ferravesh", "ground": "grassland", "owner": "vesh", "center": [1047, 1458],
       "description": "Grassland", "worth": "Rich", "known_for": ["grain"], "fertility": 1.2,
       "neighbours": ["sathevel", "vedevel", "nedevesh", "sudevane"],
-      "slots": {"grain_farm": 9, "pasture": 2, "salt_pan": 4, "bar_iron_works": 2, "cloth_works": 4, "gunpowder_works": 1, "rum_works": 1, "sugar_works": 1},
-      "pops": [{"culture": "veshari", "farmers": 8, "labourers": 12, "artisans": 3, "merchants": 1, "gentry": 1, "clerisy": 1}]
+      "slots": {"grain_farm": 9, "pasture": 2, "salt_pan": 6, "bar_iron_works": 3, "cloth_works": 6, "gunpowder_works": 2, "rum_works": 2, "sugar_works": 2},
+      "pops": [{"culture": "veshari", "farmers": 14, "labourers": 20, "artisans": 4, "merchants": 1, "gentry": 1, "clerisy": 1}]
     },
     "sathevel": {
       "name": "Sathevel", "number": 609, "km2": 30830, "area": "ferravesh", "ground": "steppe", "owner": "vesh", "center": [1054, 1422],
       "description": "Steppe", "worth": "Rich", "known_for": ["grain", "iron_ore"], "fertility": 1.14,
       "neighbours": ["ferravesh", "varovesh", "daropur", "haralun", "darashan", "sarimira", "vedevel"],
       "slots": {"grain_farm": 8, "pasture": 2, "iron_mine": 1},
-      "pops": [{"culture": "veshari", "farmers": 7, "labourers": 1}]
+      "pops": [{"culture": "veshari", "farmers": 12, "labourers": 2}]
     },
     "sarimira": {
       "name": "Sarimira", "number": 610, "km2": 19044, "area": "ferravesh", "ground": "grassland", "owner": "vesh", "center": [1088, 1445],
       "description": "Grassland", "worth": "Rich", "known_for": ["grain", "iron_ore"], "fertility": 1.29,
       "neighbours": ["tamavesh", "damilun", "daropur", "damira", "sathevel", "nedevesh"],
       "slots": {"grain_farm": 10, "pasture": 2, "iron_mine": 1},
-      "pops": [{"culture": "veshari", "farmers": 8, "labourers": 1, "artisans": 1}]
+      "pops": [{"culture": "veshari", "farmers": 14, "labourers": 2, "artisans": 1}]
     },
     "vedevel": {
       "name": "Vedevel", "number": 611, "km2": 26133, "area": "ferravesh", "ground": "grassland", "owner": "vesh", "center": [1018, 1462],
       "description": "Grassland", "worth": "Rich", "known_for": ["grain", "iron_ore"], "fertility": 1.29,
       "neighbours": ["tyrador", "ferravesh", "darashan", "sathevel", "sudevane"],
       "slots": {"grain_farm": 10, "pasture": 3, "iron_mine": 1},
-      "pops": [{"culture": "veshari", "farmers": 9, "labourers": 1, "artisans": 1, "merchants": 1, "gentry": 1}]
+      "pops": [{"culture": "veshari", "farmers": 16, "labourers": 2, "artisans": 1, "merchants": 1, "gentry": 1}]
     },
     "nedevesh": {
       "name": "Nedevesh", "number": 612, "km2": 25223, "area": "ferravesh", "ground": "steppe", "owner": "vesh", "center": [1072, 1469],
       "description": "Steppe", "worth": "Rich", "known_for": ["grain", "iron_ore"], "fertility": 1.14,
       "neighbours": ["damilun", "ferravesh", "malador", "sarimira", "sudevane", "dador"],
       "slots": {"grain_farm": 9, "pasture": 2, "iron_mine": 1},
-      "pops": [{"culture": "veshari", "farmers": 8, "labourers": 1}]
+      "pops": [{"culture": "veshari", "farmers": 14, "labourers": 2}]
     },
     "sudevane": {
       "name": "Sudevane", "number": 613, "km2": 24292, "area": "ferravesh", "ground": "hills", "owner": "vesh", "center": [1033, 1489],
       "description": "Hills", "worth": "Rich", "known_for": ["grain", "iron_ore", "coal"], "fertility": 1.17,
       "neighbours": ["rashasari", "tyrador", "ferravesh", "vedevel", "nedevesh", "dador"],
       "slots": {"grain_farm": 6, "pasture": 2, "iron_mine": 3, "coal_mine": 1},
-      "pops": [{"culture": "veshari", "farmers": 6, "labourers": 2}]
+      "pops": [{"culture": "veshari", "farmers": 10, "labourers": 3}]
     },
     "dador": {
       "name": "Dador", "number": 614, "km2": 17055, "area": "ferravesh", "ground": "hills", "owner": "vesh", "center": [1054, 1508],
       "description": "Hills", "worth": "Good", "known_for": ["iron_ore"], "fertility": 1.17,
       "neighbours": ["rashasari", "malador", "sumipur", "nedevesh", "sudevane"],
       "slots": {"grain_farm": 4, "pasture": 1, "iron_mine": 2},
-      "pops": [{"culture": "veshari", "farmers": 3, "labourers": 2}]
+      "pops": [{"culture": "veshari", "farmers": 5, "labourers": 3}]
     },
     "marivesh": {
       "name": "Marivesh", "number": 195, "km2": 27000, "area": "marivesh", "ground": "grassland", "owner": "vesh", "center": [1021, 1333],
       "description": "Grassland", "worth": "Rich", "known_for": ["grain", "harbour"], "fertility": 1.1,
       "neighbours": ["lunaath", "mavekar", "ragar", "haralun", "kamigar", "janavesh", "rador"],
       "slots": {"fishery": 1, "grain_farm": 6, "cotton_field": 2, "peat_bog": 2},
-      "pops": [{"culture": "veshari", "farmers": 4, "artisans": 2, "merchants": 1, "gentry": 1}]
+      "pops": [{"culture": "veshari", "farmers": 7, "artisans": 3, "merchants": 1, "gentry": 1}]
     },
     "kamigar": {
       "name": "Kamigar", "number": 636, "km2": 25815, "area": "marivesh", "ground": "grassland", "owner": "vesh", "center": [1000, 1296],
       "description": "Grassland", "worth": "Good", "known_for": ["grain"], "fertility": 1.11,
       "neighbours": ["marivesh", "lumira", "janavesh"],
       "slots": {"grain_farm": 10, "cotton_field": 3, "peat_bog": 1},
-      "pops": [{"culture": "veshari", "farmers": 7}]
+      "pops": [{"culture": "veshari", "farmers": 12}]
     },
     "janavesh": {
       "name": "Janavesh", "number": 637, "km2": 23953, "area": "marivesh", "ground": "grassland", "owner": "vesh", "center": [988, 1322],
       "description": "Grassland", "worth": "Good", "known_for": ["grain"], "fertility": 1.11,
       "neighbours": ["marivesh", "tyvepur", "origar", "kamigar", "rador"],
       "slots": {"grain_farm": 12, "cotton_field": 3},
-      "pops": [{"culture": "veshari", "farmers": 8, "artisans": 1, "gentry": 1}]
+      "pops": [{"culture": "veshari", "farmers": 14, "artisans": 1, "gentry": 1}]
     },
     "rador": {
       "name": "Rador", "number": 638, "km2": 15002, "area": "marivesh", "ground": "grassland", "owner": "vesh", "center": [995, 1349],
       "description": "Grassland", "worth": "Good", "known_for": ["grain"], "fertility": 1.11,
       "neighbours": ["marivesh", "origar", "ragar", "janavesh"],
       "slots": {"grain_farm": 8, "cotton_field": 2},
-      "pops": [{"culture": "veshari", "farmers": 5}]
+      "pops": [{"culture": "veshari", "farmers": 9}]
     },
     "ikarra_fires": {
       "name": "Ikarra Fires", "number": 103, "km2": 29941, "area": "ikarra_fires", "ground": "pine_forest", "owner": "ikarra", "center": [1063, 721],

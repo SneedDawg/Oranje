@@ -386,7 +386,7 @@ static func _teach_institution(state: GameState, country: Country, tech: String)
 			best = area
 	if best != "":
 		var held: Dictionary = state.held.get_or_add(best, {})
-		held[entry.institution] = minf(1.0, held.get(entry.institution, 0.0) + entry.masters.institution_yearly / 12.0)
+		held[entry.institution] = minf(1.0, held.get(entry.institution, 0.0) + entry.masters.institution_yearly * country.effect("institutions") / 12.0)
 
 
 # --- Computer-run nations ---
