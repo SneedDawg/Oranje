@@ -556,12 +556,13 @@ To add an event, copy one in `events.json`. The help lines at the top name every
 
 Some countries keep customs from before the modern age. Each is one handicap that one estate likes. `customs.json` describes them, and `customs` in `countries.json` says who has which, so any country can be given any of them.
 
-- **Lords' levies** (Vesh): soldiers fight 20% weaker.
+- **Closed quays** (Vesh): institutions pass on 90% slower, and foreign shipwrights teach Naval Thought 90% slower.
+- **Lords' levies** (Vesh): soldiers fight 25% weaker.
 - **Common fields** (Vesh): people clear land 20% slower.
 - **Separate cities** (Tolume): control fades over half the distance.
 - **Hereditary trades** (Sahvar): people change class 50% slower.
 
-The decision to end a custom is in the State tab. It costs 0.4 coins for each free person and angers the estate that likes it. Ten years must pass before the next one. Computer rulers end theirs too, sooner if they are rich and listen to their people. The rules are in `simulation/mechanics/customs.gd`.
+The decision to end a custom is in the State tab. It costs 0.4 coins for each free person and angers the estate that likes it. Ten years must pass before the next one. Computer rulers end theirs too, sooner if they are rich and listen to their people. `reforms` in `rulers.json` replaces `listens` here, and Vesh has a very low one. The rules are in `simulation/mechanics/customs.gd`.
 
 ### The standing of peoples
 

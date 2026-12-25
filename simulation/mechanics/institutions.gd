@@ -329,7 +329,7 @@ static func _pace(state: GameState, country: Country, area: String) -> float:
 	var pace: Dictionary = rules(state).pace
 	if country == null:
 		return 1.0 + pace.tribal
-	var result := LawEffectMechanic.spread(state, country)
+	var result := LawEffectMechanic.spread(state, country) * country.effect("institutions")
 	if country.society == "tribal":
 		result *= 1.0 + pace.tribal
 	return result * (1.0 + pace.clerisy * (2.0 * minf(1.0, measure(state, area, "posts") / pace.clerisy_full) - 1.0))

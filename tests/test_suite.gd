@@ -4619,7 +4619,8 @@ func test_a_decision_goes_to_the_assembly_where_there_is_one() -> void:
 func test_old_customs_hold_a_country_back_until_they_end() -> void:
 	var state := _whole_world()
 	var vesh: Country = state.countries.vesh
-	_close(vesh.effect("fights"), 0.8, "lords' levies")
+	_close(vesh.effect("fights"), 0.75, "lords' levies")
+	_close(vesh.effect("institutions"), 0.1, "closed quays")
 	_close(state.countries.merrow.effect("fights"), 1.0, "no custom")
 	vesh.treasury = 100000.0
 	var pleased: float = vesh.estates.gentry.satisfaction
@@ -4627,7 +4628,7 @@ func test_old_customs_hold_a_country_back_until_they_end() -> void:
 		_check(not DecisionMechanic.effect_lines(state, vesh, scope).is_empty(), "%s says nothing" % scope.id)
 	_check(Commands.take_decision(state, "vesh", "end_custom", "lords_levies") == "", "it could not be ended")
 	_close(vesh.effect("fights"), 1.0, "after it ended")
-	_check(vesh.customs == ["common_fields"] and vesh.treasury < 100000.0 and vesh.estates.gentry.satisfaction < pleased, "it cost nothing")
+	_check(vesh.customs == ["closed_quays", "common_fields"] and vesh.treasury < 100000.0 and vesh.estates.gentry.satisfaction < pleased, "it cost nothing")
 	_check(Commands.take_decision(state, "vesh", "end_custom", "common_fields") != "", "two ended at once")
 	vesh.custom_ended -= 120
 	_check(Commands.take_decision(state, "vesh", "end_custom", "common_fields") == "", "it could not be ended ten years later")

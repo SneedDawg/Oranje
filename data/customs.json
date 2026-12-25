@@ -5,7 +5,7 @@
     "lords_levies": {
       "name": "Lords' levies",
       "estate": "gentry",
-      "effects": {"fights": -0.2},
+      "effects": {"fights": -0.25},
       "about": "Each lord brings his own men to war, armed and drilled as he sees fit.",
       "ended": "{country} has ended the lords' levies. Its soldiers now train under one command."
     },
@@ -15,6 +15,13 @@
       "effects": {"clearing": -0.2},
       "about": "The village decides together what is ploughed, and when.",
       "ended": "{country} has ended the common fields. Families now clear land as they choose."
+    },
+    "closed_quays": {
+      "name": "Closed quays",
+      "estate": "clerisy",
+      "effects": {"institutions": -0.9},
+      "about": "Foreigners may trade on the quays and go no further. The keepers of the songs decide what is worth learning from them.",
+      "ended": "{country} has opened the quays. Its people may now learn from foreigners as they please."
     },
     "separate_cities": {
       "name": "Separate cities",
@@ -36,6 +43,7 @@
     "fights": "the fighting strength of soldiers",
     "clearing": "the speed at which people clear land",
     "control_reach": "the distance over which control fades",
-    "change_class": "the speed at which people change class"
+    "change_class": "the speed at which people change class",
+    "institutions": "the speed at which institutions pass on"
   }
 }
