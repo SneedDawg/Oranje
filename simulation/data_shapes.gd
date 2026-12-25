@@ -126,7 +126,7 @@ const LISTS := {
 }
 
 ## What the interface can play a sound for. Each stands in sounds.json, and is named in the ui files where it plays.
-const SOUND_ACTIONS := ["click", "map", "open", "close", "confirm", "march", "build_start", "refused", "news"]
+const SOUND_ACTIONS := ["click", "map", "open", "close", "confirm", "march", "build_start", "battle", "refused", "news"]
 
 const RULES := "res://simulation/rule_shapes.json"
 ## Files with single settings. The value names the parts to leave alone, because they are lists of entries.
