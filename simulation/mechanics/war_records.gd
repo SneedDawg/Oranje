@@ -164,6 +164,7 @@ static func note_siege(state: GameState, war: Dictionary, province: Province, by
 static func note_fall(state: GameState, war: Dictionary, province: Province, holder: String, men: float, stormed: bool) -> void:
 	## A fort has given up. After a storm the assault tells the story, and the siege is left out.
 	var record := of(state, war)
+	state.countries[holder].fallen += men
 	lose(state, holder, "captured", men, war)
 	if stormed:
 		record.sieges.erase(province.id)
@@ -209,6 +210,8 @@ static func lose(state: GameState, country: String, cause: String, people: float
 
 static func lose_to(state: GameState, country: String, enemy: String, cause: String, people: float) -> void:
 	## Losses in a fight. Those against rebels belong to no war.
+	if state.countries.has(country):
+		state.countries[country].fallen += people
 	var war := WarMechanic.between(state, country, enemy)
 	if not war.is_empty():
 		lose(state, country, cause, people, war)

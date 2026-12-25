@@ -6,6 +6,7 @@ extends RefCounted
 ##
 ## Together they are a party, a Dictionary made afresh whenever it is needed: {revolts, provinces, lead, scale}. lead is
 ## the revolt with the most people behind it, and its demand speaks for all. The clock is kept in Revolt.since.
+## It runs out sooner when they hold much of a nation that war has worn down: see haste.
 ## Revolts of enslaved people stay outside: see RevoltMechanic._win.
 
 const SCALES := ["local", "regional", "overthrow"]
@@ -13,6 +14,7 @@ const SCALES := ["local", "regional", "overthrow"]
 
 static func run(state: GameState) -> void:
 	for country: Country in state.countries.values():
+		country.fallen *= 1.0 - state.revolt_rules.sooner.fallen_fades
 		for party in parties(state, country):
 			_weigh(state, country, party)
 
@@ -123,14 +125,64 @@ static func _scale(state: GameState, country: Country, party: Dictionary) -> Str
 
 # --- The clock ---
 
+static func months_in_calm(state: GameState, party: Dictionary, scale: String) -> int:
+	## What a state at peace gets. A people that wants to leave does not settle for less, but one province alone needs years.
+	return int(state.revolt_rules.scale[_months_key(party, scale)])
+
+
 static func months_needed(state: GameState, party: Dictionary, scale: String) -> int:
-	## A people that wants to leave does not settle for less, but one province alone needs years.
-	var rules: Dictionary = state.revolt_rules.scale
-	return int(rules.leaves_alone_months if scale == "local" and aim_of(party.lead) == "leave" else rules.months)
+	return roundi(lerpf(months_in_calm(state, party, scale), state.revolt_rules.sooner[_months_key(party, scale)], haste(state, party)))
+
+
+static func _months_key(party: Dictionary, scale: String) -> String:
+	return "leaves_alone_months" if scale == "local" and aim_of(party.lead) == "leave" else "months"
+
+
+static func haste(state: GameState, party: Dictionary) -> float:
+	## 0 to 1: how much sooner the state gives way, for the land they hold, its ruin by war and its fallen soldiers.
+	var rules: Dictionary = state.revolt_rules.sooner
+	var country: Country = state.countries[party.lead.country]
+	var share := share_held(country, party)
+	var weight := clampf(inverse_lerp(rules.small, rules.large, share), 0.0, 1.0)
+	if weight <= 0.0:
+		return 0.0
+	return weight * minf(1.0, rules.held_weight * minf(1.0, share / rules.held)
+		+ rules.ruined_weight * minf(1.0, ruined(country, party) / rules.ruined)
+		+ rules.fallen_weight * minf(1.0, fallen_share(state, country) / rules.fallen))
+
+
+static func ruined(country: Country, party: Dictionary) -> float:
+	## Share of the nation that is occupied or looted, or of the held provinces if that is more.
+	var all := 0.0
+	var harmed := 0.0
+	var held := 0.0
+	var held_harmed := 0.0
+	for province in country.provinces:
+		var people := province.population()
+		var harm := 1.0 if province.occupier != "" else province.looted
+		all += people
+		harmed += people * harm
+		if province in party.provinces:
+			held += people
+			held_harmed += people * harm
+	return maxf(harmed / maxf(all, 1.0), held_harmed / maxf(held, 1.0))
+
+
+static func fallen_share(state: GameState, country: Country) -> float:
+	var men := 0.0
+	for unit in state.units_of(country.id):
+		if ArmyMechanic.kind(state, unit).category == "soldiers":
+			men += unit.pop.size
+	return country.fallen / maxf(maxf(country.fallen + men, state.population_of(country.id) * state.revolt_rules.sooner.least_army), 1.0)
 
 
 static func months_left(state: GameState, party: Dictionary) -> int:
-	return maxi(0, months_needed(state, party, party.scale) - PoliticsMechanic.months(state) + int(party.lead.since.get(party.scale, PoliticsMechanic.months(state))))
+	## A time that was shortened never runs out without some months of notice.
+	var now := PoliticsMechanic.months(state)
+	var kept: int = now - int(party.lead.since.get(party.scale, now))
+	var in_calm := maxi(0, months_in_calm(state, party, party.scale) - kept)
+	var notice: int = int(state.revolt_rules.sooner.notice_months) - now + int(party.lead.told.get("soon", now))
+	return mini(in_calm, maxi(maxi(0, notice), months_needed(state, party, party.scale) - kept))
 
 
 static func _weigh(state: GameState, country: Country, party: Dictionary) -> void:
@@ -139,6 +191,29 @@ static func _weigh(state: GameState, country: Country, party: Dictionary) -> voi
 		settle(state, country, party, party.scale, true)
 	else:
 		_announce(state, country, party, before)
+		_give_notice(state, country, party)
+
+
+static func _give_notice(state: GameState, country: Country, party: Dictionary) -> void:
+	## Once, when a shortened time is about to run out.
+	var left := months_left(state, party)
+	if party.lead.told.has("soon") or left > int(state.revolt_rules.sooner.notice_months) or months_needed(state, party, party.scale) >= months_in_calm(state, party, party.scale):
+		return
+	for revolt: Revolt in party.revolts:
+		revolt.told.soon = PoliticsMechanic.months(state)
+	RevoltMechanic._tell(state, state.provinces[party.lead.province], "%s cannot hold out against the rebels in %s much longer. In %d months %s." % [
+		country.name, names_of(party), left, prize_text(state, country, party, party.scale)], "rising_spreads")
+
+
+static func haste_text(state: GameState, party: Dictionary) -> String:
+	## Why they need less time, or "".
+	var calm := months_in_calm(state, party, party.scale)
+	var needed := months_needed(state, party, party.scale)
+	if needed >= calm:
+		return ""
+	var country: Country = state.countries[party.lead.country]
+	return "Time they must hold on: -%d%%. %d->%d months. They hold %d%% of the people, %d%% of the land's people suffer occupation or looting, and %d%% of the soldiers fell lately." % [
+		roundi(100.0 * (calm - needed) / calm), calm, needed, roundi(share_held(country, party) * 100.0), roundi(ruined(country, party) * 100.0), roundi(fallen_share(state, country) * 100.0)]
 
 
 static func _join(state: GameState, party: Dictionary) -> int:
