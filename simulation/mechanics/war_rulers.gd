@@ -290,7 +290,8 @@ static func _next_ship(state: GameState, country: Country, ships: Dictionary, ru
 		return "war_boats" if ships.get("war_boats", 0) < rules.warships else ""
 	if ships.get("frigate", 0) + ships.get("steam_frigate", 0) < rules.warships:
 		return "steam_frigate" if country.techs.has(state.unit_types.steam_frigate.tech) else "frigate"
-	if country.techs.has(state.unit_types.torpedo_boat.tech) and ships.get("torpedo_boat", 0) < rules.torpedo_boats:   ## Small ports can build these.
+	if country.techs.has(state.unit_types.torpedo_boat.tech) and ships.get("torpedo_boat", 0) < rules.torpedo_boats \
+			and state.home_market(country).stock.steel >= state.unit_types.torpedo_boat.goods.steel:   ## Small ports can build these.
 		return "torpedo_boat"
 	var heavy := 0
 	for type: String in HEAVY_SHIPS:
