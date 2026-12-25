@@ -4625,3 +4625,46 @@ func test_a_failing_state_falls_apart() -> void:
 	_check(merrow.event.get("id", "") == "nation_splits", "the player is not asked")
 	_close(state.total_population(), people, "all the people")
 	print(state.countries.values().filter(func(c: Country) -> bool: return not c.founding.is_empty()).map(func(c: Country) -> String: return "%s %d" % [c.name, c.provinces.size()]))
+
+
+func test_the_household_law_trades_births_for_work() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var weaver: Pop = null
+	for province in country.provinces:
+		for pop in province.pops:
+			_check(pop.paid_work == 0.0, "a father's household starts with paid work")
+			if pop.culture == "tamrin" and pop.job != "" and pop.owner == 0 and state.jobs[pop.job].building != "land":
+				weaver = pop
+	var births := PopulationMechanic.birth_rate(state, weaver)
+	var work := WorkMechanic.output_share(state, weaver)
+	Commands.set_household_law(state, country.id, "family_trade")
+	var anger := HouseholdMechanic.militancy(state, PoliticsMechanic.context(state, country.id), weaver)
+	_check(anger.size() == 1, "nobody minds the new law")
+	for month in 120:
+		HouseholdMechanic.run_country(state, country.id)
+	_close(weaver.paid_work, 0.1, "paid work after ten years")
+	_close(PopulationMechanic.birth_rate(state, weaver) / births, 0.95, "births")
+	_close(WorkMechanic.output_share(state, weaver) / work, 1.04, "work done")
+	var causes := PopulationMechanic.birth_causes(state, weaver)
+	_close(causes.values().reduce(func(sum: float, part: float) -> float: return sum + part, 0.0), PopulationMechanic.birth_rate(state, weaver) * 12.0, "the causes of births add up")
+	country.household_since -= 12 * 30
+	_check(HouseholdMechanic.militancy(state, PoliticsMechanic.context(state, country.id), weaver).is_empty(), "the anger never fades")
+
+
+func test_women_lead_estates_for_a_reason() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var voices := EstateMechanic.voices_of(state, PoliticsMechanic.context(state, country.id))
+	var women := 0
+	for i in 400:
+		country.estates.gentry.leader = {}
+		EstateMechanic._lead(state, country, "gentry", voices.gentry)
+		var leader: Dictionary = country.estates.gentry.leader
+		if leader.woman:
+			women += 1
+			_check(HouseholdMechanic.reason_text(state, leader) != "", "no reason for %s" % leader.name)
+	_check(women > 4 and women < 50, "%d of 400 were women" % women)
+	country.estates.gentry.leader.merge({"until": state.calendar.year, "reason": "gentry_regent", "woman": true}, true)
+	EstateMechanic._lead(state, country, "gentry", {})
+	_check(not country.estates.gentry.leader.woman and not country.estates.gentry.leader.has("until"), "the regent stays")

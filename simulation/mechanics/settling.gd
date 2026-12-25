@@ -48,7 +48,7 @@ static func kind_of(state: GameState, pop: Pop) -> String:
 
 
 static func eagerness(state: GameState, pop: Pop) -> float:
-	return _way(state, pop).get("eager", 1.0)
+	return _way(state, pop).get("eager", 1.0) * HouseholdMechanic.change(state, pop, "settling")
 
 
 static func _way(state: GameState, pop: Pop) -> Dictionary:

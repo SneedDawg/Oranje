@@ -202,7 +202,7 @@ static func output_share(state: GameState, pop: Pop) -> float:
 	if SlaveryMechanic.is_owned(state, pop):
 		share *= state.jobs[pop.job].get("gang_work", 0.0) * SlaveryMechanic.law_at(state, pop).get("output", 1.0)
 		return share
-	return share * CharterMechanic.output(state, pop) * (1.0 - pop.crew_share)   ## Time spent on public works is lost to the job.
+	return share * HouseholdMechanic.hands(state, pop) * CharterMechanic.output(state, pop) * (1.0 - pop.crew_share)   ## Time spent on public works is lost to the job.
 
 
 static func workers_by_site(state: GameState, province: Province) -> Dictionary:
@@ -516,11 +516,12 @@ static func _make_home_goods(state: GameState, market: Market) -> void:
 			var goods: Dictionary = state.classes[pop.pop_class].get("home_goods", {})
 			if pop.job == "" or goods.is_empty():
 				continue
+			var share := (1.0 - pop.crew_share) * HouseholdMechanic.change(state, pop, "home_goods")
 			for good: String in goods:
-				market.made[good] += goods[good] * pop.size * (1.0 - pop.crew_share)
-				market.stock[good] += goods[good] * pop.size * (1.0 - pop.crew_share)
-			pop.income += market.cost_of(goods) * (1.0 - pop.crew_share)
-			market.note_seller(province.owner, market.cost_of(goods) * pop.size * (1.0 - pop.crew_share))
+				market.made[good] += goods[good] * pop.size * share
+				market.stock[good] += goods[good] * pop.size * share
+			pop.income += market.cost_of(goods) * share
+			market.note_seller(province.owner, market.cost_of(goods) * pop.size * share)
 
 
 static func _pay_merchants(state: GameState, country: Country) -> void:
@@ -533,7 +534,7 @@ static func _pay_merchants(state: GameState, country: Country) -> void:
 			country.note_money("Trading posts", province.post_income)
 		for pop in province.pops:
 			if pop.pop_class == "merchants":
-				pop.income += each[province.market] + province.post_income / maxf(merchants, 1.0)
+				pop.income += each[province.market] * HouseholdMechanic.hands(state, pop) + province.post_income / maxf(merchants, 1.0)
 
 
 static func _add_odd_jobs(state: GameState, country: Country) -> void:
