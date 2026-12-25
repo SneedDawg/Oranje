@@ -10,7 +10,7 @@ const PER_HOUSE := 280.0       ## People for one house.
 const WOODED := 0.7            ## How much of a province is drawn under trees when all of it is wooded.
 const CHUNK := 125.0           ## The map is drawn in squares of this size, so that only what is in view is drawn.
 const CROPS := {"grain": ["grain", "stooks"], "fiber": ["flax"], "cotton": ["cotton"], "tobacco": ["tobacco"], "indigo": ["indigo"], "sugar_cane": ["cane"]}
-const WORKS := {"iron_ore": "iron", "silver": "silver", "salt": "salt", "timber": "logs", "saltpetre": "saltpetre", "canal": "canal"}
+const WORKS := {"iron_ore": "iron", "coal": "iron", "silver": "silver", "salt": "salt", "timber": "logs", "saltpetre": "saltpetre", "canal": "canal"}
 const PLANTS := ["tree", "pine", "jungle", "palm", "reeds", "scrub", "tuft", "cactus", "bush"]   ## By their number in places.json.
 ## How the families of peoples build. Everyone else builds houses.
 const HOMES := {"woodland": ["longhouse", "wigwam"], "northern": ["wigwam", "longhouse"], "great_river": ["hut"], "southern": ["hut"], "salt_shore": ["hut"], "far_coast": ["hut"], "forest_coast": ["hut"], "high_country": ["adobe"], "clay_towns": ["adobe"], "sunrise": ["adobe", "hut"], "outer_sea": ["hut"]}

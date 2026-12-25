@@ -48,6 +48,8 @@ static func death_causes(state: GameState, pop: Pop) -> Dictionary:
 	var causes := {"Age and illness": rules.deaths_yearly * _held_back(state, pop, "deaths"), "Hunger": rules.hunger_deaths_yearly * (1.0 - pop.food)}
 	if pop.job != "" and SlaveryMechanic.is_owned(state, pop):
 		causes["Dangerous work"] = state.jobs[pop.job].get("wears_out", 0.0) * SlaveryMechanic.law_at(state, pop).get("deadly_work", 1.0)
+	if pop.warmth < 1.0 and pop.unit == 0:
+		causes["Cold"] = HeatingMechanic.deaths(state, pop)
 	if is_jobless(state, pop):
 		causes["No steady work"] = rules.jobless_deaths_yearly * HouseholdMechanic.change(state, pop, "jobless_deaths")
 	return causes
@@ -103,7 +105,7 @@ static func spread_disease(state: GameState) -> void:
 	for province: Province in state.provinces.values():
 		if province.sick_months > 0 or province.immune_months > 0:
 			continue
-		var chance: float = (rules.chance_yearly + rules.extra_chance_when_crowded * jobless_share(state, province)) / 12.0
+		var chance: float = (rules.chance_yearly + rules.extra_chance_when_crowded * jobless_share(state, province) + HeatingMechanic.outbreak_chance(state, province)) / 12.0
 		for neighbour in province.neighbours:
 			if state.provinces[neighbour].sick_months > 0:
 				chance += rules.spread_chance_monthly
