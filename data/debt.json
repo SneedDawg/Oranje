@@ -11,7 +11,7 @@
 	"western_help": "What a native nation must have embraced before the bank or the hospital of a colonizer lends to it. Its own estates lend all the same. Which nations are native is their style in countries.json.",
 	"western": {"institutions": ["print_culture", "joint_stock"]},
 	"regular_help": "The lines of the budget that lenders count as regular income.",
-	"regular": {"Taxes": 1, "Tariffs": 1, "Market dues": 1, "Rent from state land": 1, "Tribute": 1, "Company trade": 1, "Trading posts": 1, "Light dues": 1, "Gifts from the Old World": 1, "Interest received": 1},
+	"regular": {"Taxes": 1, "Tariffs": 1, "Market dues": 1, "Rent from state land": 1, "Tribute": 1, "Company trade": 1, "Trading posts": 1, "Light dues": 1, "Gifts from the Old World": 1, "Interest received": 1, "Work of enslaved people": 1},
 	"estates_help": "share: the part of its common purse that a content estate lends to its own state. Which estates lend is lends in estates.json.",
 	"estates": {"share": 0.7},
 	"banks_help": "Nations that begin with a bank, and its coins. of_all: the most it lends to one nation, as a share of all it owns. treasury: the share of its interest that goes to the state, and the rest makes the bank grow. friends_from: the standing a borrower needs when the bank lends to friends only. fails: it closes for closed_years when it loses this share of all it owns within losses_years.",

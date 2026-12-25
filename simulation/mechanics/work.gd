@@ -34,6 +34,7 @@ static func pay_country(state: GameState, id: String) -> void:
 		province.rent_due = 0.0
 	OwnersMechanic.pay_rents(state, country, rents)
 	SlaveryMechanic.settle_estates(state, country)
+	StateSlaveryMechanic.settle(state, country)
 	_pay_merchants(state, country)
 	ClerisyMechanic.pay(state, country)
 	_add_odd_jobs(state, country)
@@ -220,7 +221,7 @@ static func output_share(state: GameState, pop: Pop) -> float:
 	var share := UnrestMechanic.effort(state, pop) * WaysMechanic.farm_work(state, pop)
 	if SlaveryMechanic.is_owned(state, pop):
 		share *= state.jobs[pop.job].get("gang_work", 0.0) * SlaveryMechanic.law_at(state, pop).get("output", 1.0)
-		return share
+		return share * StateSlaveryMechanic.output(state, pop) if pop.owner == SlaveryMechanic.STATE else share
 	return share * HouseholdMechanic.hands(state, pop) * CharterMechanic.output(state, pop) * (1.0 - pop.crew_share)   ## Time spent on public works is lost to the job.
 
 

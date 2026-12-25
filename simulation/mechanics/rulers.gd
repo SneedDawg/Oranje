@@ -24,6 +24,7 @@ static func run_country(state: GameState, id: String) -> void:
 		review_borders(state, country, ruler)
 		review_laws(state, country, ruler)
 		review_slavery(state, country)
+		review_slave_owners(state, country)
 		DecisionMechanic.rule(state, country, ruler)
 	if month % 12 == 4:
 		WaterMechanic.rule(state, country, ruler)
@@ -49,7 +50,7 @@ static func monthly_costs(country: Country) -> float:
 	## What the state spent last month, without one-off building and weapons.
 	var total := 0.0
 	for line: String in country.budget:
-		if country.budget[line] < 0.0 and not line in ["Building", "Weapons", "Public works", "Deals before a vote", "Paid to owners", "Paid to rebels", "Lost to rebels", "Shipping", "Claims", "Gifts", "War payments", "Subsidies", "Land bought and sold", "Shipbuilding", "Clearing land", "Institutions", "Foreign masters", "Clients", "Bringing settlers", "Water works", "Debt paid back"]:
+		if country.budget[line] < 0.0 and not line in ["Building", "Weapons", "Public works", "Deals before a vote", "Paid to owners", "Paid to rebels", "Lost to rebels", "Shipping", "Claims", "Gifts", "War payments", "Subsidies", "Land bought and sold", "Shipbuilding", "Clearing land", "Institutions", "Foreign masters", "Clients", "Bringing settlers", "Water works", "People bought", "Debt paid back"]:
 			total -= country.budget[line]
 	return max(total, 1.0)
 
@@ -89,6 +90,17 @@ static func review_slavery(state: GameState, country: Country) -> void:
 		elif not guarded and province.id != country.capital and province.control < rules.slavery_banned_control and province.population() < rules.slavery_banned_people \
 				and not province.pops.any(func(pop: Pop) -> bool: return pop.owner != 0):
 			Commands.forbid_slavery_in(state, country.id, province.id, true)
+
+
+static func review_slave_owners(state: GameState, country: Country) -> void:
+	## A ruler who decides alone breaks gentry who have grown too strong by making the state the only owner, and pays them.
+	if AssemblyMechanic.exists(country) or not SlaveryMechanic.may_own(state, country, "gentry"):
+		return
+	var rules: Dictionary = state.rules.rulers
+	var price := SlaveryMechanic.compensation(state, country.id)
+	if price > 0.0 and country.estates.gentry.power > rules.takes_slaves_above and country.treasury >= price * rules.takes_slaves_when_rich:
+		if Commands.change_law(state, country.id, "slave_owners", "state", true) == "":
+			state.log_abroad(country.id, "%s has made the state the only owner of enslaved people." % country.name)
 
 
 static func review_taxes(state: GameState, country: Country, ruler: Dictionary) -> void:

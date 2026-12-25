@@ -268,6 +268,8 @@ static func decree_law(state: GameState, country: String, kind: String, law: Str
 	var before := PoliticsMechanic.feelings(state, facts, kind, law)
 	if compensate:
 		SlaveryMechanic.compensate(state, country)
+	elif kind == "slave_owners" and law == "state":
+		StateSlaveryMechanic.note_seizure(state, state.countries[country])
 	var orders: GDScript = load("res://simulation/commands.gd")
 	var problem: String = orders.call("set_" + state.laws.menu[kind].field, state, country, law)
 	if problem == "":
@@ -539,6 +541,28 @@ static func set_slavery_law(state: GameState, country: String, law: String) -> S
 	return ""
 
 
+static func set_slave_owners_law(state: GameState, country: String, law: String) -> String:
+	## Says who may hold people as property, and moves them to an owner the law allows.
+	if not state.laws.slave_owners.has(law):
+		return "There is no such law."
+	var ruler: Country = state.countries[country]
+	ruler.slave_owners_law = law
+	if not SlaveryMechanic.may_own(state, ruler, "gentry"):
+		StateSlaveryMechanic.take_all(state, ruler)
+	elif not SlaveryMechanic.may_own(state, ruler, "state"):
+		StateSlaveryMechanic.sell_all(state, ruler)
+	return ""
+
+
+static func set_slaves_wanted(state: GameState, country: String, people: int) -> String:
+	## The state buys people until it holds this many. It never sells to get down to it.
+	var ruler: Country = state.countries[country]
+	if not SlaveryMechanic.may_own(state, ruler, "state"):
+		return "The law does not let the state hold people."
+	ruler.slaves_wanted = maxi(0, people)
+	return ""
+
+
 static func forbid_slavery_in(state: GameState, country: String, id: String, forbid: bool) -> String:
 	## An order for one province, so no assembly votes on it. Nobody is freed: owners sell to other provinces.
 	var province: Province = state.provinces[id]
@@ -552,11 +576,18 @@ static func forbid_slavery_in(state: GameState, country: String, id: String, for
 	if forbid and province.pops.any(func(pop: Pop) -> bool: return SlaveryMechanic.is_owned(state, pop)):
 		if province.occupier != "" or state.revolts.has(id):
 			return "%s must be at peace before its owners can sell." % province.name
-		if SlaveTradeMechanic.buyer_elsewhere(ruler, province) == null:
+		var by_gentry := province.pops.any(func(pop: Pop) -> bool: return pop.owner > 0)
+		if by_gentry and SlaveTradeMechanic.buyer_elsewhere(ruler, province) == null:
 			return "No gentry in your other provinces can take the enslaved people of %s." % province.name
-		var people := SlaveTradeMechanic.sell_off(state, ruler, province)
-		EstateMechanic.remember(state, ruler.estates.gentry, "Made to sell people in %s" % province.name, state.rules.slavery.ban_forced_sale)
-		state.log_event(country, "Slavery is forbidden in %s. Its owners sold %d people to other provinces." % [province.name, roundi(people)])
+		if province.pops.any(func(pop: Pop) -> bool: return pop.owner == SlaveryMechanic.STATE) and StateSlaveryMechanic.place_for(state, ruler, province) == null:
+			return "No other province of yours can take the people the state holds in %s." % province.name
+		var moved := StateSlaveryMechanic.move_out(state, ruler, province)
+		if moved > 0.0:
+			state.log_event(country, "Slavery is forbidden in %s. The state moved %d people to other provinces." % [province.name, roundi(moved)])
+		if by_gentry:
+			var people := SlaveTradeMechanic.sell_off(state, ruler, province)
+			EstateMechanic.remember(state, ruler.estates.gentry, "Made to sell people in %s" % province.name, state.rules.slavery.ban_forced_sale)
+			state.log_event(country, "Slavery is forbidden in %s. Its owners sold %d people to other provinces." % [province.name, roundi(people)])
 	province.no_slavery = forbid
 	return ""
 

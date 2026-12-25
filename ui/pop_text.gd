@@ -31,6 +31,8 @@ static func job(state: GameState, pop: Pop) -> String:
 
 
 static func ownership(state: GameState, pop: Pop) -> String:
+	if pop.owner == SlaveryMechanic.STATE:
+		return "Owned by the state"
 	for other: Pop in state.provinces[pop.province].pops:
 		if other.id == pop.owner:
 			return "Owned by the %s gentry here" % state.cultures[other.culture].name

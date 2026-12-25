@@ -160,6 +160,7 @@ func _add_country(state: GameState, id: String, entry: Dictionary) -> void:
 	country.slavery_law = entry.slavery_law
 	country.immigration_law = entry.immigration_law
 	country.slave_trade_law = entry.slave_trade_law
+	country.slave_owners_law = entry.slave_owners_law
 	country.tariff = entry.tariff
 	country.society = entry.get("society", "")
 	for custom: String in entry.get("customs", []):
