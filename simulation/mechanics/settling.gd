@@ -318,7 +318,7 @@ static func turned_back(state: GameState, country: Country) -> bool:
 static func soldiers(state: GameState, country: Country) -> float:
 	var men := 0.0
 	for unit in state.units_of(country.id):
-		if ArmyMechanic.kind(state, unit).category == "soldiers":
+		if ArmyMechanic.is_regular(state, unit):
 			men += unit.pop.size
 	return men
 

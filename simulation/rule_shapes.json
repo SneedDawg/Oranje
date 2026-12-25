@@ -1773,6 +1773,24 @@
 			}
 		}
 	},
+	"patterns.json": {
+		"rules": {
+			"swap_months": "number",
+			"horses_lost_monthly": "number",
+			"marching_horses_lost": "number",
+			"cannon_worn_monthly": "number",
+			"uniforms_need": "any_text",
+			"uniform_months": "number",
+			"uniforms_issued_monthly": "number",
+			"uniform_saves": "number",
+			"recruits_monthly": "number"
+		},
+		"militia": {
+			"share": "number",
+			"least": "number",
+			"most": "number"
+		}
+	},
 	"war.json": {
 		"land": {
 			"fights": {
@@ -1798,7 +1816,9 @@
 			"most_deaths_daily": "number",
 			"retreat_below": "number",
 			"morale_recovers_daily": "number",
-			"luck": "number"
+			"luck": "number",
+			"charge": "number",
+			"pursuit": "number"
 		},
 		"sea": {
 			"hull_daily": "number",
@@ -1860,6 +1880,7 @@
 			"aim_most": "number",
 			"per_100_dead": "number",
 			"ship": "number",
+			"army_beaten": "number",
 			"battles_most": "number",
 			"blockade": "number",
 			"defender_monthly": "number",
@@ -1943,6 +1964,8 @@
 			"against_rebels": "number",
 			"least_control": "number",
 			"rival_eager": "number",
+			"foot_per_horse": "number",
+			"foot_per_battery": "number",
 			"garrison": "number",
 			"garrison_in_war": "number",
 			"garrison_months": "number",

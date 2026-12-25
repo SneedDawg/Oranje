@@ -57,7 +57,7 @@ static func offers(state: GameState, country: Country, market: Market) -> Dictio
 	var result := {"pay": {}, "bulk": {}, "running": {}, "home": {}, "site": {}, "needs": {}, "needs_bulk": {}, "bread_bulk": {}, "supplied": {}, "fields": fields(state)}
 	for job: String in state.jobs:
 		var entry: Dictionary = state.jobs[job]
-		if entry.has("opened_by") and not is_open(state, country, entry):
+		if not is_open(state, country, entry):
 			result.pay[job] = 0.0
 		else:
 			result.pay[job] = made_by(country, entry) * market.prices[entry.makes] - market.cost_of(entry.uses)
@@ -106,6 +106,8 @@ static func pay_here(state: GameState, province: Province, offer: Dictionary) ->
 		var entry: Dictionary = state.jobs[job]
 		if entry.makes == "grain":
 			result[job] = pay_for(state, province, job)
+		elif not suits(entry, province):
+			result[job] = 0.0
 		else:
 			var pay: float = maxf(0.0, offer.pay[job] - province.haul * offer.bulk[job]) * offer.running[job]
 			if entry.building == "works":
@@ -158,7 +160,7 @@ static func pay_for(state: GameState, province: Province, job: String, price_fac
 	## Expected monthly pay for one worker at today's prices, before tax. price_factor: see before_method.
 	var entry: Dictionary = state.jobs[job]
 	var market := state.market_at(province)
-	if entry.has("opened_by") and not is_open(state, state.countries[province.owner], entry):
+	if not is_open(state, state.countries[province.owner], entry) or not suits(entry, province):
 		return 0.0
 	var pay: float = before_method(state, province, job, price_factor) * market.input_supply.get(job, 1.0)
 	if entry.building == "land":
@@ -180,6 +182,8 @@ static func places(state: GameState, province: Province, job: String) -> float:
 	## People this job has room for. Jobs that need no building have no limit.
 	if state.jobs[job].building == "none":
 		return INF
+	if not suits(state.jobs[job], province):
+		return 0.0
 	var where := site(state, job)
 	var built: float = province.slots.get(where, 0) * float(state.rules.pops.normal_size)
 	if state.jobs[job].has("deepens"):
@@ -191,13 +195,20 @@ static func places(state: GameState, province: Province, job: String) -> float:
 	elif where == "peat_bog":
 		built *= HeatingMechanic.bog_left(state, province)
 	elif state.jobs[job].get("field", false) and built > 0.0:
-		return _ground_for(state, province, job, built)
+		return _ground_for(state, province, where, built)
 	return minf(built, WaysMechanic.room_for(state, province, job))
 
 
 static func is_open(state: GameState, country: Country, entry: Dictionary) -> bool:
-	## Whether a nation knows the tech that a job needs, if it needs one.
+	## Whether a nation knows the tech, and lives with the institution, that a job needs.
+	if entry.has("institution") and not country.embraced.has(entry.institution):
+		return false
 	return not entry.has("opened_by") or ResearchMechanic.opened(state, country, entry.opened_by)
+
+
+static func suits(entry: Dictionary, province: Province) -> bool:
+	## Whether a job can be done on this kind of ground. Horses need open grazing.
+	return not entry.has("grounds") or province.ground in entry.grounds
 
 
 static func _ground_for(state: GameState, province: Province, job: String, usual: float) -> float:

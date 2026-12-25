@@ -5,6 +5,7 @@ extends VBoxContainer
 signal order(action: Callable)
 signal unit_chosen(unit: int, add: bool)
 signal units_chosen(units: Array[int])
+signal troops_wanted(type: String)
 
 var state: GameState
 var selection: Array[int] = []  ## Set by the main window. Some may be gone since.
@@ -16,6 +17,10 @@ var selected: int:              ## The one of them that is described, or 0.
 		return 0
 var _rally := Style.wrapped("")
 var _gather: Button
+var _militia: Button
+var _militia_month := -1       ## When the men who would come were last counted.
+var _militia_men := 0.0
+var _new_patterns := CheckButton.new()
 var _list := Tree.new()
 var _portrait := Style.portrait(Portraits.SIZE)
 var _toggle: PortraitToggle
@@ -39,6 +44,18 @@ func _init() -> void:
 	_gather = Style.button("Gather everyone at the rally points", func() -> void:
 		order.emit(func() -> String: return Commands.rally_everyone(state, state.player)))
 	add_child(_gather)
+	add_child(Style.button("Typical troops and their weapons", func() -> void:
+		var unit: ArmyUnit = state.units.get(selected)
+		troops_wanted.emit("company" if unit == null or ArmyMechanic.kind(state, unit).category != "soldiers" or ArmyMechanic.kind(state, unit).has("society") else unit.type)))
+	_militia = Style.button("", func() -> void:
+		var out := MilitiaMechanic.is_out(state, state.player)
+		order.emit(func() -> String: return Commands.call_militia(state, state.player, not out)))
+	add_child(_militia)
+	_new_patterns.text = "Give units new weapons as you learn them"
+	_new_patterns.focus_mode = Control.FOCUS_NONE
+	_new_patterns.toggled.connect(func(on: bool) -> void:
+		order.emit(func() -> String: return Commands.set_equipment(state, state.player, EquipmentMechanic.NEW if on else EquipmentMechanic.REPAIRS)))
+	add_child(_new_patterns)
 	_list.columns = 5
 	_list.hide_root = true
 	_list.hide_folding = true
@@ -150,11 +167,17 @@ func refresh() -> void:
 	_rally.text = "New units take %d days to muster. " % state.rules.armies.muster_days + ("Then they gather in %s." % Chronicle.join_words(points) if not points.is_empty()
 		else "Set a rally point in the Province tab and they will gather there.")
 	_gather.disabled = points.is_empty() or state.units_of(state.player).is_empty()
+	_show_orders()
 	_list.set_block_signals(true)
 	_list.clear()
 	var root := _list.create_item()
 	var stacks := {}   ## Stack -> its row, with its units below it.
+	var militia := MilitiaMechanic.units(state, state.player)
 	for unit in state.units_of(state.player):
+		if unit.type == MilitiaMechanic.TYPE:
+			if unit == militia[0]:
+				_add_militia(root, militia)
+			continue
 		if unit.stack != 0 and not stacks.has(unit.stack):
 			stacks[unit.stack] = _add_stack(root, unit)
 		var item := _list.create_item(stacks.get(unit.stack, root))
@@ -256,6 +279,35 @@ func _add_stack(root: TreeItem, first: ArmyUnit) -> TreeItem:
 	return row
 
 
+func _add_militia(root: TreeItem, militia: Array[ArmyUnit]) -> void:
+	## All of them in one row, because they are called out and sent home together.
+	var row := _list.create_item(root)
+	row.set_metadata(0, militia[0].id)
+	row.set_text(0, "Militia")
+	row.set_icon(0, Portraits.icon_of_pop(state, militia[0].pop))
+	row.set_text(1, "1 province" if militia.size() == 1 else "%d provinces" % militia.size())
+	row.set_text(2, str(roundi(FortMechanic.men_in(militia))))
+	row.set_text(4, "Mustering" if militia[0].mustering > 0 else "On guard")
+	_mark(row, militia[0].id)
+
+
+func _show_orders() -> void:
+	var nation: Country = state.countries[state.player]
+	var month := PoliticsMechanic.months(state)
+	var out := MilitiaMechanic.is_out(state, state.player)
+	if not out and month != _militia_month:
+		_militia_month = month
+		_militia_men = MilitiaMechanic.men_who_would_come(state, nation)
+	_militia.text = "Send the militia home" if out else "Call out the militia (about %s men)" % Style.number(_militia_men)
+	_militia.disabled = not out and _militia_men <= 0.0
+	_militia.tooltip_text = "They go back to their work." if out else "%d%% of the free farmers and artisans of every province take up arms for no pay. They stay in their province and do no other work until you send them home. Strength %s for each man at home." % [
+		roundi(state.pattern_rules.militia.share * 100.0), state.unit_types.militia.fights_at_home]
+	_new_patterns.set_pressed_no_signal(nation.equipment == EquipmentMechanic.NEW)
+	var foot: float = state.unit_types.company.weapons_per_man * state.rules.armies.men
+	_new_patterns.tooltip_text = "On: each unit swaps its weapons over %d months, nearest the capital first. For a unit of Foot this takes %d small arms, about %s coins. Off: only worn weapons are replaced." % [
+		int(EquipmentMechanic.rules(state).swap_months), int(foot), Style.number(foot * state.home_market(nation).prices.weapons)]
+
+
 func _mark(item: TreeItem, unit: int) -> void:
 	## The list can only select one row itself, so chosen rows are coloured by hand.
 	if unit in selection:
@@ -321,6 +373,18 @@ func _describe(unit: ArmyUnit) -> String:
 	lines.append("Last month: food %d%%, gunpowder %d%%, weapons %d%%, pay %d%%." % [roundi(unit.pop.food * 100.0), roundi(unit.gunpowder * 100.0), roundi(unit.weapons * 100.0), roundi(unit.paid * 100.0)])
 	if NavyMechanic.is_ship(state, unit):
 		return "\n".join(lines)
+	if kind.has("arms"):
+		var weapon := "Weapon: %s." % EquipmentMechanic.name_of(state, EquipmentMechanic.pattern_of(state, unit))
+		if unit.next_pattern != "":
+			weapon += " %d%% of the men already have the next one: %s." % [roundi(unit.swapped * 100.0), EquipmentMechanic.name_of(state, unit.next_pattern)]
+		lines.append(weapon)
+	var kept: Array[String] = []
+	for good: String in kind.get("keeps", {}):
+		kept.append("%s %d%%" % [state.goods[good].name.to_lower(), roundi(EquipmentMechanic.share_of(unit, good) * 100.0)])
+	if EquipmentMechanic.gets_uniforms(state, state.countries[unit.country], unit):
+		kept.append("uniforms %d%%" % roundi(unit.uniforms * 100.0))
+	if not kept.is_empty():
+		lines.append("Of what it needs it has: %s." % ", ".join(kept))
 	if unit.at_sea:
 		lines.append("Food aboard for %.1f months." % unit.rations)
 	else:

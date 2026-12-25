@@ -1,0 +1,20 @@
+{
+	"_help": "What soldiers carry, and how they get something better. The rules are in simulation/mechanics/equipment.gd. Units name their arms in units.json.",
+	"patterns_help": "Weapon patterns, from worst to best within each kind of arms. arms: small_arms, guns or trade_arms. tech: what a nation must have learned (research.json), and none for those known from the start. strength: how much a man with this pattern counts, next to the number of his unit in units.json. horse: how much one man of enemy Horse counts on open ground against men with this pattern. needs: goods for each man who swaps his weapon. gunpowder: extra gunpowder a month for each man. march: how many times longer a unit with it takes on the road. first: the year its first user in the Old World had it.",
+	"patterns": {
+		"pike": {"name": "Pike and matchlock", "arms": "small_arms", "first": 1650, "strength": 1.0, "horse": 1.5, "needs": {"weapons": 0.5}, "about": "Half the men carry pikes, and half fire muskets with a burning cord."},
+		"flintlock": {"name": "Flintlock", "arms": "small_arms", "tech": "flintlock", "first": 1690, "strength": 1.15, "horse": 1.5, "needs": {"weapons": 0.5}, "about": "Muskets that fire in the rain and at night, with a few pikes between them."},
+		"bayonet": {"name": "Flintlock and bayonet", "arms": "small_arms", "tech": "bayonet_drill", "first": 1720, "strength": 1.32, "horse": 1.25, "needs": {"weapons": 0.5}, "about": "Every man has a musket with a blade on the end, and the pikes are gone."},
+		"rifle_musket": {"name": "Rifle musket", "arms": "small_arms", "tech": "rifle_musket", "first": 1850, "strength": 1.55, "horse": 1.0, "needs": {"weapons": 0.5}, "about": "A grooved barrel hits a man at three hundred metres."},
+		"breech_loader": {"name": "Breech-loader", "arms": "small_arms", "tech": "breech_loader", "first": 1865, "strength": 1.85, "horse": 0.75, "needs": {"weapons": 0.5}, "about": "A rifle that loads from behind, so a man can fire lying down."},
+		"siege_gun": {"name": "Siege gun", "arms": "guns", "first": 1650, "strength": 2.0, "march": 2.0, "needs": {"cannon": 0.06}, "about": "Heavy pieces on farm wagons."},
+		"field_gun": {"name": "Field gun", "arms": "guns", "tech": "field_guns", "first": 1765, "strength": 2.5, "needs": {"cannon": 0.06}, "about": "Lighter pieces on fast carriages."},
+		"rifled_gun": {"name": "Rifled gun", "arms": "guns", "tech": "rifled_cannon", "first": 1860, "strength": 3.5, "needs": {"cannon": 0.06}, "about": "Grooved steel barrels that throw shells for miles."},
+		"own_arms": {"name": "Bow and spear", "arms": "trade_arms", "first": 1650, "strength": 1.0, "needs": {}, "about": "Weapons made at home."},
+		"trade_musket": {"name": "Trade musket", "arms": "trade_arms", "first": 1650, "strength": 1.25, "needs": {"weapons": 0.3}, "gunpowder": 0.02, "about": "Muskets bought from merchants, beside bow and club."}
+	},
+	"rules_help": "swap_months: how long a unit needs for a new pattern if the goods arrive. horses_lost_monthly: share of its horses a unit has to replace, and marching_horses_lost for a whole month on the road. cannon_worn_monthly: the same for cannon. uniforms_need: the institution without which soldiers wear their own clothes. uniform_months: how long a uniform lasts, and uniforms_issued_monthly how large a share of a unit can be dressed in a month. uniform_saves: share of deaths from sickness and weather that uniforms prevent. recruits_monthly: men who join a unit in its own land from the province it was raised in, until it is full again.",
+	"rules": {"swap_months": 6, "horses_lost_monthly": 0.02, "marching_horses_lost": 0.04, "cannon_worn_monthly": 0.005, "uniforms_need": "standing_armies", "uniform_months": 24, "uniforms_issued_monthly": 0.25, "uniform_saves": 0.25, "recruits_monthly": 10},
+	"militia_help": "share: of the free farmers and artisans of a province who come when the militia is called. least and most: men from one province. All provinces answer one order.",
+	"militia": {"share": 0.08, "least": 30, "most": 500}
+}

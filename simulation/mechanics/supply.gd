@@ -23,6 +23,7 @@ static func run(state: GameState) -> void:
 		for unit in units:
 			if not FortMechanic.is_surrounded(state, unit):   ## A fort has its own stores.
 				_arm(state, country, unit)
+		EquipmentMechanic.supply(state, country, units)
 
 
 static func feed(state: GameState) -> void:
@@ -76,8 +77,8 @@ static func _supply_by_sea(state: GameState, country: String, lines: Dictionary)
 
 
 static func food_needed(state: GameState, unit: ArmyUnit) -> float:
-	## Grain for this month, with more for days on the road.
-	return unit.pop.size * (1.0 + state.rules.armies.marching_food * minf(1.0, unit.days_marched / 30.0))
+	## Grain for this month, for men and animals, with more for days on the road.
+	return unit.pop.size * (1.0 + ArmyMechanic.kind(state, unit).get("fodder", 0.0)) * (1.0 + state.rules.armies.marching_food * minf(1.0, unit.days_marched / 30.0))
 
 
 static func market_share(unit: ArmyUnit) -> float:
@@ -108,16 +109,15 @@ static func buy(country: Country, market: Market, good: String, amount: float) -
 
 static func _arm(state: GameState, country: Country, unit: ArmyUnit) -> void:
 	## Gunpowder is used up each month and weapons wear out slowly.
-	var kind := ArmyMechanic.kind(state, unit)
-	var powder: float = kind.gunpowder_per_man * unit.pop.size
-	unit.gunpowder = 1.0 if powder <= 0.0 else _issue(state, country, unit, "gunpowder", powder) / powder
-	var arms: float = kind.weapons_per_man * unit.pop.size
+	var powder := EquipmentMechanic.gunpowder_needed(state, unit)
+	unit.gunpowder = 1.0 if powder <= 0.0 else issue(state, country, unit, "gunpowder", powder) / powder
+	var arms := EquipmentMechanic.weapons_needed(state, unit)
 	if arms > 0.0:
 		unit.weapons -= state.rules.armies.weapons_wear_monthly
-		unit.weapons += _issue(state, country, unit, "weapons", (1.0 - unit.weapons) * arms) / arms
+		unit.weapons += issue(state, country, unit, "weapons", (1.0 - unit.weapons) * arms) / arms
 
 
-static func _issue(state: GameState, country: Country, unit: ArmyUnit, good: String, amount: float) -> float:
+static func issue(state: GameState, country: Country, unit: ArmyUnit, good: String, amount: float) -> float:
 	var got := buy(country, market_of(state, unit), good, amount * unit.line)
 	return got + take_from_stores(state, unit, good, amount - got)
 
@@ -179,7 +179,9 @@ static func _forage(state: GameState, unit: ArmyUnit) -> void:
 	if unit.at_sea or unit.mustering > 0 or FortMechanic.is_surrounded(state, unit):
 		return
 	var place: Province = state.provinces[unit.province()]
-	if unit.foraging:
+	if ArmyMechanic.kind(state, unit).get("stays", false):   ## The militia eats from the barns of its own province.
+		unit.foraged = FoodMechanic.take(state, place, food_needed(state, unit), false)
+	elif unit.foraging or ArmyMechanic.kind(state, unit).get("lives_off_land", false) and place.owner != unit.country:
 		unit.foraged = _take_from_larder(state, place, food_needed(state, unit))
 	elif unit.line < 1.0 and place.owner != "" and WarMechanic.at_war(state, unit.country, place.owner):
 		## Whatever neither the supply line nor the supply units beside it bring, it takes from the enemy's people.
