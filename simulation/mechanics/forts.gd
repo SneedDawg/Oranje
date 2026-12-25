@@ -114,7 +114,14 @@ static func storm_odds(state: GameState, country: String, province: Province, ga
 static func walls(state: GameState, province: Province) -> float:
 	## How many times its own strength a garrison fights at. Batteries outside bring it down.
 	var guns := _outside(state, province.storm_by, province).filter(func(unit: ArmyUnit) -> bool: return ArmyMechanic.kind(state, unit).get("arms", "") == "guns").size()
-	return maxf(minf(rules(state).storm, rules(state).storm_least), rules(state).storm - guns * rules(state).storm_per_battery)
+	var whole := full_walls(state, province)
+	var each: float = rules(state).storm_per_battery * BattleMechanic.known(state, province.storm_by, "siege_guns")
+	return maxf(minf(whole, rules(state).storm_least), whole - guns * each)
+
+
+static func full_walls(state: GameState, province: Province) -> float:
+	## The same with no Battery outside. Techs of whoever holds the fort make it stronger.
+	return rules(state).storm * BattleMechanic.known(state, WarMechanic.holder(province), "fort_walls")
 
 
 static func _outside(state: GameState, country: String, province: Province) -> Array[ArmyUnit]:

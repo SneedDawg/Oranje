@@ -41,5 +41,7 @@ static func run_day(state: GameState) -> void:
 			elif project.days_left <= 0:
 				WorksOwnerMechanic.note_payment(state, province, project.job, project.get("payer", WorksOwnerMechanic.STATE), project.get("coins", 0.0))
 				province.slots[project.job] = province.slots.get(project.job, 0) + int(project.get("levels", 1))
+				if project.job == StateFarmMechanic.JOB:
+					StateFarmMechanic.finish(state, province, int(project.get("levels", 1)))
 				province.construction.erase(project)
 				state.log_event(province.owner, "%s finished in %s." % [state.jobs[project.job].get("building_name", state.jobs[project.job].name), province.name])

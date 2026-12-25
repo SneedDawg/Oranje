@@ -98,6 +98,11 @@ var leading_culture := ""     ## The largest people at the last yearly count.
 var years_apart := {}         ## culture -> years with few newcomers of that culture.
 
 var grain_labour := 0.0       ## Worker-months spent on grain since the last harvest.
+var farm_labour := 0.0        ## The same on the farms of the state. See StateFarmMechanic.
+var farm_grown := 0.0         ## Grain they brought in at the last harvest.
+var farm_share := 0.0         ## Their part of the last harvest that was not kept in a granary, and is being sold.
+var farm_sales := 0.0         ## What that earned the state last month.
+var farm_wages := 0.0         ## Wages it paid there last month.
 var harvest_share := 0.0      ## Share of the grain in its market's last harvest that grew here.
 var last_harvest := "normal"
 var watered := 0.0            ## Share of its fields that a great water project reaches. See WaterMechanic.

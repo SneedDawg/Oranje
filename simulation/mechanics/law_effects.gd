@@ -133,7 +133,7 @@ static func effect_lines(state: GameState, country: Country, effects: Dictionary
 		var before := country.effect(effect)
 		var after := maxf(0.1, before + all[effect])
 		var base := _base(state, effect)
-		var digits := 2 if base[0] < 3.0 else 1 if base[0] < 50.0 else 0
+		var digits := 3 if base[0] < 1.0 else 2 if base[0] < 3.0 else 1 if base[0] < 50.0 else 0
 		result.append("%s %+d%%. %s → %s%s." % [state.estate_rules.effect_words[effect], roundi((after / before - 1.0) * 100.0),
 			String.num(before * base[0], digits), String.num(after * base[0], digits), base[1]])
 	return result
@@ -142,6 +142,28 @@ static func effect_lines(state: GameState, country: Country, effects: Dictionary
 static func _base(state: GameState, effect: String) -> Array:
 	## [the figure the effect multiplies, its unit]. Without one figure for everyone it counts from 100.
 	match effect:
+		"fort_walls":
+			return [FortMechanic.rules(state).storm, " times the garrison's strength"]
+		"siege_guns":
+			return [FortMechanic.rules(state).storm_per_battery, " off the walls for each Battery"]
+		"trade_muskets":
+			return [state.pattern_rules.patterns.trade_musket.needs.weapons, " for each man"]
+		"landing":
+			return [state.war_rules.landing.morale * 100.0, "%"]
+		"supply_lost":
+			return [state.rules.armies.supply_lost_per_province * 100.0, "% for each province"]
+		"pursuit":
+			return [state.war_rules.land.pursuit * 100.0, "% of the army"]
+		"morale":
+			return [state.war_rules.land.morale_recovers_daily * 100.0, "% a day"]
+		"liner_guns":
+			return [NavyMechanic.full_guns(state, "ship_of_the_line"), ""]
+		"ship_wear":
+			return [state.war_rules.sea.wear_monthly * 100.0, "% a month"]
+		"frigate_catches":
+			return [state.unit_types.frigate.catches_daily * 100.0, "% a day"]
+		"sea_deaths":
+			return [state.rules.armies.lost_a_day_at_sea * 100.0, "% a day"]
 		"trade":
 			return [state.rules.merchants.trade_value_per_person, " coins of goods for each merchant"]
 		"muster":

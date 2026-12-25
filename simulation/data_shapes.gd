@@ -27,7 +27,7 @@ const ENTRIES := {
 		"needs": "object", "comforts?": "amounts", "home_goods?": "amounts", "owned?": "yes_no", "births?": "number 0", "measured_by?": "text"}},
 	"cultures.json": {
 		"families": {"name": "text", "distance": "number 0 1", "about": "text", "within?": "text"},
-		"cultures": {"name": "text", "name_start": "text", "name_end": "text", "family": "text", "color": "color", "genes": "text", "varies": "object",
+		"cultures": {"name": "text", "name_start": "text", "name_end": "text", "family?": "text", "parents?": "texts", "color": "color", "genes": "text", "varies": "object",
 			"prizes": "object", "inspired_by": "text", "origins": "text", "character": "text", "reasons": "text", "way?": "text", "favourite": "text"}},
 	"faiths.json": {"faiths": {"name": "text", "group": "text", "color": "color", "converts": "number 0", "related": "amounts", "about": "text"}},
 	"units.json": {"units": {"name": "text", "category": "one_of soldiers|supply|ships", "weapons_per_man": "number 0", "gunpowder_per_man": "number 0",
@@ -75,7 +75,7 @@ const ENTRIES := {
 			"born?": "text", "objects?": "text", "militancy?": "object", "consciousness?": "number", "changes?": "text", "waits_for?": "text", "coastal?": "yes_no", "pace?": "number 0", "after?": "texts"},
 		"places": {"name": "text", "holds": "texts", "beyond": "number 0", "ports": "one_of homelands|all", "edge?": "one_of west", "spot?": "spot", "fallback?": "yes_no"}},
 	"research.json": {"techs": {"name": "text", "age": "whole 1 4", "year": "whole", "about": "text", "institution?": "text", "after?": "texts", "effects?": "object", "literacy?": "number", "consciousness?": "number",
-		"need?": "object", "opens?": "texts", "changes?": "text", "starts_in?": "texts", "masters?": "object", "waits_for?": "text"}},
+		"need?": "object", "opens?": "texts", "changes?": "text", "starts_in?": "texts", "masters?": "object", "waits_for?": "text", "cost?": "number 0.1", "society?": "text", "useful_with?": "one_of coast|fort|foot"}},
 	"decisions.json": {"decisions": {"title": "text", "about": "object", "shown": "object", "needs": "object", "text": "any_text", "done": "any_text", "effects": "list",
 		"ruler?": "object", "again_after_years?": "number 0", "news?": "text"}},
 	"customs.json": {"customs": {"name": "text", "estate": "text", "effects": "object", "about": "text", "ended": "text"}},

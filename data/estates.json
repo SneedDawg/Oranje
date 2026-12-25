@@ -125,7 +125,25 @@
   "deaths": "Deaths from age and illness",
   "ship_speed": "Speed of ships",
   "home_fuel": "Fuel burned at home",
-  "loan_interest": "Interest on loans"
+  "loan_interest": "Interest on loans",
+  "fort_walls": "Walls of your forts",
+  "siege_guns": "What your guns do to the walls of a fort",
+  "trade_muskets": "Small arms that trade muskets take",
+  "landing": "Morale left after a landing on an enemy coast",
+  "supply_lost": "Supplies lost with distance from home",
+  "pursuit": "Deaths in an army that flees from your Horse",
+  "morale": "Speed at which units recover morale",
+  "liner_guns": "Strength of a Ship of the Line",
+  "ship_wear": "Wear of ships on patrol",
+  "frigate_catches": "Chance that a Frigate on patrol catches a troopship",
+  "sea_deaths": "Deaths among soldiers aboard ship",
+  "march_speed": "Speed of armies on the road",
+  "battle_deaths": "Deaths of your soldiers in battle",
+  "horse_strength": "Strength of your Horse",
+  "rough_ground": "Strength of your Foot in forest, jungle, marsh and hills",
+  "trenches": "Strength of your Foot where it has stood for 30 days, when it defends",
+  "foot_defence": "Strength of your Foot when it defends",
+  "enemy_horse": "Strength of enemy Horse on open ground against your Foot"
  },
  "estates_help": "The key is the class. bodies: what the estate calls its own assembly in each country. policies: what it thinks of other policies, from -1 to 1. embargo: the same for each embargo in force.",
  "estates": {
@@ -149,7 +167,8 @@
     "nine_harbours": "Spring Owners",
     "zegwa": "Great Lords",
     "samber": "Quay Families",
-    "upper_storehouses": "Terrace Lineages"
+    "upper_storehouses": "Terrace Lineages",
+    "quinta_marca": "Founders' Families"
    },
    "policies": {
     "food_subsidy": {"none": 0, "relief": 0, "cheap": -0.3, "all": -0.6},
@@ -245,7 +264,8 @@
     "seora": "Licensed Traders",
     "nine_harbours": "Sledge Partners",
     "samber": "Two Winds Exchange",
-    "upper_storehouses": "Pass Carriers"
+    "upper_storehouses": "Pass Carriers",
+    "quinta_marca": "Horse Dealers"
    },
    "policies": {
     "food_subsidy": {"none": 0, "relief": 0, "cheap": -0.2, "all": -0.5},
@@ -385,7 +405,8 @@
     "seora": "Terrace Wards",
     "zegwa": "Valley Meetings",
     "samber": "Season Villages",
-    "upper_storehouses": "Labour Day Villages"
+    "upper_storehouses": "Labour Day Villages",
+    "quinta_marca": "Ranch Musters"
    },
    "policies": {
     "food_subsidy": {"none": 0, "relief": 0, "cheap": 0, "all": 0.3},
@@ -511,7 +532,8 @@
     "nine_harbours": "Tide Readers",
     "zegwa": "Chapter of Abbots",
     "samber": "Keepers of Two Calendars",
-    "upper_storehouses": "Keepers of the Count"
+    "upper_storehouses": "Keepers of the Count",
+    "quinta_marca": "Mission Brothers"
    },
    "policies": {
     "learning": {

@@ -67,10 +67,10 @@ static func per_share(state: GameState, province: Province) -> float:
 
 
 static func room(state: GameState, province: Province) -> float:
-	## Farmers its fields can keep busy, whatever they grow.
+	## Farmers its fields can keep busy, whatever they grow. The farms of the state are closed to them.
 	var land := province.land
-	return per_share(state, province) * (land.fields + land.improved * state.land_rules.fields.improved_adds \
-		+ minf(land.intensive, land.improved) * state.land_rules.costly.intensive_adds)
+	return maxf(0.0, per_share(state, province) * (land.fields + land.improved * state.land_rules.fields.improved_adds \
+		+ minf(land.intensive, land.improved) * state.land_rules.costly.intensive_adds) - StateFarmMechanic.places(state, province))
 
 
 static func open_ground(province: Province) -> float:
@@ -88,7 +88,7 @@ static func townspeople(state: GameState, province: Province) -> float:
 	## Everyone who lives from something other than the land.
 	var total := 0.0
 	for pop in province.pops:
-		if pop.pop_class not in ["farmers", "enslaved"] if pop.job == "" else state.jobs[pop.job].building != "land":
+		if pop.pop_class not in ["farmers", "enslaved"] if pop.job == "" else state.jobs[pop.job].building not in ["land", "state"]:
 			total += pop.size
 	return total
 
@@ -309,8 +309,18 @@ static func _ease(state: GameState, province: Province) -> float:
 static func add_fields(state: GameState, country: Country, province: Province, places: float, new_owner := "") -> float:
 	## Turns wild land into fields with room for this many farmers. The land law decides whose they are, unless an
 	## owner is named. Returns the room really made.
+	var made := break_ground(state, province, places)
+	if made <= 0.0:
+		return 0.0
+	OwnersMechanic.hand_out(state, country, province, made / maxf(room(state, province), 1.0), new_owner)
+	if state.laws.land[country.land_law].get("sold", false) and new_owner == "":
+		country.note_money("Sale of new land", made * state.land_rules.owners.sale_price)
+	return made
+
+
+static func break_ground(state: GameState, province: Province, places: float) -> float:
+	## The same, whoever will own them.
 	var land := province.land
-	var before := room(state, province)
 	var share: float = minf(places / per_share(state, province), left_to_clear(state, province))
 	if share <= 0.0:
 		return 0.0
@@ -322,12 +332,8 @@ static func add_fields(state: GameState, country: Country, province: Province, p
 	left -= minf(left, from_open)
 	land.trees = maxf(0.0, land.trees - left)
 	land.fields += share
-	var made := room(state, province) - before
-	land.gained += made
-	OwnersMechanic.hand_out(state, country, province, made / maxf(room(state, province), 1.0), new_owner)
-	if state.laws.land[country.land_law].get("sold", false) and new_owner == "":
-		country.note_money("Sale of new land", made * state.land_rules.owners.sale_price)
-	return made
+	land.gained += share * per_share(state, province)
+	return share * per_share(state, province)
 
 
 static func improve(state: GameState, province: Province, places: float) -> void:

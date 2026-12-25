@@ -23,6 +23,7 @@ func refresh() -> void:
 	var short := StateWorksMechanic.staffed(state, country)
 	if mine and short < 0.995:
 		add_child(Style.wrapped("Your schools, courthouses and missions have %d%% of their staff, and do that much less. The Estates tab sets how many learned people you pay, under the Clerisy." % roundi(short * 100.0), Style.BAD))
+	_show_farm(country, province, mine)
 	var others := _others(province)
 	add_child(Style.heading("Other state buildings here"))
 	add_child(Style.wrapped(Chronicle.join_words(others) + "." if not others.is_empty() else "None. The Roads, Trade and Health pages show what can be built.", Style.TEXT))
@@ -94,6 +95,61 @@ func _what_it_does_now(country: Country, place: Province, full: float) -> String
 	if dear > rules.state_buys_below:
 		return price + " The granary buys again at %d%% or less." % roundi(rules.state_buys_below * 100.0)
 	return price + " The granary buys what the market can spare."
+
+
+# --- The farms of the state ---
+
+func _show_farm(country: Country, province: Province, mine: bool) -> void:
+	var levels: int = province.slots.get(StateFarmMechanic.JOB, 0)
+	var coming := 0
+	for project in province.construction:
+		if project.job == StateFarmMechanic.JOB:
+			coming += int(project.get("levels", 1))
+	if not mine and levels == 0:
+		return
+	add_child(Style.heading("State farm"))
+	var workers := province.workers_in(StateFarmMechanic.JOB)
+	if levels > 0:
+		add_child(Style.wrapped("Workers %s of %s. Last harvest %s grain, for the state granary of the area first.\nWages last month: %s coins. Grain sold: %s coins. Result: %+d coins." % [
+			Style.number(workers), Style.number(StateFarmMechanic.places(state, province)), Style.number(province.farm_grown),
+			Style.number(province.farm_wages), Style.number(province.farm_sales), roundi(province.farm_sales - province.farm_wages)], Style.TEXT))
+	elif coming == 0:
+		add_child(Style.wrapped("The state clears land, hires labourers and keeps the grain. A state farm grows less than farmers do and often loses money."))
+	if coming > 0:
+		add_child(Style.wrapped("Being built: places for %s workers." % Style.number(coming * state.rules.pops.normal_size)))
+	if not mine:
+		return
+	var buttons := HBoxContainer.new()
+	for count: int in [1, int(StateFarmMechanic.rules(state).most_levels)]:
+		buttons.add_child(_farm_button(country, province, count))
+	if levels > 0:
+		var shut := Style.small(Style.button("Close 100 places", func() -> void:
+			order.emit.call_deferred(func() -> String: return Commands.close_state_farm(state, state.player, province_id))))
+		shut.tooltip_text = "Places on the state farm %s → %s. The land becomes ordinary fields that anyone can farm." % [Style.number(levels * state.rules.pops.normal_size), Style.number((levels - 1) * state.rules.pops.normal_size)]
+		buttons.add_child(shut)
+	add_child(buttons)
+
+
+func _farm_button(country: Country, province: Province, count: int) -> Button:
+	var people: float = count * state.rules.pops.normal_size
+	var cost := BuildingMechanic.cost(state, StateFarmMechanic.JOB, country) * count
+	var button := Style.small(Style.button("+%d places (%s)" % [int(people), Style.number(cost)], func() -> void:
+		order.emit.call_deferred(func() -> String: return Sounds.play_if_done(Commands.build_state_farm(state, state.player, province_id, count), "build_start"))))
+	var problem := StateFarmMechanic.problem(state, country, province, count)
+	button.disabled = problem != "" or country.treasury < cost
+	var grain := StateFarmMechanic.yearly(state, province, people) / 12.0
+	var wages := people * StateFarmMechanic.wage(state, province, MarketMechanic.needs_at(state, province, state.jobs[StateFarmMechanic.JOB]["class"]))
+	var worth := grain * MarketMechanic.price_for_makers(state, province, "grain")
+	var farmer: float = WorkMechanic.made_by(country, state.jobs.grain_farm)
+	var hand: float = WorkMechanic.made_by(country, state.jobs[StateFarmMechanic.JOB])
+	var text := "Grain grown here %+d a month in an average year. It feeds %d people." % [roundi(grain), roundi(grain)]
+	text += "\nGrain from each worker %d%% next to a farmer. %.2f → %.2f a month." % [roundi((hand / farmer - 1.0) * 100.0), farmer, hand]
+	text += "\nWages %d coins a month. The grain is worth %d at today's price. Result: %+d coins a month." % [roundi(wages), roundi(worth), roundi(worth - wages)]
+	text += "\nThe grain fills the state granary of the area first, and the rest is sold." if not FoodMechanic.granaries_for(state, province).is_empty() else "\nThis area has no state granary, so all of the grain is sold."
+	text += "\nLabourers without work here: %d. Places nobody takes grow nothing and cost no wages. Open land for %s workers." % [roundi(WorkMechanic.jobless(state, province, "labourers")), Style.number(StateFarmMechanic.open_land(state, province))]
+	text += "\nReady in %d months." % roundi(BuildingMechanic.days(state, StateFarmMechanic.JOB) / 30.4)
+	button.tooltip_text = text + ("\n" + problem if problem != "" else "")
+	return button
 
 
 # --- The others ---

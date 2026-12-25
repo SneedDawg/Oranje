@@ -167,7 +167,7 @@ static func run(state: GameState) -> void:
 		if not is_ship(state, unit) or unit.mustering > 0 and not unit.laid_up:
 			continue
 		if on_patrol(state, unit):
-			unit.hull = maxf(0.1, unit.hull - state.war_rules.sea.wear_monthly)
+			unit.hull = maxf(0.1, unit.hull - state.war_rules.sea.wear_monthly * BattleMechanic.known(state, unit.country, "ship_wear"))
 		keep_home(state, unit)
 	find_blockades(state)
 
@@ -272,9 +272,14 @@ static func blockaded_share(state: GameState, country: String, by := "") -> floa
 
 # --- Fighting ---
 
+static func full_guns(state: GameState, type: String) -> float:
+	## Strength of a new ship, before techs.
+	return ArmyMechanic.men_in(state, type) / 100.0 * state.unit_types[type].guns
+
+
 static func guns(state: GameState, unit: ArmyUnit) -> float:
 	## Strength when whole and well supplied. A frigate with a full crew has 1.
-	return unit.pop.size / 100.0 * ArmyMechanic.kind(state, unit).guns
+	return unit.pop.size / 100.0 * ArmyMechanic.kind(state, unit).guns * (BattleMechanic.known(state, unit.country, "liner_guns") if unit.type == "ship_of_the_line" else 1.0)
 
 
 static func strength(state: GameState, unit: ArmyUnit) -> float:
@@ -301,7 +306,7 @@ static func fight_one_day(state: GameState) -> void:
 			if WarMechanic.at_war(state, country, unit.country):
 				for ship: ArmyUnit in here[unit.tile][country]:
 					if on_patrol(state, ship):
-						chance += ArmyMechanic.kind(state, ship).catches_daily
+						chance += ArmyMechanic.kind(state, ship).catches_daily * (BattleMechanic.known(state, country, "frigate_catches") if ship.type == "frigate" else 1.0)
 						hunter = country
 		if chance <= 0.0 or here[unit.tile].has(unit.country) or state.rng.randf() > chance:
 			continue

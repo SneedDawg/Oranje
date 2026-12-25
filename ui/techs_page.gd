@@ -148,7 +148,7 @@ func _show_techs(country: Country) -> void:
 		row.add_child(button)
 	add_child(row)
 	for tech: String in state.research_rules.techs:
-		if int(ResearchMechanic.about(state, tech).age) == shown:
+		if int(ResearchMechanic.about(state, tech).age) == shown and (country.techs.has(tech) or ResearchMechanic.is_for(state, country, tech)):
 			_show_tech(country, tech)
 
 

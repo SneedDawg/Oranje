@@ -762,6 +762,37 @@ static func build(state: GameState, country: String, province: String, job: Stri
 	return ""
 
 
+static func build_state_farm(state: GameState, country: String, province: String, levels := 1) -> String:
+	## The state clears land and runs the farm itself. A level is 100 places.
+	var place: Province = state.provinces[province]
+	var nation: Country = state.countries[country]
+	if place.owner != country:
+		return "You can only build in your own provinces."
+	if RebellionMechanic.is_held(state, province):
+		return "Rebels hold %s." % place.name
+	levels = clampi(levels, 1, int(StateFarmMechanic.rules(state).most_levels))
+	var problem := StateFarmMechanic.problem(state, nation, place, levels)
+	if problem != "":
+		return problem
+	var cost := BuildingMechanic.cost(state, StateFarmMechanic.JOB, nation) * levels
+	if nation.treasury < cost:
+		return "You need %d coins." % ceili(cost)
+	nation.note_money("Building", -cost)
+	BuildingMechanic.begin(state, nation, place, StateFarmMechanic.JOB, WorksOwnerMechanic.STATE, levels)
+	return ""
+
+
+static func close_state_farm(state: GameState, country: String, province: String, levels := 1) -> String:
+	## Its land becomes ordinary fields.
+	var place: Province = state.provinces[province]
+	if place.owner != country:
+		return "You can only close your own farms."
+	if not place.slots.has(StateFarmMechanic.JOB):
+		return "The state has no farm in %s." % place.name
+	StateFarmMechanic.close(state, place, levels)
+	return ""
+
+
 static func improve_works(state: GameState, country: String, province: String, job: String) -> String:
 	## The state pays for the next working method of a whole trade in a province, and receives the owners' share.
 	var nation: Country = state.countries[country]
