@@ -1326,6 +1326,26 @@
 				"colonizer": "any_text"
 			}
 		},
+		"union": {
+			"allied_years": "number",
+			"standing": "number",
+			"same_people": "number",
+			"leads": "number",
+			"follows": "number",
+			"needs": "number",
+			"yearly": "number"
+		},
+		"proclaim": {
+			"militancy": "number",
+			"standing": "number"
+		},
+		"collapse": {
+			"paid_below": "number",
+			"months": "number",
+			"control_below": "number",
+			"warned_months": "number",
+			"most_parts": "number"
+		},
 		"confederation": {
 			"least_people": "number",
 			"within_years": "number",

@@ -1149,6 +1149,16 @@ static func _not_a_client(state: GameState, country: String, pact_id: int) -> St
 	return "" if not pact.is_empty() and pact.a == country and ClientMechanic.is_client_kind(state, pact.kind) else "That is not your client."
 
 
+static func propose_union(state: GameState, country: String, other: String) -> String:
+	## Two nations become one at once if the other government agrees. See NationMechanic.
+	var problem := NationMechanic.union_problem(state, country, other)
+	if problem == "" and not NationMechanic.wants_union(state, other, country):
+		problem = "%s refuses." % state.countries[other].name
+	if problem == "":
+		NationMechanic.unite(state, country, other)
+	return problem
+
+
 static func demand_freedom(state: GameState, country: String) -> String:
 	## A tributary stops paying. A protectorate is let go or goes to war with its overlord.
 	var pact := SubjectMechanic.bond(state, country)

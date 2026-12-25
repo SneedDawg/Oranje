@@ -155,6 +155,7 @@ func _show_other() -> void:
 		for kind: String in state.diplomacy_rules.pacts:
 			if state.diplomacy_rules.pacts[kind].group == group and not state.diplomacy_rules.pacts[kind].get("client", false):
 				_show_kind(kind)
+	_show_union()
 	var gift: int = int(state.diplomacy_rules.actions.gift)
 	add_child(_action("Send a gift of %d coins. Standing +%d" % [gift, state.diplomacy_rules.standing.gift], "" if state.countries[state.player].treasury >= gift else "You need %d coins." % gift,
 		Commands.send_gift.bind(state, state.player, country), "Gifts add up to %d points at most." % state.diplomacy_rules.standing.gifts_most))
@@ -221,6 +222,19 @@ func _show_kind(kind: String) -> void:
 	elif problem != "":
 		problem = "%s\n%s" % [rules.effect, problem]
 	add_child(_action(rules.name, problem, Commands.offer_agreement.bind(state, state.player, country, kind, good, target), tip))
+
+
+func _show_union() -> void:
+	## Only for nations that could ever become one with yours.
+	if state.countries[country].first_people == "" or state.countries[state.player].first_people == "" \
+			or not MigrationMechanic.is_kindred(state, state.countries[state.player], state.countries[country].first_people, state.rules.castes.close_distance):
+		return
+	var problem := NationMechanic.union_problem(state, state.player, country)
+	var parts := NationMechanic.union_parts(state, country, state.player)
+	var tip := "%s\n%s\nTotal %d. Needs %d." % [NationMechanic.union_line(state, state.player, country), reasons_text(parts), roundi(DiplomacyMechanic.total(parts)), int(state.nation_rules.union.needs)]
+	if problem == "" and not NationMechanic.wants_union(state, country, state.player):
+		problem = tip
+	add_child(_action("Become one nation", problem, Commands.propose_union.bind(state, state.player, country), tip))
 
 
 func _picker(values: Array, names: Array, chosen: String, choose: Callable) -> OptionButton:

@@ -86,7 +86,7 @@ const LAWS := {"marriage": ["mixing"], "peoples": ["primary"], "castes": [], "sl
 
 ## Conditions of events and decisions.
 const CONDITIONS := {"for_years": "number 0", "people_over": "number 0", "share_of_country_over": "number 0 1", "has_primary": "yes_no", "is_primary": "yes_no",
-	"mostly_enslaved": "yes_no", "standing_in": "texts", "can_be_named": "yes_no", "has_charter": "yes_no", "primary_settled": "yes_no", "leads_faith_over": "number 0 1",
+	"mostly_enslaved": "yes_no", "standing_in": "texts", "can_be_named": "yes_no", "has_charter": "yes_no", "rules_of_people": "number 0 1", "won_of_people": "number 0 1", "proclaimed": "yes_no", "primary_settled": "yes_no", "leads_faith_over": "number 0 1",
 	"angry_over": "number 0 10", "burned_timber": "yes_no", "aware_over": "number 0 10", "years_since_custom": "number 0"}
 ## Effects of events and decisions, by type.
 const EFFECTS := {
@@ -107,6 +107,8 @@ const EFFECTS := {
 	"quarrel": {"answer": "text"},
 	"water": {"first": "one_of fields|boats|mills"},
 	"calm_enslaved": {},
+	"proclaim": {},
+	"unite": {"answer": "one_of yes|no", "standing?": "number -100 100"},
 	"guide": {"side": "one_of old|new"},
 	"end_custom": {"points": "number -100 100"},
 }

@@ -604,6 +604,12 @@ static func take_back(state: GameState, pact: Dictionary) -> void:
 	var client: Country = state.countries[pact.b]
 	DiplomacyMechanic.end_pact(state, pact)
 	ClientTypeMechanic.ended(state, owner, client, pact.kind)
+	join(state, owner, client)
+	SubjectMechanic.tell(state, pact, "%s is part of %s again." % [client.name, owner.name])
+
+
+static func join(state: GameState, owner: Country, client: Country) -> void:
+	## One nation goes up in another, with its land, people, soldiers and coins.
 	for other in DiplomacyMechanic.pacts_of(state, client.id):
 		DiplomacyMechanic.end_pact(state, other)
 	for unit in state.units_of(client.id):
@@ -615,7 +621,6 @@ static func take_back(state: GameState, pact: Dictionary) -> void:
 		var control := province.control
 		PeaceMechanic.hand_over(state, province, owner.id, client.id, true)
 		province.control = control
-	SubjectMechanic.tell(state, pact, "%s is part of %s again." % [client.name, owner.name])
 
 
 static func garrison_wanted(state: GameState, country: Country) -> int:

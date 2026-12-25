@@ -49,6 +49,13 @@ static func apply(state: GameState, country: Country, scope: Dictionary, effects
 							pop.militancy = state.revolt_rules.slave.calms_to
 			"end_custom":
 				CustomMechanic.end(state, country, scope.who.custom, effect.points)
+			"proclaim":
+				NationMechanic.proclaim(state, country, scope.who.culture)
+			"unite":
+				if effect.answer == "yes":
+					NationMechanic.unite(state, scope.nation, country.id)
+				else:
+					DiplomacyMechanic.remember(state, scope.nation, country.id, "Refused to become one nation", effect.standing)
 			"guide":
 				if effect.side == "new":
 					NationMechanic.guide(state, scope.nation)
@@ -71,6 +78,9 @@ static func problem_with(state: GameState, country: Country, scope: Dictionary, 
 			"standing":
 				if next_standing(state, country, scope.who.culture, int(effect.steps)) == StandingMechanic.of(state, country.id, scope.who.culture):
 					return "Their standing can rise no further."
+			"unite":
+				if effect.answer == "yes":
+					return NationMechanic.union_problem(state, country.id, scope.nation)
 			"guide":
 				if effect.side == "new" and state.countries[scope.nation].provinces.is_empty():
 					return "It is no more."
@@ -371,6 +381,14 @@ static func lines(state: GameState, country: Country, scope: Dictionary, effects
 			"end_custom":
 				result.append_array(CustomMechanic.ending_lines(state, country, scope.who.custom))
 				result.append_array(lines(state, country, scope, [{"type": "estates", "estates": [CustomMechanic.about(state, scope.who.custom).estate], "points": effect.points}]))
+			"proclaim":
+				var people: String = scope.who.culture
+				var now := average_militancy(theirs(state, country, scope))
+				result.append("%s is called %s." % [country.name, NationMechanic.proclaimed_name(state, people)])
+				result.append("Militancy of the %s %+.1f. %.1f → %.1f." % [name, state.nation_rules.proclaim.militancy, now, clampf(now + state.nation_rules.proclaim.militancy, 0.0, UnrestMechanic.MOST)])
+				result.append("Standing with other nations where the %s are a majority %d." % [name, int(state.nation_rules.proclaim.standing)])
+			"unite":
+				result.append(NationMechanic.union_line(state, scope.nation, country.id) if effect.answer == "yes" else "Standing with %s %d." % [state.countries[scope.nation].name, int(effect.standing)])
 			"guide":
 				result.append(NationMechanic.side_line(state, state.countries[scope.nation] if effect.side == "new" else country))
 			"water":

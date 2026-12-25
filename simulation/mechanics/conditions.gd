@@ -23,6 +23,12 @@ static func holds(state: GameState, country: Country, scope: Dictionary, what: S
 			return about.get("share", 0.0) > wanted
 		"aware_over":
 			return EffectMechanic.average_consciousness(EffectMechanic.theirs(state, country, scope)) > wanted
+		"rules_of_people":
+			return culture != "" and NationMechanic.share_ruled(state, country, culture) >= wanted
+		"won_of_people":
+			return culture != "" and NationMechanic.share_won(state, country, culture) >= wanted
+		"proclaimed":
+			return (country.proclaimed == culture) == wanted
 		"has_primary":
 			return (country.first_people != "") == wanted
 		"is_primary":
@@ -56,6 +62,10 @@ static func words(state: GameState, country: Country, scope: Dictionary, what: S
 	match what:
 		"share_of_country_over":
 			return "%s over %d%% of the population. Now %d%%." % [name, roundi(wanted * 100.0), floori(shares.get(culture, {}).get("share", 0.0) * 100.0)]
+		"rules_of_people":
+			return "You rule %d%% of all %s. Now %d%%." % [roundi(wanted * 100.0), name, floori(NationMechanic.share_ruled(state, country, culture) * 100.0)]
+		"won_of_people":
+			return "You did not rule %d%% of them at first. Now %d%%." % [roundi(wanted * 100.0), floori(NationMechanic.share_won(state, country, culture) * 100.0)]
 		"people_over":
 			return "%d %s. Now %d." % [int(wanted), name, roundi(scope.people)]
 		"leads_faith_over":

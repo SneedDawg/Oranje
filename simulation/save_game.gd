@@ -130,7 +130,7 @@ static func pack(state: GameState) -> Dictionary:
 		"countries": {}, "markets": {}, "provinces": {}, "units": [], "revolts": []}
 	for country: Country in state.countries.values():
 		saved.countries[country.id] = {"country": _values(country), "provinces": country.provinces.map(func(province: Province) -> String: return province.id)}
-		if not country.founding.is_empty():
+		if not country.founding.is_empty() or country.proclaimed != "":   ## Its name is not the one in the data files.
 			saved.countries[country.id].identity = {}
 			for what: String in IDENTITY:
 				saved.countries[country.id].identity[what] = country.get(what)

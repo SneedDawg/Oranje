@@ -92,4 +92,5 @@ static func _keep_a_capital(state: GameState, country: Country) -> void:
 		if province.population() > best.population():
 			best = province
 	country.capital = best.id
+	country.capital_lost = PoliticsMechanic.months(state)
 	state.log_event(country.id, "The capital has moved to %s." % best.name)
