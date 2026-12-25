@@ -17,9 +17,9 @@ static func plan(state: GameState, province: Province, kind: String, to := "") -
 			return {}
 		rules = state.public_works.roads[level - 1]
 		labour = rules.labour * Travel.days_without_road(state, province.id, to) / state.public_works.travel.ordinary_step_days
-	elif kind == "land":
-		var work := LandMechanic.plan(state, province)
-		return {} if work.is_empty() else {"kind": "land", "to": "", "level": 0, "goods": {}, "title": work.title, "places": work.places,
+	elif kind == "land":   ## Here `to` names the kind of work: clear, drain, terrace or intensive.
+		var work := LandMechanic.plan(state, province, to)
+		return {} if work.is_empty() else {"kind": "land", "to": to, "level": 0, "goods": {}, "title": work.title, "places": work.places,
 			"labour": work.labour, "labour_total": work.labour, "months": 0}
 	elif kind == "harbour":
 		level = province.harbour + 1
@@ -288,7 +288,7 @@ static func _finish(state: GameState, country: Country, province: Province) -> v
 			state.public_works.roads[project.level - 1].name, province.name, state.provinces[project.to].name])
 		return
 	if project.kind == "land":
-		LandMechanic.finish_work(state, country, province, project.places)
+		LandMechanic.finish_work(state, country, province, project.places, project.to if project.to != "" else "clear")
 		return
 	if project.kind == "harbour":
 		province.harbour = project.level

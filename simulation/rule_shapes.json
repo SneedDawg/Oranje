@@ -810,6 +810,7 @@
 		},
 		"upkeep": {
 			"coins": "number",
+			"costly": "number",
 			"can_pay_above": "number",
 			"gives_up_months": "number",
 			"improved_lost_years": "number",
@@ -838,6 +839,37 @@
 			"least_places": "number",
 			"estate_places": "number",
 			"estate_days": "number"
+		},
+		"costly": {
+			"dearer": "number",
+			"drain": {
+				"title": "any_text",
+				"coins": "number",
+				"labour": "number"
+			},
+			"terrace": {
+				"title": "any_text",
+				"coins": "number",
+				"labour": "number",
+				"share": "number",
+				"flat_left": "number"
+			},
+			"intensive": {
+				"title": "any_text",
+				"coins": "number",
+				"labour": "number",
+				"tech": "any_text"
+			},
+			"intensive_adds": "number"
+		},
+		"towns": {
+			"km2_per_1000": "number",
+			"most": "number",
+			"from_fields": "number",
+			"grows_years": "number",
+			"shrinks_years": "number",
+			"gardens_from": "number",
+			"gardens": "number"
 		},
 		"owners": {
 			"trades_yearly": "number",
@@ -1878,7 +1910,8 @@
 			"learn_yearly": "number",
 			"rare_below": "number",
 			"forget_yearly": "number",
-			"own_forget_yearly": "number"
+			"own_forget_yearly": "number",
+			"inland_forget_yearly": "number"
 		}
 	}
 }

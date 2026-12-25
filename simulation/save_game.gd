@@ -225,6 +225,9 @@ static func unpack(saved: Dictionary, state: GameState) -> String:
 	for province: Province in state.provinces.values():   ## Not saved, so that new names in the data files reach older saves.
 		PlaceNames.give(state, province)
 	_fill_in_faiths(state)
+	for province: Province in state.provinces.values():   ## Saves from before costly land works and built-up land.
+		for kind: String in LandMechanic.MADE_LATER:
+			province.land[kind] = province.land.get(kind, 0.0)
 	return _missing(state)
 
 

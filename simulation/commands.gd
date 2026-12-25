@@ -827,22 +827,22 @@ static func storm_fort(state: GameState, country: String, province: String) -> S
 	return problem
 
 
-static func clear_land(state: GameState, country: String, province: String) -> String:
-	## Pays for one great clearing at once. Local people then do the work over several years.
+static func clear_land(state: GameState, country: String, province: String, kind := "clear") -> String:
+	## Pays for one great work on the land at once: clear, or one of LandMechanic.COSTLY. Local people then do the work over several years.
 	var place: Province = state.provinces[province]
 	var owner: Country = state.countries[country]
 	if place.owner != country:
 		return "You can only clear your own provinces."
 	if RebellionMechanic.is_held(state, province):
 		return "Rebels hold %s." % place.name
-	var problem := LandMechanic.problem_with_clearing(state, owner, place)
+	var problem := LandMechanic.problem_with_clearing(state, owner, place, kind)
 	if problem != "":
 		return problem
-	var work := LandMechanic.plan(state, place)
+	var work := LandMechanic.plan(state, place, kind)
 	if owner.treasury < work.coins:
 		return "You need %d coins." % ceili(work.coins)
-	owner.note_money("Clearing land", -work.coins)
-	place.public_work = PublicWorksMechanic.plan(state, place, "land")
+	owner.note_money("Clearing land" if kind == "clear" else "Costly land works", -work.coins)
+	place.public_work = PublicWorksMechanic.plan(state, place, "land", kind)
 	return ""
 
 

@@ -49,7 +49,7 @@ static func monthly_costs(country: Country) -> float:
 	## What the state spent last month, without one-off building and weapons.
 	var total := 0.0
 	for line: String in country.budget:
-		if country.budget[line] < 0.0 and not line in ["Building", "Weapons", "Public works", "Deals before a vote", "Paid to owners", "Paid to rebels", "Lost to rebels", "Shipping", "Claims", "Gifts", "War payments", "Subsidies", "Land bought and sold", "Shipbuilding", "Clearing land", "Institutions", "Foreign masters", "Clients", "Bringing settlers", "Water works", "People bought"]:
+		if country.budget[line] < 0.0 and not line in ["Building", "Weapons", "Public works", "Deals before a vote", "Paid to owners", "Paid to rebels", "Lost to rebels", "Shipping", "Claims", "Gifts", "War payments", "Subsidies", "Land bought and sold", "Shipbuilding", "Clearing land", "Costly land works", "Institutions", "Foreign masters", "Clients", "Bringing settlers", "Water works", "People bought"]:
 			total -= country.budget[line]
 	return max(total, 1.0)
 
@@ -321,15 +321,21 @@ static func build(state: GameState, country: Country, ruler: Dictionary) -> void
 
 
 static func _clear_land(state: GameState, country: Country, spare: float) -> bool:
-	## Pays for a clearing where farmers are waiting for land.
+	## Pays for new land where farmers are waiting for it. The costly works come last.
 	var best: Province = null
+	var how := ""
 	var most: float = state.rules.pops.normal_size
 	for province in country.provinces:
 		var idle: float = LandMechanic.farm_hands(state, province).idle
-		if idle >= most and LandMechanic.problem_with_clearing(state, country, province) == "" and LandMechanic.plan(state, province).coins <= spare:
-			most = idle
-			best = province
-	return best != null and Commands.clear_land(state, country.id, best.id) == ""
+		if idle < most:
+			continue
+		for kind: String in ["clear"] + LandMechanic.COSTLY:
+			if LandMechanic.problem_with_clearing(state, country, province, kind) == "" and LandMechanic.plan(state, province, kind).coins <= spare:
+				most = idle
+				best = province
+				how = kind
+				break
+	return best != null and Commands.clear_land(state, country.id, best.id, how) == ""
 
 
 static func build_public_work(state: GameState, country: Country, ruler: Dictionary) -> void:

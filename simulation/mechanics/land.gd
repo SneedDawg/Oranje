@@ -3,7 +3,11 @@ extends RefCounted
 ## Woods, fields and improved fields. People clear and improve land with their spare months, the state can pay for
 ## more, and land that nobody keeps up goes back to the wild. Who owns it is in OwnersMechanic.
 ## Province.land is a plain Dictionary. trees, wet, fields and scrub are shares of the province, and what is left is open
-## ground. improved is the part of the fields that has been manured, walled or drained. All numbers are in data/land.json.
+## ground. improved is the part of the fields that has been manured, walled or drained, and intensive is the part of that
+## worked like gardens. built is land under towns. All numbers are in data/land.json.
+
+const COSTLY := ["drain", "terrace", "intensive"]   ## Works beyond clearing. See costly in land.json.
+const MADE_LATER := ["intensive", "drained", "terraced", "built"]   ## Zero at the start, and in older saves.
 
 
 static func begin(state: GameState, province: Province, measured: Dictionary) -> void:
@@ -14,6 +18,10 @@ static func begin(state: GameState, province: Province, measured: Dictionary) ->
 		"steep": float(measured.steep), "rain": float(measured.rain),
 		"fields": 0.0, "improved": 0.0, "scrub": 0.0,   ## scrub: fields gone wild that are not woods yet.
 		"woods": 0.0,      ## Trees at the start. Timber places shrink with them.
+		"intensive": 0.0,  ## Part of the improved fields.
+		"drained": 0.0,    ## Fields that the state won from the marsh.
+		"terraced": 0.0,   ## Slopes that can be ploughed since the state had them terraced.
+		"built": 0.0,      ## Under towns and what belongs to them.
 		"soil": 1.0,       ## Grain per field next to fresh soil.
 		"unpaid": 0.0,     ## Share of the upkeep that went unpaid last month.
 		"neglect": 0.0,    ## 0 to 1, how long that has gone on.
@@ -60,17 +68,29 @@ static func per_share(state: GameState, province: Province) -> float:
 
 static func room(state: GameState, province: Province) -> float:
 	## Farmers its fields can keep busy, whatever they grow.
-	return per_share(state, province) * (province.land.fields + province.land.improved * state.land_rules.fields.improved_adds)
+	var land := province.land
+	return per_share(state, province) * (land.fields + land.improved * state.land_rules.fields.improved_adds \
+		+ minf(land.intensive, land.improved) * state.land_rules.costly.intensive_adds)
 
 
 static func open_ground(province: Province) -> float:
-	return maxf(0.0, 1.0 - province.land.trees - province.land.wet - province.land.fields - province.land.scrub)
+	return maxf(0.0, 1.0 - province.land.trees - province.land.wet - province.land.fields - province.land.scrub - province.land.built)
 
 
 static func farmable(state: GameState, province: Province) -> float:
-	## The most of the province that fields could ever cover, without draining marsh.
+	## The most of the province that fields could cover now, without draining marsh or terracing slopes.
 	var rules: Dictionary = state.land_rules.fields
-	return maxf(province.land.fields, 1.0 - province.land.wet - rules.never_farmed - province.land.steep * rules.steep_loses)
+	var land := province.land
+	return maxf(land.fields, 1.0 - land.wet - land.built - rules.never_farmed - maxf(0.0, land.steep * rules.steep_loses - land.terraced))
+
+
+static func townspeople(state: GameState, province: Province) -> float:
+	## Everyone who lives from something other than the land.
+	var total := 0.0
+	for pop in province.pops:
+		if pop.pop_class not in ["farmers", "enslaved"] if pop.job == "" else state.jobs[pop.job].building != "land":
+			total += pop.size
+	return total
 
 
 static func left_to_clear(state: GameState, province: Province) -> float:
@@ -136,7 +156,10 @@ static func pay_upkeep(state: GameState) -> void:
 
 static func upkeep_bill(state: GameState, province: Province) -> float:
 	## Coins a month for all improved land here.
-	return province.land.improved * per_share(state, province) * (1.0 + state.land_rules.fields.improved_adds) * state.land_rules.upkeep.coins
+	var rules: Dictionary = state.land_rules
+	var land := province.land
+	var costly: float = land.intensive * rules.costly.intensive_adds + land.drained + land.terraced
+	return per_share(state, province) * (land.improved * (1.0 + rules.fields.improved_adds) + costly * rules.upkeep.costly) * rules.upkeep.coins
 
 
 static func _pay_share(state: GameState, country: Country, province: Province, owner: String, bill: float, needs: float) -> float:
@@ -199,6 +222,7 @@ static func _live_on(state: GameState, country: Country, province: Province) -> 
 	land.lost *= 11.0 / 12.0
 	var hands := farm_hands(state, province)
 	_clear(state, country, province, hands)
+	_build_up(state, country, province)
 	_go_wild(state, province, hands)
 	land.soil = lerpf(land.soil, _soil_goal(state, province), 1.0 / (state.land_rules.soil.settles_years * 12.0))
 
@@ -220,6 +244,59 @@ static func _clear(state: GameState, country: Country, province: Province, hands
 	var by_owners: float = province.owners.get("farmers", 0.0) + province.owners.get("kept", 0.0)
 	var keen: float = lerpf(rules.landlord_improves, 1.0, by_owners) * law.get("improving", 1.0)
 	improve(state, province, months * full * full * rules.improve_yearly * keen)
+	_plant_gardens(state, province, months * full * full * rules.improve_yearly)
+
+
+static func _plant_gardens(state: GameState, province: Province, places: float) -> void:
+	## A town pays for vegetables, milk and hay, so farmers near it work their best fields like gardens.
+	var towns: Dictionary = state.land_rules.towns
+	var people := townspeople(state, province)
+	if people < towns.gardens_from:
+		return
+	var each: float = per_share(state, province) * state.land_rules.costly.intensive_adds
+	var goal: float = minf(people * towns.gardens / each, province.land.improved)
+	var share: float = clampf(goal - province.land.intensive, 0.0, places / each)
+	province.land.intensive += share
+	province.land.gained += share * each
+
+
+static func built_goal(state: GameState, country: Country, province: Province) -> float:
+	## Share of the province that a town of this many people covers in the end.
+	var towns: Dictionary = state.land_rules.towns
+	var km2: float = townspeople(state, province) / 1000.0 * towns.km2_per_1000
+	for tech: String in towns.spread:
+		if country.techs.has(tech):
+			km2 *= towns.spread[tech]
+	return minf(km2 / province.km2, towns.most)
+
+
+static func _build_up(state: GameState, country: Country, province: Province) -> void:
+	## Towns spread over the fields around them, and over wild land for the rest.
+	var towns: Dictionary = state.land_rules.towns
+	var land := province.land
+	var goal := built_goal(state, country, province)
+	if goal <= land.built:
+		var empty: float = minf(land.built - goal, land.built / (towns.shrinks_years * 12.0))
+		land.built -= empty
+		land.scrub += empty
+		return
+	var before := room(state, province)
+	var grown: float = minf(goal - land.built, goal / (towns.grows_years * 12.0))
+	var wild: float = minf(grown * (1.0 - towns.from_fields), open_ground(province) + land.trees + land.scrub)
+	var farmed: float = minf(grown - wild, land.fields)
+	_lose_fields(land, farmed)
+	land.built += farmed + wild
+	for kind: String in ["scrub", "trees"]:   ## What these cannot give comes off the open ground.
+		var cut: float = minf(land[kind], maxf(0.0, land.built + land.fields + land.trees + land.scrub + land.wet - 1.0))
+		land[kind] -= cut
+	land.lost += before - room(state, province)
+
+
+static func _lose_fields(land: Dictionary, share: float) -> void:
+	## Takes fields of every kind alike. The caller says what becomes of them.
+	var left: float = 1.0 - share / maxf(land.fields, 0.000001)
+	for kind: String in ["fields", "improved", "intensive", "drained"]:
+		land[kind] *= left
 
 
 static func _ease(state: GameState, province: Province) -> float:
@@ -274,12 +351,27 @@ static func _go_wild(state: GameState, province: Province, hands: Dictionary) ->
 	var gone: float = land.fields * maxf(empty, land.neglect * 0.5) / (rules.fields_lost_years * 12.0)
 	land.fields -= gone
 	land.improved = minf(land.improved, land.fields)
+	land.intensive = minf(land.intensive * (1.0 - slipping / (rules.improved_lost_years * 12.0)), land.improved)
 	land.scrub += gone
+	_give_back(land, slipping / (rules.improved_lost_years * 12.0))
 	var woods: float = minf(land.scrub, land.scrub / (rules.woods_return_years * 12.0))
 	if land.trees < land.woods:
 		land.scrub -= woods
 		land.trees += woods
 	land.lost += before - room(state, province)
+
+
+static func _give_back(land: Dictionary, part: float) -> void:
+	## Ditches silt up and terraces slide wherever nobody keeps them.
+	var flooded: float = minf(land.drained * part, land.fields)
+	var slid: float = minf(land.terraced * part, land.fields - flooded)
+	land.drained -= flooded
+	land.terraced -= land.terraced * part
+	land.fields -= flooded + slid
+	land.wet += flooded
+	land.scrub += slid
+	land.improved = minf(land.improved, land.fields)
+	land.intensive = minf(land.intensive, land.improved)
 
 
 static func _soil_goal(state: GameState, province: Province) -> float:
@@ -293,9 +385,11 @@ static func _soil_goal(state: GameState, province: Province) -> float:
 
 # --- Clearing that the state or an estate pays for ---
 
-static func plan(state: GameState, province: Province) -> Dictionary:
-	## The next work here: {title, places, share, coins, months, labour}, or empty if there is nothing worth it.
+static func plan(state: GameState, province: Province, kind := "clear") -> Dictionary:
+	## The next work of a kind here: {title, places, share, coins, months, labour}, or empty if there is nothing worth it.
 	var rules: Dictionary = state.land_rules.works
+	if kind != "clear":
+		return _plan_costly(state, province, kind)
 	var share: float = minf(farmable(state, province) * rules.share, left_to_clear(state, province))
 	var places: float = share * per_share(state, province)
 	if places < rules.least_places:
@@ -304,6 +398,29 @@ static func plan(state: GameState, province: Province) -> Dictionary:
 	var easy: float = clampf(land.scrub + open_ground(province) - state.land_rules.fields.never_farmed, 0.0, share)
 	return {"title": "Fell the woods" if easy < share * 0.5 else "Break new ground", "places": places, "share": share,
 		"coins": places * price_per_place(state, province, easy / share), "months": int(rules.months), "labour": places * rules.labour_per_place}
+
+
+static func _plan_costly(state: GameState, province: Province, kind: String) -> Dictionary:
+	var rules: Dictionary = state.land_rules.costly
+	var land := province.land
+	var done: float = {"drain": land.drained, "terrace": land.terraced, "intensive": land.intensive}[kind]
+	var left := 0.0
+	match kind:
+		"drain":
+			left = land.wet
+		"terrace":
+			if left_to_clear(state, province) < rules.terrace.flat_left:
+				left = maxf(0.0, land.steep * state.land_rules.fields.steep_loses * rules.terrace.share - done)
+		"intensive":
+			left = maxf(0.0, land.improved - done)
+	var whole: float = farmable(state, province) if kind == "intensive" else done + left
+	var share: float = minf(whole * state.land_rules.works.share, left)
+	var places: float = share * per_share(state, province) * (rules.intensive_adds if kind == "intensive" else 1.0)
+	if places < state.land_rules.works.least_places:
+		return {}
+	var price: float = rules[kind].coins * pow(rules.dearer, floorf(3.0 * done / whole + 0.05)) * _site_price(state, province)
+	return {"title": rules[kind].title, "places": places, "share": share, "coins": places * price,
+		"months": int(state.land_rules.works.months), "labour": places * rules[kind].labour}
 
 
 static func after_work(state: GameState, province: Province, work: Dictionary) -> Dictionary:
@@ -316,8 +433,13 @@ static func price_per_place(state: GameState, province: Province, easy := 0.0) -
 	var rules: Dictionary = state.land_rules.works
 	var clearing: Dictionary = state.land_rules.clearing
 	var price: float = rules.coins_per_place * lerpf(1.0, 1.0 / clearing.open_ease, easy) * (1.0 + province.land.steep * clearing.steep_slows)
+	return price * _site_price(state, province)
+
+
+static func _site_price(state: GameState, province: Province) -> float:
+	var price := 1.0
 	if province.harbour == 0 and PublicWorksMechanic.roads_of(state, province).is_empty():
-		price *= rules.no_road
+		price = state.land_rules.works.no_road
 	return price * (state.countries[province.owner].effect("building") if province.owner != "" else 1.0)
 
 
@@ -337,21 +459,45 @@ static func crews(state: GameState, country: Country) -> Array:
 	return [busy, most + (int(rules.town_crew) if country.land_law == rules.town_law else 0)]
 
 
-static func problem_with_clearing(state: GameState, country: Country, province: Province) -> String:
+static func problem_with_clearing(state: GameState, country: Country, province: Province, kind := "clear") -> String:
 	if not may_pay(state, country):
 		return "Land law: %s. Villages clear their own land, and nobody can pay for more." % state.laws.land[country.land_law].name
-	if plan(state, province).is_empty():
+	if kind == "intensive" and not country.techs.has(state.land_rules.costly.intensive.tech):
+		return "Paid intensive fields need the tech %s." % ResearchMechanic.about(state, state.land_rules.costly.intensive.tech).name
+	if plan(state, province, kind).is_empty() and kind != "clear":
+		return "There is too little of this work left in %s." % province.name
+	if plan(state, province, kind).is_empty():
 		return "There is too little left to clear in %s." % province.name
 	if not province.public_work.is_empty():
 		return "%s is already at work on something else." % province.name
 	var busy := crews(state, country)
 	if busy[0] >= busy[1]:
-		return "All %d of your crews are clearing land elsewhere. Each governor brings one more." % busy[1]
+		return "All %d of your crews are at work on land elsewhere. Each governor brings one more." % busy[1]
 	return ""
 
 
-static func finish_work(state: GameState, country: Country, province: Province, places: float) -> void:
-	var made := add_fields(state, country, province, places)
+static func finish_work(state: GameState, country: Country, province: Province, places: float, kind := "clear") -> void:
+	var land := province.land
+	var made := 0.0
+	if kind == "intensive":
+		var each: float = per_share(state, province) * state.land_rules.costly.intensive_adds
+		var share: float = minf(places / each, maxf(0.0, land.improved - land.intensive))
+		land.intensive += share
+		land.gained += share * each
+		state.log_event(country.id, "Fields in %s are intensive now, with room for %d more farmers." % [province.name, roundi(share * each)], "land", province.id)
+		return
+	if kind == "drain":
+		var share: float = minf(places / per_share(state, province), land.wet)
+		land.wet -= share
+		land.drained += share
+		land.fields += share
+		made = share * per_share(state, province)
+		land.gained += made
+		OwnersMechanic.hand_out(state, country, province, made / maxf(room(state, province), 1.0), "")
+	else:
+		if kind == "terrace":
+			land.terraced += places / per_share(state, province)
+		made = add_fields(state, country, province, places)
 	state.log_event(country.id, "New fields in %s are ready, with room for %d farmers. %s" % [province.name, roundi(made),
 		OwnersMechanic.who_gets(state, country, province)], "land", province.id)
 

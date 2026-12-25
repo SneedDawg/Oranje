@@ -5,12 +5,14 @@ extends VBoxContainer
 signal order(action: Callable)
 
 const GROUND := {
+	"intensive": {"name": "Intensive fields", "color": "#a8791a"},
 	"improved": {"name": "Improved fields", "color": "#c9a227"},
 	"plain": {"name": "Fields", "color": "#e0cf8a"},
 	"scrub": {"name": "Gone wild", "color": "#a9a46b"},
 	"open": {"name": "Open ground", "color": "#b8c79a"},
 	"trees": {"name": "Woods", "color": "#4f6b45"},
 	"wet": {"name": "Marsh", "color": "#6f93a0"},
+	"built": {"name": "Built-up", "color": "#9a5b4a"},
 }
 
 var state: GameState
@@ -34,16 +36,16 @@ func refresh() -> void:
 
 func _show_ground(province: Province) -> void:
 	var land := province.land
-	var shares := {"improved": land.improved, "plain": land.fields - land.improved, "scrub": land.scrub,
-		"open": LandMechanic.open_ground(province), "trees": land.trees, "wet": land.wet}
+	var shares := {"intensive": land.intensive, "improved": land.improved - land.intensive, "plain": land.fields - land.improved, "scrub": land.scrub,
+		"open": LandMechanic.open_ground(province), "trees": land.trees, "wet": land.wet, "built": land.built}
 	var bar := CultureBar.new()
 	bar.show_people(shares, GROUND)
 	add_child(bar)
 	var grid := _table(["Ground", "Share of the province"])
 	for kind: String in GROUND:
-		if shares[kind] >= 0.005:
+		if shares[kind] >= 0.005 or kind == "built" and shares[kind] >= 0.0005:
 			grid.add_child(EstatesPanel._named(GROUND[kind].name, Color(GROUND[kind].color)))
-			grid.add_child(Style.label("%d%%" % roundi(shares[kind] * 100.0)))
+			grid.add_child(Style.label(("%.1f%%" if kind == "built" else "%.0f%%") % (shares[kind] * 100.0)))
 
 
 func _show_farming(province: Province) -> void:
@@ -102,6 +104,7 @@ func _show_clearing(province: Province, country: Country) -> void:
 	var problem := LandMechanic.problem_with_clearing(state, country, province)
 	if plan.is_empty():
 		add_child(Style.wrapped(problem))
+		_show_costly(province, country)
 		return
 	var room := LandMechanic.room(state, province)
 	var after := LandMechanic.after_work(state, province, plan)
@@ -114,13 +117,44 @@ func _show_clearing(province: Province, country: Country) -> void:
 		_compare(grid, "Room for timber workers", timber, timber * after.trees / maxf(province.land.trees, 0.001), 1, "%s")
 	_compare(grid, "Treasury", country.treasury, country.treasury - plan.coins, 1, "%s")
 	var crews := LandMechanic.crews(state, country)
-	add_child(Style.wrapped("It takes about %d years and %d people of this province. %d of your %d crews are clearing land." % [
+	add_child(Style.wrapped("It takes about %d years and %d people of this province. %d of your %d crews are at work on land." % [
 		int(plan.months / 12.0), roundi(plan.labour / plan.months), crews[0], crews[1]]))
 	var begin := _button("%s (%s coins)" % [plan.title, Style.number(plan.coins)], func() -> String: return Commands.clear_land(state, state.player, province_id))
 	Style.seal(begin)
 	if problem != "":
 		add_child(Style.wrapped(problem, Style.BAD))
 	begin.disabled = problem != "" or country.treasury < plan.coins
+	_show_costly(province, country)
+
+
+func _show_costly(province: Province, country: Country) -> void:
+	## Draining, terracing and intensive fields, each with its own price.
+	if not LandMechanic.may_pay(state, country):
+		return
+	var first := true
+	for kind: String in LandMechanic.COSTLY:
+		var plan := LandMechanic.plan(state, province, kind)
+		if plan.is_empty():
+			continue
+		if first:
+			add_child(Style.heading("Costly land works"))
+			var hands := LandMechanic.farm_hands(state, province)
+			add_child(Style.wrapped("Each further third of the province costs %d%% more. The new land needs upkeep. %s people farm here now, and land that nobody works falls back." % [
+				roundi((state.land_rules.costly.dearer - 1.0) * 100.0), Style.number(hands.working + hands.idle)]))
+			first = false
+		var room := LandMechanic.room(state, province)
+		var grid := _table(["Effect", "Change", "Now", "After"])
+		_compare(grid, "Room for farmers", room, room + plan.places, 1, "%s")
+		if kind == "drain":
+			_compare(grid, "Marsh", province.land.wet * 100.0, (province.land.wet - plan.share) * 100.0, 0, "%s%%")
+		elif kind == "intensive":
+			_compare(grid, "Intensive fields", province.land.intensive * 100.0, (province.land.intensive + plan.share) * 100.0, 0, "%s%%")
+		_compare(grid, "Treasury", country.treasury, country.treasury - plan.coins, 1, "%s")
+		var problem := LandMechanic.problem_with_clearing(state, country, province, kind)
+		var begin := _button("%s (%s coins)" % [plan.title, Style.number(plan.coins)], func() -> String: return Commands.clear_land(state, state.player, province_id, kind))
+		if problem != "":
+			add_child(Style.wrapped(problem, Style.BAD))
+		begin.disabled = problem != "" or country.treasury < plan.coins
 
 
 func _button(text: String, action: Callable) -> Button:
