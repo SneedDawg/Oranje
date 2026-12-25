@@ -197,7 +197,7 @@ static func carry_out(state: GameState, country: Country, scope: Dictionary, cho
 	var news := EffectMechanic.fill(state, country, record, entry.done)
 	if entry.effects.any(func(effect: Dictionary) -> bool: return effect.type == "consciousness"):   ## A people was refused.
 		RevoltMechanic.spark(state, country, "national", scope.culture)
-	if entry.effects.any(func(effect: Dictionary) -> bool: return effect.type in ["charter", "quarrel"]):
+	if entry.effects.any(func(effect: Dictionary) -> bool: return effect.type in ["charter", "quarrel", "debt"]):
 		EffectMechanic.apply(state, country, scope, entry.effects)   ## These make news of their own.
 		return
 	if entry.effects.any(func(effect: Dictionary) -> bool: return effect.type in ["water", "town"]):   ## Nobody abroad cares.

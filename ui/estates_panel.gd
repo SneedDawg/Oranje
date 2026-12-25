@@ -321,12 +321,9 @@ func _show_bargains(country: Country, estate: Dictionary, entry: Dictionary) -> 
 		_add_order("Take %s coins and promise the first" % Style.number(EstateDeals.bargain_worth(state, estate)), func() -> String: return Commands.strike_bargain(state, state.player, id))
 		_details.add_child(Style.wrapped("You have %d years to do it, and it must then last %d months. If you break your word, they take the coins back, lose %d satisfaction and harm you for %d months." % [
 			int(rules.promise_years), int(rules.promise_holds_months), absi(int(rules.promise_broken)), int(rules.furious_months)]))
-	if estate.loan > 0.0:
-		_details.add_child(Style.wrapped("You owe them %s coins, %s a month." % [Style.number(estate.loan), Style.number(estate.loan_payment)], Style.ACCENT))
-	var offer := EstateDeals.loan_offer(state, id, estate)
-	if offer >= 1.0:
-		_add_order("Borrow %s coins" % Style.number(offer), func() -> String: return Commands.borrow(state, state.player, id))
-		_details.add_child(Style.wrapped("Repaid over %d months, with %d%% on top." % [int(rules.loan_months), roundi(EstateDeals.loan_interest(state, state.countries[state.player]) * 100.0)]))
+	var owed: float = state.countries[state.player].debts.get(id, 0.0)
+	if owed > 0.0:
+		_details.add_child(Style.wrapped("You owe them %s coins. See Debt in the State tab." % Style.number(owed), Style.ACCENT))
 
 
 func _add_order(text: String, action: Callable) -> void:

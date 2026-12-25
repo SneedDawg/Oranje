@@ -137,6 +137,7 @@ func refresh() -> void:
 	_fact("Capital", state.provinces[country.capital].name if state.provinces.has(country.capital) else "None")
 	_fact("Governors", str(GovernorMechanic.count(country)))
 	_fact("Treasury", "%s coins" % Style.number(country.treasury))
+	_fact("Debt", "%s coins" % Style.number(DebtMechanic.owed(country)))
 	_fact("Taxes", StatePanel.tax_text(state, country))
 	for kind: String in state.laws.menu:
 		if not PoliticsMechanic.matters(state, country, kind):

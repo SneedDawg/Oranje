@@ -1631,14 +1631,15 @@ func test_rulers_tax_more_when_poor_and_less_when_rich() -> void:
 	country.budget = {"Taxes": 100.0, "Administration": -500.0}
 	RulerMechanic.review_taxes(state, country, ruler)
 	_check(is_equal_approx(country.tax_on("farmers"), 0.1), "an empty treasury did not raise taxes")
-	RulerMechanic.review_taxes(state, country, ruler)
-	_check(is_equal_approx(country.tax_on("farmers"), 0.1), "taxes went above what this ruler allows")
+	for i in 2:   ## With an empty treasury the limit of this ruler, 10%, is 3 points higher.
+		RulerMechanic.review_taxes(state, country, ruler)
+		_check(is_equal_approx(country.tax_on("farmers"), 0.13), "taxes are not at what this ruler allows with an empty treasury")
 	country.treasury = 1000000.0
 	for id: String in country.estates:
 		country.estates[id].satisfaction = 80.0
 	country.estates.labourers.satisfaction = 20.0
 	RulerMechanic.review_taxes(state, country, ruler)
-	_check(is_equal_approx(country.tax_on("labourers"), 0.07) and is_equal_approx(country.tax_on("gentry"), 0.1), "the cut did not go to the unhappy estate")
+	_check(is_equal_approx(country.tax_on("labourers"), 0.1) and is_equal_approx(country.tax_on("gentry"), 0.13), "the cut did not go to the unhappy estate")
 
 
 func test_rulers_build_only_with_savings_to_spare() -> void:
@@ -3226,7 +3227,47 @@ func test_estates_punish_broken_promises_and_enjoy_privileges() -> void:
 	satisfaction = estate.satisfaction
 	_check(Commands.take_privilege(state, "merrow", "gentry", "manor_courts") == "" and estate.satisfaction <= satisfaction, "taking it back pleased them")
 	country.estates.merchants.satisfaction = 70.0
-	_check(Commands.borrow(state, "merrow", "merchants") == "" and country.estates.merchants.loan > 0.0, "no loan")
+
+
+func test_states_borrow_pay_and_refuse() -> void:
+	var state := _whole_world()
+	var country := _player(state)
+	_check(Commands.borrow(state, "merrow", 100.0) != "", "lent before anyone saw the income")
+	Simulation.new(state).advance_months(1)
+	country.estates.merchants.satisfaction = 70.0
+	country.estates.merchants.purse = 1000.0
+	var before := country.treasury
+	var bank := DebtMechanic.bank_worth(state, "verhaven")
+	_check(Commands.borrow(state, "merrow", 100000.0) == "", "no loan")
+	_close(country.treasury - before, DebtMechanic.owed(country), "coins and debt", 0.1)
+	_check(country.debts.has("bank verhaven") and country.debts.has("hospital") and country.debts.has("merchants"), "not everyone lent")
+	_check(DebtMechanic.owed(country) <= DebtMechanic.most(state, country) + 1.0, "more than lenders allow")
+	_close(DebtMechanic.bank_worth(state, "verhaven"), bank, "what the bank owns after lending", 0.1)
+	country.treasury = 0.0
+	for i in 6:
+		DebtMechanic.pay(state)
+		state.calendar.month += 1
+	_check(country.event.get("id", "") == "cannot_pay", "no lenders at the door")
+	_check(not EventMechanic.effect_lines(state, country, country.event, "refuse").is_empty(), "nothing to read")
+	EventMechanic.answer(state, country, "refuse")
+	_check(country.debts.is_empty() and Commands.borrow(state, "merrow", 100.0) != "", "refusing changed nothing")
+	_check(WarMechanic.cause(state, "verhaven", "merrow", "payment", "") != "", "no just cause")
+
+
+func test_native_nations_need_institutions_for_western_loans() -> void:
+	var state := _whole_world()
+	Simulation.new(state).advance_months(1)
+	var vesh: Country = state.countries.vesh
+	vesh.debts = {}
+	var western := func() -> bool:
+		var offers := DebtMechanic.offers(state, vesh)
+		return offers.has("bank verhaven") or offers.has("hospital")
+	_check(not western.call(), "lent to a nation without institutions")
+	vesh.embraced.print_culture = 0
+	_check(not western.call() and DebtMechanic.shut_out(state, vesh).contains("Joint-stock"), "one institution was enough")
+	vesh.embraced.joint_stock = 0
+	_check(western.call() and DebtMechanic.shut_out(state, vesh) == "", "both institutions were not enough")
+	_check(DebtMechanic.shut_out(state, state.countries.merrow) == "", "a colonizer is shut out")
 
 
 func test_a_promise_has_to_last() -> void:
