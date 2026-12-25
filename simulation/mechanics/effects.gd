@@ -61,6 +61,9 @@ static func apply(state: GameState, country: Country, scope: Dictionary, effects
 					NationMechanic.guide(state, scope.nation)
 			"debt":
 				DebtMechanic.settle(state, country, effect.answer)
+			"town":
+				if effect.close:
+					HealthMechanic.close(state.provinces[scope.province])
 			"water":
 				WaterMechanic.choose(state, country, scope.river, effect.first)
 			"quarrel":
@@ -395,6 +398,8 @@ static func lines(state: GameState, country: Country, scope: Dictionary, effects
 				result.append(NationMechanic.side_line(state, state.countries[scope.nation] if effect.side == "new" else country))
 			"debt":
 				result.append_array(DebtMechanic.answer_lines(state, country, effect.answer))
+			"town":
+				result.append_array(HealthMechanic.answer_lines(state, state.provinces[scope.province], effect.close))
 			"water":
 				result.append_array(WaterMechanic.choice_lines(state, country, scope.river, effect.first))
 			"quarrel":

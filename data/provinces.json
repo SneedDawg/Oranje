@@ -696,7 +696,7 @@
     },
     "veshkar": {
       "name": "Veshkar", "number": 154, "area": "veshkar", "ground": "jungle", "owner": "vesh", "center": [1108, 1270],
-      "description": "Jungle", "worth": "Rich", "known_for": ["grain", "harbour"], "fertility": 1.2,
+      "description": "Jungle", "worth": "Rich", "known_for": ["grain", "harbour"], "town_works": 1, "fertility": 1.2,
       "neighbours": ["supur", "orimira", "madedor", "belrogar"],
       "slots": {"fishery": 1, "grain_farm": 29, "forest": 1, "salt_pan": 4, "bar_iron_works": 4, "cloth_works": 9, "gunpowder_works": 1, "rum_works": 3, "sugar_works": 2, "fuel_works": 1},
       "pops": [{"culture": "veshari", "farmers": 20, "labourers": 29, "artisans": 12, "merchants": 4, "gentry": 6, "clerisy": 2}]
@@ -1305,7 +1305,7 @@
     },
     "tolum": {
       "name": "Tolum", "number": 22, "area": "tolum", "ground": "marsh", "owner": "tolume", "center": [1339, 899],
-      "description": "Marsh", "worth": "Rich", "known_for": ["harbour", "fish"], "fertility": 1.07,
+      "description": "Marsh", "worth": "Rich", "known_for": ["harbour", "fish"], "town_works": 1, "fertility": 1.07,
       "neighbours": ["chitlan", "mazin", "mazamitl", "quecamitl"],
       "slots": {"fishery": 4, "grain_farm": 24, "cane_field": 1, "salt_pan": 5, "bar_iron_works": 3, "cloth_works": 7, "gunpowder_works": 1, "rum_works": 2, "sugar_works": 1, "peat_bog": 1, "fuel_works": 4},
       "pops": [{"culture": "tolumen", "farmers": 17, "labourers": 19, "artisans": 20, "merchants": 8, "gentry": 5, "clerisy": 2}]

@@ -748,6 +748,8 @@
 			"warehouse": "list",
 			"post": "list",
 			"exchange": "list",
+			"town": "list",
+			"quarantine": "list",
 			"university": "list"
 		},
 		"foreign_post": {
@@ -1122,9 +1124,21 @@
 			"jobless_deaths_yearly": "number"
 		},
 		"disease": {
+			"town_from": "number",
+			"foul_per_1000": "number",
+			"foul_most": "number",
+			"town_most": "number",
 			"chance_yearly": "number",
+			"chance_per_1000": "number",
 			"extra_chance_when_crowded": "number",
 			"spread_chance_monthly": "number",
+			"spread_per_1000": "number",
+			"sea_chance_monthly": "number",
+			"sea_halves": "number",
+			"closed": {
+				"spreads": "number",
+				"militancy": "number"
+			},
 			"months": "number",
 			"kills_min": "number",
 			"kills_max": "number",

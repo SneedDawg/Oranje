@@ -17,7 +17,7 @@ static func run(state: GameState) -> void:
 			continue
 		var appeal := 0.0
 		for host in hosts:
-			appeal += _appeal(state, host) * host.effect("arrivals") * EffectMechanic.ships(state, host, wave.culture) * FaithMechanic.welcome(state, host, FaithMechanic.usual_of(state, wave.culture, host.id)) / hosts.size()
+			appeal += _appeal(state, host) * HealthMechanic.draws(state, landing_place(state, host)) * host.effect("arrivals") * EffectMechanic.ships(state, host, wave.culture) * FaithMechanic.welcome(state, host, FaithMechanic.usual_of(state, wave.culture, host.id)) / hosts.size()
 		if wave.get("vowed", false):
 			appeal *= HospitalMechanic.vows_kept(state)
 		state.waiting_to_sail[i] = state.waiting_to_sail.get(i, 0.0) + wave.yearly / 12.0 * appeal
