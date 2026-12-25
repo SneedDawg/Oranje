@@ -37,7 +37,7 @@ const ENTRIES := {
 		"slavery_law": "text", "slave_trade_law": "text", "immigration_law": "text", "tariff": "text", "first_people": "any_text", "style": "one_of native|colonizer",
 		"ruler": "text", "assembly?": "object", "privileges?": "object", "homeland?": "yes_no", "beliefs?": "object", "taxes?": "amounts", "customs?": "texts",
 		"society?": "text", "learning?": "text"}},
-	"provinces.json": {"provinces": {"name": "text", "number": "whole 0 32510", "area": "text", "ground": "text", "owner": "any_text", "center": "spot", "description": "any_text",
+	"provinces.json": {"provinces": {"name": "text", "number": "whole 0 32510", "km2": "whole 1", "area": "text", "ground": "text", "owner": "any_text", "center": "spot", "description": "any_text",
 		"worth": "one_of Poor|Fair|Good|Rich", "known_for": "texts", "fertility": "number 0 2", "neighbours": "texts", "slots": "amounts", "pops": "list",
 		"harbour?": "whole 0 3", "granary?": "whole 0 3", "defences?": "whole 0 3"}},
 	"areas.json": {"areas": {"name": "text", "region": "text"}},

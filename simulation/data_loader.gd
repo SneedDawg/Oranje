@@ -213,6 +213,7 @@ func _add_province(state: GameState, id: String, entry: Dictionary) -> void:
 		province.neighbours.append(neighbour)
 	province.area = entry.area
 	province.number = int(entry.number)
+	province.km2 = int(entry.km2)
 	province.center = Vector2(entry.center[0], entry.center[1])
 	province.worth = entry.worth
 	province.ground = entry.ground

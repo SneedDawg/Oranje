@@ -1,11 +1,12 @@
 """World map, step 2: numbers and measurements. python3 provinces.py GAME WORK (about 20 seconds). Needs step 1.
 Writes map/provinces.png, and WORK/geo.json: for each number its middle, neighbours, coast and what its land is like.
-If data/provinces.json has the same provinces, their center and neighbours are brought up to date there, and data/land.json too.
+If data/provinces.json has the same provinces, their center, neighbours and km2 are brought up to date there, and data/land.json too.
 Provinces 0 to 239 are the main province of each area of the first map, so their numbers and ids stay the same."""
 import numpy as np,json,sys,re
 from PIL import Image
 from scipy import ndimage as nd
 G,O=sys.argv[1:3];z=np.load(O+'/stage.npz');out=z['out'].astype(int);area,land,el,veg,zone,seeds,spots=[z[k]for k in('area','land','el','veg','zone','seeds','spots')];H,W=out.shape;OLD=len(spots)
+KM=4.6   # Kilometres in one map unit.
 GROUND=['desert','steppe','grassland','forest','pine_forest','jungle','marsh','mountains','tundra','ice']
 HARBOUR=set(json.load(open(G+'/tools/map/harbours.json')))   # numbers whose main province has to lie on the coast
 own=area[tuple(seeds.T)];n=len(seeds);size=np.bincount(out[land],minlength=n)
@@ -50,7 +51,7 @@ if {p['number']for p in ps.values()}==set(geo):   # the same provinces: only the
     name={p['number']:k for k,p in ps.items()};lines=text.split('\n');cur=None
     for j,s in enumerate(lines):
         m=re.search(r'"number": (\d+)',s)
-        if m:cur=geo[int(m[1])];s=re.sub(r'"center": \[.*?\]','"center": '+json.dumps(cur['center']),s)
+        if m:cur=geo[int(m[1])];s=re.sub(r'"km2": \d+','"km2": %d'%round(cur['size']*KM*KM),s);s=re.sub(r'"center": \[.*?\]','"center": '+json.dumps(cur['center']),s)
         if cur:s=re.sub(r'"neighbours": \[.*?\]',lambda _:'"neighbours": '+json.dumps([name[q]for q in cur['neighbours']]),s)
         lines[j]=s
     open(f,'w').write('\n'.join(lines))
