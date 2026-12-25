@@ -1,0 +1,134 @@
+{
+  "idomon": {
+    "name": "Dveshter Bay",
+    "description": "Cold pine inlet lined with ruined fish racks left after a coastal fever."
+  },
+  "rinimon": {
+    "name": "Drulk",
+    "description": "Wooded shore holding two roofless stone towers whose ladders rotted away."
+  },
+  "seluwen": {
+    "name": "Kvask",
+    "description": "Wild goats graze rolling downs between Tushevan pines and the rift floor."
+  },
+  "haunath": {
+    "name": "Bikmor Plain",
+    "description": "Open rift grassland where Dekkemu seed carriers plant quick grain in wet years."
+  },
+  "oroedai": {
+    "name": "Tukk",
+    "description": "Windswept steppe floor dotted with old clay-sealed water-trees along dry gullies."
+  },
+  "ketuarak": {
+    "name": "Takkad",
+    "description": "Fertile rift meadows showing old furrows from sixty-day grain and cotton camps."
+  },
+  "oskirak": {
+    "name": "Bimk",
+    "description": "Storm watchers camp on these tidewater flats whenever rain strikes the coast."
+  },
+  "oroilei": {
+    "name": "Gekm",
+    "description": "Feral cotton dots these dry flats left behind by passing rift clans."
+  },
+  "lirdai": {
+    "name": "Krad",
+    "description": "Sunken grass pans that green up fast after storms, drawing grain planters east."
+  },
+  "namnath": {
+    "name": "Medat Bay",
+    "description": "Shallow coastal bay bordered by fish shoals and weathered tobacco drying poles."
+  },
+  "quenmon": {
+    "name": "Gvalt",
+    "description": "Pine headland where coastal clans stack driftwood beside narrow stone keeps."
+  },
+  "tamgar": {
+    "name": "Shkav",
+    "description": "Watchmen in timbered pine bluffs spot approaching sails miles down the shore."
+  },
+  "lirdrim": {
+    "name": "Tekvar",
+    "description": "Pine valley holding twelve family towers and a shared winter granary."
+  },
+  "oroupol": {
+    "name": "Shtesk",
+    "description": "High grassland spurs where an old woman's dropped scarf ended a six-year feud."
+  },
+  "ketupol": {
+    "name": "Shulmosevik",
+    "description": "Steppe ridges shearing dark wool dyed red with walnut hulls and madder."
+  },
+  "maeliqir": {
+    "name": "Ukkeru",
+    "description": "Copper mirrors flash across this rift steppe to summon sixty-day cotton pickers."
+  },
+  "voridai": {
+    "name": "Nekkenkom",
+    "description": "Grassland camps weaving fringed hides while sixty-day cotton and leaf ripen."
+  },
+  "selrak": {
+    "name": "Datkuka",
+    "description": "Rift fields balancing grain loans and cured tobacco across three rainy seasons."
+  },
+  "quenwen": {
+    "name": "Dimkora",
+    "description": "Quick-sown grain meadows beside living tree trunks tapped with clay plugs."
+  },
+  "lireqir": {
+    "name": "Pamkal",
+    "description": "Trading ground where beaded hair shows every seed crop a family has grown."
+  },
+  "namipol": {
+    "name": "Nezgod",
+    "description": "Forested valley abbey keeping an iron bell cast four centuries past."
+  },
+  "idoansung": {
+    "name": "Kawiz",
+    "description": "Iron-rich hills smelting bell metal and shearing white wool for monastic cloth."
+  },
+  "eruerak": {
+    "name": "Druzwi",
+    "description": "Upland meadows where fasting plaintiffs sit outside lords' tents until answered."
+  },
+  "namasung": {
+    "name": "Ab Gwelan",
+    "description": "Chief abbey valley of the Cave Church; kings are crowned here and forbidden bells."
+  },
+  "orowen": {
+    "name": "Te Mwegir",
+    "description": "Monastic timber valley cutting roof beams and chanting psalms eleven days shifted."
+  },
+  "lirorrak": {
+    "name": "Arkemkonken",
+    "description": "Charcoal pits and hollowed trunks mark these seaside woods from past wet years."
+  },
+  "oromon": {
+    "name": "Gekpul Woods",
+    "description": "Tall coastal timber stands cut sparingly by Dekkemu bands needing tool hafts."
+  },
+  "idodai": {
+    "name": "Gwez",
+    "description": "Mild tobacco leaf dries under the stone chapel eaves of this high meadow."
+  },
+  "oskamon": {
+    "name": "Drig",
+    "description": "Wooded gorge where married priests copy the 790 hide-boat voyage by hand."
+  },
+  "selpol": {
+    "name": "Tonongaz",
+    "description": "Cliffside forest abbey ringing iron bells to summon valleys to feast days."
+  },
+  "maelmon": {
+    "name": "Tuzwolgat",
+    "description": "Grass terraces soaking flax for white wraps worn by anyone making a claim."
+  },
+  "sellei": {
+    "name": "Nazgimugwod",
+    "description": "Open ridge pastures where the moving court pitched its pavilions last autumn."
+  },
+  "vorithun": {
+    "name": "Kil Dwezen",
+    "description": "Carved cliff monastery famous for cured tobacco leaf and stubborn door fasts."
+  }
+}

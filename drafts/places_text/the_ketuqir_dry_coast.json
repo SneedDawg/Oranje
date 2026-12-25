@@ -1,0 +1,234 @@
+{
+  "rinedai": {
+    "name": "Mattek",
+    "description": "Dry steppe behind the flats, sending barley and sledges down between tides."
+  },
+  "eruathun": {
+    "name": "Sottol",
+    "description": "Chief port of eleven; the Tide Judge rules on open mud before the water turns."
+  },
+  "idoathun": {
+    "name": "Borru",
+    "description": "Dust scrub behind the gulf housing salt cutters who mend walls after each shower."
+  },
+  "selnath": {
+    "name": "Vimur",
+    "description": "Cut-salt houses line this steppe shore, their roofs white with scraped brine."
+  },
+  "selulei": {
+    "name": "Omtan",
+    "description": "Glaring desert pans where divers haul fresh skins from springs below the tide."
+  },
+  "idouthun": {
+    "name": "Sollem",
+    "description": "Ridge-top fog nets woven from nine generations of family hair catch morning dew."
+  },
+  "rineqir": {
+    "name": "Querm",
+    "description": "Short-cropped steppe coast whose night-hung ponchos drip into stone cisterns."
+  },
+  "maelamon": {
+    "name": "Quol",
+    "description": "Brine pans along the steppe scraped for Nine Harbours traders on the cold shore."
+  },
+  "erunath": {
+    "name": "Nemquin",
+    "description": "Sparse cotton grows behind the coast beside white crusts of scraped salt."
+  },
+  "quennath": {
+    "name": "Quallel Pan",
+    "description": "Wind-scoured nitrate crust and bird-white cliffs; few stay between fog harvests."
+  },
+  "idoordrim": {
+    "name": "Tullim",
+    "description": "Parched flats where work and quarrels stop the rare hour real rain falls."
+  },
+  "tamdrim": {
+    "name": "Millum",
+    "description": "Arid basin settlements storing ancestor-net water in clay jars buried in sand."
+  },
+  "eruandai": {
+    "name": "Naruyo",
+    "description": "Steep mountain adits smelting iron ore under a clerk with shell-bead tallies."
+  },
+  "quenegar": {
+    "name": "Sya-Ren",
+    "description": "Mountain switchbacks carrying tribute grain down toward the humid coast."
+  },
+  "quenaqir": {
+    "name": "Syon",
+    "description": "Tiled clay town set in seaside woods, its ladders pulled up before dark."
+  },
+  "maelinath": {
+    "name": "Kyeol",
+    "description": "Hill ironworks and sheep folds taxed twice yearly in paper and shell registers."
+  },
+  "tamorlei": {
+    "name": "Myaen",
+    "description": "Cloud-wrapped peaks separating Seora's rice strip from the dry gulf hinterlands."
+  },
+  "ketuadrim": {
+    "name": "Siranu",
+    "description": "Southern jungle coast shipping saltpetre and heavy timber north to Seolmi."
+  },
+  "tamlei": {
+    "name": "Katulnirye",
+    "description": "Smelters and forge yards whose smiths train sons for spoken civil exams."
+  },
+  "oskgar": {
+    "name": "Rartodul Ridge",
+    "description": "Stony hills scarred by old border fights; only goat herders cross in spring."
+  },
+  "ketuangar": {
+    "name": "Norsum Cape",
+    "description": "Overgrown forest headland between Seora and the gulf, littered with old tiles."
+  },
+  "oskurak": {
+    "name": "Rutt",
+    "description": "Abandoned hill terraces above the gulf whose dry cisterns cracked decades ago."
+  },
+  "oskmon": {
+    "name": "Korm",
+    "description": "Rocky hills by the sea where Pelao rafts occasionally pause for fresh water."
+  },
+  "selorlei": {
+    "name": "Murl",
+    "description": "Exposed iron veins on a steep mountain shore, too rough for mudflat sledges."
+  },
+  "namelei": {
+    "name": "Vakdet",
+    "description": "Rift-edge woodland holding hollowed living trees sealed with clan clay marks."
+  },
+  "ringar": {
+    "name": "Okkud",
+    "description": "Grass flats by the sea planted for sixty days whenever storm mirrors flash."
+  },
+  "ketuqir": {
+    "name": "Gidam",
+    "description": "Central rift grassland where seed sacks pass hand to hand like silver coins."
+  },
+  "tamethun": {
+    "name": "Nokim",
+    "description": "Rift steppe crossed by fast-marching clans following distant copper flashes."
+  },
+  "lirandrim": {
+    "name": "Kagud",
+    "description": "Grassy hollows whose living water-trees carry the carved brands of six families."
+  },
+  "idogar": {
+    "name": "Tekmem",
+    "description": "Short-season cotton and grain fields sown wherever the last cloudburst struck."
+  },
+  "lirrak": {
+    "name": "Tarruk",
+    "description": "Cotton wharves on a grassy shore timing every market bell to the incoming tide."
+  },
+  "oskorgar": {
+    "name": "Karmut",
+    "description": "Salt-block cottages on the steppe edge, patched fresh after every autumn squall."
+  },
+  "maelorrak": {
+    "name": "Perrul",
+    "description": "Grassland town curing tobacco and spinning cotton for the gulf fleet."
+  },
+  "oskannath": {
+    "name": "Varmil",
+    "description": "Tidal mudflats crossed on wooden sledges for purple snail dye at spring low."
+  },
+  "idoanath": {
+    "name": "Barnirram",
+    "description": "Backcountry steppe supplying tallow, rope, and barley to the eleven ports."
+  },
+  "oskidrim": {
+    "name": "Nulome",
+    "description": "Blistered desert flats crossed only by dung-haulers heading down to the coast."
+  },
+  "vorepol": {
+    "name": "Valluquel",
+    "description": "Cold-sea desert shore scraping bird dung and saltpetre beside dried-fish racks."
+  },
+  "oskordai": {
+    "name": "Nirmallan",
+    "description": "Nitrate and salt flats sold through Nine Harbours factors since 1639."
+  },
+  "eruelei": {
+    "name": "Miquerom",
+    "description": "Cracked desert floor where old hair-net posts still stand along a bare ridge."
+  },
+  "quenirak": {
+    "name": "Pullanqua",
+    "description": "White saltpetre ledges stained by seabirds, scraped only in cool months."
+  },
+  "maelupol": {
+    "name": "Rallama",
+    "description": "Fog-catching steppe ridges whose red-painted families speak little to save thirst."
+  },
+  "maelorwen": {
+    "name": "Likke",
+    "description": "Rift woods sheltering hollowed bottle-trunks filled during last summer's storm."
+  },
+  "nammon": {
+    "name": "Senked",
+    "description": "Broad rift pasture trading cured tobacco leaves for lent grain and cotton seed."
+  },
+  "oroesung": {
+    "name": "Amkod",
+    "description": "Hilltop copper-mirror stations overlooking iron outcrops along the dry rift rim."
+  },
+  "ketuorthun": {
+    "name": "Mugok",
+    "description": "Wooded draws where quick-maturing tobacco grows beside marked water-trees."
+  },
+  "oskthun": {
+    "name": "Rikma",
+    "description": "Seaside grassland at the rift mouth, visited when rains track down to the shore."
+  },
+  "quenthun": {
+    "name": "Nukda",
+    "description": "Meadows yielding sixty-day cotton and leaf before the rift soil bakes hard."
+  },
+  "quenqir": {
+    "name": "Norrak",
+    "description": "Tenth port admitted in 1244; lamps still burn here for forty ships lost in 1448."
+  },
+  "oskupol": {
+    "name": "Merrarru",
+    "description": "Steppe shore cut into dazzling salt quarries whose blocks build half the gulf."
+  },
+  "ketumon": {
+    "name": "Nusartit",
+    "description": "Sheep graze cliffside hills above stone weirs that trap fish on the ebb."
+  },
+  "osklei": {
+    "name": "Limderro",
+    "description": "Mudflat fishery whose boats ground twice daily and float out on the bore."
+  },
+  "rinlei": {
+    "name": "Kurirrut",
+    "description": "Bleached steppe benches where divers rest between runs to seabed fresh springs."
+  },
+  "idoudai": {
+    "name": "Tirnurrel",
+    "description": "Eleventh harbour added in 1311 without anyone paying to recarve the league name."
+  },
+  "selirak": {
+    "name": "Gevorrimme",
+    "description": "Gulf promontory with striped-face pilots guiding salt barges at high water."
+  },
+  "rinipol": {
+    "name": "Moquen",
+    "description": "Cold steppe strung with ancestor fog nets along every seaward crest."
+  },
+  "liradrim": {
+    "name": "Soquelmam",
+    "description": "Grey shore flats where children give their first haircut to the family net at seven."
+  },
+  "eruulei": {
+    "name": "Mequare",
+    "description": "Fog-damp steppe slopes grazing lean flocks for heavy night-hung wool ponchos."
+  },
+  "vorinath": {
+    "name": "Sovequillo",
+    "description": "Greenest coastal strip in Quillome land, watered by thick morning sea mist."
+  }
+}
