@@ -465,7 +465,17 @@
 			"soldier_pay": "any_text",
 			"road_upkeep": "any_text",
 			"officials": "any_text",
-			"arrivals": "any_text"
+			"arrivals": "any_text",
+			"fights": "any_text",
+			"control_reach": "any_text",
+			"change_class": "any_text",
+			"rise_artisans": "any_text",
+			"rise_merchants": "any_text",
+			"move": "any_text",
+			"gentry_sells": "any_text",
+			"patrons": "any_text",
+			"fees_artisans": "any_text",
+			"works_output": "any_text"
 		}
 	},
 	"events.json": {
@@ -492,6 +502,43 @@
 		"freight_per_map_unit": "number",
 		"buys_price_range": "list",
 		"sells_price_range": "list"
+	},
+	"institutions.json": {
+		"spread": {
+			"passes_on_from": "number",
+			"nearest": "number",
+			"land": "number",
+			"land_halves_days": "number",
+			"land_reach_days": "number",
+			"boat_reach": "number",
+			"boat_days": "number",
+			"sea": "number",
+			"sea_halves_days": "number",
+			"homeland": "number",
+			"embraced": "number"
+		},
+		"pace": {
+			"feeds": "number",
+			"clerisy": "number",
+			"clerisy_full": "number",
+			"kin": "number",
+			"kin_within": "number",
+			"objects": "number",
+			"objects_from": "number",
+			"tribal": "number"
+		},
+		"embracing": {
+			"from": "number",
+			"price": "number",
+			"objection": "number",
+			"saves_months": "number"
+		},
+		"births": {
+			"chance_yearly": "number",
+			"fallback_years": "number",
+			"first_share": "number",
+			"under_arms": "number"
+		}
 	},
 	"hospital.json": {
 		"oil_monthly": "number",

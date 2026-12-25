@@ -42,6 +42,9 @@ static func problem_with_law(state: GameState, country: Country, kind: String, l
 		return state.laws.societies[country.society].why
 	if kept == "" and state.laws[kind][law].get("by_custom", false):
 		return "Only a society that lives by custom has this law."
+	var institution: String = state.laws[kind][law].get("needs_institution", "")
+	if institution != "" and not country.embraced.has(institution) and current(state, country, kind) != law:
+		return "Your state must first embrace %s. See the Learning tab." % InstitutionMechanic.about(state, institution).name.to_lower()
 	return ""
 
 
@@ -87,6 +90,8 @@ static func matters(state: GameState, country: Country, kind: String) -> bool:
 	if kind == "faith" and country.faith_law == "free" and not FaithMechanic.has_others(country):
 		return false
 	if state.laws.menu[kind].get("needs_assembly", false) and not AssemblyMechanic.exists(country):
+		return false
+	if state.laws.menu[kind].has("needs_institution") and not InstitutionMechanic.knows(state, country, state.laws.menu[kind].needs_institution):
 		return false
 	return not state.laws.menu[kind].get("needs_slavery", false) or SlaveryMechanic.is_allowed(state, country.id)
 

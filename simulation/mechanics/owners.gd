@@ -135,6 +135,8 @@ static func _trade(state: GameState, country: Country, province: Province) -> vo
 		var share: float = owners[owner] * rules.trades_yearly / 12.0
 		if owner == "farmers":
 			share *= (1.0 + rules.in_need_sells * province.land.neglect) * (1.0 - WaysMechanic.village_land(state, province))
+		elif owner == "gentry":
+			share *= country.effect("gentry_sells")
 		owners[owner] -= share
 		sold += share
 	_divide(owners, sold, pulls(state, country, province))

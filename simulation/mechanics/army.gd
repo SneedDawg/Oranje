@@ -79,5 +79,6 @@ static func break_up(state: GameState, unit: ArmyUnit) -> void:
 	else:
 		for good: String in unit.stores:
 			state.market_at(place).stock[good] += unit.stores[good]
+		LawEffectMechanic.come_home(state, unit.pop, place)
 	place.pops.append(unit.pop)
 	state.units.erase(unit.id)

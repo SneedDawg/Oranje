@@ -16,6 +16,8 @@
 		"assembly": {"name": "Meetings of the assembly", "title": "The assembly", "setting": "show", "important": true, "color": "c9a86a"},
 		"assembly_vote": {"name": "Votes you may not want", "title": "A vote is near", "setting": "pause", "important": true, "color": "e07a5f"},
 		"assembly_news": {"name": "What the assembly decides", "title": "The assembly has voted", "setting": "list", "important": true, "color": "c9a86a"},
+		"institution": {"name": "Institutions you can embrace, or that begin in your land", "title": "An institution", "setting": "pause", "important": true, "color": "c9a86a"},
+		"institution_news": {"name": "Institutions in other lands", "title": "An institution", "setting": "list", "important": true, "color": "c9a86a"},
 		"estates": {"name": "The estates", "title": "The estates", "setting": "list", "important": true, "color": "c9a86a"},
 		"project": {"name": "What the estates build", "title": "The estates build", "setting": "list", "important": false, "color": "c9a86a"},
 		"land": {"name": "New fields", "title": "New fields", "setting": "list", "important": true, "color": "9cb86a"},

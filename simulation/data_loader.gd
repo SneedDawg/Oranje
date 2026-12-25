@@ -39,6 +39,7 @@ func new_game() -> GameState:
 	state.events = _read("events.json")
 	state.decisions = _section("decisions.json", "decisions")
 	state.customs = _read("customs.json")
+	state.institution_rules = _read("institutions.json")
 	state.war_rules = _read("war.json")
 	state.diplomacy_rules = _read("diplomacy.json")
 	state.estate_rules = _read("estates.json")
@@ -65,6 +66,7 @@ func new_game() -> GameState:
 		_check_roads(state, provinces, roads)
 		_check_histories(state, countries)
 		_check_faiths(state, countries)
+		_check_institutions(state, countries)
 		_need(countries, state.hospital_rules.get("country", ""), "hospital.json", "country")
 	if not problems.is_empty():
 		return null
@@ -92,6 +94,7 @@ func new_game() -> GameState:
 	for id: String in state.provinces:
 		LandMechanic.begin(state, state.provinces[id], state.land_rules.provinces[id])
 	DiplomacyMechanic.begin(state)
+	InstitutionMechanic.begin(state)
 	SlaveryMechanic.run(state)   ## Gives everyone enslaved at the start an owner.
 	_fill_granaries_from_last_harvest(state)
 	PresenceMechanic.settle(state)
@@ -102,6 +105,7 @@ func new_game() -> GameState:
 	EstateMechanic.begin(state)
 	HospitalMechanic.begin(state)
 	Chronicle.begin(state)
+	InstitutionMechanic.begin_lessons(state)
 	return state
 
 
@@ -132,6 +136,8 @@ func _add_country(state: GameState, id: String, entry: Dictionary) -> void:
 	country.learning = entry.get("learning", "few")
 	country.border_law = entry.border_law
 	country.trust = float(state.laws.border[entry.border_law].trust)
+	country.rank_law = entry.rank_law
+	country.press_law = entry.press_law
 	country.meeting_law = entry.meeting_law
 	country.faith_law = entry.faith_law
 	country.faith = state.faith_rules.states.get(id, {}).get("faith", "")
@@ -472,6 +478,34 @@ func _check_faiths(state: GameState, countries: Dictionary) -> void:
 		_need(faiths, state.faith_rules.states[country].faith, "faiths.json", country)
 	for kind: String in state.laws.menu:
 		_need(state.revolt_rules.get("kinds", {}), state.laws.menu[kind].get("cause", "rights"), "laws.json", kind)
+
+
+func _check_institutions(state: GameState, countries: Dictionary) -> void:
+	var institutions: Dictionary = state.institution_rules.institutions
+	for id: String in institutions:
+		var entry: Dictionary = institutions[id]
+		for country: String in entry.get("starts_in", []):
+			_need(countries, country, "institutions.json", id)
+		for other: String in entry.get("needs", {}).get("holds", []):
+			_need(institutions, other, "institutions.json", id)
+		if entry.has("objects"):
+			_need(state.estate_rules.estates, entry.objects, "institutions.json", id)
+		for effect: String in entry.effects:
+			_need(state.estate_rules.effect_words, effect, "institutions.json", id)
+		if not entry.feeds.what in ["posts", "state_posts", "garrisons", "works", "consciousness"]:
+			for pop_class: String in String(entry.feeds.what).split("+"):
+				_need(state.classes, pop_class, "institutions.json", id)
+	for place: String in state.institution_rules.places:
+		for id: String in state.institution_rules.places[place].holds:
+			_need(institutions, id, "institutions.json", place)
+	for kind: String in state.laws.menu:
+		if state.laws.menu[kind].has("needs_institution"):
+			_need(institutions, state.laws.menu[kind].needs_institution, "laws.json", kind)
+		for law: String in state.laws[kind]:
+			if state.laws[kind][law].has("needs_institution"):
+				_need(institutions, state.laws[kind][law].needs_institution, "laws.json", law)
+			for effect: String in state.laws[kind][law].get("effects", {}):
+				_need(state.estate_rules.effect_words, effect, "laws.json", law)
 
 
 func _check_happenings(state: GameState, ways: Dictionary) -> void:

@@ -1,0 +1,91 @@
+class_name LearningPanel
+extends VBoxContainer
+## The institutions: how many of the player's people live with each, where it comes from, and what embracing it costs and does.
+
+signal order(action: Callable)
+signal map_wanted(institution: String)
+
+const ROUTES_SHOWN := 3
+
+var state: GameState
+var _shown := VBoxContainer.new()
+
+
+func _init() -> void:
+	add_child(Style.label("Learning", Style.TEXT, 22))
+	_shown.add_theme_constant_override("separation", 6)
+	add_child(_shown)
+
+
+func refresh() -> void:
+	Style.clear(_shown)
+	var country: Country = state.countries[state.player]
+	var embracing: Dictionary = state.institution_rules.embracing
+	_shown.add_child(Style.wrapped("Institutions pass from area to area by land and by sea. Once %d%% of your people live with one, the state can embrace it for %s coins for each person who does not." % [
+		roundi(embracing.from * 100.0), String.num(embracing.price, 2)]))
+	var known: Array = state.institution_rules.institutions.keys().filter(func(id: String) -> bool: return state.began.has(id))
+	known.sort_custom(func(a: String, b: String) -> bool: return _rank(country, a) > _rank(country, b))
+	for institution: String in known:
+		_show(country, institution)
+	var later: Array = state.institution_rules.institutions.keys().filter(func(id: String) -> bool: return not state.began.has(id))
+	if later.is_empty():
+		return
+	_shown.add_child(Style.heading("Still to begin"))
+	for institution: String in later:
+		var entry := InstitutionMechanic.about(state, institution)
+		_shown.add_child(Style.wrapped("%s, from %d. It can begin in %s." % [entry.name, int(entry.from), entry.born]))
+
+
+static func _rank(country: Country, institution: String) -> float:
+	## Those that can still be embraced come first, the best known on top.
+	return InstitutionMechanic.share(country, institution) - (10.0 if country.embraced.has(institution) else 0.0)
+
+
+func _show(country: Country, institution: String) -> void:
+	var entry := InstitutionMechanic.about(state, institution)
+	var embraced := country.embraced.has(institution)
+	_shown.add_child(Style.heading("%s: embraced" % entry.name if embraced else entry.name))
+	_shown.add_child(Style.wrapped(entry.about, Style.TEXT))
+	var bar := ProgressBar.new()
+	bar.max_value = 100.0
+	bar.value = InstitutionMechanic.share(country, institution) * 100.0
+	bar.show_percentage = false
+	bar.custom_minimum_size.y = 12
+	var filled := StyleBoxFlat.new()
+	filled.bg_color = Style.ACCENT
+	bar.add_theme_stylebox_override("fill", filled)
+	_shown.add_child(bar)
+	_shown.add_child(Style.wrapped(_spread_text(country, institution), Style.TEXT))
+	var effects := InstitutionMechanic.effect_text(state, country, institution)
+	if effects != "":
+		_shown.add_child(Style.wrapped(effects, Style.TEXT if embraced else Style.QUIET))
+	if not embraced and entry.has("objects"):
+		_shown.add_child(Style.wrapped("The %s object, and hold %d%% of all power. Embracing it moves their satisfaction by %d at first." % [EstateMechanic.name_of(state, entry.objects),
+			roundi(InstitutionMechanic.objection(state, country, institution) * 100.0), int(state.institution_rules.embracing.objection)]))
+	var row := HBoxContainer.new()
+	if not embraced:
+		var problem := InstitutionMechanic.problem_with_embracing(state, country, institution)
+		var button := Style.button("Embrace for %s coins" % Style.number(ceilf(InstitutionMechanic.price(state, country, institution))), func() -> void:
+			order.emit.call_deferred(func() -> String: return Commands.embrace(state, state.player, institution)))
+		button.disabled = problem != ""
+		Style.seal(button)
+		row.add_child(button)
+		if problem != "":
+			_shown.add_child(Style.wrapped(problem))
+	row.add_child(Style.button("Show on the map", func() -> void: map_wanted.emit(institution)))
+	_shown.add_child(row)
+
+
+func _spread_text(country: Country, institution: String) -> String:
+	## Such as "31% of your people live with it. It comes from Karsholm by sea: +1.9 points a year."
+	var text := "%d%% of your people live with it." % floori(InstitutionMechanic.share(country, institution) * 100.0)
+	if InstitutionMechanic.share(country, institution) >= 0.995:
+		return text
+	var routes := InstitutionMechanic.routes(state, country, institution)
+	if routes.is_empty():
+		return text + " It does not reach your land yet. It passes on faster where there are many %s." % InstitutionMechanic.about(state, institution).feeds_text
+	for route in routes.slice(0, ROUTES_SHOWN):
+		var from := "Your own state teaches it" if route.how == "state" else "It passes on between your own areas" if route.place == country.id \
+			else "It comes from %s by %s" % [InstitutionMechanic.place_name(state, route.place), route.how]
+		text += "\n%s: %+.1f points a year." % [from, route.points * 100.0]
+	return text

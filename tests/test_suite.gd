@@ -3840,3 +3840,69 @@ func test_clerisy_lean_toward_who_pays_them() -> void:
 	var armance := ClerisyMechanic.heading_for(state, state.countries.new_armance)
 	var verhaven := ClerisyMechanic.heading_for(state, state.countries.verhaven)
 	_check(armance < verhaven, "tithes and one faith should make them more clerical than colleges and trade")
+
+
+# --- Institutions and the law of rank ---
+
+func test_an_institution_passes_on_and_is_embraced() -> void:
+	var state := DataLoader.new().new_game()
+	var country: Country = state.countries.merrow
+	_check(country.embraced.has("print_culture") and not country.embraced.has("joint_stock"), "Merrow began with the wrong institutions")
+	var before := InstitutionMechanic.share(country, "joint_stock")
+	var view := {}
+	for month in 24:
+		InstitutionMechanic.look_around(state, view)
+		InstitutionMechanic.run(state, view)
+	_check(InstitutionMechanic.share(country, "joint_stock") > before, "joint-stock companies did not reach Merrow")
+	country.treasury = 1000000.0
+	_check(Commands.embrace(state, "merrow", "joint_stock") != "", "it was embraced before enough people lived with it")
+	_check(Commands.change_law(state, "merrow", "rank", "wealth") != "" and PoliticsMechanic.problem_with_law(state, country, "rank", "wealth") != "", "wealth-based rank did not need the institution")
+	country.lives_with.joint_stock = 0.5
+	country.effects = EstateDeals.effects_of(state, country)
+	var trade := country.effect("trade")
+	InstitutionMechanic.rule(state, country)   ## As a computer-run nation does it.
+	_check(country.embraced.has("joint_stock"), "a rich ruler did not embrace it")
+	_close(1000000.0 - country.treasury, 0.4 * 0.5 * state.population_of("merrow"), "price", 0.1)
+	_close(country.effect("trade") - trade, 0.1, "effect on trade")
+	_check(PoliticsMechanic.problem_with_law(state, country, "rank", "wealth") == "", "wealth-based rank is still closed")
+
+
+func test_an_institution_begins_where_a_nation_qualifies() -> void:
+	var state := DataLoader.new().new_game()
+	var view := {}
+	InstitutionMechanic.look_around(state, view)
+	var country: Country = state.countries.vesh
+	state.calendar.year = 1721
+	state.institution_rules.births.chance_yearly = 1.0
+	_check(InstitutionMechanic.birthplace(state, view, country, "standing_armies") == "", "it could begin without soldiers")
+	country.armed_since = PoliticsMechanic.months(state) - 120
+	InstitutionMechanic._begin_new_ones(state, view)
+	_check(state.held[state.provinces[country.capital].area].get("standing_armies", 0.0) == 1.0, "it did not begin in the capital")
+	state.calendar.year = 1731
+	InstitutionMechanic._begin_new_ones(state, view)
+	_check(state.places_know.old_world.has("natural_philosophy"), "the Old World did not step in after ten years")
+
+
+func test_the_law_of_rank_changes_class_and_movement() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	country.embraced.lapsing_rank = 0
+	country.effects = EstateDeals.effects_of(state, country)
+	var move := country.effect("move")
+	var change := country.effect("change_class")
+	Commands.set_rank_law(state, country.id, "lapsing")
+	_close(country.effect("move") - move, 0.25, "movement between provinces")
+	_close(country.effect("change_class") - change, 0.5, "change of class")   ## From a quarter below to a quarter above.
+	Commands.set_rank_law(state, country.id, "renewed")
+	_check(LawEffectMechanic.heirs_pay(country, state.laws.rank.renewed.heirs_pay) > 0.0, "heirs pay nothing")
+
+
+func test_newcomers_bring_what_they_live_with() -> void:
+	var state := DataLoader.new().new_game()
+	var place: Province = state.provinces.veshkar
+	state.held[place.area] = {}
+	var all := 0.0
+	for id: String in state.area_provinces[place.area]:
+		all += state.provinces[id].population()
+	InstitutionMechanic.bring(state, all * 0.1, place, {"print_culture": 1.0})
+	_close(state.held[place.area].print_culture, 0.1, "share after settlers came")

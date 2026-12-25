@@ -51,6 +51,16 @@ static func change_law(state: GameState, country: String, kind: String, law: Str
 	return decree_law(state, country, kind, law, compensate)
 
 
+static func embrace(state: GameState, country: String, institution: String) -> String:
+	## Pays for an institution that enough people live with already.
+	if not state.institution_rules.institutions.has(institution):
+		return "There is no such institution."
+	var problem := InstitutionMechanic.problem_with_embracing(state, state.countries[country], institution)
+	if problem == "":
+		InstitutionMechanic.embrace(state, state.countries[country], institution)
+	return problem
+
+
 # --- The assembly ---
 
 static func problem_with_bringing(state: GameState, country: String) -> String:
@@ -490,6 +500,27 @@ static func set_faith_law(state: GameState, country: String, law: String) -> Str
 		RevoltMechanic.spark(state, ruler, "religious")
 		RevoltMechanic.spark(state, ruler, "zealot")
 		state.log_event(country, "The faith law is now: %s." % state.laws.faith[law].name, "faith")
+	return ""
+
+
+static func set_rank_law(state: GameState, country: String, law: String) -> String:
+	return _set_plain_law(state, country, "rank", law)
+
+
+static func set_press_law(state: GameState, country: String, law: String) -> String:
+	return _set_plain_law(state, country, "press", law)
+
+
+static func _set_plain_law(state: GameState, country: String, kind: String, law: String) -> String:
+	## For laws whose settings do everything through the keys that LawEffectMechanic reads.
+	if not state.laws[kind].has(law):
+		return "There is no such law."
+	var ruler: Country = state.countries[country]
+	var field: String = state.laws.menu[kind].field
+	if ruler.get(field) != law:
+		ruler.set(field, law)
+		ruler.effects = EstateDeals.effects_of(state, ruler)
+		state.log_event(country, "The %s law is now: %s." % [state.laws.menu[kind].name.to_lower(), state.laws[kind][law].name])
 	return ""
 
 

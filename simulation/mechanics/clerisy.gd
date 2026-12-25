@@ -62,8 +62,8 @@ static func _pay_province(state: GameState, country: Country, province: Province
 		if spare <= 0.0 or pop.pop_class == CLASS or pop.revolt != 0 or SlaveryMechanic.is_owned(state, pop):
 			continue
 		var to_church: float = spare * (rules.offerings + (tithe if pop.faith == country.faith else 0.0))
-		var fees: float = spare * rules.fees.get(pop.pop_class, 0.0)
-		var patronage: float = spare * rules.patrons.get(pop.pop_class, 0.0)
+		var fees: float = spare * rules.fees.get(pop.pop_class, 0.0) * country.effect("fees_" + pop.pop_class)
+		var patronage: float = spare * rules.patrons.get(pop.pop_class, 0.0) * country.effect("patrons")
 		gifts[pop] = to_church + fees + patronage
 		offered.church += to_church * pop.size
 		offered.fees += fees * pop.size

@@ -85,5 +85,6 @@ static func _land(state: GameState, wave: Dictionary, country: Country) -> void:
 	var needs := MarketMechanic.needs_cost(state, country.market, pop_class)
 	pop.usual_income = needs
 	pop.savings = needs * state.rules.market.savings_months / 2.0
+	InstitutionMechanic.bring(state, pop.size, place, InstitutionMechanic.from_ships(state))
 	RecordsMechanic.count_landing(state, place, pop.size)
 	MigrationMechanic.note_movement(state, country.id, "by_ship", wave.culture, pop.size)
