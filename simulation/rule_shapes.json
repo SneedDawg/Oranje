@@ -620,6 +620,43 @@
 			"chance": "number"
 		}
 	},
+	"households.json": {
+		"yearly": "number",
+		"draws": {
+			"works": "number",
+			"land": "number",
+			"merchants": "number"
+		},
+		"each": {
+			"hands": "number",
+			"births": "number",
+			"home_goods": "number",
+			"settling": "number",
+			"customs": "number",
+			"jobless_deaths": "number"
+		},
+		"customs": {
+			"otherwise": "any_text"
+		},
+		"anger_years": "number",
+		"leaders": {
+			"chance": {
+				"gentry": "number",
+				"merchants": "number",
+				"clerisy": "number",
+				"artisans": "number",
+				"farmers": "number",
+				"labourers": "number"
+			},
+			"times": {
+				"fathers": "number",
+				"family_trade": "number",
+				"mothers": "number"
+			},
+			"most": "number",
+			"regent_years": "list"
+		}
+	},
 	"markets.json": {
 		"centers": "list",
 		"carrying_a_day": "number",
@@ -1490,6 +1527,7 @@
 				"land": "any_text",
 				"peoples": "any_text",
 				"border": "any_text",
+				"household": "any_text",
 				"marriage": "any_text",
 				"castes": "any_text",
 				"slavery": "any_text",

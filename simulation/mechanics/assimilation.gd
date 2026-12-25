@@ -84,7 +84,7 @@ static func is_mixed(state: GameState, culture: String) -> bool:
 static func monthly_chance(state: GameState, pop: Pop, lead: float, closeness: float) -> float:
 	var comfort := clampf(pop.living_standard, 0.5, 1.5)
 	return state.rules.assimilation.chance_yearly / 12.0 * lead * closeness * comfort \
-		* ContactMechanic.pace(state, pop) * roots(state, pop)
+		* ContactMechanic.pace(state, pop) * roots(state, pop) * HouseholdMechanic.change(state, pop, "customs")
 
 
 static func roots(state: GameState, pop: Pop) -> float:

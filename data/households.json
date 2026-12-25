@@ -1,0 +1,45 @@
+{
+	"_help": "What households and women's paid work do. The law is household in laws.json, where paid_work is the ceiling it sets. Paid work is counted from the traditional household, which is 0, so 0.1 means 10 points more. The rules are in simulation/mechanics/households.gd.",
+	"yearly_help": "How far paid work moves towards its level in a year.",
+	"yearly": 0.01,
+	"draws_help": "Share of the ceiling that people reach. works and land: by the kind of place they work in. The others are classes without a job. Whoever is left out reaches none.",
+	"draws": {"works": 1.0, "land": 0.3, "merchants": 1.0},
+	"each_help": "What all of paid work would change, so -0.5 is 5% less for each 10 points. hands: work done in works and shops, never in the fields. births: children born. home_goods: what farm families make at home. settling: how often families set out for new land. customs: how fast people change to another culture. jobless_deaths: deaths from having no steady work.",
+	"each": {"hands": 0.4, "births": -0.5, "home_goods": -2.0, "settling": -2.0, "customs": 2.0, "jobless_deaths": 2.0},
+	"customs_help": "The household each people thinks normal, named as in laws.json. by_people comes first, then by_faith, then by_family with the smallest family first. Mixed peoples follow their largest root.",
+	"customs": {
+		"by_people": {"haverin": "family_trade", "arrazti": "family_trade", "iyelu": "family_trade", "denkari": "mothers", "tirrume": "family_trade", "orlokin": "family_trade", "samberu": "family_trade"},
+		"by_faith": {"kedmar": "family_trade"},
+		"by_family": {"woodland": "mothers"},
+		"otherwise": "fathers"
+	},
+	"anger_help": "Militancy when a new law breaks with the custom of a people: custom -> law -> points. It fades over so many years, as they come to see the law as normal. Laws from before the game began anger nobody.",
+	"anger_years": 30,
+	"anger": {
+		"fathers": {"family_trade": 0.6, "mothers": 1.0},
+		"family_trade": {"fathers": 0.4, "mothers": 0.6},
+		"mothers": {"fathers": 1.0, "family_trade": 0.6}
+	},
+	"leaders_help": "How often a woman leads an estate. chance: by class, in a father's household. times: multiplies it by the custom of her people and by the law, and the mean of the two counts. most: never more often than this.",
+	"leaders": {
+		"chance": {"gentry": 0.05, "merchants": 0.1, "clerisy": 0.03, "artisans": 0.1, "farmers": 0.05, "labourers": 0.05},
+		"times": {"fathers": 1.0, "family_trade": 1.5, "mothers": 7.0},
+		"most": 0.5,
+		"regent_years": [4, 14]
+	},
+	"reasons_help": "Why a woman leads an estate. classes, faiths and customs: who it can happen to, and anyone if left out. regent: she steps down when the heir is grown, and {year} becomes that year.",
+	"reasons": {
+		"chosen": {"customs": ["mothers"], "text": "The senior women of the leading houses chose her."},
+		"gentry_widow": {"classes": ["gentry"], "customs": ["fathers", "family_trade"], "text": "She has run the family's land since her husband died."},
+		"gentry_heiress": {"classes": ["gentry"], "customs": ["fathers", "family_trade"], "text": "She inherited the family's land, because she had no brothers."},
+		"gentry_regent": {"classes": ["gentry"], "customs": ["fathers", "family_trade"], "regent": true, "text": "She leads for her young son, who comes of age in {year}."},
+		"merchant_widow": {"classes": ["merchants"], "customs": ["fathers", "family_trade"], "text": "She runs the trading house her husband left her."},
+		"merchant_heiress": {"classes": ["merchants"], "customs": ["fathers", "family_trade"], "text": "She inherited her father's trading house."},
+		"merchant_regent": {"classes": ["merchants"], "customs": ["fathers"], "regent": true, "text": "She runs the trading house for her young son, who comes of age in {year}."},
+		"craft_widow": {"classes": ["artisans"], "customs": ["fathers", "family_trade"], "text": "She kept the workshop and its apprentices after her husband died."},
+		"farm_widow": {"classes": ["farmers"], "customs": ["fathers", "family_trade"], "text": "She runs the farm her husband left her, and her neighbours trust her judgement."},
+		"speaker": {"classes": ["labourers"], "customs": ["fathers", "family_trade"], "text": "She spoke for the others in a quarrel over wages, and they kept her on."},
+		"abbess": {"classes": ["clerisy"], "customs": ["fathers", "family_trade"], "faiths": ["old_church"], "text": "She is the abbess of a house with land and pupils."},
+		"teacher": {"classes": ["clerisy"], "customs": ["fathers", "family_trade"], "text": "She founded a school and still runs it."}
+	}
+}
