@@ -19,6 +19,8 @@ var _page := "Laws"
 var _page_buttons := HBoxContainer.new()
 var _intro := Style.wrapped("")
 var _rows := {}      ## kind -> {title, buttons, about, sides, compensate, enact}
+var _wanted: HBoxContainer      ## How many people the state should hold.
+var _wanted_text: Label
 var _looked_at := {} ## kind -> the setting the player is reading about
 
 
@@ -79,8 +81,22 @@ func setup() -> void:
 			row.buttons.add_child(button)
 		for part: String in ["title", "buttons", "about", "sides", "compensate", "enact"]:
 			box.add_child(row[part])
+		if kind == "slave_owners":
+			box.add_child(_wanted_row())
 		_laws.add_child(box)
 		_rows[kind] = row
+
+
+func _wanted_row() -> HBoxContainer:
+	_wanted = HBoxContainer.new()
+	for step: int in [-500, -100, 0, 100, 500]:
+		if step == 0:
+			_wanted_text = Style.label("", Style.TEXT)
+			_wanted.add_child(_wanted_text)
+			continue
+		_wanted.add_child(Style.small(Style.button("%+d" % step, func() -> void:
+			order.emit(func() -> String: return Commands.set_slaves_wanted(state, state.player, state.countries[state.player].slaves_wanted + step)))))
+	return _wanted
 
 
 func open_page(title: String) -> void:
@@ -173,6 +189,9 @@ func _show_law(kind: String) -> void:
 	var now := PoliticsMechanic.current(state, country, kind)
 	var law: String = _looked_at.get(kind, now)
 	var choices := PoliticsMechanic.choices(state, country, kind)
+	if kind == "slave_owners":
+		_wanted.visible = SlaveryMechanic.may_own(state, country, "state")
+		_wanted_text.text = "Buy until the state holds %s" % Style.number(country.slaves_wanted)
 	row.title.text = "%s: %s" % [state.laws.menu[kind].name, state.laws[kind][now].name]
 	for button: Button in row.buttons.get_children():
 		button.set_pressed_no_signal(button.name == law)
@@ -189,7 +208,8 @@ func _show_law(kind: String) -> void:
 	row.sides.text = "For, %d%% of influence: %s\nAgainst, %d%%: %s" % [roundi(sides["for"] * 100.0), _names(sides.supporters),
 		roundi(sides["against"] * 100.0), _names(sides.opponents)]
 	var cost := 0.0
-	var owed := SlaveryMechanic.compensation(state, country.id) if kind == "slavery" and not state.laws.slavery[law].allowed else 0.0
+	var ends_it: bool = kind == "slavery" and not state.laws.slavery[law].allowed or kind == "slave_owners" and law == "state"
+	var owed := SlaveryMechanic.compensation(state, country.id) if ends_it else 0.0
 	if owed > 0.0:
 		row.compensate.visible = true
 		row.compensate.text = "Pay the owners %s coins, so that they are less angry" % Style.number(owed)
@@ -244,6 +264,8 @@ func _numbers(kind: String, country: Country) -> String:
 					if SlaveryMechanic.is_owned(state, pop):
 						enslaved += pop.size
 			return " %s people here are enslaved." % Style.number(enslaved) if enslaved > 0.0 else ""
+		"slave_owners":
+			return _owners(country)
 		"slave_trade":
 			return _captives(country)
 		"faith":
@@ -331,6 +353,29 @@ func _beyond_the_border(country: Country) -> String:
 		text += " With your %d soldiers, %d%% of settlers are turned back. With %d soldiers, %d%% are." % [roundi(men),
 			roundi(lerpf(rules.forbidden.without_soldiers, rules.forbidden.most, clampf(men / maxf(needed, 1.0), 0.0, 1.0)) * 100.0), roundi(needed), roundi(rules.forbidden.most * 100.0)]
 	return text + "\nTrust of native peoples moves towards %s. It is %s now, and is added to the welcome in every claim." % ["%+d" % int(law.trust) if law.trust != 0 else "0", "%+d" % roundi(country.trust) if roundi(country.trust) != 0 else "0"]
+
+
+func _owners(country: Country) -> String:
+	## Who holds people now, and what they brought the treasury last month.
+	var by_state := StateSlaveryMechanic.held(country)
+	var by_gentry := -by_state
+	for province in country.provinces:
+		for pop in province.pops:
+			by_gentry += pop.size if pop.owner != 0 else 0.0
+	var text := " Gentry hold %s people and the state holds %s." % [Style.number(by_gentry), Style.number(by_state)]
+	if by_state > 0.0:
+		text += "\nLast month they earned the state %s coins, and food, clothes and overseers cost %s. %d of them did public works, where they take no wages." % [
+			Style.number(country.budget.get("Work of enslaved people", 0.0)), Style.number(-country.budget.get("Keep of enslaved people", 0.0)), roundi(StateSlaveryMechanic.on_works(country))]
+	if SlaveryMechanic.may_own(state, country, "state"):
+		text += "\nPeople held by the state produce %d%% less than those held by gentry." % roundi((1.0 - state.rules.slavery.state_output) * 100.0)
+		if country.slave_trade_law == "banned":
+			text += " The slave trade law is Banned, so the state can only buy people for whom gentry have no work."
+		else:
+			text += " A person from overseas costs it about %d coins now." % roundi(SlaveTradeMechanic.overseas_price(state))
+	var barred := StateSlaveryMechanic.months_barred(state, country)
+	if barred > 0 and country.slave_owners_law != "gentry":
+		text += "\nThe state took people without paying. It cannot sell them back for another %d months." % barred
+	return text
 
 
 func _captives(country: Country) -> String:
