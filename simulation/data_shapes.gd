@@ -38,7 +38,7 @@ const ENTRIES := {
 		"slavery_law": "text", "slave_trade_law": "text", "slave_owners_law": "text", "immigration_law": "text", "tariff": "text", "first_people": "any_text", "style": "one_of native|colonizer",
 		"ruler": "text", "assembly?": "object", "privileges?": "object", "homeland?": "yes_no", "beliefs?": "object", "taxes?": "amounts", "customs?": "texts",
 		"society?": "text", "learning?": "text"}},
-	"provinces.json": {"provinces": {"name": "text", "number": "whole 0 32510", "area": "text", "ground": "text", "owner": "any_text", "center": "spot", "description": "any_text",
+	"provinces.json": {"provinces": {"name": "text", "number": "whole 0 32510", "km2": "whole 1", "area": "text", "ground": "text", "owner": "any_text", "center": "spot", "description": "any_text",
 		"worth": "one_of Poor|Fair|Good|Rich", "known_for": "texts", "fertility": "number 0 2", "neighbours": "texts", "slots": "amounts", "pops": "list",
 		"harbour?": "whole 0 3", "granary?": "whole 0 3", "town_works?": "whole 0 2", "defences?": "whole 0 3"}},
 	"areas.json": {"areas": {"name": "text", "region": "text"}},
@@ -140,7 +140,7 @@ const RULE_FILES := {
 	"assembly.json": [], "claims.json": [], "clerisy.json": ["leaning/faith"], "clients.json": ["origins", "types"], "diplomacy.json": ["pacts"], "encyclopedia.json": [],
 	"estates.json": ["estates", "temperaments", "people"], "events.json": ["events"], "faiths.json": ["faiths", "followers", "states"], "homeland.json": ["buys", "sells"], "institutions.json": ["institutions", "places"],
 	"debt.json": ["banks/starts", "regular"],
-	"hospital.json": [], "households.json": ["reasons", "customs/by_people", "customs/by_faith", "customs/by_family", "anger"], "markets.json": [], "food.json": ["subsidies"], "fuel.json": ["coal_fields", "homes/ground"], "methods.json": ["trades"], "land.json": ["starts", "provinces"], "public_works.json": ["governor/goods"], "revolts.json": ["kinds"], "research.json": ["techs", "ages", "work", "literacy/faiths", "literacy/starts", "literacy/always"], "rules.json": ["tariffs"],
+	"hospital.json": [], "households.json": ["reasons", "customs/by_people", "customs/by_faith", "customs/by_family", "anger"], "markets.json": [], "food.json": ["subsidies"], "fuel.json": ["coal_fields", "homes/ground"], "methods.json": ["trades"], "land.json": ["starts", "provinces", "towns/spread"], "public_works.json": ["governor/goods"], "revolts.json": ["kinds"], "research.json": ["techs", "ages", "work", "literacy/faiths", "literacy/starts", "literacy/always"], "rules.json": ["tariffs"],
 	"settling.json": ["kinds", "ways", "answers"], "slave_trade.json": ["peoples"], "standing.json": ["standings", "rights", "duties"], "nations.json": [], "war.json": [], "water.json": [], "ways.json": ["ways"],
 }
 static var _rules := {}

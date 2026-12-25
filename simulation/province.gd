@@ -25,6 +25,7 @@ var rent_due := 0.0           ## Rent from this month's work, until OwnersMechan
 var neighbours: Array[String] = []
 var area := ""                ## In data/areas.json. An area lies in a region.
 var number := 0               ## Red + 256 * green of its colour in map/provinces.png.
+var km2 := 0                  ## Its size in square kilometres, measured from map/provinces.png. Towns cover it, see LandMechanic.built_goal.
 var center := Vector2.ZERO    ## Where its name is written on the map.
 var worth := ""               ## Poor, Fair, Good or Rich. For the map only.
 var known_for: Array[String] = []   ## Goods and features the map shows.

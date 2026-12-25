@@ -30,7 +30,7 @@ Off limits: `simulation/simulation.gd`, `save_game.gd`, `data_loader.gd`, `data_
 Plain JSON: no comments, no trailing commas, UTF-8, tabs or two spaces as the file already does. Ids are `lower_snake_case`, ASCII, and never change.
 The exact keys, types and limits of every entry are in `simulation/data_shapes.gd`. `?` marks an optional key. Main ones:
 
-- **provinces**: name, number, area (an id in areas.json), ground, owner (`""` = no state), center `[x 0-3000, y 0-2150]`, description, worth (Poor, Fair, Good, Rich), known_for (goods, `harbour`, `canal`), fertility 0-2, neighbours, slots `{job: places}`, pops `[{culture, class: count}]`, harbour? 0-3, defences? 0-3.
+- **provinces**: name, number, km2 (size in square kilometres, measured from the map by `tools/map/provinces.py`, never typed by hand), area (an id in areas.json), ground, owner (`""` = no state), center `[x 0-3000, y 0-2150]`, description, worth (Poor, Fair, Good, Rich), known_for (goods, `harbour`, `canal`), fertility 0-2, neighbours, slots `{job: places}`, pops `[{culture, class: count}]`, harbour? 0-3, defences? 0-3.
   - One pop is 100 people, so counts are whole numbers. Neighbours must name each other. Enslaved pops need gentry in the same province.
   - **Do not add, remove or renumber provinces.** Their numbers are painted into the map, and saves break. Text, fertility, slots and pops are fine to change.
 - **province names**: `{province id: {people or family: name}}`. See "Province names" below.

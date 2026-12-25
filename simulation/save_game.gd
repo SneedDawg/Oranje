@@ -16,7 +16,7 @@ const FROM_DATA := {
 		"slave_trade", "market_rules", "food_rules", "sea", "sea_tiles", "areas", "regions", "place_names", "ports", "sea_ways", "sea_far", "sea_days", "open_days", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "diplomacy_rules", "client_rules", "nation_rules", "former_nations", "ways", "standing", "events", "decisions", "customs", "hospital_rules", "rulers", "estate_rules", "land_rules", "water_rules", "rivers", "river_at", "settling_rules", "assembly_rules", "faith_rules", "revolt_rules", "known_faiths", "clerisy_rules", "household_rules", "institution_rules", "research_rules", "fuel_rules", "method_rules", "area_provinces", "coastal_areas", "boats",
 		"unit_types", "news", "_working_classes", "known_contact"],
 	"Country": ["name", "map_name", "style", "ruler", "color"],
-	"Province": ["name", "base_name", "description", "fertility", "neighbours", "number", "area", "center", "worth", "known_for", "ground", "heating"],
+	"Province": ["name", "base_name", "description", "fertility", "neighbours", "number", "km2", "area", "center", "worth", "known_for", "ground", "heating"],
 }
 ## A nation made during play is in no data file, so these are saved for it.
 const IDENTITY := ["name", "map_name", "style", "ruler", "color"]
@@ -234,6 +234,9 @@ static func unpack(saved: Dictionary, state: GameState) -> String:
 	for province: Province in state.provinces.values():   ## Not saved, so that new names in the data files reach older saves.
 		PlaceNames.give(state, province)
 	_fill_in_faiths(state)
+	for province: Province in state.provinces.values():   ## Saves from before costly land works and built-up land.
+		for kind: String in LandMechanic.MADE_LATER:
+			province.land[kind] = province.land.get(kind, 0.0)
 	return _missing(state)
 
 

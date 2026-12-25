@@ -265,6 +265,10 @@ func refresh() -> void:
 		_summary.text += "\n" + FoodMechanic.text(state, province)
 		_summary.text += "\n" + HeatingMechanic.text(state, province)
 	_summary.text += HeatingMechanic.field_text(state, province)
+	_summary.text += "\nSize: %s km²" % Style.number(province.km2)
+	if province.population() > 0.0:
+		_summary.text += ", %.1f people per 100 km²" % (province.population() / province.km2 * 100.0)
+	_summary.text += "."
 	_summary.text += "\nArea: %s. Region: %s." % [state.areas[province.area].name, state.regions[state.areas[province.area].region].name]
 	if province.occupier != "":
 		_summary.text += "\nOccupied by %s. It pays no tax and raises no soldiers." % state.countries[province.occupier].name

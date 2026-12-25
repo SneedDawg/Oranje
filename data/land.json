@@ -23,9 +23,10 @@
   "improve_yearly": 0.03,
   "landlord_improves": 0.4
  },
- "upkeep_help": "coins: what one farmer's place of improved land costs its owner a month. can_pay_above: a family pays only from what it earns above this living standard. gives_up_months: how long upkeep must go unpaid before land slips fully. improved_lost_years and fields_lost_years: improved land falls back to plain fields, and fields to scrub, in this time. idle_from: fields count as abandoned when they have this much more room than farmers. woods_return_years: scrub turns to woods.",
+ "upkeep_help": "coins: what one farmer's place of improved land costs its owner a month. can_pay_above: a family pays only from what it earns above this living standard. gives_up_months: how long upkeep must go unpaid before land slips fully. improved_lost_years and fields_lost_years: improved land falls back to plain fields, and fields to scrub, in this time. idle_from: fields count as abandoned when they have this much more room than farmers. woods_return_years: scrub turns to woods. costly: how many times as much a place on drained, terraced or intensive land costs.",
  "upkeep": {
   "coins": 0.12,
+  "costly": 1.5,
   "can_pay_above": 0.7,
   "gives_up_months": 48,
   "improved_lost_years": 10,
@@ -56,6 +57,25 @@
   "least_places": 150,
   "estate_places": 100,
   "estate_days": 365
+ },
+ "costly_help": "Works that open land nobody could farm before, or make fields hold more people. Only the state pays for them. coins and labour: price and months of work for each farmer's place. dearer: each further third of the province costs so many times as much. drain takes all standing water. terrace opens this share of the slopes too steep to plough, once less than flat_left of the province is still easy to clear. intensive: improved fields worked by many hands. They take intensive_adds more farmers, and the state can pay for them once it knows the tech.",
+ "costly": {
+  "dearer": 1.5,
+  "drain": {"title": "Drain the marsh", "coins": 20.0, "labour": 4.0},
+  "terrace": {"title": "Terrace the slopes", "coins": 30.0, "labour": 5.0, "share": 0.5, "flat_left": 0.1},
+  "intensive": {"title": "Make fields intensive", "coins": 25.0, "labour": 3.0, "tech": "four_course"},
+  "intensive_adds": 1.0
+ },
+ "towns_help": "Land under houses, yards, roads, quarries and dumps. km2_per_1000: what 1,000 people outside farming cover. spread: a tech multiplies that. most: the most of a province that towns ever cover. from_fields: the share of it that was farmland. grows_years and shrinks_years: how slowly it follows the people. gardens: farmers near a town make fields intensive by themselves, with this many extra places for each person of the town, from gardens_from people up.",
+ "towns": {
+  "km2_per_1000": 10.0,
+  "spread": {"railway": 2.0, "electric_power": 1.5},
+  "most": 0.08,
+  "from_fields": 0.7,
+  "grows_years": 5,
+  "shrinks_years": 40,
+  "gardens_from": 2000,
+  "gardens": 0.1
  },
  "owners_help": "trades_yearly: share of the land that is sold, inherited or lost to debt each year. The buyers share it by pull: people times spare income times what their privileges and the land law add. lives_on: what everyone spends first, as a share of a farmer's needs. national_money: how much of a class's pull comes from its people elsewhere in the country, and national_money_for_new_land the same for new land. in_need_sells: how much faster a class sells that cannot pay its upkeep. rent: share of what free workers earn on other people's land. no_lord_here: a class that does not live in a province starts with this share of its usual land. expects_years: how slowly a class gets used to what it holds.",
  "owners": {
