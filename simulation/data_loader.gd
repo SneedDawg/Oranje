@@ -48,6 +48,8 @@ func new_game() -> GameState:
 	state.former_nations = _section("former_nations.json", "nations")
 	state.estate_rules = _read("estates.json")
 	state.land_rules = _read("land.json")
+	state.water_rules = _read("water.json")
+	state.rivers = _section("rivers.json", "rivers")
 	state.settling_rules = _read("settling.json")
 	state.assembly_rules = _read("assembly.json")
 	state.faith_rules = _read("faiths.json")
@@ -78,6 +80,8 @@ func new_game() -> GameState:
 		_check_clients(state)
 		_check_faiths(state, countries)
 		_check_institutions(state, countries)
+		if only_country == "":
+			_check_rivers(state, provinces)
 		_need(countries, state.hospital_rules.get("country", ""), "hospital.json", "country")
 	if not problems.is_empty():
 		return null
@@ -101,6 +105,7 @@ func new_game() -> GameState:
 			PublicWorksMechanic.set_road(state, road.from, road.to, int(road.level))
 	for id: String in state.provinces:
 		LandMechanic.begin(state, state.provinces[id], state.land_rules.provinces[id])
+	WaterMechanic.begin(state)
 	DiplomacyMechanic.begin(state)
 	InstitutionMechanic.begin(state)
 	PresenceMechanic.settle(state)   ## Ships find their way sooner where their nation is at home.
@@ -421,6 +426,18 @@ func _check_roads(state: GameState, provinces: Dictionary, roads: Array) -> void
 			problems.append("roads.json: %s and %s are not neighbours." % [from, to])
 		if road.get("level", 0) < 1 or road.get("level", 0) > state.public_works.get("roads", []).size():
 			problems.append("roads.json: the road from %s to %s has a level that public_works.json does not list." % [from, to])
+
+
+func _check_rivers(state: GameState, provinces: Dictionary) -> void:
+	for river: String in state.rivers:
+		for id: String in state.rivers[river].provinces:
+			_need(provinces, id, "rivers.json", river)
+		for link: Array in state.rivers[river].links:
+			for id: String in link:
+				_need(state.rivers[river].provinces, id, "rivers.json", river)
+	for payer: String in state.water_rules.get("payers", {}):
+		for kind: String in state.water_rules.payers[payer].kinds:
+			_need(state.water_rules.projects, kind, "water.json", payer)
 
 
 func _check_place_names(state: GameState, provinces: Dictionary) -> void:

@@ -7,6 +7,7 @@ Needs Python with numpy, scipy, pillow and opencv-python-headless. WORK is any e
 3. `python3 tools/map/seas.py .` divides the sea into tiles and measures the ways of ships.
 4. `python3 tools/map/ground.py . WORK` draws the engraved ground.
 5. `python3 tools/map/places.py . WORK` works out where houses, fields, trees and ships may stand. Run it again after changing `known_for` or the starting people.
+6. `python3 tools/map/rivers.py . WORK` measures how much water each river carries and writes `data/rivers.json`.
 
 Then open the project once in Godot, or run `godot --headless --path . --import`, and run `tests/write_shapes.gd` if a picture changed size.
 

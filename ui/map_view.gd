@@ -12,7 +12,7 @@ signal tile_right_clicked(tile: String)
 signal unit_clicked(unit: int)
 
 const MAP_SIZE := Vector2(3000, 2150)   ## Map units. The pictures may be any size of the same shape.
-const MODES := ["Nations", "Diplomacy", "Terrain", "Land worth", "Markets", "Fields", "Landowners", "Settlers", "Culture", "Faith", "Living standard", "Population", "Control", "Sea presence", "Militancy", "Consciousness", "Institutions"]
+const MODES := ["Nations", "Diplomacy", "Terrain", "Land worth", "Markets", "Fields", "Water", "Landowners", "Settlers", "Culture", "Faith", "Living standard", "Population", "Control", "Sea presence", "Militancy", "Consciousness", "Institutions"]
 const WORTH_COLORS := {"Poor": Color("b4b6b8"), "Fair": Color("e6e2c4"), "Good": Color("9cc47c"), "Rich": Color("f0bb3c")}
 const CLOSEST := 8.0
 const NAMES_FROM := 2.1      ## Zoom at which province names replace country names.
@@ -383,6 +383,19 @@ func _paint_provinces() -> void:
 						color = color.darkened(0.25)
 			"Fields":   ## Woods to pale fields to gold where they are improved.
 				color = Color("5d7a55").lerp(Color("eadfa6"), clampf(province.land.fields * 1.3, 0.0, 1.0)).lerp(Color("cf9a1f"), clampf(province.land.improved * 1.5, 0.0, 1.0))
+			"Water":   ## Blue along rivers, green where a project waters the fields, ochre for dry land that a long canal could reach.
+				var near := WaterMechanic.rivers_near(state, province.id)
+				if province.watered > 0.0:
+					color = Color("4d8a4a")
+				elif near.is_empty():
+					color = Color("e9e3cf")
+				elif not state.river_at.has(province.id):
+					color = Color("dba544")
+				else:
+					var most := 0
+					for river in near:
+						most = maxi(most, int(state.rivers[river].capacity))
+					color = Color("c4d9e2").lerp(Color("2f6690"), clampf(most / 13.0, 0.0, 1.0))
 			"Settlers":   ## At home, green where people came for land this year. Beyond the border, the colour of the nation they left.
 				color = Color("e9e3cf")
 				if province.owner != "":
@@ -568,6 +581,8 @@ func _draw_names() -> void:
 			var spot := to_screen(tile_middle(tile))
 			if view.has_point(spot):
 				_draw_tile(tile, spot)
+	if mode == "Water":
+		_draw_rivers(view)
 	for id: String in state.claims:
 		_draw_claim(middle_of(state.provinces[state.claims[id].province]), state.countries[id].color, state.claims[id].progress)
 	for id: String in state.battles:
@@ -590,6 +605,31 @@ func _draw_names() -> void:
 			if not country.provinces.is_empty():
 				_draw_country(country)
 		_draw_regions()
+
+
+func _draw_rivers(view: Rect2) -> void:
+	## How much of each river's water is used, over the middle of its course.
+	for river: String in state.rivers:
+		var on: Array = state.rivers[river].provinces.keys()
+		var spot := middle_of(state.provinces[on[on.size() / 2]]) + Vector2(0, -30 if _zoom >= NAMES_FROM else 0)
+		if not view.has_point(spot):
+			continue
+		var used := WaterMechanic.used(state, river)
+		var words := "%d of %d" % [used, int(state.rivers[river].capacity)] if used > 0 or _zoom >= MARKS_FROM else str(int(state.rivers[river].capacity))
+		if _zoom < MARKS_FROM and int(state.rivers[river].capacity) < 2 and used == 0:
+			continue
+		var wide := 13.0 + 3.2 * words.length()
+		_names.draw_style_box(_river_box(state.low_rivers.has(river)), Rect2(spot - Vector2(wide, 10), Vector2(wide * 2.0, 20)))
+		_written.append([_font, spot + Vector2(-60, 5), words, 120, 14, 0, Color.TRANSPARENT, Color.WHITE])
+
+
+func _river_box(low: bool) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color("a3541d") if low else Color("23557d")
+	box.set_corner_radius_all(9)
+	box.border_color = PAPER
+	box.set_border_width_all(1)
+	return box
 
 
 func _draw_fort(spot: Vector2, surrounded: bool, manned: bool) -> void:

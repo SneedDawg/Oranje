@@ -58,6 +58,7 @@ var _rally: Button
 var _settle: Button
 var _ban: Button   ## Forbids slavery in this province.
 var _land := LandPage.new()
+var _water := WaterPage.new()
 var _pages := {}      ## Name -> the page of this tab.
 var _page_buttons := HBoxContainer.new()
 var _page := "People"
@@ -89,7 +90,7 @@ func _init() -> void:
 	_claim.order.connect(func(action: Callable) -> void: order.emit(action))
 	add_child(_page_buttons)
 	var group := ButtonGroup.new()
-	for title: String in ["People", "Land", "Roads", "Buildings"]:
+	for title: String in ["People", "Land", "Water", "Roads", "Buildings"]:
 		var page := VBoxContainer.new()
 		_pages[title] = page
 		var choice := Style.small(Style.button(title, func() -> void:
@@ -103,6 +104,8 @@ func _init() -> void:
 		add_child(page)
 	_land.order.connect(func(action: Callable) -> void: order.emit(action))
 	_pages.Land.add_child(_land)
+	_water.order.connect(func(action: Callable) -> void: order.emit(action))
+	_pages.Water.add_child(_water)
 	_pages.Roads.add_child(_realm)
 	_realm.add_child(Style.heading("Control, roads and defences"))
 	for row: Control in [_control, _road, _roads, _harbour, _defences, _work, _works_buttons]:
@@ -202,6 +205,10 @@ func _show_page() -> void:
 		_land.state = state
 		_land.province_id = province_id
 		_land.refresh()
+	elif _page == "Water":
+		_water.state = state
+		_water.province_id = province_id
+		_water.refresh()
 
 
 func show_province(id: String) -> void:
