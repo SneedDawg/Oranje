@@ -6,6 +6,11 @@ extends RefCounted
 const LEAST_GARRISON := 50.0   ## Fewer soldiers than this hold nothing for a military administration.
 
 
+static func men_in(state: GameState, type: String) -> int:
+	## How many people it takes to raise a unit.
+	return int(state.unit_types[type].get("men", state.rules.armies.men))
+
+
 static func kind(state: GameState, unit: ArmyUnit) -> Dictionary:
 	return state.unit_types[unit.type]
 

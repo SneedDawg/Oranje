@@ -160,7 +160,7 @@ static func weigh(state: GameState, country: Country, province: Province, contro
 	var cost: float = companies * (trip.fare + state.rules.armies.men * state.unit_types.company.pay_per_man * rules.war_months)
 	parts["Money"] = -minf(cost / maxf(country.treasury, 1.0), 2.0) * rules.money
 	if trip.fare > 0.0:
-		var ships := _frigates(state, other) - _frigates(state, country.id)
+		var ships := _fleet(state, other) - _fleet(state, country.id)
 		if ships > 0:
 			parts["Enemy ships"] = -ships * rules.their_ships
 		parts["Strange water"] = -(1.0 - PresenceMechanic.of(state, country.id, Seas.port(state, province.id))) * rules.strange_water
@@ -206,8 +206,13 @@ static func _trip(state: GameState, country: Country, province: Province, ways: 
 	return best if best.days < INF else {"days": 360.0, "fare": 0.0}
 
 
-static func _frigates(state: GameState, country: String) -> int:
-	return state.units_of(country).filter(func(unit: ArmyUnit) -> bool: return NavyMechanic.is_ship(state, unit)).size()
+static func _fleet(state: GameState, country: String) -> float:
+	## Its strength at sea, counted in frigates.
+	var sum := 0.0
+	for unit in state.units_of(country):
+		if NavyMechanic.is_ship(state, unit):
+			sum += NavyMechanic.guns(state, unit)
+	return sum
 
 
 # --- Fighting ---
@@ -215,13 +220,13 @@ static func _frigates(state: GameState, country: String) -> int:
 static func _raise(state: GameState, country: Country, wars: Array[Dictionary]) -> void:
 	var rules: Dictionary = state.war_rules.rulers
 	var companies := 0
-	var ships := 0
+	var ships := {}   ## Kind -> how many.
 	for unit in state.units_of(country.id):
 		match ArmyMechanic.kind(state, unit).category:
 			"soldiers":
 				companies += 1
 			"ships":
-				ships += 1
+				ships[unit.type] = ships.get(unit.type, 0) + 1
 	var theirs := 0
 	for war in wars:
 		for enemy: String in WarMechanic.foes(war, country.id):
@@ -235,8 +240,19 @@ static func _raise(state: GameState, country: Country, wars: Array[Dictionary]) 
 	for i in int(rules.raise_monthly):
 		if companies < wanted and country.treasury > spare and _raise_one(state, country, places, "company"):
 			companies += 1
-	if ships < rules.frigates and country.treasury > rules.treasury:
-		_raise_one(state, country, places.filter(func(place: Province) -> bool: return Routes.is_harbour(state, place.id) and Routes.is_coast(state, place.id)), "frigate")
+	if country.treasury > rules.treasury:
+		var type := _next_ship(country, ships, rules)
+		if type != "":
+			_raise_one(state, country, places.filter(func(place: Province) -> bool: return place.harbour > 0 and Routes.is_coast(state, place.id)), type)
+
+
+static func _next_ship(country: Country, ships: Dictionary, rules: Dictionary) -> String:
+	## Frigates first, and then a ship of the line. War boats only while it knows nothing better.
+	if not country.techs.has("frigates"):
+		return "war_boats" if ships.get("war_boats", 0) < rules.warships else ""
+	if ships.get("frigate", 0) < rules.warships:
+		return "frigate"
+	return "ship_of_the_line" if country.techs.has("line_of_battle") and ships.get("ship_of_the_line", 0) < rules.ships_of_the_line else ""
 
 
 static func _raise_one(state: GameState, country: Country, places: Array, type: String) -> bool:
@@ -261,13 +277,13 @@ static func _order_ships(state: GameState, country: Country, wars: Array[Diction
 	var ours := 0.0
 	var theirs := 0.0
 	for ship: ArmyUnit in ships:
-		ours += NavyMechanic.strength(ship) if ship.hull > 0.6 else 0.0
+		ours += NavyMechanic.strength(state, ship) if ship.hull > 0.6 and target != "" and NavyMechanic.can_reach(state, ship, target) else 0.0
 	for unit: ArmyUnit in state.units.values():
 		if unit.tile == target and target != "" and NavyMechanic.is_ship(state, unit) and WarMechanic.at_war(state, country.id, unit.country):
-			theirs += NavyMechanic.strength(unit)
+			theirs += NavyMechanic.strength(state, unit)
 	for ship: ArmyUnit in ships:
 		var home := Seas.port(state, ship.province())
-		var to := target if target != "" and ours > theirs and ship.hull > 0.6 else home
+		var to := target if target != "" and ours > theirs and ship.hull > 0.6 and NavyMechanic.can_reach(state, ship, target) else home
 		ship.patrol = ship.hull > 0.6
 		if ship.tile != to and (ship.voyage.is_empty() or ship.voyage.back() != to):
 			Commands.sail(state, country.id, ship.id, to)

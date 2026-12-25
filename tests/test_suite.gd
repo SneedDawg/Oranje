@@ -3841,6 +3841,51 @@ func test_a_patrol_blockades_and_sinks_troopships() -> void:
 	_check(not state.units.has(transport.id), "a troopship slipped past for 200 days")
 
 
+func test_warships_need_their_tech() -> void:
+	var state := _whole_world()
+	var vesh: Country = state.countries.vesh
+	vesh.treasury = 1000000.0
+	var home: Province = state.provinces[vesh.capital]
+	home.harbour = 3
+	home.control = 1.0
+	var market := state.market_at(home)
+	for good: String in market.stock:
+		market.stock[good] = 100000.0
+	var pop := state.add_pop(vesh.first_people, state.cultures[vesh.first_people].genes, "farmers", home.id, 1000.0)
+	_check(Commands.raise_unit(state, "vesh", pop.id, "frigate") != "", "Vesh built a frigate without the tech")
+	_check(Commands.raise_unit(state, "vesh", pop.id, "war_boats") == "", "Vesh could not build war boats")
+	var boats: ArmyUnit = state.units[pop.unit]
+	boats.mustering = 0
+	NavyMechanic.launch(state, boats)
+	var far := ""
+	for tile: String in state.sea_tiles:
+		if tile != boats.tile and not state.sea_tiles[tile].neighbours.has(boats.tile):
+			far = tile
+	_check(Commands.sail(state, "vesh", boats.id, far) != "", "war boats left their home waters")
+	vesh.techs = {"frigates": 0, "line_of_battle": 0}
+	var crew := state.add_pop(vesh.first_people, state.cultures[vesh.first_people].genes, "farmers", home.id, 1000.0)
+	_check(Commands.raise_unit(state, "vesh", crew.id, "ship_of_the_line") == "", "Vesh could not build a ship of the line")
+	_close(crew.size, 300.0, "crew")
+	_close(NavyMechanic.guns(state, state.units[crew.unit]), 3.0, "strength in frigates")
+
+
+func test_foreign_shipwrights_bring_naval_thought() -> void:
+	var state := _whole_world()
+	var merrow: Country = state.countries.merrow
+	var vesh: Country = state.countries.vesh
+	_check(merrow.embraced.has("naval_thought") and merrow.techs.has("frigates"), "Merrow does not know the sea")
+	_check(InstitutionMechanic.share(vesh, "naval_thought") == 0.0 and not vesh.techs.has("frigates"), "Vesh knows it already")
+	vesh.treasury = 1000000.0
+	vesh.contacts = ["merrow"] as Array[String]
+	_check(Commands.hire_masters(state, "vesh", "frigates") == "", "no shipwrights came: " + ResearchMechanic.problem_with_masters(state, vesh, "frigates"))
+	for month in 120:
+		ResearchMechanic._learn_from_masters(state, vesh)
+	InstitutionMechanic.count(state, vesh)
+	_check(InstitutionMechanic.share(vesh, "naval_thought") > 0.05, "they did not spread it")
+	_close(vesh.research.get("frigates", 0.0), 0.5, "share of the tech")
+	_check(vesh.masters.is_empty() and Commands.hire_masters(state, "vesh", "frigates") != "", "they came twice")
+
+
 # --- Ways of living ---
 
 func _with_way(state: GameState, province: String, way: String, pop_class: String, pops: int) -> Array[Pop]:

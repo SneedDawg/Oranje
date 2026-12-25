@@ -233,7 +233,7 @@ func _describe() -> void:
 			soldiers += unit.pop.size
 	_about.text = "%s They have %s soldiers and %s under arms, and could raise about %s men." % [
 		_unjust_text("Attacking during a truce is unjust.") if truce > 0 else "A just cause: %s." % cause.to_lower() if cause != "" else _unjust_text("You have no just cause."),
-		Style.number(soldiers), "1 frigate" if ships == 1 else "%d frigates" % ships, Style.number(WarRulerMechanic.power(state, country))]
+		Style.number(soldiers), "1 warship" if ships == 1 else "%d warships" % ships, Style.number(WarRulerMechanic.power(state, country))]
 	var helpers := DiplomacyMechanic.defenders(state, country, state.player)
 	if not helpers.is_empty():
 		_about.text += " %s would be called to defend them." % _names(helpers)

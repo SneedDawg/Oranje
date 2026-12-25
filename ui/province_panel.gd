@@ -335,12 +335,14 @@ func refresh() -> void:
 		if not _raise.has(type):
 			_raise[type] = Style.button("", func() -> void: _raise_selected(type))
 			_raise[type].tooltip_text = "%s %s coins a month for each man." % [state.unit_types[type].description, state.unit_types[type].pay_per_man]
+			if state.unit_types[type].has("men"):
+				_raise[type].tooltip_text += "\nTakes %d men." % ArmyMechanic.men_in(state, type)
 			for good: String in state.unit_types[type].get("goods", {}):
 				_raise[type].tooltip_text += "\nTakes %d %s." % [state.unit_types[type].goods[good], state.goods[good].name.to_lower()]
 			_raise_row.add_child(_raise[type])
-		var cost: float = state.rules.armies.men * state.unit_types[type].weapons_per_man * state.market_at(province).prices.weapons
+		var cost: float = ArmyMechanic.men_in(state, type) * state.unit_types[type].weapons_per_man * state.market_at(province).prices.weapons
 		cost += state.market_at(province).cost_of(state.unit_types[type].get("goods", {}))
-		_raise[type].visible = province.harbour >= state.unit_types[type].get("harbour", 0)
+		_raise[type].visible = province.harbour >= state.unit_types[type].get("harbour", 0) and (not state.unit_types[type].has("tech") or state.countries[state.player].techs.has(state.unit_types[type].tech))
 		_raise[type].text = "%s (%s)" % [state.unit_types[type].name, Style.number(cost) + " coins" if cost > 0.0 else "free"]
 	_raise_title.visible = mine
 	_raise_row.visible = mine

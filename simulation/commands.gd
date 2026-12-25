@@ -985,7 +985,9 @@ static func raise_unit(state: GameState, country: String, pop_id: int, type := "
 		return "Their charter frees them from army service."
 	if kind.weapons_per_man > 0 and WaysMechanic.refuses_weapons(state, pop):
 		return "They will not carry weapons for anyone. They would go as porters."
-	var men: float = rules.men
+	if kind.has("tech") and not state.countries[country].techs.has(kind.tech):
+		return "You must first learn a tech: %s." % String(state.research_rules.techs[kind.tech].name).to_lower()
+	var men := float(ArmyMechanic.men_in(state, type))
 	var home: Province = state.provinces[pop.province]
 	if home.harbour < kind.get("harbour", 0) or kind.has("harbour") and not Routes.is_coast(state, home.id):
 		return "%s can only be built where there are %s." % [kind.name, state.public_works.harbours[kind.harbour].name.to_lower()]
@@ -1076,7 +1078,7 @@ static func move_unit(state: GameState, country: String, unit_id: int, target: S
 
 
 static func sail(state: GameState, country: String, unit_id: int, tile: String) -> String:
-	## Sends a frigate to a sea tile. Troops can only sail to a coast.
+	## Sends a warship to a sea tile. Troops can only sail to a coast.
 	var unit: ArmyUnit = state.units.get(unit_id)
 	if unit == null or unit.country != country:
 		return "That unit is not yours."
@@ -1084,6 +1086,8 @@ static func sail(state: GameState, country: String, unit_id: int, tile: String) 
 		return "Only ships can stay at sea. Right-click a province to land there."
 	if unit.mustering > 0:
 		return "%s is still being built." % unit.name
+	if not NavyMechanic.can_reach(state, unit, tile):
+		return "%s cannot leave home waters." % unit.name
 	NavyMechanic.order(state, unit, tile)
 	return ""
 
