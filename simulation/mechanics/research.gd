@@ -15,9 +15,19 @@ static func about(state: GameState, tech: String) -> Dictionary:
 
 
 static func begin(state: GameState) -> void:
+	for tech: String in rules(state).techs:
+		start(state, tech)
 	for country: Country in state.countries.values():
 		find_contacts(state, country)
 		country.researched = {"points": total(points(state, country)), "tech": ""}
+
+
+static func start(state: GameState, tech: String) -> void:
+	## Gives a tech to the nations that know it from the start.
+	for id: String in about(state, tech).get("starts_in", []):
+		if state.countries.has(id):
+			state.countries[id].techs[tech] = PoliticsMechanic.months(state)
+			state.countries[id].research.erase(tech)
 
 
 # --- Points ---
@@ -111,6 +121,14 @@ static func needed(state: GameState, country: Country, what: String) -> bool:
 			return country.armed_since >= 0 or not WarMechanic.wars_of(state, country.id).is_empty()
 		"dear_grain":
 			return state.home_market(country).prices.grain > state.goods.grain.base_price * 1.3
+		"dear_fuel":
+			return state.home_market(country).prices.fuel > state.goods.fuel.base_price * 1.3
+		"miners":
+			var miners := 0.0
+			for province in country.provinces:
+				for job: String in ["iron_mine", "coal_mine", "silver_mine"]:
+					miners += province.workers_in(job)
+			return miners >= 300.0
 		"landless":
 			return country.landless > 0.1
 		"free_press":
@@ -273,13 +291,29 @@ static func masters_price(state: GameState, tech: String) -> float:
 	return rules(state).ages[int(about(state, tech).age) - 1].masters
 
 
+static func masters_name(state: GameState, tech: String) -> String:
+	return about(state, tech).get("masters", {}).get("name", "foreign masters")
+
+
+static func is_foreign_to(state: GameState, country: Country, tech: String) -> bool:
+	## Whether its masters would come before the nation has embraced the institution, and teach that as well.
+	var entry := about(state, tech)
+	return entry.has("masters") and entry.has("institution") and not country.techs.has(tech) and not country.embraced.has(entry.institution)
+
+
 static func problem_with_masters(state: GameState, country: Country, tech: String, with_money := true) -> String:
-	var reason := problem(state, country, tech)
-	if reason != "":
-		return reason
+	var special: Dictionary = about(state, tech).get("masters", {})
+	if not is_foreign_to(state, country, tech):
+		var reason := problem(state, country, tech)
+		if reason != "":
+			return reason
+	elif country.research.get(tech, 0.0) >= rules(state).masters.share - 0.001:
+		return "They have taught you what they can until you embrace %s." % state.institution_rules.institutions[about(state, tech).institution].name
 	if not country.masters.is_empty():
-		return "You already host masters, who teach %s." % String(about(state, country.masters.tech).name).to_lower()
-	var from: int = about(state, tech).year + rules(state).masters.years_after
+		return "You already host %s, who teach %s." % [masters_name(state, country.masters.tech), String(about(state, country.masters.tech).name).to_lower()]
+	if special.has("harbour") and not country.provinces.any(func(province: Province) -> bool: return Routes.is_coast(state, province.id) and province.harbour >= special.harbour):
+		return "They need a coast with at least a %s." % String(state.public_works.harbours[int(special.harbour)].name).to_lower()
+	var from: int = special.get("from", about(state, tech).year + rules(state).masters.years_after)
 	if state.calendar.year < from:
 		return "Masters travel for this from %d." % from
 	if teachers(state, country, tech).is_empty():
@@ -301,13 +335,32 @@ static func _learn_from_masters(state: GameState, country: Country) -> void:
 	if not rules(state).techs.has(tech) or country.techs.has(tech):
 		country.masters = {}
 		return
+	_teach_institution(state, country, tech)
 	country.masters.months -= 1
 	var done: bool = country.masters.months <= 0
 	if add(state, country, tech, rules(state).masters.share / (rules(state).masters.years * 12.0)):
 		return
 	if done:
 		country.masters = {}
-		state.log_event(country.id, "The foreign masters who taught %s have gone home. You know %d%% of it." % [String(about(state, tech).name).to_lower(), roundi(country.research[tech] * 100.0)], "tech")
+		state.log_event(country.id, "The %s who taught %s have gone home. You know %d%% of it." % [masters_name(state, tech), String(about(state, tech).name).to_lower(), roundi(country.research[tech] * 100.0)], "tech")
+
+
+static func _teach_institution(state: GameState, country: Country, tech: String) -> void:
+	## Masters such as shipwrights also spread their way of thinking, in the coastal area where most people live.
+	var entry := about(state, tech)
+	if not entry.has("institution") or not entry.get("masters", {}).has("institution_yearly"):
+		return
+	var people := {}
+	for province in country.provinces:
+		if InstitutionMechanic.can_live_in(state, province.area, entry.institution):
+			people[province.area] = people.get(province.area, 0.0) + province.population()
+	var best := ""
+	for area: String in people:
+		if best == "" or people[area] > people[best]:
+			best = area
+	if best != "":
+		var held: Dictionary = state.held.get_or_add(best, {})
+		held[entry.institution] = minf(1.0, held.get(entry.institution, 0.0) + entry.masters.institution_yearly / 12.0)
 
 
 # --- Computer-run nations ---
@@ -316,7 +369,7 @@ static func rule(state: GameState, country: Country) -> void:
 	## Once a year. They hire masters and found a university in their capital when they can keep a year of costs.
 	var spare: float = country.treasury - RulerMechanic.monthly_costs(country) * rules(state).masters.saves_months
 	var best := ""
-	for tech in open_to(state, country):
+	for tech: String in rules(state).techs:
 		if problem_with_masters(state, country, tech, false) == "" and masters_price(state, tech) <= spare and (best == "" or left(state, country, tech) > left(state, country, best)):
 			best = tech
 	if best != "" and Commands.hire_masters(state, country.id, best) == "":
@@ -366,6 +419,11 @@ static func effect_text(state: GameState, country: Country, tech: String) -> Str
 			lines.append("%s %+d%%." % [state.estate_rules.effect_words[effect], roundi(entry.effects[effect] * 100.0)])
 	else:
 		lines = LawEffectMechanic.effect_lines(state, country, entry.get("effects", {}))
+	for type: String in state.unit_types:
+		if state.unit_types[type].get("tech", "") == tech:
+			lines.append("Opens a warship: %s. It is built where the harbour works are at least: %s." % [state.unit_types[type].name.to_lower(), String(state.public_works.harbours[int(state.unit_types[type].harbour)].name).to_lower()])
+	if entry.has("changes"):
+		lines.append(entry.changes)
 	if entry.has("literacy"):
 		lines.append("Speed at which people learn to read %+d%%." % roundi(entry.literacy * 100.0))
 	if entry.has("consciousness"):

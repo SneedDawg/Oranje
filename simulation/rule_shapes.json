@@ -519,6 +519,7 @@
 			"outbreaks": "any_text",
 			"deaths": "any_text",
 			"ship_speed": "any_text",
+			"home_fuel": "any_text",
 			"loan_interest": "any_text"
 		}
 	},
@@ -620,6 +621,43 @@
 			"chance": "number"
 		}
 	},
+	"households.json": {
+		"yearly": "number",
+		"draws": {
+			"works": "number",
+			"land": "number",
+			"merchants": "number"
+		},
+		"each": {
+			"hands": "number",
+			"births": "number",
+			"home_goods": "number",
+			"settling": "number",
+			"customs": "number",
+			"jobless_deaths": "number"
+		},
+		"customs": {
+			"otherwise": "any_text"
+		},
+		"anger_years": "number",
+		"leaders": {
+			"chance": {
+				"gentry": "number",
+				"merchants": "number",
+				"clerisy": "number",
+				"artisans": "number",
+				"farmers": "number",
+				"labourers": "number"
+			},
+			"times": {
+				"fathers": "number",
+				"family_trade": "number",
+				"mothers": "number"
+			},
+			"most": "number",
+			"regent_years": "list"
+		}
+	},
 	"markets.json": {
 		"centers": "list",
 		"carrying_a_day": "number",
@@ -717,6 +755,33 @@
 		"cut": {
 			"anger": "number",
 			"months": "number"
+		}
+	},
+	"fuel.json": {
+		"homes": {
+			"always": "number",
+			"each_degree": "number",
+			"warm_until": "number",
+			"top_latitude": "number",
+			"degrees_each_unit": "number",
+			"winter": "number",
+			"full_winter_above": "number"
+		},
+		"gather": {
+			"classes": "list",
+			"from_timber": "number"
+		},
+		"woods": {
+			"grows_monthly": "number",
+			"stands": "number",
+			"peat": "number",
+			"peat_ends_below": "number"
+		},
+		"cold": {
+			"deaths_yearly": "number",
+			"usual_need": "number",
+			"worst_need": "number",
+			"outbreaks_yearly": "number"
 		}
 	},
 	"land.json": {
@@ -1497,6 +1562,7 @@
 				"land": "any_text",
 				"peoples": "any_text",
 				"border": "any_text",
+				"household": "any_text",
 				"marriage": "any_text",
 				"castes": "any_text",
 				"slavery": "any_text",
@@ -1537,7 +1603,6 @@
 			"flees_below": "number",
 			"repairs_daily": "number",
 			"wear_monthly": "number",
-			"catches_daily": "number",
 			"presence": "number",
 			"blockaded_trade": "number",
 			"blockaded_slowness": "number"
@@ -1635,7 +1700,8 @@
 			"draft_raised": "number",
 			"least_companies": "number",
 			"most_companies": "number",
-			"frigates": "number",
+			"warships": "number",
+			"ships_of_the_line": "number",
 			"raise_monthly": "number",
 			"against_rebels": "number",
 			"least_control": "number",

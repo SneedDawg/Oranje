@@ -1,8 +1,8 @@
 {
   "_help": "Ways: habits of living that a people brings with it, that neighbours pick up and descendants can lose. A people starts with the way named under way in cultures.json. The rules are in simulation/mechanics/ways.gd.",
-  "learning_help": "learn_yearly: a pop's chance each year of taking up a way, times the share of the province that already lives by it and the way's own catches. rare_below: where fewer than this share live by a way, it starts to be forgotten. forget_yearly: chance each year for those who learned it. own_forget_yearly: the same for the people it came from.",
-  "learning": {"learn_yearly": 0.15, "rare_below": 0.1, "forget_yearly": 0.05, "own_forget_yearly": 0.005},
-  "ways_help": "classes: who lives by it. catches: how easily others take it up, next to the normal rate.",
+  "learning_help": "learn_yearly: a pop's chance each year of taking up a way, times the share of the province that already lives by it and the way's own catches. rare_below: where fewer than this share live by a way, it starts to be forgotten. forget_yearly: chance each year for those who learned it. own_forget_yearly: the same for the people it came from. inland_forget_yearly: the same for anyone who carries a coastal way to a province without a coast.",
+  "learning": {"learn_yearly": 0.15, "rare_below": 0.1, "forget_yearly": 0.05, "own_forget_yearly": 0.005, "inland_forget_yearly": 0.1},
+  "ways_help": "classes: who lives by it. catches: how easily others take it up, next to the normal rate. coast_only: true if only people in a province on the sea can learn it and live by it.",
   "ways": {
     "squatting": {
       "name": "Squatting", "classes": ["farmers", "labourers"], "catches": 0.4,
@@ -26,7 +26,7 @@
       "fresh_yield": 1.6, "tired_yield": 0.5, "fresh_years": 3, "tired_years": 7, "regrows_years": 25
     },
     "shore_whaling": {
-      "name": "Shore whaling", "classes": ["farmers", "labourers"], "catches": 0.4,
+      "name": "Shore whaling", "classes": ["farmers", "labourers"], "catches": 0.4, "coast_only": true,
       "description": "They row out to whales and boil the blubber into lamp oil. A coast needs them before it can have a whaling station.",
       "learned": "{people} in {province} have taken to the whaleboats.",
       "_help": "hands: people each of them can keep at work in the stations, counting themselves.",

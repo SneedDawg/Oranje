@@ -124,15 +124,26 @@ static func pay_upkeep(state: GameState) -> void:
 		var country: Country = state.countries[payer]
 		var rules: Dictionary = state.public_works.roads[road.level - 1]
 		var upkeep: float = rules.upkeep * country.effect("road_upkeep")
-		if country.treasury >= upkeep:
+		var fires := _buy_fuel(state, country, road, rules.get("fuel", 0.0)) if country.treasury >= upkeep else 0.0
+		if country.treasury >= upkeep and fires >= 0.5:
 			country.note_money("Road upkeep", -upkeep)
 			road.neglect = maxi(0, road.neglect - 1)
 			continue
 		road.neglect += 1
 		if road.neglect >= state.public_works.neglect_months:
 			set_road(state, road.from, road.to, road.level - 1)
-			state.log_event(payer, "Without upkeep, the %s from %s to %s has fallen apart." % [
+			state.log_event(payer, ("Without fuel, the %s from %s to %s has fallen apart." if fires < 0.5 and country.treasury >= upkeep else "Without upkeep, the %s from %s to %s has fallen apart.") % [
 				rules.name.to_lower(), state.provinces[road.from].name, state.provinces[road.to].name])
+
+
+static func _buy_fuel(state: GameState, country: Country, road: Dictionary, wanted: float) -> float:
+	## Engines burn fuel from the market where the line begins. Returns the share they got.
+	if wanted <= 0.0:
+		return 1.0
+	var place: Province = state.provinces[road.from if state.provinces[road.from].owner == country.id else road.to]
+	var got := state.market_at(place).take(HeatingMechanic.GOOD, wanted, country.id)
+	country.note_money("Fuel for railways", -got * HeatingMechanic.price(state, place))
+	return got / wanted
 
 
 static func _pay_harbours(state: GameState) -> void:
@@ -213,6 +224,9 @@ static func problem_with_road(state: GameState, province: Province, to: String) 
 		return "%s is already working on this road." % other.name
 	if Travel.road_level(state, province.id, to) >= state.public_works.roads.size():
 		return "The road to %s cannot get any better." % other.name
+	var next: Dictionary = state.public_works.roads[Travel.road_level(state, province.id, to)]
+	if province.owner != "" and not WorkMechanic.is_open(state, state.countries[province.owner], next):
+		return "The road to %s cannot get any better until you know the tech for a %s." % [other.name, next.name.to_lower()]
 	return ""
 
 

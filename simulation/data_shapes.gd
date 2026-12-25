@@ -20,7 +20,8 @@ const ENTRIES := {
 	"goods.json": {"goods": {"name": "text", "type": "one_of Agricultural|Mineral|Manufactured|Artisan|Luxury", "base_price": "number 0.01",
 		"bulk": "number 0", "spoilage": "number 0 1", "reserve": "number 0", "start_stock": "number 0"}},
 	"jobs.json": {"jobs": {"name": "text", "class": "text", "makes": "text", "amount": "number 0", "uses": "amounts", "building": "text",
-		"field?": "yes_no", "gang_work?": "number 0", "wears_out?": "number 0 1", "needs_way?": "text", "building_name?": "text", "shares?": "text"}},
+		"field?": "yes_no", "gang_work?": "number 0", "wears_out?": "number 0 1", "needs_way?": "text", "building_name?": "text", "shares?": "text",
+		"opened_by?": "text", "deepens?": "text", "times?": "whole 1", "field_limit?": "yes_no"}},
 	"classes.json": {"classes": {"name": "text", "color": "color", "awareness": "number 0", "rank": "whole -1", "can_serve": "yes_no", "can_become": "texts",
 		"needs": "object", "home_goods?": "amounts", "owned?": "yes_no", "births?": "number 0", "measured_by?": "text"}},
 	"cultures.json": {
@@ -29,9 +30,10 @@ const ENTRIES := {
 			"prizes": "object", "inspired_by": "text", "origins": "text", "character": "text", "reasons": "text", "way?": "text"}},
 	"faiths.json": {"faiths": {"name": "text", "group": "text", "color": "color", "converts": "number 0", "related": "amounts", "about": "text"}},
 	"units.json": {"units": {"name": "text", "category": "one_of soldiers|supply|ships", "weapons_per_man": "number 0", "gunpowder_per_man": "number 0",
-		"pay_per_man": "number 0", "description": "text", "carries?": "amounts", "harbour?": "whole 0 3", "muster_days?": "whole 0", "goods?": "amounts", "fights?": "number 0"}},
+		"pay_per_man": "number 0", "description": "text", "carries?": "amounts", "harbour?": "whole 0 3", "muster_days?": "whole 0", "goods?": "amounts", "fights?": "number 0",
+		"men?": "whole 1", "guns?": "number 0", "catches_daily?": "number 0 1", "tech?": "text", "near_home?": "yes_no"}},
 	"countries.json": {"countries": {"name": "text", "capital": "text", "map_name": "any_text", "color": "color", "treasury": "number 0", "tax": "number 0 1",
-		"land_law": "text", "border_law": "text", "meeting_law": "text", "rank_law": "text", "press_law": "text", "trade_law": "text", "faith_law": "text", "peoples_law": "text", "marriage_law": "text", "caste_law": "text",
+		"land_law": "text", "border_law": "text", "meeting_law": "text", "rank_law": "text", "press_law": "text", "trade_law": "text", "household_law": "text", "faith_law": "text", "peoples_law": "text", "marriage_law": "text", "caste_law": "text",
 		"slavery_law": "text", "slave_trade_law": "text", "slave_owners_law": "text", "immigration_law": "text", "tariff": "text", "first_people": "any_text", "style": "one_of native|colonizer",
 		"ruler": "text", "assembly?": "object", "privileges?": "object", "homeland?": "yes_no", "beliefs?": "object", "taxes?": "amounts", "customs?": "texts",
 		"society?": "text", "learning?": "text"}},
@@ -65,10 +67,10 @@ const ENTRIES := {
 		"again_after_years?": "number 0", "urgent?": "yes_no", "precedent?": "yes_no", "wordings?": "object", "at_once?": "list", "picture?": "text"}},
 	"institutions.json": {
 		"institutions": {"name": "text", "from": "whole", "feeds": "object", "feeds_text": "text", "effects": "object", "about": "text", "starts_in?": "texts", "needs?": "object",
-			"born?": "text", "objects?": "text", "militancy?": "object", "consciousness?": "number", "waits_for?": "text"},
+			"born?": "text", "objects?": "text", "militancy?": "object", "consciousness?": "number", "waits_for?": "text", "coastal?": "yes_no", "pace?": "number 0"},
 		"places": {"name": "text", "holds": "texts", "beyond": "number 0", "ports": "one_of homelands|all", "edge?": "one_of west", "spot?": "spot", "fallback?": "yes_no"}},
 	"research.json": {"techs": {"name": "text", "age": "whole 1 4", "year": "whole", "about": "text", "institution?": "text", "after?": "texts", "effects?": "object", "literacy?": "number", "consciousness?": "number",
-		"need?": "object", "opens?": "texts", "waits_for?": "text"}},
+		"need?": "object", "opens?": "texts", "changes?": "text", "starts_in?": "texts", "masters?": "object", "waits_for?": "text"}},
 	"decisions.json": {"decisions": {"title": "text", "about": "object", "shown": "object", "needs": "object", "text": "any_text", "done": "any_text", "effects": "list",
 		"ruler?": "object", "again_after_years?": "number 0", "news?": "text"}},
 	"customs.json": {"customs": {"name": "text", "estate": "text", "effects": "object", "about": "text", "ended": "text"}},
@@ -77,13 +79,14 @@ const ENTRIES := {
 			"projects": "list", "privileges": "object", "lends?": "yes_no", "embargo?": "number"},
 		"temperaments": {"name": "text", "description": "text", "swing?": "number 0", "wakes?": "number 0", "opposes?": "number 0", "bargains?": "number 0", "saves?": "number 0", "paid?": "number 0"},
 		"people": {"women": "texts", "men": "texts", "last": "texts"}},
+	"households.json": {"reasons": {"text": "text", "classes?": "texts", "customs?": "texts", "faiths?": "texts", "regent?": "yes_no"}},
 	"standing.json": {"standings": {"name": "text", "militancy": "number", "tax": "number 0", "barred": "texts", "voice": "number 0", "seats": "yes_no", "enters": "yes_no",
 		"joins": "number 0", "about": "text", "leave_yearly?": "number 0 1", "seized?": "number 0"}},
 	"revolts.json": {"kinds": {"name": "text", "cause": "text", "who": "text", "spark": "text"}},
 	"settling.json": {"answers": {"settlers_die": "number", "natives_die": "number", "go_home": "number", "trust": "number", "price": "number", "quarrel": "number", "militancy": "number"}},
 }
 ## Laws hold many settings of their own, so only what every law of a kind needs is checked.
-const LAWS := {"marriage": ["mixing"], "peoples": ["primary"], "castes": [], "slavery": [], "slave_trade": [], "slave_owners": [], "immigration": [], "faith": ["conversion", "arrivals"], "rank": [], "press": [], "trade": ["pushes_away", "advantage"],
+const LAWS := {"marriage": ["mixing"], "peoples": ["primary"], "castes": [], "slavery": [], "slave_trade": [], "slave_owners": [], "immigration": [], "faith": ["conversion", "arrivals"], "rank": [], "press": [], "household": ["paid_work"], "trade": ["pushes_away", "advantage"],
 	"meetings": ["years", "control"], "land": ["clearing", "improving", "wanted_spare"], "border": ["leaves", "trust", "quarrels"]}
 
 ## Conditions of events and decisions.
@@ -122,7 +125,7 @@ const TIMELINE := {"year": "whole", "text": "text"}
 const LISTS := {
 	"arrivals.json": {"waves": {"culture": "text", "from": "whole", "yearly": "number 0", "classes": "amounts", "to?": "texts", "never?": "texts", "sponsored?": "yes_no",
 		"vowed?": "yes_no", "open_countries_only?": "yes_no", "until?": "whole"}},
-	"roads.json": {"roads": {"from": "text", "to": "text", "level": "whole 1 3"}},
+	"roads.json": {"roads": {"from": "text", "to": "text", "level": "whole 1 4"}},
 }
 
 ## What the interface can play a sound for. Each stands in sounds.json, and is named in the ui files where it plays.
@@ -133,7 +136,7 @@ const RULES := "res://simulation/rule_shapes.json"
 const RULE_FILES := {
 	"assembly.json": [], "claims.json": [], "clerisy.json": ["leaning/faith"], "clients.json": ["origins", "types"], "diplomacy.json": ["pacts"], "encyclopedia.json": [],
 	"estates.json": ["estates", "temperaments", "people"], "events.json": ["events"], "faiths.json": ["faiths", "followers", "states"], "homeland.json": ["buys", "sells"], "institutions.json": ["institutions", "places"],
-	"hospital.json": [], "markets.json": [], "food.json": ["subsidies"], "land.json": ["starts", "provinces"], "public_works.json": ["governor/goods"], "revolts.json": ["kinds"], "research.json": ["techs", "ages", "work", "literacy/faiths", "literacy/starts", "literacy/always"], "rules.json": ["tariffs"],
+	"hospital.json": [], "households.json": ["reasons", "customs/by_people", "customs/by_faith", "customs/by_family", "anger"], "markets.json": [], "food.json": ["subsidies"], "fuel.json": ["coal_fields", "homes/ground"], "land.json": ["starts", "provinces"], "public_works.json": ["governor/goods"], "revolts.json": ["kinds"], "research.json": ["techs", "ages", "work", "literacy/faiths", "literacy/starts", "literacy/always"], "rules.json": ["tariffs"],
 	"settling.json": ["kinds", "ways", "answers"], "slave_trade.json": ["peoples"], "standing.json": ["standings", "rights", "duties"], "nations.json": [], "war.json": [], "water.json": [], "ways.json": ["ways"],
 }
 static var _rules := {}

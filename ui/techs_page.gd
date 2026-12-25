@@ -45,7 +45,7 @@ func _show_now(country: Country, points: float) -> void:
 		if country.queue.is_empty():
 			add_child(Style.wrapped("You have chosen no tech, so the Clerisy work on the one that takes the fewest points."))
 	if not country.masters.is_empty():
-		add_child(Style.wrapped("Foreign masters teach %s for another %s." % [String(ResearchMechanic.about(state, country.masters.tech).name).to_lower(), _time(country.masters.months)], Style.TEXT))
+		add_child(Style.wrapped("%s teach %s for another %s." % [_sentence(ResearchMechanic.masters_name(state, country.masters.tech)), String(ResearchMechanic.about(state, country.masters.tech).name).to_lower(), _time(country.masters.months)], Style.TEXT))
 
 
 func _show_queue(country: Country) -> void:
@@ -179,18 +179,24 @@ func _show_tech(country: Country, tech: String) -> void:
 	if country.queue.has(tech):
 		add_child(Style.wrapped("It is number %d in your queue." % (country.queue.find(tech) + 1), Style.TEXT))
 	var waits := ResearchMechanic.problem(state, country, tech, country.queue)
+	var foreign := ResearchMechanic.is_foreign_to(state, country, tech)
 	if waits != "":
 		add_child(Style.wrapped(waits))
-		return
+		if not foreign:
+			return
 	var row := HFlowContainer.new()
-	if not country.queue.has(tech):
+	if waits == "" and not country.queue.has(tech):
 		row.add_child(Style.button("Research", _ask(func() -> String: return Commands.queue_tech(state, state.player, tech))))
 	var no_masters := ResearchMechanic.problem_with_masters(state, country, tech)
 	if ResearchMechanic.problem_with_masters(state, country, tech, false) == "":
-		var hire := Style.button("Hire foreign masters for %s coins" % Style.number(ResearchMechanic.masters_price(state, tech)), _ask(func() -> String: return Commands.hire_masters(state, state.player, tech)))
+		var hire := Style.button("Hire %s for %s coins" % [ResearchMechanic.masters_name(state, tech), Style.number(ResearchMechanic.masters_price(state, tech))], _ask(func() -> String: return Commands.hire_masters(state, state.player, tech)))
 		hire.disabled = no_masters != ""
 		hire.tooltip_text = no_masters if no_masters != "" else "They teach you %d%% of it over %d years." % [roundi(state.research_rules.masters.share * 100.0), int(state.research_rules.masters.years)]
+		if no_masters == "" and foreign:
+			hire.tooltip_text += "\n%s grows by %d points a year in your largest coastal area." % [InstitutionMechanic.about(state, ResearchMechanic.about(state, tech).institution).name, roundi(ResearchMechanic.about(state, tech).masters.institution_yearly * 100.0)]
 		row.add_child(hire)
+	elif foreign:
+		add_child(Style.wrapped("%s: %s" % [_sentence(ResearchMechanic.masters_name(state, tech)), no_masters]))
 	add_child(row)
 
 
@@ -198,6 +204,10 @@ func _show_tech(country: Country, tech: String) -> void:
 
 func _ask(command: Callable) -> Callable:
 	return func() -> void: order.emit.call_deferred(command)
+
+
+static func _sentence(words: String) -> String:
+	return words.left(1).to_upper() + words.substr(1)
 
 
 static func _time(months: float) -> String:

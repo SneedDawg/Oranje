@@ -27,6 +27,7 @@ func new_game() -> GameState:
 	state.homeland = _read("homeland.json")
 	state.market_rules = _read("markets.json")
 	state.food_rules = _read("food.json")
+	state.fuel_rules = _read("fuel.json")
 	state.arrivals = _read("arrivals.json").get("waves", [])
 	state.slave_trade = _read("slave_trade.json")
 	var sea := _read("sea.json")
@@ -57,6 +58,7 @@ func new_game() -> GameState:
 	state.assembly_rules = _read("assembly.json")
 	state.faith_rules = _read("faiths.json")
 	state.clerisy_rules = _read("clerisy.json")
+	state.household_rules = _read("households.json")
 	state.revolt_rules = _read("revolts.json")
 	state.hospital_rules = _read("hospital.json")
 	state.gene_slots = _read("portraits.json").get("slots", [])
@@ -82,6 +84,7 @@ func new_game() -> GameState:
 				_need(provinces, center, "markets.json", "centers")
 		_check_clients(state)
 		_check_faiths(state, countries)
+		_check_households(state)
 		_check_institutions(state, countries)
 		_check_techs(state, countries)
 		if only_country == "":
@@ -109,6 +112,8 @@ func new_game() -> GameState:
 			PublicWorksMechanic.set_road(state, road.from, road.to, int(road.level))
 	for id: String in state.provinces:
 		LandMechanic.begin(state, state.provinces[id], state.land_rules.provinces[id])
+		HeatingMechanic.measure(state, state.provinces[id])
+		HeatingMechanic.find_gathered(state, state.provinces[id])
 	WaterMechanic.begin(state)
 	DiplomacyMechanic.begin(state)
 	InstitutionMechanic.begin(state)
@@ -129,6 +134,7 @@ func new_game() -> GameState:
 	Chronicle.begin(state)
 	InstitutionMechanic.begin_lessons(state)
 	LiteracyMechanic.begin(state)
+	HouseholdMechanic.begin(state)
 	ResearchMechanic.begin(state)
 	return state
 
@@ -163,6 +169,7 @@ func _add_country(state: GameState, id: String, entry: Dictionary) -> void:
 	country.trust = float(state.laws.border[entry.border_law].trust)
 	country.rank_law = entry.rank_law
 	country.press_law = entry.press_law
+	country.household_law = entry.household_law
 	country.trade_law = entry.trade_law
 	country.meeting_law = entry.meeting_law
 	country.faith_law = entry.faith_law
@@ -230,7 +237,7 @@ func _add_province(state: GameState, id: String, entry: Dictionary) -> void:
 				if province.owner == "":
 					pop.living_standard = state.rules.stateless.living_standard
 					continue
-				var needs := MarketMechanic.needs_cost(state, market, pop_class)
+				var needs := MarketMechanic.needs_cost(state, market, pop_class) + HeatingMechanic.usual_cost(state, province, pop_class)
 				pop.usual_income = needs
 				if not SlaveryMechanic.is_owned(state, pop):
 					pop.savings = needs * state.rules.market.savings_months / 2.0
@@ -386,6 +393,10 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 		_need(state.classes, entry["class"], "jobs.json", job)
 		if entry.has("shares"):
 			_need(state.jobs, entry.shares, "jobs.json", job)
+		if entry.has("deepens"):
+			_need(state.jobs, entry.deepens, "jobs.json", job)
+		if entry.has("opened_by") and not state.research_rules.get("techs", {}).values().any(func(tech: Dictionary) -> bool: return entry.opened_by in tech.get("opens", [])):
+			problems.append("jobs.json: no tech in research.json opens \"%s\", which \"%s\" needs." % [entry.opened_by, job])
 		for good: String in entry.uses:
 			_need(state.goods, good, "jobs.json", job)
 	for pop_class: String in state.classes:
@@ -405,6 +416,11 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 			_need(state.goods, good, "public_works.json", road.name)
 	for pop_class: String in state.public_works.get("crews", {}).get("classes", []):
 		_need(state.classes, pop_class, "public_works.json", "crews")
+	if only_country == "":
+		for id: String in state.fuel_rules.get("coal_fields", {}):
+			_need(provinces, id, "fuel.json", "coal_fields")
+	for pop_class: String in state.fuel_rules.get("gather", {}).get("classes", []):
+		_need(state.classes, pop_class, "fuel.json", "gather")
 	var numbers := {}   ## number -> province
 	for id: String in provinces:
 		var entry: Dictionary = provinces[id]
@@ -594,6 +610,26 @@ func _check_faiths(state: GameState, countries: Dictionary) -> void:
 		_need(state.revolt_rules.get("kinds", {}), state.laws.menu[kind].get("cause", "rights"), "laws.json", kind)
 
 
+func _check_households(state: GameState) -> void:
+	var rules: Dictionary = state.household_rules
+	var known := {"by_people": state.cultures, "by_faith": state.faith_rules.faiths, "by_family": state.families}
+	for list: String in known:
+		for who: String in rules.customs[list]:
+			_need(known[list], who, "households.json", list)
+			_need(state.laws.household, rules.customs[list][who], "households.json", who)
+	_need(state.laws.household, rules.customs.otherwise, "households.json", "otherwise")
+	for law: String in state.laws.household:
+		_need(rules.leaders.times, law, "households.json", "times")
+		_need(rules.anger, law, "households.json", "anger")
+	for id: String in rules.reasons:
+		for pop_class: String in rules.reasons[id].get("classes", []):
+			_need(state.classes, pop_class, "households.json", id)
+		for custom: String in rules.reasons[id].get("customs", []):
+			_need(state.laws.household, custom, "households.json", id)
+		for faith: String in rules.reasons[id].get("faiths", []):
+			_need(state.faith_rules.faiths, faith, "households.json", id)
+
+
 func _check_institutions(state: GameState, countries: Dictionary) -> void:
 	var institutions: Dictionary = state.institution_rules.institutions
 	for id: String in institutions:
@@ -606,7 +642,7 @@ func _check_institutions(state: GameState, countries: Dictionary) -> void:
 			_need(state.estate_rules.estates, entry.objects, "institutions.json", id)
 		for effect: String in entry.effects:
 			_need(state.estate_rules.effect_words, effect, "institutions.json", id)
-		if not entry.feeds.what in ["posts", "state_posts", "garrisons", "works", "consciousness"]:
+		if not entry.feeds.what in ["posts", "state_posts", "garrisons", "works", "harbours", "consciousness"]:
 			for pop_class: String in String(entry.feeds.what).split("+"):
 				_need(state.classes, pop_class, "institutions.json", id)
 	for place: String in state.institution_rules.places:
@@ -687,6 +723,11 @@ func _check_techs(state: GameState, countries: Dictionary) -> void:
 			_need(techs, before, "research.json", tech)
 		for effect: String in techs[tech].get("effects", {}):
 			_need(state.estate_rules.get("effect_words", {}), effect, "research.json", tech)
+		for country: String in techs[tech].get("starts_in", []):
+			_need(countries, country, "research.json", tech)
+	for type: String in state.unit_types:
+		if state.unit_types[type].has("tech"):
+			_need(techs, state.unit_types[type].tech, "units.json", type)
 	for country: String in state.research_rules.get("literacy", {}).get("starts", {}):
 		if country != "other":
 			_need(countries, country, "research.json", "starts")

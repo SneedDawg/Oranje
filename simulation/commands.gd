@@ -592,6 +592,12 @@ static func set_press_law(state: GameState, country: String, law: String) -> Str
 	return _set_plain_law(state, country, "press", law)
 
 
+static func set_household_law(state: GameState, country: String, law: String) -> String:
+	if state.laws.household.has(law) and state.countries[country].household_law != law:
+		state.countries[country].household_since = PoliticsMechanic.months(state)
+	return _set_plain_law(state, country, "household", law)
+
+
 static func set_trade_law(state: GameState, country: String, law: String) -> String:
 	return _set_plain_law(state, country, "trade", law)
 
@@ -716,6 +722,8 @@ static func build(state: GameState, country: String, province: String, job: Stri
 	if state.jobs[job].get("field", false):
 		return "Fields are cleared, not built."
 	if not can_build(state, place, job):
+		if state.jobs[job].get("field_limit", false) and place.slots.has(job):
+			return "There is no more coal near the surface in %s." % place.name
 		return "%s cannot be built in %s." % [state.jobs[job].name, place.name]
 	job = WorkMechanic.site(state, job)
 	var cost := BuildingMechanic.cost(state, job, state.countries[country])
@@ -731,6 +739,11 @@ static func can_build(state: GameState, province: Province, job: String) -> bool
 	## cleared, not built: see clear_land.
 	if state.jobs[job].get("field", false):
 		return false
+	if state.jobs[job].has("deepens") or province.owner == "" or not WorkMechanic.is_open(state, state.countries[province.owner], state.jobs[job]):
+		return false
+	if state.jobs[job].get("field_limit", false):
+		var begun := province.construction.filter(func(project: Dictionary) -> bool: return project.job == job).size()
+		return province.slots.has(job) and province.slots[job] + begun < HeatingMechanic.coal_places(state, province)
 	if state.jobs[job].has("needs_way"):
 		return WaysMechanic.can_build(state, province, job)
 	var building: String = state.jobs[job].building
@@ -1003,7 +1016,9 @@ static func raise_unit(state: GameState, country: String, pop_id: int, type := "
 		return "Their charter frees them from army service."
 	if kind.weapons_per_man > 0 and WaysMechanic.refuses_weapons(state, pop):
 		return "They will not carry weapons for anyone. They would go as porters."
-	var men: float = rules.men
+	if kind.has("tech") and not state.countries[country].techs.has(kind.tech):
+		return "You must first learn a tech: %s." % String(state.research_rules.techs[kind.tech].name).to_lower()
+	var men := float(ArmyMechanic.men_in(state, type))
 	var home: Province = state.provinces[pop.province]
 	if home.harbour < kind.get("harbour", 0) or kind.has("harbour") and not Routes.is_coast(state, home.id):
 		return "%s can only be built where there are %s." % [kind.name, state.public_works.harbours[kind.harbour].name.to_lower()]
@@ -1094,7 +1109,7 @@ static func move_unit(state: GameState, country: String, unit_id: int, target: S
 
 
 static func sail(state: GameState, country: String, unit_id: int, tile: String) -> String:
-	## Sends a frigate to a sea tile. Troops can only sail to a coast.
+	## Sends a warship to a sea tile. Troops can only sail to a coast.
 	var unit: ArmyUnit = state.units.get(unit_id)
 	if unit == null or unit.country != country:
 		return "That unit is not yours."
@@ -1102,6 +1117,8 @@ static func sail(state: GameState, country: String, unit_id: int, tile: String) 
 		return "Only ships can stay at sea. Right-click a province to land there."
 	if unit.mustering > 0:
 		return "%s is still being built." % unit.name
+	if not NavyMechanic.can_reach(state, unit, tile):
+		return "%s cannot leave home waters." % unit.name
 	NavyMechanic.order(state, unit, tile)
 	return ""
 

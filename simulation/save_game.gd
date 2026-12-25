@@ -12,10 +12,10 @@ const VERSION := 10   ## Raise it only when older saves can no longer be read.
 ## game is loaded, so changes to the data files also reach saved games.
 const FROM_DATA := {
 	"GameState": ["goods", "jobs", "classes", "rules", "laws", "families", "distances", "homeland", "arrivals",
-		"slave_trade", "market_rules", "food_rules", "sea", "sea_tiles", "areas", "regions", "place_names", "ports", "sea_ways", "sea_far", "sea_days", "open_days", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "diplomacy_rules", "client_rules", "nation_rules", "former_nations", "ways", "standing", "events", "decisions", "customs", "hospital_rules", "rulers", "estate_rules", "land_rules", "water_rules", "rivers", "river_at", "settling_rules", "assembly_rules", "faith_rules", "revolt_rules", "known_faiths", "clerisy_rules", "institution_rules", "research_rules", "area_provinces", "boats",
+		"slave_trade", "market_rules", "food_rules", "sea", "sea_tiles", "areas", "regions", "place_names", "ports", "sea_ways", "sea_far", "sea_days", "open_days", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "diplomacy_rules", "client_rules", "nation_rules", "former_nations", "ways", "standing", "events", "decisions", "customs", "hospital_rules", "rulers", "estate_rules", "land_rules", "water_rules", "rivers", "river_at", "settling_rules", "assembly_rules", "faith_rules", "revolt_rules", "known_faiths", "clerisy_rules", "household_rules", "institution_rules", "research_rules", "fuel_rules", "area_provinces", "coastal_areas", "boats",
 		"unit_types", "news", "_working_classes", "known_contact"],
 	"Country": ["name", "map_name", "style", "ruler", "color"],
-	"Province": ["name", "base_name", "description", "fertility", "neighbours", "number", "area", "center", "worth", "known_for", "ground"],
+	"Province": ["name", "base_name", "description", "fertility", "neighbours", "number", "area", "center", "worth", "known_for", "ground", "heating"],
 }
 ## A nation made during play is in no data file, so these are saved for it.
 const IDENTITY := ["name", "map_name", "style", "ruler", "color"]
@@ -71,6 +71,7 @@ static func read(name: String, problems: Array[String]) -> GameState:
 	if problem != "":
 		problems.append("%s does not fit the data folder any more: %s" % [name, problem])
 		return null
+	InstitutionMechanic.add_missing(state)
 	return state
 
 

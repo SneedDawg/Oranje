@@ -3856,6 +3856,51 @@ func test_a_patrol_blockades_and_sinks_troopships() -> void:
 	_check(not state.units.has(transport.id), "a troopship slipped past for 200 days")
 
 
+func test_warships_need_their_tech() -> void:
+	var state := _whole_world()
+	var vesh: Country = state.countries.vesh
+	vesh.treasury = 1000000.0
+	var home: Province = state.provinces[vesh.capital]
+	home.harbour = 3
+	home.control = 1.0
+	var market := state.market_at(home)
+	for good: String in market.stock:
+		market.stock[good] = 100000.0
+	var pop := state.add_pop(vesh.first_people, state.cultures[vesh.first_people].genes, "farmers", home.id, 1000.0)
+	_check(Commands.raise_unit(state, "vesh", pop.id, "frigate") != "", "Vesh built a frigate without the tech")
+	_check(Commands.raise_unit(state, "vesh", pop.id, "war_boats") == "", "Vesh could not build war boats")
+	var boats: ArmyUnit = state.units[pop.unit]
+	boats.mustering = 0
+	NavyMechanic.launch(state, boats)
+	var far := ""
+	for tile: String in state.sea_tiles:
+		if tile != boats.tile and not state.sea_tiles[tile].neighbours.has(boats.tile):
+			far = tile
+	_check(Commands.sail(state, "vesh", boats.id, far) != "", "war boats left their home waters")
+	vesh.techs = {"frigates": 0, "line_of_battle": 0}
+	var crew := state.add_pop(vesh.first_people, state.cultures[vesh.first_people].genes, "farmers", home.id, 1000.0)
+	_check(Commands.raise_unit(state, "vesh", crew.id, "ship_of_the_line") == "", "Vesh could not build a ship of the line")
+	_close(crew.size, 300.0, "crew")
+	_close(NavyMechanic.guns(state, state.units[crew.unit]), 3.0, "strength in frigates")
+
+
+func test_foreign_shipwrights_bring_naval_thought() -> void:
+	var state := _whole_world()
+	var merrow: Country = state.countries.merrow
+	var vesh: Country = state.countries.vesh
+	_check(merrow.embraced.has("naval_thought") and merrow.techs.has("frigates"), "Merrow does not know the sea")
+	_check(InstitutionMechanic.share(vesh, "naval_thought") == 0.0 and not vesh.techs.has("frigates"), "Vesh knows it already")
+	vesh.treasury = 1000000.0
+	vesh.contacts = ["merrow"] as Array[String]
+	_check(Commands.hire_masters(state, "vesh", "frigates") == "", "no shipwrights came: " + ResearchMechanic.problem_with_masters(state, vesh, "frigates"))
+	for month in 120:
+		ResearchMechanic._learn_from_masters(state, vesh)
+	InstitutionMechanic.count(state, vesh)
+	_check(InstitutionMechanic.share(vesh, "naval_thought") > 0.05, "they did not spread it")
+	_close(vesh.research.get("frigates", 0.0), 0.5, "share of the tech")
+	_check(vesh.masters.is_empty() and Commands.hire_masters(state, "vesh", "frigates") != "", "they came twice")
+
+
 # --- Ways of living ---
 
 func _with_way(state: GameState, province: String, way: String, pop_class: String, pops: int) -> Array[Pop]:
@@ -3915,6 +3960,18 @@ func test_whaling_needs_whalers() -> void:
 		pop.way = ""
 	_close(WorkMechanic.places(state, place, "whaling_station"), 0.0, "places without whalers")
 	_check(not Commands.can_build(state, place, "whaling_station"), "a station without whalers")
+
+
+func test_whaling_stays_on_the_coast() -> void:
+	var state := _new_game()
+	var inland: Province = state.provinces.values().filter(func(place: Province) -> bool: return place.owner != "" and not Routes.is_coast(state, place.id))[0]
+	_with_way(state, inland.id, "shore_whaling", "farmers", 30)
+	_close(WaysMechanic.people_with(state, inland, "shore_whaling"), 0.0, "whalers inland")
+	var carrying := func() -> float: return inland.pops.reduce(func(sum: float, pop: Pop) -> float: return sum + (pop.size if pop.way == "shore_whaling" else 0.0), 0.0)
+	var before: float = carrying.call()
+	for month in 120:
+		WaysMechanic.run(state)
+	_check(carrying.call() < before, "nobody inland forgot whaling")
 
 
 func test_squatters_settle_and_sway_a_claim() -> void:
@@ -4640,3 +4697,46 @@ func test_a_failing_state_falls_apart() -> void:
 	_check(merrow.event.get("id", "") == "nation_splits", "the player is not asked")
 	_close(state.total_population(), people, "all the people")
 	print(state.countries.values().filter(func(c: Country) -> bool: return not c.founding.is_empty()).map(func(c: Country) -> String: return "%s %d" % [c.name, c.provinces.size()]))
+
+
+func test_the_household_law_trades_births_for_work() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var weaver: Pop = null
+	for province in country.provinces:
+		for pop in province.pops:
+			_check(pop.paid_work == 0.0, "a father's household starts with paid work")
+			if pop.culture == "tamrin" and pop.job != "" and pop.owner == 0 and state.jobs[pop.job].building != "land":
+				weaver = pop
+	var births := PopulationMechanic.birth_rate(state, weaver)
+	var work := WorkMechanic.output_share(state, weaver)
+	Commands.set_household_law(state, country.id, "family_trade")
+	var anger := HouseholdMechanic.militancy(state, PoliticsMechanic.context(state, country.id), weaver)
+	_check(anger.size() == 1, "nobody minds the new law")
+	for month in 120:
+		HouseholdMechanic.run_country(state, country.id)
+	_close(weaver.paid_work, 0.1, "paid work after ten years")
+	_close(PopulationMechanic.birth_rate(state, weaver) / births, 0.95, "births")
+	_close(WorkMechanic.output_share(state, weaver) / work, 1.04, "work done")
+	var causes := PopulationMechanic.birth_causes(state, weaver)
+	_close(causes.values().reduce(func(sum: float, part: float) -> float: return sum + part, 0.0), PopulationMechanic.birth_rate(state, weaver) * 12.0, "the causes of births add up")
+	country.household_since -= 12 * 30
+	_check(HouseholdMechanic.militancy(state, PoliticsMechanic.context(state, country.id), weaver).is_empty(), "the anger never fades")
+
+
+func test_women_lead_estates_for_a_reason() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var voices := EstateMechanic.voices_of(state, PoliticsMechanic.context(state, country.id))
+	var women := 0
+	for i in 400:
+		country.estates.gentry.leader = {}
+		EstateMechanic._lead(state, country, "gentry", voices.gentry)
+		var leader: Dictionary = country.estates.gentry.leader
+		if leader.woman:
+			women += 1
+			_check(HouseholdMechanic.reason_text(state, leader) != "", "no reason for %s" % leader.name)
+	_check(women > 4 and women < 50, "%d of 400 were women" % women)
+	country.estates.gentry.leader.merge({"until": state.calendar.year, "reason": "gentry_regent", "woman": true}, true)
+	EstateMechanic._lead(state, country, "gentry", {})
+	_check(not country.estates.gentry.leader.woman and not country.estates.gentry.leader.has("until"), "the regent stays")

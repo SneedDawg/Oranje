@@ -59,7 +59,7 @@ static func strengths(state: GameState, country: Country) -> Dictionary:
 	for unit in state.units_of(country.id):
 		if NavyMechanic.on_patrol(state, unit):
 			for tile: String in state.sea_far[unit.tile]:
-				var share: float = state.war_rules.sea.presence * unit.hull * pow(0.5, state.sea_far[unit.tile][tile] / fade)
+				var share: float = state.war_rules.sea.presence * minf(1.0, ArmyMechanic.kind(state, unit).guns) * unit.hull * pow(0.5, state.sea_far[unit.tile][tile] / fade)
 				if share >= 0.005:
 					result[tile] = result.get(tile, 0.0) + share
 	return result

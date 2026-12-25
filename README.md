@@ -100,7 +100,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | --- | --- |
 | `music.json` | Tracks and their credits. To add one, put an .ogg file in the `music` folder and add its entry here |
 | `sounds.json` | Which file in the `sounds` folder plays for each action of the interface. Empty means silent |
-| `goods.json` | The 25 goods and their base prices |
+| `goods.json` | The 28 goods and their base prices |
 | `jobs.json` | Production: what each job makes and uses. Wool, fiber crops and cotton can all be woven in the same cloth works |
 | `classes.json` | The seven classes, their colours in graphs, what they buy and what they make at home |
 | `cultures.json` | Names, colours, gene codes, prized traits and encyclopedia text |
@@ -127,11 +127,13 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `assembly.json` | Who has seats, how opinions and votes are counted, and what dissolving costs |
 | `claims.json` | How nations claim land without a state: costs, time, and what makes people welcome or refuse them |
 | `histories.json` | What the encyclopedia tells about each nation before the game starts |
+| `households.json` | What paid work changes, which household each people thinks normal, and when women lead estates |
 | `clerisy.json` | Who pays the Clerisy, how many learned people the state can pay, and what makes them clerical or secular |
 | `hospital.json` | The light and hospital of Saint Orlane: dues, gifts, wages and physicians |
 | `rulers.json` | How each computer-run country behaves |
 | `markets.json` | Where market centers stand, what carrying and dues cost, and when provinces change markets |
 | `food.json` | How much food provinces store, what hunger and full stores do to births, and the food subsidies |
+| `fuel.json` | What homes burn, what woods and bogs give, what cold does, and where coal lies |
 | `homeland.json` | What the Old World buys and sells, its prices, and how fast it grows |
 | `arrivals.json` | Who comes by ship from the Old World, where and when |
 | `slave_trade.json` | The price, credit and deaths in the trade in captives, and which peoples are sold |
@@ -185,7 +187,7 @@ All the numbers are in `public_works.json`.
 
 - **Travel:** every trip is counted in days, from the distance on the map, the `ground` of each province and the road between them. A country's own coasts are also joined by sea. An army takes `days_per_march` in `rules.json` for a step that a traveller makes in `ordinary_step_days`. Supply lines and trade overland get easier in the same way.
 - **Control** runs from 0% to 100% and fades with the days from the capital or from a governor, whichever is better. Only that share of the tax arrives, and people keep the rest. Below `to_raise_soldiers`, no units can be raised. It moves slowly, and new land starts at nothing. `capital` in `countries.json` sets the capital.
-- **Roads** run from one province to a neighbouring one, and a province can have roads to several neighbours. Each road has three levels of its own. You can build between your own provinces, or out into land without a state. For a longer route, build it province by province. Each level needs goods from your market, coins, and months of labour by the labourers and farmers of the province you build from. A longer or rougher way takes more labour. The roads at the start of a game are in `data/roads.json`. The jobless go first. Everyone else gives up to `most_of_a_pop` of their month and makes less of their usual goods. Without goods, work stops. Enslaved people are not called up.
+- **Roads** run from one province to a neighbouring one, and a province can have roads to several neighbours. Each road has four levels of its own. The last is the railway, which needs its tech and burns fuel every month. You can build between your own provinces, or out into land without a state. For a longer route, build it province by province. Each level needs goods from your market, coins, and months of labour by the labourers and farmers of the province you build from. A longer or rougher way takes more labour. The roads at the start of a game are in `data/roads.json`. The jobless go first. Everyone else gives up to `most_of_a_pop` of their month and makes less of their usual goods. Without goods, work stops. Enslaved people are not called up.
 - **Upkeep** is paid every month for each road, by the country it was built from. After `neglect_months` unpaid, a road loses a level.
 - **Governors** hold a distant province almost as well as a capital, and their control spreads from there. They are limited in three ways: the price, `gentry_for_each` gentry in the country for every governor, and `days_apart` from any other seat. One real gentry pop leaves its estates to govern and lives on a salary. If it dies out, another takes over. An unpaid governor has no hold.
 - Computer-run countries build a road or a seat when the extra tax repays its price within the years set under `rulers` in `rules.json`. A very rich ruler also seats a governor simply to hold a distant province.
@@ -232,6 +234,17 @@ All the numbers are in `claims.json`.
 - **Food subsidy** (State tab): Relief pays half the price for labourers and craftsmen where grain costs more than 150% of usual. Cheap bread pays a quarter for them, always. Bread for all pays half for every free person. Those who lose a subsidy, or are not paid it, are angry for up to three years.
 - The **Food** map mode shows months in store: red is empty, yellow is two months and green is half a year or more. The game warns you when an area that cannot feed itself runs out.
 - The numbers are in `food.json`, and granaries are in `public_works.json`.
+
+### Fuel and heating
+
+- **Need:** everyone burns fuel at home. It rises with every degree north, and in hills and mountains. January takes 80% more than an average month and July 80% less.
+- **Who buys:** farmers and enslaved people gather theirs, up to what the woods of the province grow back. Everyone else buys it right after food. The market keeps a store for winter, so the price does not jump with the season.
+- **Cold:** in a place like Port Merrow, people without any fuel have 5 points more yearly deaths. Farther north it rises to 10. Cold also brings more disease. The numbers are under `cold`.
+- **Making it:** fuel works turn timber or coal into fuel, and peat bogs give it directly. Workers go where the pay is best, so the trade moves from timber to coal by itself as wood gets dear. Salt, sugar and rum works burn fuel too. Iron works burn timber until coke smelting is known.
+- **Woods and bogs:** timber cut or gathered beyond what grows back turns woods into scrub. Cutting peat drains the marsh, and the places shrink once less than 10% of it is left.
+- **Coal** lies in the provinces under `coal_fields`, large in the Skatic Uplands and the Dry Coast hills, small elsewhere. Pit places stop at that number. Deep shafts, from the steam pump, add four times as many. Their pumps burn some of the coal they dig.
+- **Techs:** closed stoves lower the need by 20%, coke smelting makes bar iron with coal, the railway is the fourth level of road, and steamships are faster.
+- The numbers are in `fuel.json`, and the rules in `simulation/mechanics/heating.gd`.
 
 ### Trade
 
@@ -310,7 +323,8 @@ All the numbers are in `war.json`. Open the **Nations** tab to declare war, foll
 - **Defences** are built in steps on the Roads page of the Province tab. A stockade adds 7 days to the time an enemy needs to occupy the province, and bunkhouses bring that to 14. A fort with soldiers inside stops occupation altogether until it falls. The steps, costs and rules are under `defences` in `public_works.json`.
 - **Forts:** send up to three companies inside with **Man the fort** in the Armies tab. An enemy with twice as many men outside surrounds the fort, and its food then lasts six months. **Storm the fort**, on the province's page, attacks at once, but the garrison fights at three times its strength. Stormers whose morale breaks go back to their camp. When a fort falls its garrison is lost, and the enemy can begin to occupy the province. A field army that drives the besiegers off saves it, and the stores fill up again in three months. An empty fort only slows an enemy like bunkhouses. Armies can march past a fort. Against rebels in its own province the garrison comes out to fight.
 - **Allies** in one battle share the enemy's blows, so three small armies fight as well as one large one.
-- **Frigates** are built like units, in a province with Docks, and take timber, cloth and iron. Right-click a sea tile to send one there. On **patrol** it raises your presence, fights enemy ships, catches troopships and blockades. At rest in a tile with your docks it is repaired.
+- **Warships** are built like units, in a province with harbour works, and take timber, cloth and iron. Any nation can build **war boats** at a Wharf. They have about a third of a frigate's strength and stay in their home waters and those next to them. **Frigates** need Docks and the Frigates tech. **Ships of the line** need a Naval yard, the Line of battle tech and a crew of 300. They have three times a frigate's strength but catch fewer troopships. All of this is in `units.json`.
+- **Orders at sea:** right-click a sea tile to send a warship there. On **patrol** it raises your presence, fights enemy ships, catches troopships and blockades. At rest in a tile with harbour works good enough to build it, it is repaired.
 - **Blockade:** an enemy patrol that you have no ships against. It cuts trade by up to 80%, slows your control across that water and stops supplies by sea.
 - **Peace:** the war score runs from -100 to 100 and is a budget. Every demand has a cost, such as a province, a payment, a treaty or passage. The demands together may not pass your score. At 60, once you have held the aim for three months, you can impose them. Below that the other side may agree. A province's price follows its people, land and buildings next to the average province, and a capital costs more. The lowest price is 33, so one war takes three provinces at most. Hold the pointer over a price to see its parts. Prices are under `demands` in `war.json`. When the map gets more provinces, lower `base`, `value` and `least` there.
 - **Truce:** five years, and one more for every 10 points of demands. Breaking it costs 40 trust and doubles your people's anger. Computer nations never break one.
@@ -410,7 +424,7 @@ A way is a habit, not a trait in the blood. A people starts with the one named u
 - **Squatting** (Wendlowers): they settle empty land more eagerly than anyone else. See Settling. The more of them live in a province without a state, the more welcome your nation is if you claim it. The peoples who were there first dislike that nobody asked, which lowers the welcome a little and angers them when the claim succeeds.
 - **Common purse** (Halmric): farmers, labourers and artisans pool their money each month, and farm 10% better. The village owns its land as one, so none of it is sold. They never rise above artisans and refuse to bear arms, though they will go as porters.
 - **Ash farming** (Metsalen): each April they may burn woods for fields. The land law decides who owns the new fields. The grain is rich for three years, poor after seven, and the woods return after 25.
-- **Shore whaling** (Arrazti): a coast where they live can have a whaling station, which makes lamp oil. Each of them keeps two people at work there. The hospital of Saint Orlane buys the oil for its light.
+- **Shore whaling** (Arrazti): a coast where they live can have a whaling station, which makes lamp oil. Each of them keeps two people at work there. Only people on a coast can learn it or live by it, and those who move inland slowly forget it. The hospital of Saint Orlane buys the oil for its light.
 
 ### Events and decisions
 
@@ -605,6 +619,15 @@ The colours in `portraits.json` can be changed freely, both the pops' own colour
 
 The Metsalen, Arrazti, Halmric and Wendlowers have clothes and hats of their own in `portraits/settlers.png`. Where they have none for a class, they wear the shared ones. The Clerisy are painted in `portraits/clerisy.png`.
 
+## Households
+
+Who holds a family's property, and how much paid work women do outside it. All numbers are in `households.json`; the law is `household` in `laws.json`; the rule is `simulation/mechanics/households.gd`.
+
+- **The law** has two settings to choose from. Father's household is where most nations start, and its births and work are the usual ones of the game. Family trade lets paid work rise 10 points. Mothers' house is kept by peoples who begin with it, and nobody else can choose it.
+- **Paid work** moves 1 point a year by itself. Workers in works and shops and merchants reach the ceiling. People who work the land reach a third of it. `each` says what it changes: more work done in works and shops, never in the fields; fewer births, home goods and families who settle new land; quicker change to another culture; and more deaths among the jobless.
+- **Custom:** `customs` names the household each people or faith thinks normal. A new law that breaks with it makes them militant, and this fades over 30 years. Laws from before the game anger nobody.
+- **Estate leaders:** `chance` is how often a woman leads each estate, raised by custom and law. Each has a reason, such as widowhood. A regent hands over to her son when he is grown.
+
 ## The Clerisy
 
 The Clerisy are clergy, teachers, printers, lawyers and physicians. They make no goods and live on what others pay them. All numbers are in `clerisy.json`; the rule is `simulation/mechanics/clerisy.gd`.
@@ -625,8 +648,8 @@ The Learning tab has a page for techs. All numbers and texts are in `research.js
 - **Cost:** a tech costs more in later ages, for larger nations, and for each year before its date. It costs less when neighbours or trade partners know it, when the nation has a need for it, and when it belongs to an earlier age. A nation keeps the share it has learned.
 - **Choosing:** up to five techs wait in a queue. With an empty queue, the Clerisy work on the one that takes the fewest points. Computer-run nations always do.
 - **Spread:** each neighbour or trade partner who knows a tech teaches 1% of it a year, up to 2%. The Old World teaches its colonies from the date of the tech. War and embargoes stop this.
-- **Foreign masters:** 20 years after the date of a tech, a nation can pay for masters who teach half of it over ten years.
-- **Not in the game yet:** 18 of the 33 techs have `waits_for`, because fuel, new production methods or Naval Thought are still to come. Take it out once their part exists.
+- **Foreign masters:** 20 years after the date of a tech, a nation can pay for masters who teach half of it over ten years. **Foreign shipwrights**, who teach Frigates, travel from 1650 to any nation with a Wharf whose neighbour or trade partner knows the tech. They come even before it has embraced Naval Thought, and spread that too, by 3 points a year in its largest coastal area. See `masters` under a tech in `research.json`.
+- **Not in the game yet:** 10 of the 33 techs have `waits_for`, because new production methods or new goods are still to come. Take it out once their part exists.
 
 To add a tech, give it an entry under `techs`. Its `effects` are listed under `effect_words` in `estates.json`. Techs can also open a building or a method, by naming it under `opens`; other rules ask with `ResearchMechanic.opened(state, country, thing)`.
 
@@ -638,6 +661,7 @@ Institutions are ways of doing things, such as print culture, that pass from pla
 - **Pace:** faster where there is plenty of what the institution feeds on, where many Clerisy have posts, between related peoples, and under free worship and a free press. Slower in tribal societies, under one faith or censorship, and where a strong estate objects.
 - **Embracing:** possible once 25% of a nation's people live with it. The price is 0.4 coins for each person who does not. Computer-run nations do it when they can keep six months of costs.
 - **New ones:** six more can begin between 1720 and 1850, wherever a nation qualifies, with a chance of 5% a year. After ten years in which nobody could, they begin in the Old World.
+- **Naval Thought** opens the warship techs. The six colonizers have it from the start, in their areas with Docks. Only areas with a coast can live with it, its share and price count coastal people alone, it passes on at half the usual pace, and harbour works speed it up. The keys are `coastal` and `pace`.
 - **Lands off the map:** `places` holds the Old World, which teaches by sea. Take it out once it stands on the map as real provinces.
 - **What the later ones do:** natural philosophy, public schooling and industrial science open techs. Public schooling doubles what state teachers do, and industrial science raises the points of universities by half.
 
