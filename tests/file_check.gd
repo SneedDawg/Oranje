@@ -18,6 +18,7 @@ static func run() -> Array[String]:
 	loader.new_game()
 	problems.append_array(loader.problems)
 	_check_event_pictures(problems)
+	_check_sounds(problems)
 	_check_sizes(problems)
 	return problems
 
@@ -80,6 +81,16 @@ static func _check_event_pictures(problems: Array[String]) -> void:
 				problems.append("events.json: \"%s\" has the picture \"%s\", but there is no %s." % [id, entry.picture, path.trim_prefix("res://")])
 			elif size_of(path) != EVENT_PICTURE:
 				problems.append(_wrong_size(path, EVENT_PICTURE))
+
+
+static func _check_sounds(problems: Array[String]) -> void:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(DataLoader.FOLDER + "sounds.json"))
+	if not data is Dictionary or not data.get("sounds") is Dictionary:
+		return
+	for action: String in data.sounds:
+		var name: Variant = data.sounds[action].get("file") if data.sounds[action] is Dictionary else ""
+		if name is String and name != "" and not [".wav", ".ogg"].any(func(ending: String) -> bool: return FileAccess.file_exists(Sounds.FOLDER + name + ending)):
+			problems.append("sounds.json: \"%s\" has the file \"%s\", but there is no such .wav or .ogg in the sounds folder." % [action, name])
 
 
 static func _check_sizes(problems: Array[String]) -> void:

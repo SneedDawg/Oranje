@@ -270,6 +270,7 @@ static func seal(node: Button) -> Button:
 	node.icon = sized("seal", Vector2i(34, 34))
 	node.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	node.add_theme_constant_override("h_separation", 8)
+	Sounds.set_sound(node, "confirm")
 	return node
 
 

@@ -95,6 +95,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | File | What is in it |
 | --- | --- |
 | `music.json` | Tracks and their credits. To add one, put an .ogg file in the `music` folder and add its entry here |
+| `sounds.json` | Which file in the `sounds` folder plays for each action of the interface. Empty means silent |
 | `goods.json` | The 25 goods and their base prices |
 | `jobs.json` | Production: what each job makes and uses. Wool, fiber crops and cotton can all be woven in the same cloth works |
 | `classes.json` | The seven classes, their colours in graphs, what they buy and what they make at home |

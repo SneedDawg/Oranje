@@ -5,6 +5,7 @@ extends VBoxContainer
 signal order(action: Callable)
 signal land_changed()
 signal place_wanted(province: String)
+signal made()   ## The order succeeded, although it answers with words.
 
 var state: GameState
 var picking := false
@@ -197,6 +198,7 @@ func _show_plan() -> void:
 			if result != "":
 				return result
 			close()
+			made.emit()
 			return "The plan goes to the next meeting of the %s." % country.assembly_name if voted else "Your new client is made."))
 	go.disabled = problem != ""
 	add_child(Style.seal(go))
