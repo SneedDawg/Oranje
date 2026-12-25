@@ -561,6 +561,12 @@ static func set_press_law(state: GameState, country: String, law: String) -> Str
 	return _set_plain_law(state, country, "press", law)
 
 
+static func set_household_law(state: GameState, country: String, law: String) -> String:
+	if state.laws.household.has(law) and state.countries[country].household_law != law:
+		state.countries[country].household_since = PoliticsMechanic.months(state)
+	return _set_plain_law(state, country, "household", law)
+
+
 static func set_trade_law(state: GameState, country: String, law: String) -> String:
 	return _set_plain_law(state, country, "trade", law)
 

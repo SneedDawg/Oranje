@@ -129,6 +129,9 @@ func _leader_row(country: Country, estate: Dictionary, entry: Dictionary) -> Con
 	row.add_child(face)
 	var text := "%s %s people. %s leads the %s. %s: %s" % [entry.about, Style.number(estate.people), leader.name,
 		EstateMechanic.body_of(state, country, _chosen), temperament.name, temperament.description]
+	var reason := HouseholdMechanic.reason_text(state, leader)
+	if reason != "":
+		text += " " + reason
 	text += "\nCommon purse: %s coins, about %s more each month." % [Style.number(estate.purse), Style.number(estate.dues)]
 	if not estate.project.is_empty():
 		text += " They are saving for %s, which costs %s." % [EstateProjects.title(state, estate.project), Style.number(estate.project.cost)]

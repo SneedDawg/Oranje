@@ -127,6 +127,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `assembly.json` | Who has seats, how opinions and votes are counted, and what dissolving costs |
 | `claims.json` | How nations claim land without a state: costs, time, and what makes people welcome or refuse them |
 | `histories.json` | What the encyclopedia tells about each nation before the game starts |
+| `households.json` | What paid work changes, which household each people thinks normal, and when women lead estates |
 | `clerisy.json` | Who pays the Clerisy, how many learned people the state can pay, and what makes them clerical or secular |
 | `hospital.json` | The light and hospital of Saint Orlane: dues, gifts, wages and physicians |
 | `rulers.json` | How each computer-run country behaves |
@@ -601,6 +602,15 @@ A mixed pop usually takes its hair colour from one parent, while skin and cloth 
 The colours in `portraits.json` can be changed freely, both the pops' own colours under `slots` and the cloth, metal, leaves and sky under `ramps`. The sheets look strange in a paint program because they hold materials and tones instead of colours. This lets one haircut serve every hair colour. `portraits.json` explains the format for adding a part.
 
 The Metsalen, Arrazti, Halmric and Wendlowers have clothes and hats of their own in `portraits/settlers.png`. Where they have none for a class, they wear the shared ones. The Clerisy are painted in `portraits/clerisy.png`.
+
+## Households
+
+Who holds a family's property, and how much paid work women do outside it. All numbers are in `households.json`; the law is `household` in `laws.json`; the rule is `simulation/mechanics/households.gd`.
+
+- **The law** has two settings to choose from. Father's household is where most nations start, and its births and work are the usual ones of the game. Family trade lets paid work rise 10 points. Mothers' house is kept by peoples who begin with it, and nobody else can choose it.
+- **Paid work** moves 1 point a year by itself. Workers in works and shops and merchants reach the ceiling. People who work the land reach a third of it. `each` says what it changes: more work done in works and shops, never in the fields; fewer births, home goods and families who settle new land; quicker change to another culture; and more deaths among the jobless.
+- **Custom:** `customs` names the household each people or faith thinks normal. A new law that breaks with it makes them militant, and this fades over 30 years. Laws from before the game anger nobody.
+- **Estate leaders:** `chance` is how often a woman leads each estate, raised by custom and law. Each has a reason, such as widowhood. A regent hands over to her son when he is grown.
 
 ## The Clerisy
 
