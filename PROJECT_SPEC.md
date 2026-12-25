@@ -21,7 +21,7 @@ Claude is the lead engineer and puts everything into the game. You deliver pictu
 | `ui/*.gd` | Map and panels, built in code | Not without a task |
 | `map/`, `portraits/` | Pictures that hold **data** | **Never touch** |
 | `docs/look/` | Pictures of the approved style | Look |
-| `docs/place-names/` | Open task: `brief.md` asks for the names of 466 provinces and 19 regions, listed in `places-to-name.csv` | Read, and deliver into `drafts/` |
+| `docs/place-names/`, `drafts/` | How the new lands got their names. Done: the names are in `data/provinces.json`, `areas.json` and `regions.json`, which count from now on | Look |
 
 Off limits: `simulation/simulation.gd`, `save_game.gd`, `data_loader.gd`, `data_shapes.gd`, `rule_shapes.json`, `data/portraits.json`, `data/sea.json`, `data/sea_tiles.json`, `project.godot`, every `.import` and `.uid` file.
 
@@ -53,7 +53,7 @@ These ids are named in code and must keep their meaning: all classes, all news k
 - **Which name shows:** the owner's primary people (`first_people`), then its family, then each wider family (`within`), then the name in `provinces.json`. For Tamrin that is `tamrin`, `low_coast`, `northsea`, `old_world`. A people born in the game from one parent uses its parent's names. Land without a state always shows the name in `provinces.json`. The names of areas never change.
 - **Keys** are ids of peoples or families in `data/cultures.json`. Nothing else, and no country ids.
 - **Write few entries.** Leave a province out if nobody would call it something else. Start with land next to another people's nation.
-- **Skip the provinces in `docs/place-names/places-to-name.csv`** until their final names are in `data/provinces.json`. Their names there are placeholders.
+- The 466 provinces in `docs/place-names/places-to-name.csv` now have their final names and may get other names too.
 - **Prefer a people to a family.** `low_coast` also holds Haverin, who are Dutch-like, so English-like names belong under `tamrin`. Use a family only if all its peoples would say the name.
 - **A family name also reaches the people who gave the place its usual name.** `old_world` on Kongshavn would rename it for Ostren too, from the first day. Give that people its own line with the usual name, or do not use the family.
 - **Names:** 1 to 18 characters, plain ASCII letters, spaces, hyphens and apostrophes. Adapt the usual name by sound (Otanotic, Ottanock) or by meaning (Hoogdijk, Highdyke). No name that another province has, there or in `provinces.json`.
