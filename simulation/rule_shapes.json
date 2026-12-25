@@ -1829,6 +1829,11 @@
 			"blockaded_trade": "number",
 			"blockaded_slowness": "number"
 		},
+		"mothball": {
+			"watch": "number",
+			"refit_days": "number",
+			"refit_goods": "number"
+		},
 		"occupation": {
 			"men_per_inhabitant": "number",
 			"least_men": "number",
@@ -1952,6 +1957,8 @@
 			"least_companies": "number",
 			"most_companies": "number",
 			"warships": "number",
+			"mothballs_below": "number",
+			"mans_ships_above": "number",
 			"ships_of_the_line": "number",
 			"raise_monthly": "number",
 			"against_rebels": "number",

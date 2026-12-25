@@ -11,7 +11,9 @@ static func is_ship(state: GameState, unit: ArmyUnit) -> bool:
 static func launch(state: GameState, unit: ArmyUnit) -> void:
 	unit.at_sea = true
 	unit.tile = Seas.port(state, unit.province())
-	state.log_event(unit.country, "%s has been launched in %s." % [unit.name, state.provinces[unit.province()].name])
+	var news := "%s is back in service in %s." if unit.laid_up else "%s has been launched in %s."
+	unit.laid_up = false
+	state.log_event(unit.country, news % [unit.name, state.provinces[unit.province()].name])
 
 
 static func on_patrol(state: GameState, unit: ArmyUnit) -> bool:
@@ -20,8 +22,8 @@ static func on_patrol(state: GameState, unit: ArmyUnit) -> bool:
 
 static func sail_one_day(state: GameState, unit: ArmyUnit) -> void:
 	if unit.voyage.is_empty():
-		if not unit.patrol and unit.hull < 1.0 and _is_docked(state, unit):
-			unit.hull = minf(1.0, unit.hull + state.war_rules.sea.repairs_daily)
+		if unit.hull < 1.0 and in_port(state, unit):
+			unit.hull = minf(1.0, unit.hull + repairs_daily(state, haven(state, unit)))
 			if unit.hull >= 1.0:
 				state.log_event(unit.country, "%s is fully repaired." % unit.name)
 		return
@@ -48,17 +50,121 @@ static func order(state: GameState, unit: ArmyUnit, tile: String) -> void:
 	unit.days_left = 0
 
 
-static func _is_docked(state: GameState, unit: ArmyUnit) -> bool:
-	for coast: String in state.sea_tiles[unit.tile].coasts:
-		if state.provinces.has(coast) and state.provinces[coast].owner == unit.country and state.provinces[coast].harbour >= ArmyMechanic.kind(state, unit).harbour:
-			return true
-	return false
+# --- In port and mothballed ---
 
+static func haven(state: GameState, unit: ArmyUnit) -> String:
+	## The best harbour in its tile that can take this ship: its own nation's or a war ally's, and not occupied. "" if there is none.
+	var best := ""
+	for coast: String in state.sea_tiles[unit.tile].coasts if unit.tile != "" else {}:
+		var place: Province = state.provinces.get(coast)
+		if place == null or place.occupier != "" or place.harbour < ArmyMechanic.kind(state, unit).harbour:
+			continue
+		if place.owner != unit.country and not WarMechanic.together(state, unit.country, place.owner):
+			continue
+		if best == "" or place.harbour > state.provinces[best].harbour:
+			best = coast
+	return best
+
+
+static func in_port(state: GameState, unit: ArmyUnit) -> bool:
+	## A ship in port cannot be attacked and is repaired, but does nothing at sea.
+	return not unit.patrol and unit.at_sea and unit.voyage.is_empty() and is_ship(state, unit) and haven(state, unit) != ""
+
+
+static func nearest_port(state: GameState, unit: ArmyUnit) -> String:
+	## The tile of the nearest harbour of its own nation that can take it, or "".
+	var best := ""
+	for province in state.countries[unit.country].provinces:
+		var tile := Seas.port(state, province.id)
+		if tile != "" and province.occupier == "" and province.harbour >= ArmyMechanic.kind(state, unit).harbour and can_reach(state, unit, tile) \
+				and Seas.far(state, unit.tile, tile) < (INF if best == "" else Seas.far(state, unit.tile, best)):
+			best = tile
+	return best
+
+
+static func repairs_daily(state: GameState, province: String) -> float:
+	return state.war_rules.sea.repairs_daily * Seas.harbour(state, province).repairs
+
+
+static func build_days(state: GameState, type: String, province: Province) -> int:
+	## Better harbours build ships faster.
+	return maxi(1, roundi(state.unit_types[type].muster_days * state.countries[province.owner].effect("muster") / Seas.harbour(state, province.id).shipbuilding))
+
+
+static func refit_days(state: GameState, unit: ArmyUnit) -> int:
+	return maxi(1, roundi(build_days(state, unit.type, state.provinces[unit.province()]) * state.war_rules.mothball.refit_days))
+
+
+static func refit_goods(state: GameState, unit: ArmyUnit) -> Dictionary:
+	var goods := {}
+	for good: String in ArmyMechanic.kind(state, unit).goods:
+		goods[good] = ArmyMechanic.kind(state, unit).goods[good] * state.war_rules.mothball.refit_goods
+	return goods
+
+
+static func problem_with_mothballing(state: GameState, unit: ArmyUnit) -> String:
+	if unit.laid_up:
+		return "%s is already mothballed." % unit.name
+	if unit.mustering > 0:
+		return "%s is still being built." % unit.name
+	if not in_port(state, unit) or state.provinces[haven(state, unit)].owner != unit.country:
+		return "%s must first be in one of your ports." % unit.name
+	return ""
+
+
+static func lay_up(state: GameState, unit: ArmyUnit) -> void:
+	## Most of the crew go ashore and back to work. A watch stays aboard.
+	var port: Province = state.provinces[haven(state, unit)]
+	unit.pop.province = port.id   ## This is now its home port.
+	unit.laid_up = true
+	unit.stack = 0
+	var ashore: float = unit.pop.size * (1.0 - state.war_rules.mothball.watch)
+	var men := state.add_pop(unit.pop.culture, unit.pop.genes, unit.pop.pop_class, port.id, 0.0)
+	unit.pop.split_off(ashore, men)
+	_settle(state, men, port)
+
+
+static func change_crew(state: GameState, unit: ArmyUnit, crew: Pop) -> void:
+	## A new crew comes aboard and the watch goes ashore.
+	var port: Province = state.provinces[unit.province()]
+	var watch := unit.pop
+	watch.unit = 0
+	port.pops.append(watch)
+	_settle(state, watch, port)
+	port.pops.erase(crew)
+	crew.job = ""
+	crew.unit = unit.id
+	unit.pop = crew
+
+
+static func _settle(state: GameState, men: Pop, port: Province) -> void:
+	men.job = ""
+	men.months_here = 0
+	men.veteran = true
+	LawEffectMechanic.come_home(state, men, port)
+
+
+static func burn_laid_up(state: GameState, province: Province, enemy: String) -> void:
+	## An enemy who takes a harbour burns the mothballed ships in it.
+	for unit: ArmyUnit in state.units.values():
+		if not unit.laid_up or unit.province() != province.id or not WarMechanic.at_war(state, unit.country, enemy):
+			continue
+		var kind := ArmyMechanic.kind(state, unit)
+		var war := WarMechanic.between(state, enemy, unit.country)
+		if not war.is_empty():
+			WarMechanic.note_losses(state, unit.country, [enemy], state.war_rules.score.ship * ArmyMechanic.men_in(state, unit.type) / 100.0 * kind.guns)
+			WarMechanic.tell(state, war, "%s has burnt %s, of %s, which lay mothballed in %s." % [
+				state.countries[enemy].name, unit.name, state.countries[unit.country].name, province.name], "battle", province.id)
+		unit.at_sea = false
+		ArmyMechanic.break_up(state, unit)   ## The watch gets ashore.
+
+
+# --- Each month ---
 
 static func run(state: GameState) -> void:
 	## Each month: wear, ships that have lost their port, and who is blockaded.
 	for unit: ArmyUnit in state.units.values():
-		if not is_ship(state, unit) or unit.mustering > 0:
+		if not is_ship(state, unit) or unit.mustering > 0 and not unit.laid_up:
 			continue
 		if on_patrol(state, unit):
 			unit.hull = maxf(0.1, unit.hull - state.war_rules.sea.wear_monthly)
@@ -76,13 +182,15 @@ static func keep_home(state: GameState, unit: ArmyUnit) -> void:
 			best = province.id
 	if best != "":
 		unit.pop.province = best
+		if unit.laid_up:   ## It is towed there.
+			unit.tile = Seas.port(state, best)
 	else:
 		ArmyMechanic.break_up(state, unit)
 
 
 static func supply_line(state: GameState, unit: ArmyUnit) -> float:
 	## Ships are supplied well in home waters and worse in strange ones.
-	if unit.tile == "" or unit.tile == Seas.port(state, unit.province()):
+	if unit.tile == "" or unit.tile == Seas.port(state, unit.province()) or in_port(state, unit):
 		return 1.0
 	return clampf(0.5 + PresenceMechanic.of(state, unit.country, unit.tile), 0.0, 1.0)
 
@@ -147,7 +255,7 @@ static func fight_one_day(state: GameState) -> void:
 	var here := {}   ## tile -> country -> warships
 	var transports: Array[ArmyUnit] = []
 	for unit: ArmyUnit in state.units.values():
-		if not unit.at_sea or unit.tile == "" or unit.retreating:
+		if not unit.at_sea or unit.tile == "" or unit.retreating or in_port(state, unit):
 			continue
 		if is_ship(state, unit):
 			here.get_or_add(unit.tile, {}).get_or_add(unit.country, []).append(unit)
@@ -203,7 +311,11 @@ static func _fight_in(state: GameState, tile: String, sides: Dictionary, rules: 
 				state.units.erase(ship.id)
 			elif ship.hull < rules.flees_below:
 				var home := Seas.port(state, ship.province())
-				if home != "" and home != tile:
+				if haven(state, ship) != "":
+					ship.patrol = false
+					ship.voyage.clear()
+					state.log_event(country, "%s is badly damaged and has gone into port in %s." % [ship.name, state.provinces[haven(state, ship)].name], "battle", ship.province())
+				elif home != "" and home != tile:
 					ship.patrol = false
 					ship.retreating = true
 					order(state, ship, home)

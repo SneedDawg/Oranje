@@ -310,7 +310,11 @@ static func _raise_one(state: GameState, country: Country, places: Array, type: 
 
 static func _order_ships(state: GameState, country: Country, wars: Array[Dictionary]) -> void:
 	## Blockade the enemy's best harbour if its ships there are no stronger, or else guard the home port.
-	var ships := state.units_of(country.id).filter(func(unit: ArmyUnit) -> bool: return NavyMechanic.is_ship(state, unit) and unit.tile != "" and not unit.retreating)
+	## Damaged ships, and those that stronger enemies wait for outside, stay in port. Mothballed ones are manned again.
+	for unit in state.units_of(country.id):
+		if unit.laid_up and unit.mustering == 0:
+			Commands.return_to_service(state, country.id, unit.id)
+	var ships := state.units_of(country.id).filter(func(unit: ArmyUnit) -> bool: return NavyMechanic.is_ship(state, unit) and unit.tile != "" and not unit.retreating and not unit.laid_up)
 	if ships.is_empty():
 		return
 	var target := ""
@@ -326,22 +330,40 @@ static func _order_ships(state: GameState, country: Country, wars: Array[Diction
 	for unit: ArmyUnit in state.units.values():
 		if unit.tile == target and target != "" and NavyMechanic.is_ship(state, unit) and WarMechanic.at_war(state, country.id, unit.country):
 			theirs += NavyMechanic.strength(state, unit)
+	var guards := {}   ## Home tile -> strength of the ships fit to guard it.
+	var waiting := {}  ## Tile -> strength of the enemy patrols there.
+	for ship: ArmyUnit in ships:
+		if ship.hull > 0.6:
+			var port := Seas.port(state, ship.province())
+			guards[port] = guards.get(port, 0.0) + NavyMechanic.strength(state, ship)
+	for unit: ArmyUnit in state.units.values():
+		if NavyMechanic.on_patrol(state, unit) and WarMechanic.at_war(state, country.id, unit.country):
+			waiting[unit.tile] = waiting.get(unit.tile, 0.0) + NavyMechanic.strength(state, unit)
 	for ship: ArmyUnit in ships:
 		var home := Seas.port(state, ship.province())
 		var to := target if target != "" and ours > theirs and ship.hull > 0.6 and NavyMechanic.can_reach(state, ship, target) else home
-		ship.patrol = ship.hull > 0.6
 		if ship.tile != to and (ship.voyage.is_empty() or ship.voyage.back() != to):
 			Commands.sail(state, country.id, ship.id, to)
+		ship.patrol = ship.hull > 0.6 and (to != home or waiting.get(home, 0.0) <= guards.get(home, 0.0))
 
 
 static func _lay_up_ships(state: GameState, country: Country) -> void:
-	## In peace, ships guard their home port, and are sold when money is short.
+	## In peace, ships guard their home port, and are mothballed while money is short.
+	var saved := RulerMechanic.months_saved(country)
 	for unit in state.units_of(country.id):
 		if not NavyMechanic.is_ship(state, unit) or unit.tile == "":
 			continue
 		var home := Seas.port(state, unit.province())
-		if RulerMechanic.months_saved(country) < 2.0:
-			Commands.disband_unit(state, country.id, unit.id)
+		if unit.laid_up:
+			if unit.mustering == 0 and saved > state.war_rules.rulers.mans_ships_above:
+				Commands.return_to_service(state, country.id, unit.id)
+		elif saved < state.war_rules.rulers.mothballs_below and NavyMechanic.nearest_port(state, unit) != "":
+			if NavyMechanic.in_port(state, unit):
+				Commands.mothball(state, country.id, unit.id)
+			elif unit.voyage.is_empty():
+				Commands.go_into_port(state, country.id, unit.id)
+		elif saved < 2.0:
+			Commands.disband_unit(state, country.id, unit.id)   ## It has no harbour to lie in.
 		elif unit.tile != home and unit.voyage.is_empty():
 			Commands.sail(state, country.id, unit.id, home)
 		else:

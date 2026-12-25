@@ -1252,7 +1252,10 @@ static func move_unit(state: GameState, country: String, unit_id: int, target: S
 	if NavyMechanic.is_ship(state, unit):
 		if Seas.port(state, target) == "":
 			return "%s has no coast." % state.provinces[target].name
-		return sail(state, country, unit_id, Seas.port(state, target))
+		var problem := sail(state, country, unit_id, Seas.port(state, target))
+		if problem == "" and state.provinces[target].owner == country and state.provinces[target].harbour >= ArmyMechanic.kind(state, unit).harbour:
+			unit.patrol = false   ## Into port.
+		return problem
 	if ArmyMechanic.kind(state, unit).get("stays", false):
 		return "The militia does not leave its province."
 	if unit.retreating or BattleMechanic.in_battle(state, unit):
@@ -1269,25 +1272,96 @@ static func move_unit(state: GameState, country: String, unit_id: int, target: S
 
 
 static func sail(state: GameState, country: String, unit_id: int, tile: String) -> String:
-	## Sends a warship to a sea tile. Troops can only sail to a coast.
+	## Sends a warship to patrol a sea tile. Troops can only sail to a coast.
 	var unit: ArmyUnit = state.units.get(unit_id)
 	if unit == null or unit.country != country:
 		return "That unit is not yours."
 	if not NavyMechanic.is_ship(state, unit):
 		return "Only ships can stay at sea. Right-click a province to land there."
+	if unit.laid_up:
+		return "%s is %s." % [unit.name, "being fitted out" if unit.mustering > 0 else "mothballed. Return it to service first"]
 	if unit.mustering > 0:
 		return "%s is still being built." % unit.name
 	if not NavyMechanic.can_reach(state, unit, tile):
 		return "%s cannot leave home waters." % unit.name
 	NavyMechanic.order(state, unit, tile)
+	unit.patrol = true
+	return ""
+
+
+static func go_into_port(state: GameState, country: String, unit_id: int) -> String:
+	## Sends a warship to the nearest harbour of its own nation, where it cannot be attacked.
+	var unit: ArmyUnit = state.units.get(unit_id)
+	if unit == null or unit.country != country or not NavyMechanic.is_ship(state, unit):
+		return "That ship is not yours."
+	if unit.laid_up or unit.mustering > 0:
+		return ""   ## It is in port already.
+	var tile := NavyMechanic.nearest_port(state, unit)
+	if tile == "":
+		return "%s needs a harbour with %s that it can reach." % [unit.name, state.public_works.harbours[ArmyMechanic.kind(state, unit).harbour].name.to_lower()]
+	NavyMechanic.order(state, unit, tile)
+	unit.patrol = false
+	return ""
+
+
+static func mothball(state: GameState, country: String, unit_id: int) -> String:
+	## Sends most of a ship's crew ashore, so that it costs little.
+	var unit: ArmyUnit = state.units.get(unit_id)
+	if unit == null or unit.country != country or not NavyMechanic.is_ship(state, unit):
+		return "That ship is not yours."
+	var problem := NavyMechanic.problem_with_mothballing(state, unit)
+	if problem == "":
+		NavyMechanic.lay_up(state, unit)
+	return problem
+
+
+static func return_to_service(state: GameState, country: String, unit_id: int) -> String:
+	## Gives a mothballed ship new materials and a full crew from its port. It is ready after some days.
+	var unit: ArmyUnit = state.units.get(unit_id)
+	if unit == null or unit.country != country or not unit.laid_up:
+		return "That ship is not mothballed."
+	if unit.mustering > 0:
+		return "%s is being fitted out already." % unit.name
+	var port: Province = state.provinces[unit.province()]
+	var men := float(ArmyMechanic.men_in(state, unit.type))
+	var crew: Pop = null
+	for pop in port.pops:
+		if pop.revolt != 0 or pop.owner != 0 or not state.classes[pop.pop_class].can_serve or CharterMechanic.refuses_service(state, pop) or WaysMechanic.refuses_weapons(state, pop):
+			continue
+		var matching := 0.0
+		for other in port.pops:
+			if other == pop or other.matches(pop):
+				matching += other.size
+		if matching >= men and (crew == null or pop.culture == unit.pop.culture and crew.culture != unit.pop.culture):
+			crew = pop
+	if crew == null:
+		return "The crew needs %d people of the same culture and class in %s." % [men, port.name]
+	var owner: Country = state.countries[country]
+	var market := state.market_at(port)
+	var goods := NavyMechanic.refit_goods(state, unit)
+	for good: String in goods:
+		if market.stock[good] < goods[good]:
+			market.demand[good] += goods[good]
+			return "The market has only %d %s. This needs %d." % [market.stock[good], state.goods[good].name.to_lower(), goods[good]]
+	var cost := market.cost_of(goods)
+	if owner.treasury < cost:
+		return "You need %d coins." % cost
+	for good: String in goods:
+		market.take(good, goods[good], country)
+	owner.note_money("Shipbuilding", -cost)
+	_make_exact_size(state, port, crew, men)
+	NavyMechanic.change_crew(state, unit, crew)
+	unit.mustering = NavyMechanic.refit_days(state, unit)
 	return ""
 
 
 static func set_patrol(state: GameState, country: String, unit_id: int, on: bool) -> String:
-	## A patrol raises presence and blockades enemies. A ship at rest in a tile with docks is repaired.
+	## A patrol raises presence and blockades enemies. A ship at rest where there is a port lies in it. See NavyMechanic.in_port.
 	var unit: ArmyUnit = state.units.get(unit_id)
 	if unit == null or unit.country != country:
 		return "That unit is not yours."
+	if unit.laid_up:
+		return "%s is not in service." % unit.name
 	unit.patrol = on
 	return ""
 
@@ -1669,7 +1743,7 @@ static func merge_units(state: GameState, country: String, unit_ids: Array[int])
 	var last := 0
 	for unit: ArmyUnit in state.units.values():
 		last = maxi(last, unit.stack)
-		if unit.id in unit_ids and unit.country == country and unit.mustering <= 0:
+		if unit.id in unit_ids and unit.country == country and unit.mustering <= 0 and not unit.laid_up:
 			var place := "ships " + unit.tile if NavyMechanic.is_ship(state, unit) else unit.province() + " " + unit.tile
 			places.get_or_add(place, []).append(unit)
 	var merged := false

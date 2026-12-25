@@ -70,7 +70,8 @@ static func take_into_service(state: GameState, country: Country, pop: Pop, type
 	unit.id = state.new_unit_id()
 	unit.type = type
 	unit.name = "%s %s %d" % [state.cultures[pop.culture].name, state.unit_types[type].name, unit.id]
-	unit.mustering = roundi(state.unit_types[type].get("muster_days", state.rules.armies.muster_days) * country.effect("muster"))
+	unit.mustering = NavyMechanic.build_days(state, type, state.provinces[pop.province]) if state.unit_types[type].category == "ships" \
+		else roundi(state.unit_types[type].get("muster_days", state.rules.armies.muster_days) * country.effect("muster"))
 	unit.country = country.id
 	unit.pop = pop
 	unit.raised_in = pop.province
@@ -140,6 +141,8 @@ static func apply_losses(state: GameState) -> void:
 	for unit: ArmyUnit in state.units.values():
 		var keep := minf(unit.paid, unit.pop.food)
 		unit.supply = minf(keep, minf(unit.gunpowder, minf(unit.weapons, EquipmentMechanic.kit_share(state, unit))))
+		if unit.laid_up:   ## The harbour replaces men of the watch.
+			continue
 		var shortage: float = max(1.0 - keep, (1.0 - unit.gunpowder) * rules.gunpowder_shortage_effect)
 		var usual: float = rules.deaths_yearly / 12.0 * EquipmentMechanic.deaths(state, unit)
 		var losses: float = usual + rules.monthly_loss_without_supply * shortage

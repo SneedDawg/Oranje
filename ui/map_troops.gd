@@ -157,8 +157,8 @@ func _key_of(unit: ArmyUnit) -> String:
 		next = ",".join(unit.voyage)
 	elif not unit.route.is_empty():
 		next = unit.route[0]
-	return "%s|%d|%s|%s|%s|%d|%d|%s|%s" % [unit.country + unit.type if ship and unit.stack == 0 else unit.country, unit.stack, _place_of(unit), next, ship, unit.days_left, unit.voyage_days if unit.at_sea else 0,
-		_inside(unit), unit.mustering > 0]
+	return "%s|%d|%s|%s|%s|%d|%d|%s|%s|%s" % [unit.country + unit.type if ship and unit.stack == 0 else unit.country, unit.stack, _place_of(unit), next, ship, unit.days_left, unit.voyage_days if unit.at_sea else 0,
+		_inside(unit), unit.mustering > 0, str(unit.laid_up, NavyMechanic.in_port(state, unit)) if ship else ""]
 
 
 func _place_of(unit: ArmyUnit) -> String:
@@ -178,7 +178,7 @@ func _make_army(units: Array) -> Dictionary:
 	var army := {"units": units, "id": first.id, "country": first.country, "place": _place_of(first), "doing": "stand",
 		"color": REBEL if rising else state.countries[first.country].color, "rising": rising,
 		"men": 0.0, "porters": 0.0, "to": PackedVector2Array(), "from_part": 0.0, "a_day": 0.0, "aside": 0.0, "faces": 0,
-		"pale": first.mustering > 0, "at": Vector2.ZERO}
+		"pale": first.mustering > 0 and not first.laid_up, "at": Vector2.ZERO}
 	for unit: ArmyUnit in units:
 		army.men += unit.pop.size
 		if ArmyMechanic.kind(state, unit).category == "supply":
@@ -215,8 +215,8 @@ func _put_warship(army: Dictionary, unit: ArmyUnit) -> void:
 	army.warship = unit.type
 	army.picture = SHIP_PICTURES.get(unit.type, "frigate")
 	if unit.voyage.is_empty():
-		var docked := unit.tile == "" or not unit.patrol and Seas.port(state, unit.province()) == unit.tile
-		army.to = PackedVector2Array([_anchor(unit.province()) if docked else map.tile_middle(unit.tile)])
+		var port := unit.province() if unit.tile == "" or unit.laid_up else NavyMechanic.haven(state, unit) if NavyMechanic.in_port(state, unit) else ""
+		army.to = PackedVector2Array([_anchor(port) if port != "" else map.tile_middle(unit.tile)])
 		return
 	army.doing = "march"
 	var next: String = unit.voyage[0]
