@@ -319,6 +319,8 @@ static func build(state: GameState, country: Country, ruler: Dictionary) -> void
 	var wealth := clampf(months_saved(country) / (ruler.saves * 3.0), 1.0, 3.0)   ## Rich states build more at once.
 	if projects >= maxf(1.0, state.population_of(country.id) / 10000.0 * rules.projects_per_10000_people) * wealth:
 		return
+	if StateFarmMechanic.rule(state, country, spare):
+		return
 	if ruler.works > 0.0 and MethodMechanic.rule(state, country, spare):
 		return
 	var best_score := 0.0
@@ -327,7 +329,7 @@ static func build(state: GameState, country: Country, ruler: Dictionary) -> void
 	var earned := average_income(country)
 	for job: String in state.jobs:
 		var entry: Dictionary = state.jobs[job]
-		if entry.building == "none" or entry.has("shares") or ruler[entry.building] <= 0.0 or BuildingMechanic.cost(state, job, country) > spare:
+		if entry.building in ["none", "state"] or entry.has("shares") or ruler[entry.building] <= 0.0 or BuildingMechanic.cost(state, job, country) > spare:
 			continue
 		for province in country.provinces:
 			var market := state.market_at(province)
