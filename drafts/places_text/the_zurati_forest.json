@@ -1,0 +1,62 @@
+{
+  "tshilanga": {
+    "name": "Gintur",
+    "description": "Rainforest coast trading sea shells up steep valleys where few see the tide."
+  },
+  "amaku": {
+    "name": "Rongun",
+    "description": "Steep forest indigo beds whose owners compete to give away the largest feasts."
+  },
+  "tshibo": {
+    "name": "Ngubong",
+    "description": "Sheltered reef cove sending dried mullet and shell necklaces up the ridges."
+  },
+  "obolaku": {
+    "name": "Patup",
+    "description": "High misty peaks where disputes stop for afternoon showers almost every day."
+  },
+  "obolari": {
+    "name": "Bupar",
+    "description": "Timbered coast crushing sugar cane for feast beer and borrowed-cloak dances."
+  },
+  "amasha": {
+    "name": "Gungop",
+    "description": "Cool highland wool hills where owning nothing by dusk earns deep respect."
+  },
+  "tshilosha": {
+    "name": "Tangor",
+    "description": "Grassy shore growing cotton to swap for upland pigs and yam-flower dye."
+  },
+  "okekuzi": {
+    "name": "Ngurengung",
+    "description": "Shoreline indigo vats worked by loud, generous clans with oiled full hair."
+  },
+  "obosha": {
+    "name": "Tempiwot",
+    "description": "Wet jungle inlets where borrowed feather cloaks go back with one extra plume."
+  },
+  "yekunga": {
+    "name": "Wotempuk",
+    "description": "Valley floor of cane and indigo whose rival hosts count every gifted yam."
+  },
+  "zulombe": {
+    "name": "Tulankap",
+    "description": "Cane-lined coast dispatching shell strings inland to settle old feast debts."
+  },
+  "nderasha": {
+    "name": "Memorting",
+    "description": "Open shore meadows hosting pig exchanges that leave no single chief in charge."
+  },
+  "obokusha": {
+    "name": "Ngupari",
+    "description": "Heavy jungle timber stands cleared by hand for long communal feast shelters."
+  },
+  "ndelozi": {
+    "name": "Pungato",
+    "description": "Forested bay combining dugout fisheries with tall hardwood groves above shore."
+  },
+  "zurati": {
+    "name": "Murkibunget",
+    "description": "Lowland grass flats trading grain and dried fish for highland root crops."
+  }
+}

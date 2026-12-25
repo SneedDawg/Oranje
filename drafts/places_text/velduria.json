@@ -1,0 +1,94 @@
+{
+  "iskdur": {
+    "name": "Dorlun Strait",
+    "description": "Ice-flecked northern strait known to Yuldar herders and unmapped in the west."
+  },
+  "khalagai": {
+    "name": "Norgyl",
+    "description": "Tundra coast where winter riders speak scarcely ten words until June returns."
+  },
+  "murgai": {
+    "name": "Kyltor",
+    "description": "Frozen moss flats grazed by stray reindeer once summer tents are struck."
+  },
+  "mursul": {
+    "name": "Durlim",
+    "description": "Arctic shore camp whose topknotted riders settle feuds in one summer afternoon."
+  },
+  "khalikut": {
+    "name": "Tarven",
+    "description": "Great tundra meeting ground left bare the very morning first frost bites."
+  },
+  "hedekut": {
+    "name": "Tyalden Flats",
+    "description": "Soggy coastal permafrost pitted with thaw ponds and old bone tent rings."
+  },
+  "murvar": {
+    "name": "Kalturyom",
+    "description": "Cold fishing shore drying arctic char to pack before the hard-frost deadline."
+  },
+  "hedsul": {
+    "name": "Mordiryon",
+    "description": "Gravelly tundra beach lined with drift logs and rusted summer fish hooks."
+  },
+  "hedryn": {
+    "name": "Yogilder",
+    "description": "Bitter headland fisheries used briefly during the ten-week melt."
+  },
+  "olengai": {
+    "name": "Skemis",
+    "description": "Steaming tundra shore curing cod over warm vents without burning a stick."
+  },
+  "veldurhavn": {
+    "name": "Guksir",
+    "description": "Only ice-free harbour in the arctic; guests pay one new story and a day's work."
+  },
+  "khaliryn": {
+    "name": "Heskia",
+    "description": "Sunken heat-houses venting sulphur steam through snowbanks all winter long."
+  },
+  "yasvar": {
+    "name": "Truskur",
+    "description": "Warm arctic valley whose copper-haired families bathe daily and boast of it."
+  },
+  "aldryn": {
+    "name": "Viksau",
+    "description": "Geothermal moss hollow trading yellow sulphur cakes to passing Aukelin boats."
+  },
+  "kernar": {
+    "name": "Skerk",
+    "description": "Sulphur-crusted arctic crags steaming gently above an unworked volcanic seam."
+  },
+  "olenamek": {
+    "name": "Skenmikot",
+    "description": "Hide-clad valley hamlet whose inked chins tally news from three continents."
+  },
+  "khalkut": {
+    "name": "Skissavik",
+    "description": "Tepid spring shore where Hessok pilots know the northern passage left unasked."
+  },
+  "khaluryn": {
+    "name": "Urdema",
+    "description": "Alpine silver pocket worked by Yuldar clans between summer horse races."
+  },
+  "veltei": {
+    "name": "Ulydor",
+    "description": "Chilly tundra hills where long red coats stand out clearly against the snow."
+  },
+  "sarhol": {
+    "name": "Sildulvim",
+    "description": "Cold iron hills smelting bridle bits and stirrups during brief July camps."
+  },
+  "murhol": {
+    "name": "Ranyadal",
+    "description": "Moss-crusted arctic shore strewn with whale ribs and winter sled tracks."
+  },
+  "iskmek": {
+    "name": "Gordosaldel",
+    "description": "Gale-scoured tundra headland where shaggy horses paw ice off buried sedge."
+  },
+  "yasugai": {
+    "name": "Kyelyodundam",
+    "description": "Northern shore camp treating indecision like fever when autumn frost nears."
+  }
+}
