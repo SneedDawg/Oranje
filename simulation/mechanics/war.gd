@@ -139,6 +139,8 @@ static func cause(state: GameState, country: String, other: String, aim: String,
 		var parts := DiplomacyMechanic.standing_parts(state, country, other)
 		if parts.has("Refused to pay its debts"):
 			return "They refuse to pay what they owe you"
+		if parts.has("Seized our merchants' works"):
+			return "They seized what your merchants owned"
 		return "They stopped paying you tribute" if parts.has("Stopped tribute") else ""
 	var place: Province = state.provinces[province]
 	if place.lost_by.has(country):

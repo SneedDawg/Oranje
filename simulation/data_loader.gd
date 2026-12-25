@@ -132,6 +132,8 @@ func new_game() -> GameState:
 	StandingMechanic.find_headmen(state)
 	UnrestMechanic.begin(state)
 	OwnersMechanic.begin(state)
+	for province: Province in state.provinces.values():
+		WorksOwnerMechanic.fill_in(state, province)
 	EstateMechanic.begin(state)
 	HospitalMechanic.begin(state)
 	DebtMechanic.begin(state)
@@ -175,6 +177,7 @@ func _add_country(state: GameState, id: String, entry: Dictionary) -> void:
 	country.press_law = entry.press_law
 	country.household_law = entry.household_law
 	country.trade_law = entry.trade_law
+	country.works_law = entry.works_law
 	country.meeting_law = entry.meeting_law
 	country.faith_law = entry.faith_law
 	country.faith = state.faith_rules.states.get(id, {}).get("faith", "")
@@ -733,6 +736,7 @@ func _check_methods(state: GameState) -> void:
 			_need(state.jobs, job, "methods.json", site)
 		if trade.has("machines") and not trade.machines in opened:
 			problems.append("methods.json: no tech in research.json opens \"%s\", which \"%s\" needs." % [trade.machines, site])
+	_need(state.institution_rules.institutions, state.method_rules.owners.abroad_needs, "methods.json", "owners")
 	for method: String in state.method_rules.get("methods", {}):
 		for good: String in state.method_rules.methods[method].upkeep:
 			_need(state.goods, good, "methods.json", method)

@@ -103,6 +103,12 @@
     "protected": {"name": "Protected trade", "pushes_away": 5, "advantage": 0, "description": "Provinces keep to your own market centers unless a foreign one is clearly nearer."},
     "mercantilism": {"name": "Mercantilism", "pushes_away": 15, "advantage": -0.25, "effects": {"trade": -0.1}, "description": "Provinces must use your own market centers even where a foreign one is much nearer."}
   },
+  "works_help": "Who may build works, pay for better working methods and buy the stakes the state sells. builders: own (estates of the nation) and abroad (merchants of nations that share a market with the province). The state always may. Whoever owns works already keeps them. The rules are in works_owners.gd and the numbers in methods.json.",
+  "works": {
+    "state": {"name": "State works", "builders": [], "description": "Only the state builds works. Your people keep what they own already."},
+    "own": {"name": "Your own people", "builders": ["own"], "description": "The state and your own estates build works."},
+    "foreign": {"name": "Open to foreigners", "builders": ["own", "abroad"], "description": "Merchants of other nations may also build works in provinces that share a market with theirs. Their profit leaves the country."}
+  },
   "menu": {
     "meetings": {"name": "Meetings", "field": "meeting_law", "needs_assembly": true, "calm": true},
     "faith": {"name": "Faith", "field": "faith_law", "calm": true},
@@ -112,6 +118,7 @@
     "peoples": {"name": "Peoples", "field": "peoples_law", "calm": true, "cause": "national"},
     "border": {"name": "Border", "field": "border_law", "by_order": true, "cause": "land"},
     "trade": {"name": "Trade", "field": "trade_law", "calm": true},
+    "works": {"name": "Works", "field": "works_law", "calm": true},
     "household": {"name": "Household", "field": "household_law", "no_scale": true, "calm": true},
     "marriage": {"name": "Marriage", "field": "marriage_law", "cause": "national"},
     "castes": {"name": "Mixed ancestry", "field": "caste_law", "cause": "national"},
@@ -137,6 +144,12 @@
       "merchants": {"family_trade": 0.35},
       "artisans": {"family_trade": 0.25},
       "farmers": {"family_trade": -0.2}
+    },
+    "works": {
+      "merchants": {"state": -0.8, "own": 0.2, "foreign": -0.2},
+      "artisans": {"state": -0.4, "foreign": -0.3},
+      "labourers": {"foreign": 0.2},
+      "gentry": {"foreign": -0.1}
     },
     "trade": {
       "merchants": {"free": 0.4, "mercantilism": -0.1},

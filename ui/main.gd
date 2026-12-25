@@ -417,6 +417,11 @@ func _connect_panels() -> void:
 	_province_panel.ledger_opened.connect(func(id: String) -> void: _open_ledger(state.provinces[id].owner, id))
 	_state_panel.ledger_opened.connect(func() -> void: _open_ledger(state.player))
 	_pop_window.culture_chosen.connect(_show_people)
+	_ledger.works_opened.connect(func(id: String) -> void:
+		_select_province(id)
+		_map.look_at_province(id)
+		_province_panel.show_page("Buildings")
+		_open(_province_panel))
 	_laws_panel.province_chosen.connect(func(id: String) -> void:
 		_select_province(id)
 		_map.look_at_province(id)

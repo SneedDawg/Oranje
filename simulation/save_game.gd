@@ -237,6 +237,7 @@ static func unpack(saved: Dictionary, state: GameState) -> String:
 	for province: Province in state.provinces.values():   ## Saves from before costly land works and built-up land.
 		for kind: String in LandMechanic.MADE_LATER:
 			province.land[kind] = province.land.get(kind, 0.0)
+		WorksOwnerMechanic.fill_in(state, province)   ## Saves from before all works had owners.
 	return _missing(state)
 
 
