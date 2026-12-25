@@ -353,6 +353,8 @@ static func _take(state: GameState, province: Province, country: String) -> void
 			province.control_before = province.control
 		province.occupier = country
 		province.control = 0.0
+		FoodMechanic.put(province, province.state_grain)   ## The enemy breaks open the granary, and feeds its soldiers from it.
+		province.state_grain = 0.0
 		NavyMechanic.burn_laid_up(state, province, country)
 	WarMechanic.tell(state, WarMechanic.between(state, country, before), "%s %s %s." % [state.countries[country].name,
 		"has freed" if freed else "now occupies", province.name], "battle", province.id)

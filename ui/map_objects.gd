@@ -52,7 +52,7 @@ func update() -> void:
 		if not _places.has(province.id):
 			continue
 		var home := _home_of(province)
-		var look := [home, _houses(province), _plots(province), roundi(province.land.trees * 20.0), province.harbour, province.owner != "", province.has_seat, roads.get(province.id, []), _is_capital(province)]
+		var look := [home, _houses(province), _plots(province), roundi(province.land.trees * 20.0), province.harbour, province.granary, province.owner != "", province.has_seat, roads.get(province.id, []), _is_capital(province)]
 		if _known.get(province.id) != look:
 			_known[province.id] = look
 			_place(province, home, roads.get(province.id, []), changed)
@@ -119,7 +119,12 @@ func _place(province: Province, home: String, roads: Array, changed: Dictionary)
 	elif home in TEMPLES and (houses >= 9 or _is_capital(province)) and (province.owner == "" or state.countries[province.owner].style == "native"):
 		square = true
 		put.call("temple", place.town[0], place.town[1])
+	var store := maxi(houses - 1, 0) if province.granary > 0 and not place.lots.is_empty() else -1   ## The granary takes the last lot of the town.
+	if store >= 0:
+		put.call("granary_%d" % province.granary, place.lots[store][0], place.lots[store][1])
 	for i in houses:
+		if i == store:
+			continue
 		var style: String = styles[0] if i % 3 != 2 else styles[-1]
 		if home == "" and houses >= 14 and i < 5:
 			style = "gable"

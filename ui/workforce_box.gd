@@ -42,12 +42,15 @@ func show_province(state: GameState, province: Province) -> void:
 			if hands[kind][pop_class] >= 0.5:
 				who.append("%s %s" % [Style.number(hands[kind][pop_class]), state.classes[pop_class].name.to_lower()])
 		available += people
+		if people < 0.5:   ## Nobody of this kind, so no row.
+			continue
 		shares.append({"share": people / maxf(working, 1.0), "color": KINDS[kind].color})
 		var title := Style.swatch(KINDS[kind].color, KINDS[kind].name)
 		title.tooltip_text = KINDS[kind].about
 		_rows.add_child(title)
-		_rows.add_child(Style.label(Chronicle.join_words(who) if not who.is_empty() and kind != "farmers" else "", Style.QUIET))
+		_rows.add_child(Style.label(Chronicle.join_words(who), Style.QUIET))
 		_rows.add_child(Style.label(Style.number(people)))
+	_rows.visible = _rows.get_child_count() > 0
 	shares.append({"share": 1.0 - available / maxf(working, 1.0), "color": AT_WORK})
 	_bar.show_shares(shares)
 	_bar.tooltip_text = "All free farmers, labourers and craftsmen here. Grey: at work."

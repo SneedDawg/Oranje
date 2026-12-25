@@ -1,7 +1,7 @@
 class_name TradeWorksMechanic
 extends RefCounted
 ## Buildings for trade: market halls, warehouses, trading posts, the exchange, and new market centers. Universities,
-## town works, quarantine stations and hospitals use the same rules.
+## town works, quarantine stations, hospitals and the buildings of StateWorksMechanic use the same rules.
 ## They are public works like harbours, one level at a time. Merchants also pay for halls and warehouses themselves
 ## (see EstateProjects). Levels and prices are under "works" in data/markets.json.
 
@@ -31,6 +31,8 @@ static func problem(state: GameState, country: Country, province: Province, kind
 	var merchants := province.people_in("merchants")
 	if merchants < wanted.get("merchants", 0):
 		return "This needs %d merchants in %s. It has %d." % [int(wanted.merchants), province.name, roundi(merchants)]
+	if kind in StateWorksMechanic.KINDS:
+		return StateWorksMechanic.problem(state, country, province, kind)
 	match kind:
 		"university":
 			if not country.embraced.has(wanted.institution):
@@ -85,7 +87,8 @@ static func pay_upkeep(state: GameState) -> void:
 			for kind: String in province.trade_works.keys():
 				var now := rules(state, province, kind)
 				if country.treasury >= now.upkeep:
-					country.note_money({"university": "Universities", "town": "Town works", "quarantine": "Quarantine", "hospital": "Hospitals"}.get(kind, "Trade buildings"), -now.upkeep)
+					country.note_money({"university": "Universities", "town": "Town works", "quarantine": "Quarantine", "hospital": "Hospitals",
+						"school": "Schools", "courthouse": "Courthouses", "mission": "Missions", "barracks": "Barracks"}.get(kind, "Trade buildings"), -now.upkeep)
 					province.trade_neglect[kind] = maxi(0, province.trade_neglect.get(kind, 0) - 1)
 					continue
 				province.trade_neglect[kind] = province.trade_neglect.get(kind, 0) + 1

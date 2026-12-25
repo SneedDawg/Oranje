@@ -14,7 +14,7 @@
 	"founding": {"_help": "What a nation needs to found a market center. merchants: in the town. days_from_own: least travel to any center it owns. people: its own people who would change to the new market. join_if_nearer_by_days: they join at once if the way is at least this much shorter. standing: what the nation that owned their old market thinks of it. fails_below_merchants and fails_after_months: a founded center with fewer merchants than this for so long closes. rulers_share: computer rulers save for a center when this share of their people use a foreign market or have poor access. rulers_access: what counts as poor. rulers_every_years: the least time between two. rulers_save: the part of their spare money they put aside each year.",
 		"merchants": 100, "days_from_own": 10, "people": 3000, "join_if_nearer_by_days": 10, "standing": -20, "fails_below_merchants": 50, "fails_after_months": 120,
 		"rulers_share": 0.25, "rulers_access": 0.5, "rulers_every_years": 20, "rulers_save": 0.5},
-	"works_help": "The levels of each trade building. fee: coins when work begins. carries: how much more the merchants of the province carry. stock_months: how many more months of goods the market keeps. spoils: how much less spoils at the center. reach_days: how far it gathers barter. advantage: see above. merchants, people: needed in the province to build it. Town works and the quarantine station are against disease. cleans: how much less foulness and risk of outbreaks. draws: more newcomers. townspeople: needed to build it. stops: how many fewer outbreaks come in by sea. freight: how much dearer freight through the port is. harbour: the least level of harbour works. The hospital: heals: how many fewer die in outbreaks in its province and within reach_days of travel. staff: learned people the state pays who work there and neither teach nor inquire. opened_by: once a tech opens this, it heals heals_then. The university is for research and not for trade: see research.json. The rest is as in public_works.json.",
+	"works_help": "The levels of each trade building. fee: coins when work begins. carries: how much more the merchants of the province carry. stock_months: how many more months of goods the market keeps. spoils: how much less spoils at the center. reach_days: how far it gathers barter. advantage: see above. merchants, people: needed in the province to build it. Town works and the quarantine station are against disease. cleans: how much less foulness and risk of outbreaks. draws: more newcomers. townspeople: needed to build it. stops: how many fewer outbreaks come in by sea. freight: how much dearer freight through the port is. harbour: the least level of harbour works. The hospital: heals: how many fewer die in outbreaks in its province and within reach_days of travel. staff: learned people the state pays who work there and neither teach nor inquire. opened_by: once a tech opens this, it heals heals_then. The university is for research and not for trade: see research.json. School, courthouse, mission and barracks serve a whole area, and a nation can have one of each there; see state_works.gd. staff: as for the hospital. School: its teachers reach this many times the usual people (reach), up to a share of the area (most). Courthouse: control it adds, up to most. Mission: converts: how much faster people take up the state's faith, and militancy: anger of others. Barracks: musters: change in the time a new unit takes, recruits: how many more men join units that stand there. The rest is as in public_works.json.",
 	"works": {
 		"center": [
 			{"name": "None", "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
@@ -56,6 +56,22 @@
 		"university": [
 			{"name": "None", "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
 			{"name": "University", "fee": 4000, "people": 1000, "institution": "print_culture", "goods": {"timber": 600, "tools": 100, "furniture": 100}, "labour": 1500, "most_workers": 300, "upkeep": 40}
+		],
+		"school": [
+			{"name": "None", "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
+			{"name": "School", "staff": 25, "reach": 2.0, "most": 0.4, "institution": "print_culture", "goods": {"timber": 500, "tools": 80, "furniture": 100}, "labour": 1200, "most_workers": 200, "upkeep": 20}
+		],
+		"courthouse": [
+			{"name": "None", "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
+			{"name": "Courthouse", "staff": 25, "control": 0.15, "most": 0.7, "goods": {"timber": 800, "tools": 150, "furniture": 200}, "labour": 1800, "most_workers": 300, "upkeep": 40}
+		],
+		"mission": [
+			{"name": "None", "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
+			{"name": "Mission", "staff": 25, "converts": 1.0, "militancy": 0.5, "goods": {"timber": 400, "tools": 60, "furniture": 40}, "labour": 700, "most_workers": 150, "upkeep": 10}
+		],
+		"barracks": [
+			{"name": "None", "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
+			{"name": "Barracks", "musters": -0.3333, "recruits": 1.0, "goods": {"timber": 900, "tools": 150, "furniture": 80}, "labour": 1650, "most_workers": 300, "upkeep": 30}
 		]
 	},
 	"foreign_post": {"_help": "A trading post at the market center of another nation, by agreement. merchants: it carries as much as this many merchants. presence: what it adds in the waters off that town.", "merchants": 150, "presence": 0.05},

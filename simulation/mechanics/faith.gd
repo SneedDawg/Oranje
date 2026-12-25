@@ -142,7 +142,11 @@ static func militancy(state: GameState, context: Dictionary, pop: Pop) -> Dictio
 		if CharterMechanic.keeps_ways(state, country.id, pop.culture):
 			return {}
 		var points: float = law.get("anger", 0.0) * strangeness(state, country, pop.faith)
-		return {"Faith law": points} if points > 0.0 else {}
+		var causes := {"Faith law": points} if points > 0.0 else {}
+		var mission := StateWorksMechanic.mission_anger(state, state.provinces[pop.province]) * strangeness(state, country, pop.faith)
+		if mission > 0.0:
+			causes["Mission of another faith"] = mission
+		return causes
 	if law.has("devout_anger"):
 		if not context.has("other_faiths"):
 			var people := in_country(country)
@@ -199,6 +203,7 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 		if people.size() < 2:
 			continue
 		var all := province.population()
+		var mission := StateWorksMechanic.converts(state, province)
 		for pop: Pop in province.pops.duplicate():
 			if CharterMechanic.keeps_ways(state, province.owner, pop.culture):
 				continue
@@ -209,7 +214,7 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 					continue
 				var pull: float = people[faith] / maxf(all, 1.0)
 				if country != null and faith == country.faith:
-					pull = (pull + rules.ruled_by) * law_of(state, country).conversion
+					pull = (pull + rules.ruled_by) * law_of(state, country).conversion * mission
 				pull *= state.faith_rules.faiths[faith].converts * (rules.from_related if closeness(state, faith, pop.faith) > 0.0 else 1.0)
 				pulls[faith] = pull
 				sum += pull

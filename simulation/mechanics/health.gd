@@ -148,7 +148,7 @@ static func nurses(state: GameState, country: Country) -> float:
 
 static func scholars(state: GameState, country: Country) -> float:
 	## Those who are left to teach and inquire.
-	return ClerisyMechanic.posts(country).state - nurses(state, country)
+	return ClerisyMechanic.posts(country).state - nurses(state, country) - StateWorksMechanic.staff(state, country)
 
 
 static func staffed(state: GameState, country: Country) -> float:

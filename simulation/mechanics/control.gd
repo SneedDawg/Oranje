@@ -50,6 +50,8 @@ static func targets_of(state: GameState, country: Country, extra_seat := "") -> 
 			targets[province.id] = maxf(targets[province.id] + CharterMechanic.control(state, province), state.public_works.control.lowest)
 	for province in country.provinces:
 		targets[province.id] = minf(1.0, targets[province.id] + FaithMechanic.control_bonus(state, country, province))
+	StateWorksMechanic.hold(state, country, targets)
+	for province in country.provinces:
 		targets[province.id] = minf(targets[province.id], RebellionMechanic.most_control(state, province))
 	return targets
 

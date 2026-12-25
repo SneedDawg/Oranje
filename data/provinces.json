@@ -1,9 +1,9 @@
 {
-  "_help": "harbour (optional): level of its harbour works at the start, 0 to 3. Provinces known for a harbour start at 2. number: red + 256 * green of this province's colour in map/provinces.png. km2: size in square kilometres, measured from that picture by tools/map/provinces.py. Towns cover a part of it. area: listed in areas.json. owner: a country, or empty for land without a state. center: where its name is written, in map units (the map is 3000 by 2150). worth and known_for: what the map shows. ground: how hard it is to cross, listed in public_works.json. fertility: multiplies the grain harvest. slots: how many pops can work each job. pops: number of pops of each class, by culture.",
+  "_help": "harbour (optional): level of its harbour works at the start, 0 to 3. Provinces known for a harbour start at 2. granary (optional): level of the state granary there, 0 to 3. number: red + 256 * green of this province's colour in map/provinces.png. km2: size in square kilometres, measured from that picture by tools/map/provinces.py. Towns cover a part of it. area: listed in areas.json. owner: a country, or empty for land without a state. center: where its name is written, in map units (the map is 3000 by 2150). worth and known_for: what the map shows. ground: how hard it is to cross, listed in public_works.json. fertility: multiplies the grain harvest. slots: how many pops can work each job. pops: number of pops of each class, by culture.",
   "provinces": {
     "port_merrow": {
       "name": "Port Merrow", "number": 0, "km2": 25413, "area": "port_merrow", "ground": "grassland", "owner": "merrow", "center": [719, 980],
-      "description": "Trading port", "worth": "Rich", "known_for": ["harbour", "fish"], "fertility": 1.0,
+      "description": "Trading port", "worth": "Rich", "known_for": ["harbour", "fish"], "fertility": 1.0, "granary": 1,
       "neighbours": ["winterlow", "wintercliffe", "woodcliffe", "fairlow", "harrowwell", "winterbury", "brackford"],
       "slots": {"fishery": 1, "whaling_station": 2, "grain_farm": 6, "salt_pan": 1, "cloth_works": 5, "rum_works": 3, "sugar_works": 2, "fuel_works": 2},
       "pops": [{"culture": "tamrin", "farmers": 6, "labourers": 6, "artisans": 10, "merchants": 4, "gentry": 3, "clerisy": 1}, {"culture": "ostren", "labourers": 2}, {"culture": "veshari", "labourers": 2}, {"culture": "arrazti", "labourers": 1}]
@@ -185,7 +185,7 @@
     },
     "kongshavn": {
       "name": "Kongshavn", "number": 117, "km2": 23890, "area": "kongshavn", "ground": "marsh", "owner": "karsholm", "center": [861, 610],
-      "description": "Marsh", "worth": "Good", "known_for": ["harbour"], "fertility": 1.03,
+      "description": "Marsh", "worth": "Good", "known_for": ["harbour"], "fertility": 1.03, "granary": 1,
       "neighbours": ["tawaquon", "lindborg", "stenmark", "winwasett"],
       "slots": {"fishery": 1, "grain_farm": 2, "bar_iron_works": 1, "cloth_works": 3, "gunpowder_works": 1, "rum_works": 1, "sugar_works": 1, "peat_bog": 2, "fuel_works": 1},
       "pops": [{"culture": "ostren", "farmers": 1, "labourers": 6, "artisans": 3, "merchants": 1, "gentry": 1}]
@@ -276,7 +276,7 @@
     },
     "nieuw_verhaven": {
       "name": "Nieuw Verhaven", "number": 225, "km2": 23593, "area": "nieuw_verhaven", "harbour": 2, "ground": "forest", "owner": "verhaven", "center": [491, 1068],
-      "description": "Forest", "worth": "Rich", "known_for": ["sugar_cane", "grain"], "fertility": 1.15,
+      "description": "Forest", "worth": "Rich", "known_for": ["sugar_cane", "grain"], "fertility": 1.15, "granary": 1,
       "neighbours": ["koudmeer", "hoogdijk", "hoogmeer"],
       "slots": {"fishery": 1, "grain_farm": 11, "cane_field": 1, "forest": 1, "iron_mine": 1, "bar_iron_works": 2, "cloth_works": 5, "gunpowder_works": 1, "rum_works": 1, "sugar_works": 1, "fuel_works": 2},
       "pops": [{"culture": "haverin", "farmers": 8, "labourers": 9, "artisans": 6, "merchants": 4, "gentry": 2, "clerisy": 1}, {"culture": "veshari", "labourers": 4}, {"culture": "denkari", "enslaved": 2}]
@@ -423,7 +423,7 @@
     },
     "port_royan": {
       "name": "Port-Royan", "number": 106, "km2": 23128, "area": "port_royan", "defences": 3, "ground": "marsh", "owner": "new_armance", "center": [795, 1395],
-      "description": "Marsh", "worth": "Good", "known_for": ["harbour", "fiber"], "fertility": 1.08,
+      "description": "Marsh", "worth": "Good", "known_for": ["harbour", "fiber"], "fertility": 1.08, "granary": 1,
       "neighbours": ["sainte_aure", "clairchamp", "montmont", "val_remy"],
       "slots": {"grain_farm": 8, "iron_mine": 1, "bar_iron_works": 3, "cloth_works": 7, "gunpowder_works": 1, "rum_works": 2, "sugar_works": 1, "fiber_field": 1, "peat_bog": 2, "fuel_works": 1},
       "pops": [{"culture": "armancel", "farmers": 6, "labourers": 8, "artisans": 4, "merchants": 1, "gentry": 4, "clerisy": 1}, {"culture": "veshari", "labourers": 5}]
@@ -584,7 +584,7 @@
     },
     "new_accord": {
       "name": "New Accord", "number": 189, "km2": 18303, "area": "new_accord", "ground": "forest", "owner": "concord", "center": [1004, 1003],
-      "description": "Forest", "worth": "Rich", "known_for": ["grain", "harbour"], "fertility": 1.2,
+      "description": "Forest", "worth": "Rich", "known_for": ["grain", "harbour"], "fertility": 1.2, "granary": 1,
       "neighbours": ["levelton", "brotherrest", "watic", "opendale", "brotherhope"],
       "slots": {"fishery": 1, "grain_farm": 7, "forest": 1, "salt_pan": 1, "bar_iron_works": 1, "cloth_works": 2, "gunpowder_works": 1, "rum_works": 1, "sugar_works": 1, "fiber_field": 1, "fuel_works": 2},
       "pops": [{"culture": "tamrin", "farmers": 5, "labourers": 4, "artisans": 4, "merchants": 2, "clerisy": 1}, {"culture": "brannoch", "labourers": 1}, {"culture": "ikarran", "labourers": 1}]
@@ -682,7 +682,7 @@
     },
     "lantern_rock": {
       "name": "Lantern Rock", "number": 222, "km2": 21372, "area": "lantern_rock", "ground": "steppe", "owner": "lantern", "center": [1287, 1202],
-      "description": "Steppe", "worth": "Fair", "known_for": ["harbour"], "fertility": 0.84,
+      "description": "Steppe", "worth": "Fair", "known_for": ["harbour"], "fertility": 0.84, "granary": 1,
       "neighbours": ["kingsmere"],
       "slots": {"fishery": 1, "grain_farm": 7, "pasture": 1, "salt_pan": 1, "fuel_works": 1},
       "pops": [{"culture": "tamrin", "farmers": 2, "labourers": 1, "artisans": 1, "merchants": 1, "gentry": 1}, {"culture": "armancel", "farmers": 1, "gentry": 1}, {"culture": "haverin", "farmers": 1}]
@@ -696,7 +696,7 @@
     },
     "veshkar": {
       "name": "Veshkar", "number": 154, "km2": 23403, "area": "veshkar", "ground": "jungle", "owner": "vesh", "center": [1108, 1270],
-      "description": "Jungle", "worth": "Rich", "known_for": ["grain", "harbour"], "town_works": 1, "fertility": 1.2,
+      "description": "Jungle", "worth": "Rich", "known_for": ["grain", "harbour"], "town_works": 1, "fertility": 1.2, "granary": 1,
       "neighbours": ["supur", "orimira", "madedor", "belrogar"],
       "slots": {"fishery": 1, "grain_farm": 29, "forest": 1, "salt_pan": 4, "bar_iron_works": 4, "cloth_works": 9, "gunpowder_works": 1, "rum_works": 3, "sugar_works": 2, "fuel_works": 1},
       "pops": [{"culture": "veshari", "farmers": 20, "labourers": 29, "artisans": 12, "merchants": 4, "gentry": 6, "clerisy": 2}]
@@ -976,7 +976,7 @@
     },
     "ikarra_fires": {
       "name": "Ikarra Fires", "number": 103, "km2": 29941, "area": "ikarra_fires", "ground": "pine_forest", "owner": "ikarra", "center": [1063, 721],
-      "description": "Pine forest", "worth": "Good", "known_for": ["grain", "timber"], "fertility": 1.15,
+      "description": "Pine forest", "worth": "Good", "known_for": ["grain", "timber"], "fertility": 1.15, "granary": 1,
       "neighbours": ["tankaquon", "misgan", "tabek", "chonohoya", "winwabek"],
       "slots": {"grain_farm": 22, "forest": 1, "salt_pan": 2, "bar_iron_works": 2, "cloth_works": 4, "gunpowder_works": 1, "rum_works": 1, "sugar_works": 1, "fuel_works": 3},
       "pops": [{"culture": "ikarran", "farmers": 15, "labourers": 12, "artisans": 5, "merchants": 2, "gentry": 1}]
@@ -1228,7 +1228,7 @@
     },
     "sahvar": {
       "name": "Sahvar", "number": 110, "km2": 25794, "area": "sahvar", "harbour": 1, "ground": "forest", "owner": "sahvar", "center": [1647, 1153],
-      "description": "Forest", "worth": "Good", "known_for": ["grain", "tobacco"], "fertility": 1.14,
+      "description": "Forest", "worth": "Good", "known_for": ["grain", "tobacco"], "fertility": 1.14, "granary": 1,
       "neighbours": ["bahanbad", "haremsa", "bahirud", "nimibad", "zardan", "bahandan"],
       "slots": {"grain_farm": 11, "pasture": 1, "cane_field": 1, "tobacco_field": 1, "forest": 1, "iron_mine": 1, "bar_iron_works": 1, "cloth_works": 2, "gunpowder_works": 1, "rum_works": 1, "sugar_works": 1, "fuel_works": 1},
       "pops": [{"culture": "sahvari", "farmers": 9, "labourers": 7, "artisans": 5, "merchants": 3, "gentry": 2, "clerisy": 1}]
@@ -1305,7 +1305,7 @@
     },
     "tolum": {
       "name": "Tolum", "number": 22, "km2": 23890, "area": "tolum", "ground": "marsh", "owner": "tolume", "center": [1339, 899],
-      "description": "Marsh", "worth": "Rich", "known_for": ["harbour", "fish"], "town_works": 1, "fertility": 1.07,
+      "description": "Marsh", "worth": "Rich", "known_for": ["harbour", "fish"], "town_works": 1, "fertility": 1.07, "granary": 1,
       "neighbours": ["chitlan", "mazin", "mazamitl", "quecamitl"],
       "slots": {"fishery": 4, "grain_farm": 24, "cane_field": 1, "salt_pan": 5, "bar_iron_works": 3, "cloth_works": 7, "gunpowder_works": 1, "rum_works": 2, "sugar_works": 1, "peat_bog": 1, "fuel_works": 4},
       "pops": [{"culture": "tolumen", "farmers": 17, "labourers": 19, "artisans": 20, "merchants": 8, "gentry": 5, "clerisy": 2}]
@@ -1445,7 +1445,7 @@
     },
     "nahura": {
       "name": "Nahura", "number": 45, "km2": 27508, "area": "nahura", "ground": "grassland", "owner": "nahuri", "center": [1419, 1400],
-      "description": "Grassland", "worth": "Fair", "known_for": ["grain"], "fertility": 1.13,
+      "description": "Grassland", "worth": "Fair", "known_for": ["grain"], "fertility": 1.13, "granary": 1,
       "neighbours": ["canuri", "tanahuel", "antapata", "pacari", "camayo"],
       "slots": {"grain_farm": 31, "bar_iron_works": 1, "cloth_works": 3, "gunpowder_works": 1, "rum_works": 1, "sugar_works": 1, "fuel_works": 1},
       "pops": [{"culture": "nahuri", "farmers": 21, "labourers": 6, "artisans": 5, "merchants": 1, "gentry": 1}]
@@ -1935,7 +1935,7 @@
     },
     "quillanahu": {
       "name": "Quillanahu", "number": 30, "km2": 55312, "area": "quillanahu", "ground": "mountains", "owner": "upper_storehouses", "center": [1579, 1424],
-      "description": "Mountains", "worth": "Rich", "known_for": ["wool"], "fertility": 0.83,
+      "description": "Mountains", "worth": "Rich", "known_for": ["wool"], "fertility": 0.83, "granary": 1,
       "neighbours": ["arillayoc", "cahua", "huallahua", "picasuyo", "apunahu", "azemhir", "churi"],
       "slots": {"grain_farm": 12, "pasture": 3, "cloth_works": 2, "bar_iron_works": 1},
       "pops": [{"culture": "illacan", "farmers": 3, "labourers": 1, "artisans": 2, "merchants": 2, "gentry": 1, "clerisy": 1}]
@@ -5372,7 +5372,7 @@
     },
     "namasung": {
       "name": "Ab Gwelan", "number": 769, "km2": 58867, "area": "namasung", "ground": "grassland", "owner": "zegwa", "center": [2707, 1026],
-      "description": "Chief abbey valley of the Cave Church; kings are crowned here and forbidden bells", "worth": "Rich", "known_for": ["wool"], "fertility": 1.04,
+      "description": "Chief abbey valley of the Cave Church; kings are crowned here and forbidden bells", "worth": "Rich", "known_for": ["wool"], "fertility": 1.04, "granary": 1,
       "neighbours": ["rinethun", "idoansung", "orowen", "selpol", "voralei", "idoupol"],
       "slots": {"grain_farm": 14, "pasture": 3, "cloth_works": 4, "bar_iron_works": 3, "gunpowder_works": 1, "fuel_works": 1},
       "pops": [{"culture": "zegwen", "farmers": 10, "labourers": 7, "artisans": 7, "merchants": 2, "gentry": 3, "clerisy": 2}]
@@ -5540,7 +5540,7 @@
     },
     "idoepol": {
       "name": "Seolmi", "number": 793, "km2": 44246, "area": "idoepol", "ground": "forest", "owner": "seora", "center": [2861, 1145],
-      "description": "Seat of the Kept Sun; foreign ships stop at the bridge island to face a clerk", "worth": "Rich", "known_for": ["timber", "harbour"], "fertility": 1.0,
+      "description": "Seat of the Kept Sun; foreign ships stop at the bridge island to face a clerk", "worth": "Rich", "known_for": ["timber", "harbour"], "fertility": 1.0, "granary": 1,
       "neighbours": ["idoapol", "tamenath", "quendrim"],
       "slots": {"grain_farm": 14, "forest": 2, "fishery": 1, "bar_iron_works": 4, "cloth_works": 6, "linen_works": 5, "gunpowder_works": 1, "salt_pan": 3, "fuel_works": 3},
       "pops": [{"culture": "seorin", "farmers": 13, "labourers": 17, "artisans": 18, "merchants": 7, "gentry": 5, "clerisy": 5}]
@@ -5736,7 +5736,7 @@
     },
     "eruathun": {
       "name": "Sottol", "number": 821, "km2": 36353, "area": "eruathun", "ground": "grassland", "owner": "nine_harbours", "center": [2568, 1196],
-      "description": "Chief port of eleven; the Tide Judge rules on open mud before the water turns", "worth": "Rich", "known_for": ["grain", "fish", "harbour"], "fertility": 1.12,
+      "description": "Chief port of eleven; the Tide Judge rules on open mud before the water turns", "worth": "Rich", "known_for": ["grain", "fish", "harbour"], "fertility": 1.12, "granary": 1,
       "neighbours": ["lirandrim", "nammon", "oskthun", "rinedai", "selnath", "lirrak"],
       "slots": {"grain_farm": 10, "fishery": 2, "cloth_works": 4, "bar_iron_works": 2, "salt_pan": 3, "fuel_works": 1},
       "pops": [{"culture": "tirrume", "farmers": 9, "labourers": 8, "artisans": 11, "merchants": 6, "gentry": 3, "clerisy": 1}]
@@ -6016,7 +6016,7 @@
     },
     "urumbati": {
       "name": "Bersun", "number": 861, "km2": 88809, "area": "urumbati", "ground": "grassland", "owner": "samber", "center": [2033, 1607],
-      "description": "Twin-council port where keys pass by candle on the beach when the wind turns", "worth": "Rich", "known_for": ["harbour"], "fertility": 1.04,
+      "description": "Twin-council port where keys pass by candle on the beach when the wind turns", "worth": "Rich", "known_for": ["harbour"], "fertility": 1.04, "granary": 1,
       "neighbours": ["mbekuzi"],
       "slots": {"grain_farm": 21, "fishery": 1, "cotton_works": 3, "bar_iron_works": 1, "sugar_works": 1, "salt_pan": 2, "fuel_works": 1},
       "pops": [{"culture": "samberu", "farmers": 9, "labourers": 4, "artisans": 6, "merchants": 4, "gentry": 2, "clerisy": 1}]

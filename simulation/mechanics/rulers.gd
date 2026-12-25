@@ -221,21 +221,28 @@ static func _unserved(state: GameState, province: Province) -> float:
 	return people
 
 
-static func _build_granary(state: GameState, country: Country, spare: float) -> void:
-	## Where most people would go hungry if grain stopped coming: the largest such town with the smallest granary.
+static func _build_granary(state: GameState, country: Country, spare: float, highest: int) -> bool:
+	## In the area with the most people for the granary it has, up to a level. True once work begins.
 	var best: Province = null
 	var most := 0.0
+	var seen := {}
 	for province in country.provinces:
-		if province.bread_grown > 0.7 or FortMechanic.level(state, province).get("garrison", 0) == 0 and province.population() < state.rules.rulers.granary_for_people:
+		if seen.has(province.area):
 			continue
-		var project := PublicWorksMechanic.plan(state, province, "granary")
-		var weight := province.population() / (1.0 + province.granary * 3.0)
-		if weight <= most or project.is_empty() or PublicWorksMechanic.price(state, province, project) > spare * 0.5 or not _can_supply(state.market_at(province), project):
+		seen[province.area] = true
+		var place := StateWorksMechanic.in_area(state, country, province.area, "granary")
+		if place == null:
+			place = StateWorksMechanic.best_site(state, country, province.area)
+		var people := StateWorksMechanic.people_in(state, country, province.area)
+		if people < state.rules.rulers.granary_for_people or place.granary >= highest or not place.public_work.is_empty() or FoodMechanic.problem_with_granary(state, country, place) != "":
+			continue
+		var project := PublicWorksMechanic.plan(state, place, "granary")
+		var weight := people / (1.0 + place.granary * 3.0)
+		if weight <= most or PublicWorksMechanic.price(state, place, project) > spare or not _can_supply(state.market_at(place), project):
 			continue
 		most = weight
-		best = province
-	if best != null:
-		Commands.build_granary(state, country.id, best.id)
+		best = place
+	return best != null and Commands.build_granary(state, country.id, best.id) == ""
 
 
 static func review_granary(state: GameState, country: Country, ruler: Dictionary) -> void:
@@ -246,7 +253,7 @@ static func review_granary(state: GameState, country: Country, ruler: Dictionary
 		"when_rich":
 			open = months_saved(country) >= ruler.saves
 	if open != country.granary_open and Commands.set_granary(state, country.id, open) == "":
-		state.log_event(country.id, "The state granary was %s." % ("opened" if open else "closed"))
+		state.log_event(country.id, "The state granaries %s." % ("now feed the hungry for nothing" if open else "now only sell their grain"))
 
 
 static func review_laws(state: GameState, country: Country, ruler: Dictionary) -> void:
@@ -370,6 +377,9 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 	for province in country.provinces:
 		if not province.public_work.is_empty() and not province.public_work.get("relay", false):   ## Relaying goes on beside other works.
 			return
+	var at_hand: float = country.treasury - monthly_costs(country) * state.food_rules.stores.state_keeps_months - country.center_fund
+	if _build_granary(state, country, at_hand, 1):   ## The first granary of an area does not wait until they have saved all they like.
+		return
 	var spare: float = country.treasury - monthly_costs(country) * ruler.saves - country.center_fund
 	if spare <= 0.0 or _build_health(state, country, spare * 0.5):   ## What is cheap for them comes before roads.
 		return
@@ -450,8 +460,8 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 	else:
 		TradeWorksMechanic.rule_building(state, country, spare)
 		if country.provinces.all(func(place: Province) -> bool: return place.public_work.is_empty() or place.public_work.get("relay", false)):
-			if not _build_health(state, country, spare):
-				_build_granary(state, country, spare)
+			if not _build_health(state, country, spare) and not _build_granary(state, country, spare * 0.5, 3):
+				StateWorksMechanic.rule(state, country, ruler, spare)
 
 
 static func _possible_roads(state: GameState, country: Country) -> Array[PackedStringArray]:

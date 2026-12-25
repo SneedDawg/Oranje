@@ -176,9 +176,9 @@ static func recruit(state: GameState) -> void:
 		if unit.raised_in == "" or unit.paid < 1.0 or unit.mustering > 0 or unit.at_sea or unit.retreating or ArmyMechanic.kind(state, unit).get("stays", false) \
 				or NavyMechanic.is_ship(state, unit) or not state.countries.has(unit.country):
 			continue
-		var missing := minf(rules(state).recruits_monthly, ArmyMechanic.men_in(state, unit.type) - unit.pop.size)
 		var home: Province = state.provinces[unit.raised_in]
 		var here: Province = state.provinces[unit.province()]
+		var missing := minf(rules(state).recruits_monthly * StateWorksMechanic.refills(state, here), ArmyMechanic.men_in(state, unit.type) - unit.pop.size)
 		if missing < 1.0 or home.owner != unit.country or home.occupier != "" or home.siege_by != "" or state.revolts.has(home.id) \
 				or here.owner != unit.country or here.occupier != "" or FortMechanic.is_surrounded(state, unit) or BattleMechanic.in_battle(state, unit):
 			continue

@@ -192,7 +192,7 @@ One island nation keeps a lighthouse and a hospital for everyone. The numbers ar
 ### Neglect and good rule
 
 - **Odd jobs:** pops without proper pay live on casual work. A province has enough of it for `odd_jobs_for_share` of its people. When more need it, everyone's pay falls, and some go hungry. New fields and works are the cure. The numbers are under `work` in `rules.json`.
-- **What officials cost:** each province pays for the share of its officials that its control plus 10% allows, so a state that loses its grip also pays less. Tribal nations pay half. Computer rulers with an empty treasury raise taxes up to 3 points above their usual limit. The state granary leaves three months of officials' pay in the treasury.
+- **What officials cost:** each province pays for the share of its officials that its control plus 10% allows, so a state that loses its grip also pays less. Tribal nations pay half. Computer rulers with an empty treasury raise taxes up to 3 points above their usual limit. State granaries leave three months of officials' pay in the treasury when they buy.
 - **Officials:** when the treasury cannot pay for administration, officials lose heart over six months. They then keep part of the taxes, and control falls everywhere. Pay them again and both recover. The numbers are under `government` in `rules.json`, with `when_officials_unpaid` in `public_works.json`.
 - **Living standards** decide how many children are born (`births_change_with_living_standard`). Half of that follows how life compares with what people expect (`births_follow_expectations`), and falling short can cost 0.3 points a year at most, so wealthy nations still grow fastest. They also decide how many ships come from the Old World (`appeal_power` and `appeal_range`). Hunger keeps newcomers away.
 - **Grain** is bulky, so shipping it is dear (`bulk` in `goods.json`). Imports ease a bad harvest but no longer cancel it.
@@ -249,11 +249,24 @@ All the numbers are in `claims.json`.
 - **Fish** takes the place of up to a quarter of people's grain, where it is cheaper and there is enough.
 - **Bad years** often strike a whole area or region at once (`shared` under `harvest` in `rules.json`).
 - **Growth:** each 1% of food that is missing costs 2% of the births and adds 0.24 points to yearly deaths. A store that never held less than four months in the past year adds 0.3 points to births, and one that ran empty takes 0.3 away. The price of food acts through living standards. A province with less than a month in store draws half as many newcomers.
-- **State granary** (State tab): the state keeps up to two more months in every province and gives it to the hungry there.
-- **Granaries** (Roads page of the Province tab) come in three levels. Each adds two months to what barns and towns hold, and halves what spoils.
+- **State granaries** (Buildings page of the Province tab): one serves every province of an area that its nation holds. Three levels hold food for 2, 4 and 6 months. Every capital starts with one, half full.
+- **Filling:** a granary buys only while grain costs its usual price or less, only what the market can spare, and at most a twelfth of its room each month. It fills by itself, so there is nothing to order.
+- **Opening:** it sells to people and soldiers of the area whom barns and markets cannot feed, and before the market does once grain costs 150% of usual. The switch in the State tab decides whether those who cannot pay eat for nothing.
+- **War:** a granary in a besieged or occupied province feeds only that province. It adds 2 months of food to a fort beside it for each level. An enemy who takes the province gets the grain.
 - **Food subsidy** (State tab): Relief pays half the price for labourers and craftsmen where grain costs more than 150% of usual. Cheap bread pays a quarter for them, always. Bread for all pays half for every free person. Those who lose a subsidy, or are not paid it, are angry for up to three years.
-- The **Food** map mode shows months in store: red is empty, yellow is two months and green is half a year or more. The game warns you when an area that cannot feed itself runs out.
+- The **Food** map mode shows months in store, with the granary of the area: red is empty, yellow is two months and green is half a year or more. The game warns you when an area that cannot feed itself runs out.
 - The numbers are in `food.json`, and granaries are in `public_works.json`.
+
+### State buildings for an area
+
+The Buildings page of a province builds them and lists every other building of the state there. One of each kind serves all provinces of the area that its nation holds. The numbers are in `markets.json` under `works`, and the rules in `simulation/mechanics/state_works.gd`.
+
+- **School** (needs print culture): teaches up to 40% of the people of the area to read, in the course of decades.
+- **Courthouse:** adds 15 points of control in the area, up to 70%.
+- **Mission:** people in the area take up the state's faith twice as fast. People of other faiths there grow angrier.
+- **Barracks:** units raised in the area are ready in 20 days instead of 30, and units that stand there get twice the recruits.
+- **Staff:** a school, courthouse or mission each employs 25 of the learned people whom the state pays. They no longer teach or do research. Hospitals are staffed first, and with too few people all of them do that much less.
+- **Computer rulers** build the first granary of an area as soon as they keep three months of costs. The rest waits until they have saved what they like to: courthouses where control is weak, missions where the law wants converts, barracks near the capital if they are warlike, and schools.
 
 ### Fuel and heating
 
@@ -276,8 +289,9 @@ There is one building for each product. Rules: `simulation/mechanics/methods.gd`
 - **Owners:** whoever pays for levels or methods owns a stake, as large as their part of all the coins paid. Owners together receive 10% (by hand), 20% (manufactory) or 40% (machines) of the earnings. Stakes belong to the state, to an estate, or to merchants of another nation. After a conquest the state's stake goes to the new state. At the start craftsmen own works up to level 2 and merchants the larger ones. Rules: `simulation/mechanics/works_owners.gd`.
 - **Works law** (Laws tab): only the state may build, or also your own people, or also merchants of other nations. Foreign merchants need joint-stock companies and a market they share with the province. Their profit goes to their own nation. During a war between the two it goes to your treasury.
 - **Buying, selling, seizing:** a stake costs ten years of its usual profit. A new works is worth what was paid for it until it shows what it earns. Your merchants buy from their purse, and buy a part if it holds too little. Seizing is free, but the owners' estate loses up to 15 satisfaction, and nobody but the state builds works for ten years. Another nation thinks 30 less of you and gains a just cause for war.
-- **Works in the Ledger** lists every works of a nation with level, owners, workers and profit, and the profit that leaves for other nations.
-- **Who pays:** you, on the Buildings page, or merchants from their own purse. Merchants need joint-stock companies for a manufactory. Tick "Hold at this method" to stop them.
+- **Works in the Ledger** lists every works of a nation with level, owners, workers and profit, and the profit that leaves for other nations. It can show one kind of building and sort by profit, workers, open places, level or province. Click a row to open that building.
+- **The Buildings page** has one row for each building. Click its name to see its method, owners and orders below the table. What a better method changes is shown as Change, Now and After.
+- **Who pays:** you, on the Buildings page, or merchants from their own purse. Merchants need joint-stock companies for a manufactory. Tick "Lock Production Method" to stop them.
 - **Caution:** rulers and estates expect the lower of today's price and the average of about two years, and a lower one still when the market already gets more than it wants, counting what is being built and half of the empty places in works. A new building must promise 20% more than people earn now. They look again before they pay. The numbers are under `prudence` and `rulers` in `rules.json`.
 - **Decline:** a trade with fewer than half its workers for three years falls back one method. After that it falls back once a year: method by method, then level by level, down to level 1.
 - **Arsenal, tool works, clothing works:** arsenals make weapons and only the state builds them. Tool works come with the rotary engine and clothing works with the sewing machine.

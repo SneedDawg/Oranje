@@ -212,7 +212,7 @@ static func title(state: GameState, issue: Dictionary) -> String:
 		"tariff":
 			return "No tariffs" if issue.level == "none" else "%s tariffs" % issue.level.capitalize()
 		"granary":
-			return "Open the state granary"
+			return "Give bread from the state granaries to those who cannot pay"
 		"subsidy":
 			return "Food subsidy: %s" % state.food_rules.subsidies[issue.level].name.to_lower()
 		"primary":

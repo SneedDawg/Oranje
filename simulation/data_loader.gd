@@ -279,6 +279,9 @@ func _fill_granaries_from_last_harvest(state: GameState) -> void:
 			var short := minf(market.stock.grain, maxf(0.0, province.population() * state.food_rules.stores.town_months - province.store))
 			province.store += short
 			market.stock.grain -= short
+	for province: Province in state.provinces.values():
+		if province.owner != "" and province.granary > 0:
+			province.state_grain = FoodMechanic.holds(state, province) * state.food_rules.stores.state_starts
 
 
 static func _keep_only(provinces: Dictionary, country: String) -> void:
