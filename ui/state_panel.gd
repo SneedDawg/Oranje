@@ -46,7 +46,7 @@ func _init() -> void:
 	add_child(estates)
 	_add_debt()
 	add_child(Style.heading("Food"))
-	_granary.text = "State granary: store grain in every province and feed the hungry"
+	_granary.text = "State granaries give bread to those who cannot pay"
 	_granary.focus_mode = Control.FOCUS_NONE
 	_granary.toggled.connect(func(on: bool) -> void:
 		order.emit(func() -> String: return Commands.set_granary(state, state.player, on)))
@@ -105,8 +105,8 @@ func refresh() -> void:
 	_show_debt(country)
 	_granary.set_pressed_no_signal(country.granary_open)
 	var grain := FoodMechanic.state_grain_of(country)
-	_granary_note.text = "%s grain in store, food for %.1f months. It buys only what the markets can spare, up to %d months for every province." % [
-		Style.number(grain), grain / maxf(state.population_of(country.id), 1.0), int(state.food_rules.stores.state_months)]
+	_granary_note.text = "%s grain in %d granaries, food for everyone for %.1f months. They buy while grain costs its usual price or less, and sell when it runs short or costs %d%% of that. The Buildings page of a province builds them, one for each area." % [
+		Style.number(grain), country.provinces.filter(func(place: Province) -> bool: return place.granary > 0).size(), grain / maxf(state.population_of(country.id), 1.0), roundi(state.food_rules.stores.state_sells_above * 100.0)]
 	_show_subsidies(country)
 	_settlement.text = "Attracting settlers to %s." % state.provinces[country.settlement_province].name \
 		if country.settlement_province != "" else "Not attracting settlers. Choose a province to start."

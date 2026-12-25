@@ -50,9 +50,11 @@ static func run_country(state: GameState, id: String) -> void:
 	for part: String in parts:
 		taught += parts[part]
 	var drift: float = rules(state).drift_yearly / 12.0 * ResearchMechanic.literacy_pace(state, country)
+	var schools := StateWorksMechanic.schools(state, country)
 	for province in country.provinces:
+		var here: float = taught + (schools.get(province.area, 0.0) if province.occupier == "" else 0.0)
 		for pop in province.pops:
-			pop.literacy = lerpf(pop.literacy, goal(state, country, pop, taught), drift)
+			pop.literacy = lerpf(pop.literacy, goal(state, country, pop, here), drift)
 	count(state, country)
 
 
@@ -78,9 +80,15 @@ static func support(state: GameState, country: Country) -> Dictionary:
 	var print := ResearchMechanic.has_print(state, country)
 	var times: float = 1.0 if print else numbers.no_print
 	var teachers: float = HealthMechanic.scholars(state, country) * (1.0 - state.research_rules.work[country.scholars].inquire)
-	var schooled: float = numbers.public_schooling if country.embraced.has(state.research_rules.points.schooling) else 1.0
 	return {"Church, patrons and fees": others / people * 100.0 * numbers.posts * times,
-		"Teachers the state pays": teachers / people * 100.0 * numbers.state_posts * schooled * times}
+		"Teachers the state pays": teachers / people * readers_per_teacher(state, country)}
+
+
+static func readers_per_teacher(state: GameState, country: Country) -> float:
+	## People who learn to read because of one teacher the state pays.
+	var numbers := rules(state)
+	return 100.0 * numbers.state_posts * (numbers.public_schooling if country.embraced.has(state.research_rules.points.schooling) else 1.0) \
+		* (1.0 if ResearchMechanic.has_print(state, country) else numbers.no_print)
 
 
 static func goal(state: GameState, country: Country, pop: Pop, taught: float) -> float:

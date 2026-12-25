@@ -441,11 +441,11 @@ func _paint_provinces() -> void:
 					color = Color("efe9d6").lerp(_market_color(province.market), 0.15 + 0.85 * MarketAreaMechanic.access(state, province))
 					if province.market == province.id:
 						color = color.darkened(0.25)
-			"Food":   ## Months in store: red when empty, yellow at two, green from half a year.
+			"Food":   ## Months in barns, towns and the granary of the area: red when empty, yellow at two, green from half a year.
 				if province.owner == "":
 					style = NO_COLOR
 				else:
-					var months := FoodMechanic.months_stored(state, province)
+					var months := FoodMechanic.months_stored(state, province) + FoodMechanic.months_in_granary(state, province)
 					color = Color("b8452f").lerp(Color("e8cf6a"), clampf(months / 2.0, 0.0, 1.0)).lerp(Color("4d7a3a"), clampf((months - 2.0) / 5.0, 0.0, 1.0))
 			"Fields":   ## Woods to pale fields to gold where they are improved.
 				color = Color("5d7a55").lerp(Color("eadfa6"), clampf(province.land.fields * 1.3, 0.0, 1.0)).lerp(Color("cf9a1f"), clampf(province.land.improved * 1.5, 0.0, 1.0))

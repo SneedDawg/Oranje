@@ -180,7 +180,7 @@ func _about(country: Country, issue: Dictionary) -> String:
 		"tariff":
 			return "Tariffs %d%% → %d%%. They stay there until the next meeting." % [roundi(state.rules.tariffs[country.tariff] * 100.0), roundi(state.rules.tariffs[issue.level] * 100.0)]
 		"granary":
-			return "The state buys grain and feeds the hungry. It stays open until the next meeting."
+			return "State granaries give bread to those who cannot pay. This lasts until the next meeting."
 		"subsidy":
 			return "%s It stays until the next meeting." % state.food_rules.subsidies[issue.level].text
 	return ""

@@ -986,6 +986,7 @@ func test_granary_feeds_the_hungry() -> void:
 	var state := _new_game()
 	var country := _player(state)
 	country.granary_open = true
+	state.provinces.port_merrow.granary = 1
 	state.provinces.port_merrow.state_grain = 100000.0
 	var pop: Pop = state.provinces.port_merrow.pops[0]
 	pop.food = 0.3
@@ -1291,6 +1292,8 @@ func test_people_eat_from_their_store_and_starve_when_cut_off() -> void:
 		pop.savings = 100.0
 	town.store = town.population() * 1.5
 	town.store_own = 0.0
+	town.granary = 0
+	town.state_grain = 0.0
 	town.siege_by = "vesh"
 	MarketMechanic.shop(state)
 	_close(town.pops[0].food, 1.0, "food with a store")
@@ -1345,20 +1348,79 @@ func test_a_subsidy_costs_the_state_and_feeds_the_poor() -> void:
 	_check(country.treasury >= 0.0 and FoodMechanic.militancy(state, country, poor).has("Food subsidy is not paid"), "an empty treasury paid")
 
 
-func test_a_granary_holds_more_food() -> void:
+func test_a_granary_feeds_its_whole_area() -> void:
 	var state := _new_game()
+	var country := _player(state)
 	var town: Province = state.provinces.port_merrow
-	_player(state).treasury = 100000.0
-	_check(Commands.build_granary(state, "merrow", "port_merrow") == "", "could not begin a granary")
+	var village: Province = state.provinces.winterlow
+	country.treasury = 1000000.0
+	_check(town.granary == 1, "the capital has no granary")
+	_check(Commands.build_granary(state, "merrow", "winterlow") != "", "an area got two granaries")
+	_check(Commands.build_granary(state, "merrow", "port_merrow") == "", "could not enlarge the granary")
 	town.public_work.goods = {}
 	town.public_work.labour = 0.0
 	PublicWorksMechanic.pay_crews(state)
-	_check(town.granary == 1, "it was never finished")
-	state.market_at(town).stock.grain = 1000000.0
-	town.store = 0.0
-	town.store_own = 0.0
-	FoodMechanic.run(state)
-	_close(FoodMechanic.months_stored(state, town), 4.0, "months in store", 0.01)
+	_check(town.granary == 2, "it was never finished")
+	town.state_grain = FoodMechanic.holds(state, town)
+	_close(FoodMechanic.months_in_granary(state, village), 4.0, "months in the granary", 0.01)
+	var before := town.state_grain
+	village.pops[0].food = 0.0
+	country.granary_open = false
+	FoodMechanic._feed_the_hungry(state, country)
+	_close(village.pops[0].food, 0.0, "food that was not given")
+	country.granary_open = true
+	FoodMechanic._feed_the_hungry(state, country)
+	_close(village.pops[0].food, 1.0, "food of the hungry")
+	_close(before - town.state_grain, village.pops[0].size, "grain given", 0.01)
+	town.siege_by = "vesh"
+	_close(FoodMechanic.months_in_granary(state, village), 0.0, "months from a besieged granary")
+
+
+func test_state_granaries_buy_cheap_and_sell_dear() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var town: Province = state.provinces.port_merrow
+	var market := state.market_at(town)
+	country.treasury = 1000000.0
+	market.stock.grain = 10000000.0
+	town.state_grain = 0.0
+	market.prices.grain = state.goods.grain.base_price * 1.2
+	FoodMechanic._keep_granaries(state, country)
+	_close(town.state_grain, 0.0, "grain bought while dear")
+	market.prices.grain = state.goods.grain.base_price
+	FoodMechanic._keep_granaries(state, country)
+	_check(town.state_grain > 0.0 and country.treasury < 1000000.0, "bought nothing while cheap")
+	var coins := country.treasury
+	var had := town.state_grain
+	_check(FoodMechanic._from_granary(state, state.provinces.winterlow, 50.0, true) == 50.0, "sold nothing")
+	_close(town.state_grain, had - 50.0, "grain left")
+	_check(country.treasury > coins, "nobody paid the state")
+
+
+func test_state_buildings_serve_an_area() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var town: Province = state.provinces.port_merrow
+	var village: Province = state.provinces.winterlow
+	country.treasury = 1000000.0
+	country.embraced.erase("print_culture")
+	_check(Commands.build_trade_work(state, "merrow", "port_merrow", "school") != "", "a school without print culture")
+	_close(StateWorksMechanic.musters(state, village), 1.0, "time to muster")
+	for kind in StateWorksMechanic.KINDS:
+		town.trade_works[kind] = 1
+	_check(Commands.build_trade_work(state, "merrow", "winterlow", "barracks") != "", "an area got two barracks")
+	_close(StateWorksMechanic.musters(state, village), 0.6667, "time to muster with barracks", 0.001)
+	_close(StateWorksMechanic.refills(state, village), 2.0, "recruits")
+	town.learned = {"people": 1000.0, "filled": 1.0, "paid": {"state": 1.0}}
+	_close(StateWorksMechanic.staffed(state, country), 1.0, "staff")
+	_close(StateWorksMechanic.converts(state, village), 2.0, "conversion")
+	_check(StateWorksMechanic.schools(state, country).get("port_merrow", 0.0) > 0.0, "the school teaches nobody")
+	var targets := {}
+	for province in country.provinces:
+		targets[province.id] = 0.4
+	StateWorksMechanic.hold(state, country, targets)
+	_close(targets.winterlow, 0.55, "control near a courthouse")
+	_close(targets.aldermoor, 0.4, "control elsewhere")
 
 
 # --- Trade ---
@@ -4052,6 +4114,7 @@ func _besieged_fort(state: GameState, outside: int) -> Array[ArmyUnit]:
 	## A company of Merrow in a fort at Port Merrow, and companies of Verhaven around it. The garrison comes first.
 	_war(state)
 	state.provinces.port_merrow.defences = FortMechanic.fort_level(state)
+	state.provinces.port_merrow.granary = 0   ## Its grain would keep the garrison longer.
 	var units: Array[ArmyUnit] = [_company(state)]
 	units[0].pop.province = "port_merrow"
 	_check(Commands.set_garrison(state, "merrow", units[0].id, true) == "", "the fort cannot be manned")

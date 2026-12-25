@@ -17,12 +17,12 @@
     {"name": "Docks", "repairs": 1.5, "shipbuilding": 1.25, "presence": 0.45, "loads": 5, "loading_days": 0, "goods": {"timber": 800, "tools": 200, "bar_iron": 150}, "labour": 2000, "most_workers": 300, "upkeep": 25},
     {"name": "Naval yard", "repairs": 2.5, "shipbuilding": 1.5, "presence": 0.8, "loads": 8, "loading_days": 0, "goods": {"timber": 2000, "tools": 600, "bar_iron": 600}, "labour": 6000, "most_workers": 500, "upkeep": 80}
   ],
-  "granaries_help": "The levels of a granary. months: food it adds to what barns and towns in the province store. lost_monthly: the share of all grain in the province that spoils.",
+  "granaries_help": "The levels of a state granary. A nation can have one in each area, and it feeds all its provinces there. months: food for the area when it is full. lost_monthly: the share of its grain that spoils. fort_months: food it adds to a fort in the same province. When it buys and sells is under stores in food.json.",
   "granaries": [
-    {"name": "None", "months": 0, "lost_monthly": 0.01, "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
-    {"name": "Granary", "months": 2, "lost_monthly": 0.005, "goods": {"timber": 300, "tools": 60}, "labour": 600, "most_workers": 200, "upkeep": 10},
-    {"name": "Large granary", "months": 4, "lost_monthly": 0.005, "goods": {"timber": 700, "tools": 150, "bar_iron": 50}, "labour": 1500, "most_workers": 300, "upkeep": 25},
-    {"name": "Storehouses", "months": 6, "lost_monthly": 0.005, "goods": {"timber": 1400, "tools": 300, "bar_iron": 200}, "labour": 3500, "most_workers": 400, "upkeep": 50}
+    {"name": "None", "months": 0, "lost_monthly": 0.01, "fort_months": 0, "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
+    {"name": "Granary", "months": 2, "lost_monthly": 0.005, "fort_months": 2, "goods": {"timber": 900, "tools": 180}, "labour": 1800, "most_workers": 300, "upkeep": 30},
+    {"name": "Large granary", "months": 4, "lost_monthly": 0.005, "fort_months": 4, "goods": {"timber": 2100, "tools": 450, "bar_iron": 150}, "labour": 4500, "most_workers": 400, "upkeep": 75},
+    {"name": "Storehouses", "months": 6, "lost_monthly": 0.005, "fort_months": 6, "goods": {"timber": 4200, "tools": 900, "bar_iron": 600}, "labour": 10500, "most_workers": 500, "upkeep": 150}
   ],
   "defences_help": "Steps a province goes through, each built on the one before. days: how much longer an enemy needs to occupy the province. From garrison on, soldiers can go inside. garrison: most units inside. food_months: how long the stores last when the fort is surrounded. refill_days: how long they take to fill up again. surround: men the enemy needs outside for each man inside. storm: how many times its strength the garrison fights with when the fort is stormed, instead of the ordinary good of the ground. storm_per_battery: how much each Battery outside takes off that number, and storm_least the lowest it gets. storm_morale: least morale of an army that begins to storm.",
   "defences": [
