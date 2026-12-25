@@ -35,6 +35,21 @@ static func in_battle(state: GameState, unit: ArmyUnit) -> bool:
 	return state.battles.has(unit.province()) and state.battles[unit.province()].has(unit.country) and not unit.retreating and not unit.at_sea
 
 
+static func sides_of(state: GameState, province: String) -> Array:
+	## The countries in a battle as two lists. The player's side comes first.
+	var fighting: Array = state.battles[province].keys()
+	var first: String = state.player if state.player in fighting else fighting[0]
+	var sides := [[], []]
+	for country: String in fighting:
+		sides[1 if country != first and WarMechanic.at_war(state, first, country) else 0].append(country)
+	return sides
+
+
+static func fighters(state: GameState, province: Province, countries: Array) -> Array[ArmyUnit]:
+	return state.units_in(province.id).filter(func(unit: ArmyUnit) -> bool:
+		return unit.country in countries and not NavyMechanic.is_ship(state, unit) and in_battle(state, unit))
+
+
 static func meets_enemy(state: GameState, unit: ArmyUnit) -> bool:
 	## Whether an enemy stands in the open in the same province.
 	if state.wars.is_empty() and state.revolts.is_empty():
