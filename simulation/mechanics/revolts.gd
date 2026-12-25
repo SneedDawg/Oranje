@@ -154,17 +154,15 @@ static func _maybe_rise(state: GameState, country: Country, province: Province, 
 			context.merge(PoliticsMechanic.context(state, country.id))
 		var kind := "slave" if owned else main_cause(state, context, province)
 		var planning: float = 0.5 + aware[owned] / angry[owned] / 5.0
-		if state.rng.randf() < monthly_chance(state, country, province, kind) * _next_door(state, province, kind) * planning * country.effect("risings") * UnrestMechanic.restraint(state, province, angry[owned]):
-			gather(state, province, kind)
+		var call := {} if owned else SympathyMechanic.calling(state, context, province)
+		var like: Revolt = call.get("revolt")
+		var spreads := 1.0
+		if like != null:   ## They take up the cause of the rebels next door, whatever else angers them.
+			kind = like.kind
+			spreads += state.revolt_rules.sympathy.spreads * call.share
+		if state.rng.randf() < monthly_chance(state, country, province, kind) * spreads * planning * country.effect("risings") * UnrestMechanic.restraint(state, province, angry[owned]):
+			gather(state, province, kind, {}, like.classes if like != null else [], like)
 			return
-
-
-static func _next_door(state: GameState, province: Province, kind: String) -> float:
-	## Rebels who hold the next province make the same kind of revolt likelier here.
-	for id in province.neighbours:
-		if RebellionMechanic.is_held(state, id) and state.revolts[id].country == province.owner and state.revolts[id].kind == kind:
-			return state.revolt_rules.scale.next_door
-	return 1.0
 
 
 static func main_cause(state: GameState, context: Dictionary, province: Province) -> String:
@@ -270,9 +268,9 @@ static func fellows(revolt: Revolt, pop: Pop) -> bool:
 	return revolt.kind == "religious" and pop.faith == revolt.faith or revolt.kind == "national" and pop.culture == revolt.culture
 
 
-static func gather(state: GameState, province: Province, kind: String, demand := {}, classes := []) -> Revolt:
-	## The warning. The people still work, and the state has some weeks to send soldiers or give way.
-	var revolt := _new_revolt(state, province, kind, demand, classes)
+static func gather(state: GameState, province: Province, kind: String, demand := {}, classes := [], like: Revolt = null) -> Revolt:
+	## The warning. like: a revolt next door whose cause they take up. The people still work, and the state has some weeks to send soldiers or give way.
+	var revolt := _new_revolt(state, province, kind, demand, classes, like)
 	revolt.gathering = int(state.rules.revolts.warning_days)
 	state.log_event(province.owner, "%s in %s is being prepared. About %d people are behind it. They want %s. In %d days about %d of them will take up arms. %d soldiers standing there by then will prevent it." % [
 		kind_name(state, revolt), province.name, roundi(people_behind(state, province)), demand_text(state, revolt.demand), revolt.gathering,
@@ -287,7 +285,7 @@ static func begin(state: GameState, province: Province, kind: String, demand := 
 	return revolt
 
 
-static func _new_revolt(state: GameState, province: Province, kind: String, demand: Dictionary, classes: Array) -> Revolt:
+static func _new_revolt(state: GameState, province: Province, kind: String, demand: Dictionary, classes: Array, like: Revolt = null) -> Revolt:
 	var revolt := Revolt.new()
 	revolt.id = state.new_revolt_id()
 	revolt.province = province.id
@@ -296,7 +294,10 @@ static func _new_revolt(state: GameState, province: Province, kind: String, dema
 	revolt.classes = classes.duplicate()
 	var angry := province.pops.filter(func(pop: Pop) -> bool:
 		return pop.militancy >= state.rules.revolts.joins_above and not SlaveryMechanic.is_owned(state, pop))
-	if kind == "national":
+	if like != null:
+		revolt.culture = like.culture
+		revolt.faith = like.faith
+	elif kind == "national":
 		var people := {}
 		for pop: Pop in angry:
 			if UnrestMechanic.gap_to_first(state, state.countries[province.owner], pop):
@@ -366,9 +367,10 @@ static func _rise(state: GameState, province: Province, revolt: Revolt) -> void:
 	if revolt.kind == "slave":
 		_lay_waste(state, province, revolt)
 	UnrestMechanic.spread_news(state, province, revolt.kind == "slave")
-	for other: Province in state.provinces_of(revolt.country):   ## Fellow believers hear of it before mere neighbours do.
+	var context := PoliticsMechanic.context(state, revolt.country)
+	for other: Province in state.provinces_of(revolt.country):   ## A faith and a people hear of it everywhere, others next door.
 		for pop in other.pops:
-			if pop.revolt == 0 and fellows(revolt, pop) and not SlaveryMechanic.is_owned(state, pop):
+			if pop.revolt == 0 and not SlaveryMechanic.is_owned(state, pop) and (fellows(revolt, pop) or other.id in province.neighbours and SympathyMechanic.backs(state, context, revolt, pop)):
 				UnrestMechanic.stir(pop, state.revolt_rules.rules.fellows_anger)
 	var great: bool = revolt.kind == "slave" and (in_arms(state, revolt.country).size() > 1 or province.id == state.countries[revolt.country].capital)
 	_tell(state, province, "%s in %s. %d people have risen, and %d of them have taken up arms. They want %s." % [kind_name(state, revolt), province.name, roundi(people),
@@ -677,11 +679,12 @@ static func strength(state: GameState, province: Province) -> Dictionary:
 
 
 static func _locals(state: GameState, province: Province, but: Revolt = null) -> float:
-	## The gentry and the calm people. but: a revolt from elsewhere, whose followers here do not fight it.
+	## The gentry and the calm people. but: a revolt from elsewhere. Those who back it do not fight it, however calm.
 	var rules: Dictionary = state.rules.revolts
+	var context := {} if but == null else PoliticsMechanic.context(state, but.country)
 	var sum := 0.0
 	for pop in province.pops:
-		if pop.revolt != 0 or but != null and _joins(state, but, pop):
+		if pop.revolt != 0 or but != null and (_joins(state, but, pop) or SympathyMechanic.backs(state, context, but, pop)):
 			continue
 		if pop.pop_class == "gentry":
 			sum += pop.size * rules.gentry_fight

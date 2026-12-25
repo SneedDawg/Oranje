@@ -2187,6 +2187,22 @@ func test_connected_rebels_win_what_a_region_is_worth() -> void:
 	_check(country.seats == "householders" and state.revolts.is_empty(), "the seats are %s" % country.seats)
 
 
+func test_a_revolt_spreads_where_its_cause_has_support() -> void:
+	var state := _touching(_new_game())
+	var country := _player(state)
+	for province in country.provinces:
+		for pop in province.pops:
+			if pop.owner == 0:
+				pop.culture = "veshari" if province.id in ["aldermoor", "highfell", "wendlow"] else country.first_people
+				pop.militancy = 9.0
+	var home := _held(state, "aldermoor", "national", {"asks": "leave", "to": "", "culture": "veshari"})
+	var area := SympathyMechanic.area(state, country, RebellionMechanic.party_of(state, home))
+	_check(area.has("highfell") and area.has("wendlow") and not area.has("port_merrow"), "support in %s" % area)
+	var context := PoliticsMechanic.context(state, "merrow")
+	_check(SympathyMechanic.calling(state, context, state.provinces.highfell).get("revolt") == state.revolts.aldermoor, "Highfell does not follow")
+	_check(SympathyMechanic.calling(state, context, state.provinces.port_merrow).is_empty(), "Port Merrow follows strangers")
+
+
 func _march(state: GameState) -> Revolt:
 	## Rebels who hold Aldermoor, want seats and have an army, on their way to the capital.
 	var home := _held(state, "aldermoor", "rights", {"asks": "seats", "seats": "householders"})
