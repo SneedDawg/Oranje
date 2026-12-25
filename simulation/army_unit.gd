@@ -21,6 +21,7 @@ var landing := false            ## Whether its ships are fitted out for a landin
 var waiting := ""               ## Why it cannot set out, for the interface.
 var days_marched := 0           ## On the road this month.
 
+var raised_in := ""            ## The province its men came from and its recruits come from. See EquipmentMechanic.recruit.
 var home := ""                 ## Rebels only. The province where it took up arms.
 var marches := false           ## Rebels only. Whether it goes with the army that marches on the next province. See RebelMarchMechanic.
 
@@ -41,7 +42,12 @@ var extra_food := 0.0           ## Grain the state bought this month for marchin
 var paid := 1.0                 ## Share of its pay received last month.
 var gunpowder := 1.0            ## Share of its gunpowder received last month.
 var weapons := 1.0              ## Share of its men who still have a usable weapon.
-var supply := 1.0               ## The lowest of pay, food, gunpowder and weapons.
+var pattern := ""               ## The weapon its men carry. See patterns.json. The three below: what they are being given,
+var next_pattern := ""          ## or "",
+var swapped := 0.0              ## the share of them who have it,
+var kit := {}                   ## and good -> share of its horses or cannon that it still has.
+var uniforms := 0.0             ## Share of its men in uniform.
+var supply := 1.0               ## The lowest of pay, food, gunpowder, weapons, horses and cannon.
 
 
 func province() -> String:

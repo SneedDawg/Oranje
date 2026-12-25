@@ -7,6 +7,8 @@ extends RefCounted
 static func run(state: GameState, country: Country, ruler: Dictionary, yearly: bool) -> void:
 	var wars := WarMechanic.wars_of(state, country.id)
 	FortRulerMechanic.run(state, country, ruler, yearly, not wars.is_empty())
+	_keep_militia(state, country, wars)
+	Commands.set_equipment(state, country.id, EquipmentMechanic.NEW if RulerMechanic.months_saved(country) >= 2.0 else EquipmentMechanic.REPAIRS)
 	if wars.is_empty():
 		_lay_up_ships(state, country)
 		_keep_garrison(state, country)
@@ -38,7 +40,7 @@ static func garrison(state: GameState, country: Country) -> int:
 
 
 static func companies(state: GameState, country: Country) -> int:
-	return state.units_of(country.id).filter(func(unit: ArmyUnit) -> bool: return ArmyMechanic.kind(state, unit).category == "soldiers").size()
+	return state.units_of(country.id).filter(func(unit: ArmyUnit) -> bool: return ArmyMechanic.is_regular(state, unit)).size()
 
 
 static func _keep_garrison(state: GameState, country: Country) -> void:
@@ -55,7 +57,7 @@ static func power(state: GameState, country: String) -> float:
 	var rules: Dictionary = state.war_rules.rulers
 	var men := 0.0
 	for unit in state.units_of(country):
-		if ArmyMechanic.kind(state, unit).category == "soldiers":
+		if ArmyMechanic.is_regular(state, unit):
 			men += unit.pop.size
 	var could: float = state.population_of(country) * rules.draft * clampf(state.countries[country].treasury / rules.treasury, 0.2, 1.5)
 	return maxf(men, could)
@@ -158,7 +160,7 @@ static func weigh(state: GameState, country: Country, province: Province, contro
 	parts["Enemy strength"] = -_their_share(state, country.id, other) * rules.their_strength
 	var needed: float = (power(state, other) + DiplomacyMechanic.help_expected(state, other, country.id)) * state.war_rules.expedition.stronger_by   ## A small enemy needs a small army.
 	var companies := clampi(ceili(minf(ours, needed) / state.rules.armies.men), int(state.war_rules.expedition.least_companies), int(state.war_rules.rulers.most_companies))
-	var cost: float = companies * (trip.fare + state.rules.armies.men * state.unit_types.company.pay_per_man * rules.war_months)
+	var cost: float = companies * (trip.fare + state.rules.armies.men * state.unit_types[ArmyMechanic.foot_of(state, country.id)].pay_per_man * rules.war_months)
 	parts["Money"] = -minf(cost / maxf(country.treasury, 1.0), 2.0) * rules.money
 	if trip.fare > 0.0:
 		var ships := _fleet(state, other) - _fleet(state, country.id)
@@ -225,26 +227,58 @@ static func _raise(state: GameState, country: Country, wars: Array[Dictionary]) 
 	for unit in state.units_of(country.id):
 		match ArmyMechanic.kind(state, unit).category:
 			"soldiers":
-				companies += 1
+				companies += int(ArmyMechanic.is_regular(state, unit) and ArmyMechanic.holds_land(state, unit))   ## Horse and guns come on top.
 			"ships":
 				ships[unit.type] = ships.get(unit.type, 0) + 1
 	var theirs := 0
 	for war in wars:
 		for enemy: String in WarMechanic.foes(war, country.id):
 			for unit in state.units_of(enemy):
-				theirs += int(ArmyMechanic.kind(state, unit).category == "soldiers")
+				theirs += int(ArmyMechanic.is_regular(state, unit))
 	var wanted := clampi(ceili(state.population_of(country.id) * rules.draft_raised / state.rules.armies.men), int(rules.least_companies), int(rules.most_companies))
 	wanted = mini(maxi(wanted, theirs + 1), int(rules.most_companies))
 	var places := country.provinces.filter(func(place: Province) -> bool: return place.occupier == "" and not state.revolts.has(place.id))
 	places.sort_custom(func(a: Province, b: Province) -> bool: return a.population() > b.population())
 	var spare := 250.0 if wars.any(func(war: Dictionary) -> bool: return country.id in war.defenders) else 500.0
 	for i in int(rules.raise_monthly):
+		var type := _next_kind(state, country)
+		if type != "company" and country.treasury > spare * 4.0 and _raise_one(state, country, places, type):
+			continue
 		if companies < wanted and country.treasury > spare and _raise_one(state, country, places, "company"):
 			companies += 1
 	if country.treasury > rules.treasury:
 		var type := _next_ship(country, ships, rules)
 		if type != "":
 			_raise_one(state, country, places.filter(func(place: Province) -> bool: return place.harbour > 0 and Routes.is_coast(state, place.id)), type)
+
+
+static func _next_kind(state: GameState, country: Country) -> String:
+	## Horse and guns in proportion to its Foot.
+	var rules: Dictionary = state.war_rules.rulers
+	var have := {}
+	for unit in state.units_of(country.id):
+		have[unit.type] = have.get(unit.type, 0) + 1
+	var foot: int = have.get(ArmyMechanic.foot_of(state, country.id), 0)
+	for type: String in ["battery", "horse"]:
+		if foot >= rules["foot_per_" + type] * (have.get(type, 0) + 0.5):
+			return type
+	return "company"
+
+
+static func _keep_militia(state: GameState, country: Country, wars: Array[Dictionary]) -> void:
+	## Called out while a stronger enemy stands on its land, and sent home when nobody does.
+	var out := MilitiaMechanic.is_out(state, country.id)
+	if wars.is_empty() and not out:
+		return
+	var theirs := 0.0
+	for province in country.provinces:
+		theirs += enemies_in(state, country.id, province)
+		if province.occupier != "":
+			theirs += 1.0
+	if out and (wars.is_empty() or theirs <= 0.0):
+		Commands.call_militia(state, country.id, false)
+	elif not out and theirs > _army_of(state, country.id):
+		Commands.call_militia(state, country.id, true)
 
 
 static func _next_ship(country: Country, ships: Dictionary, rules: Dictionary) -> String:
@@ -257,7 +291,17 @@ static func _next_ship(country: Country, ships: Dictionary, rules: Dictionary) -
 
 
 static func _raise_one(state: GameState, country: Country, places: Array, type: String) -> bool:
+	var goods := ArmyMechanic.goods_to_raise(state, type)
+	var asked := {}   ## Markets that do not have what it takes, and now know that someone wants it.
 	for place: Province in places:
+		var market := state.market_at(place)
+		var missing := goods.keys().filter(func(good: String) -> bool: return good != "weapons" and market.stock[good] < goods[good])
+		if not missing.is_empty():
+			if not asked.has(market):
+				asked[market] = true
+				for good: String in missing:
+					market.demand[good] += goods[good]
+			continue
 		for pop in place.pops:
 			if pop.pop_class in ["farmers", "labourers"] and not SlaveryMechanic.is_owned(state, pop) and Commands.raise_unit(state, country.id, pop.id, type) == "":
 				return true
@@ -337,7 +381,7 @@ static func enemies_in(state: GameState, country: String, province: Province) ->
 static func _order_army(state: GameState, country: Country, wars: Array[Dictionary]) -> void:
 	## Everyone goes to one place: first to free their own land, and then to what the war is about.
 	var units := state.units_of(country.id).filter(func(unit: ArmyUnit) -> bool:
-		return not NavyMechanic.is_ship(state, unit) and not unit.at_sea and unit.mustering == 0 and not unit.retreating and not unit.garrison and not BattleMechanic.in_battle(state, unit))
+		return not NavyMechanic.is_ship(state, unit) and not ArmyMechanic.kind(state, unit).get("stays", false) and not unit.at_sea and unit.mustering == 0 and not unit.retreating and not unit.garrison and not BattleMechanic.in_battle(state, unit))
 	if units.is_empty():
 		return
 	var ours := 0.0
@@ -487,7 +531,7 @@ static func _attack_target(state: GameState, country: Country, wars: Array[Dicti
 static func _army_of(state: GameState, country: String) -> float:
 	var sum := 0.0
 	for unit in state.units_of(country):
-		if not NavyMechanic.is_ship(state, unit):
+		if not NavyMechanic.is_ship(state, unit) and not ArmyMechanic.kind(state, unit).get("stays", false):
 			sum += BattleMechanic.strength(state, unit, state.provinces[unit.province()])
 	return sum
 
@@ -517,7 +561,7 @@ static func _block_the_road(state: GameState, country: Country) -> bool:
 static func _ready_for(state: GameState, country: Country, target: Province) -> Array[ArmyUnit]:
 	## Soldiers who can be sent to a province of their own.
 	return state.units_of(country.id).filter(func(unit: ArmyUnit) -> bool:
-		return ArmyMechanic.kind(state, unit).category == "soldiers" and unit.mustering == 0 and not unit.at_sea and not unit.retreating \
+		return ArmyMechanic.is_regular(state, unit) and unit.mustering == 0 and not unit.at_sea and not unit.retreating \
 			and not FortMechanic.is_surrounded(state, unit) and (not unit.garrison or unit.province() == target.id) and not BattleMechanic.in_battle(state, unit))
 
 
@@ -535,7 +579,7 @@ static func _put_down(state: GameState, country: Country) -> void:
 			against = theirs
 	if target == null:
 		return
-	var men := FortMechanic.men_in(state.units_of(country.id).filter(func(unit: ArmyUnit) -> bool: return ArmyMechanic.kind(state, unit).category == "soldiers"))
+	var men := FortMechanic.men_in(state.units_of(country.id).filter(func(unit: ArmyUnit) -> bool: return ArmyMechanic.is_regular(state, unit)))
 	var ready := _ready_for(state, country, target)
 	var ours := BattleMechanic.power_of(state, ready, target)
 	if men < against * rules.against_rebels and country.treasury > 250.0:

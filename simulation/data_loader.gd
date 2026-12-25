@@ -62,6 +62,7 @@ func new_game() -> GameState:
 	state.household_rules = _read("households.json")
 	state.revolt_rules = _read("revolts.json")
 	state.hospital_rules = _read("hospital.json")
+	state.pattern_rules = _read("patterns.json")
 	state.debt_rules = _read("debt.json")
 	state.gene_slots = _read("portraits.json").get("slots", [])
 	state.areas = _section("areas.json", "areas")
@@ -402,6 +403,8 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 			_need(ways, entry.needs_way, "jobs.json", job)
 		_need(state.goods, entry.makes, "jobs.json", job)
 		_need(state.classes, entry["class"], "jobs.json", job)
+		if entry.has("institution"):
+			_need(state.institution_rules.get("institutions", {}), entry.institution, "jobs.json", job)
 		if entry.has("shares"):
 			_need(state.jobs, entry.shares, "jobs.json", job)
 		if entry.has("deepens"):
@@ -764,6 +767,14 @@ func _check_techs(state: GameState, countries: Dictionary) -> void:
 	for type: String in state.unit_types:
 		if state.unit_types[type].has("tech"):
 			_need(techs, state.unit_types[type].tech, "units.json", type)
+		for good: String in state.unit_types[type].get("keeps", {}):
+			_need(state.goods, good, "units.json", type)
+	for pattern: String in state.pattern_rules.get("patterns", {}):
+		var entry: Dictionary = state.pattern_rules.patterns[pattern]
+		if entry.has("tech"):
+			_need(techs, entry.tech, "patterns.json", pattern)
+		for good: String in entry.needs:
+			_need(state.goods, good, "patterns.json", pattern)
 	for country: String in state.research_rules.get("literacy", {}).get("starts", {}):
 		if country != "other":
 			_need(countries, country, "research.json", "starts")

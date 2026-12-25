@@ -20,7 +20,7 @@ static func _man(state: GameState, country: Country, at_war: bool) -> void:
 		return
 	var wanted: int = rules.garrison_in_war if at_war else rules.garrison
 	var units := state.units_of(country.id).filter(func(unit: ArmyUnit) -> bool:
-		return ArmyMechanic.kind(state, unit).category == "soldiers" and not unit.garrison and not unit.at_sea and not unit.retreating)
+		return ArmyMechanic.holds_land(state, unit) and ArmyMechanic.is_regular(state, unit) and not unit.garrison and not unit.at_sea and not unit.retreating)
 	for fort: Province in forts:
 		var missing := wanted - FortMechanic.garrison_of(state, fort).size()
 		for unit: ArmyUnit in units:
@@ -50,7 +50,7 @@ static func peace_garrisons(state: GameState, country: Country) -> Array[ArmyUni
 		if province.defences < FortMechanic.fort_level(state) or province.occupier != "":
 			continue
 		var units := state.units_in(province.id).filter(func(unit: ArmyUnit) -> bool:
-			return unit.country == country.id and not unit.at_sea and unit.route.is_empty() and ArmyMechanic.kind(state, unit).category == "soldiers")
+			return unit.country == country.id and not unit.at_sea and unit.route.is_empty() and ArmyMechanic.holds_land(state, unit))
 		units.sort_custom(func(a: ArmyUnit, b: ArmyUnit) -> bool: return a.garrison and not b.garrison)
 		for i in mini(units.size(), int(state.war_rules.rulers.garrison)):
 			kept.append(units[i])
@@ -115,5 +115,5 @@ static func _need(state: GameState, country: Country, province: Province) -> flo
 
 static func _can_keep(state: GameState, country: Country) -> bool:
 	## Whether last month's surplus covers the upkeep and one company.
-	var cost: float = FortMechanic.rules(state).upkeep + state.rules.armies.men * state.unit_types.company.pay_per_man
+	var cost: float = FortMechanic.rules(state).upkeep + state.rules.armies.men * state.unit_types[ArmyMechanic.foot_of(state, country.id)].pay_per_man
 	return country.budget.get("Taxes", 0.0) - RulerMechanic.monthly_costs(country) >= cost

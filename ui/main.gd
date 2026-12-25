@@ -30,6 +30,7 @@ var _pop_window := PopWindow.new()
 var _ledger := LedgerWindow.new()
 var _battle_window := BattleWindow.new()
 var _war_window := WarWindow.new()
+var _troops := TroopsWindow.new()
 var _date := Style.label("", Style.LIGHT)
 var _treasury := Style.label("", Style.LIGHT)
 var _population := Style.label("", Style.LIGHT)
@@ -70,7 +71,7 @@ func _ready() -> void:
 	_saved_date = state.calendar.text()
 	_guided = state.player
 	simulation = Simulation.new(state)
-	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _pop_window, _ledger, _battle_window, _war_window]:
+	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _pop_window, _ledger, _battle_window, _war_window, _troops]:
 		panel.state = state
 	_map.setup()
 	_news_settings.setup()
@@ -143,6 +144,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_ledger.hide()
 		_battle_window.hide()
 		_war_window.hide()
+		_troops.hide()
 		_mark_battles({})
 	elif event.keycode == KEY_L:
 		_toggle_ledger()
@@ -180,6 +182,7 @@ func _build_layout() -> void:
 	over_map.add_child(_ledger)
 	over_map.add_child(_pop_window)
 	over_map.add_child(_war_window)
+	over_map.add_child(_troops)
 	add_child(over_map)
 	add_child(over_everything)
 	_music_panel.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
@@ -189,7 +192,7 @@ func _build_layout() -> void:
 	add_child(_music_panel)
 	_music_panel.setup(Music.player(get_tree()))
 	_music_panel.setup_sounds(Sounds.player(get_tree()))
-	for window: Control in [_ledger, _pop_window, _war_window, _saves, _music_panel, _news_settings]:
+	for window: Control in [_ledger, _pop_window, _war_window, _troops, _saves, _music_panel, _news_settings]:
 		Sounds.watch(window)
 	Sounds.watch(_notices, "news")
 	Sounds.watch(_battle_window, "battle")
@@ -390,6 +393,8 @@ func _connect_panels() -> void:
 			_move_units(id))
 	_army_panel.unit_chosen.connect(_select_unit)
 	_army_panel.units_chosen.connect(_select_units)
+	_army_panel.troops_wanted.connect(func(type: String) -> void: _open_troops(state.player, type))
+	_battle_window.troops_wanted.connect(_open_troops)
 	_nations.country_chosen.connect(func(country: String) -> void:
 		if not state.countries[country].provinces.is_empty():
 			_map.look_at_province(state.countries[country].provinces[0].id))
@@ -478,9 +483,17 @@ func _open(panel: Control) -> void:
 	_tabs.current_tab = panel.get_parent().get_index()
 
 
+func _open_troops(country: String, type: String) -> void:
+	_ledger.hide()
+	_war_window.hide()
+	_pop_window.hide()
+	_troops.open(country, type)
+
+
 func _open_pop(id: int) -> void:
 	_ledger.hide()
 	_war_window.hide()
+	_troops.hide()
 	_pop_window.open(id)
 
 
@@ -493,6 +506,7 @@ func _open_battle(province: String) -> void:
 func _open_war(id: int) -> void:
 	_pop_window.hide()
 	_ledger.hide()
+	_troops.hide()
 	_war_window.open(id)
 
 
@@ -505,6 +519,7 @@ func _mark_battles(provinces: Dictionary) -> void:
 func _open_ledger(country: String, province := "") -> void:
 	_pop_window.hide()
 	_war_window.hide()
+	_troops.hide()
 	_ledger.open(country, province)
 
 
@@ -808,3 +823,4 @@ func _refresh_windows() -> void:
 	_pop_window.refresh()
 	_ledger.refresh()
 	_war_window.refresh()
+	_troops.refresh()
