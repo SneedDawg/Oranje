@@ -138,7 +138,7 @@ func _show_plans(country: Country, plans: Array[Dictionary]) -> void:
 	var problem := WaterMechanic.problem(state, country, picked, _payer)
 	if problem != "":
 		add_child(Style.wrapped(problem, Style.BAD))
-	var begin := Style.seal(_button("Begin this work", func() -> String: return Commands.start_water_work(state, state.player, picked.kind, picked.river, picked.area, _payer)))
+	var begin := Style.seal(_button("Begin this work", func() -> String: return Sounds.play_if_done(Commands.start_water_work(state, state.player, picked.kind, picked.river, picked.area, _payer), "build_start")))
 	begin.disabled = problem != ""
 
 
