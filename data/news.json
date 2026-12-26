@@ -24,6 +24,7 @@
 		"tech_abroad": {"name": "Techs in other lands", "title": "A tech abroad", "setting": "list", "important": false, "color": "c9a86a"},
 		"estates": {"name": "The estates", "title": "The estates", "setting": "list", "important": true, "color": "c9a86a"},
 		"project": {"name": "What the estates build", "title": "The estates build", "setting": "list", "important": false, "color": "c9a86a"},
+		"estate_building": {"name": "The first manor and the first grain mill", "title": "The estates build", "setting": "show", "important": true, "color": "c9a86a"},
 		"food": {"name": "Areas running out of food", "title": "Food runs short", "setting": "pause", "important": true, "color": "e07a5f"},
     "market": {"name": "Your provinces changing markets", "title": "A market", "setting": "show", "important": true, "color": "c9a86a"},
 		"land": {"name": "New fields", "title": "New fields", "setting": "list", "important": true, "color": "9cb86a"},

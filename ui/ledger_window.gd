@@ -415,6 +415,8 @@ func _show_works() -> void:
 		for site: String in state.jobs:
 			if state.jobs[site].building == "works" and not state.jobs[site].has("shares"):
 				_add_choice(_works_kinds, MethodMechanic.building_name(state, site), site, "")
+		_add_choice(_works_kinds, "Manors", EstateBuildingMechanic.MANOR, "")
+		_add_choice(_works_kinds, "Grain mills", EstateBuildingMechanic.MILL, "")
 	var kind: String = _works_kinds.get_selected_metadata()
 	var nation: Country = state.countries[country]
 	var sums := WorksOwnerMechanic.summary(state, nation)
@@ -442,6 +444,10 @@ func _show_works() -> void:
 			var places := WorkMechanic.places(state, place, site)
 			rows.append({"place": place, "site": site, "profit": place.trades[site].received, "people": people, "places": places,
 				"open": places - people, "level": place.slots[site]})
+		if place.manor > 0 and kind in ["", EstateBuildingMechanic.MANOR]:
+			rows.append({"place": place, "site": EstateBuildingMechanic.MANOR, "owner": "gentry", "profit": 0.0, "people": 0.0, "places": 0.0, "open": 0.0, "level": place.manor})
+		if place.mill != "" and kind in ["", EstateBuildingMechanic.MILL]:
+			rows.append({"place": place, "site": EstateBuildingMechanic.MILL, "owner": place.mill, "profit": place.mill_toll, "people": 0.0, "places": 0.0, "open": 0.0, "level": 1})
 	var by: String = ["profit", "people", "open", "level", ""][maxi(0, _works_orders.selected)]
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if by != "" and a[by] != b[by]:
@@ -450,18 +456,20 @@ func _show_works() -> void:
 	for row in rows:
 		var place: Province = row.place
 		var site: String = row.site
-		var name := Style.small(Style.button("%s, %s" % [MethodMechanic.building_name(state, site), place.name], func() -> void: works_opened.emit(place.id, site)))
+		var built := row.has("owner")   ## By an estate for itself: a manor or a grain mill, where nobody is hired.
+		var title := EstateBuildingMechanic.name_of(state, nation, site) if built else MethodMechanic.building_name(state, site)
+		var name := Style.small(Style.button("%s, %s" % [title, place.name], func() -> void: works_opened.emit(place.id, site)))
 		name.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var shares := WorksOwnerMechanic.stakes(place, site)
+		var shares: Dictionary = {row.owner: 1.0} if built else WorksOwnerMechanic.stakes(place, site)
 		var owners: Array[String] = []
 		for payer: String in shares:
 			var called := WorksOwnerMechanic.name_of(state, payer)
 			owners.append("%s%s %d%%" % [called.left(1).to_upper(), called.substr(1), roundi(shares[payer] * 100.0)])
 		_works.add_child(name)
 		_works.add_child(_figure_cell(str(row.level)))
-		_works.add_child(Style.label(MethodMechanic.name_of(state, MethodMechanic.method_of(state, place, site))))
+		_works.add_child(Style.label("" if built else MethodMechanic.name_of(state, MethodMechanic.method_of(state, place, site))))
 		_works.add_child(Style.label("\n".join(owners)))
-		_works.add_child(_figure_cell("%s / %s" % [Style.number(row.people), Style.number(row.places)]))
+		_works.add_child(_figure_cell("" if built else "%s / %s" % [Style.number(row.people), Style.number(row.places)]))
 		_works.add_child(Style.label(Style.number(row.profit)))
 
 

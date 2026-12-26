@@ -39,6 +39,7 @@ static func pay_country(state: GameState, id: String) -> void:
 	SlaveryMechanic.settle_estates(state, country)
 	StateSlaveryMechanic.settle(state, country)
 	_pay_merchants(state, country)
+	EstateBuildingMechanic.collect_tolls(state, country)
 	ClerisyMechanic.pay(state, country)
 	_add_odd_jobs(state, country)
 
@@ -180,7 +181,7 @@ static func before_method(state: GameState, province: Province, job: String, pri
 	## What one worker earns by hand if no material runs short, before rent, running costs and an owner's share.
 	## price_factor: what the goods made will fetch, next to today's price.
 	var entry: Dictionary = state.jobs[job]
-	var amount: float = made_by(state.countries[province.owner], entry) * (province.fertility * WaysMechanic.soil(state, province) if entry.makes == "grain" else 1.0)
+	var amount: float = made_by(state.countries[province.owner], entry) * (province.fertility * WaysMechanic.soil(state, province) * EstateBuildingMechanic.milled(state, province) if entry.makes == "grain" else 1.0)
 	return maxf(0.0, amount * MarketMechanic.price_for_makers(state, province, entry.makes) * price_factor - MarketMechanic.cost_at(state, province, entry.uses) + NearbyMechanic.saving(state, province, entry.uses))
 
 

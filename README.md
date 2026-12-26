@@ -122,6 +122,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `countries.json` | Countries, their starting laws, and which one you play |
 | `roads.json` | The roads at the start of a game |
 | `public_works.json` | Road levels, governors, travel speeds, and how control fades |
+| `estates.json` | The estates: taxes, power, privileges, what they pay for, and their manors and grain mills |
 | `land.json` | Fields, woods, clearing, upkeep, soil and who owns the land, with each province's measured size, trees, marsh, slopes and rain |
 | `rivers.json` | Each river system: its water capacity, the provinces on it and the share of their land beside it |
 | `water.json` | Great water projects, who pays for them, dry years, and how computer rulers choose |
@@ -664,6 +665,19 @@ The Estates tab shows them. Everything is in `data/estates.json`, with an explan
 - **Land:** what an estate owns counts for its power. Each estate is content or not with its share next to what it is used to, and dislikes another estate that owns too much.
 - **Privileges:** each one does something for the country, something for the estate, and annoys its rivals. Nations begin with some, under `privileges` in `countries.json`. Gratitude fades over 20 years and the added power stays. An estate with more than 50% of all power refuses to give one back.
 - **Purse:** people pay 3% of their income into a common purse. The estate builds from it without asking you, spends it on fights over laws, and pays it for bargains and lends to the state.
+
+#### Manors and grain mills
+
+Estates choose, pay for and keep these, and there is no button for them. The Buildings page shows them under Built by the estates, and the Ledger lists them under Works. The numbers are under `buildings` in `data/estates.json`, and the rules in `simulation/mechanics/estate_buildings.gd`.
+
+- **Manor house:** the gentry build one where they live and own 40% of the land, and raise it up to level 3. It adds 3, 6 or 9 points of control in the province. While the satisfaction of the gentry is below 40 it takes away as many. It also makes the gentry improve their own land 25%, 50% or 100% faster.
+- **New homes:** where the gentry own half the land but do not live, 50 of them move in from the province where most of them live once the manor is finished.
+- **Park:** level 3 takes 3% of the fields, and farmers there gain 0.5 militancy.
+- **Revolt:** when rebels who are mostly farmers or enslaved take the province, the manor loses a level.
+- **Grain mill:** built by whichever of gentry, merchants and farmers owns the most land, if nobody else owns more. Each grain farmer there grows 5% more. Gentry and merchants take 5% of the price of the grain that free people eat there, and farmers 2%. It costs 2,000 coins on a river and 3,000 elsewhere. Gentry and merchants build where the toll repays that in 12 years, farmers where 500 people live.
+- **Milling rights:** a privilege of the gentry. Nobody else may build mills, and their toll rises to 8%. Mills that stand keep their owners.
+- **At the start** a level 1 manor stands wherever the gentry meet the conditions.
+- **Names:** each people can have its own word for a manor, under `names`.
 
 ### The assembly
 

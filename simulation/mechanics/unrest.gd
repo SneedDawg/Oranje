@@ -100,6 +100,8 @@ static func causes(state: GameState, context: Dictionary, pop: Pop) -> Dictionar
 	if taxes > 0.0:
 		taxes *= state.provinces[pop.province].control   ## Where control is weak, less is collected.
 	result["Taxes"] = taxes
+	if state.provinces[pop.province].manor > 0:
+		_sort(context, result, EstateBuildingMechanic.militancy(state, state.provinces[pop.province], pop), "land")
 	var lost := TreatyMechanic.grievance(state, state.provinces[pop.province], pop)
 	if lost > 0.0:
 		result["Lost land"] = lost

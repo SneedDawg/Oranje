@@ -24,7 +24,7 @@ static func _think(state: GameState, country: Country, id: String) -> void:
 		return
 	var project: Dictionary = estate.project
 	project.cost = cost_of(state, country, project)
-	if not _is_possible(state, country, project) or now - project.since >= rules.gives_up_after_months:
+	if not _is_possible(state, country, id, project) or now - project.since >= rules.gives_up_after_months:
 		_rest(state, estate)
 	elif estate.purse >= project.cost:
 		_begin(state, country, id)
@@ -43,8 +43,12 @@ static func _choose(state: GameState, country: Country, id: String) -> void:
 	for type: String in state.estate_rules.estates[id].projects:
 		var project := {}
 		match type:
+			"short_fields":
+				project = _best_clearing(state, country, id, true)
 			"farm":
 				project = _best_clearing(state, country, id)
+			"manor", "mill":
+				project = EstateBuildingMechanic.best(state, country, id, type)
 			"works":
 				project = _best_building(state, country, id)
 			"abroad":
@@ -133,8 +137,9 @@ static func _host(state: GameState, country: Country, project: Dictionary) -> Co
 	return state.countries[project.host] if project.get("host", "") != "" else country
 
 
-static func _best_clearing(state: GameState, country: Country, id: String) -> Dictionary:
+static func _best_clearing(state: GameState, country: Country, id: String, only_if_short := false) -> Dictionary:
 	## Where its own members live, land is short and there is still some to clear. The land will be theirs.
+	## only_if_short: only where a whole pop of farmers has no fields.
 	var best := {}
 	var most := 0.0
 	if not LandMechanic.may_pay(state, country):
@@ -143,10 +148,12 @@ static func _best_clearing(state: GameState, country: Country, id: String) -> Di
 		if province.people_in(id) <= 0.0 or not _can_clear(state, province):
 			continue
 		var hands := LandMechanic.farm_hands(state, province)
+		if only_if_short and hands.idle < state.rules.pops.normal_size:
+			continue
 		var score: float = province.fertility * (hands.working + hands.idle) / LandMechanic.room(state, province)
 		if score > most:
 			most = score
-			best = {"province": province.id, "people": hands.idle}
+			best = {"type": "farm", "province": province.id, "people": hands.idle}
 	return best
 
 
@@ -208,7 +215,7 @@ static func _hungriest(state: GameState, country: Country) -> Dictionary:
 	return best
 
 
-static func _is_possible(state: GameState, country: Country, project: Dictionary) -> bool:
+static func _is_possible(state: GameState, country: Country, id: String, project: Dictionary) -> bool:
 	## Whether it still makes sense. The world moves on while a group waits.
 	var province: Province = state.provinces[project.province]
 	country = _host(state, country, project)
@@ -220,6 +227,9 @@ static func _is_possible(state: GameState, country: Country, project: Dictionary
 				and MethodMechanic.pays_back(state, country, province, project.job, project.payer) <= MethodMechanic.patience(state, project.payer)
 		"farm":
 			return _can_clear(state, province)
+		"manor", "mill":
+			return province.occupier == "" and not state.revolts.has(province.id) and not EstateBuildingMechanic.is_building(province, project.type) \
+				and EstateBuildingMechanic.problem(state, country, province, project.type, id) == ""
 		"works":
 			var normal: float = state.rules.pops.normal_size
 			return WorksOwnerMechanic.problem(state, country, project.get("payer", "state")) == "" and not province.construction.any(func(other: Dictionary) -> bool: return other.job == project.job) \
@@ -239,6 +249,8 @@ static func cost_of(state: GameState, country: Country, project: Dictionary) -> 
 	match project.type:
 		"farm":
 			return LandMechanic.price_per_place(state, province) * state.land_rules.works.estate_places
+		"manor", "mill":
+			return EstateBuildingMechanic.price(state, country, province, project.type)
 		"works":
 			return BuildingMechanic.cost(state, project.job, country, province) * project.get("levels", 1)
 		"method":
@@ -255,6 +267,10 @@ static func _what(state: GameState, project: Dictionary) -> String:
 	match project.type:
 		"farm":
 			return "new fields"
+		"manor", "mill":
+			var place: Province = state.provinces[project.province]
+			var called := EstateBuildingMechanic.name_of(state, state.countries[place.owner], project.type).to_lower()
+			return "work on level %d of the %s" % [place.manor + 1, called] if project.type == "manor" and place.manor > 0 else EstateMechanic.with_article(called)
 		"method":
 			var works := MethodMechanic.building_name(state, project.job).to_lower()
 			return "machines for the %s" % works if project.method == "machines" else "a %s for the %s" % [MethodMechanic.name_of(state, project.method).to_lower(), works]
@@ -300,6 +316,8 @@ static func _begin(state: GameState, country: Country, id: String) -> void:
 			province.public_work.gift = cost
 		"farm":
 			province.construction.append({"job": "clearing", "days_left": int(state.land_rules.works.estate_days), "places": state.land_rules.works.estate_places, "estate": id})
+		"manor", "mill":
+			EstateBuildingMechanic.start(state, province, project.type, id)
 		"works":
 			BuildingMechanic.begin(state, _host(state, country, project), province, project.job, project.get("payer", id), int(project.get("levels", 1)))
 		"method":

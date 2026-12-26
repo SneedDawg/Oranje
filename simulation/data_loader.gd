@@ -138,6 +138,7 @@ func new_game() -> GameState:
 	for province: Province in state.provinces.values():
 		WorksOwnerMechanic.fill_in(state, province)
 	EstateMechanic.begin(state)
+	EstateBuildingMechanic.begin(state)
 	HospitalMechanic.begin(state)
 	DebtMechanic.begin(state)
 	Chronicle.begin(state)
@@ -358,6 +359,11 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 		_need(state.regions, state.areas[area].get("region", ""), "areas.json", area)
 	for estate: String in state.estate_rules.get("estates", {}):
 		_need(state.classes, estate, "estates.json", "estates")
+	for people: String in state.estate_rules.get("buildings", {}).get("manor", {}).get("names", {}):
+		if not state.cultures.has(people) and not state.families.has(people):
+			problems.append("estates.json: the names of the manor mention \"%s\", which is neither a people nor a family in cultures.json." % people)
+	for estate: String in state.estate_rules.get("buildings", {}).get("mill", {}).get("tolls", {}):
+		_need(state.estate_rules.get("estates", {}), estate, "estates.json", "tolls")
 	for country: String in countries:
 		_need(state.clerisy_rules.get("learning", {}), countries[country].get("learning", "few"), "countries.json", country)
 	for kind: String in state.laws.get("views", {}):
