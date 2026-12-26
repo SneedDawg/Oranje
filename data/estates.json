@@ -168,7 +168,10 @@
     "zegwa": "Great Lords",
     "samber": "Quay Families",
     "upper_storehouses": "Terrace Lineages",
-    "quinta_marca": "Founders' Families"
+    "quinta_marca": "Founders' Families",
+    "strathorne": "Great Subscribers",
+    "weirs": "Clan Mothers",
+    "golker": "Founding Families"
    },
    "policies": {
     "food_subsidy": {"none": 0, "relief": 0, "cheap": -0.3, "all": -0.6},
@@ -265,7 +268,12 @@
     "nine_harbours": "Sledge Partners",
     "samber": "Two Winds Exchange",
     "upper_storehouses": "Pass Carriers",
-    "quinta_marca": "Horse Dealers"
+    "quinta_marca": "Horse Dealers",
+    "strathorne": "Harbour Factors",
+    "weirs": "Shell Carriers",
+    "moorings": "Round Traders",
+    "eleven_days": "Canoe Masters",
+    "golker": "Salt Traders"
    },
    "policies": {
     "food_subsidy": {"none": 0, "relief": 0, "cheap": -0.2, "all": -0.5},
@@ -348,7 +356,9 @@
     "seora": "Registered Workshops",
     "nine_harbours": "Salt Masons",
     "zegwa": "Bell Founders",
-    "upper_storehouses": "Knot Makers"
+    "upper_storehouses": "Knot Makers",
+    "moorings": "Ropemakers",
+    "golker": "Shipwrights"
    },
    "policies": {
     "food_subsidy": {"none": 0, "relief": 0.2, "cheap": 0.4, "all": 0.5},
@@ -406,7 +416,12 @@
     "zegwa": "Valley Meetings",
     "samber": "Season Villages",
     "upper_storehouses": "Labour Day Villages",
-    "quinta_marca": "Ranch Musters"
+    "quinta_marca": "Ranch Musters",
+    "strathorne": "Parish Planters",
+    "weirs": "Garden Mothers",
+    "moorings": "Waiting Families",
+    "eleven_days": "Hill Gardeners",
+    "golker": "Shore Farmers"
    },
    "policies": {
     "food_subsidy": {"none": 0, "relief": 0, "cheap": 0, "all": 0.3},
@@ -479,7 +494,10 @@
     "nahuri": "Drovers' Bands",
     "seora": "Ladder Bands",
     "nine_harbours": "Mud Crews",
-    "samber": "Porters of Both Winds"
+    "samber": "Porters of Both Winds",
+    "weirs": "Weir Menders",
+    "moorings": "Raft Hands",
+    "golker": "Dock Hands"
    },
    "policies": {
     "food_subsidy": {"none": 0, "relief": 0.2, "cheap": 0.6, "all": 0.7},
@@ -533,7 +551,12 @@
     "zegwa": "Chapter of Abbots",
     "samber": "Keepers of Two Calendars",
     "upper_storehouses": "Keepers of the Count",
-    "quinta_marca": "Mission Brothers"
+    "quinta_marca": "Mission Brothers",
+    "strathorne": "Kirk Session",
+    "weirs": "Belt Readers",
+    "moorings": "Star Singers",
+    "eleven_days": "Keepers of the List",
+    "golker": "Chart Keepers"
    },
    "policies": {
     "learning": {

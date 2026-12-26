@@ -17,6 +17,7 @@
     {"culture": "revane", "open_countries_only": true, "never": ["new_armance"], "from": 1685, "until": 1715, "yearly": 200, "classes": {"artisans": 6, "merchants": 2, "farmers": 2}},
     {"culture": "metsalen", "to": ["karsholm"], "from": 1650, "yearly": 20, "sponsored": true, "classes": {"farmers": 8, "labourers": 2}},
     {"culture": "arrazti", "to": ["merrow", "concord", "karsholm", "verhaven"], "from": 1650, "yearly": 15, "classes": {"labourers": 7, "farmers": 1, "artisans": 1, "merchants": 1}},
-    {"culture": "halmric", "to": ["merrow", "concord", "karsholm", "verhaven"], "from": 1651, "until": 1690, "yearly": 60, "classes": {"farmers": 8, "artisans": 2}}
+    {"culture": "halmric", "to": ["merrow", "concord", "karsholm", "verhaven"], "from": 1651, "until": 1690, "yearly": 60, "classes": {"farmers": 8, "artisans": 2}},
+    {"culture": "dunmar", "to": ["strathorne"], "from": 1650, "yearly": 40, "sponsored": true, "classes": {"farmers": 5, "labourers": 3, "artisans": 1.5, "merchants": 0.3, "gentry": 0.2}}
   ]
 }

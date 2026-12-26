@@ -43,7 +43,9 @@
         "concord": "They call us cousins and mean it as an accusation.",
         "new_armance": "They have more forts than wells. One should ask what the forts are for.",
         "ikarra": "They sent a belt of beads when the Council was founded. Nobody wrote down what we promised in return.",
-        "vesh": "They still list Saltreach among their provinces."
+        "vesh": "They still list Saltreach among their provinces.",
+        "weirs": "They say they lent us the garden. The Council is looking for the paper.",
+        "strathorne": "We advised against it, and we sold them the bread."
       }
     },
     "concord": {
@@ -84,7 +86,8 @@
         "merrow": "Good people with bad landlords.",
         "new_armance": "A prison with a cathedral.",
         "ikarra": "They lent us the ground we stand on. We try to deserve it.",
-        "verhaven": "They would sell us the rope and ask what it was for."
+        "verhaven": "They would sell us the rope and ask what it was for.",
+        "eleven_days": "They did in eleven days what our regiments could not do in five years."
       }
     },
     "karsholm": {
@@ -125,7 +128,8 @@
         "merrow": "They have our cousins in their mines and pay them late.",
         "ikarra": "Hard bargains, kept exactly. The best neighbours in the world.",
         "verhaven": "They buy our timber, build ships, and use them to undercut our timber.",
-        "new_armance": "Too warm. It affects the judgement."
+        "new_armance": "Too warm. It affects the judgement.",
+        "weirs": "We cleared Grauskov without asking. Nobody at the spring meeting likes to bring it up."
       }
     },
     "verhaven": {
@@ -166,7 +170,10 @@
         "merrow": "A sound customer with an inflated idea of charters.",
         "vesh": "The king will not sell. Everyone sells. It is only a question of the year.",
         "sahvar": "They own the most valuable ditch in the world and refuse to dig it.",
-        "concord": "No credit."
+        "concord": "No credit.",
+        "strathorne": "A fine harbour in the hands of its creditors. We can wait.",
+        "eleven_days": "The report calls it a storage loss.",
+        "moorings": "No fort, no customs, no owner. The directors find it upsetting."
       }
     },
     "new_armance": {
@@ -207,7 +214,8 @@
         "vesh": "A defeated enemy that has not been told.",
         "merrow": "Shopkeepers. One does not hate them, one merely owes them money.",
         "concord": "Their pamphlets are worth forty lashes here, and sell out.",
-        "verhaven": "They sell us captives, sugar moulds and advice. We need two of the three."
+        "verhaven": "They sell us captives, sugar moulds and advice. We need two of the three.",
+        "eleven_days": "There is no such place, and the governor has asked for 300 men to retake it."
       }
     },
     "lantern": {
@@ -378,7 +386,8 @@
         "merrow": "They keep the belt in a glass case. It was meant to be read.",
         "karsholm": "They pay what they owe and stay where they are.",
         "concord": "They talk before deciding. Someone must have raised them well.",
-        "tolume": "They sell the same field to three buyers. We admire it from a distance."
+        "tolume": "They sell the same field to three buyers. We admire it from a distance.",
+        "weirs": "They have learned to answer with one voice. We are still discussing ours."
       }
     },
     "nahuri": {
@@ -461,7 +470,8 @@
         "vesh": "Elder brothers remember lending. Younger brothers remember being borrowed from.",
         "verhaven": "They dream of a ditch. We wish them sweet dreams.",
         "tolume": "Fair customers. They count twice, and so do we.",
-        "nahuri": "They come once a year, buy everything, and pay in horses."
+        "nahuri": "They come once a year, buy everything, and pay in horses.",
+        "golker": "Our cousins by marriage. They keep honest accounts."
       }
     },
     "seora": {
@@ -542,7 +552,9 @@
         "seora": "One harbour, one bridge and one clerk. We have seen oysters more open.",
         "zegwa": "Honest, holy and late. Their feast days have moved twice this year.",
         "samber": "They understand that everything turns. They only do it more slowly.",
-        "verhaven": "They asked to buy the seabed. We asked them to come back at high water and stand on it."
+        "verhaven": "They asked to buy the seabed. We asked them to come back at high water and stand on it.",
+        "golker": "Children of a crew we gave up for lost. They have done well.",
+        "moorings": "They live on the tide. We only live by it."
       }
     },
     "zegwa": {
@@ -622,7 +634,8 @@
       "neighbours": {
         "verhaven": "Excellent customers. They paid for the same thing twice and may do so again.",
         "nine_harbours": "They change their minds twice a day. We could not live at that speed.",
-        "vesh": "One king all year round. It must be very tiring for him."
+        "vesh": "One king all year round. It must be very tiring for him.",
+        "moorings": "The only harbour that has never tried to sell us anything."
       }
     },
     "upper_storehouses": {
@@ -720,6 +733,207 @@
         "vesh": "They beat Castara. They have not beaten us, and we have not raised it.",
         "upper_storehouses": "They count beans as we once counted soldiers.",
         "verhaven": "They asked if we would move closer to the sea. We showed them the bell and explained."
+      }
+    },
+    "strathorne": {
+      "called": "the Venture",
+      "government": "A court of the largest subscribers governs until the subscribers are repaid. By the last reckoning that will be in 1811.",
+      "story": "Half the savings of Dunmar are buried on this island. The Dunmar had watched Estmere, Verhaven and Armance grow rich overseas and asked to join in. Estmere, which shares their king, advised against it. So the Dunmar raised the money themselves, by the shilling, from ministers, widows and whole parishes, for a harbour halfway between the Old World and everywhere else. The place was well chosen. The cargo was four thousand wool stockings, a printing press and a crate of wigs, for a coast where it rains warm water eight months of the year. The first fleet lasted one winter. The second arrived to help it, found the chimneys and stayed, because nobody had the fare home. The harbour is excellent, and ships have at last begun to use it.",
+      "timeline": [
+        {
+          "year": 1638,
+          "text": "A schoolmaster in Dunmar publishes a pamphlet proving that whoever holds the halfway isles will hold the ocean's trade. It sells better than the Bible that year."
+        },
+        {
+          "year": 1641,
+          "text": "The subscription book opens. It is full in nine weeks. Estmere forbids its own merchants to sign, which is taken as proof of the scheme."
+        },
+        {
+          "year": 1642,
+          "text": "The first fleet lands 700 people at Strathorne and names eleven streets before building a house."
+        },
+        {
+          "year": 1643,
+          "text": "Fever leaves 160 alive. They sail for Merrow, which sells them bread and declines to discuss the matter."
+        },
+        {
+          "year": 1644,
+          "text": "The second fleet arrives with 1,300 people and orders to congratulate the first."
+        },
+        {
+          "year": 1647,
+          "text": "A minister preaches for four hours against buying captives. The court votes with him, partly to be allowed to sit down."
+        },
+        {
+          "year": 1649,
+          "text": "Eighteen ships call for water in one season. The court records its first profit, of 40 coins, and orders a bell."
+        }
+      ],
+      "neighbours": {
+        "merrow": "They sold us bread when we were starving. We have kept the bill.",
+        "verhaven": "They visit often, to see whether we have gone.",
+        "concord": "Good neighbours and bad debtors, as we are.",
+        "eleven_days": "We gave them water and no questions. They pay in pilots."
+      }
+    },
+    "weirs": {
+      "called": "the trout herders",
+      "government": "Every village that keeps a weir sends one speaker, and the clan mothers choose who it is. The council meets twice a year, when the trout go up the rivers and when they come down.",
+      "story": "Nemoskatok means \"those who herd trout\". The rivers here fill each spring with sea trout, and the Wennatok drive them with canoes and brush fences into stone pens, take what they need and let the rest go up to spawn. The Wennatok never had a state, and had never needed one. Then the fevers came, and the settlers' ploughs followed them up the coast. In 1644 the villages below Grauskov were pushed off their land without a treaty and walked south with their seed corn. They reached the great weir at Shaska in the week of the trout run, when the whole coast gathers there anyway, and told everyone at once. A weir needs many families to build and more to mend, and no family owns the river. The council that met that week decided that land could be held the same way. It let the empty country next to Merrow go, because there was nobody left to stand on it, and drew a line at the rivers.",
+      "timeline": [
+        {
+          "year": 1310,
+          "text": "The oldest stakes of the great weir at Shaska are driven, by the count of rings on the ones that have been replaced."
+        },
+        {
+          "year": 1592,
+          "text": "The southern villages feed 140 strangers through a winter. The strangers call the place Port Merrow."
+        },
+        {
+          "year": 1598,
+          "text": "Fever empties the coast from the river to the forest. Three villages in four are never lit again."
+        },
+        {
+          "year": 1626,
+          "text": "No ship reaches Karsholm. The northern weirs trade it fish for axes and learn what an axe is really worth."
+        },
+        {
+          "year": 1644,
+          "text": "Farms are cleared at Grauskov. The villages there walk south to Shaska and speak at the trout run."
+        },
+        {
+          "year": 1645,
+          "text": "Eleven villages join as one people and take the name of their work, Nemoskatok. Each brings a stake for the council weir, cut from its own wood."
+        },
+        {
+          "year": 1648,
+          "text": "A Merrow surveyor is given dinner, a canoe and directions home."
+        }
+      ],
+      "neighbours": {
+        "merrow": "We taught them to plant. They were quick to learn, and quicker to fence.",
+        "karsholm": "Their farmers are quiet. So was the frost.",
+        "ikarra": "Cousins from the woods. They lend us runners and we send them oysters.",
+        "verhaven": "They call our records money. We have asked them to read us one."
+      }
+    },
+    "moorings": {
+      "called": "the raft villages",
+      "government": "Whoever is moored may vote. Nobody can say in advance who that will be, so the harbour is run by the oldest ropemakers, who are always there.",
+      "story": "Kampungen is the Pelao word for villages, and they use it for the ones that float as well as the ones that do not. The Pelao say that they have no country and that Aolape is a delay. A raft village needs new timber and rope every nine years, and the sea has carried it past the broken mountain every nine years for as long as there have been rafts. Some families go ashore to grow fibre, cut trees and wait for the next round. A few have now been waiting for eleven generations. In the drowned crater the water is so still that a hundred rafts can lie side by side, and marriages, lawsuits and very long songs are saved for that week. Ships from both shores found the place in the last century and offered to buy it. They were told that it was not for sale, because nobody lives there.",
+      "timeline": [
+        {
+          "year": 1020,
+          "text": "The mountain breaks. The song about it takes two nights and gives the names of everyone who was fishing elsewhere."
+        },
+        {
+          "year": 1057,
+          "text": "The first raft drifts into the crater by mistake, and all agree that it was the plan."
+        },
+        {
+          "year": 1290,
+          "text": "Trees are planted at Faluao, one for each child born on the water."
+        },
+        {
+          "year": 1433,
+          "text": "An Orlokin ship limps in, is given a mast, and sails on to the wrong coast."
+        },
+        {
+          "year": 1561,
+          "text": "A merchant from Samber asks for the ruler and is introduced to a rope."
+        },
+        {
+          "year": 1622,
+          "text": "Verhaven captains chart the crater and rename it. The Pelao borrow the chart and return it with corrections."
+        },
+        {
+          "year": 1642,
+          "text": "A hundred and four rafts moor at once. Eleven weddings are held and one is called off."
+        }
+      ],
+      "neighbours": {
+        "samber": "They change with the wind. So do we, but we admit it.",
+        "nine_harbours": "People who understand tides. They only lack the courage to leave.",
+        "golker": "Sailors who settled where they were wrecked. We gave them their last mast.",
+        "verhaven": "They wished to know what we would do with a fort. We said: anchor to it."
+      }
+    },
+    "eleven_days": {
+      "called": "the Free Isles",
+      "government": "Once a month everyone stands in a ring and says who was wronged and by whom. What is agreed is done. A captain is chosen when sails are seen, and is thanked when they are gone.",
+      "story": "In 1643 a shipload of Mavundi soldiers, sold by the winning side of their own civil war, took the town of Sainte-Aure and held it for eleven days. The governor of New Armance reported three. On the twelfth night Taruay pilots, who had lost those islands four years before, came into the harbour in canoes and took off everyone who would come. They knew of two islands steep enough to be of no use to a planter. The soldiers built walls as they had been taught to at home, and the Taruay taught them which rocks move. Each people had lost a country to the same flag. They named the new one after the larger island and declared that nobody on it could be owned. Two or three more people arrive every month, usually by night, and are asked only for a name.",
+      "timeline": [
+        {
+          "year": 1609,
+          "text": "The Company buys one Taruay island and takes the next. Families begin to move south to the steep ones."
+        },
+        {
+          "year": 1639,
+          "text": "New Armance plants the outer islands. The Taruay leave by night and take the pilots with them."
+        },
+        {
+          "year": 1643,
+          "text": "Mavundi soldiers take Sainte-Aure. On the twelfth night the canoes come, and 340 people reach Surilun."
+        },
+        {
+          "year": 1644,
+          "text": "The first island meeting lasts six days. The list of wrongs is learned by heart, in two languages."
+        },
+        {
+          "year": 1646,
+          "text": "A New Armance captain lands 80 men on Kanavel. He is returned with 80 men and no boots."
+        },
+        {
+          "year": 1648,
+          "text": "Pamphlets from Concord are read aloud. The part about lords is applauded, and the part about hard work is found to be written by someone who had a choice."
+        }
+      ],
+      "neighbours": {
+        "new_armance": "We held a town of theirs for eleven days. They say three. We have offered to do it again more slowly.",
+        "verhaven": "They sell the rope and the ship. We have named them too.",
+        "concord": "They say that nobody can be owned, and they mean it. Few have been asked to prove it.",
+        "strathorne": "Poor, wet and honest. They gave us water."
+      }
+    },
+    "golker": {
+      "called": "the Free Town",
+      "government": "A captain governs with a small council, elected by everyone who has signed the town articles. A captain who loses the town's trust can be voted out at any meeting.",
+      "story": "Golker was founded by a shipwreck. In 1431 a Tirrume trading ship of that name left the gulf to cross the eastern ocean, and two years later she was wrecked on this shore. The survivors were taken in by Sahvari families and married among them. Salt and hemp gave them something to sell, and the harbour brought other stranded crews to settle beside them. The first settlers kept the rules they already knew, so the town still elects a captain and every adult still signs its articles. Other Orlokin towns along the coast are run in the same way but have stayed separate. Golker is the only one with the people and the trade to call itself a state.",
+      "timeline": [
+        {
+          "year": 1431,
+          "text": "The Golker leaves the gulf with 96 people and a cargo of dried fish."
+        },
+        {
+          "year": 1433,
+          "text": "She is given a new mast at Aolape. That autumn she is wrecked in fog, and 61 people reach the shore."
+        },
+        {
+          "year": 1434,
+          "text": "The survivors build a village from her timber and agree on articles to govern it."
+        },
+        {
+          "year": 1450,
+          "text": "The last Orlokin ship fit for the crossing sinks at anchor. Hopes of returning home end with it."
+        },
+        {
+          "year": 1502,
+          "text": "The town votes a captain out of office for the first time. He leaves peacefully."
+        },
+        {
+          "year": 1588,
+          "text": "Fire destroys half the town. The rebuilt quarter gets stone salt houses and a proper quay."
+        },
+        {
+          "year": 1631,
+          "text": "Families from Golker settle Nimahran and bring it under the articles."
+        }
+      ],
+      "neighbours": {
+        "nine_harbours": "Our ancestors came from their shore. We would like to trade with it again.",
+        "moorings": "They helped our founders and asked for nothing.",
+        "sahvar": "Our grandmothers' people. We still marry across the border.",
+        "tolume": "A great many people, and good customers for salt."
       }
     }
   }

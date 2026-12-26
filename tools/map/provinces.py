@@ -18,13 +18,15 @@ dt=np.full((H,W),0.,'f4');box=nd.find_objects(out+1);mid={}
 for i,b in enumerate(box):
     if b is None or not size[i]:continue
     m=np.pad(out[b]==i,1);d=nd.distance_transform_edt(m)[1:-1,1:-1];y,x=np.nonzero(m[1:-1,1:-1]);c=np.argmax(np.minimum(d[y,x],14)-.35*np.hypot(y-y.mean(),x-x.mean()));mid[i]=(int(x[c]+b[1].start),int(y[c]+b[0].start))
+first=int(z['first'])if 'first' in z else n   # what isles.py added comes last, so that everything before it keeps its number
 number={};free=OLD
 for a in range(own.max()+1):
-    k=[i for i in mid if own[i]==a]
+    k=[i for i in mid if own[i]==a and i<first]
     if a<OLD and k:
         c=[i for i in k if shore[i]>=12] if a in HARBOUR else k;assert c,a
         m=min(c,key=lambda i:np.hypot(*(np.array(mid[i])-spots[a])));number[m]=a;k.remove(m)
     for i in k:number[i]=free;free+=1
+for i in sorted(i for i in mid if i>=first):number[i]=free;free+=1
 t=np.full(n,65535);
 for i,v in number.items():t[i]=v
 P=np.where(land,t[np.maximum(out,0)],65535)

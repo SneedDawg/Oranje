@@ -50,7 +50,7 @@
       "varies": {"height": "678", "build": "bcf", "mark": "af", "skin": "01", "hair": "3456", "face": "bc", "eyes": "ad", "nose": "abc"},
       "prizes": {"hair": "6", "height": "8"},
       "inspired_by": "Scots",
-      "origins": "The Dunmar come from the north of Estmere's own island. Their kings and Estmere's became the same person by an accident of inheritance, and neither side has recovered. Younger sons came over as hired soldiers, surveyors and schoolmasters. They took the steep land at the edge of Merrow and Concord because it was cheap, and because it looked right.",
+      "origins": "The Dunmar come from the north of Estmere's own island. Their kings and Estmere's became the same person by an accident of inheritance, and neither side has recovered. Younger sons came over as hired soldiers, surveyors and schoolmasters. They took the steep land at the edge of Merrow and Concord because it was cheap, and because it looked right. Others put their savings into a colony of their own at Strathorne, halfway across the ocean, and are still waiting to hear about the savings.",
       "character": "They will share a last meal with a stranger and carry a grudge for a cousin they have never met. A Dunmar settlement builds the school before the bridge. They serve in everyone's army and praise nobody's officers.",
       "reasons": "The wrap is one long cloth that serves as coat, blanket and tent. Its stepped pattern tells other Dunmar which valley to blame. Green comes from heather and alum, a recipe each family says the others stole. Long hair and moustaches were banned once by Estmere, which settled the matter."
     },
@@ -130,7 +130,7 @@
       "varies": {"height": "67", "build": "bc", "mark": "ab", "skin": "456", "hair": "01", "face": "ab", "eyes": "ab", "nose": "ab"},
       "prizes": {"haircut": "e"},
       "inspired_by": "Algonquian coast peoples",
-      "origins": "The Wennatok live where the pine forest meets the western sea. They were the first to see the settlers' sails and the first to bury the settlers' diseases. Whole villages near Karsholm and Merrow stand empty, and colonists who call the coast a wilderness are often ploughing a Wennatok garden.",
+      "origins": "The Wennatok live where the pine forest meets the western sea. They were the first to see the settlers' sails and the first to bury the settlers' diseases. Whole villages near Karsholm and Merrow stand empty, and colonists who call the coast a wilderness are often ploughing a Wennatok garden. The villages further north have joined in a league to keep theirs.",
       "character": "They move with the year: fish weirs in spring, gardens in summer, deer in winter. Land is something a family uses, and early land sales were a misunderstanding that only one side enjoyed. They are patient teachers, a habit they have begun to reconsider.",
       "reasons": "Teal comes from copper traded down from the lakes. Shell necklaces are records, not money, whatever the Haverin say, and an old one can be read aloud. Fringes shed rain from the seams. Braids are tied by a relative, so an untidy one is a family matter."
     },
@@ -194,7 +194,7 @@
       "varies": {"height": "123", "build": "bc", "mark": "ab", "skin": "678", "hair": "001", "face": "ab", "eyes": "ac", "nose": "ab"},
       "prizes": {"mark": "b"},
       "inspired_by": "Taíno and Kalinago (Carib) islanders",
-      "origins": "The Taruay live on the islands and river mouths of the south and paddle between them in canoes that hold eighty people. The islands the Company and New Armance planted with sugar were Taruay islands. Those who survived the first years moved to the steep ones, where ships cannot anchor, and they remember every beach.",
+      "origins": "The Taruay live on the islands and river mouths of the south and paddle between them in canoes that hold eighty people. The islands the Company and New Armance planted with sugar were Taruay islands. Those who survived the first years moved to the steep ones, where ships cannot anchor, and they remember every beach. On two of those islands they now share a free state with escaped Mavundi soldiers.",
       "character": "They divide the world into guests and raiders, and allow a ship until sunset to show which it is. Men and women keep different words for many things and use this to be rude in company. Storms have names and family histories.",
       "reasons": "Red seed paint keeps off insects, sun and bad luck, in that order. Shell collars come from deep water and prove the wearer can hold their breath. Cloth is teal like the shallows, plain because salt eats any stitching, and little of it is needed."
     },
@@ -210,7 +210,7 @@
       "varies": {"height": "456", "build": "cf", "mark": "ac", "skin": "789", "hair": "6777", "face": "ab", "eyes": "ac", "nose": "b"},
       "prizes": {"hair": "7", "mark": "c"},
       "inspired_by": "Nothing direct, though golden hair on dark skin does occur in Melanesia",
-      "origins": "The Pelao have no land and do not want any. They live on rafts the size of villages, lashed together by the hundred, which ride the eastern ocean's great circle current and pass the same coasts every nine years. Some families stay behind at each landfall and are collected on the next round. Their skin is dark, their hair is golden, and they have never said where the first raft was built, because they consider the question answered: at sea.",
+      "origins": "The Pelao have no land and do not want any. They live on rafts the size of villages, lashed together by the hundred, which ride the eastern ocean's great circle current and pass the same coasts every nine years. Some families stay behind at each landfall and are collected on the next round. Most wait at Aolape, a drowned crater where the rafts are mended. Their skin is dark, their hair is golden, and they have never said where the first raft was built, because they consider the question answered: at sea.",
       "character": "A Pelao town votes on which way to steer, and those who lose the vote may untie themselves. They keep no locks and no grudges, since there is nowhere to go. Shore people are pitied gently for having to stay where they are when the weather changes.",
       "reasons": "Amber cloth is old sail dyed with bark, which also stops it rotting. The chin and cheeks are inked with the stars each person has steered by. A bead goes into the hair for every landfall, and the zigzag is the wake of a raft that nobody admits was off course."
     },
@@ -296,7 +296,7 @@
       "varies": {"height": "345", "build": "bc", "mark": "ad", "skin": "678", "hair": "0012", "face": "ab", "eyes": "ac", "nose": "abb"},
       "prizes": {"ornament": "b", "eyes": "c"},
       "inspired_by": "Invented, from shipwreck towns and ship's articles",
-      "origins": "The Orlokin descend from Tirrume crews who crossed the eastern ocean to trade and were stranded when their ships rotted at anchor. They married into Sahvari families and pulled the hulls ashore for timber. Every town is still run as a ship. It has a captain, a mate who keeps the stores, and articles that everyone signs at sixteen. The last ship able to make the return voyage sank about two hundred years ago.",
+      "origins": "The Orlokin descend from Tirrume crews who crossed the eastern ocean to trade and were stranded when their ships rotted at anchor. They married into Sahvari families and pulled the hulls ashore for timber. Every town is still run as a ship. The largest of them, Golker, has grown into a state. It has a captain, a mate who keeps the stores, and articles that everyone signs at sixteen. The last ship able to make the return voyage sank about two hundred years ago.",
       "character": "They keep watches through the night in towns that have not moved for centuries. Mutiny is legal if it is announced at noon and wins the vote, and the old captain is given a boat. They are orderly, superstitious and always slightly packed.",
       "reasons": "Short coats leave the knees free for ladders. Gold earrings pay for a burial wherever the body is found, an old sailors' habit that the Sahvari shared. The orange comes from Sahvari dye and faded sailcloth, and nobody remembers which came first."},
     "ombarel": {"name": "Ombarel", "name_start": "Omba", "name_end": "rel", "favourite": "refined_sugar", "family": "fig_forest", "color": "#3f8a3a", "genes": "60aabHbcbd3bbxLB",

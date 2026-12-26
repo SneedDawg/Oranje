@@ -301,6 +301,12 @@
     "tuvanar": {"name": "Sanaur", "region": "the_far_ice"},
     "veldurhavn": {"name": "Guksir", "region": "velduria"},
     "khalikut": {"name": "Tarven", "region": "velduria"},
-    "veltei": {"name": "Ulydor", "region": "velduria"}
+    "veltei": {"name": "Ulydor", "region": "velduria"},
+    "strathorne": {"name": "Strathorne", "region": "the_halfway_isles"},
+    "glenmarrow": {"name": "Glenmarrow", "region": "the_halfway_isles"},
+    "loomhead": {"name": "Loomhead", "region": "the_halfway_isles"},
+    "aolape": {"name": "Aolape", "region": "the_drift_isles"},
+    "tepalo": {"name": "Tepalo", "region": "the_drift_isles"},
+    "perao": {"name": "Perao", "region": "the_drift_isles"}
   }
 }
