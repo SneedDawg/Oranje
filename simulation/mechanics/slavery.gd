@@ -257,7 +257,7 @@ static func earns(state: GameState, province: Province, job: String) -> float:
 	var entry: Dictionary = state.jobs[job]
 	if not WorkMechanic.is_open(state, state.countries[province.owner], entry) or not WorkMechanic.suits(entry, province):
 		return 0.0
-	return WorkMechanic.made_by(state.countries[province.owner], entry) * (province.fertility * WaysMechanic.soil(state, province) * EstateBuildingMechanic.milled(state, province) if entry.makes == "grain" else 1.0) * MarketMechanic.price_for_makers(state, province, entry.makes) * entry.gang_work
+	return WorkMechanic.made_by(state.countries[province.owner], entry) * (province.fertility * WaysMechanic.soil(state, province) * EstateBuildingMechanic.milled(state, province) if entry.makes == "grain" else 1.0) * MarketMechanic.price_for_makers(state, province, entry.makes) * entry.gang_work * (1.0 - MintMechanic.fifth(state, province, job))
 
 
 static func settle_estates(state: GameState, country: Country) -> void:

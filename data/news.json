@@ -27,6 +27,7 @@
 		"estate_building": {"name": "The first manor and the first grain mill", "title": "The estates build", "setting": "show", "important": true, "color": "c9a86a"},
 		"food": {"name": "Areas running out of food", "title": "Food runs short", "setting": "pause", "important": true, "color": "e07a5f"},
     "market": {"name": "Your provinces changing markets", "title": "A market", "setting": "show", "important": true, "color": "c9a86a"},
+		"gold": {"name": "Gold strikes", "title": "Gold!", "setting": "show", "important": true, "color": "e0b050"},
 		"land": {"name": "New fields", "title": "New fields", "setting": "list", "important": true, "color": "9cb86a"},
 		"ultimatum": {"name": "Ultimatums and broken promises", "title": "An ultimatum", "setting": "pause", "important": true, "color": "e07a5f"},
 		"war": {"name": "Your wars", "title": "War!", "setting": "pause", "important": true, "color": "e07a5f"},

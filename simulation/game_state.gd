@@ -50,6 +50,7 @@ var revolts := {}     ## province id -> Revolt
 var records := {}        ## What the ledger shows of earlier months and years. See RecordsMechanic.
 var public_works := {}   ## From data/public_works.json.
 var roads := {}          ## "province+province" -> {from, to, level, neglect}. Use Travel.road_level and PublicWorksMechanic.set_road.
+var mint_rules := {}         ## From data/mint.json.
 var debt_rules := {}         ## From data/debt.json.
 var banks := {}              ## Country -> its bank. See DebtMechanic.
 var pattern_rules := {}  ## From data/patterns.json. See EquipmentMechanic and MilitiaMechanic.
@@ -173,6 +174,8 @@ func give_province(province: Province, country: String) -> void:
 		province.control = 0.0
 		province.public_work = {}
 		province.has_seat = false
+		province.trade_works.erase("mint")   ## Whoever loses the capital loses the mint.
+		province.trade_neglect.erase("mint")
 		province.no_slavery = false   ## A new ruler starts without the old one's orders.
 		for pop in province.pops:
 			pop.governs = false

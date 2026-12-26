@@ -927,7 +927,7 @@ static func can_build(state: GameState, province: Province, job: String) -> bool
 	## cleared, not built: see clear_land.
 	if state.jobs[job].get("field", false):
 		return false
-	if state.jobs[job].has("deepens") or province.owner == "" or not WorkMechanic.is_open(state, state.countries[province.owner], state.jobs[job]):
+	if state.jobs[job].get("fixed", false) or state.jobs[job].has("deepens") or province.owner == "" or not WorkMechanic.is_open(state, state.countries[province.owner], state.jobs[job]):
 		return false
 	if state.jobs[job].get("field_limit", false):
 		var begun := province.construction.filter(func(project: Dictionary) -> bool: return project.job == job).size()
@@ -974,6 +974,14 @@ static func build_trade_work(state: GameState, country: String, province: String
 	if not state.market_rules.works.has(kind):
 		return "There is no such building."
 	return _begin_work(state, country, province, kind)
+
+
+static func coin_silver(state: GameState, country: String, on: bool) -> String:
+	## Whether the mint coins the state's share of the silver, or sells it raw at the market.
+	if not MintMechanic.has_mint(state, state.countries[country]):
+		return "You have no mint."
+	state.countries[country].coins_silver = on
+	return ""
 
 
 static func add_contract(state: GameState, country: String, good: String, from: String) -> String:
@@ -1160,23 +1168,15 @@ static func claim_land(state: GameState, country: String, province: String, term
 	return problem
 
 
-static func gift_price(state: GameState, province: Province) -> float:
-	return RevoltMechanic.people_in(ClaimMechanic.inhabitants(province)) * state.claims_rules.welcome.gift_coins_per_person
-
-
-static func give_gifts(state: GameState, country: String) -> String:
-	## Makes the people of the land being claimed more welcoming.
+static func give_gifts(state: GameState, country: String, kind := "gift") -> String:
+	## Orders jewelry for the people of the land being claimed. kind: gift, or amends for squatters and broken treaties.
 	if not state.claims.has(country):
 		return "You are not claiming any land."
 	var claim: Dictionary = state.claims[country]
-	if claim.gifts >= state.claims_rules.welcome.most_gifts:
-		return "More gifts would not change their minds."
-	var price := gift_price(state, state.provinces[claim.province])
-	if state.countries[country].treasury < price:
-		return "You need %d coins." % ceili(price)
-	state.countries[country].note_money("Claims", -price)
-	claim.gifts += 1
-	return ""
+	var problem := ClaimGiftMechanic.problem(state, state.countries[country], claim, kind)
+	if problem == "":
+		ClaimGiftMechanic.place_order(state, state.countries[country], claim, kind)
+	return problem
 
 
 static func abandon_claim(state: GameState, country: String) -> String:
@@ -1659,6 +1659,20 @@ static func send_gift(state: GameState, country: String, other: String) -> Strin
 	state.countries[other].note_money("Gifts from nations", amount)
 	DiplomacyMechanic.remember(state, other, country, "Gifts", state.diplomacy_rules.standing.gift, state.diplomacy_rules.standing.gifts_most)
 	state.log_event(other, "%s sent us a gift of %d coins." % [state.countries[country].name, int(amount)], "diplomacy")
+	return ""
+
+
+static func send_jewelry(state: GameState, country: String, other: String) -> String:
+	## A gift for a native nation, bought at the home market. It counts for more than coins.
+	var problem := DiplomacyMechanic.jewelry_problem(state, country, other)
+	if problem != "":
+		return problem
+	var giver: Country = state.countries[country]
+	var market := state.home_market(giver)
+	var amount: float = state.diplomacy_rules.actions.jewelry
+	giver.note_money("Gifts", -market.take("jewelry", amount, country) * market.prices.jewelry)
+	DiplomacyMechanic.remember(state, other, country, "Gifts", state.diplomacy_rules.standing.jewelry, state.diplomacy_rules.standing.gifts_most)
+	state.log_event(other, "%s sent us %d pieces of jewelry." % [giver.name, int(amount)], "diplomacy")
 	return ""
 
 

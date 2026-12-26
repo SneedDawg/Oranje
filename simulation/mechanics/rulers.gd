@@ -36,6 +36,7 @@ static func run_country(state: GameState, id: String) -> void:
 	if month % 12 == 10:
 		ClientMechanic.rule(state, country, ruler)
 	DebtMechanic.rule(state, country, ruler)
+	MintMechanic.rule(state, country)
 	WorksOwnerMechanic.rule(state, country)
 	ClaimRulerMechanic.run(state, country, ruler, month % 12 == 3)
 	DiplomacyRulerMechanic.run(state, country, month % 12 == 5)
@@ -382,6 +383,8 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 		if not province.public_work.is_empty() and not province.public_work.get("relay", false):   ## Relaying goes on beside other works.
 			return
 	var at_hand: float = country.treasury - monthly_costs(country) * state.food_rules.stores.state_keeps_months - country.center_fund
+	if MintMechanic.rule_building(state, country, at_hand):
+		return
 	if _build_granary(state, country, at_hand, 1):   ## The first granary of an area does not wait until they have saved all they like.
 		return
 	var spare: float = country.treasury - monthly_costs(country) * ruler.saves - country.center_fund

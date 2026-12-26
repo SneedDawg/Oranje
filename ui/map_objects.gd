@@ -52,7 +52,7 @@ func update() -> void:
 		if not _places.has(province.id):
 			continue
 		var home := _home_of(province)
-		var look := [home, _houses(province), _plots(province), roundi(province.land.trees * 20.0), province.harbour, province.granary, province.owner != "", province.has_seat, roads.get(province.id, []), _is_capital(province)]
+		var look := [home, province.known_for.has("gold"), _houses(province), _plots(province), roundi(province.land.trees * 20.0), province.harbour, province.granary, province.owner != "", province.has_seat, roads.get(province.id, []), _is_capital(province)]
 		if _known.get(province.id) != look:
 			_known[province.id] = look
 			_place(province, home, roads.get(province.id, []), changed)
@@ -153,6 +153,9 @@ func _place(province: Province, home: String, roads: Array, changed: Dictionary)
 					put.call("fort", site[1], site[2])
 			_:
 				put.call(WORKS[site[0]], site[1], site[2])
+	if province.known_for.has("gold"):   ## It may be found long after the places were worked out.
+		var spot: Array = [place.peaks[-1][0], place.peaks[-1][1] + 5.0] if not place.peaks.is_empty() else [place.town[0] + 9.0, place.town[1] - 6.0]
+		put.call("silver", spot[0], spot[1])
 	for peak: Array in place.peaks:
 		put.call("mountain" if peak[2] == 1 else "crag", peak[0], peak[1])
 

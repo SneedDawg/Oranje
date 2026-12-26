@@ -104,7 +104,7 @@ static func made_by(country: Country, entry: Dictionary) -> float:
 static func pay_here(state: GameState, province: Province, offer: Dictionary) -> Dictionary:
 	## Job -> the same as pay_for, for every job at once.
 	var result := {}
-	var kept := 1.0 - OwnersMechanic.rent_share(state, province)
+	var rent := OwnersMechanic.rent_share(state, province)
 	for job: String in state.jobs:
 		var entry: Dictionary = state.jobs[job]
 		if entry.building == "state":
@@ -118,7 +118,7 @@ static func pay_here(state: GameState, province: Province, offer: Dictionary) ->
 			if entry.building == "works":
 				result[job] = 0.0 if MethodMechanic.is_barred(state, province, job) else MethodMechanic.worker_gets(state, province, job, pay) + offer.home[job]
 			else:
-				result[job] = (pay * kept if entry.building == "land" else pay) * WaterMechanic.output(state, province, job) + offer.home[job]
+				result[job] = (pay * MintMechanic.workers_keep(state, province, job, rent) if entry.building == "land" else pay) * WaterMechanic.output(state, province, job) + offer.home[job]
 	return result
 
 
@@ -171,7 +171,7 @@ static func pay_for(state: GameState, province: Province, job: String, price_fac
 		return 0.0
 	var pay: float = before_method(state, province, job, price_factor) * market.input_supply.get(job, 1.0)
 	if entry.building == "land":
-		pay *= 1.0 - OwnersMechanic.rent_share(state, province)
+		pay *= MintMechanic.workers_keep(state, province, job, OwnersMechanic.rent_share(state, province))
 	elif entry.building == "works":
 		pay = MethodMechanic.worker_gets(state, province, job, pay)
 	return pay + market.cost_of(state.classes[entry["class"]].get("home_goods", {}))
@@ -508,6 +508,8 @@ static func _produce(state: GameState, market: Market, shares: Dictionary) -> vo
 				var each := made_by(state.countries[province.owner], entry)
 				if entry.makes in ["timber", HeatingMechanic.GOOD] and entry.building == "land":
 					province.cut[entry.makes] = province.cut.get(entry.makes, 0.0) + each * workers[province] * running
+				if entry.makes in MintMechanic.METALS:
+					MintMechanic.dig(state, market, province, job, each * workers[province] * running)
 				var pay: float = maxf(0.0, each * price - inputs - province.haul * (each * made_bulk + inputs_bulk) + NearbyMechanic.saving(state, province, entry.uses)) * running
 				market.note_seller(province.owner, each * price * workers[province] * running)
 				if inputs > 0.0:
@@ -556,15 +558,20 @@ static func _share_out(state: GameState, province: Province, job: String, money:
 	if money <= 0.0 or workers <= 0.0:
 		return
 	## Free workers pay rent to whoever owns the land. What enslaved people earn goes whole to their owner later.
+	## The state's share of silver and gold comes out of the rent first.
 	var rent_share := 0.0
+	var fifth := 0.0
 	if state.jobs[job].building == "land":
 		rent_share = OwnersMechanic.rent_share(state, province)
+		fifth = MintMechanic.fifth(state, province, job)
 		province.land.earned += money
 	for pop: Pop in hands:
 		var earned: float = money / workers * shares[pop]
 		if not SlaveryMechanic.is_owned(state, pop):
-			province.rent_due += earned * rent_share * pop.size
-			earned *= 1.0 - rent_share
+			province.rent_due += earned * maxf(0.0, rent_share - fifth) * pop.size
+			earned *= 1.0 - maxf(rent_share, fifth)
+		else:
+			earned *= 1.0 - fifth
 		pop.income += earned
 
 

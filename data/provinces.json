@@ -2425,9 +2425,9 @@
     },
     "tydor": {
       "name": "Tydor", "number": 64, "km2": 60602, "area": "tydor", "ground": "mountains", "owner": "", "center": [869, 1271],
-      "description": "Mountains", "worth": "Poor", "known_for": [], "fertility": 0.91,
+      "description": "Mountains", "worth": "Good", "known_for": ["gold"], "fertility": 0.91,
       "neighbours": ["daath", "sarikar", "belveath", "belshalun", "nerira", "marovane", "jamira", "nidor", "sashalun"],
-      "slots": {"grain_farm": 17},
+      "slots": {"grain_farm": 17, "gold_mine": 2},
       "pops": [{"culture": "veshari", "farmers": 5}]
     },
     "daath": {
@@ -2460,9 +2460,9 @@
     },
     "keska": {
       "name": "Keska", "number": 67, "km2": 40162, "area": "keska", "ground": "mountains", "owner": "", "center": [889, 871],
-      "description": "Mountains", "worth": "Poor", "known_for": ["coal"], "fertility": 0.79,
+      "description": "Mountains", "worth": "Good", "known_for": ["gold", "coal"], "fertility": 0.79,
       "neighbours": ["keminoke", "pataquon", "chomiwin", "ojushanoke", "kisett", "shanee"],
-      "slots": {"grain_farm": 3, "coal_mine": 1},
+      "slots": {"grain_farm": 3, "coal_mine": 1, "gold_mine": 2},
       "pops": []
     },
     "kisett": {
@@ -2957,9 +2957,9 @@
     },
     "tyrador": {
       "name": "Tyrador", "number": 97, "km2": 66612, "area": "tyrador", "ground": "mountains", "owner": "", "center": [990, 1504],
-      "description": "Mountains", "worth": "Poor", "known_for": ["fish"], "fertility": 0.75,
+      "description": "Mountains", "worth": "Good", "known_for": ["gold", "fish"], "fertility": 0.75,
       "neighbours": ["rashasari", "vedor", "vemivel", "damiath", "vedevel", "sudevane"],
-      "slots": {"fishery": 4, "grain_farm": 7},
+      "slots": {"fishery": 4, "grain_farm": 7, "gold_mine": 2},
       "pops": [{"culture": "veshari", "farmers": 2}]
     },
     "acamel": {
@@ -3650,9 +3650,9 @@
     },
     "xolotan": {
       "name": "Xolotan", "number": 143, "km2": 49980, "area": "xolotan", "ground": "mountains", "owner": "", "center": [1690, 936],
-      "description": "Mountains", "worth": "Poor", "known_for": [], "fertility": 0.62,
+      "description": "Mountains", "worth": "Good", "known_for": ["gold"], "fertility": 0.62,
       "neighbours": ["ixpepan", "mazahuac", "huetlan", "tzimazin", "radesari", "quemel"],
-      "slots": {"grain_farm": 1},
+      "slots": {"grain_farm": 1, "gold_mine": 1},
       "pops": [{"culture": "ummari", "farmers": 1}]
     },
     "radesari": {
@@ -3685,9 +3685,9 @@
     },
     "yarapampa": {
       "name": "Yarapampa", "number": 148, "km2": 43780, "area": "yarapampa", "ground": "jungle", "owner": "", "center": [1652, 1481],
-      "description": "Jungle", "worth": "Fair", "known_for": ["fish"], "fertility": 0.95,
+      "description": "Jungle", "worth": "Good", "known_for": ["gold", "fish"], "fertility": 0.95,
       "neighbours": ["huallahua", "pipasuyo", "quipahua"],
-      "slots": {"fishery": 4, "grain_farm": 19, "forest": 2},
+      "slots": {"fishery": 4, "grain_farm": 19, "forest": 2, "gold_mine": 2},
       "pops": [{"culture": "nahuri", "farmers": 6}]
     },
     "pacalli": {
@@ -3748,9 +3748,9 @@
     },
     "tanska": {
       "name": "Tanska", "number": 546, "km2": 31719, "area": "tankaquon", "ground": "mountains", "owner": "", "center": [985, 765],
-      "description": "Mountains", "worth": "Fair", "known_for": [], "fertility": 0.93,
+      "description": "Mountains", "worth": "Good", "known_for": ["gold"], "fertility": 0.93,
       "neighbours": ["tankaquon", "nekapee", "wesbek", "nehoya", "maxihuac", "tzipecalli"],
-      "slots": {"grain_farm": 3},
+      "slots": {"grain_farm": 3, "gold_mine": 1},
       "pops": []
     },
     "nehoya": {

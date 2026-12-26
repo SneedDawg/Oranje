@@ -48,7 +48,20 @@ static func _consider(state: GameState, country: Country, ruler: Dictionary) -> 
 			most = score
 			best = province
 	if best != null:
-		Commands.claim_land(state, country.id, best.id, taste.terms, taste.how)
+		Commands.claim_land(state, country.id, best.id, _terms_for(state, country, best, taste), taste.how)
+
+
+static func _terms_for(state: GameState, country: Country, province: Province, taste: Dictionary) -> String:
+	## Those who would sign a treaty buy the land where they can easily pay for it and the people are as willing.
+	if taste.terms != "treaty":
+		return taste.terms
+	var spare: float = country.treasury - state.claims_rules.rulers.spare_coins - RulerMechanic.monthly_costs(country) * 3.0
+	if ClaimGiftMechanic.price_of(state, country, province, "land") * 2.0 > spare \
+			or ClaimGiftMechanic.size_of(state, province, "land") > ClaimGiftMechanic.in_stock(state, country) * 4.0:
+		return "treaty"
+	var gifts := int(state.claims_rules.welcome.most_gifts)
+	var said := func(terms: String) -> String: return ClaimMechanic.answer(state, ClaimMechanic.welcome(ClaimMechanic.welcome_reasons(state, country, province, terms, taste.how, gifts)))
+	return "purchase" if said.call("purchase") == said.call("treaty") else "treaty"
 
 
 static func _wants_coal(state: GameState, country: Country) -> bool:
@@ -68,11 +81,12 @@ static func _work_on(state: GameState, country: Country, claim: Dictionary) -> v
 		Commands.abandon_claim(state, country.id)
 		return
 	var province: Province = state.provinces[claim.province]
-	if claim.progress > 0.5 and claim.gifts < rules.welcome.most_gifts:
+	if claim.progress > 0.5 and claim.gifts < rules.welcome.most_gifts and claim.get("orders", []).is_empty():
 		var points := ClaimMechanic.welcome(ClaimMechanic.welcome_reasons(state, country, province, claim.terms, claim.how, claim.gifts))
 		var now := ClaimMechanic.answer(state, points)
 		if now != "willing" and ClaimMechanic.answer(state, points + rules.welcome.gift * (rules.welcome.most_gifts - claim.gifts)) != now:
-			Commands.give_gifts(state, country.id)
+			if ClaimGiftMechanic.resented(state, country, province) < 10.0 or Commands.give_gifts(state, country.id, "amends") != "":
+				Commands.give_gifts(state, country.id)
 	if claim.how == "soldiers":
 		_send_soldiers(state, country, claim)
 
