@@ -25,7 +25,7 @@
 		"cloth_works": {"machines": "cloth_machines", "output": {"cotton_works": 3.0}},
 		"bar_iron_works": {"machines": "iron_machines"},
 		"steelworks": {"starts": "machines"},
-		"tool_works": {"machines": "tool_works"},
+		"tool_works": {"machines": "tool_machines"},
 		"clothing_works": {"machines": "clothing_works"},
 		"arsenal": {"machines": "arsenal_machines"},
 		"cannon_foundry": {"machines": "iron_machines"},
