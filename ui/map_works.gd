@@ -86,6 +86,8 @@ static func _kind_of_public(project: Dictionary) -> String:
 func _kind_of_building(building: Dictionary) -> String:
 	if building.job == "clearing":
 		return "clearing"
+	if building.job in EstateBuildingMechanic.KINDS:
+		return "build"
 	var job: Dictionary = state.jobs[building.job]
 	if job.makes in FIELDS:
 		return "clearing"
@@ -97,6 +99,8 @@ func _kind_of_building(building: Dictionary) -> String:
 func _days_of(building: Dictionary) -> float:
 	if building.job == "clearing":
 		return state.land_rules.works.estate_days
+	if building.job in EstateBuildingMechanic.KINDS:
+		return EstateBuildingMechanic.days(state, building.job)
 	if building.has("method"):
 		return MethodMechanic.about(state, building.method).days
 	return BuildingMechanic.days(state, building.job)

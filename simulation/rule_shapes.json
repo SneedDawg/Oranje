@@ -484,6 +484,33 @@
 			},
 			"rival_loses": "number"
 		},
+		"buildings": {
+			"manor": {
+				"name": "any_text",
+				"days": "number",
+				"least_land": "number",
+				"new_home_land": "number",
+				"settlers": "number",
+				"loyal_from": "number",
+				"park_militancy": "number",
+				"levels": "list"
+			},
+			"mill": {
+				"name": "any_text",
+				"days": "number",
+				"price": "number",
+				"windmill_price": "number",
+				"grain": "number",
+				"tolls": {
+					"gentry": "number",
+					"merchants": "number",
+					"farmers": "number"
+				},
+				"toll_with_rights": "number",
+				"pays_back_years": "number",
+				"farmers_from": "number"
+			}
+		},
 		"effect_words": {
 			"control": "any_text",
 			"trade": "any_text",

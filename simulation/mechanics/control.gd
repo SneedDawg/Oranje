@@ -24,8 +24,8 @@ static func settle(state: GameState) -> void:
 			province.control = province.control_target
 
 
-static func targets_of(state: GameState, country: Country, extra_seat := "") -> Dictionary:
-	## Province id -> the control it is heading for. extra_seat asks "what if a governor sat here?"
+static func targets_of(state: GameState, country: Country, extra_seat := "", without_manor := "") -> Dictionary:
+	## Province id -> the control it is heading for. extra_seat asks "what if a governor sat here?", and without_manor "what if no manor stood there?"
 	var targets := {}
 	for province in country.provinces:
 		targets[province.id] = float(state.public_works.control.lowest)
@@ -50,6 +50,7 @@ static func targets_of(state: GameState, country: Country, extra_seat := "") -> 
 			targets[province.id] = maxf(targets[province.id] + CharterMechanic.control(state, province), state.public_works.control.lowest)
 	for province in country.provinces:
 		targets[province.id] = minf(1.0, targets[province.id] + FaithMechanic.control_bonus(state, country, province))
+	EstateBuildingMechanic.hold(state, country, targets, without_manor)
 	StateWorksMechanic.hold(state, country, targets)
 	for province in country.provinces:
 		targets[province.id] = minf(targets[province.id], RebellionMechanic.most_control(state, province))

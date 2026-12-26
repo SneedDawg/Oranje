@@ -69,7 +69,7 @@ static func per_share(state: GameState, province: Province) -> float:
 static func room(state: GameState, province: Province) -> float:
 	## Farmers its fields can keep busy, whatever they grow. The farms of the state are closed to them.
 	var land := province.land
-	return maxf(0.0, per_share(state, province) * (land.fields + land.improved * state.land_rules.fields.improved_adds \
+	return maxf(0.0, per_share(state, province) * (1.0 - EstateBuildingMechanic.park(state, province)) * (land.fields + land.improved * state.land_rules.fields.improved_adds \
 		+ minf(land.intensive, land.improved) * state.land_rules.costly.intensive_adds) - StateFarmMechanic.places(state, province))
 
 
@@ -242,7 +242,8 @@ static func _clear(state: GameState, country: Country, province: Province, hands
 	var spare_hands := months * (1.0 - full * full)
 	add_fields(state, country, province, spare_hands * rules.rate_yearly * _ease(state, province) * law.get("clearing", 1.0) * country.effect("clearing"))
 	var by_owners: float = province.owners.get("farmers", 0.0) + province.owners.get("kept", 0.0)
-	var keen: float = lerpf(rules.landlord_improves, 1.0, by_owners) * law.get("improving", 1.0)
+	var keen: float = lerpf(rules.landlord_improves, 1.0, by_owners) + EstateBuildingMechanic.improves(state, province)
+	keen *= law.get("improving", 1.0)
 	improve(state, province, months * full * full * rules.improve_yearly * keen)
 	_plant_gardens(state, province, months * full * full * rules.improve_yearly)
 

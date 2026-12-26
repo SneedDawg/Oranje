@@ -5,7 +5,7 @@
  "power_help": "An estate weighs its numbers times wealth times awareness, and privilege_weight times that for each privilege. Its land adds more: see owners in land.json. The state weighs state_control of all the estates together, times control and paid officials, and state_soldiers for each soldier's worth.",
  "deals_help": "full_reach_at: power at which an estate can help or harm at full strength. helps_above, harms_below and full_within: the satisfaction where that starts, and how much further to full strength. ultimatum_: how unsatisfied and strong an estate must be, and the chance each month. furious_months: how long a refused ultimatum or broken promise is punished. can_refuse_above: an estate with more power than this cannot be made to give up a privilege. dues, purse_: what members pay into a common purse and what its upkeep costs. bargain_share: share of the purse paid for a promise. What estates lend is in debt.json. rulers_give_monthly: chance that a computer ruler buys off an angry estate.",
  "effects_help": "gifts apply above helps_above and threats below harms_below, both growing with power. A privilege applies in full. Effects are added to 1. effect_words are how the Estates tab names them.",
- "projects_help": "What an estate pays for from its own purse, tried in this order: farm (clearing land for itself), method (a better working method for a trade in its town, see methods.json), works, abroad (a method or works in another nation, if its works law allows it), road or bread for the hungry. It builds where its own members live. first_ and next_project_months: how long it waits between two.",
+ "projects_help": "What an estate pays for from its own purse, tried in this order: short_fields (clearing land where farmers have none), mill and manor (see buildings), farm (clearing land for itself), method (a better working method for a trade in its town, see methods.json), works, abroad (a method or works in another nation, if its works law allows it), road or bread for the hungry. It builds where its own members live. first_ and next_project_months: how long it waits between two.",
  "rules": {
   "exists_at": 50,
   "tax_neutral": 0.1,
@@ -92,6 +92,22 @@
    "road_stopped": -14
   },
   "rival_loses": 0.5
+ },
+ "buildings_help": "What estates build for themselves. manor: only the gentry, one in a province, three levels. control: points of control it adds while their satisfaction is loyal_from or more, and takes away while it is less. improves: how much faster they improve their own land. park: share of the fields it takes, which costs park_militancy among farmers. least_land: share of the land they must own where they live. new_home_land: the same where none of them live. Then settlers of them move there. names: what a people, or a family of peoples, calls it. mill: built by the estate with the most land there. grain: how much more each grain farmer grows. tolls: share of the worth of the grain people eat that each owner takes, and toll_with_rights for gentry with Milling rights. windmill_price: where no river runs. It must repay its price within pays_back_years. Farmers build where farmers_from people live.",
+ "buildings": {
+  "manor": {
+   "name": "Manor house", "days": 540, "least_land": 0.4, "new_home_land": 0.5, "settlers": 50, "loyal_from": 40, "park_militancy": 0.5,
+   "levels": [
+    {"price": 1500, "control": 0.03, "improves": 0.25},
+    {"price": 3000, "control": 0.06, "improves": 0.5},
+    {"price": 6000, "control": 0.09, "improves": 1.0, "park": 0.03}
+   ],
+   "names": {"armance": "Seigneury", "sunward": "Hacienda", "skerry": "Odal hall", "new_world": "Lineage house", "salt_shore": "Great house", "clay_towns": "Walled house", "far_coast": "Chief's compound", "sunrise": "Lord's hall", "outer_sea": "Terrace house"}
+  },
+  "mill": {
+   "name": "Grain mill", "days": 270, "price": 2000, "windmill_price": 3000, "grain": 0.05,
+   "tolls": {"gentry": 0.05, "merchants": 0.05, "farmers": 0.02}, "toll_with_rights": 0.08, "pays_back_years": 12, "farmers_from": 500
+  }
  },
  "effect_words": {
   "control": "Control everywhere",
@@ -195,9 +211,22 @@
    },
    "lends": true,
    "projects": [
+    "short_fields",
+    "mill",
+    "manor",
     "farm"
    ],
    "privileges": {
+    "milling_rights": {
+     "name": "Milling rights",
+     "milling": true,
+     "rivals": [
+      "farmers",
+      "merchants"
+     ],
+     "effects": {},
+     "description": "Only the gentry may build grain mills. The toll at their mills rises by 60%. 5% → 8%."
+    },
     "large_grants": {
      "name": "Large grants",
      "law": "grants",
@@ -300,6 +329,7 @@
    "lends": true,
    "projects": [
     "method",
+    "mill",
     "trade",
     "works",
     "abroad",
@@ -444,6 +474,8 @@
     }
    },
    "projects": [
+    "short_fields",
+    "mill",
     "farm"
    ],
    "privileges": {

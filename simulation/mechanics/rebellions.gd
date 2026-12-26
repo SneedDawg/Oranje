@@ -38,7 +38,8 @@ static func hold(state: GameState, province: Province) -> void:
 	country.note_money("Lost to rebels", -minf(maxf(country.treasury, 0.0), RevoltMechanic.people_behind(state, province) * state.rules.revolts.coins_per_rebel))
 	var party := party_of(state, province)
 	var before := _join(state, party)
-	RevoltMechanic._tell(state, province, "Rebels hold %s. The state gets no taxes and no soldiers from it.%s" % [province.name,
+	var burned := EstateBuildingMechanic.burn(state, province, RevoltMechanic.rebels_in(state, province))
+	RevoltMechanic._tell(state, province, "Rebels hold %s. The state gets no taxes and no soldiers from it.%s%s" % [province.name, burned,
 		" If they hold on for %d months, %s." % [months_left(state, party), prize_text(state, country, party, "local")] if party.scale == "local" else ""], "rising")
 	_announce(state, country, party, before)
 

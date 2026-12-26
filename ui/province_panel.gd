@@ -66,6 +66,7 @@ var _pages := {}      ## Name -> the page of this tab.
 var _page_buttons := HBoxContainer.new()
 var _page := "People"
 var _works := WorksBox.new()
+var _estate_buildings := EstateBuildingsBox.new()
 var _job_rows := {}   ## job id -> {places, pay, build}. Works are in _works.
 
 
@@ -158,6 +159,7 @@ func _init() -> void:
 	_pages.Buildings.add_child(_hands)
 	_works.order.connect(func(action: Callable) -> void: order.emit(action))
 	_pages.Buildings.add_child(_works)
+	_pages.Buildings.add_child(_estate_buildings)
 	_pages.Buildings.add_child(Style.heading("Land and other work"))
 	_jobs.columns = 4
 	Style.ledger(_jobs)
@@ -246,6 +248,9 @@ func _show_page() -> void:
 		_state_works.state = state
 		_state_works.province_id = province_id
 		_state_works.refresh()
+		_estate_buildings.state = state
+		_estate_buildings.province_id = province_id
+		_estate_buildings.refresh()
 
 
 func show_province(id: String) -> void:
@@ -293,6 +298,9 @@ func refresh() -> void:
 	for project in province.construction:
 		if project.job == "clearing":
 			_summary.text += "\nThe %s are clearing land for %d farmers, %d days left." % [EstateMechanic.name_of(state, project.estate), roundi(project.places), project.days_left]
+			continue
+		if project.job in EstateBuildingMechanic.KINDS:
+			_summary.text += "\nBuilding: %s, %d days left. The %s pay for it." % [EstateBuildingMechanic.title_of(state, state.countries[province.owner], project.job, province.manor + 1), project.days_left, EstateMechanic.name_of(state, project.estate)]
 			continue
 		var what: String = MethodMechanic.building_name(state, project.job)
 		if project.has("method"):
