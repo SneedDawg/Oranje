@@ -48,6 +48,11 @@
 		"zegwa": {"faith": "cave_church"},
 		"samber": {"faith": "island_spirits"},
 		"upper_storehouses": {"faith": "high_places"},
-		"quinta_marca": {"faith": "old_church"}
+		"quinta_marca": {"faith": "old_church"},
+		"strathorne": {"faith": "reformed"},
+		"weirs": {"faith": "shared_fires"},
+		"moorings": {"faith": "great_circle"},
+		"eleven_days": {"faith": "island_spirits"},
+		"golker": {"faith": "turning_water"}
 	}
 }

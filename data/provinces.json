@@ -1598,15 +1598,15 @@
       "pops": [{"culture": "ikarran", "farmers": 2}]
     },
     "skatic": {
-      "name": "Skatic", "number": 9, "km2": 39061, "area": "skatic", "ground": "pine_forest", "owner": "", "center": [778, 748],
-      "description": "Pine forest", "worth": "Fair", "known_for": ["timber"], "fertility": 1.06,
+      "name": "Skatic", "number": 9, "km2": 39061, "area": "skatic", "ground": "pine_forest", "owner": "weirs", "center": [778, 748],
+      "description": "Winter deer woods, burned open every spring", "worth": "Fair", "known_for": ["timber"], "fertility": 1.06,
       "neighbours": ["otakawah", "onanowah", "pamiwah", "nipkawah", "mogan", "nenoquon", "nepee"],
       "slots": {"grain_farm": 16, "forest": 3},
       "pops": [{"culture": "wennatok", "farmers": 4}, {"culture": "ikarran", "farmers": 1}]
     },
     "pamiwah": {
-      "name": "Pamiwah", "number": 271, "km2": 29412, "area": "skatic", "ground": "pine_forest", "owner": "", "center": [797, 725],
-      "description": "Pine forest", "worth": "Good", "known_for": ["timber"], "fertility": 1.06,
+      "name": "Pamiwah", "number": 271, "km2": 29412, "area": "skatic", "ground": "pine_forest", "owner": "weirs", "center": [797, 725],
+      "description": "Pine ridge shared with Ikarran hunters under an agreement about noise", "worth": "Good", "known_for": ["timber"], "fertility": 1.06,
       "neighbours": ["skatic", "misquanee", "weslagan", "nipkawah", "nelaska"],
       "slots": {"grain_farm": 11, "forest": 3},
       "pops": [{"culture": "ikarran", "farmers": 3}]
@@ -1787,18 +1787,18 @@
       "pops": [{"culture": "wethuan", "farmers": 2}]
     },
     "shaska": {
-      "name": "Shaska", "number": 18, "km2": 24948, "area": "shaska", "ground": "marsh", "owner": "", "center": [720, 829],
-      "description": "Marsh", "worth": "Good", "known_for": ["harbour", "grain", "fish"], "fertility": 1.14,
+      "name": "Shaska", "number": 18, "km2": 24948, "area": "shaska", "ground": "marsh", "owner": "weirs", "center": [720, 829],
+      "description": "The council weir: seven rows of stakes across a tidal river, older than any village", "worth": "Good", "known_for": ["harbour", "grain", "fish"], "fertility": 1.14, "granary": 1,
       "neighbours": ["winkagan", "otanotic", "otashanee", "otawah"],
-      "slots": {"fishery": 4, "grain_farm": 41, "peat_bog": 1},
-      "pops": [{"culture": "wennatok", "farmers": 5}, {"culture": "arrazti", "farmers": 1}]
+      "slots": {"fishery": 5, "grain_farm": 30, "peat_bog": 1, "forest": 1, "cloth_works": 2, "bar_iron_works": 1, "rum_works": 1, "fuel_works": 1},
+      "pops": [{"culture": "wennatok", "farmers": 8, "labourers": 5, "artisans": 3, "merchants": 1, "gentry": 1}, {"culture": "arrazti", "farmers": 1}]
     },
     "otashanee": {
-      "name": "Otashanee", "number": 289, "km2": 29264, "area": "shaska", "ground": "marsh", "owner": "", "center": [743, 813],
-      "description": "Marsh", "worth": "Fair", "known_for": [], "fertility": 1.14,
+      "name": "Otashanee", "number": 289, "km2": 29264, "area": "shaska", "ground": "marsh", "owner": "weirs", "center": [743, 813],
+      "description": "Reed marsh and raised gardens, replanted by three villages that became one", "worth": "Fair", "known_for": [], "fertility": 1.14,
       "neighbours": ["shaska", "winkagan", "nenoke", "mogan", "nenoquon", "otawah"],
       "slots": {"grain_farm": 6, "peat_bog": 2},
-      "pops": [{"culture": "wennatok", "farmers": 1}]
+      "pops": [{"culture": "wennatok", "farmers": 3}]
     },
     "rashasari": {
       "name": "Rashasari", "number": 19, "km2": 62866, "area": "rashasari", "ground": "mountains", "owner": "", "center": [1038, 1545],
@@ -2599,18 +2599,18 @@
       "pops": [{"culture": "veshari", "farmers": 3}]
     },
     "winkagan": {
-      "name": "Winkagan", "number": 73, "km2": 32269, "area": "winkagan", "ground": "marsh", "owner": "", "center": [711, 772],
-      "description": "Marsh", "worth": "Good", "known_for": ["harbour"], "fertility": 1.08,
+      "name": "Winkagan", "number": 73, "km2": 32269, "area": "winkagan", "ground": "marsh", "owner": "weirs", "center": [711, 772],
+      "description": "Oyster shore where the shell for treaty belts is cut", "worth": "Good", "known_for": ["harbour"], "fertility": 1.08,
       "neighbours": ["shaska", "otashanee", "mogan", "nepee"],
-      "slots": {"fishery": 1, "grain_farm": 21, "peat_bog": 2},
-      "pops": [{"culture": "wennatok", "farmers": 6}]
+      "slots": {"fishery": 3, "grain_farm": 21, "peat_bog": 2},
+      "pops": [{"culture": "wennatok", "farmers": 6, "labourers": 2, "artisans": 1}]
     },
     "mogan": {
-      "name": "Mogan", "number": 390, "km2": 41050, "area": "winkagan", "ground": "marsh", "owner": "", "center": [744, 769],
-      "description": "Marsh", "worth": "Fair", "known_for": [], "fertility": 1.08,
+      "name": "Mogan", "number": 390, "km2": 41050, "area": "winkagan", "ground": "marsh", "owner": "weirs", "center": [744, 769],
+      "description": "Eel country, crossed by plank paths that are taken up when strangers come", "worth": "Fair", "known_for": [], "fertility": 1.08,
       "neighbours": ["skatic", "winkagan", "otashanee", "nenoquon", "nepee"],
       "slots": {"grain_farm": 7, "peat_bog": 2},
-      "pops": [{"culture": "wennatok", "farmers": 2}]
+      "pops": [{"culture": "wennatok", "farmers": 3}]
     },
     "urusuyo": {
       "name": "Urusuyo", "number": 74, "km2": 28460, "area": "urusuyo", "ground": "grassland", "owner": "", "center": [1251, 1393],
@@ -2998,18 +2998,18 @@
       "pops": [{"culture": "ombarel", "farmers": 5}, {"culture": "castaran", "farmers": 3}]
     },
     "azahshah": {
-      "name": "Golker", "number": 104, "km2": 34173, "area": "azahshah", "ground": "pine_forest", "owner": "", "center": [1775, 1007],
-      "description": "Pine harbour boiling salt and twisting hemp under town ship's articles", "worth": "Fair", "known_for": ["salt", "fiber"], "fertility": 1.06,
+      "name": "Golker", "number": 104, "km2": 34173, "area": "azahshah", "ground": "pine_forest", "owner": "golker", "center": [1775, 1007],
+      "description": "A town built from its own ship, boiling salt and twisting hemp under signed articles", "worth": "Fair", "known_for": ["harbour", "salt", "fiber"], "fertility": 1.06, "harbour": 1, "granary": 1,
       "neighbours": ["chico", "kelasa", "nimahran", "ixtozin"],
-      "slots": {"fishery": 1, "grain_farm": 22, "forest": 1, "salt_pan": 4, "fiber_field": 3},
-      "pops": [{"culture": "orlokin", "farmers": 6}, {"culture": "tolumen", "farmers": 1}]
+      "slots": {"fishery": 2, "grain_farm": 20, "forest": 2, "salt_pan": 4, "fiber_field": 3, "cloth_works": 2, "rum_works": 1, "fuel_works": 1},
+      "pops": [{"culture": "orlokin", "farmers": 8, "labourers": 5, "artisans": 2, "merchants": 2, "gentry": 1}, {"culture": "tolumen", "farmers": 1}]
     },
     "nimahran": {
-      "name": "Nimahran", "number": 440, "km2": 13056, "area": "azahshah", "ground": "pine_forest", "owner": "", "center": [1737, 1029],
-      "description": "Pine forest", "worth": "Good", "known_for": ["salt"], "fertility": 1.06,
+      "name": "Nimahran", "number": 440, "km2": 13056, "area": "azahshah", "ground": "pine_forest", "owner": "golker", "center": [1737, 1029],
+      "description": "The ship's longboat: a landing and a salt house, still listed as equipment", "worth": "Good", "known_for": ["salt"], "fertility": 1.06,
       "neighbours": ["azahshah", "chico", "dorvan"],
       "slots": {"grain_farm": 5, "forest": 1, "salt_pan": 2, "fiber_field": 1},
-      "pops": [{"culture": "tolumen", "farmers": 2}]
+      "pops": [{"culture": "tolumen", "farmers": 2}, {"culture": "orlokin", "farmers": 1, "labourers": 1}]
     },
     "choshagan": {
       "name": "Peltum", "number": 105, "km2": 24948, "area": "choshagan", "ground": "pine_forest", "owner": "", "center": [1058, 579],
@@ -4258,18 +4258,18 @@
       "pops": []
     },
     "onanowah": {
-      "name": "Onanowah", "number": 181, "km2": 43865, "area": "onanowah", "ground": "pine_forest", "owner": "", "center": [728, 698],
-      "description": "Pine forest", "worth": "Fair", "known_for": ["timber"], "fertility": 0.92,
+      "name": "Onanowah", "number": 181, "km2": 43865, "area": "onanowah", "ground": "pine_forest", "owner": "weirs", "center": [728, 698],
+      "description": "The northern weirs, a day by canoe from the nearest Karsholm farm", "worth": "Fair", "known_for": ["timber"], "fertility": 0.92,
       "neighbours": ["skatic", "misquanee", "misnee", "nepee"],
       "slots": {"fishery": 1, "grain_farm": 13, "forest": 4},
-      "pops": [{"culture": "wennatok", "farmers": 3}]
+      "pops": [{"culture": "wennatok", "farmers": 4, "labourers": 1}]
     },
     "nepee": {
-      "name": "Nepee", "number": 608, "km2": 27402, "area": "onanowah", "ground": "pine_forest", "owner": "", "center": [726, 726],
-      "description": "Pine forest", "worth": "Fair", "known_for": ["timber"], "fertility": 0.92,
+      "name": "Nepee", "number": 608, "km2": 27402, "area": "onanowah", "ground": "pine_forest", "owner": "weirs", "center": [726, 726],
+      "description": "Pine and bog where the families driven out of Grauskov built again", "worth": "Fair", "known_for": ["timber"], "fertility": 0.92,
       "neighbours": ["skatic", "winkagan", "onanowah", "mogan"],
       "slots": {"grain_farm": 4, "forest": 2, "peat_bog": 1},
-      "pops": [{"culture": "wennatok", "farmers": 1}]
+      "pops": [{"culture": "wennatok", "farmers": 3}]
     },
     "xozin": {
       "name": "Xozin", "number": 183, "km2": 68622, "area": "xozin", "ground": "mountains", "owner": "", "center": [1549, 707],
@@ -4888,18 +4888,18 @@
       "pops": [{"culture": "taruay", "farmers": 3}]
     },
     "surilun": {
-      "name": "Surilun", "number": 229, "km2": 34851, "area": "surilun", "ground": "grassland", "owner": "", "center": [574, 1350],
-      "description": "Grassland", "worth": "Fair", "known_for": ["salt"], "fertility": 0.97,
+      "name": "Surilun", "number": 229, "km2": 34851, "area": "surilun", "ground": "grassland", "owner": "eleven_days", "center": [574, 1350],
+      "description": "A steep green island with no anchorage, which is why anyone is still free there", "worth": "Fair", "known_for": ["salt"], "fertility": 0.97, "harbour": 1, "defences": 2, "granary": 1,
       "neighbours": [],
-      "slots": {"fishery": 1, "grain_farm": 21, "salt_pan": 6},
-      "pops": [{"culture": "taruay", "farmers": 5}]
+      "slots": {"fishery": 3, "grain_farm": 21, "salt_pan": 4, "forest": 1, "tobacco_field": 2, "cloth_works": 1, "rum_works": 1, "fuel_works": 1},
+      "pops": [{"culture": "taruay", "farmers": 7, "labourers": 2, "merchants": 1}, {"culture": "mavundi", "farmers": 5, "labourers": 2, "artisans": 2, "clerisy": 1}]
     },
     "kanavel": {
-      "name": "Kanavel", "number": 230, "km2": 26217, "area": "kanavel", "ground": "steppe", "owner": "", "center": [497, 1334],
-      "description": "Steppe", "worth": "Fair", "known_for": ["salt"], "fertility": 0.95,
+      "name": "Kanavel", "number": 230, "km2": 26217, "area": "kanavel", "ground": "steppe", "owner": "eleven_days", "center": [497, 1334],
+      "description": "Dry hills with a watchman on each, and canoes hidden in every cove", "worth": "Fair", "known_for": ["salt"], "fertility": 0.95,
       "neighbours": [],
       "slots": {"fishery": 1, "grain_farm": 19, "salt_pan": 6},
-      "pops": [{"culture": "taruay", "farmers": 3}]
+      "pops": [{"culture": "taruay", "farmers": 4}, {"culture": "mavundi", "farmers": 2}]
     },
     "yanapampa": {
       "name": "Yanapampa", "number": 232, "km2": 36353, "area": "yanapampa", "ground": "jungle", "owner": "", "center": [1653, 1653],
@@ -6974,58 +6974,58 @@
       "pops": [{"culture": "hvalder", "farmers": 1}]
     },
     "iskganar": {
-      "name": "Solmik", "number": 998, "km2": 217906, "area": "velkut", "ground": "hills", "owner": "", "center": [2005, 131],
+      "name": "Solmik", "number": 998, "km2": 149897, "area": "velkut", "ground": "hills", "owner": "", "center": [2022, 128],
       "description": "Fog-bound volcanic hills above fish shoals and collapsed turf boat sheds", "worth": "Fair", "known_for": ["fish"], "fertility": 0.84,
-      "neighbours": ["hedigai", "velkut", "sarryn"],
-      "slots": {"grain_farm": 21, "fishery": 2},
+      "neighbours": ["hedigai", "tolkall", "heskul"],
+      "slots": {"grain_farm": 14, "fishery": 2},
       "pops": []
     },
     "hedigai": {
-      "name": "Mernau", "number": 999, "km2": 292029, "area": "velkut", "ground": "hills", "owner": "", "center": [2110, 181],
+      "name": "Mernau", "number": 999, "km2": 175268, "area": "velkut", "ground": "hills", "owner": "", "center": [2089, 165],
       "description": "Black-rock coastal hills showing dark iron veins above pounding arctic surf", "worth": "Good", "known_for": ["iron_ore"], "fertility": 0.84,
-      "neighbours": ["iskganar", "velkut", "khalevar", "jorhol"],
-      "slots": {"grain_farm": 24, "iron_mine": 2, "fishery": 1},
+      "neighbours": ["iskganar", "velkut", "kaunek", "tolkall"],
+      "slots": {"grain_farm": 15, "iron_mine": 2, "fishery": 1},
       "pops": []
     },
     "velkut": {
-      "name": "Vukil Crag", "number": 1000, "km2": 274382, "area": "velkut", "ground": "hills", "owner": "", "center": [2021, 239],
+      "name": "Vukil Crag", "number": 1000, "km2": 150913, "area": "velkut", "ground": "hills", "owner": "", "center": [2045, 260],
       "description": "Sheer volcanic islet whose distinctive surf boom guides Aukelin boats in fog", "worth": "Fair", "known_for": [], "fertility": 0.92,
-      "neighbours": ["iskganar", "hedigai", "sarryn", "aldgadur", "velgamek", "jorhol", "olengai"],
-      "slots": {"grain_farm": 26, "fishery": 1},
+      "neighbours": ["hedigai", "velgamek", "jorhol", "olengai", "kaunek", "tolkall", "naukel"],
+      "slots": {"grain_farm": 16, "fishery": 1},
       "pops": []
     },
     "sarryn": {
       "name": "Pekessin Bay", "number": 1001, "km2": 109693, "area": "aldukut", "ground": "tundra", "owner": "", "center": [1896, 198],
       "description": "Steaming gravel bay where warm seeps keep a narrow ice-free channel open", "worth": "Poor", "known_for": [], "fertility": 0.19,
-      "neighbours": ["iskganar", "velkut", "aldgadur", "kergadur", "velmahol"],
+      "neighbours": ["aldgadur", "kergadur", "tolkall", "heskul", "skirnal"],
       "slots": {"grain_farm": 1, "fishery": 1},
       "pops": []
     },
     "aldgadur": {
       "name": "Truks", "number": 1002, "km2": 47293, "area": "aldukut", "ground": "tundra", "owner": "", "center": [1948, 244],
       "description": "Frozen inland tundra broken by one lukewarm sulphur seep and lichen rock", "worth": "Poor", "known_for": [], "fertility": 0.19,
-      "neighbours": ["velkut", "sarryn", "kergadur", "velgamek"],
+      "neighbours": ["sarryn", "kergadur", "velgamek", "tolkall"],
       "slots": {"grain_farm": 1},
       "pops": []
     },
     "kergadur": {
       "name": "Trisk", "number": 1003, "km2": 97442, "area": "aldukut", "ground": "tundra", "owner": "", "center": [1888, 259],
       "description": "Drift-ice coast strewn with yellow crust from dormant thermal vents", "worth": "Poor", "known_for": [], "fertility": 0.19,
-      "neighbours": ["sarryn", "aldgadur", "velmahol", "velgamek"],
+      "neighbours": ["sarryn", "aldgadur", "velmahol", "velgamek", "skirnal"],
       "slots": {"grain_farm": 1, "fishery": 1},
       "pops": []
     },
     "velmahol": {
-      "name": "Lildol Bight", "number": 1004, "km2": 170063, "area": "aldukut", "ground": "tundra", "owner": "", "center": [1807, 265],
+      "name": "Lildol Bight", "number": 1004, "km2": 113947, "area": "aldukut", "ground": "tundra", "owner": "", "center": [1802, 282],
       "description": "Bleak arctic bight where winter pack ice grinds against black shingle", "worth": "Poor", "known_for": [], "fertility": 0.19,
-      "neighbours": ["sarryn", "kergadur", "khalagai"],
+      "neighbours": ["kergadur", "khalagai", "skirnal"],
       "slots": {"grain_farm": 1, "fishery": 1},
       "pops": []
     },
     "velgamek": {
       "name": "Nusk", "number": 1005, "km2": 64115, "area": "aldukut", "ground": "tundra", "owner": "", "center": [1958, 291],
       "description": "Snow-swept headland sheltering a stone cairn stacked by wandering Hessok", "worth": "Poor", "known_for": [], "fertility": 0.19,
-      "neighbours": ["velkut", "aldgadur", "kergadur"],
+      "neighbours": ["velkut", "aldgadur", "kergadur", "tolkall"],
       "slots": {"grain_farm": 1, "fishery": 1},
       "pops": []
     },
@@ -7037,23 +7037,23 @@
       "pops": []
     },
     "khalevar": {
-      "name": "Skaul", "number": 1007, "km2": 234305, "area": "tuvanar", "ground": "tundra", "owner": "", "center": [2218, 274],
+      "name": "Skaul", "number": 1007, "km2": 146046, "area": "tuvanar", "ground": "tundra", "owner": "", "center": [2235, 292],
       "description": "Volcanic fog island sounding a low stone horn for every boat approaching home", "worth": "Poor", "known_for": [], "fertility": 0.19,
-      "neighbours": ["hedigai", "jorhol"],
+      "neighbours": ["jorhol", "klonau"],
       "slots": {"grain_farm": 2, "fishery": 1},
       "pops": [{"culture": "aukelin", "farmers": 1}]
     },
     "jorhol": {
-      "name": "Klaun", "number": 1008, "km2": 165090, "area": "tuvanar", "ground": "tundra", "owner": "", "center": [2133, 299],
+      "name": "Klaun", "number": 1008, "km2": 99050, "area": "tuvanar", "ground": "tundra", "owner": "", "center": [2151, 294],
       "description": "Misty cliff fishery whose gut-sewn crews steer reefs by drumbeat and gull call", "worth": "Poor", "known_for": ["fish"], "fertility": 0.19,
-      "neighbours": ["hedigai", "velkut", "khalevar"],
+      "neighbours": ["velkut", "khalevar", "kaunek", "klonau", "naukel"],
       "slots": {"grain_farm": 1, "fishery": 2},
       "pops": [{"culture": "aukelin", "farmers": 1}]
     },
     "tuvanar": {
-      "name": "Sanaur", "number": 1009, "km2": 271631, "area": "tuvanar", "ground": "tundra", "owner": "", "center": [2126, 415],
+      "name": "Sanaur", "number": 1009, "km2": 163482, "area": "tuvanar", "ground": "tundra", "owner": "", "center": [2103, 399],
       "description": "Double-inked islanders here foster every seven-year-old across the northern sound", "worth": "Poor", "known_for": [], "fertility": 0.27,
-      "neighbours": ["olengai", "aldryn", "kernar", "khaluryn", "iskmek"],
+      "neighbours": ["olengai", "aldryn", "kernar", "khaluryn", "yelundar"],
       "slots": {"grain_farm": 2, "fishery": 1},
       "pops": [{"culture": "aukelin", "farmers": 3}]
     },
@@ -7179,7 +7179,7 @@
     "khaluryn": {
       "name": "Urdema", "number": 1027, "km2": 115555, "area": "veltei", "ground": "mountains", "owner": "", "center": [2071, 501],
       "description": "Alpine silver pocket worked by Yuldar clans between summer horse races", "worth": "Good", "known_for": ["silver"], "fertility": 0.73,
-      "neighbours": ["tuvanar", "kernar", "olenamek", "sarhol", "iskmek"],
+      "neighbours": ["tuvanar", "kernar", "olenamek", "sarhol", "yelundar", "dyurel"],
       "slots": {"grain_farm": 2, "silver_mine": 2},
       "pops": [{"culture": "yuldar", "farmers": 3}]
     },
@@ -7193,30 +7193,212 @@
     "sarhol": {
       "name": "Sildulvim", "number": 1029, "km2": 74547, "area": "veltei", "ground": "hills", "owner": "", "center": [2019, 549],
       "description": "Cold iron hills smelting bridle bits and stirrups during brief July camps", "worth": "Good", "known_for": ["iron_ore", "coal"], "fertility": 0.84,
-      "neighbours": ["olenamek", "khaluryn", "veltei", "murhol", "iskmek", "yasugai"],
+      "neighbours": ["olenamek", "khaluryn", "veltei", "murhol", "iskmek", "dyurel", "uldarom"],
       "slots": {"grain_farm": 7, "iron_mine": 2, "coal_mine": 1},
       "pops": [{"culture": "yuldar", "farmers": 3}]
     },
     "murhol": {
       "name": "Ranyadal", "number": 1030, "km2": 78377, "area": "veltei", "ground": "tundra", "owner": "", "center": [1972, 595],
       "description": "Moss-crusted arctic shore strewn with whale ribs and winter sled tracks", "worth": "Poor", "known_for": [], "fertility": 0.19,
-      "neighbours": ["veltei", "sarhol", "yasugai"],
+      "neighbours": ["veltei", "sarhol", "yasugai", "uldarom"],
       "slots": {"grain_farm": 1, "fishery": 1},
       "pops": []
     },
     "iskmek": {
-      "name": "Gordosaldel", "number": 1031, "km2": 209611, "area": "veltei", "ground": "tundra", "owner": "", "center": [2087, 585],
+      "name": "Gordosaldel", "number": 1031, "km2": 116676, "area": "veltei", "ground": "tundra", "owner": "", "center": [2082, 613],
       "description": "Gale-scoured tundra headland where shaggy horses paw ice off buried sedge", "worth": "Poor", "known_for": [], "fertility": 0.27,
-      "neighbours": ["tuvanar", "khaluryn", "sarhol", "yasugai"],
+      "neighbours": ["sarhol", "dyurel", "uldarom"],
       "slots": {"grain_farm": 1, "fishery": 1},
       "pops": [{"culture": "yuldar", "farmers": 1}]
     },
     "yasugai": {
-      "name": "Kyelyodundam", "number": 1032, "km2": 163059, "area": "veltei", "ground": "tundra", "owner": "", "center": [1996, 653],
+      "name": "Kyelyodundam", "number": 1032, "km2": 102647, "area": "veltei", "ground": "tundra", "owner": "", "center": [1980, 666],
       "description": "Northern shore camp treating indecision like fever when autumn frost nears", "worth": "Poor", "known_for": [], "fertility": 0.19,
-      "neighbours": ["sarhol", "murhol", "iskmek"],
+      "neighbours": ["murhol", "uldarom"],
       "slots": {"grain_farm": 1, "fishery": 1},
       "pops": [{"culture": "yuldar", "farmers": 1}]
+    },
+    "kilvarroch": {
+      "name": "Kilvarroch", "number": 1033, "km2": 29095, "area": "strathorne", "ground": "jungle", "owner": "strathorne", "center": [418, 1551],
+      "description": "Steep jungle where the second fleet found the first fleet's chimneys", "worth": "Good", "known_for": ["sugar_cane", "timber"], "fertility": 0.98,
+      "neighbours": ["strathorne"],
+      "slots": {"grain_farm": 6, "cane_field": 3, "forest": 2, "fishery": 1},
+      "pops": [{"culture": "dunmar", "farmers": 2}]
+    },
+    "strathorne": {
+      "name": "Strathorne", "number": 1034, "km2": 60623, "area": "strathorne", "ground": "jungle", "owner": "strathorne", "center": [447, 1621],
+      "description": "A deep double harbour with more surveyed streets than houses", "worth": "Rich", "known_for": ["harbour", "sugar_cane"], "fertility": 1.04, "granary": 1, "defences": 1,
+      "neighbours": ["kilvarroch", "glenmarrow", "drumvane"],
+      "slots": {"fishery": 2, "grain_farm": 10, "cane_field": 3, "forest": 1, "salt_pan": 1, "cloth_works": 2, "rum_works": 1, "sugar_works": 1, "fuel_works": 1},
+      "pops": [{"culture": "dunmar", "farmers": 6, "labourers": 4, "artisans": 2, "merchants": 2, "gentry": 1, "clerisy": 1}, {"culture": "brannoch", "labourers": 1}]
+    },
+    "ardlochan": {
+      "name": "Ardlochan", "number": 1035, "km2": 11405, "area": "glenmarrow", "ground": "jungle", "owner": "", "center": [439, 1689],
+      "description": "Wet forest on a low point, marked on every chart as somewhere to find water", "worth": "Fair", "known_for": ["indigo"], "fertility": 0.97,
+      "neighbours": ["glenmarrow", "drumvane"],
+      "slots": {"grain_farm": 3, "indigo_field": 2, "fishery": 1},
+      "pops": []
+    },
+    "glenmarrow": {
+      "name": "Glenmarrow", "number": 1036, "km2": 17478, "area": "glenmarrow", "ground": "grassland", "owner": "strathorne", "center": [435, 1669],
+      "description": "The only open grass on the island, fenced against cattle that never arrived", "worth": "Good", "known_for": ["grain", "tobacco"], "fertility": 1.08,
+      "neighbours": ["strathorne", "ardlochan", "drumvane"],
+      "slots": {"grain_farm": 8, "tobacco_field": 3, "fishery": 1},
+      "pops": [{"culture": "dunmar", "farmers": 3}]
+    },
+    "drumvane": {
+      "name": "Drumvane", "number": 1037, "km2": 7639, "area": "glenmarrow", "ground": "jungle", "owner": "", "center": [455, 1666],
+      "description": "A narrow wooded shore that ships know by its smell of wet leaves", "worth": "Fair", "known_for": ["timber"], "fertility": 0.95,
+      "neighbours": ["strathorne", "ardlochan", "glenmarrow"],
+      "slots": {"grain_farm": 2, "forest": 2, "fishery": 1},
+      "pops": []
+    },
+    "loomhead": {
+      "name": "Loomhead", "number": 1038, "km2": 31846, "area": "loomhead", "ground": "grassland", "owner": "", "center": [351, 1705],
+      "description": "Empty pasture and red cliffs, often mistaken for a bank of cloud", "worth": "Good", "known_for": ["cotton", "fish"], "fertility": 0.99,
+      "neighbours": [],
+      "slots": {"grain_farm": 9, "cotton_field": 3, "fishery": 2},
+      "pops": []
+    },
+    "splinter_cay": {
+      "name": "Splinter Cay", "number": 1039, "km2": 6835, "area": "loomhead", "ground": "jungle", "owner": "", "center": [377, 1753],
+      "description": "Broken reefs under thick trees, with one safe way in at high water", "worth": "Poor", "known_for": ["fish"], "fertility": 0.84,
+      "neighbours": [],
+      "slots": {"grain_farm": 1, "fishery": 2},
+      "pops": []
+    },
+    "halfway_isle": {
+      "name": "Halfway Isle", "number": 1040, "km2": 14749, "area": "strathorne", "ground": "grassland", "owner": "", "center": [545, 1731],
+      "description": "Grass, goats and a cairn where crews leave letters for the next ship", "worth": "Fair", "known_for": ["salt"], "fertility": 0.93,
+      "neighbours": [],
+      "slots": {"grain_farm": 4, "salt_pan": 2, "fishery": 1},
+      "pops": []
+    },
+    "olepao": {
+      "name": "Olepao", "number": 1041, "km2": 29751, "area": "aolape", "ground": "steppe", "owner": "moorings", "center": [2096, 989],
+      "description": "Salt flats under old lava, where sailcloth is spread to dry for a mile", "worth": "Fair", "known_for": ["salt"], "fertility": 0.82,
+      "neighbours": ["mahualo", "aolape"],
+      "slots": {"grain_farm": 5, "salt_pan": 3, "fishery": 1},
+      "pops": [{"culture": "pelao", "farmers": 3, "labourers": 1}]
+    },
+    "mahualo": {
+      "name": "Mahualo", "number": 1042, "km2": 54381, "area": "aolape", "ground": "grassland", "owner": "moorings", "center": [2125, 959],
+      "description": "Black soil and two small lakes, farmed by families who are only waiting", "worth": "Good", "known_for": ["grain", "fiber"], "fertility": 1.03,
+      "neighbours": ["olepao", "naolau"],
+      "slots": {"grain_farm": 13, "fiber_field": 3, "fishery": 1},
+      "pops": [{"culture": "pelao", "farmers": 8}]
+    },
+    "naolau": {
+      "name": "Naolau", "number": 1043, "km2": 18409, "area": "aolape", "ground": "steppe", "owner": "moorings", "center": [2189, 987],
+      "description": "The outer arm of the broken mountain, where returning rafts are first seen", "worth": "Fair", "known_for": ["fish"], "fertility": 0.84,
+      "neighbours": ["mahualo"],
+      "slots": {"grain_farm": 3, "fishery": 3},
+      "pops": [{"culture": "pelao", "farmers": 2, "labourers": 1}]
+    },
+    "aolape": {
+      "name": "Aolape", "number": 1044, "km2": 25900, "area": "aolape", "ground": "steppe", "owner": "moorings", "center": [2124, 1023],
+      "description": "The great mooring: a drowned crater where a hundred rafts can lie in still water", "worth": "Rich", "known_for": ["harbour", "fish"], "fertility": 0.92, "granary": 1,
+      "neighbours": ["olepao"],
+      "slots": {"fishery": 5, "grain_farm": 6, "salt_pan": 1, "cloth_works": 2, "rum_works": 1, "fuel_works": 1},
+      "pops": [{"culture": "pelao", "farmers": 5, "labourers": 6, "artisans": 4, "merchants": 2, "clerisy": 1}]
+    },
+    "tepalo": {
+      "name": "Tepalo", "number": 1045, "km2": 31211, "area": "tepalo", "ground": "steppe", "owner": "", "center": [2213, 1080],
+      "description": "Dry hills with one good beach and a store of rope that nobody guards", "worth": "Fair", "known_for": ["wool"], "fertility": 0.84,
+      "neighbours": [],
+      "slots": {"grain_farm": 6, "pasture": 3, "fishery": 1},
+      "pops": [{"culture": "pelao", "farmers": 2}]
+    },
+    "faluao": {
+      "name": "Faluao", "number": 1046, "km2": 15362, "area": "tepalo", "ground": "forest", "owner": "moorings", "center": [2100, 1098],
+      "description": "The raft wood: tall straight trees, each already promised to a village at sea", "worth": "Good", "known_for": ["timber"], "fertility": 0.95,
+      "neighbours": [],
+      "slots": {"grain_farm": 3, "forest": 4, "fishery": 1},
+      "pops": [{"culture": "pelao", "farmers": 2, "labourers": 1}]
+    },
+    "perao": {
+      "name": "Perao", "number": 1047, "km2": 52942, "area": "perao", "ground": "steppe", "owner": "", "center": [2170, 1242],
+      "description": "A long bare ridge white with bird dung, with warm springs at its foot", "worth": "Good", "known_for": ["saltpetre", "silver"], "fertility": 0.81,
+      "neighbours": [],
+      "slots": {"grain_farm": 8, "saltpetre_pit": 3, "silver_mine": 1, "fishery": 1},
+      "pops": []
+    },
+    "sinoalo": {
+      "name": "Sinoalo", "number": 1048, "km2": 13077, "area": "perao", "ground": "steppe", "owner": "", "center": [2099, 1319],
+      "description": "A cinder cone with one tree, which every passing crew has carved", "worth": "Poor", "known_for": [], "fertility": 0.7,
+      "neighbours": [],
+      "slots": {"grain_farm": 2, "fishery": 1},
+      "pops": []
+    },
+    "oluape": {
+      "name": "Oluape", "number": 1049, "km2": 15129, "area": "perao", "ground": "grassland", "owner": "", "center": [2227, 1362],
+      "description": "Two green islets whose people are due to be collected in four years", "worth": "Fair", "known_for": ["cotton"], "fertility": 0.96,
+      "neighbours": [],
+      "slots": {"grain_farm": 4, "cotton_field": 1, "fishery": 1},
+      "pops": [{"culture": "pelao", "farmers": 1}]
+    },
+    "kaunek": {
+      "name": "Kaunek", "number": 1050, "km2": 116761, "area": "velkut", "ground": "hills", "owner": "", "center": [2141, 205],
+      "description": "Iron-stained hills above a shore of drowned valleys", "worth": "Fair", "known_for": ["iron_ore"], "fertility": 0.6,
+      "neighbours": ["hedigai", "velkut", "jorhol", "klonau"],
+      "slots": {"grain_farm": 6, "iron_mine": 2, "fishery": 1},
+      "pops": []
+    },
+    "tolkall": {
+      "name": "Tolkall", "number": 1051, "km2": 123469, "area": "velkut", "ground": "ice", "owner": "", "center": [1993, 214],
+      "description": "High ice with black peaks showing through, crossed by nobody twice", "worth": "Poor", "known_for": [], "fertility": 0.1,
+      "neighbours": ["iskganar", "hedigai", "velkut", "sarryn", "aldgadur", "velgamek", "heskul"],
+      "slots": {"grain_farm": 1},
+      "pops": []
+    },
+    "heskul": {
+      "name": "Heskul", "number": 1052, "km2": 68008, "area": "velkut", "ground": "hills", "owner": "", "center": [1963, 140],
+      "description": "Coal lies open in the sea cliffs, and some of it has been smoking for years", "worth": "Good", "known_for": ["coal"], "fertility": 0.5,
+      "neighbours": ["iskganar", "sarryn", "tolkall"],
+      "slots": {"grain_farm": 4, "coal_mine": 3, "fishery": 1},
+      "pops": []
+    },
+    "yelundar": {
+      "name": "Yelundar", "number": 1053, "km2": 108149, "area": "tuvanar", "ground": "tundra", "owner": "", "center": [2161, 440],
+      "description": "A long flat shore where drift ice piles up like a harbour wall", "worth": "Poor", "known_for": ["fish"], "fertility": 0.25,
+      "neighbours": ["tuvanar", "khaluryn", "dyurel"],
+      "slots": {"grain_farm": 1, "fishery": 2},
+      "pops": [{"culture": "aukelin", "farmers": 1}]
+    },
+    "klonau": {
+      "name": "Klonau", "number": 1054, "km2": 88258, "area": "tuvanar", "ground": "hills", "owner": "", "center": [2189, 244],
+      "description": "Bird cliffs so loud that boats steer by them in the dark", "worth": "Poor", "known_for": ["iron_ore"], "fertility": 0.3,
+      "neighbours": ["khalevar", "jorhol", "kaunek"],
+      "slots": {"grain_farm": 2, "iron_mine": 1, "fishery": 1},
+      "pops": []
+    },
+    "dyurel": {
+      "name": "Dyurel", "number": 1055, "km2": 92935, "area": "veltei", "ground": "tundra", "owner": "", "center": [2091, 549],
+      "description": "Summer grass for horses, under snow for eight months of the year", "worth": "Poor", "known_for": ["wool"], "fertility": 0.3,
+      "neighbours": ["khaluryn", "sarhol", "iskmek", "yelundar"],
+      "slots": {"grain_farm": 1, "pasture": 2, "fishery": 1},
+      "pops": [{"culture": "yuldar", "farmers": 1}]
+    },
+    "skirnal": {
+      "name": "Skirnal", "number": 1056, "km2": 56116, "area": "aldukut", "ground": "tundra", "owner": "", "center": [1824, 235],
+      "description": "Bare gravel between two bays, with whale bones used as gateposts", "worth": "Poor", "known_for": ["fish"], "fertility": 0.19,
+      "neighbours": ["sarryn", "kergadur", "velmahol"],
+      "slots": {"grain_farm": 1, "fishery": 2},
+      "pops": []
+    },
+    "naukel": {
+      "name": "Naukel", "number": 1057, "km2": 66040, "area": "tuvanar", "ground": "tundra", "owner": "", "center": [2107, 307],
+      "description": "The northern bank of the passage, with a stone horn for foggy nights", "worth": "Poor", "known_for": ["fish"], "fertility": 0.24,
+      "neighbours": ["velkut", "jorhol"],
+      "slots": {"grain_farm": 1, "fishery": 2},
+      "pops": []
+    },
+    "uldarom": {
+      "name": "Uldarom", "number": 1058, "km2": 60412, "area": "veltei", "ground": "tundra", "owner": "", "center": [2025, 633],
+      "description": "Low bog and larch at the edge of the tundra, burning quietly underground", "worth": "Poor", "known_for": ["coal"], "fertility": 0.26,
+      "neighbours": ["sarhol", "murhol", "iskmek", "yasugai"],
+      "slots": {"grain_farm": 1, "coal_mine": 1, "fishery": 1},
+      "pops": []
     }
   }
 }
