@@ -28,6 +28,7 @@ var last_landing := -100000     ## Month its army last began to sail against an 
 var law_changed := 0           ## Year of the last change of law by a computer ruler.
 
 var homeland := false           ## Whether it can trade with a homeland in the Old World.
+var docks := {}                 ## Who waits in the homeland for a paid passage. See DocksMechanic.
 var homeland_trade := {}        ## good -> usual monthly amount traded with the homeland.
 
 var society := ""               ## Kind of society in laws.json, such as tribal, or empty. It can keep some laws from changing.

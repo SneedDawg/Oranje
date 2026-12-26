@@ -14,6 +14,7 @@ var families := {}           ## Groups of related peoples, from close kin to bro
 var distances := {}          ## "culture+culture" -> 0 to 1. Exceptions to the family distances.
 var homeland := {}           ## From data/homeland.json.
 var arrivals: Array = []     ## From data/arrivals.json.
+var docks_rules := {}        ## From data/docks.json. See DocksMechanic.
 var slave_trade := {}        ## From data/slave_trade.json.
 var landed_last_year := 0.0  ## Captives landed in all countries in about the last 12 months. It sets their price.
 var waiting_to_sail := {}    ## Number of a wave in arrivals -> people gathering in the Old World.

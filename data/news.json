@@ -43,6 +43,7 @@
 		"decision": {"name": "New decisions", "title": "A new decision", "setting": "list", "important": true, "color": "e0b050"},
 		"standing": {"name": "Standing and charters of peoples", "title": "Your peoples", "setting": "show", "important": true, "color": "e0b050"},
 		"squatters": {"name": "Families settling outside your land", "title": "Settlers across the border", "setting": "show", "important": true, "color": "b9a3d6"},
+		"docks": {"name": "Companies and years in the homeland", "title": "From the homeland", "setting": "show", "important": true, "color": "8fb3c9"},
 		"faith": {"name": "Faiths and their law", "title": "Faith", "setting": "list", "important": true, "color": "c79a2b"},
 		"settling": {"name": "New towns, estates and trading posts", "title": "New land settled", "setting": "list", "important": false, "color": "9cb86a"},
 		"culture": {"name": "Changes among your peoples", "title": "Your peoples", "setting": "list", "important": false, "color": "c3bfae"},

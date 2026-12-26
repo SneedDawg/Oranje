@@ -17,6 +17,10 @@ extends RefCounted
 const LONGEST_PLACE_NAME := 18
 const LAW := {"name": "text", "description": "text"}
 const ENTRIES := {
+	"docks.json": {
+		"companies": {"name": "text", "text": "text", "from": "one_of own|kin|refuge|stranger", "weight": "number 0", "people": "number 10", "price?": "number", "fare?": "number 0", "crop?": "yes_no", "lost": "number 0 1", "classes": "amounts",
+			"militancy?": "number 0 10", "expects?": "number 0", "brides?": "number 0 1", "estates?": "object", "sickness?": "number 0 1", "here?": "yes_no", "needs?": "one_of after_war|woods", "strange?": "yes_no"},
+		"years": {"name": "text", "says": "text", "weight": "number 0", "months": "list", "price?": "amounts", "people?": "amounts", "always?": "text", "lost?": "number 0", "arrivals?": "number 0", "war?": "yes_no"}},
 	"goods.json": {"goods": {"name": "text", "type": "one_of Agricultural|Mineral|Manufactured|Artisan|Luxury", "base_price": "number 0.01",
 		"bulk": "number 0", "spoilage": "number 0 1", "reserve": "number 0", "start_stock": "number 0"}},
 	"jobs.json": {"jobs": {"name": "text", "class": "text", "makes": "text", "amount": "number 0", "uses": "amounts", "building": "text",
@@ -143,7 +147,7 @@ const RULES := "res://simulation/rule_shapes.json"
 const RULE_FILES := {
 	"assembly.json": [], "claims.json": [], "clerisy.json": ["leaning/faith"], "clients.json": ["origins", "types"], "diplomacy.json": ["pacts"], "encyclopedia.json": [],
 	"estates.json": ["estates", "temperaments", "people"], "events.json": ["events"], "faiths.json": ["faiths", "followers", "states"], "homeland.json": ["buys", "sells"], "institutions.json": ["institutions", "places"],
-	"debt.json": ["banks/starts", "regular"],
+	"debt.json": ["banks/starts", "regular"], "docks.json": ["companies", "years"],
 	"hospital.json": [], "households.json": ["reasons", "customs/by_people", "customs/by_faith", "customs/by_family", "anger"], "markets.json": [], "food.json": ["subsidies"], "fuel.json": ["coal_fields", "homes/ground"], "methods.json": ["trades"], "land.json": ["starts", "provinces", "towns/spread"], "public_works.json": ["governor/goods"], "revolts.json": ["kinds"], "research.json": ["techs", "ages", "work", "literacy/faiths", "literacy/starts", "literacy/always"], "rules.json": ["tariffs"],
 	"settling.json": ["kinds", "ways", "answers"], "slave_trade.json": ["peoples"], "standing.json": ["standings", "rights", "duties"], "nations.json": [], "patterns.json": ["patterns"], "war.json": [], "water.json": [], "ways.json": ["ways"],
 }

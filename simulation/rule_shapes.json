@@ -664,6 +664,33 @@
 			"repays_above": "number"
 		}
 	},
+	"docks.json": {
+		"rules": {
+			"waiting": "number",
+			"stays": "list",
+			"months_at_sea": "number",
+			"dearer_per_call": "number",
+			"call_fades_months": "number",
+			"grows_yearly": "number",
+			"good_name": "number",
+			"good_name_range": "list",
+			"strange_chance": "number",
+			"strange_gap_years": "number",
+			"months_of_money": "number",
+			"sickness": "number",
+			"wedding_births": "number",
+			"wedding_months": "number",
+			"crop_worth": "number",
+			"crop_left": "number",
+			"first_year_after_months": "number",
+			"quiet_months": "list",
+			"after_war_months": "number"
+		},
+		"rulers": {
+			"chance": "number",
+			"least_room": "number"
+		}
+	},
 	"hospital.json": {
 		"oil_monthly": "number",
 		"country": "any_text",
@@ -764,6 +791,9 @@
 			"rulers_access": "number",
 			"rulers_every_years": "number",
 			"rulers_save": "number"
+		},
+		"nearby": {
+			"least_need": "number"
 		},
 		"works": {
 			"center": "list",
