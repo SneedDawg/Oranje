@@ -35,7 +35,7 @@
     "gunpowder_works": {"name": "Gunpowder works", "class": "labourers", "makes": "gunpowder", "amount": 2, "uses": {"saltpetre": 1.5, "timber": 1}, "building": "works"},
     "rum_works": {"name": "Rum works", "class": "labourers", "makes": "rum", "amount": 3, "uses": {"sugar_cane": 3, "fuel": 0.4}, "building": "works"},
     "sugar_works": {"name": "Sugar works", "class": "labourers", "makes": "refined_sugar", "amount": 1.5, "uses": {"sugar_cane": 3, "fuel": 0.4}, "building": "works"},
-    "tool_works": {"name": "Tool works", "class": "labourers", "makes": "tools", "amount": 2, "uses": {"bar_iron": 1, "timber": 0.5}, "building": "works", "opened_by": "tool_works"},
+    "tool_works": {"name": "Tool works", "class": "labourers", "makes": "tools", "amount": 2, "uses": {"bar_iron": 1, "timber": 0.5}, "building": "works"},
     "steel_tool_works": {"name": "Tool works (steel)", "class": "labourers", "makes": "tools", "amount": 3, "uses": {"steel": 1, "timber": 0.5}, "building": "works", "shares": "tool_works", "opened_by": "steel_goods"},
     "clothing_works": {"name": "Clothing works", "class": "labourers", "makes": "clothes", "amount": 3, "uses": {"cloth": 3}, "building": "works", "opened_by": "clothing_works"},
     "arsenal": {"name": "Arsenal", "class": "labourers", "makes": "weapons", "amount": 1, "uses": {"bar_iron": 1, "tools": 0.5}, "building": "works", "state_only": true},

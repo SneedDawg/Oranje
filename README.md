@@ -297,7 +297,7 @@ There is one building for each product. Rules: `simulation/mechanics/methods.gd`
 - **Who pays:** you, on the Buildings page, or merchants from their own purse. Merchants need joint-stock companies for a manufactory. Tick "Lock Production Method" to stop them.
 - **Caution:** rulers and estates expect the lower of today's price and the average of about two years, and a lower one still when the market already gets more than it wants, counting what is being built and half of the empty places in works. A new building must promise 20% more than people earn now. They look again before they pay. The numbers are under `prudence` and `rulers` in `rules.json`.
 - **Decline:** a trade with fewer than half its workers for three years falls back one method. After that it falls back once a year: method by method, then level by level, down to level 1.
-- **Arsenal, tool works, clothing works:** arsenals make weapons and only the state builds them. Tool works come with the rotary engine and clothing works with the sewing machine.
+- **Arsenal, tool works, clothing works:** arsenals make weapons and only the state builds them. Tool works are open from the start, worked by hand or as a manufactory, and can use machines once you know the rotary engine. Clothing works come with the sewing machine.
 - **Cannon foundry:** the state or merchants build it, and it turns bar iron and fuel into cannon.
 
 To give another building better methods, list it under `trades` in `methods.json`. With `starts`, its first places already have a method and never lose it.
