@@ -1636,6 +1636,37 @@ func test_ships_bring_people_from_the_old_world() -> void:
 	_close(state.total_population(), before + came, "people after closing the border")
 
 
+func test_a_colony_can_call_settlers() -> void:
+	var state := _new_game()
+	var merrow := _player(state)
+	DocksMechanic.run(state)
+	_check(merrow.docks.waiting.size() == int(state.docks_rules.rules.waiting), "the docks should be full")
+	merrow.docks.waiting = [{"kind": "families", "culture": "tamrin", "people": 300.0, "leaves": 1 << 30, "crop": ""}]
+	merrow.treasury = 0.0
+	_check(Commands.call_company(state, "merrow", 0, "oakton") != "", "called settlers without money")
+	merrow.treasury = 50000.0
+	var price := DocksMechanic.price(state, merrow, merrow.docks.waiting[0])
+	var before := state.total_population()
+	_check(Commands.call_company(state, "merrow", 0, "oakton") == "", "the call should work")
+	_close(merrow.treasury, 50000.0 - price, "treasury after the call")
+	merrow.docks.waiting = [{"kind": "convicts", "culture": "tamrin", "people": 200.0, "leaves": 1 << 30, "crop": ""}]
+	_check(Commands.call_company(state, "merrow", 0, "oakton") != "", "two fleets at once")
+	_close(DocksMechanic.dearer(state, merrow), 1.0 + state.docks_rules.rules.dearer_per_call, "price after one call")
+	state.calendar.year += 1
+	merrow.docks.until = 1 << 30
+	DocksMechanic.run(state)
+	_check(merrow.docks.fleet.is_empty(), "the fleet should have landed")
+	_close(state.total_population(), before + 300.0 * (1.0 - state.docks_rules.companies.families.lost), "people after landing", 0.01)
+
+
+func test_companies_name_no_people_or_nation() -> void:
+	var state := _new_game()
+	for kind: String in state.docks_rules.companies:
+		var words: String = state.docks_rules.companies[kind].name + " " + state.docks_rules.companies[kind].text
+		for culture: Dictionary in state.cultures.values():
+			_check(not words.contains(culture.name), "%s names the %s" % [kind, culture.name])
+
+
 # --- Many countries ---
 
 func test_a_second_country_runs_on_its_own() -> void:

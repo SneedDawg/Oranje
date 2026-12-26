@@ -5,6 +5,7 @@ extends VBoxContainer
 signal order(action: Callable)
 
 var state: GameState
+var _docks := DocksPage.new()
 var _summary := Style.wrapped("", Style.TEXT)
 var _tariffs := HBoxContainer.new()
 var _homeland_title := Style.heading("The homeland")
@@ -17,6 +18,8 @@ var _partner_rows := {}   ## country -> {sold, bought, freight, embargo}
 
 
 func _init() -> void:
+	add_child(_docks)
+	_docks.order.connect(func(action: Callable) -> void: order.emit(action))
 	add_child(_summary)
 	add_child(Style.heading("Tariff on imports"))
 	add_child(_tariffs)
@@ -39,6 +42,8 @@ func _init() -> void:
 
 func setup() -> void:
 	## Buttons are made once, so that they never vanish under the mouse.
+	_docks.state = state
+	_docks.setup()
 	for level: String in state.rules.tariffs:
 		var button := Style.button("%s %d%%" % [level.capitalize(), roundi(state.rules.tariffs[level] * 100.0)], func() -> void:
 			order.emit(func() -> String: return Commands.set_tariff(state, state.player, level)))
@@ -76,6 +81,7 @@ func _switch(text: String, action: Callable) -> CheckBox:
 
 func refresh() -> void:
 	var country: Country = state.countries[state.player]
+	_docks.refresh()
 	var market := state.home_market(country)
 	var sold := 0.0
 	var bought := 0.0

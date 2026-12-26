@@ -51,6 +51,14 @@ static func change_law(state: GameState, country: String, kind: String, law: Str
 	return decree_law(state, country, kind, law, compensate)
 
 
+static func call_company(state: GameState, country: String, at: int, province: String) -> String:
+	## Pays the passage of a company that waits in the homeland. at: its place on the docks. province: where they will live.
+	var problem := DocksMechanic.problem(state, state.countries[country], at, state.provinces.get(province))
+	if problem == "":
+		DocksMechanic.call_company(state, state.countries[country], at, state.provinces[province])
+	return problem
+
+
 static func embrace(state: GameState, country: String, institution: String) -> String:
 	## Pays for an institution that enough people live with already.
 	if not state.institution_rules.institutions.has(institution):

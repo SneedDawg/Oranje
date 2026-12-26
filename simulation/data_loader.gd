@@ -30,6 +30,7 @@ func new_game() -> GameState:
 	state.fuel_rules = _read("fuel.json")
 	state.method_rules = _read("methods.json")
 	state.arrivals = _read("arrivals.json").get("waves", [])
+	state.docks_rules = _read("docks.json")
 	state.slave_trade = _read("slave_trade.json")
 	var sea := _read("sea.json")
 	state.texts = _read("encyclopedia.json")
@@ -549,6 +550,18 @@ func _check_trade(state: GameState, countries: Dictionary, sea: Dictionary) -> v
 			_need(countries, country, "arrivals.json", wave.get("culture", ""))
 		for pop_class: String in wave.get("classes", {}):
 			_need(state.classes, pop_class, "arrivals.json", wave.get("culture", ""))
+	var companies: Dictionary = state.docks_rules.get("companies", {})
+	for kind: String in companies:
+		for pop_class: String in companies[kind].get("classes", {}):
+			_need(state.classes, pop_class, "docks.json", kind)
+		for estate: String in companies[kind].get("estates", {}):
+			_need(state.estate_rules.get("estates", {}), estate, "docks.json", kind)
+		if not (companies[kind].has("price") or companies[kind].has("fare") or companies[kind].has("crop")):
+			problems.append("docks.json: \"%s\" needs a \"price\", a \"fare\" or a \"crop\"." % kind)
+	for year: String in state.docks_rules.get("years", {}):
+		var entry: Dictionary = state.docks_rules.years[year]
+		for kind: String in entry.get("price", {}).keys() + entry.get("people", {}).keys() + ([entry.always] if entry.has("always") else []):
+			_need(companies, kind, "docks.json", year)
 	for culture: String in state.slave_trade.get("peoples", {}):
 		_need(state.cultures, culture, "slave_trade.json", "peoples")
 	for good: String in state.goods:

@@ -138,6 +138,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `fuel.json` | What homes burn, what woods and bogs give, what cold does, and where coal lies |
 | `homeland.json` | What the Old World buys and sells, its prices, and how fast it grows |
 | `arrivals.json` | Who comes by ship from the Old World, where and when |
+| `docks.json` | Companies that wait in the homeland for a passage: prices, sizes, deaths at sea, texts, and the homeland's good and bad years |
 | `slave_trade.json` | The price, credit and deaths in the trade in captives, and which peoples are sold |
 | `units.json` | Kinds of army unit, what they cost and what they carry |
 | `patterns.json` | Weapon patterns and their techs, how fast units swap weapons, uniforms, recruits and the militia |
@@ -360,6 +361,17 @@ The numbers are under `pops` in `rules.json`.
 - Part of a pop moves to the next province or by sea to another coast, if their class would live better there. Crossing a border or the sea makes a move less likely. The rates are under `migration` in `rules.json`.
 - The immigration law decides who may come. **Kindred** lets in peoples up to 20% different from the first people, and any people already living there.
 - People move this way for wages. They move for land by the rule below.
+
+### The docks
+
+A nation with a homeland can pay for settlers. The numbers and texts are in `docks.json`, the code is in `simulation/mechanics/docks.gd`, and the controls are at the top of the Trade tab.
+
+- Three companies wait at a time and leave after two to three years. You pay for one, choose its province, and it lands 8 months later. Only one fleet is at sea at a time.
+- Every call raises the price of the next by 25 points, fading over 5 years. A good living standard for working people lowers prices.
+- The homeland has years of hunger, persecution, plenty, war and full gaols, which change prices, sizes and deaths at sea.
+- Rare companies come at most once in 20 years each. Some need something first: woods, a crop the homeland buys, or a recent war there.
+- Texts name no people, faith, crop or place. Write `{people}`, `{faith}`, `{crop}` or `{place}` and the game fills it in. `from` says which peoples can come: the nation's `own`, its `kin`, a people of another faith (`refuge`) or a `stranger`.
+- Settlers who come unasked grow by 1% a year. Computer nations call a company when they can pay for it.
 
 ### Settling
 

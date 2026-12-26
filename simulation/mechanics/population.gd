@@ -26,7 +26,13 @@ static func birth_rate(state: GameState, pop: Pop) -> float:
 	## Share of the pop born this month.
 	var rules: Dictionary = state.rules.births_and_deaths
 	var yearly: float = rules.births_yearly + _from_comfort(state, pop) + _from_expectations(state, pop) + FoodMechanic.births_change(state, state.provinces[pop.province])
-	return state.classes[pop.pop_class].get("births", 1.0) * yearly * FoodMechanic.births_left(state, pop) * HouseholdMechanic.change(state, pop, "births") / 12.0
+	return state.classes[pop.pop_class].get("births", 1.0) * yearly * FoodMechanic.births_left(state, pop) * HouseholdMechanic.change(state, pop, "births") / 12.0 \
+		+ weddings(state, pop) / 12.0
+
+
+static func weddings(state: GameState, pop: Pop) -> float:
+	## Births a year, for each person, from brides brought over the sea. See DocksMechanic.
+	return 0.0 if SlaveryMechanic.is_owned(state, pop) else state.provinces[pop.province].wedding_births
 
 
 static func _from_comfort(state: GameState, pop: Pop) -> float:
@@ -86,11 +92,15 @@ static func birth_causes(state: GameState, pop: Pop) -> Dictionary:
 	var usual: float = state.classes[pop.pop_class].get("births", 1.0)
 	var province: Province = state.provinces[pop.province]
 	var store := usual * FoodMechanic.births_change(state, province)
-	var all := birth_rate(state, pop) * 12.0
+	var brides := weddings(state, pop)
+	var all := birth_rate(state, pop) * 12.0 - brides
 	var at_home := all / maxf(HouseholdMechanic.change(state, pop, "births"), 0.0001)
 	var fed := at_home / maxf(FoodMechanic.births_left(state, pop), 0.0001)
 	var hopes := usual * _from_expectations(state, pop)
-	return {"Usual births": usual * rules.births_yearly, "Living standard": fed - usual * rules.births_yearly - store - hopes, "Life next to what they expect": hopes, "Food in store": store, "Hunger": at_home - fed, "Women's paid work": all - at_home}
+	var causes := {"Usual births": usual * rules.births_yearly, "Living standard": fed - usual * rules.births_yearly - store - hopes, "Life next to what they expect": hopes, "Food in store": store, "Hunger": at_home - fed, "Women's paid work": all - at_home}
+	if brides > 0.0:
+		causes["Brides from the homeland"] = brides
+	return causes
 
 
 static func outlook(state: GameState, pop: Pop) -> Dictionary:

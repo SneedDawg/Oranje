@@ -76,6 +76,8 @@ var counts := {}              ## Births, deaths and moves so far this month. See
 var burns: Array[Dictionary] = []   ## Woods burned for farmland. Each: {month, timber, share}. See WaysMechanic.
 
 var familiarity := {}         ## "culture+culture" -> 0 to 1, how used to each other two peoples are.
+var weddings: Array = []      ## Brides brought over the sea: {brides, until}. See DocksMechanic.
+var wedding_births := 0.0     ## Births a year they add, for each free person here.
 var born_free := {}           ## culture -> children of enslaved parents, born free and still too few to be a pop.
 var taken := 0                ## Month in which another nation conquered it, or 0.
 var sparked_until := 0         ## Month until which hunger here is likelier to turn into a revolt, after a failed harvest.

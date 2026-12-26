@@ -15,12 +15,14 @@ static func run(state: GameState) -> void:
 		var hosts := _hosts(state, wave)
 		if hosts.is_empty():
 			continue
-		var appeal := 0.0
+		var keen := 0.0
 		for host in hosts:
-			appeal += _appeal(state, host) * HealthMechanic.draws(state, landing_place(state, host)) * host.effect("arrivals") * EffectMechanic.ships(state, host, wave.culture) * FaithMechanic.welcome(state, host, FaithMechanic.usual_of(state, wave.culture, host.id)) / hosts.size()
+			keen += appeal(state, host) * DocksMechanic.arrivals(state, host) * HealthMechanic.draws(state, landing_place(state, host)) * host.effect("arrivals") * EffectMechanic.ships(state, host, wave.culture) * FaithMechanic.welcome(state, host, FaithMechanic.usual_of(state, wave.culture, host.id)) / hosts.size()
 		if wave.get("vowed", false):
-			appeal *= HospitalMechanic.vows_kept(state)
-		state.waiting_to_sail[i] = state.waiting_to_sail.get(i, 0.0) + wave.yearly / 12.0 * appeal
+			keen *= HospitalMechanic.vows_kept(state)
+		else:
+			keen *= DocksMechanic.growth(state)
+		state.waiting_to_sail[i] = state.waiting_to_sail.get(i, 0.0) + wave.yearly / 12.0 * keen
 		if state.waiting_to_sail[i] >= state.rules.pops.normal_size:
 			state.waiting_to_sail[i] -= state.rules.pops.normal_size
 			_land(state, wave, _pick_host(state, hosts))
@@ -33,18 +35,22 @@ static func _hosts(state: GameState, wave: Dictionary) -> Array[Country]:
 		var country: Country = state.countries.get(id)
 		if country == null or landing_place(state, country) == null or wave.get("never", []).has(id):
 			continue
-		var law: Dictionary = state.laws.immigration[country.immigration_law]
-		var welcome: bool = law.welcomes != "nobody" if wave.get("sponsored", false) \
-			else MigrationMechanic.may_settle(state, country, wave.culture, MigrationMechanic.peoples_in(country))
-		if EffectMechanic.ships(state, country, wave.culture) == 0.0 or not StandingMechanic.entry(state, country.id, wave.culture).enters \
-				or FaithMechanic.welcome(state, country, FaithMechanic.usual_of(state, wave.culture, country.id)) == 0.0:
-			continue
-		if welcome and (not wave.get("open_countries_only", false) or law.welcomes == "anyone"):
+		if lets_in(state, country, wave.culture, wave.get("sponsored", false)) \
+				and (not wave.get("open_countries_only", false) or state.laws.immigration[country.immigration_law].welcomes == "anyone"):
 			hosts.append(country)
 	return hosts
 
 
-static func _appeal(state: GameState, country: Country) -> float:
+static func lets_in(state: GameState, country: Country, culture: String, sponsored: bool) -> bool:
+	## Whether the laws let a people land here. Those a homeland sends may, unless the country is closed.
+	if EffectMechanic.ships(state, country, culture) == 0.0 or not StandingMechanic.entry(state, country.id, culture).enters \
+			or FaithMechanic.welcome(state, country, FaithMechanic.usual_of(state, culture, country.id)) == 0.0:
+		return false
+	return state.laws.immigration[country.immigration_law].welcomes != "nobody" if sponsored \
+		else MigrationMechanic.may_settle(state, country, culture, MigrationMechanic.peoples_in(country))
+
+
+static func appeal(state: GameState, country: Country) -> float:
 	## More come when working people live well and eat, and word of misery keeps them away.
 	var total := 0.0
 	var people := 0.0

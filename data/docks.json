@@ -1,0 +1,46 @@
+{
+	"_help": "Companies of people who wait in the homeland until a colony pays their passage. The rules are in simulation/mechanics/docks.gd. Entries name kinds of people and never a people, faith or nation: the game picks those from arrivals.json and from how things stand.",
+	"rules_help": "waiting: companies on the docks at a time. stays: the fewest and most months a company waits. months_at_sea: from paying to landing. dearer_per_call: added to the price by each call, fading over call_fades_months. grows_yearly: how fast companies and ordinary arrivals grow from the start of the game. good_name: how sharply the price follows the wish to come, within good_name_range. strange_chance: how often a new company is a strange one. strange_gap_years: before the same strange kind can come again. months_of_money: what settlers bring, in months of their needs. sickness: the chance that a landing starts an outbreak, before any quarantine station. wedding_births: more births a year for each bride, and wedding_months how long. crop_worth: base price of the crop paid for each person. crop_left: how much of its stock the market must keep.",
+	"rules": {
+		"waiting": 3, "stays": [24, 36], "months_at_sea": 8, "dearer_per_call": 0.25, "call_fades_months": 60, "grows_yearly": 0.01,
+		"good_name": 0.3, "good_name_range": [0.75, 1.5], "strange_chance": 0.25, "strange_gap_years": 20, "months_of_money": 6,
+		"sickness": 0.05, "wedding_births": 0.08, "wedding_months": 120, "crop_worth": 4, "crop_left": 0.33,
+		"first_year_after_months": 24, "quiet_months": [36, 72], "after_war_months": 60
+	},
+	"rulers_help": "How computer rulers call settlers, once a year. chance: that they look at the docks. least_room: farmers the province must still have land for.",
+	"rulers": {"chance": 0.7, "least_room": 300},
+	"companies_help": "name and text: shown on the card. {people} is the people, {crop} the crop, {faith} their faith, {place} the harbour. from: own (the people the homeland sends most of), kin (others it sends here), refuge (people of another faith who come unasked), stranger (people other homelands send). weight: how often it comes. people: how many in the first year. price: coins for each person, below 0 if the homeland pays. fare: total coins, instead of price. crop: true if paid in a crop. lost: share who die at sea. classes: how they are divided. militancy: points above the usual on landing. expects: the living standard they are used to. brides: share who are brides. estates: how the estates of the country see it. sickness: instead of the usual chance. here: they lie in the harbour already. needs: after_war or woods. strange: rare.",
+	"companies": {
+		"families": {"name": "Farming families", "from": "own", "weight": 4, "people": 300, "price": 20, "lost": 0.04, "classes": {"farmers": 1},
+			"text": "Tenants and younger sons with their households. They want land of their own."},
+		"labourers": {"name": "Poor labourers", "from": "own", "weight": 4, "people": 300, "price": 13, "lost": 0.06, "classes": {"labourers": 1}, "expects": 0.7, "estates": {"gentry": 4},
+			"text": "Men and women without work who cannot pay their own fare. They are used to little."},
+		"craftsmen": {"name": "Skilled craftsmen", "from": "own", "weight": 3, "people": 100, "price": 40, "lost": 0.04, "classes": {"artisans": 1}, "expects": 1.0, "estates": {"artisans": -4},
+			"text": "Weavers, smiths and carpenters. They expect to live well, and your own craftsmen dislike the competition."},
+		"congregation": {"name": "A congregation", "from": "refuge", "weight": 2, "people": 250, "price": 8, "lost": 0.04, "classes": {"farmers": 0.7, "artisans": 0.3}, "estates": {"clerisy": -4},
+			"text": "{people} whose faith is {faith}. They sell what they own and leave together, with their elders."},
+		"convicts": {"name": "Convicts", "from": "own", "weight": 2, "people": 200, "price": -3, "lost": 0.1, "classes": {"labourers": 1}, "militancy": 3, "expects": 0.6, "estates": {"clerisy": -8},
+			"text": "Thieves, debtors and brawlers from the gaols. The homeland pays to be rid of them."},
+
+		"weddings": {"name": "Prison couples", "from": "own", "weight": 2, "strange": true, "people": 100, "price": -3, "lost": 0.08, "classes": {"labourers": 1}, "militancy": 2, "expects": 0.6, "brides": 0.5, "estates": {"clerisy": -5},
+			"text": "The gaols freed these men on condition that they marry and sail. Many of the brides were locked up on thin evidence."},
+		"wives": {"name": "Wives for {crop}", "from": "own", "weight": 2, "strange": true, "people": 100, "crop": true, "lost": 0.04, "classes": {"farmers": 0.7, "artisans": 0.3}, "brides": 1,
+			"text": "Women who chose to sail and will choose their own husbands. The husbands pay the fare in {crop}."},
+		"prisoners": {"name": "Prisoners of war", "from": "kin", "weight": 3, "strange": true, "needs": "after_war", "people": 200, "price": 7, "lost": 0.1, "classes": {"labourers": 1}, "militancy": 3, "expects": 0.7,
+			"text": "{people} who fought on the losing side of a war at home. The homeland sells their labour and will not have them back."},
+		"tar_makers": {"name": "Tar makers", "from": "kin", "weight": 2, "strange": true, "needs": "woods", "people": 500, "price": 5, "lost": 0.2, "classes": {"farmers": 0.5, "labourers": 0.5}, "militancy": 1, "expects": 0.7,
+			"text": "Refugees whom the homeland's navy ships out to make tar and masts. The ships are crowded. They can only go to a province with woods."},
+		"survivors": {"name": "Survivors of a failed colony", "from": "stranger", "weight": 2, "strange": true, "here": true, "people": 150, "price": 0, "lost": 0, "classes": {"farmers": 0.5, "labourers": 0.3, "artisans": 0.2}, "expects": 0.6, "sickness": 0.25,
+			"text": "{people} whose own colony was given up after two years of fever and hunger. Their ship lies at {place}."},
+		"debtors": {"name": "Refugees in debt", "from": "refuge", "weight": 2, "strange": true, "here": true, "people": 100, "fare": 1200, "lost": 0, "classes": {"artisans": 0.6, "merchants": 0.4},
+			"text": "{people} driven from a port that changed hands. The captain holds their baggage at {place} until the fare is paid."}
+	},
+	"years_help": "What goes on in the homeland. weight: how often. months: the fewest and most. says: the line on the docks page and in the news. price and people: multiply those of the companies named. always: a company that always waits. lost: multiplies deaths at sea. arrivals: multiplies the people who come unasked. war: prisoners can follow it.",
+	"years": {
+		"hunger": {"name": "Bad harvests", "weight": 3, "months": [36, 60], "price": {"families": 0.6, "labourers": 0.6}, "people": {"families": 1.5, "labourers": 1.5}, "arrivals": 1.3, "says": "The harvests fail in the homeland."},
+		"persecution": {"name": "Persecution", "weight": 2, "months": [36, 72], "price": {"congregation": 0}, "always": "congregation", "says": "The homeland persecutes other faiths."},
+		"plenty": {"name": "Good years", "weight": 3, "months": [36, 72], "price": {"families": 1.5, "labourers": 1.5, "craftsmen": 1.5}, "arrivals": 0.7, "says": "Life is good in the homeland."},
+		"war": {"name": "War", "weight": 3, "months": [36, 72], "lost": 2, "arrivals": 0.7, "war": true, "says": "The homeland is at war."},
+		"gaols": {"name": "Full gaols", "weight": 2, "months": [36, 60], "price": {"convicts": 1.67}, "always": "convicts", "says": "The gaols of the homeland are full."}
+	}
+}

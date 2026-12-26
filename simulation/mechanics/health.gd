@@ -117,12 +117,18 @@ static func _spread(state: GameState) -> void:
 				province.closed = false
 				_withdraw(state, province)
 	for province in newly_sick:
-		province.sick_months = int(rules.months)
-		province.outbreak_severity = state.rng.randf_range(rules.kills_min, rules.kills_max) / rules.months
-		province.outbreak_severity *= deaths_left(state, province)
-		state.log_event(province.owner, "Disease has broken out in %s." % province.name, "trouble", province.id)
-		if is_town(state, province):
-			EventMechanic.fire(state, state.countries[province.owner], "town_sick", province.largest_culture(), province.id)
+		fall_sick(state, province)
+
+
+static func fall_sick(state: GameState, province: Province) -> void:
+	## An outbreak begins here.
+	var rules: Dictionary = state.rules.disease
+	province.sick_months = int(rules.months)
+	province.outbreak_severity = state.rng.randf_range(rules.kills_min, rules.kills_max) / rules.months
+	province.outbreak_severity *= deaths_left(state, province)
+	state.log_event(province.owner, "Disease has broken out in %s." % province.name, "trouble", province.id)
+	if is_town(state, province):
+		EventMechanic.fire(state, state.countries[province.owner], "town_sick", province.largest_culture(), province.id)
 
 
 static func _withdraw(state: GameState, province: Province) -> void:
