@@ -1788,7 +1788,7 @@
     },
     "shaska": {
       "name": "Shaska", "number": 18, "km2": 24948, "area": "shaska", "ground": "marsh", "owner": "weirs", "center": [720, 829],
-      "description": "The council weir: seven rows of stakes across a tidal river, older than any village", "worth": "Good", "known_for": ["harbour", "grain", "fish"], "fertility": 1.14, "granary": 1,
+      "description": "The great trout weir: seven rows of stakes across a tidal river, older than any village", "worth": "Good", "known_for": ["harbour", "grain", "fish"], "fertility": 1.14, "granary": 1,
       "neighbours": ["winkagan", "otanotic", "otashanee", "otawah"],
       "slots": {"fishery": 5, "grain_farm": 30, "peat_bog": 1, "forest": 1, "cloth_works": 2, "bar_iron_works": 1, "rum_works": 1, "fuel_works": 1},
       "pops": [{"culture": "wennatok", "farmers": 8, "labourers": 5, "artisans": 3, "merchants": 1, "gentry": 1}, {"culture": "arrazti", "farmers": 1}]
@@ -2999,14 +2999,14 @@
     },
     "azahshah": {
       "name": "Golker", "number": 104, "km2": 34173, "area": "azahshah", "ground": "pine_forest", "owner": "golker", "center": [1775, 1007],
-      "description": "A town built from its own ship, boiling salt and twisting hemp under signed articles", "worth": "Fair", "known_for": ["harbour", "salt", "fiber"], "fertility": 1.06, "harbour": 1, "granary": 1,
+      "description": "An old shipwreck town with a good harbour, boiling salt and twisting hemp", "worth": "Fair", "known_for": ["harbour", "salt", "fiber"], "fertility": 1.06, "harbour": 1, "granary": 1,
       "neighbours": ["chico", "kelasa", "nimahran", "ixtozin"],
       "slots": {"fishery": 2, "grain_farm": 20, "forest": 2, "salt_pan": 4, "fiber_field": 3, "cloth_works": 2, "rum_works": 1, "fuel_works": 1},
       "pops": [{"culture": "orlokin", "farmers": 8, "labourers": 5, "artisans": 2, "merchants": 2, "gentry": 1}, {"culture": "tolumen", "farmers": 1}]
     },
     "nimahran": {
       "name": "Nimahran", "number": 440, "km2": 13056, "area": "azahshah", "ground": "pine_forest", "owner": "golker", "center": [1737, 1029],
-      "description": "The ship's longboat: a landing and a salt house, still listed as equipment", "worth": "Good", "known_for": ["salt"], "fertility": 1.06,
+      "description": "A landing and a salt house, settled from Golker by its younger families", "worth": "Good", "known_for": ["salt"], "fertility": 1.06,
       "neighbours": ["azahshah", "chico", "dorvan"],
       "slots": {"grain_farm": 5, "forest": 1, "salt_pan": 2, "fiber_field": 1},
       "pops": [{"culture": "tolumen", "farmers": 2}, {"culture": "orlokin", "farmers": 1, "labourers": 1}]

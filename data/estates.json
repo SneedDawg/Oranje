@@ -171,7 +171,7 @@
     "quinta_marca": "Founders' Families",
     "strathorne": "Great Subscribers",
     "weirs": "Clan Mothers",
-    "golker": "Officers' Mess"
+    "golker": "Founding Families"
    },
    "policies": {
     "food_subsidy": {"none": 0, "relief": 0, "cheap": -0.3, "all": -0.6},
@@ -273,7 +273,7 @@
     "weirs": "Shell Carriers",
     "moorings": "Round Traders",
     "eleven_days": "Canoe Masters",
-    "golker": "Pursers"
+    "golker": "Salt Traders"
    },
    "policies": {
     "food_subsidy": {"none": 0, "relief": 0, "cheap": -0.2, "all": -0.5},
@@ -421,7 +421,7 @@
     "weirs": "Garden Mothers",
     "moorings": "Waiting Families",
     "eleven_days": "Hill Gardeners",
-    "golker": "Shore Watch"
+    "golker": "Shore Farmers"
    },
    "policies": {
     "food_subsidy": {"none": 0, "relief": 0, "cheap": 0, "all": 0.3},
@@ -497,7 +497,7 @@
     "samber": "Porters of Both Winds",
     "weirs": "Weir Menders",
     "moorings": "Raft Hands",
-    "golker": "Common Hands"
+    "golker": "Dock Hands"
    },
    "policies": {
     "food_subsidy": {"none": 0, "relief": 0.2, "cheap": 0.6, "all": 0.7},
@@ -556,7 +556,7 @@
     "weirs": "Belt Readers",
     "moorings": "Star Singers",
     "eleven_days": "Keepers of the List",
-    "golker": "Navigators"
+    "golker": "Chart Keepers"
    },
    "policies": {
     "learning": {

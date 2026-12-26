@@ -471,7 +471,7 @@
         "verhaven": "They dream of a ditch. We wish them sweet dreams.",
         "tolume": "Fair customers. They count twice, and so do we.",
         "nahuri": "They come once a year, buy everything, and pay in horses.",
-        "golker": "They pay for everything on account, and the account is two hundred years old."
+        "golker": "Our cousins by marriage. They keep honest accounts."
       }
     },
     "seora": {
@@ -553,7 +553,7 @@
         "zegwa": "Honest, holy and late. Their feast days have moved twice this year.",
         "samber": "They understand that everything turns. They only do it more slowly.",
         "verhaven": "They asked to buy the seabed. We asked them to come back at high water and stand on it.",
-        "golker": "A ship is overdue. The owners' families still ask.",
+        "golker": "Children of a crew we gave up for lost. They have done well.",
         "moorings": "They live on the tide. We only live by it."
       }
     },
@@ -777,9 +777,9 @@
       }
     },
     "weirs": {
-      "called": "the Weirs",
-      "government": "Every village that keeps a weir sends one speaker, and the clan mothers choose who it is. The council meets twice a year, when the fish go up and when they come down.",
-      "story": "The Wennatok never had a state, and had never needed one. Then the fevers came, and the settlers' ploughs followed them up the coast. In 1644 the villages below Grauskov were pushed off their land without a treaty and walked south with their seed corn. They reached the great weir at Shaska in the week of the herring, when the whole coast gathers there anyway, and told everyone at once. A weir needs many families to build and more to mend, and no family owns the river. The council that met that week decided that land could be held the same way. It let the empty country next to Merrow go, because there was nobody left to stand on it, and drew a line at the rivers.",
+      "called": "the trout herders",
+      "government": "Every village that keeps a weir sends one speaker, and the clan mothers choose who it is. The council meets twice a year, when the trout go up the rivers and when they come down.",
+      "story": "Nemoskatok means \"those who herd trout\". The rivers here fill each spring with sea trout, and the Wennatok drive them with canoes and brush fences into stone pens, take what they need and let the rest go up to spawn. The Wennatok never had a state, and had never needed one. Then the fevers came, and the settlers' ploughs followed them up the coast. In 1644 the villages below Grauskov were pushed off their land without a treaty and walked south with their seed corn. They reached the great weir at Shaska in the week of the trout run, when the whole coast gathers there anyway, and told everyone at once. A weir needs many families to build and more to mend, and no family owns the river. The council that met that week decided that land could be held the same way. It let the empty country next to Merrow go, because there was nobody left to stand on it, and drew a line at the rivers.",
       "timeline": [
         {
           "year": 1310,
@@ -799,11 +799,11 @@
         },
         {
           "year": 1644,
-          "text": "Farms are cleared at Grauskov. The villages there walk south to Shaska and speak at the herring run."
+          "text": "Farms are cleared at Grauskov. The villages there walk south to Shaska and speak at the trout run."
         },
         {
           "year": 1645,
-          "text": "Eleven villages form the League. Each brings a stake for the council weir, cut from its own wood."
+          "text": "Eleven villages join as one people and take the name of their work, Nemoskatok. Each brings a stake for the council weir, cut from its own wood."
         },
         {
           "year": 1648,
@@ -818,9 +818,9 @@
       }
     },
     "moorings": {
-      "called": "the Long Mooring",
+      "called": "the raft villages",
       "government": "Whoever is moored may vote. Nobody can say in advance who that will be, so the harbour is run by the oldest ropemakers, who are always there.",
-      "story": "The Pelao say that they have no country and that Aolape is a delay. A raft village needs new timber and rope every nine years, and the sea has carried it past the broken mountain every nine years for as long as there have been rafts. Some families go ashore to grow fibre, cut trees and wait for the next round. A few have now been waiting for eleven generations. In the drowned crater the water is so still that a hundred rafts can lie side by side, and marriages, lawsuits and very long songs are saved for that week. Ships from both shores found the place in the last century and offered to buy it. They were told that it was not for sale, because nobody lives there.",
+      "story": "Kampungen is the Pelao word for villages, and they use it for the ones that float as well as the ones that do not. The Pelao say that they have no country and that Aolape is a delay. A raft village needs new timber and rope every nine years, and the sea has carried it past the broken mountain every nine years for as long as there have been rafts. Some families go ashore to grow fibre, cut trees and wait for the next round. A few have now been waiting for eleven generations. In the drowned crater the water is so still that a hundred rafts can lie side by side, and marriages, lawsuits and very long songs are saved for that week. Ships from both shores found the place in the last century and offered to buy it. They were told that it was not for sale, because nobody lives there.",
       "timeline": [
         {
           "year": 1020,
@@ -854,7 +854,7 @@
       "neighbours": {
         "samber": "They change with the wind. So do we, but we admit it.",
         "nine_harbours": "People who understand tides. They only lack the courage to leave.",
-        "golker": "Sailors who ran aground two hundred years ago and still post a watch. We wave.",
+        "golker": "Sailors who settled where they were wrecked. We gave them their last mast.",
         "verhaven": "They wished to know what we would do with a fort. We said: anchor to it."
       }
     },
@@ -896,44 +896,44 @@
       }
     },
     "golker": {
-      "called": "the Ship",
-      "government": "The Golker is a ship. She has a captain, a mate, a bosun and a purser, elected from everyone who has signed the articles. Mutiny is lawful if it is announced at noon and wins the vote.",
-      "story": "The Golker sailed from the salt coast in 1431 with a cargo of dried fish and a contract to be back by autumn. She struck this shore two years later, a long way from anywhere. Her crew pulled her up the beach to mend her and have not finished. The council house is her hull, the main street is her length, and the town clock is her bell. No captain has ever ended the voyage, because under the articles wages are owed from the day it ends, with interest, by owners who live on the other side of the ocean. The sum is worked out every New Year and read aloud. Foreign envoys who ask to see the ruler of the country are welcomed aboard. Three other wrecked crews live along the coast, and the Golker regards them as poorly run ships.",
+      "called": "the Free Town",
+      "government": "A captain governs with a small council, elected by everyone who has signed the town articles. A captain who loses the town's trust can be voted out at any meeting.",
+      "story": "Golker was founded by a shipwreck. In 1431 a Tirrume trading ship of that name left the gulf to cross the eastern ocean, and two years later she was wrecked on this shore. The survivors were taken in by Sahvari families and married among them. Salt and hemp gave them something to sell, and the harbour brought other stranded crews to settle beside them. The first settlers kept the rules they already knew, so the town still elects a captain and every adult still signs its articles. Other Orlokin towns along the coast are run in the same way but have stayed separate. Golker is the only one with the people and the trade to call itself a state.",
       "timeline": [
         {
           "year": 1431,
-          "text": "The Golker leaves the gulf with 96 hands. Her owners insure her for one year."
+          "text": "The Golker leaves the gulf with 96 people and a cargo of dried fish."
         },
         {
           "year": 1433,
-          "text": "She takes on a new mast at Aolape and a wrong bearing with it. She strikes in fog that autumn."
+          "text": "She is given a new mast at Aolape. That autumn she is wrecked in fog, and 61 people reach the shore."
         },
         {
           "year": 1434,
-          "text": "The crew votes to build a roof over the deck, for the winter."
+          "text": "The survivors build a village from her timber and agree on articles to govern it."
         },
         {
           "year": 1450,
-          "text": "The last Orlokin ship fit for the crossing sinks at anchor. The Golker is now the only one that cannot sink."
+          "text": "The last Orlokin ship fit for the crossing sinks at anchor. Hopes of returning home end with it."
         },
         {
           "year": 1502,
-          "text": "First lawful mutiny. The captain is given a boat, as the articles say, and opens a tavern in it."
+          "text": "The town votes a captain out of office for the first time. He leaves peacefully."
         },
         {
           "year": 1588,
-          "text": "Fire in the hold. The town saves the ship's papers first and the granary second."
+          "text": "Fire destroys half the town. The rebuilt quarter gets stone salt houses and a proper quay."
         },
         {
-          "year": 1649,
-          "text": "The wages owed are reckoned at more silver than has ever been mined."
+          "year": 1631,
+          "text": "Families from Golker settle Nimahran and bring it under the articles."
         }
       ],
       "neighbours": {
-        "nine_harbours": "Our owners. We hope to report to them shortly.",
-        "moorings": "They gave us a mast once. We have never blamed the mast.",
-        "sahvar": "Our grandmothers' people. They thought we were staying for one winter.",
-        "tolume": "A great many people for a place with no captain."
+        "nine_harbours": "Our ancestors came from their shore. We would like to trade with it again.",
+        "moorings": "They helped our founders and asked for nothing.",
+        "sahvar": "Our grandmothers' people. We still marry across the border.",
+        "tolume": "A great many people, and good customers for salt."
       }
     }
   }
