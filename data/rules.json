@@ -19,7 +19,7 @@
     "merchants_live": 0.9, "merchants_idle": 0.1, "clerisy_live": 1.0},
   "court": {"_help": "Computer rulers with more than keeps_months of costs saved spend what is above that on goods for their court, spread over over_months, and at most most_of_costs of the costs of a month. goods: their shares of the coins.", "keeps_months": 24, "over_months": 24, "most_of_costs": 0.4, "goods": {"fine_clothes": 0.35, "silverware": 0.25, "jewelry": 0.2, "furniture": 0.2}},
   "paid_work": {"_help": "Who receives what others pay for carrying, building and administration. carrying: the shares of the classes of the province. builders: the classes that build. building_months: building pay is spread over about this long. offices: the shares by rank law. office_goods_share: the part of the cost of administration that buys office_goods, by their share of the coins. office_most: nobody gets more from office than this many times the list of their class. The rest goes to the builders' classes, as clerks and porters.",
-    "carrying": {"farmers": 0.5, "labourers": 0.375, "merchants": 0.125}, "builders": ["artisans", "labourers"], "building_months": 9, "office_most": 1.0, "office_goods_share": 0.18, "office_goods": {"furniture": 0.4, "lamp_oil": 0.25, "fuel": 0.2, "tools": 0.15},
+    "carrying": {"farmers": 0.5, "labourers": 0.375, "merchants": 0.125}, "builders": ["artisans", "labourers"], "building_months": 9, "office_most": 1.0, "office_goods_share": 0.18, "office_goods": {"furniture": 0.5, "tools": 0.25, "fuel": 0.25},
     "offices": {
       "hereditary": {"gentry": 0.3, "clerisy": 0.1, "artisans": 0.3, "labourers": 0.15, "farmers": 0.15},
       "martial": {"gentry": 0.3, "clerisy": 0.1, "artisans": 0.3, "labourers": 0.15, "farmers": 0.15},

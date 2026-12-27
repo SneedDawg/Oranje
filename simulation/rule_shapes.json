@@ -1613,9 +1613,8 @@
 			"office_goods_share": "number",
 			"office_goods": {
 				"furniture": "number",
-				"lamp_oil": "number",
-				"fuel": "number",
-				"tools": "number"
+				"tools": "number",
+				"fuel": "number"
 			},
 			"offices": {
 				"hereditary": {
