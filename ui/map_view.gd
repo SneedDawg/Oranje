@@ -14,7 +14,9 @@ signal unit_clicked(unit: int, add: bool)
 signal units_boxed(units: Array[int], add: bool)   ## The player drew a box around these. It may be empty.
 
 const MAP_SIZE := Vector2(3000, 2150)   ## Map units. The pictures may be any size of the same shape.
-const MODES := ["Nations", "Diplomacy", "Terrain", "Land worth", "Markets", "Food", "Fields", "Water", "Landowners", "Settlers", "Culture", "Faith", "Living standard", "Population", "Control", "Sea presence", "Militancy", "Consciousness", "Institutions"]
+const MODES := ["Nations", "Diplomacy", "Terrain", "Regions", "Areas", "Land worth", "Markets", "Food", "Fields", "Water", "Landowners", "Settlers", "Culture", "Faith", "Living standard", "Population", "Control", "Sea presence", "Militancy", "Consciousness", "Institutions"]
+const REGION_COLORS := ["c4766a", "dba94e", "7fa65c", "5f9e97", "7ba0cf", "9a7bb5", "d7a0b4", "8f7a62", "d9d3a0", "5d7a63", "5f6c92"]
+const AREA_SHADES := [0.0, 0.3, -0.14, 0.16, -0.26]   ## Lighter or darker than the colour of the region.
 const WORTH_COLORS := {"Poor": Color("b4b6b8"), "Fair": Color("e6e2c4"), "Good": Color("9cc47c"), "Rich": Color("f0bb3c")}
 const CLOSEST := 8.0
 const NAMES_FROM := 2.1      ## Zoom at which province names replace country names.
@@ -65,6 +67,8 @@ var _tile_by_number := {}
 var _sea_colors: Image           ## Two rows for every 256 numbers, as in map.gdshader.
 var _sea_texture: ImageTexture
 var _by_number := {}                  ## number -> province id
+var _region_colors := {}              ## Region id -> colour, for the maps of regions and areas. Neighbours differ.
+var _area_colors := {}                ## Area id -> a shade of its region's colour.
 var _area_numbers := {}               ## Area id -> number, so that the shader can draw the borders of areas.
 var _colors: Image
 var _colors_texture: ImageTexture
@@ -411,6 +415,10 @@ func _paint_seas() -> void:
 
 func _paint_provinces() -> void:
 	var owners := state.countries.keys()
+	var by_region := mode in ["Regions", "Areas"]   ## The thick borders then run between regions, not between nations.
+	var regions := state.regions.keys()
+	if by_region and _region_colors.is_empty():
+		_choose_region_colors()
 	for province: Province in state.provinces.values():
 		var style := MEASURE
 		var color := Color.WHITE
@@ -430,6 +438,10 @@ func _paint_provinces() -> void:
 					style = SOLID
 			"Terrain":
 				style = NO_COLOR
+			"Regions":
+				color = _region_colors[state.areas[province.area].region]
+			"Areas":
+				color = _area_colors[province.area]
 			"Land worth":
 				color = WORTH_COLORS.get(province.worth, Color.WHITE)
 			"Markets":   ## The colour of the nation that holds the center, paler where access is poor.
@@ -507,9 +519,57 @@ func _paint_provinces() -> void:
 			style = SOLID
 		_colors.set_pixelv(_place_in_list(province.number, 0), color)
 		var area: int = _area_numbers[province.area]
-		_colors.set_pixelv(_place_in_list(province.number, 1), Color8(owners.find(province.owner) + 1,
+		var side := regions.find(state.areas[province.area].region) if by_region else owners.find(province.owner)
+		_colors.set_pixelv(_place_in_list(province.number, 1), Color8(side + 1,
 			style + 8 * int(province.sick_months > 0) + 16 * int(province.id == selected_province), area % 256, area / 256))
 	_colors_texture.update(_colors)
+
+
+func _choose_region_colors() -> void:
+	var regions := {}   ## Id -> its provinces.
+	var areas := {}
+	for province: Province in state.provinces.values():
+		regions.get_or_add(state.areas[province.area].region, []).append(province)
+		areas.get_or_add(province.area, []).append(province)
+	var picked := _keep_apart(regions, REGION_COLORS.size())
+	for region: String in picked:
+		_region_colors[region] = Color(REGION_COLORS[picked[region]])
+	var shades := _keep_apart(areas, AREA_SHADES.size())
+	for area: String in shades:
+		var shade: float = AREA_SHADES[shades[area]]
+		var color: Color = _region_colors[state.areas[area].region]
+		_area_colors[area] = color.lightened(shade) if shade > 0.0 else color.darkened(-shade)
+
+
+func _keep_apart(groups: Dictionary, choices: int) -> Dictionary:
+	## Gives each group of provinces a number below choices. Groups that touch get different ones where possible, and groups
+	## with the same number lie far from each other.
+	var group_of := {}
+	var middles := {}
+	for group: String in groups:
+		middles[group] = _middle_of_all(groups[group])
+		for province: Province in groups[group]:
+			group_of[province.id] = group
+	var result := {}
+	for group: String in groups:
+		var cost: Array[float] = []
+		cost.resize(choices)
+		cost.fill(0.0)
+		for other: String in result:
+			cost[result[other]] += 1.0 / maxf(middles[group].distance_squared_to(middles[other]), 1.0)
+		for province: Province in groups[group]:
+			for neighbour in province.neighbours:
+				if result.has(group_of[neighbour]) and group_of[neighbour] != group:
+					cost[result[group_of[neighbour]]] += 1.0
+		result[group] = cost.find(cost.min())
+	return result
+
+
+static func _middle_of_all(provinces: Array) -> Vector2:
+	var middle := Vector2.ZERO
+	for province: Province in provinces:
+		middle += province.center / provinces.size()
+	return middle
 
 
 func _market_color(center: String) -> Color:
@@ -666,6 +726,9 @@ func _draw_names() -> void:
 				_names.draw_circle(spot, 3.0, INK)
 				if _zoom < NAMES_FROM:
 					_write(_caps, spot + Vector2(0, -20), state.provinces[id].name, 18)
+	elif mode in ["Regions", "Areas"]:
+		if _zoom < NAMES_FROM:
+			_draw_groups(view)
 	elif _zoom < NAMES_FROM:
 		for country: Country in state.countries.values():
 			if not country.provinces.is_empty():
@@ -789,6 +852,28 @@ func _draw_country(country: Country) -> void:
 	if land.size() == 1:
 		shift = 18.0 + 8.0 * _zoom   ## Too small to write on, so the name goes underneath.
 	_write(_caps, to_screen(lifted(middle)) + Vector2(0, shift), words, font_size)
+
+
+func _draw_groups(view: Rect2) -> void:
+	## The name of every region or area, the largest first. A name with another in its way is left out until the player looks closer.
+	var groups := {}
+	for province: Province in state.provinces.values():
+		groups.get_or_add(state.areas[province.area].region if mode == "Regions" else province.area, []).append(province)
+	var order := groups.keys()
+	order.sort_custom(func(a: String, b: String) -> bool: return groups[a].size() > groups[b].size())
+	var font_size := clampi(int(22.0 * _zoom), 13, 26) if mode == "Regions" else clampi(int(13.0 * _zoom), 12, 19)
+	var taken: Array[Rect2] = []
+	for id: String in order:
+		var spot := to_screen(lifted(_middle_of_all(groups[id])))
+		if not view.has_point(spot):
+			continue
+		var words: String = state.regions[id].name if mode == "Regions" else state.areas[id].name
+		var start := spot + Vector2(-200, font_size * 0.33)
+		var box := _box_of(_font, start, words, 400, font_size)
+		if taken.any(func(other: Rect2) -> bool: return box.intersects(other)):
+			continue
+		taken.append(box)
+		_written.append([_font, start, words, 400, font_size, 4, Color(PAPER, 0.7), INK])
 
 
 func _draw_regions() -> void:
