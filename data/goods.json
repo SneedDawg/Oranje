@@ -13,6 +13,8 @@
     "indigo": {"name": "Indigo", "type": "Agricultural", "base_price": 2.2, "bulk": 0.15, "spoilage": 0.05, "reserve": 0, "start_stock": 250},
     "coal": {"name": "Coal", "type": "Mineral", "base_price": 0.5, "bulk": 1.2, "spoilage": 0.01, "reserve": 0, "start_stock": 0},
     "iron_ore": {"name": "Iron ore", "type": "Mineral", "base_price": 0.5, "bulk": 1.5, "spoilage": 0.02, "reserve": 0, "start_stock": 900},
+    "copper": {"name": "Copper", "type": "Mineral", "base_price": 2.4, "bulk": 0.6, "spoilage": 0.005, "reserve": 0, "start_stock": 200},
+    "minor_metals": {"name": "Minor metals", "type": "Mineral", "base_price": 2.2, "bulk": 0.6, "spoilage": 0.005, "reserve": 0, "start_stock": 100},
     "salt": {"name": "Salt", "type": "Mineral", "base_price": 0.4, "bulk": 0.8, "spoilage": 0.02, "reserve": 0, "start_stock": 3000},
     "saltpetre": {"name": "Saltpetre", "type": "Mineral", "base_price": 1.1, "bulk": 0.5, "spoilage": 0.02, "reserve": 300, "start_stock": 300},
     "silver": {"name": "Silver", "type": "Mineral", "base_price": 4.5, "bulk": 0.05, "spoilage": 0.01, "reserve": 0, "start_stock": 120},

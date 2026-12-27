@@ -413,7 +413,7 @@ func _show_works() -> void:
 	if _works_kinds.item_count == 0:
 		_add_choice(_works_kinds, "All works", "", "")
 		for site: String in state.jobs:
-			if state.jobs[site].building == "works" and not state.jobs[site].has("shares"):
+			if WorksOwnerMechanic.has_owners(state, site):
 				_add_choice(_works_kinds, MethodMechanic.building_name(state, site), site, "")
 		_add_choice(_works_kinds, "Manors", EstateBuildingMechanic.MANOR, "")
 		_add_choice(_works_kinds, "Grain mills", EstateBuildingMechanic.MILL, "")
@@ -457,7 +457,7 @@ func _show_works() -> void:
 		var place: Province = row.place
 		var site: String = row.site
 		var built := row.has("owner")   ## By an estate for itself: a manor or a grain mill, where nobody is hired.
-		var title := EstateBuildingMechanic.name_of(state, nation, site) if built else MethodMechanic.building_name(state, site)
+		var title := EstateBuildingMechanic.name_of(state, nation, site) if built else MethodMechanic.building_name(state, site, place)
 		var name := Style.small(Style.button("%s, %s" % [title, place.name], func() -> void: works_opened.emit(place.id, site)))
 		name.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var shares: Dictionary = {row.owner: 1.0} if built else WorksOwnerMechanic.stakes(place, site)
@@ -467,7 +467,7 @@ func _show_works() -> void:
 			owners.append("%s%s %d%%" % [called.left(1).to_upper(), called.substr(1), roundi(shares[payer] * 100.0)])
 		_works.add_child(name)
 		_works.add_child(_figure_cell(str(row.level)))
-		_works.add_child(Style.label("" if built else MethodMechanic.name_of(state, MethodMechanic.method_of(state, place, site))))
+		_works.add_child(Style.label("" if built or MineMechanic.is_mine(state, site) else MethodMechanic.name_of(state, MethodMechanic.method_of(state, place, site), site)))
 		_works.add_child(Style.label("\n".join(owners)))
 		_works.add_child(_figure_cell("" if built else "%s / %s" % [Style.number(row.people), Style.number(row.places)]))
 		_works.add_child(Style.label(Style.number(row.profit)))

@@ -2046,7 +2046,7 @@ func test_forced_work_suits_some_crops_only() -> void:
 	pop.job = "cane_field"
 	_check(is_equal_approx(WorkMechanic.work_done(state, place).cane_field, 100.0), "gangs should match free farmers on cane")
 	for job: String in state.jobs:
-		if state.jobs[job].building != "land":
+		if not state.jobs[job].building in ["land", "mine"] and state.jobs[job].makes != "fish":
 			_check(not state.jobs[job].has("gang_work"), "%s should not take enslaved workers yet" % job)
 
 
@@ -3390,8 +3390,7 @@ func test_a_mint_takes_its_fifth_and_falls_with_the_capital() -> void:
 	MintMechanic.run(state)
 	_check(country.budget.get("Silver sold", 0.0) > 0.0 and country.minted.dear == 0.0, "raw silver brought nothing, or made money dear")
 	var mine: Province = country.provinces.filter(func(place: Province) -> bool: return place.workers_in("silver_mine") > 0.0)[0]
-	_close(MintMechanic.workers_keep(state, mine, "silver_mine", 0.3), 0.7, "pay where the rent covers the fifth")
-	_close(MintMechanic.workers_keep(state, mine, "silver_mine", 0.05), 0.8, "pay where it does not")
+	_close(MineMechanic.workers_keep(state, mine, "silver_mine"), 0.7, "pay after the owners and the fifth")
 	state.give_province(seat, "concord")
 	_check(not seat.trade_works.has("mint"), "the conqueror got a mint")
 
@@ -5478,3 +5477,50 @@ func test_the_player_hears_of_every_new_nation() -> void:
 	var land: Array[Province] = [state.provinces[vesh.capital]]
 	var id := NationMechanic.break_away(state, vesh, NationMechanic._who(state, vesh, land))
 	_check(state.notices.any(func(event: Dictionary) -> bool: return event.get("nation", "") == id and event.kind == "nation_abroad"), "no news of it")
+
+
+# --- Mines, metals and fisheries ---
+
+func test_mine_places_get_dearer_and_wait_for_shafts() -> void:
+	var state := _whole_world()
+	var mine: Province = state.provinces.arillayoc
+	var nation: Country = state.countries[mine.owner]
+	nation.treasury = 1000000.0
+	var before := MineMechanic.price(state, nation, mine, "silver_mine")
+	_check(Commands.build(state, nation.id, mine.id, "silver_mine") != "", "digging past the surface without shaft mining")
+	nation.techs["shaft_mining"] = true
+	_check(Commands.build(state, nation.id, mine.id, "silver_mine", 2) == "", "a bigger mine")
+	_check(MineMechanic.price(state, nation, mine, "silver_mine") > before, "places did not get dearer")
+	_check(Commands.sink_shafts(state, nation.id, mine.id, "silver_mine") == "", "deep shafts")
+	for i in 1900:
+		BuildingMechanic.run_day(state)
+	_close(MineMechanic.size(state, mine, "silver_mine"), 150.0, "size with deep shafts")
+	_check(WorksOwnerMechanic.stakes(mine, "silver_mine").state > 0.8, "the state paid for the shafts but does not own them")
+
+
+func test_royalty_follows_the_mining_law() -> void:
+	var state := _new_game()
+	Commands.set_mining_law(state, "merrow", "state")
+	Simulation.new(state).advance_months(1)
+	var sum := 0.0
+	for place in _player(state).provinces:
+		sum += place.royalty
+	_check(sum > 0.0, "no royalty was paid")
+
+
+func test_a_harbour_limits_fisheries() -> void:
+	var state := _new_game()
+	_player(state).treasury = 1000000.0
+	var port: Province = state.provinces.port_merrow
+	for i in 5:
+		Commands.build(state, "merrow", "port_merrow", "fishery", 5)
+	_close(MineMechanic.begun(port, "fishery"), FishingMechanic.harbour_room(state, port), "levels at the docks")
+
+
+func test_vesh_makes_bronze_and_others_stone() -> void:
+	var state := _whole_world()
+	var open := func(id: String, job: String) -> bool: return WorkMechanic.is_open(state, state.countries[id], state.jobs[job])
+	_check(open.call("vesh", "bronze_toolmaker") and not open.call("vesh", "toolmaker"), "tools in Vesh")
+	_check(open.call("tolume", "stone_toolmaker") and not open.call("tolume", "bronze_toolmaker"), "tools in Tolume")
+	_check(open.call("seora", "toolmaker") and not open.call("seora", "stone_toolmaker"), "tools in Seora")
+	_check(EquipmentMechanic.first_pattern(state, state.countries.vesh, "company") == "bronze_arms", "arms of Vesh")

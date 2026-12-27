@@ -281,7 +281,7 @@ func refresh() -> void:
 	if province.owner != "":
 		_summary.text += "\n" + FoodMechanic.text(state, province)
 		_summary.text += "\n" + HeatingMechanic.text(state, province)
-	_summary.text += HeatingMechanic.field_text(state, province)
+	_summary.text += MineMechanic.text(state, province)
 	_summary.text += "\nSize: %s km²" % Style.number(province.km2)
 	if province.population() > 0.0:
 		_summary.text += ", %.1f people per 100 km²" % (province.population() / province.km2 * 100.0)
@@ -304,9 +304,11 @@ func refresh() -> void:
 		if project.job in EstateBuildingMechanic.KINDS:
 			_summary.text += "\nBuilding: %s, %d days left. The %s pay for it." % [EstateBuildingMechanic.title_of(state, state.countries[province.owner], project.job, province.manor + 1), project.days_left, EstateMechanic.name_of(state, project.estate)]
 			continue
-		var what: String = MethodMechanic.building_name(state, project.job)
-		if project.has("method"):
-			what += ", %s" % MethodMechanic.name_of(state, project.method).to_lower()
+		var what: String = MethodMechanic.building_name(state, project.job, province)
+		if project.has("shafts"):
+			what += ", deep shafts"
+		elif project.has("method"):
+			what += ", %s" % MethodMechanic.name_of(state, project.method, project.job).to_lower()
 		elif project.get("levels", 1) > 1:
 			what += ", %d levels" % project.levels
 		_summary.text += "\nBuilding: %s, %d days left." % [what, project.days_left]
@@ -378,7 +380,7 @@ func refresh() -> void:
 			if _raise.has(type):
 				_raise[type].visible = false
 			continue
-		var goods := ArmyMechanic.goods_to_raise(state, type)
+		var goods := ArmyMechanic.goods_to_raise(state, type, state.countries[state.player])
 		if not _raise.has(type):
 			_raise[type] = Style.button("", func() -> void: _raise_selected(type))
 			_raise[type].tooltip_text = "%s %s coins a month for each man." % [state.unit_types[type].description, state.unit_types[type].pay_per_man]
@@ -656,7 +658,7 @@ func _build_job_rows() -> void:
 		_jobs.add_child(heading)
 	for job: String in state.jobs:
 		var entry: Dictionary = state.jobs[job]
-		if entry.building == "works":
+		if entry.building == "works" or entry.building == "mine" and not entry.has("needs_way"):   ## In WorksBox.
 			continue
 		var name_label := Style.label(entry.name)
 		name_label.tooltip_text = _recipe(entry)
@@ -679,8 +681,8 @@ func _recipe(entry: Dictionary) -> String:
 		text += " Only a coast where people live by %s can have one, and they can lead only so many others." % state.ways.ways[entry.needs_way].name.to_lower()
 	if entry.has("grounds"):
 		text += " Only on %s." % " and ".join(entry.grounds)
-	if entry.has("deepens"):
-		text += " Every 100 places in %s add %d here." % [state.jobs[entry.deepens].name.to_lower(), int(entry.times) * int(state.rules.pops.normal_size)]
+	if entry.has("eats"):
+		text += " Each keeps up to %s for the table. Farmers take it up when it pays better than their land, when the fields are full or the harvest fails." % entry.eats
 	return text
 
 
@@ -711,8 +713,8 @@ func _show_jobs(province: Province, mine: bool) -> void:
 		if mine and crop:
 			_show_farm(province, job, row.build)
 		elif limited and mine and not state.jobs[job].get("field", false) and not state.jobs[job].has("shares") and Commands.can_build(state, province, job):
-			row.build.text = "+100 (%s)" % Style.number(BuildingMechanic.cost(state, job, state.countries[state.player]))
-			row.build.disabled = state.countries[state.player].treasury < BuildingMechanic.cost(state, job, state.countries[state.player])
+			row.build.text = "+100 (%s)" % Style.number(BuildingMechanic.cost(state, job, state.countries[state.player], province))
+			row.build.disabled = state.countries[state.player].treasury < BuildingMechanic.cost(state, job, state.countries[state.player], province)
 			row.build.flat = false
 			var places := roundi(WorkMechanic.places(state, province, job))
 			var more := int(state.rules.pops.normal_size)

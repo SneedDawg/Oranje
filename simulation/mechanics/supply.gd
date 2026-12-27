@@ -117,7 +117,7 @@ static func _arm(state: GameState, country: Country, unit: ArmyUnit) -> void:
 	var arms := EquipmentMechanic.weapons_needed(state, unit)
 	if arms > 0.0:
 		unit.weapons -= state.rules.armies.weapons_wear_monthly
-		unit.weapons += issue(state, country, unit, "weapons", (1.0 - unit.weapons) * arms) / arms
+		unit.weapons += issue(state, country, unit, EquipmentMechanic.arms_good(state, unit), (1.0 - unit.weapons) * arms) / arms
 
 
 static func issue(state: GameState, country: Country, unit: ArmyUnit, good: String, amount: float) -> float:

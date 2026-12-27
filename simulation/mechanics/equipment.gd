@@ -37,7 +37,7 @@ static func newest(state: GameState, country: Country, arms: String) -> String:
 static func pattern_of(state: GameState, unit: ArmyUnit) -> String:
 	if unit.pattern != "":
 		return unit.pattern
-	var all := patterns_of(state, ArmyMechanic.kind(state, unit).get("arms", ""))   ## From a save made before there were patterns.
+	var all := patterns_of(state, ArmyMechanic.kind(state, unit).get("arms", "")).filter(func(pattern: String) -> bool: return not about(state, pattern).has("until"))   ## From a save made before there were patterns.
 	return "" if all.is_empty() else all[0]
 
 
@@ -61,7 +61,28 @@ static func first_pattern(state: GameState, country: Country, type: String) -> S
 	var kind: Dictionary = state.unit_types[type]
 	if not kind.has("arms"):
 		return ""
-	return newest(state, country, kind.arms) if kind.weapons_per_man > 0.0 else patterns_of(state, kind.arms)[0]
+	if kind.weapons_per_man <= 0.0:
+		return patterns_of(state, kind.arms)[0]
+	var old := makeshift(state, country, kind.arms)   ## Bought weapons replace it later, as they arrive.
+	return newest(state, country, kind.arms) if old == "" else old
+
+
+static func makeshift(state: GameState, country: Country, arms: String) -> String:
+	## A pattern the nation can make by itself while it has not learned the tech that ends it, such as bronze arms, or "".
+	for pattern in patterns_of(state, arms):
+		var entry := about(state, pattern)
+		if entry.has("until") and country.techs.has(entry.tech) and not country.techs.has(entry.until):
+			return pattern
+	return ""
+
+
+static func goods_to_arm(state: GameState, country: Country, type: String) -> Dictionary:
+	## What each man of a new unit carries: good -> amount. {} for those who bring their own.
+	var kind: Dictionary = state.unit_types[type]
+	if kind.weapons_per_man <= 0.0:
+		return {}
+	var pattern := first_pattern(state, country, type)
+	return about(state, pattern).needs if pattern != "" and about(state, pattern).has("until") else {"weapons": kind.weapons_per_man}
 
 
 static func is_outdated(state: GameState, country: Country, tech: String) -> bool:
@@ -79,9 +100,17 @@ static func note_first(state: GameState, country: Country, pattern: String) -> v
 		country.patterns_since[pattern] = state.calendar.year
 
 
+static func arms_good(state: GameState, unit: ArmyUnit) -> String:
+	## What its worn weapons are replaced with. Bronze is cast again.
+	var pattern := pattern_of(state, unit)
+	return about(state, pattern).needs.keys()[0] if pattern != "" and about(state, pattern).has("until") else "weapons"
+
+
 static func weapons_needed(state: GameState, unit: ArmyUnit) -> float:
-	## Small arms the whole unit carries.
+	## Small arms the whole unit carries, or the copper in them.
 	var kind := ArmyMechanic.kind(state, unit)
+	if arms_good(state, unit) != "weapons":
+		return about(state, pattern_of(state, unit)).needs[arms_good(state, unit)] * unit.pop.size
 	var each: float = kind.weapons_per_man
 	if each <= 0.0 and kind.has("arms"):
 		var old: float = about(state, pattern_of(state, unit)).needs.get("weapons", 0.0)

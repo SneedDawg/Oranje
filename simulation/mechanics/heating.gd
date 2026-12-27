@@ -131,8 +131,8 @@ static func bog_left(state: GameState, province: Province) -> float:
 
 
 static func coal_places(state: GameState, province: Province) -> int:
-	## Places of 100 people near the surface, built or not.
-	return int(state.fuel_rules.coal_fields.get(province.id, 0))
+	## How many hundreds of people its coal field has room for before places get dear.
+	return int(MineMechanic.size(state, province, "coal_mine")) if province.slots.has("coal_mine") else 0
 
 
 # --- Words ---
@@ -153,8 +153,3 @@ static func text(state: GameState, province: Province) -> String:
 		line += " Last month people here had %d%% of the fuel they need." % floori(100.0 * (1.0 - cold / people))
 	return line
 
-
-static func field_text(state: GameState, province: Province) -> String:
-	var room := coal_places(state, province)
-	return "" if room == 0 else "\nCoal: room for %d workers near the surface. Deep shafts would add %d, once a nation knows the steam pump." % [
-		room * int(state.rules.pops.normal_size), room * int(state.rules.pops.normal_size) * int(state.jobs.deep_coal_mine.times)]

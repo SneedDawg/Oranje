@@ -1,7 +1,7 @@
 class_name MintMechanic
 extends RefCounted
-## Silver and gold. Mines sell what they dig. A state with a mint in its capital takes a fifth of it out of the rent on
-## the mines, and coins it. It can also sell its silver raw at the market. Coining much silver next to what the people
+## Silver and gold. Mines sell what they dig. A state with a mint in its capital takes a fifth of it in place
+## of the royalty on mines (MineMechanic), and coins it. It can also sell its silver raw at the market. Coining much silver next to what the people
 ## earn makes money cheap, and everything the state pays for costs more. Gold can also be found on land where nobody knew of it.
 ## Country.minted holds last month: {dug: metal -> amount, raw: what the state's share of the silver fetches unminted,
 ## income: what the people earned, dear: how much more the state's costs were}. Numbers are in data/mint.json.
@@ -28,11 +28,6 @@ static func fifth(state: GameState, province: Province, job: String) -> float:
 	if not state.jobs[job].makes in METALS or province.owner == "" or not has_mint(state, state.countries[province.owner]):
 		return 0.0
 	return state.mint_rules.fifth
-
-
-static func workers_keep(state: GameState, province: Province, job: String, rent: float) -> float:
-	## The share left to free workers on the land. The state takes its fifth out of the rent, and out of their pay only where the rent is less.
-	return 1.0 - maxf(rent, fifth(state, province, job))
 
 
 static func dig(state: GameState, market: Market, province: Province, job: String, amount: float) -> void:

@@ -553,6 +553,7 @@
 			"fees_artisans": "any_text",
 			"works_output": "any_text",
 			"grain": "any_text",
+			"bar_iron": "any_text",
 			"outbreaks": "any_text",
 			"deaths": "any_text",
 			"ship_speed": "any_text",
@@ -1002,6 +1003,31 @@
 			"outbreaks_yearly": "number"
 		}
 	},
+	"fishing.json": {
+		"room": {
+			"shore": "list",
+			"harbours": "list"
+		},
+		"taking_up": {
+			"hunger": "number",
+			"custom": "number"
+		},
+		"selling": {
+			"at": "number",
+			"most": "number"
+		},
+		"most_eaten": "number"
+	},
+	"deposits.json": {
+		"rules": {
+			"royalty": "number",
+			"dearer": "number",
+			"shaft_tech": "any_text",
+			"pump": "any_text",
+			"pump_saves": "number",
+			"ruler_payback_months": "number"
+		}
+	},
 	"methods.json": {
 		"methods": {
 			"manufactory": {
@@ -1028,6 +1054,14 @@
 				},
 				"upkeep": {
 					"tools": "number"
+				},
+				"extras": {
+					"minor_metals": "number"
+				},
+				"extras_from": "number",
+				"electric_extras": {
+					"copper": "number",
+					"minor_metals": "number"
 				},
 				"fuel": "number",
 				"needs": "any_text"
@@ -1769,6 +1803,8 @@
 			"sea_units_a_day": "number"
 		},
 		"building": {
+			"mine_cost": "number",
+			"mine_days": "number",
 			"land_cost": "number",
 			"land_days": "number",
 			"works_cost": "number",
