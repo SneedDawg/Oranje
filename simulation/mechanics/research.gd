@@ -132,6 +132,11 @@ static func needed(state: GameState, country: Country, what: String) -> bool:
 				for job: String in ["iron_mine", "coal_mine", "silver_mine", "gold_mine", "copper_mine", "minor_mine"]:
 					miners += province.workers_in(job)
 			return miners >= 300.0
+		"clothmakers":
+			var weavers := 0.0
+			for province in country.provinces:
+				weavers += WorkMechanic.workers_by_site(state, province).get("cloth_works", 0.0)
+			return weavers >= 500.0
 		"landless":
 			return country.landless > 0.1
 		"free_press":
@@ -214,14 +219,43 @@ static func next_tech(state: GameState, country: Country) -> String:
 		return country.queue[0]
 	var best := ""
 	var least := INF
+	var asked := for_works(state, country)
 	for tech in open_to(state, country):
 		if not is_useful(state, country, tech):
 			continue
-		var points_left := left(state, country, tech) / float(about(state, tech).get("cost", 1.0))
+		var points_left: float = left(state, country, tech) / float(about(state, tech).get("cost", 1.0))
+		if asked.has(tech):
+			points_left /= rules(state).works_ask
 		if points_left < least:
 			least = points_left
 			best = tech
 	return best
+
+
+static func for_works(state: GameState, country: Country) -> Dictionary:
+	## The techs that would bring machines, or power for them, to large works the nation has, and what comes before them.
+	var things := {}
+	if country.embraced.has(MethodMechanic.about(state, "machines").needs):
+		for province in country.provinces:
+			for site: String in state.method_rules.trades:
+				var machines: String = state.method_rules.trades[site].get("machines", "")
+				if machines == "" or province.slots.get(site, 0) * state.rules.pops.normal_size < MethodMechanic.about(state, "machines").places:
+					continue
+				if not opened(state, country, machines):
+					things[machines] = true
+				elif MethodMechanic.power(state, province, site) == "":
+					things[MethodMechanic.rules(state).power] = true
+	var result := {}
+	var open: Array = []
+	for tech: String in rules(state).techs if not things.is_empty() else {}:
+		if about(state, tech).get("opens", []).any(func(thing: String) -> bool: return things.has(thing)):
+			open.append(tech)
+	while not open.is_empty():
+		var tech: String = open.pop_back()
+		if not country.techs.has(tech) and not result.has(tech):
+			result[tech] = true
+			open.append_array(about(state, tech).get("after", []))
+	return result
 
 
 # --- Each month ---
@@ -303,7 +337,9 @@ static func teachers(state: GameState, country: Country, tech: String) -> Array[
 
 static func yearly_lesson(state: GameState, country: Country, tech: String) -> float:
 	## The share of a tech it picks up in a year without any effort.
-	return minf(rules(state).spread.most_yearly, teachers(state, country, tech).size() * rules(state).spread.yearly)
+	## The longer ago its date, the better it is known everywhere.
+	var spread: Dictionary = rules(state).spread
+	return minf(spread.most_yearly, teachers(state, country, tech).size() * spread.yearly) * (1.0 + maxf(0.0, state.calendar.year - about(state, tech).year) * spread.older_yearly)
 
 
 static func _learn_from_others(state: GameState, country: Country) -> void:
@@ -395,9 +431,14 @@ static func rule(state: GameState, country: Country) -> void:
 	## Once a year. They hire masters and found a university in their capital when they can keep a year of costs.
 	var spare: float = country.treasury - RulerMechanic.monthly_costs(country) * rules(state).masters.saves_months
 	var best := ""
+	var most := 0.0
+	var asked := for_works(state, country)
 	for tech: String in rules(state).techs:
-		if problem_with_masters(state, country, tech, false) == "" and masters_price(state, tech) <= spare and (best == "" or left(state, country, tech) > left(state, country, best)):
-			best = tech
+		if problem_with_masters(state, country, tech, false) == "" and masters_price(state, tech) <= spare:
+			var worth: float = left(state, country, tech) * (rules(state).works_ask if asked.has(tech) else 1.0)
+			if worth > most:
+				most = worth
+				best = tech
 	if best != "" and Commands.hire_masters(state, country.id, best) == "":
 		return
 	var capital: Province = state.provinces.get(country.capital)

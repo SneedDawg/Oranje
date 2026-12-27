@@ -18,7 +18,7 @@
 		"old_world": {"name": "the Old World", "holds": ["print_culture", "joint_stock", "naval_thought"], "edge": "west", "beyond": 1000, "ports": "homelands", "fallback": true}
 	},
 
-	"institutions_help": "from: the first year it can begin. starts_in: nations that have embraced it when the game starts. feeds: what (posts, state_posts, garrisons, works, harbours (the level of the best harbour works), consciousness, or classes joined with +), with the share of an area's people, or the level of consciousness, where it does least and most. needs: what an area and its nation must have for it to begin there: holds (institutions of the area), posts (clerisy in posts in the nation), leaning (secular, 0 to 100), capital, armed_years, works (workers in the area's nation), port, people (in the nation), consciousness, schooled_years. objects: the estate that dislikes it. effects: as for laws. militancy: with_vote and without_vote. consciousness: for everyone. after: an area learns it only once it lives with these, as far as passes_on_from. changes: what else it does, for the player. waits_for: it can spread, but nobody can embrace it until this is in the game. coastal: only areas with a coast can live with it, those with Docks begin with it, and shares and prices count coastal people only. pace: multiplies how fast it passes on. about: what it is. born: how it begins, for the player.",
+	"institutions_help": "from: the first year it can begin. elsewhere_from: the year from which the places off the map that have fallback know it, whether or not it began on the map. starts_in: nations that have embraced it when the game starts. feeds: what (posts, state_posts, garrisons, works, harbours (the level of the best harbour works), consciousness, or classes joined with +), with the share of an area's people, or the level of consciousness, where it does least and most. needs: what an area and its nation must have for it to begin there: holds (institutions of the area), posts (clerisy in posts in the nation), leaning (secular, 0 to 100), capital, armed_years, works (workers in the area's nation), port, people (in the nation), consciousness, schooled_years. objects: the estate that dislikes it. effects: as for laws. militancy: with_vote and without_vote. consciousness: for everyone. after: an area learns it only once it lives with these, as far as passes_on_from. changes: what else it does, for the player. waits_for: it can spread, but nobody can embrace it until this is in the game. coastal: only areas with a coast can live with it, those with Docks begin with it, and shares and prices count coastal people only. pace: multiplies how fast it passes on. about: what it is. born: how it begins, for the player.",
 	"institutions": {
 		"print_culture": {
 			"name": "Print culture", "from": 1650, "starts_in": ["merrow", "concord", "karsholm", "verhaven", "new_armance", "lantern", "strathorne", "sembol", "kambuli"],
@@ -69,7 +69,7 @@
 			"born": "the capital of a nation that has kept 2% of its people under arms for ten years"
 		},
 		"factory_system": {
-			"name": "Factory system", "from": 1780,
+			"name": "Factory system", "from": 1780, "elsewhere_from": 1785, "pace": 1.6,
 			"needs": {"works": 2000, "port": true},
 			"feeds": {"what": "works", "little": 0.0, "much": 0.15}, "feeds_text": "people at work in workshops",
 			"objects": "artisans", "effects": {"work_artisans": -0.1},

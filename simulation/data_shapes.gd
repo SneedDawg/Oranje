@@ -78,7 +78,7 @@ const ENTRIES := {
 		"again_after_years?": "number 0", "urgent?": "yes_no", "precedent?": "yes_no", "wordings?": "object", "at_once?": "list", "picture?": "text"}},
 	"institutions.json": {
 		"institutions": {"name": "text", "from": "whole", "feeds": "object", "feeds_text": "text", "effects": "object", "about": "text", "starts_in?": "texts", "needs?": "object",
-			"born?": "text", "objects?": "text", "militancy?": "object", "consciousness?": "number", "changes?": "text", "waits_for?": "text", "coastal?": "yes_no", "pace?": "number 0", "after?": "texts"},
+			"born?": "text", "objects?": "text", "militancy?": "object", "consciousness?": "number", "changes?": "text", "waits_for?": "text", "coastal?": "yes_no", "pace?": "number 0", "elsewhere_from?": "number", "after?": "texts"},
 		"places": {"name": "text", "holds": "texts", "beyond": "number 0", "ports": "one_of homelands|all", "edge?": "one_of west", "spot?": "spot", "fallback?": "yes_no"}},
 	"research.json": {"techs": {"name": "text", "age": "whole 1 4", "year": "whole", "about": "text", "institution?": "text", "after?": "texts", "effects?": "object", "literacy?": "number", "consciousness?": "number",
 		"need?": "object", "supplies?": "object", "opens?": "texts", "changes?": "text", "starts_in?": "texts", "masters?": "object", "waits_for?": "text", "cost?": "number 0.1", "society?": "text", "useful_with?": "one_of coast|fort|foot"}},

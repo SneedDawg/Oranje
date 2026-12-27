@@ -43,7 +43,7 @@ func _show_now(country: Country, points: float) -> void:
 			text += " At %.1f points a month this takes %s." % [points, _time(left / points)]
 		add_child(Style.wrapped(text, Style.TEXT))
 		if country.queue.is_empty():
-			add_child(Style.wrapped("You have chosen no tech, so the Clerisy work on the one that takes the fewest points."))
+			add_child(Style.wrapped("You have chosen no tech, so the Clerisy choose: first what your large works need for machines, then what takes the fewest points."))
 	if not country.masters.is_empty():
 		add_child(Style.wrapped("%s teach %s for another %s." % [_sentence(ResearchMechanic.masters_name(state, country.masters.tech)), String(ResearchMechanic.about(state, country.masters.tech).name).to_lower(), _time(country.masters.months)], Style.TEXT))
 
