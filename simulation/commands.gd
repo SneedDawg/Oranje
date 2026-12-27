@@ -643,6 +643,10 @@ static func _set_plain_law(state: GameState, country: String, kind: String, law:
 	return ""
 
 
+static func set_mining_law(state: GameState, country: String, law: String) -> String:
+	return _set_plain_law(state, country, "mining", law)
+
+
 static func set_works_law(state: GameState, country: String, law: String) -> String:
 	return _set_plain_law(state, country, "works", law)
 
@@ -761,14 +765,15 @@ static func build(state: GameState, country: String, province: String, job: Stri
 	if state.jobs[job].get("field", false):
 		return "Fields are cleared, not built."
 	if not can_build(state, place, job):
-		if state.jobs[job].get("field_limit", false) and place.slots.has(job):
-			return "There is no more coal near the surface in %s." % place.name
+		var why := problem_with_site(state, state.countries[country], place, job)
+		if why != "":
+			return why
 		if MethodMechanic.problem_with_start(state, state.countries[country], place, WorkMechanic.site(state, job)) != "":
 			return MethodMechanic.problem_with_start(state, state.countries[country], place, WorkMechanic.site(state, job))
 		return "%s cannot be built in %s." % [state.jobs[job].name, place.name]
 	job = WorkMechanic.site(state, job)
-	levels = clampi(levels, 1, int(state.method_rules.owners.most_levels)) if state.jobs[job].building == "works" else 1
-	var cost := BuildingMechanic.cost(state, job, state.countries[country], place) * levels
+	levels = clampi(levels, 1, most_levels(state, place, job))
+	var cost := BuildingMechanic.total(state, job, state.countries[country], place, levels)
 	if state.countries[country].treasury < cost:
 		return "You need %d coins." % cost
 	state.countries[country].note_money("Building", -cost)
@@ -948,22 +953,54 @@ static func hold_method(state: GameState, country: String, province: String, job
 	return ""
 
 
-static func can_build(state: GameState, province: Province, job: String) -> bool:
+static func sink_shafts(state: GameState, country: String, province: String, job: String) -> String:
+	## The state pays for deep shafts in a deep deposit, and gains a stake as large as their price.
+	var nation: Country = state.countries[country]
+	var place: Province = state.provinces[province]
+	var problem := MineMechanic.problem_with_shafts(state, nation, place, job)
+	if problem != "":
+		return problem
+	var cost := MineMechanic.shaft_price(state, nation, place, job)
+	if nation.treasury < cost:
+		return "You need %d coins." % ceili(cost)
+	nation.note_money("Building", -cost)
+	MineMechanic.sink(state, nation, place, job, WorksOwnerMechanic.STATE)
+	return ""
+
+
+static func most_levels(state: GameState, province: Province, job: String, payer := "state") -> int:
+	## How many levels can be begun at once.
+	match state.jobs[job].building:
+		"mine":
+			return 1 if state.jobs[job].has("needs_way") else MineMechanic.most_levels(state, state.countries[province.owner], province, job, payer)
+		"works":
+			var most := int(state.method_rules.owners.most_levels)
+			return mini(most, FishingMechanic.harbour_room(state, province) - MineMechanic.begun(province, job)) if state.jobs[job].get("harbour", false) else most
+	return 1
+
+
+static func problem_with_site(state: GameState, country: Country, province: Province, job: String, payer := "state") -> String:
+	## What the ground or the harbour has against more places, or "".
+	if state.jobs[job].building == "mine":
+		return MineMechanic.problem(state, country, province, job, payer)
+	return FishingMechanic.problem(state, province) if state.jobs[WorkMechanic.site(state, job)].get("harbour", false) else ""
+
+
+static func can_build(state: GameState, province: Province, job: String, payer := "state") -> bool:
 	## Works can go anywhere. Mines, pans and timber only expand where the land already supports them. Fields are
 	## cleared, not built: see clear_land.
 	if state.jobs[job].get("field", false):
 		return false
-	if state.jobs[job].get("fixed", false) or state.jobs[job].has("deepens") or province.owner == "" or not WorkMechanic.is_open(state, state.countries[province.owner], state.jobs[job]):
+	if province.owner == "" or not WorkMechanic.is_open(state, state.countries[province.owner], state.jobs[job]):
 		return false
-	if state.jobs[job].get("field_limit", false):
-		var begun := province.construction.filter(func(project: Dictionary) -> bool: return project.job == job).size()
-		return province.slots.has(job) and province.slots[job] + begun < HeatingMechanic.coal_places(state, province)
+	if problem_with_site(state, state.countries[province.owner], province, job, payer) != "":
+		return false
 	if state.jobs[job].has("needs_way"):
 		return WaysMechanic.can_build(state, province, job)
 	var building: String = state.jobs[job].building
 	if building == "works" and MethodMechanic.problem_with_start(state, state.countries[province.owner], province, WorkMechanic.site(state, job)) != "":
 		return false
-	return building == "works" or (building == "land" and province.slots.has(job))
+	return building in ["works", "mine"] or (building == "land" and province.slots.has(job))
 
 
 static func build_road(state: GameState, country: String, from: String, to: String) -> String:
@@ -1260,7 +1297,8 @@ static func raise_unit(state: GameState, country: String, pop_id: int, type := "
 		return "A unit needs %d people of the same culture and class." % men
 	var owner: Country = state.countries[country]
 	var market := state.market_at(home)
-	var weapons: float = 0.0 if own_weapons else men * kind.weapons_per_man
+	var carried: Dictionary = {} if own_weapons else EquipmentMechanic.goods_to_arm(state, owner, type)
+	var weapons: float = men * carried.get("weapons", 0.0)
 	var cost: float = weapons * market.prices.weapons * owner.effect("weapons")
 	if market.stock.weapons < weapons:
 		market.demand.weapons += weapons
@@ -1268,8 +1306,10 @@ static func raise_unit(state: GameState, country: String, pop_id: int, type := "
 	if owner.treasury < cost:
 		return "You need %d coins for small arms." % cost
 
-	var goods := ArmyMechanic.goods_to_raise(state, type)
+	var goods := ArmyMechanic.goods_to_raise(state, type, owner)
 	goods.erase("weapons")   ## Bought above.
+	if own_weapons:
+		goods.erase("copper")
 	for good: String in goods:
 		if market.stock[good] < goods[good]:
 			market.demand[good] += goods[good]

@@ -1,0 +1,14 @@
+{
+  "_help": "Fishing. The rules are in simulation/mechanics/fishing.gd. Farmers on a coast can fish for themselves (shore_fishing in jobs.json). Fisheries are works at a harbour (fishery and the jobs that share its places), with their ships under trades in methods.json. A coast is rich if its province is known for fish.",
+  "room_help": "In places of 100 people. shore: how many can live from fishing on their own, on an ordinary and on a rich coast. harbours: the most a fishery can have at each level of harbour works, from open beach to naval yard.",
+  "room": {
+    "shore": [3, 8],
+    "harbours": [[0, 1, 3, 5], [0, 3, 8, 12]]
+  },
+  "taking_up_help": "What makes farmers take up fishing besides its pay. hunger: how much better it looks where people have no food at all. custom: how much better it looks to peoples who live by the sea, which are those whose favourite is fish or whose way of life needs a coast. These count for going and for staying.",
+  "taking_up": {"hunger": 2.0, "custom": 0.4},
+  "selling_help": "Where fish is dearer than grain, people who fish for themselves sell more of the catch and eat bread. at: price of fish next to grain at which they sell the most. most: that share of the catch.",
+	"selling": {"at": 2.5, "most": 0.6},
+	"most_eaten": 0.95,
+  "most_eaten_help": "The largest share of its food that a province can take from its own catch."
+}

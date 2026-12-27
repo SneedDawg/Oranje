@@ -188,11 +188,11 @@ static func _serve_fish(state: GameState, market: Market) -> void:
 		var ratio := cost_at(state, province, {"grain": 1.0}) / maxf(cost_at(state, province, {"fish": 1.0}), 0.001)
 		province.fish_eaten = rules.fish_most * clampf((ratio - rules.fish_from) / (rules.fish_all - rules.fish_from), 0.0, 1.0)
 		wanted += province.fish_eaten * province.population()
-	if wanted <= 0.0:
-		return
-	var part := minf(1.0, maxf(0.0, market.stock.fish - 1.5 * market.usual_fish) / wanted)
+	var part := 0.0 if wanted <= 0.0 else minf(1.0, maxf(0.0, market.stock.fish - 1.5 * market.usual_fish) / wanted)
 	for province in market.provinces:
-		province.fish_eaten *= part
+		## What people here caught for themselves comes on top.
+		var own := FishingMechanic.own_share(state, province)
+		province.fish_eaten = minf(state.fishing_rules.most_eaten, province.fish_eaten * part * (1.0 - own) + own)
 	market.take("fish", wanted * part)
 
 

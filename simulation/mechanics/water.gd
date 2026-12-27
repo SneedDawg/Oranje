@@ -519,8 +519,8 @@ static func output(state: GameState, province: Province, job: String) -> float:
 	if entry.get("field", false):
 		return crops(state, province)
 	if entry.building == "works":
-		return 1.0 + province.mill_gain
-	if job == "fishery" and state.river_at.has(province.id) and not Routes.is_coast(state, province.id):
+		return 1.0 + province.mill_gain if entry.makes != "fish" else 1.0
+	if job == FishingMechanic.SHORE and state.river_at.has(province.id) and not Routes.is_coast(state, province.id):
 		return 1.0 - state.water_rules.fish_lost * fullness(state, province.id)
 	return 1.0
 

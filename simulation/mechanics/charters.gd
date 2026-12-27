@@ -143,7 +143,7 @@ static func trade_of(state: GameState, province: Province, culture: String) -> S
 	for place in land_of(state, province.owner, province.area):
 		for pop in place.pops:
 			people += pop.size if pop.culture == culture and pop.owner == 0 else 0.0
-			if pop.culture != culture or pop.job == "" or pop.owner != 0 or state.jobs[pop.job].building == "none" or state.jobs[pop.job].get("field", false):
+			if pop.culture != culture or pop.job == "" or pop.owner != 0 or state.jobs[pop.job].building in ["none", "shore"] or state.jobs[pop.job].get("field", false):
 				continue
 			var site := WorkMechanic.site(state, pop.job)
 			working[site] = working.get(site, 0.0) + pop.size
@@ -410,7 +410,7 @@ static func open_to(state: GameState, barred: Array[Dictionary], culture: String
 		if open == free:
 			open = free.duplicate()
 		for site: String in open:
-			if site == bar.trade or bar.land and (site == WorkMechanic.FIELDS or state.jobs[site].building == "land"):
+			if site == bar.trade or bar.land and (site == WorkMechanic.FIELDS or state.jobs[site].building in ["land", "mine", "shore"] or state.jobs[site].get("harbour", false)):
 				open[site] = minf(open[site], 0.0)
 	return open
 

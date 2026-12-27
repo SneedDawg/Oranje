@@ -40,15 +40,16 @@ static func can_have(state: GameState, country: String, type: String) -> bool:
 		and (type != "company" or foot_of(state, country) == "company")
 
 
-static func goods_to_raise(state: GameState, type: String) -> Dictionary:
+static func goods_to_raise(state: GameState, type: String, country: Country) -> Dictionary:
 	## Everything a new unit takes from the market: good -> amount.
 	var entry: Dictionary = state.unit_types[type]
 	var men := men_in(state, type)
 	var result: Dictionary = entry.get("goods", {}).duplicate()
 	for good: String in entry.get("keeps", {}):
 		result[good] = entry.keeps[good] * men
-	if entry.weapons_per_man > 0.0:
-		result.weapons = entry.weapons_per_man * men
+	var arms := EquipmentMechanic.goods_to_arm(state, country, type)
+	for good: String in arms:
+		result[good] = result.get(good, 0.0) + arms[good] * men
 	return result
 
 

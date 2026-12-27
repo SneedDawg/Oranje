@@ -6,16 +6,24 @@ extends RefCounted
 static func cost(state: GameState, job: String, country: Country, province: Province = null) -> float:
 	## Guilds and lenders can make workshops cheaper or dearer. In a province whose trade has a better method, the new
 	## places get it too, and cost more.
+	## The next 100 places of a mine have a price of their own.
 	var kind: String = state.jobs[job].building
+	if kind == "mine" and province != null:
+		return MineMechanic.price(state, country, province, job)
 	var usual: float = state.rules.building[kind + "_cost"] * (country.effect("building") if kind == "works" else 1.0)
 	return usual if province == null else usual + MethodMechanic.extra_place_cost(state, country, province, WorkMechanic.site(state, job))
+
+
+static func total(state: GameState, job: String, country: Country, province: Province, levels: int) -> float:
+	## The price of several levels at once.
+	return MineMechanic.price(state, country, province, job, levels) if MineMechanic.is_mine(state, job) else cost(state, job, country, province) * levels
 
 
 static func begin(state: GameState, country: Country, province: Province, job: String, payer: String, levels := 1) -> void:
 	## Whoever calls this has already paid.
 	job = WorkMechanic.site(state, job)
 	province.construction.append({"job": job, "days_left": days(state, job), "payer": payer,
-		"levels": levels, "coins": cost(state, job, country, province) * levels,
+		"levels": levels, "coins": total(state, job, country, province, levels),
 		"goods": MethodMechanic.goods_for(state, job, MethodMechanic.method_of(state, province, job), levels)})
 
 
@@ -41,6 +49,9 @@ static func run_day(state: GameState) -> void:
 			elif project.days_left <= 0 and project.job in EstateBuildingMechanic.KINDS:
 				province.construction.erase(project)
 				EstateBuildingMechanic.finish(state, province, project)
+			elif project.days_left <= 0 and project.has("shafts"):
+				province.construction.erase(project)
+				MineMechanic.finish(state, province, project)
 			elif project.days_left <= 0 and project.has("method"):
 				province.construction.erase(project)
 				MethodMechanic.finish(state, province, project)
@@ -50,4 +61,4 @@ static func run_day(state: GameState) -> void:
 				if project.job == StateFarmMechanic.JOB:
 					StateFarmMechanic.finish(state, province, int(project.get("levels", 1)))
 				province.construction.erase(project)
-				state.log_event(province.owner, "%s finished in %s." % [state.jobs[project.job].get("building_name", state.jobs[project.job].name), province.name])
+				state.log_event(province.owner, "%s finished in %s." % [MethodMechanic.building_name(state, project.job, province), province.name])
