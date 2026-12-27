@@ -16,7 +16,7 @@
 	"power_help": "power: a name that some tech opens (opens in research.json). Until then machines need great mills. electric: another, and electric_fuel is how much of the fuel machines then still burn.",
 	"rules": {
 		"power": "fuel_power", "electric": "electric_drive", "electric_fuel": 0.5,
-		"staffed": 0.7, "paid_at_once": 0.1, "private_payback_months": 144, "state_payback_months": 84,
+		"staffed": 0.7, "paid_at_once": 0.1, "private_payback_months": 144, "state_payback_months": 120,
 		"empty_below": 0.5, "empty_months": 36, "close_months": 12
 	},
 	"rules_help": "paid_at_once: the part of the price that an estate must have to begin. It pays the rest out of what its members give it later, and the builders receive each instalment as it is paid. staffed: share of the places that must be filled before anyone pays by themselves for a better method. payback_months: they pay only if their share returns the price this soon. empty_below and empty_months: a trade with fewer workers than this share of its places, for this long, falls back one method. After that it falls back a step every close_months: first to work by hand, then a level at a time, down to one.",

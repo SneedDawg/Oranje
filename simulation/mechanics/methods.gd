@@ -424,14 +424,15 @@ static func pays_back(state: GameState, country: Country, province: Province, si
 
 
 static func rule(state: GameState, country: Country, spare: float) -> bool:
-	## A computer ruler pays for the best one it can afford, but leaves to merchants what they may pay for.
+	## A computer ruler pays for the best one it can afford, but leaves to merchants what they may pay for while they have
+	## nothing left to pay on earlier works.
 	var found := best(state, country, "state")
 	if found.is_empty():
 		return false
 	var province: Province = state.provinces[found.province]
 	if price(state, country, province, found.job, found.method) > spare:
 		return false
-	if province.people_in("merchants") > 0.0 and problem(state, country, province, found.job, "merchants") == "":
+	if province.people_in("merchants") > 0.0 and country.estates.get("merchants", {}).get("owed", 0.0) <= 0.0 and problem(state, country, province, found.job, "merchants") == "":
 		return false
 	return Commands.improve_works(state, country.id, found.province, found.job) == ""
 
