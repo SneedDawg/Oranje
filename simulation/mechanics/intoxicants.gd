@@ -188,7 +188,7 @@ static func stills_stopped(state: GameState, country: Country) -> bool:
 
 static func is_shut(state: GameState, country: Country, entry: Dictionary) -> bool:
 	## Whether the law or an order of the state keeps these works from running.
-	if entry.building != "works" or not entry.makes in rules(state).drinks:
+	if entry.get("building", "") != "works" or not entry.makes in rules(state).drinks:
 		return false
 	return is_dry(state, country) or entry.makes == "spirits" and entry.uses.has("grain") and stills_stopped(state, country)
 

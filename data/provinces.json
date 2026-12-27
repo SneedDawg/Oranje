@@ -1536,7 +1536,7 @@
     },
     "ollomarca": {
       "name": "Ollomarca", "number": 529, "km2": 19086, "area": "tanahuel", "ground": "jungle", "owner": "espera", "center": [1357, 1432],
-      "description": "A walled Castaran town in the forest, with a small gold mine and a powder mill", "worth": "Good", "known_for": ["gold", "saltpetre", "cotton"], "fertility": 1.14, "defences": 1, "mint": true, "granary": 1,
+      "description": "A walled Castaran town in the forest, with a small gold mine and a powder mill", "worth": "Good", "known_for": ["gold", "saltpetre", "cotton", "wine"], "fertility": 1.14, "defences": 1, "mint": true, "granary": 1,
       "neighbours": ["yallacu", "huarahua", "cachocay", "cunabamba", "yarumarca"],
       "slots": {"vineyard": 2, "grain_farm": 13, "cotton_field": 2, "gold_mine": 2, "saltpetre_pit": 2, "gunpowder_works": 1},
       "pops": [{"culture": "castaran", "farmers": 2, "merchants": 1, "gentry": 2, "clerisy": 1}, {"culture": "castaran+nahuri:first", "farmers": 1, "artisans": 1}, {"culture": "castaran+nahuri:middle", "farmers": 3, "labourers": 1}, {"culture": "castaran+nahuri:second", "farmers": 1}, {"culture": "nahuri", "farmers": 1, "enslaved": 5}]
@@ -1718,7 +1718,7 @@
     },
     "chumabamba": {
       "name": "Sembol", "number": 15, "km2": 29899, "area": "chumabamba", "ground": "grassland", "owner": "sembol", "center": [1153, 1674],
-      "description": "A walled port of banks and dye works, with orchards and old house-figs behind it", "worth": "Fair", "known_for": ["harbour", "wool", "cotton"], "fertility": 1.0, "defences": 1, "granary": 1, "harbour": 1,
+      "description": "A walled port of banks and dye works, with orchards and old house-figs behind it", "worth": "Fair", "known_for": ["harbour", "wool", "cotton", "wine"], "fertility": 1.0, "defences": 1, "granary": 1, "harbour": 1,
       "neighbours": ["quinahu", "urunapata"],
       "slots": {"vineyard": 4, "grain_farm": 16, "pasture": 2, "cotton_field": 2, "shore_fishing": 3, "salt_pan": 1, "cloth_works": 2, "fuel_works": 1},
       "pops": [{"culture": "lidoran", "farmers": 4, "labourers": 1, "artisans": 2, "merchants": 3, "gentry": 1, "clerisy": 1}, {"culture": "reuthen", "farmers": 5, "labourers": 1, "artisans": 2}, {"culture": "sembolin", "farmers": 2, "labourers": 1}, {"culture": "ombarel", "farmers": 3}]
@@ -2733,7 +2733,7 @@
     },
     "javepur": {
       "name": "Kambuli", "number": 400, "km2": 31042, "area": "raath", "ground": "jungle", "owner": "kambuli", "center": [1081, 1657],
-      "description": "A deep anchorage under steep red roofs, always a little cheaper than Sembol", "worth": "Good", "known_for": ["harbour", "sugar_cane", "cotton"], "fertility": 0.84, "defences": 1, "harbour": 1,
+      "description": "A deep anchorage under steep red roofs, always a little cheaper than Sembol", "worth": "Good", "known_for": ["harbour", "sugar_cane", "cotton", "wine"], "fertility": 0.84, "defences": 1, "harbour": 1,
       "neighbours": ["quinahu", "quirahua", "dathesari", "suath", "churamarca"],
       "slots": {"vineyard": 3, "grain_farm": 9, "cane_field": 2, "forest": 1, "cotton_field": 2, "shore_fishing": 3, "salt_pan": 1, "distillery": 1},
       "pops": [{"culture": "lidoran", "farmers": 4, "labourers": 1, "artisans": 1, "merchants": 2, "clerisy": 1}, {"culture": "sembolin", "farmers": 1}, {"culture": "ombarel", "farmers": 2}]
@@ -4427,7 +4427,7 @@
     },
     "quinamarca": {
       "name": "Quinamarca", "number": 193, "km2": 36967, "area": "quinamarca", "ground": "grassland", "owner": "quinta_marca", "center": [1179, 1536],
-      "description": "Horse pasture around an old Castaran fort that the crown forgot", "worth": "Rich", "known_for": ["wool", "tobacco", "copper"], "fertility": 0.99, "granary": 1, "defences": 1,
+      "description": "Horse pasture around an old Castaran fort that the crown forgot", "worth": "Rich", "known_for": ["wool", "tobacco", "copper", "wine"], "fertility": 0.99, "granary": 1, "defences": 1,
       "neighbours": ["vekar", "yahua", "masari", "sanara"],
       "slots": {"vineyard": 3, "grain_farm": 20, "tobacco_field": 5, "pasture": 5, "silver_mine": 1, "copper_mine": 1},
       "pops": [{"culture": "castaran", "farmers": 11, "labourers": 1, "merchants": 1, "gentry": 1, "clerisy": 1}, {"culture": "quinturi", "farmers": 6, "labourers": 1}, {"culture": "nahuri", "farmers": 3}]
@@ -5372,7 +5372,7 @@
     },
     "namasung": {
       "name": "Ab Gwelan", "number": 769, "km2": 58867, "area": "namasung", "ground": "grassland", "owner": "zegwa", "center": [2707, 1026],
-      "description": "Chief abbey valley of the Cave Church; kings are crowned here and forbidden bells", "worth": "Rich", "known_for": ["wool"], "fertility": 1.04, "granary": 1,
+      "description": "Chief abbey valley of the Cave Church; kings are crowned here and forbidden bells", "worth": "Rich", "known_for": ["wool", "wine"], "fertility": 1.04, "granary": 1,
       "neighbours": ["rinethun", "idoansung", "orowen", "selpol", "voralei", "idoupol"],
       "slots": {"vineyard": 2, "grain_farm": 14, "pasture": 3, "cloth_works": 4, "bar_iron_works": 3, "gunpowder_works": 1, "fuel_works": 1},
       "pops": [{"culture": "zegwen", "farmers": 10, "labourers": 7, "artisans": 7, "merchants": 2, "gentry": 3, "clerisy": 2}]
@@ -5442,14 +5442,14 @@
     },
     "maelmon": {
       "name": "Tuzwolgat", "number": 779, "km2": 38680, "area": "vorithun", "ground": "grassland", "owner": "zegwa", "center": [2615, 1086],
-      "description": "Grass terraces soaking flax for white wraps worn by anyone making a claim", "worth": "Fair", "known_for": ["fiber"], "fertility": 1.12,
+      "description": "Grass terraces soaking flax for white wraps worn by anyone making a claim", "worth": "Fair", "known_for": ["fiber", "wine"], "fertility": 1.12,
       "neighbours": ["lireqir", "idodai", "oskamon", "selpol", "sellei", "vorithun", "namelei"],
       "slots": {"vineyard": 2, "grain_farm": 9, "fiber_field": 3},
       "pops": [{"culture": "zegwen", "farmers": 7}]
     },
     "sellei": {
       "name": "Nazgimugwod", "number": 780, "km2": 41854, "area": "vorithun", "ground": "grassland", "owner": "zegwa", "center": [2671, 1116],
-      "description": "Open ridge pastures where the moving court pitched its pavilions last autumn", "worth": "Fair", "known_for": [], "fertility": 1.12,
+      "description": "Open ridge pastures where the moving court pitched its pavilions last autumn", "worth": "Fair", "known_for": ["wine"], "fertility": 1.12,
       "neighbours": ["selpol", "maelmon", "vorithun", "erurak", "maelorwen", "nammon"],
       "slots": {"vineyard": 2, "grain_farm": 10, "salt_pan": 1},
       "pops": [{"culture": "zegwen", "farmers": 8, "labourers": 1}]
@@ -5463,7 +5463,7 @@
     },
     "voralei": {
       "name": "Gwaltor", "number": 782, "km2": 34999, "area": "ketudrim", "ground": "grassland", "owner": "zegwa", "center": [2738, 1056],
-      "description": "High pasture ridges producing white wool for wraps and curing sharp leaf", "worth": "Good", "known_for": ["tobacco", "wool"], "fertility": 1.04,
+      "description": "High pasture ridges producing white wool for wraps and curing sharp leaf", "worth": "Good", "known_for": ["tobacco", "wool", "wine"], "fertility": 1.04,
       "neighbours": ["rinethun", "erugar", "namasung", "oronath", "idoupol"],
       "slots": {"vineyard": 2, "grain_farm": 8, "tobacco_field": 2, "pasture": 3},
       "pops": [{"culture": "zegwen", "farmers": 6}]
@@ -5477,7 +5477,7 @@
     },
     "idoupol": {
       "name": "Wenzeg", "number": 784, "km2": 39273, "area": "ketudrim", "ground": "grassland", "owner": "zegwa", "center": [2729, 1090],
-      "description": "Broad upland grass where the king's tent court pitched camp four summers ago", "worth": "Fair", "known_for": [], "fertility": 1.12,
+      "description": "Broad upland grass where the king's tent court pitched camp four summers ago", "worth": "Fair", "known_for": ["wine"], "fertility": 1.12,
       "neighbours": ["namasung", "selpol", "voralei", "oronath", "erurak", "ketudrim", "haurak"],
       "slots": {"vineyard": 2, "grain_farm": 9},
       "pops": [{"culture": "zegwen", "farmers": 8}]
