@@ -324,7 +324,7 @@ static func _renew_fleet(state: GameState, country: Country) -> void:
 
 
 static func _raise_one(state: GameState, country: Country, places: Array, type: String) -> bool:
-	var goods := ArmyMechanic.goods_to_raise(state, type)
+	var goods := ArmyMechanic.goods_to_raise(state, type, country)
 	var asked := {}   ## Markets that do not have what it takes, and now know that someone wants it.
 	for place: Province in places:
 		var market := state.market_at(place)

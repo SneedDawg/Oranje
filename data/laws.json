@@ -109,6 +109,11 @@
     "own": {"name": "Your own people", "builders": ["own"], "description": "The state and your own estates build works."},
     "foreign": {"name": "Open to foreigners", "builders": ["own", "abroad"], "description": "Merchants of other nations may also build works in provinces that share a market with theirs. Their profit leaves the country."}
   },
+  "mining_help": "Who holds the right to what lies under the ground, and so receives the royalty on everything the mines dig. royalty_to: land (whoever owns the land of the province) or state. The rate is in deposits.json.",
+  "mining": {
+    "land": {"name": "Goes with the land", "royalty_to": "land", "description": "Whoever owns the land receives a royalty on what is dug out of it."},
+    "state": {"name": "Belongs to the state", "royalty_to": "state", "description": "The state receives a royalty on everything that is dug, whoever owns the land or the mine."}
+  },
   "menu": {
     "meetings": {"name": "Meetings", "field": "meeting_law", "needs_assembly": true, "calm": true},
     "faith": {"name": "Faith", "field": "faith_law", "calm": true},
@@ -119,6 +124,7 @@
     "border": {"name": "Border", "field": "border_law", "by_order": true, "cause": "land"},
     "trade": {"name": "Trade", "field": "trade_law", "calm": true},
     "works": {"name": "Works", "field": "works_law", "calm": true},
+    "mining": {"name": "Mining", "field": "mining_law", "calm": true, "no_scale": true},
     "household": {"name": "Household", "field": "household_law", "no_scale": true, "calm": true},
     "marriage": {"name": "Marriage", "field": "marriage_law", "cause": "national"},
     "castes": {"name": "Mixed ancestry", "field": "caste_law", "cause": "national"},
@@ -144,6 +150,11 @@
       "merchants": {"family_trade": 0.35},
       "artisans": {"family_trade": 0.25},
       "farmers": {"family_trade": -0.2}
+    },
+    "mining": {
+      "gentry": {"land": 0.3, "state": -0.5},
+      "farmers": {"land": 0.1, "state": -0.1},
+      "labourers": {"state": 0.1}
     },
     "works": {
       "merchants": {"state": -0.8, "own": 0.2, "foreign": -0.2},

@@ -13,7 +13,7 @@ const VERSION := 10   ## Raise it only when older saves can no longer be read.
 const FROM_DATA := {
 	"GameState": ["goods", "jobs", "classes", "rules", "laws", "families", "distances", "homeland", "arrivals", "docks_rules",
 		"debt_rules", "mint_rules", "spending_rules",
-		"slave_trade", "market_rules", "food_rules", "sea", "sea_tiles", "areas", "regions", "place_names", "ports", "sea_ways", "sea_far", "sea_days", "open_days", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "diplomacy_rules", "client_rules", "nation_rules", "former_nations", "ways", "standing", "events", "decisions", "customs", "hospital_rules", "pattern_rules", "rulers", "estate_rules", "land_rules", "water_rules", "rivers", "river_at", "settling_rules", "assembly_rules", "faith_rules", "revolt_rules", "known_faiths", "clerisy_rules", "household_rules", "institution_rules", "research_rules", "fuel_rules", "method_rules", "area_provinces", "coastal_areas", "boats",
+		"slave_trade", "market_rules", "food_rules", "sea", "sea_tiles", "areas", "regions", "place_names", "ports", "sea_ways", "sea_far", "sea_days", "open_days", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "diplomacy_rules", "client_rules", "nation_rules", "former_nations", "ways", "standing", "events", "decisions", "customs", "hospital_rules", "pattern_rules", "rulers", "estate_rules", "land_rules", "water_rules", "rivers", "river_at", "settling_rules", "assembly_rules", "faith_rules", "revolt_rules", "known_faiths", "clerisy_rules", "household_rules", "institution_rules", "research_rules", "fuel_rules", "method_rules", "deposit_rules", "fishing_rules", "area_provinces", "coastal_areas", "boats",
 		"unit_types", "news", "_working_classes", "known_contact"],
 	"Country": ["name", "map_name", "style", "ruler", "color"],
 	"Province": ["name", "base_name", "description", "fertility", "neighbours", "number", "km2", "area", "center", "worth", "known_for", "ground", "heating"],
@@ -176,14 +176,18 @@ static func unpack(saved: Dictionary, state: GameState) -> String:
 		if not state.cultures[culture].has("genes"):
 			return "the people \"%s\" is gone from cultures.json." % culture
 
+	var older: Array[Province] = []   ## From before mines had owners of their own.
 	for id: String in saved.provinces:
 		var province: Province = state.provinces[id]
 		var new_slots := province.slots
 		_restore(province, saved.provinces[id].province)
 		province.slots.merge(new_slots)   ## Job places added to provinces.json since.
+		var from_before: bool = not saved.provinces[id].province.has("deep_shafts")   ## Mines belonged to the land.
 		province.pops.clear()
 		for values: Dictionary in saved.provinces[id].pops:
 			province.pops.append(_restore(Pop.new(), values))
+		if from_before:
+			older.append(province)
 	for id: String in saved.countries:
 		var country: Country = state.countries[id]
 		_restore(country, saved.countries[id].country)
@@ -236,9 +240,15 @@ static func unpack(saved: Dictionary, state: GameState) -> String:
 	for province: Province in state.provinces.values():   ## Not saved, so that new names in the data files reach older saves.
 		PlaceNames.give(state, province)
 	_fill_in_faiths(state)
+	if not older.is_empty():   ## So are the techs of metalworking.
+		for tech: String in ["bronze_working", "ironworking", "shaft_mining", "blast_furnace"]:
+			ResearchMechanic.start(state, tech)
 	for province: Province in state.provinces.values():   ## Saves from before costly land works and built-up land.
 		for kind: String in LandMechanic.MADE_LATER:
 			province.land[kind] = province.land.get(kind, 0.0)
+		if province in older:
+			MineMechanic.from_old_save(state, province)
+			FishingMechanic.from_old_save(state, province)
 		MintMechanic.show_gold(province)   ## Gold found during play.
 		WorksOwnerMechanic.fill_in(state, province)   ## Saves from before all works had owners.
 	return _missing(state)

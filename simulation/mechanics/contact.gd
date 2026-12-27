@@ -48,7 +48,7 @@ static func pace(state: GameState, pop: Pop) -> float:
 		return rules.garrison
 	var result := 1.0
 	if pop.job != "":
-		if state.jobs[pop.job].building != "land":
+		if not state.jobs[pop.job].building in ["land", "mine", "shore"]:
 			result = rules.works_and_crafts
 		elif state.classes[pop.pop_class].rank <= 0 and state.jobs[pop.job]["class"] == "farmers":
 			result = rules.farm_work

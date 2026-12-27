@@ -73,6 +73,9 @@ var learned := {}              ## Posts and pay of the clerisy last month. See C
 var pops: Array[Pop] = []     ## Civilians only. Soldiers are held by their unit.
 var construction: Array[Dictionary] = []  ## Each: {job, levels, days_left, payer, coins}, with a method if the trade gets a better one.
 var trades := {}              ## Building -> its working method, its owners and their profit. See WorksOwnerMechanic and MethodMechanic.
+var deep_shafts := {}         ## Mines with deep shafts, as job -> true. See MineMechanic.
+var royalty := 0.0             ## Coins its mines paid last month for the right to the ground.
+var own_fish := 0.0            ## Fish people here caught last month and ate themselves. See FishingMechanic.
 var orders := {}              ## Building -> the material and method the player has fixed there. See MethodMechanic.
 
 var counts := {}              ## Births, deaths and moves so far this month. See RecordsMechanic.

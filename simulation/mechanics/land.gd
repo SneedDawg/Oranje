@@ -90,7 +90,7 @@ static func townspeople(state: GameState, province: Province) -> float:
 	## Everyone who lives from something other than the land.
 	var total := 0.0
 	for pop in province.pops:
-		if pop.pop_class not in ["farmers", "enslaved"] if pop.job == "" else state.jobs[pop.job].building not in ["land", "state"]:
+		if pop.pop_class not in ["farmers", "enslaved"] if pop.job == "" else state.jobs[pop.job].building not in ["land", "mine", "shore", "state"]:
 			total += pop.size
 	return total
 

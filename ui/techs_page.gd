@@ -193,7 +193,7 @@ func _show_tech(country: Country, tech: String) -> void:
 		var hire := Style.button("Hire %s for %s coins" % [ResearchMechanic.masters_name(state, tech), Style.number(ResearchMechanic.masters_price(state, tech))], _ask(func() -> String: return Commands.hire_masters(state, state.player, tech)))
 		hire.disabled = no_masters != ""
 		hire.tooltip_text = no_masters if no_masters != "" else "They teach you %d%% of it over %d years." % [roundi(state.research_rules.masters.share * 100.0), int(state.research_rules.masters.years)]
-		if no_masters == "" and foreign:
+		if no_masters == "" and foreign and ResearchMechanic.about(state, tech).masters.has("institution_yearly"):
 			hire.tooltip_text += "\n%s grows by %d points a year in your largest coastal area." % [InstitutionMechanic.about(state, ResearchMechanic.about(state, tech).institution).name, roundi(ResearchMechanic.about(state, tech).masters.institution_yearly * 100.0)]
 		row.add_child(hire)
 	elif foreign:

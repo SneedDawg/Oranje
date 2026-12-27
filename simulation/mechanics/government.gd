@@ -35,6 +35,18 @@ static func spend(state: GameState) -> void:
 		_pay_officials(state, country)
 		if country.settlement_province != "":
 			_pay(country, "Settlement", rules.settlement_monthly_cost)
+		_buy_tech_supplies(state, country)
+
+
+static func _buy_tech_supplies(state: GameState, country: Country) -> void:
+	## Goods a tech uses up each month, such as copper for telegraph wire. The tech works without them too.
+	for tech: String in country.techs:
+		var supplies: Dictionary = state.research_rules.techs.get(tech, {}).get("supplies", {})
+		if supplies.is_empty():
+			continue
+		var count := country.provinces.size() if supplies.for_each == "province" else state.units_of(country.id).filter(func(unit: ArmyUnit) -> bool: return NavyMechanic.is_ship(state, unit)).size()
+		for good: String in supplies.goods:
+			SupplyMechanic.buy(country, state.home_market(country), good, supplies.goods[good] * count)
 
 
 static func _pay_officials(state: GameState, country: Country) -> void:

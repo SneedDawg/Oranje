@@ -28,7 +28,7 @@ static func coming(state: GameState, market: Market, good: String) -> float:
 	var total := 0.0
 	var hundred: float = state.rules.pops.normal_size
 	var sites := state.jobs.keys().filter(func(job: String) -> bool:
-		return state.jobs[job].makes == good and state.jobs[job].building == "works" and not state.jobs[job].has("shares"))
+		return state.jobs[job].makes == good and WorksOwnerMechanic.has_owners(state, job))
 	for province in market.provinces:
 		for site: String in sites:
 			if province.slots.get(site, 0) > 0:
@@ -37,7 +37,7 @@ static func coming(state: GameState, market: Market, good: String) -> float:
 					empty -= province.workers_in(job)
 				total += maxf(0.0, empty) * state.jobs[site].amount * MethodMechanic.first_pace(state, site) * state.rules.prudence.empty_counts
 		for project in province.construction:
-			if not state.jobs.has(project.job) or state.jobs[project.job].makes != good:   ## Such as a clearing.
+			if not state.jobs.has(project.job) or state.jobs[project.job].makes != good or project.has("shafts"):   ## Such as a clearing.
 				continue
 			var places: float = hundred * project.get("levels", 1)
 			var pace := MethodMechanic.first_pace(state, project.job)
