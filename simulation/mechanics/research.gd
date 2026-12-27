@@ -1,6 +1,6 @@
 class_name ResearchMechanic
 extends RefCounted
-## Techs: single inventions, learned one at a time. The clerisy in posts make research points. Being early is dear. Techs
+## Techs: single inventions, learned one at a time. The clerisy in posts make research points. Being early is expensive. Techs
 ## also pass on by themselves from neighbours and trade partners, very slowly, and foreign masters can be hired to teach one.
 ## Every number is in data/research.json. Country.research keeps how much of each tech is learned, as a share, so that a
 ## change in its cost never takes anything away.

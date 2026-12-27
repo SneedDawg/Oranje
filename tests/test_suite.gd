@@ -1386,7 +1386,7 @@ func test_state_granaries_buy_cheap_and_sell_dear() -> void:
 	town.state_grain = 0.0
 	market.prices.grain = state.goods.grain.base_price * 1.2
 	FoodMechanic._keep_granaries(state, country)
-	_close(town.state_grain, 0.0, "grain bought while dear")
+	_close(town.state_grain, 0.0, "grain bought while expensive")
 	market.prices.grain = state.goods.grain.base_price
 	FoodMechanic._keep_granaries(state, country)
 	_check(town.state_grain > 0.0 and country.treasury < 1000000.0, "bought nothing while cheap")
@@ -2115,7 +2115,7 @@ func test_cheap_goods_sell_more_and_make_life_better() -> void:
 	_check(MarketMechanic.comforts_for_a_coin(state, town, "labourers").goods.clothes > before.goods.clothes * 1.9, "half the price did not sell twice as much")
 	_check(MarketMechanic.living(2.0, MarketMechanic.dearness_of_comforts(state, market, "labourers")) > living, "cheap clothes did not make life better")
 	market.prices.clothes = state.goods.clothes.base_price * 2.0
-	_check(not MarketMechanic.comforts_for_a_coin(state, town, "labourers").goods.has("clothes"), "people bought dear clothes as a comfort")
+	_check(not MarketMechanic.comforts_for_a_coin(state, town, "labourers").goods.has("clothes"), "people bought expensive clothes as a comfort")
 	pop.usual_income = needed * 0.8
 	_close(MarketMechanic.money_for_comforts(state, pop, needed, needed), 0.0, "comforts of a poor pop")
 
@@ -3388,7 +3388,7 @@ func test_a_mint_takes_its_fifth_and_falls_with_the_capital() -> void:
 	Commands.coin_silver(state, "merrow", false)
 	WorkMechanic.run(state)
 	MintMechanic.run(state)
-	_check(country.budget.get("Silver sold", 0.0) > 0.0 and country.minted.dear == 0.0, "raw silver brought nothing, or made money dear")
+	_check(country.budget.get("Silver sold", 0.0) > 0.0 and country.minted.dear == 0.0, "raw silver brought nothing, or caused inflation")
 	var mine: Province = country.provinces.filter(func(place: Province) -> bool: return place.workers_in("silver_mine") > 0.0)[0]
 	_close(MineMechanic.workers_keep(state, mine, "silver_mine"), 0.7, "pay after the owners and the fifth")
 	state.give_province(seat, "concord")
@@ -5490,7 +5490,7 @@ func test_mine_places_get_dearer_and_wait_for_shafts() -> void:
 	_check(Commands.build(state, nation.id, mine.id, "silver_mine") != "", "digging past the surface without shaft mining")
 	nation.techs["shaft_mining"] = true
 	_check(Commands.build(state, nation.id, mine.id, "silver_mine", 2) == "", "a bigger mine")
-	_check(MineMechanic.price(state, nation, mine, "silver_mine") > before, "places did not get dearer")
+	_check(MineMechanic.price(state, nation, mine, "silver_mine") > before, "places did not get more expensive")
 	_check(Commands.sink_shafts(state, nation.id, mine.id, "silver_mine") == "", "deep shafts")
 	for i in 1900:
 		BuildingMechanic.run_day(state)

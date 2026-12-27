@@ -127,7 +127,7 @@ func _show_mint(country: Country, province: Province, mine: bool) -> void:
 	var row := HFlowContainer.new()
 	add_child(row)
 	row.add_child(_silver_button(country, true, "Coin it (%+d coins)" % roundi(plan.coins - plan.dear), "%s coins a month from the mint.\n%s" % [Style.number(plan.coins), _dear_text(country, plan)]))
-	row.add_child(_silver_button(country, false, "Sell it raw (%+d coins)" % roundi(plan.raw), "%s coins a month at today's price of silver. No dear money." % Style.number(plan.raw)))
+	row.add_child(_silver_button(country, false, "Sell it raw (%+d coins)" % roundi(plan.raw), "%s coins a month at today's price of silver. No inflation." % Style.number(plan.raw)))
 	if country.coins_silver:
 		add_child(Style.wrapped(_dear_text(country, plan), Style.BAD if plan.dear > 0.5 else Style.QUIET))
 
@@ -148,7 +148,7 @@ func _dear_text(country: Country, plan: Dictionary) -> String:
 	if plan.dear < 0.5:
 		return "The new silver coins are %.1f%% of what your people earn. Up to %d%% costs nothing." % [part * 100.0, free]
 	var costs := MintMechanic.costs(country)
-	return "Dear money: the new silver coins are %.1f%% of what your people earn. Each point above %d%% raises state costs by %d%%. Costs %+d%%. %s → %s coins a month." % [
+	return "Inflation: the new silver coins are %.1f%% of what your people earn. Each point above %d%% raises state costs by %d%%. Costs %+d%%. %s → %s coins a month." % [
 		part * 100.0, free, roundi(state.mint_rules.dear_times), roundi(MintMechanic.dearness(state, country) * 100.0), Style.number(costs), Style.number(costs + plan.dear)]
 
 
@@ -238,7 +238,7 @@ func _change(province: Province, kind: String, _now: Dictionary, next: Dictionar
 	var text := ""
 	if kind == "mint":
 		var plan := MintMechanic.forecast(state, country)
-		return "The state takes %d%% of the silver and gold your mines dig, out of the rent on the mines.\nSilver now: %d coins a month if you coin it, less %d of dear money, or %d if you sell it raw.\nGold now: %d coins a month. If the capital falls, the mint is lost." % [
+		return "The state takes %d%% of the silver and gold your mines dig, out of the rent on the mines.\nSilver now: %d coins a month if you coin it, less %d for inflation, or %d if you sell it raw.\nGold now: %d coins a month. If the capital falls, the mint is lost." % [
 			roundi(state.mint_rules.fifth * 100.0), roundi(plan.coins), roundi(plan.dear), roundi(plan.raw), roundi(MintMechanic.coins_from(state, country, "gold"))]
 	match kind:
 		"school":

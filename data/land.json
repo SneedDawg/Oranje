@@ -44,7 +44,7 @@
   "most": 1.2,
   "settles_years": 30
  },
- "works_help": "Clearing that the state pays for. share: the most of a province's farmland one work covers. coins_per_place: price of room for one farmer in old forest, paid at the start. The easier the land, the cheaper. no_road: how much dearer without a road or harbour. labour_per_place: months of work. months: how long it takes with enough hands. crews: works a nation can have under way, one more for each governor and town_crew more under the land law named town_law. estate_places: how much an estate clears at a time with its own money.",
+ "works_help": "Clearing that the state pays for. share: the most of a province's farmland one work covers. coins_per_place: price of room for one farmer in old forest, paid at the start. The easier the land, the cheaper. no_road: how much more expensive without a road or harbour. labour_per_place: months of work. months: how long it takes with enough hands. crews: works a nation can have under way, one more for each governor and town_crew more under the land law named town_law. estate_places: how much an estate clears at a time with its own money.",
  "works": {
   "share": 0.33,
   "coins_per_place": 7.0,

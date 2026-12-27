@@ -18,7 +18,7 @@ static func has_right(country: Country, culture: String, right: String) -> bool:
 # --- Making one ---
 
 static func propose(state: GameState, country: Country, culture: String, rights_less := 0) -> Dictionary:
-	## The charter that fits how these people live, with their dearest right first.
+	## The charter that fits how these people live, with the right they value most first.
 	var about: Dictionary = StandingMechanic.shares(state, country).get(culture, {})
 	if about.is_empty():
 		return {}

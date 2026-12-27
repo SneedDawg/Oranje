@@ -46,7 +46,7 @@ static func problem(state: GameState, province: Province) -> String:
 # --- Fishing for themselves ---
 
 static func to_market(state: GameState, province: Province) -> float:
-	## What each sells of a month's catch. Where fish is dearer than grain they sell more of it and eat bread.
+	## What each sells of a month's catch. Where fish is more expensive than grain they sell more of it and eat bread.
 	var entry: Dictionary = state.jobs[SHORE]
 	var numbers: Dictionary = rules(state).selling
 	var dear := MarketMechanic.price_for_makers(state, province, entry.makes) / maxf(MarketMechanic.cost_at(state, province, {"grain": 1.0}), 0.001)

@@ -95,7 +95,7 @@ static func shrink(land: Dictionary, left: float) -> void:
 # --- What rulers and estates pay for ---
 
 static func pays(state: GameState, country: Country, province: Province, job: String) -> bool:
-	## Whether the crop is dear, its ground here is full, and farmers would live better by it.
+	## Whether the crop is expensive, its ground here is full, and farmers would live better by it.
 	var good: String = state.jobs[job].makes
 	var market := state.market_at(province)
 	var new := not grows(province, job)
@@ -111,7 +111,7 @@ static func pays(state: GameState, country: Country, province: Province, job: St
 
 
 static func best(state: GameState, country: Country, estate := "") -> Dictionary:
-	## The dearest crop that could have more ground, where most farmers wait for land. An estate looks where its own people live.
+	## The most expensive crop that could have more ground, where most farmers wait for land. An estate looks where its own people live.
 	var found := {}
 	if not LandMechanic.may_pay(state, country):
 		return found

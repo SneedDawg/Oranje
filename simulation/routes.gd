@@ -61,7 +61,7 @@ static func freight(state: GameState, a: String, b: String) -> float:
 
 
 static func _checks(state: GameState, port: String) -> float:
-	## Ships wait at a quarantine station, which makes freight dearer. port may be empty.
+	## Ships wait at a quarantine station, which makes freight more expensive. port may be empty.
 	return 1.0 + TradeWorksMechanic.rules(state, state.provinces[port], "quarantine").freight if port != "" else 1.0
 
 
