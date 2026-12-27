@@ -322,7 +322,7 @@ The Buildings page of a province builds them and lists every other building of t
 - **Need:** everyone burns fuel at home. It rises with every degree north, and in hills and mountains. January takes 80% more than an average month and July 80% less.
 - **Who buys:** farmers and enslaved people gather theirs, up to what the woods of the province grow back. Everyone else buys it right after food. The market keeps a store for winter, so the price does not jump with the season.
 - **Cold:** in a place like Port Merrow, people without any fuel have 5 points more yearly deaths. Farther north it rises to 10. Cold also brings more disease. The numbers are under `cold`.
-- **Making it:** fuel works turn timber or coal into fuel, and peat bogs give it directly. Workers go where the pay is best, so the trade moves from timber to coal by itself as wood gets expensive. Salt, sugar and rum works burn fuel too. Iron works burn timber until coke smelting is known.
+- **Making it:** fuel works turn timber or coal into fuel, and peat bogs give it directly. Workers go where the pay is best, so the trade moves from timber to coal by itself as wood gets expensive. Salt pans, sugar works, breweries and distilleries burn fuel too. Iron works burn timber until coke smelting is known.
 - **Woods and bogs:** timber cut or gathered beyond what grows back turns woods into scrub. Cutting peat drains the marsh, and the places shrink once less than 10% of it is left.
 - **Coal** lies in the provinces listed under `coal_mine` in `deposits.json`, large in the Skatic Uplands, smaller elsewhere. See "Mines, metals and fisheries".
 - **Techs:** closed stoves lower the need by 20%, coke smelting makes bar iron with coal, the railway is the fourth level of road, and steamships are faster.
@@ -332,7 +332,7 @@ The Buildings page of a province builds them and lists every other building of t
 There is one building for each product. Rules: `simulation/mechanics/methods.gd`. Numbers: `data/methods.json`. In the game: the Buildings page of a province.
 
 - **Materials from the same area:** works buy what their own area produces (all provinces of that area in the same market) at the price the producers get there, with no carrying. Anything the area cannot supply comes from the market center and is carried. Producers earn the same either way. This pays most for heavy materials such as ore, timber and sugar cane, far from the center. A town can work up what the countryside around it digs and grows. The Buildings page shows the share from the area and what it adds to pay. Rules: `simulation/mechanics/nearby.gd`.
-- **Rum works** can use grain in place of sugar cane.
+- **Distilleries** make spirits from sugar cane (rum), grain or wine (brandy).
 - **Materials:** a cloth works weaves wool, fiber crops or cotton, side by side. Workers drift to what pays best. You can fix one building to one material. The choice stays until you lift it or lose the province, and nobody makes up lost pay.
 - **Working methods:** each trade in a province works by hand, as a manufactory (from 300 places) or with machines (from 500). A better method raises both the goods made and the material used by each worker, and needs tools. If tools or fuel run short, the gain and the owners' share shrink with them.
 - **Machines** need the factory system, the tech for that trade, and Great mills in the province. A trade that works by hand can go straight to them. Each level takes 60 bar iron, which is paid for at the start and arrives as the market has it. In cloth works they multiply output by 3.5, or 4.2 with cotton. Rotary engine lets them burn fuel anywhere. Electric power halves that fuel.
@@ -359,6 +359,17 @@ The rules beyond ordinary goods and works are in `simulation/mechanics/steel.gd`
 - **Before the first steelworks**, tool works and arsenals that would earn more with steel already ask for it, and so do orders for rails, guns and ships. This raises the price until someone builds.
 - **Steel railways:** the State tab has one switch, Relay railways with steel. It shows the whole price and when it would be done. The state then relays a tenth of its railways at a time, but at least two, busiest first, and lays new ones in steel from the start. Numbers: the last level under `roads`, and `rails`, in `public_works.json`.
 - **Computer nations** build one level of steelworks a year while their market makes less steel than they want and has iron and coal to spare. They relay railways if more tax and less upkeep return the price in 15 years. Nations with the steam pump and fewer than 8 places in coal fields look for coal when they claim land.
+
+### Beer, wine and spirits
+People need intoxicants and do not mind much which: beer, wine, spirits or tobacco. Rules: `simulation/mechanics/intoxicants.gd`. Numbers and habits: `data/intoxicants.json`.
+
+- **The need** is the entry `intoxicants` in `classes.json`, counted in coins at usual prices. 70% of the money follows the habits of the people, and 30% goes to whatever is cheap next to its usual price. Merchants, gentry and clerisy prefer wine. The window of a pop shows its habits and its own words for them.
+- **Beer** is brewed from grain in breweries, and by farm families at home. It is heavy and loses 12% a month, so it stays near its market.
+- **Wine** comes from vineyards, a crop like any other. It suits dry, mild grassland, hills and mountains in two belts: level with Port Merrow, and on the southern cape. New vineyards are bought like any new crop.
+- **Spirits** are light and keep well. The homeland buys them and sells wine, and peoples without a state take them for furs.
+- **The Drink law:** licensed houses bring the treasury a duty of 15% of the price, as far as its control reaches. Temperance stops breweries and distilleries, and people get only 30% of the drink they are used to. Most of the rest goes to tobacco.
+- **Stop the stills** is a decision in the State tab. It appears when people in one of your areas lack more than 8% of their food while grain is distilled. Grain distilling ends until the next harvest.
+- **A new people** needs an entry in `intoxicants.json`. Its shares add up to 1.
 
 ### The mint, gold and jewelry
 
