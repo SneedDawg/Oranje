@@ -16,6 +16,9 @@ GIVEN = [   # The province that has the piece now, about where the middle of the
     ("olengai", (2000, 306), "velkut"),      # The far side of the northern passage.
     ("tamsung", (2020, 753), "zacalli"),     # An islet by Hilkaun, 1,200 km from the rest.
     ("tshiduri", (1810, 1875), "urukuti"),    # Two clearings beyond the border.
+    ("rashasari", (1056, 1629), "suath"),     # A strip of shore that cut Kovambi off from the sea.
+    ("rashasari", (1053, 1596), "suath"),
+    ("rashasari", (1055, 1678), "javepur"),
 ]
 KM = 4.6                           # Kilometres in one map unit.
 LIFT = 10                          # raised.png shows land at most this many map units further up.
