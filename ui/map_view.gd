@@ -620,11 +620,7 @@ func _faith_color(province: Province) -> Color:
 
 
 func _living_color(province: Province) -> Color:
-	var total := 0.0
-	for pop in province.pops:
-		total += pop.living_standard * pop.size
-	var average: float = total / max(province.population(), 1.0)
-	return Color("a8433a").lerp(Color("5f9c58"), clampf((average - 0.5) / 1.0, 0.0, 1.0))
+	return Color("a8433a").lerp(Color("5f9c58"), clampf((LivingScale.average(state, province.pops) - 3.0) / 17.0, 0.0, 1.0))
 
 
 func _average(province: Province, property: String) -> float:

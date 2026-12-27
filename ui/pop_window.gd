@@ -96,12 +96,22 @@ func _find() -> Pop:
 	return null
 
 
+func _about_living() -> String:
+	var scale: Dictionary = state.rules.living_scale
+	var levels: Array[String] = []
+	for level: String in scale.levels:
+		levels.append("%d %s" % [scale.levels[level], level.to_lower()])
+	return "From %d to %d, on one scale for every class. %d is a life that just covers the basic goods of a farmer. Twice as much income adds %d.\nLevels: %s." % [
+		scale.least, scale.most, scale.farmers_list, scale.doubling, ", ".join(levels)]
+
+
 func _show_life(pop: Pop, place: Province) -> void:
 	Style.clear(_life)
 	var ruled := place.owner != ""
 	_pair("Faith", FaithMechanic.name_of(state, pop.faith), state.faith_rules.faiths[pop.faith].about if pop.faith != "" else "")
-	_pair("Living standard", "%.2f" % pop.living_standard, "Income divided by the cost of their basic list of goods. 1.00 buys all of it. Above that, it counts the comforts they can buy.", Style.living_color(pop.living_standard))
-	_pair("Expected living", "%.2f" % pop.expected, "The living standard they have come to expect. A better life raises it within a few years. A worse one lowers it over about ten years.\nLife below it raises militancy, and makes them likelier to leave or change class. Life above it lowers militancy.")
+	var living := LivingScale.of_pop(state, pop)
+	_pair("Living standard", "%.1f, %s" % [living, LivingScale.name_of(state, living).to_lower()], _about_living(), Style.living_color(living))
+	_pair("Expected living", "%.1f" % LivingScale.expected_by(state, pop), "The living standard they have come to expect. A better life raises it within a few years. A worse one lowers it over about ten years.\nLife below it raises militancy, and makes them likelier to leave or change class. Life above it lowers militancy.")
 	_pair("Food", "%d%%" % roundi(pop.food * 100.0), "Share of the food they need that they had last month.", Style.BAD if pop.food < 0.9 else Style.TEXT)
 	_pair("Fuel", "%d%%" % roundi(pop.warmth * 100.0), "Share of the fuel they need at home that they had last month.", Style.BAD if pop.warmth < 0.9 else Style.TEXT)
 	_pair("Income", "%.2f" % pop.income if ruled else "None", "Coins for each person last month, after tax.")

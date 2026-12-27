@@ -197,7 +197,7 @@ func _show_tax(country: Country, estate: Dictionary, entry: Dictionary) -> void:
 	for other: String in effects.satisfaction:
 		if other != _chosen and roundi(effects.satisfaction[other][0]) != roundi(effects.satisfaction[other][1]):
 			_compare(grid, "%s satisfaction" % _title(other), effects.satisfaction[other][0], effects.satisfaction[other][1], "%d", 1)
-	_compare(grid, "Living standard of %s" % entry.name, effects.living[0] * 100.0, effects.living[1] * 100.0, "%d%%", 1)
+	_compare(grid, "Living standard of %s" % entry.name, LivingScale.points(state, _chosen, effects.living[0]), LivingScale.points(state, _chosen, effects.living[1]), "%d", 1)
 	if _chosen == "farmers":
 		_compare(grid, "Families who cannot keep up their land", LandMechanic.cannot_keep_up(state, country, now) * 100.0, LandMechanic.cannot_keep_up(state, country, rate) * 100.0, "%d%%", -1)
 	_compare(grid, "Coins a month from this tax", effects.tax[0], effects.tax[1], "%d", 1)

@@ -224,6 +224,7 @@ static func unpack(saved: Dictionary, state: GameState) -> String:
 		state.markets[id] = market
 	if not saved.world.has("records"):
 		state.records = {}   ## Saves from before the ledger. It starts writing now.
+	LivingScale.convert_records(state)
 	if not saved.world.has("roads"):
 		_join_old_roads(saved, state)
 	state.units.clear()
