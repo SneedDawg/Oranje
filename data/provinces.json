@@ -191,9 +191,9 @@
       "pops": [{"culture": "ostren", "farmers": 1, "labourers": 6, "artisans": 3, "merchants": 1, "gentry": 1}]
     },
     "lindborg": {
-      "name": "Lindborg", "number": 466, "km2": 16611, "area": "kongshavn", "ground": "pine_forest", "owner": "karsholm", "center": [834, 592],
+      "name": "Lindborg", "number": 466, "km2": 20229, "area": "kongshavn", "ground": "pine_forest", "owner": "karsholm", "center": [834, 592],
       "description": "Pine forest", "worth": "Good", "known_for": ["fiber"], "fertility": 1.02,
-      "neighbours": ["kongshavn", "nelanoke", "koldvik", "kolddal"],
+      "neighbours": ["kongshavn", "koldvik", "kolddal"],
       "slots": {"grain_farm": 5, "cane_field": 1, "fiber_field": 1, "peat_bog": 1},
       "pops": [{"culture": "ostren", "farmers": 3}, {"culture": "ikarran", "farmers": 1, "artisans": 1}]
     },
@@ -1388,9 +1388,9 @@
       "pops": [{"culture": "tolumen", "farmers": 3}]
     },
     "xochitar": {
-      "name": "Xochitar", "number": 149, "km2": 36967, "area": "xochitar", "ground": "steppe", "owner": "tolume", "center": [1277, 904],
+      "name": "Xochitar", "number": 149, "km2": 52117, "area": "xochitar", "ground": "steppe", "owner": "tolume", "center": [1277, 904],
       "description": "Steppe", "worth": "Poor", "known_for": ["fiber"], "fertility": 0.74,
-      "neighbours": ["patepec", "quexizin", "mazamitl"],
+      "neighbours": ["acamel", "quexizin", "mazamitl"],
       "slots": {"fishery": 1, "grain_farm": 6, "saltpetre_pit": 3, "fiber_field": 3, "fuel_works": 1},
       "pops": [{"culture": "tolumen", "farmers": 4, "labourers": 3, "artisans": 2, "merchants": 1}]
     },
@@ -1404,7 +1404,7 @@
     "quexizin": {
       "name": "Quexizin", "number": 526, "km2": 14008, "area": "xochitar", "ground": "steppe", "owner": "tolume", "center": [1271, 874],
       "description": "Steppe", "worth": "Fair", "known_for": ["fiber"], "fertility": 0.78,
-      "neighbours": ["acamel", "patepec", "xochitar", "coachitepec"],
+      "neighbours": ["acamel", "xochitar", "coachitepec"],
       "slots": {"grain_farm": 2, "fiber_field": 1},
       "pops": [{"culture": "tolumen", "farmers": 1}]
     },
@@ -1619,14 +1619,14 @@
       "pops": [{"culture": "ullemat", "farmers": 2}]
     },
     "kiwah": {
-      "name": "Kiwah", "number": 272, "km2": 30767, "area": "panoke", "ground": "pine_forest", "owner": "", "center": [788, 448],
+      "name": "Kiwah", "number": 272, "km2": 30767, "area": "kiwah", "ground": "pine_forest", "owner": "", "center": [788, 448],
       "description": "Pine forest", "worth": "Fair", "known_for": ["timber"], "fertility": 0.92,
       "neighbours": ["chomohoya", "otawakeg", "pawin", "tashasett", "nipsett"],
       "slots": {"grain_farm": 3, "forest": 1},
       "pops": []
     },
     "chomohoya": {
-      "name": "Tammolir", "number": 273, "km2": 43441, "area": "panoke", "ground": "pine_forest", "owner": "", "center": [845, 470],
+      "name": "Tammolir", "number": 273, "km2": 43441, "area": "kiwah", "ground": "pine_forest", "owner": "", "center": [845, 470],
       "description": "Straight spruce groves cut for shingles and long sleeping-bench planks", "worth": "Fair", "known_for": ["timber"], "fertility": 0.92,
       "neighbours": ["kiwah", "otashaquon", "pagan", "onabek", "nipsett", "onashawah", "otalapee"],
       "slots": {"grain_farm": 4, "forest": 1},
@@ -1962,9 +1962,9 @@
       "pops": [{"culture": "wennatok", "farmers": 3}]
     },
     "onamonee": {
-      "name": "Onamonee", "number": 310, "km2": 28481, "area": "misquanee", "ground": "pine_forest", "owner": "", "center": [788, 666],
+      "name": "Onamonee", "number": 310, "km2": 27952, "area": "misquanee", "ground": "pine_forest", "owner": "", "center": [788, 666],
       "description": "Pine forest", "worth": "Fair", "known_for": [], "fertility": 0.92,
-      "neighbours": ["misquanee", "grauskov", "nelanoke", "nelaska", "lindholm"],
+      "neighbours": ["misquanee", "grauskov", "nelaska", "lindholm"],
       "slots": {"grain_farm": 7, "forest": 1},
       "pops": [{"culture": "ikarran", "farmers": 2}]
     },
@@ -2888,7 +2888,7 @@
     "tlacalli": {
       "name": "Tlacalli", "number": 93, "km2": 32861, "area": "tlacalli", "ground": "steppe", "owner": "", "center": [1181, 888],
       "description": "Steppe", "worth": "Poor", "known_for": [], "fertility": 0.95,
-      "neighbours": ["patepec", "machihuac", "coamatla", "texitla", "zachitepec", "ixpan", "coaco"],
+      "neighbours": ["machihuac", "coamatla", "texitla", "zachitepec", "ixpan", "coaco"],
       "slots": {"grain_farm": 19},
       "pops": [{"culture": "keshona", "farmers": 3}, {"culture": "ikarran", "farmers": 2}]
     },
@@ -2965,7 +2965,7 @@
     "acamel": {
       "name": "Acamel", "number": 99, "km2": 26302, "area": "acamel", "ground": "steppe", "owner": "", "center": [1267, 850],
       "description": "Steppe", "worth": "Poor", "known_for": [], "fertility": 0.8,
-      "neighbours": ["patepec", "tzipetla", "chilitlan", "coachitepec", "quexizin"],
+      "neighbours": ["xochitar", "tzipetla", "chilitlan", "coachitepec", "quexizin"],
       "slots": {"grain_farm": 3},
       "pops": [{"culture": "keshona", "farmers": 2}]
     },
@@ -3481,28 +3481,28 @@
       "pops": []
     },
     "otawakeg": {
-      "name": "Otawakeg", "number": 502, "km2": 49514, "area": "wamipee", "ground": "pine_forest", "owner": "", "center": [756, 459],
+      "name": "Otawakeg", "number": 502, "km2": 49514, "area": "otawakeg", "ground": "pine_forest", "owner": "", "center": [756, 459],
       "description": "Pine forest", "worth": "Fair", "known_for": [], "fertility": 0.96,
       "neighbours": ["kiwah", "kitapee", "nipkaquon", "pawin", "nipsett"],
       "slots": {"grain_farm": 5, "forest": 1},
       "pops": [{"culture": "wennatok", "farmers": 2}]
     },
     "kitapee": {
-      "name": "Kitapee", "number": 503, "km2": 35633, "area": "wamipee", "ground": "pine_forest", "owner": "", "center": [722, 478],
+      "name": "Kitapee", "number": 503, "km2": 35633, "area": "otawakeg", "ground": "pine_forest", "owner": "", "center": [722, 478],
       "description": "Pine forest", "worth": "Fair", "known_for": [], "fertility": 0.96,
       "neighbours": ["otawakeg", "nipkaquon"],
       "slots": {"grain_farm": 3},
       "pops": []
     },
     "kimipee": {
-      "name": "Kimipee", "number": 504, "km2": 7385, "area": "wamipee", "ground": "pine_forest", "owner": "", "center": [699, 509],
+      "name": "Kimipee", "number": 504, "km2": 7385, "area": "lammholm", "ground": "pine_forest", "owner": "", "center": [699, 509],
       "description": "Pine forest", "worth": "Fair", "known_for": [], "fertility": 0.96,
       "neighbours": ["lammholm"],
       "slots": {"grain_farm": 1},
       "pops": []
     },
     "nipkaquon": {
-      "name": "Nipkaquon", "number": 505, "km2": 70251, "area": "wamipee", "ground": "pine_forest", "owner": "", "center": [759, 524],
+      "name": "Nipkaquon", "number": 505, "km2": 70251, "area": "otawakeg", "ground": "pine_forest", "owner": "", "center": [759, 524],
       "description": "Pine forest", "worth": "Fair", "known_for": [], "fertility": 0.96,
       "neighbours": ["tommerfjord", "otawakeg", "kitapee", "nipsett", "onashawah"],
       "slots": {"fishery": 1, "grain_farm": 6, "forest": 1},
@@ -3677,9 +3677,9 @@
       "pops": [{"culture": "nahuri", "farmers": 4}]
     },
     "patepec": {
-      "name": "Patepec", "number": 147, "km2": 36035, "area": "patepec", "ground": "forest", "owner": "", "center": [1204, 948],
+      "name": "Patepec", "number": 147, "km2": 20885, "area": "patepec", "ground": "forest", "owner": "", "center": [1204, 948],
       "description": "Forest", "worth": "Good", "known_for": ["harbour", "grain"], "fertility": 1.2,
-      "neighbours": ["tlacalli", "acamel", "xochitar", "zalan", "quexizin", "ixpan", "quelitla"],
+      "neighbours": ["zalan", "ixpan", "quelitla"],
       "slots": {"fishery": 1, "grain_farm": 53, "forest": 2},
       "pops": [{"culture": "tolumen", "farmers": 11}]
     },
@@ -3873,63 +3873,63 @@
       "pops": [{"culture": "ullemat", "farmers": 2}]
     },
     "chonequon": {
-      "name": "Selmet Inlet", "number": 561, "km2": 33306, "area": "netic", "ground": "pine_forest", "owner": "", "center": [783, 333],
+      "name": "Selmet Inlet", "number": 561, "km2": 33306, "area": "chokeg", "ground": "pine_forest", "owner": "", "center": [783, 333],
       "description": "Ice-choked coastal inlet lined with collapsed drying frames from older camps", "worth": "Fair", "known_for": [], "fertility": 0.95,
       "neighbours": ["chokeg", "onalahoya"],
       "slots": {"grain_farm": 1},
       "pops": []
     },
     "chokeg": {
-      "name": "Chokeg", "number": 562, "km2": 19023, "area": "netic", "ground": "pine_forest", "owner": "", "center": [730, 347],
+      "name": "Chokeg", "number": 562, "km2": 19023, "area": "chokeg", "ground": "pine_forest", "owner": "", "center": [730, 347],
       "description": "Pine forest", "worth": "Fair", "known_for": [], "fertility": 0.95,
       "neighbours": ["chonequon", "onalahoya"],
       "slots": {"fishery": 1, "grain_farm": 1},
       "pops": []
     },
     "onalahoya": {
-      "name": "Onalahoya", "number": 563, "km2": 35993, "area": "netic", "ground": "pine_forest", "owner": "", "center": [772, 365],
+      "name": "Onalahoya", "number": 563, "km2": 35993, "area": "chokeg", "ground": "pine_forest", "owner": "", "center": [772, 365],
       "description": "Pine forest", "worth": "Fair", "known_for": [], "fertility": 0.95,
       "neighbours": ["chonequon", "chokeg", "choska", "chowah", "pawin"],
       "slots": {"grain_farm": 2, "forest": 1},
       "pops": []
     },
     "choska": {
-      "name": "Simput", "number": 564, "km2": 36945, "area": "netic", "ground": "pine_forest", "owner": "", "center": [825, 375],
+      "name": "Simput", "number": 564, "km2": 36945, "area": "miskeg", "ground": "pine_forest", "owner": "", "center": [825, 375],
       "description": "Seaside pine benches holding weathered hall timbers left after a hard winter", "worth": "Fair", "known_for": [], "fertility": 0.95,
       "neighbours": ["onalahoya", "chowah", "miskeg", "tashasett", "pagan"],
       "slots": {"grain_farm": 2},
       "pops": []
     },
     "chowah": {
-      "name": "Lerkam", "number": 565, "km2": 16695, "area": "netic", "ground": "pine_forest", "owner": "", "center": [794, 387],
+      "name": "Lerkam", "number": 565, "km2": 16695, "area": "chokeg", "ground": "pine_forest", "owner": "", "center": [794, 387],
       "description": "Mossy spruce floor where old charcoal mounds mark a burned sleeping lodge", "worth": "Fair", "known_for": [], "fertility": 0.95,
       "neighbours": ["onalahoya", "choska", "pawin", "tashasett"],
       "slots": {"grain_farm": 1},
       "pops": []
     },
     "pawin": {
-      "name": "Pawin", "number": 566, "km2": 30322, "area": "netic", "ground": "pine_forest", "owner": "", "center": [767, 402],
+      "name": "Pawin", "number": 566, "km2": 30322, "area": "chokeg", "ground": "pine_forest", "owner": "", "center": [767, 402],
       "description": "Pine forest", "worth": "Fair", "known_for": [], "fertility": 0.95,
       "neighbours": ["kiwah", "otawakeg", "onalahoya", "chowah", "tashasett"],
       "slots": {"grain_farm": 1},
       "pops": []
     },
     "miskeg": {
-      "name": "Veldik", "number": 567, "km2": 39442, "area": "netic", "ground": "pine_forest", "owner": "", "center": [867, 404],
+      "name": "Veldik", "number": 567, "km2": 39442, "area": "miskeg", "ground": "pine_forest", "owner": "", "center": [867, 404],
       "description": "Breezy pine bluff overlooking grey swells, banked tight with turf by October", "worth": "Fair", "known_for": [], "fertility": 0.95,
       "neighbours": ["choska", "pagan", "ojunopee"],
       "slots": {"grain_farm": 2},
       "pops": [{"culture": "ullemat", "farmers": 2}]
     },
     "tashasett": {
-      "name": "Tashasett", "number": 568, "km2": 30111, "area": "netic", "ground": "pine_forest", "owner": "", "center": [805, 421],
+      "name": "Tashasett", "number": 568, "km2": 30111, "area": "miskeg", "ground": "pine_forest", "owner": "", "center": [805, 421],
       "description": "Pine forest", "worth": "Fair", "known_for": [], "fertility": 0.95,
       "neighbours": ["kiwah", "choska", "chowah", "pawin", "pagan"],
       "slots": {"grain_farm": 1},
       "pops": []
     },
     "pagan": {
-      "name": "Dalkon Ridge", "number": 569, "km2": 34956, "area": "netic", "ground": "pine_forest", "owner": "", "center": [841, 431],
+      "name": "Dalkon Ridge", "number": 569, "km2": 34956, "area": "miskeg", "ground": "pine_forest", "owner": "", "center": [841, 431],
       "description": "Wind-stripped pine spine dividing two frozen basins; only trappers pass", "worth": "Fair", "known_for": [], "fertility": 0.95,
       "neighbours": ["chomohoya", "choska", "miskeg", "tashasett", "ojunopee"],
       "slots": {"grain_farm": 1},
@@ -4041,9 +4041,9 @@
       "pops": []
     },
     "nelanoke": {
-      "name": "Nelanoke", "number": 170, "km2": 50615, "area": "nelanoke", "ground": "pine_forest", "owner": "", "center": [846, 671],
+      "name": "Nelanoke", "number": 170, "km2": 47525, "area": "nelanoke", "ground": "pine_forest", "owner": "", "center": [846, 671],
       "description": "Pine forest", "worth": "Poor", "known_for": [], "fertility": 0.92,
-      "neighbours": ["onagan", "weslagan", "onamonee", "koldvik", "lindborg", "stenmark", "nelaska", "chonetic"],
+      "neighbours": ["onagan", "weslagan", "koldvik", "stenmark", "nelaska", "chonetic"],
       "slots": {"grain_farm": 11, "forest": 1},
       "pops": [{"culture": "ikarran", "farmers": 4}]
     },
@@ -4538,14 +4538,14 @@
       "pops": [{"culture": "ullemat", "farmers": 2}]
     },
     "nipsett": {
-      "name": "Valk", "number": 646, "km2": 39463, "area": "tawaquon", "ground": "pine_forest", "owner": "", "center": [804, 487],
+      "name": "Valk", "number": 646, "km2": 39463, "area": "kiwah", "ground": "pine_forest", "owner": "", "center": [804, 487],
       "description": "Lichen-covered pine flats crossed by elk herds once the halls shut down", "worth": "Fair", "known_for": [], "fertility": 0.92,
       "neighbours": ["kiwah", "chomohoya", "otawakeg", "nipkaquon", "onashawah"],
       "slots": {"grain_farm": 3, "forest": 1},
       "pops": []
     },
     "onashawah": {
-      "name": "Bamdiller Bay", "number": 647, "km2": 32544, "area": "tawaquon", "ground": "pine_forest", "owner": "", "center": [823, 516],
+      "name": "Bamdiller Bay", "number": 647, "km2": 32544, "area": "kiwah", "ground": "pine_forest", "owner": "", "center": [823, 516],
       "description": "Shallow pine-rimmed bay where pack ice lingers past the first spring thaw", "worth": "Fair", "known_for": [], "fertility": 0.92,
       "neighbours": ["chomohoya", "nipkaquon", "nipsett", "otalapee", "otahoya"],
       "slots": {"grain_farm": 2},
@@ -4769,7 +4769,7 @@
       "pops": [{"culture": "pelao", "farmers": 1}]
     },
     "zacalli": {
-      "name": "Laurno Cape", "number": 680, "km2": 23509, "area": "ixmacalli", "ground": "desert", "owner": "", "center": [2018, 877],
+      "name": "Laurno Cape", "number": 680, "km2": 28376, "area": "ixmacalli", "ground": "desert", "owner": "", "center": [2018, 877],
       "description": "Barren ash-grey shore marked by a weathered stone fog-horn facing the strait", "worth": "Fair", "known_for": [], "fertility": 0.74,
       "neighbours": ["ixmacalli"],
       "slots": {"grain_farm": 2},
@@ -5308,7 +5308,7 @@
       "pops": [{"culture": "seorin", "farmers": 10, "labourers": 2, "artisans": 1}]
     },
     "tamsung": {
-      "name": "Siklorkem", "number": 760, "km2": 20229, "area": "tamsung", "ground": "steppe", "owner": "", "center": [1994, 1008],
+      "name": "Siklorkem", "number": 760, "km2": 15362, "area": "tamsung", "ground": "steppe", "owner": "", "center": [1994, 1008],
       "description": "Steppe islet where Aukelin elders still recall rowing forty lost monks east", "worth": "Fair", "known_for": [], "fertility": 0.8,
       "neighbours": [],
       "slots": {"grain_farm": 2, "fishery": 1},
@@ -6008,7 +6008,7 @@
       "pops": []
     },
     "tamanmon": {
-      "name": "Yerumaur Glade", "number": 860, "km2": 20504, "area": "oskandrim", "ground": "jungle", "owner": "", "center": [1629, 1785],
+      "name": "Yerumaur Glade", "number": 860, "km2": 20504, "area": "mbeti", "ground": "jungle", "owner": "", "center": [1629, 1785],
       "description": "Isolated jungle clearing with dark charcoal earth left from an older garden ring", "worth": "Fair", "known_for": [], "fertility": 0.95,
       "neighbours": ["mbeti", "barumbe", "obowa", "zukuwa", "baruri"],
       "slots": {"grain_farm": 3, "forest": 1},
@@ -6267,7 +6267,7 @@
       "pops": [{"culture": "kuhiran", "farmers": 2}]
     },
     "urukuti": {
-      "name": "Kahuira", "number": 897, "km2": 64094, "area": "urukuti", "ground": "jungle", "owner": "", "center": [1816, 1851],
+      "name": "Kahuira", "number": 897, "km2": 66654, "area": "urukuti", "ground": "jungle", "owner": "", "center": [1816, 1851],
       "description": "Old forest hub of concentric orchards and deep black soil fed for centuries", "worth": "Fair", "known_for": [], "fertility": 0.95,
       "neighbours": ["obodusha", "kwambe", "okembe", "ndembari", "koloku", "tshiduri"],
       "slots": {"grain_farm": 12, "forest": 1},
@@ -6414,7 +6414,7 @@
       "pops": [{"culture": "kuhiran", "farmers": 1}]
     },
     "tshiduri": {
-      "name": "Homwoku", "number": 918, "km2": 46869, "area": "okelori", "ground": "jungle", "owner": "", "center": [1792, 1895],
+      "name": "Homwoku", "number": 918, "km2": 44309, "area": "okelori", "ground": "jungle", "owner": "", "center": [1792, 1895],
       "description": "Fish traps line this jungle shore, feeding a round town swept clean at sunrise", "worth": "Good", "known_for": ["fish"], "fertility": 0.95,
       "neighbours": ["urukuti", "ndembari", "koloku", "oborazi"],
       "slots": {"grain_farm": 9, "fishery": 2, "forest": 1},
@@ -6988,42 +6988,42 @@
       "pops": []
     },
     "velkut": {
-      "name": "Vukil Crag", "number": 1000, "km2": 150913, "area": "velkut", "ground": "hills", "owner": "", "center": [2045, 260],
+      "name": "Vukil Crag", "number": 1000, "km2": 153135, "area": "velkut", "ground": "hills", "owner": "", "center": [2045, 260],
       "description": "Sheer volcanic islet whose distinctive surf boom guides Aukelin boats in fog", "worth": "Fair", "known_for": [], "fertility": 0.92,
-      "neighbours": ["hedigai", "velgamek", "jorhol", "olengai", "kaunek", "tolkall", "naukel"],
+      "neighbours": ["hedigai", "velgamek", "jorhol", "kaunek", "tolkall", "naukel"],
       "slots": {"grain_farm": 16, "fishery": 1},
       "pops": []
     },
     "sarryn": {
-      "name": "Pekessin Bay", "number": 1001, "km2": 109693, "area": "aldukut", "ground": "tundra", "owner": "", "center": [1896, 198],
+      "name": "Pekessin Bay", "number": 1001, "km2": 109693, "area": "sarryn", "ground": "tundra", "owner": "", "center": [1896, 198],
       "description": "Steaming gravel bay where warm seeps keep a narrow ice-free channel open", "worth": "Poor", "known_for": [], "fertility": 0.19,
       "neighbours": ["aldgadur", "kergadur", "tolkall", "heskul", "skirnal"],
       "slots": {"grain_farm": 1, "fishery": 1},
       "pops": []
     },
     "aldgadur": {
-      "name": "Truks", "number": 1002, "km2": 47293, "area": "aldukut", "ground": "tundra", "owner": "", "center": [1948, 244],
+      "name": "Truks", "number": 1002, "km2": 47293, "area": "sarryn", "ground": "tundra", "owner": "", "center": [1948, 244],
       "description": "Frozen inland tundra broken by one lukewarm sulphur seep and lichen rock", "worth": "Poor", "known_for": [], "fertility": 0.19,
       "neighbours": ["sarryn", "kergadur", "velgamek", "tolkall"],
       "slots": {"grain_farm": 1},
       "pops": []
     },
     "kergadur": {
-      "name": "Trisk", "number": 1003, "km2": 97442, "area": "aldukut", "ground": "tundra", "owner": "", "center": [1888, 259],
+      "name": "Trisk", "number": 1003, "km2": 97442, "area": "sarryn", "ground": "tundra", "owner": "", "center": [1888, 259],
       "description": "Drift-ice coast strewn with yellow crust from dormant thermal vents", "worth": "Poor", "known_for": [], "fertility": 0.19,
       "neighbours": ["sarryn", "aldgadur", "velmahol", "velgamek", "skirnal"],
       "slots": {"grain_farm": 1, "fishery": 1},
       "pops": []
     },
     "velmahol": {
-      "name": "Lildol Bight", "number": 1004, "km2": 113947, "area": "aldukut", "ground": "tundra", "owner": "", "center": [1802, 282],
+      "name": "Lildol Bight", "number": 1004, "km2": 113947, "area": "sarryn", "ground": "tundra", "owner": "", "center": [1802, 282],
       "description": "Bleak arctic bight where winter pack ice grinds against black shingle", "worth": "Poor", "known_for": [], "fertility": 0.19,
       "neighbours": ["kergadur", "khalagai", "skirnal"],
       "slots": {"grain_farm": 1, "fishery": 1},
       "pops": []
     },
     "velgamek": {
-      "name": "Nusk", "number": 1005, "km2": 64115, "area": "aldukut", "ground": "tundra", "owner": "", "center": [1958, 291],
+      "name": "Nusk", "number": 1005, "km2": 64115, "area": "sarryn", "ground": "tundra", "owner": "", "center": [1958, 291],
       "description": "Snow-swept headland sheltering a stone cairn stacked by wandering Hessok", "worth": "Poor", "known_for": [], "fertility": 0.19,
       "neighbours": ["velkut", "aldgadur", "kergadur", "tolkall"],
       "slots": {"grain_farm": 1, "fishery": 1},
@@ -7037,14 +7037,14 @@
       "pops": []
     },
     "khalevar": {
-      "name": "Skaul", "number": 1007, "km2": 146046, "area": "tuvanar", "ground": "tundra", "owner": "", "center": [2235, 292],
+      "name": "Skaul", "number": 1007, "km2": 146046, "area": "khalevar", "ground": "tundra", "owner": "", "center": [2235, 292],
       "description": "Volcanic fog island sounding a low stone horn for every boat approaching home", "worth": "Poor", "known_for": [], "fertility": 0.19,
       "neighbours": ["jorhol", "klonau"],
       "slots": {"grain_farm": 2, "fishery": 1},
       "pops": [{"culture": "aukelin", "farmers": 1}]
     },
     "jorhol": {
-      "name": "Klaun", "number": 1008, "km2": 99050, "area": "tuvanar", "ground": "tundra", "owner": "", "center": [2151, 294],
+      "name": "Klaun", "number": 1008, "km2": 99050, "area": "khalevar", "ground": "tundra", "owner": "", "center": [2151, 294],
       "description": "Misty cliff fishery whose gut-sewn crews steer reefs by drumbeat and gull call", "worth": "Poor", "known_for": ["fish"], "fertility": 0.19,
       "neighbours": ["velkut", "khalevar", "kaunek", "klonau", "naukel"],
       "slots": {"grain_farm": 1, "fishery": 2},
@@ -7058,9 +7058,9 @@
       "pops": [{"culture": "aukelin", "farmers": 3}]
     },
     "olengai": {
-      "name": "Skemis", "number": 1010, "km2": 110032, "area": "veldurhavn", "ground": "tundra", "owner": "", "center": [2020, 367],
+      "name": "Skemis", "number": 1010, "km2": 107810, "area": "veldurhavn", "ground": "tundra", "owner": "", "center": [2020, 367],
       "description": "Steaming tundra shore curing cod over warm vents without burning a stick", "worth": "Poor", "known_for": ["fish"], "fertility": 0.27,
-      "neighbours": ["velkut", "tuvanar", "veldurhavn", "khaliryn", "aldryn"],
+      "neighbours": ["tuvanar", "veldurhavn", "khaliryn", "aldryn"],
       "slots": {"grain_farm": 1, "fishery": 2},
       "pops": [{"culture": "hessok", "farmers": 1}]
     },
@@ -7079,7 +7079,7 @@
       "pops": [{"culture": "hessok", "farmers": 1}]
     },
     "yasvar": {
-      "name": "Truskur", "number": 1013, "km2": 95876, "area": "veldurhavn", "ground": "tundra", "owner": "", "center": [1900, 408],
+      "name": "Truskur", "number": 1013, "km2": 95876, "area": "aldukut", "ground": "tundra", "owner": "", "center": [1900, 408],
       "description": "Warm arctic valley whose copper-haired families bathe daily and boast of it", "worth": "Poor", "known_for": [], "fertility": 0.19,
       "neighbours": ["aldukut", "veldurhavn", "khaliryn", "khalkut", "khalikut"],
       "slots": {"grain_farm": 1},
@@ -7107,7 +7107,7 @@
       "pops": [{"culture": "hessok", "farmers": 1}]
     },
     "khalkut": {
-      "name": "Skissavik", "number": 1017, "km2": 126791, "area": "veldurhavn", "ground": "tundra", "owner": "", "center": [1909, 489],
+      "name": "Skissavik", "number": 1017, "km2": 126791, "area": "aldukut", "ground": "tundra", "owner": "", "center": [1909, 489],
       "description": "Tepid spring shore where Hessok pilots know the northern passage left unasked", "worth": "Poor", "known_for": [], "fertility": 0.27,
       "neighbours": ["khaliryn", "yasvar", "olenamek", "khalikut", "murvar", "veltei"],
       "slots": {"grain_farm": 1, "fishery": 1},
@@ -7366,7 +7366,7 @@
       "pops": [{"culture": "aukelin", "farmers": 1}]
     },
     "klonau": {
-      "name": "Klonau", "number": 1054, "km2": 88258, "area": "tuvanar", "ground": "hills", "owner": "", "center": [2189, 244],
+      "name": "Klonau", "number": 1054, "km2": 88258, "area": "khalevar", "ground": "hills", "owner": "", "center": [2189, 244],
       "description": "Bird cliffs so loud that boats steer by them in the dark", "worth": "Poor", "known_for": ["iron_ore"], "fertility": 0.3,
       "neighbours": ["khalevar", "jorhol", "kaunek"],
       "slots": {"grain_farm": 2, "iron_mine": 1, "fishery": 1},
@@ -7380,14 +7380,14 @@
       "pops": [{"culture": "yuldar", "farmers": 1}]
     },
     "skirnal": {
-      "name": "Skirnal", "number": 1056, "km2": 56116, "area": "aldukut", "ground": "tundra", "owner": "", "center": [1824, 235],
+      "name": "Skirnal", "number": 1056, "km2": 56116, "area": "sarryn", "ground": "tundra", "owner": "", "center": [1824, 235],
       "description": "Bare gravel between two bays, with whale bones used as gateposts", "worth": "Poor", "known_for": ["fish"], "fertility": 0.19,
       "neighbours": ["sarryn", "kergadur", "velmahol"],
       "slots": {"grain_farm": 1, "fishery": 2},
       "pops": []
     },
     "naukel": {
-      "name": "Naukel", "number": 1057, "km2": 66040, "area": "tuvanar", "ground": "tundra", "owner": "", "center": [2107, 307],
+      "name": "Naukel", "number": 1057, "km2": 66040, "area": "khalevar", "ground": "tundra", "owner": "", "center": [2107, 307],
       "description": "The northern bank of the passage, with a stone horn for foggy nights", "worth": "Poor", "known_for": ["fish"], "fertility": 0.24,
       "neighbours": ["velkut", "jorhol"],
       "slots": {"grain_farm": 1, "fishery": 2},

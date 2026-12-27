@@ -329,8 +329,9 @@ func _section(file: String, key: String) -> Dictionary:
 
 
 func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary, player: String) -> void:
-	for id: String in state.mint_rules.get("strikes", {}).get("places", {}):
-		_need(provinces, id, "mint.json", "strikes")
+	if only_country == "":
+		for id: String in state.mint_rules.get("strikes", {}).get("places", {}):
+			_need(provinces, id, "mint.json", "strikes")
 	_need(countries, player, "countries.json", "player")
 	for country: String in countries:
 		for kind: String in state.laws.get("menu", {}):
