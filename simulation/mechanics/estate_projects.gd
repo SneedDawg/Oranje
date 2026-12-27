@@ -47,6 +47,8 @@ static func _choose(state: GameState, country: Country, id: String) -> void:
 				project = _best_clearing(state, country, id, true)
 			"farm":
 				project = _best_clearing(state, country, id)
+			"crop":
+				project = FarmMechanic.best(state, country, id)
 			"manor", "mill":
 				project = EstateBuildingMechanic.best(state, country, id, type)
 			"works":
@@ -227,6 +229,8 @@ static func _is_possible(state: GameState, country: Country, id: String, project
 				and MethodMechanic.pays_back(state, country, province, project.job, project.payer) <= MethodMechanic.patience(state, project.payer)
 		"farm":
 			return _can_clear(state, province)
+		"crop":
+			return FarmMechanic.problem(state, country, province, project.job) == "" and FarmMechanic.pays(state, country, province, project.job)
 		"manor", "mill":
 			return province.occupier == "" and not state.revolts.has(province.id) and not EstateBuildingMechanic.is_building(province, project.type) \
 				and EstateBuildingMechanic.problem(state, country, province, project.type, id) == ""
@@ -249,6 +253,8 @@ static func cost_of(state: GameState, country: Country, project: Dictionary) -> 
 	match project.type:
 		"farm":
 			return LandMechanic.price_per_place(state, province) * state.land_rules.works.estate_places
+		"crop":
+			return FarmMechanic.price(state, province, project.job)
 		"manor", "mill":
 			return EstateBuildingMechanic.price(state, country, province, project.type)
 		"works":
@@ -267,6 +273,8 @@ static func _what(state: GameState, project: Dictionary) -> String:
 	match project.type:
 		"farm":
 			return "new fields"
+		"crop":
+			return "new fields of %s" % FarmMechanic.crop_name(state, project.job)
 		"manor", "mill":
 			var place: Province = state.provinces[project.province]
 			var called := EstateBuildingMechanic.name_of(state, state.countries[place.owner], project.type).to_lower()
@@ -316,6 +324,8 @@ static func _begin(state: GameState, country: Country, id: String) -> void:
 			province.public_work.gift = cost
 		"farm":
 			province.construction.append({"job": "clearing", "days_left": int(state.land_rules.works.estate_days), "places": state.land_rules.works.estate_places, "estate": id})
+		"crop":
+			FarmMechanic.begin(state, province, project.job, 1, id)
 		"manor", "mill":
 			EstateBuildingMechanic.start(state, province, project.type, id)
 		"works":

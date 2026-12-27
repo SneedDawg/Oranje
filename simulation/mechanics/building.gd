@@ -35,6 +35,9 @@ static func run_day(state: GameState) -> void:
 				province.construction.erase(project)
 				var made := LandMechanic.add_fields(state, state.countries[province.owner], province, project.places, project.estate)
 				state.log_event(province.owner, "The %s have cleared land in %s for %d farmers. It is theirs." % [EstateMechanic.name_of(state, project.estate), province.name, roundi(made)], "land", province.id)
+			elif project.days_left <= 0 and project.has("farm"):
+				province.construction.erase(project)
+				FarmMechanic.finish(state, province, project)
 			elif project.days_left <= 0 and project.job in EstateBuildingMechanic.KINDS:
 				province.construction.erase(project)
 				EstateBuildingMechanic.finish(state, province, project)

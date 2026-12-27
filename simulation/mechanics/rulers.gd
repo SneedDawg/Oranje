@@ -351,6 +351,10 @@ static func build(state: GameState, country: Country, ruler: Dictionary) -> void
 				best_score = score
 				best_job = job
 				best_place = province
+	if ruler.land > 0.0:
+		var farm := FarmMechanic.best(state, country)
+		if not farm.is_empty() and farm.cost <= spare and Commands.build_farm(state, country.id, farm.province, farm.job) == "":
+			return
 	if ruler.land > 0.0 and _clear_land(state, country, spare):
 		return
 	if best_place != null:

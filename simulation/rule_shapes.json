@@ -1052,6 +1052,59 @@
 			"estate_places": "number",
 			"estate_days": "number"
 		},
+		"farms": {
+			"coins_per_place": "number",
+			"days": "number",
+			"introduce": "number",
+			"introduce_days": "number",
+			"good_price": "number",
+			"new_crop_price": "number",
+			"spare": "number",
+			"crops": {
+				"grain_farm": {
+					"grounds": "list",
+					"south_of": "number",
+					"north_of": "number",
+					"rain": "list"
+				},
+				"pasture": {
+					"grounds": "list",
+					"south_of": "number",
+					"north_of": "number",
+					"rain": "list"
+				},
+				"fiber_field": {
+					"grounds": "list",
+					"south_of": "number",
+					"north_of": "number",
+					"rain": "list"
+				},
+				"cotton_field": {
+					"grounds": "list",
+					"south_of": "number",
+					"north_of": "number",
+					"rain": "list"
+				},
+				"cane_field": {
+					"grounds": "list",
+					"south_of": "number",
+					"north_of": "number",
+					"rain": "list"
+				},
+				"tobacco_field": {
+					"grounds": "list",
+					"south_of": "number",
+					"north_of": "number",
+					"rain": "list"
+				},
+				"indigo_field": {
+					"grounds": "list",
+					"south_of": "number",
+					"north_of": "number",
+					"rain": "list"
+				}
+			}
+		},
 		"costly": {
 			"dearer": "number",
 			"drain": {
