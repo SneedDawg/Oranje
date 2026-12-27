@@ -1801,9 +1801,9 @@
       "pops": [{"culture": "wennatok", "farmers": 3}]
     },
     "rashasari": {
-      "name": "Rashasari", "number": 19, "km2": 62866, "area": "rashasari", "ground": "mountains", "owner": "", "center": [1038, 1545],
+      "name": "Rashasari", "number": 19, "km2": 53408, "area": "rashasari", "ground": "mountains", "owner": "", "center": [1038, 1545],
       "description": "Mountains", "worth": "Fair", "known_for": ["iron_ore"], "fertility": 0.7,
-      "neighbours": ["tyrador", "javepur", "sumipur", "suath", "sudevane", "dador"],
+      "neighbours": ["tyrador", "sumipur", "suath", "sudevane", "dador"],
       "slots": {"grain_farm": 5, "iron_mine": 3, "shore_fishing": 3},
       "pops": [{"culture": "veshari", "farmers": 2}]
     },
@@ -2732,9 +2732,9 @@
       "pops": [{"culture": "ombarel", "farmers": 2}]
     },
     "javepur": {
-      "name": "Kambuli", "number": 400, "km2": 30788, "area": "raath", "ground": "jungle", "owner": "", "center": [1081, 1657],
+      "name": "Kambuli", "number": 400, "km2": 31042, "area": "raath", "ground": "jungle", "owner": "", "center": [1081, 1657],
       "description": "Surf-side fig groves pressing cane and ginned cotton under aerial roots", "worth": "Good", "known_for": ["sugar_cane", "cotton"], "fertility": 0.84,
-      "neighbours": ["rashasari", "quinahu", "quirahua", "dathesari", "suath", "churamarca"],
+      "neighbours": ["quinahu", "quirahua", "dathesari", "suath", "churamarca"],
       "slots": {"grain_farm": 4, "cane_field": 2, "forest": 1, "cotton_field": 2, "shore_fishing": 3},
       "pops": [{"culture": "ombarel", "farmers": 2}]
     },
@@ -2879,7 +2879,7 @@
       "pops": [{"culture": "ombarel", "farmers": 1}]
     },
     "suath": {
-      "name": "Kovambi", "number": 415, "km2": 38680, "area": "tyroath", "ground": "jungle", "owner": "", "center": [1070, 1602],
+      "name": "Kovambi", "number": 415, "km2": 47885, "area": "tyroath", "ground": "jungle", "owner": "", "center": [1070, 1602],
       "description": "Beachside cane presses tended by red-painted gardeners with bobbed hair", "worth": "Fair", "known_for": ["sugar_cane"], "fertility": 0.9,
       "neighbours": ["rashasari", "raath", "tyroath", "dathesari", "javepur"],
       "slots": {"grain_farm": 6, "cane_field": 2, "forest": 1, "cotton_field": 2, "shore_fishing": 3},
