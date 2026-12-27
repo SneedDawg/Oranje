@@ -754,6 +754,40 @@
 			"chance": "number"
 		}
 	},
+	"spending.json": {
+		"monthly_step": "number",
+		"slider_step": "number",
+		"officials": {
+			"least": "number",
+			"most": "number",
+			"hold_lost": "number",
+			"hold_won": "number"
+		},
+		"soldiers": {
+			"least": "number",
+			"most": "number",
+			"strength": "number",
+			"replacements_from": "number"
+		},
+		"learned": {
+			"most": "number",
+			"slider_step": "number",
+			"monthly_step": "number"
+		},
+		"rulers": {
+			"cut_below": "number",
+			"cut": {
+				"soldiers": "number",
+				"learned": "number",
+				"officials": "number"
+			},
+			"rich_from": "number",
+			"learned_more": "number",
+			"officials": "number",
+			"control_below": "number",
+			"for_months": "number"
+		}
+	},
 	"households.json": {
 		"yearly": "number",
 		"draws": {

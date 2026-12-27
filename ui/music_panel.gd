@@ -34,7 +34,7 @@ func _init() -> void:
 	row.add_child(_play)
 	row.add_child(Style.button("Next", func() -> void: _music.choose(_music.current + 1)))
 	row.add_child(Style.label("Volume"))
-	_dress(_volume)
+	dress(_volume)
 	row.add_child(_volume)
 	_percent.custom_minimum_size.x = 46
 	_percent.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -47,7 +47,7 @@ func _init() -> void:
 	_sounds_on.size_flags_horizontal = SIZE_EXPAND_FILL
 	sound_row.add_child(_sounds_on)
 	sound_row.add_child(Style.label("Volume"))
-	_dress(_sound_volume)
+	dress(_sound_volume)
 	sound_row.add_child(_sound_volume)
 	_sound_percent.custom_minimum_size.x = 46
 	_sound_percent.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -122,7 +122,7 @@ func setup_sounds(sounds: Sounds) -> void:
 		Sounds.play())   ## So that the player hears the new volume.
 
 
-static func _dress(slider: HSlider) -> void:
+static func dress(slider: HSlider) -> void:
 	slider.max_value = 100
 	slider.size_flags_horizontal = SIZE_EXPAND_FILL
 	slider.size_flags_vertical = SIZE_SHRINK_CENTER

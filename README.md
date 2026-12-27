@@ -131,6 +131,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `histories.json` | What the encyclopedia tells about each nation before the game starts |
 | `households.json` | What paid work changes, which household each people thinks normal, and when women lead estates |
 | `clerisy.json` | Who pays the Clerisy, how many learned people the state can pay, and what makes them clerical or secular |
+| `spending.json` | The spending sliders: how far they go, what they change, and how computer rulers use them |
 | `debt.json` | What states can borrow, the interest, who lends, and what missed payments bring |
 | `hospital.json` | The light and hospital of Saint Orlane: dues, gifts, wages and physicians |
 | `rulers.json` | How each computer-run country behaves |
@@ -196,6 +197,10 @@ One island nation keeps a lighthouse and a hospital for everyone. The numbers ar
 - **Odd jobs:** pops without proper pay live on casual work. A province has enough of it for `odd_jobs_for_share` of its people. When more need it, everyone's pay falls, and some go hungry. New fields and works are the cure. The numbers are under `work` in `rules.json`.
 - **What officials cost:** each province pays for the share of its officials that its control plus 10% allows, so a state that loses its grip also pays less. Tribal nations pay half. Computer rulers with an empty treasury raise taxes up to 3 points above their usual limit. State granaries leave three months of officials' pay in the treasury when they buy.
 - **Officials:** when the treasury cannot pay for administration, officials lose heart over six months. They then keep part of the taxes, and control falls everywhere. Pay them again and both recover. The numbers are under `government` in `rules.json`, with `when_officials_unpaid` in `public_works.json`.
+- **Spending sliders** (State tab) set the number of officials, the pay of soldiers and sailors, and the learned people the state pays. Spending moves 5 points a month toward the slider (learned people 1 for each 1,000 people in two months), and cost and effect move together. The assembly has no say. The numbers are in `spending.json`, the rules in `simulation/mechanics/spending.gd`.
+  - *Officials*, 50% to 150%: 25% fewer lower the state's hold on every province by 15%, and 25% more raise it by 8%. Those who are left are paid in full, so taxes stay honest and lenders still lend.
+  - *Soldiers and sailors*, 60% to 140%: fighting strength changes half as much as pay, and units get no replacements on less than 80%. In a war pay climbs back to 100% by itself, unless you switch that off.
+  - *Computer rulers* look at theirs once a year, before taxes. With less than a month of costs saved they cut soldiers' pay, then learned people, then officials, until the books balance. Rich ones pay more learned people, and more officials where their control is weak. What each kind usually spends is under `spends` in `rulers.json`.
 - **Living standards** decide how many children are born (`births_change_with_living_standard`). Half of that follows how life compares with what people expect (`births_follow_expectations`), and falling short can cost 0.3 points a year at most, so wealthy nations still grow fastest. They also decide how many ships come from the Old World (`appeal_power` and `appeal_range`). Hunger keeps newcomers away.
 - **Grain** is bulky, so shipping it is dear (`bulk` in `goods.json`). Imports ease a bad harvest but no longer cancel it.
 - Computer-run nations also build where people wait for work.
@@ -781,7 +786,7 @@ Who holds a family's property, and how much paid work women do outside it. All n
 The Clerisy are clergy, teachers, printers, lawyers and physicians. They make no goods and live on what others pay them. All numbers are in `clerisy.json`; the rule is `simulation/mechanics/clerisy.gd`.
 
 - **Pay comes from five places:** church land and offerings, gentry patrons, merchant patrons, fees, and the state. When the pay in a province does not reach everyone, the rest have no post, live worse and grow more militant and conscious.
-- **State pay:** the Estates tab, with the Clerisy chosen, offers four levels, from none to many. The learned people the state pays work in the capital.
+- **State pay:** a slider under Spending in the State tab, from 0 to 10 for each 1,000 people. Estates and institutions still go by four words, none, few, some and many, which begin at 0, 2, 5 and 10. The learned people the state pays work in the capital.
 - **Joining:** well-off farmers, artisans, merchants and gentry join in groups of 50 where the pay would support them. Someone who cannot live from it becomes an artisan or a merchant. Tribal societies have no Clerisy.
 - **Clerical or secular:** a scale from 0 (clerical) to 100 (secular). It follows who pays them, the faith law, the faith of the state and their privileges, and moves slowly. A clerical Clerisy calms the state's faithful and lowers consciousness. A secular one raises consciousness. Their opinion of laws follows the same scale.
 - **Privileges:** Protected endowments keep church land from being sold, Tithes give the church a share of the harvest, and Chartered colleges make the Clerisy more secular.

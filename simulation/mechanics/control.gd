@@ -36,7 +36,7 @@ static func targets_of(state: GameState, country: Country, extra_seat := "", wit
 		if strength <= 0.0:
 			continue
 		strength *= lerpf(state.public_works.control.when_officials_unpaid, 1.0, country.officials_paid)
-		strength *= country.effect("control")
+		strength *= country.effect("control") * SpendingMechanic.hold(state, country.spends.officials)
 		var days := Travel.days_from(state, seat)
 		for id: String in days:
 			targets[id] = clampf(strength - loss(state, country, days[id]), targets[id], 1.0)

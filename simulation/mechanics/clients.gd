@@ -301,7 +301,7 @@ static func preview(state: GameState, country: String, plan: Dictionary) -> Dict
 		result.income[1] = trade * type.trade_tribute
 	else:
 		result.income[1] = taxes * type.get("fixed_tribute", type.tribute)
-	result.income[0] -= governed * state.rules.government.administration_per_person * GovernmentMechanic.cost_of_living(state, owner) * owner.effect("officials")
+	result.income[0] -= governed * GovernmentMechanic.cost_of_one(state, owner) * owner.spends.officials
 	result.our_people = our_people
 	var rules: Dictionary = state.diplomacy_rules.liberty
 	var origin: Dictionary = state.client_rules.origins[identity(state, country, plan).origin]
@@ -478,9 +478,9 @@ static func _copy_laws(state: GameState, owner: Country, client: Country) -> voi
 	for kind: String in state.laws.menu:
 		var field: String = state.laws.menu[kind].field
 		client.set(field, owner.get(field))
-	for field: String in ["tariff", "learning", "society", "faith", "assembly_name", "seats", "veto", "trust", "officials_paid"]:
+	for field: String in ["tariff", "learning", "war_pay", "society", "faith", "assembly_name", "seats", "veto", "trust", "officials_paid"]:
 		client.set(field, owner.get(field))
-	for field: String in ["taxes", "beliefs", "embraced", "told_of", "techs", "research"]:
+	for field: String in ["spending", "spends", "taxes", "beliefs", "embraced", "told_of", "techs", "research"]:
 		client.set(field, owner.get(field).duplicate(true))
 	client.customs.assign(owner.customs)
 	client.usual_marriage_law = client.marriage_law

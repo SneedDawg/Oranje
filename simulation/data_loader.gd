@@ -60,6 +60,7 @@ func new_game() -> GameState:
 	state.assembly_rules = _read("assembly.json")
 	state.faith_rules = _read("faiths.json")
 	state.clerisy_rules = _read("clerisy.json")
+	state.spending_rules = _read("spending.json")
 	state.household_rules = _read("households.json")
 	state.revolt_rules = _read("revolts.json")
 	state.hospital_rules = _read("hospital.json")
@@ -174,7 +175,7 @@ func _add_country(state: GameState, id: String, entry: Dictionary) -> void:
 		country.customs.append(custom)
 	CustomMechanic.add_effects(state, country, country.effects)   ## From the first day, before the estates are counted.
 	country.land_law = entry.land_law
-	country.learning = entry.get("learning", "few")
+	SpendingMechanic.start(state, country, entry.get("learning", "few"))
 	country.border_law = entry.border_law
 	country.trust = float(state.laws.border[entry.border_law].trust)
 	country.rank_law = entry.rank_law

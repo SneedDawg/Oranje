@@ -105,7 +105,6 @@ func _show_details(country: Country, estate: Dictionary) -> void:
 	_show_acts(estate, entry)
 	if _chosen == ClerisyMechanic.CLASS:
 		var page := ClerisyPage.new()
-		page.order.connect(func(action: Callable) -> void: order.emit(action))
 		_details.add_child(page)
 		page.show_country(state, country)
 	_details.add_child(Style.heading("Tax on %s" % entry.name))

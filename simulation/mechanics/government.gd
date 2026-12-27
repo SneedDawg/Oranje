@@ -56,12 +56,21 @@ static func administration(state: GameState, country: Country) -> float:
 	var people := 0.0
 	for province in country.provinces:
 		people += province.population() * officials_reach(state, province)
-	return people * state.rules.government.administration_per_person * cost_of_living(state, country) * country.effect("officials")
+	return people * cost_of_one(state, country) * country.spends.officials
+
+
+static func cost_of_one(state: GameState, country: Country) -> float:
+	## What the officials for one person cost in a month, at the usual number of officials.
+	return state.rules.government.administration_per_person * cost_of_living(state, country) * country.effect("officials")
 
 
 static func officials_reach(state: GameState, province: Province) -> float:
 	## Share of the full number of officials that a province has. Fewer serve where the state has little control.
-	return minf(1.0, state.rules.government.officials_without_control + province.control)
+	return reach_at(state, province.control)
+
+
+static func reach_at(state: GameState, control: float) -> float:
+	return minf(1.0, state.rules.government.officials_without_control + control)
 
 
 static func cost_of_living(state: GameState, country: Country) -> float:
