@@ -1057,7 +1057,7 @@
 				"output": "number",
 				"owner": "number",
 				"goods": {
-					"steel": "number"
+					"bar_iron": "number"
 				},
 				"upkeep": {
 					"tools": "number"
@@ -1096,6 +1096,7 @@
 			"electric": "any_text",
 			"electric_fuel": "number",
 			"staffed": "number",
+			"paid_at_once": "number",
 			"private_payback_months": "number",
 			"state_payback_months": "number",
 			"empty_below": "number",
@@ -1547,7 +1548,11 @@
 			"favourite_counts": "number",
 			"favourite_new": "number",
 			"comforts_grow_months": "number",
-			"income_memory_months": "number"
+			"income_memory_months": "number",
+			"follows_price": "number",
+			"follows_least": "number",
+			"follows_most": "number",
+			"follows_never": "list"
 		},
 		"merchants": {
 			"trade_value_per_person": "number",

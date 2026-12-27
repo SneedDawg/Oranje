@@ -131,6 +131,8 @@ func _leader_row(country: Country, estate: Dictionary, entry: Dictionary) -> Con
 	var reason := HouseholdMechanic.reason_text(state, leader)
 	if reason != "":
 		text += " " + reason
+	if estate.get("owed", 0.0) >= 1.0:
+		text += "\nStill to pay for works: %s coins." % Style.number(estate.owed)
 	text += "\nCommon purse: %s coins, about %s more each month." % [Style.number(estate.purse), Style.number(estate.dues)]
 	if not estate.project.is_empty():
 		text += " They are saving for %s, which costs %s." % [EstateProjects.title(state, estate.project), Style.number(estate.project.cost)]
