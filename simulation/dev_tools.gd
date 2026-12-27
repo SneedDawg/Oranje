@@ -364,7 +364,7 @@ static func opinion(state: GameState, country: Country, other: Country, points: 
 
 static func report(state: GameState, country: Country) -> String:
 	## The figures of a nation as plain text, to paste into a message.
-	var lines: Array[String] = ["%s, %s" % [country.name, state.calendar.text()], "Dev tools used in this game: %s" % ("yes" if state.dev_tools_used else "no")]
+	var lines: Array[String] = ["%s, %s" % [country.name, state.calendar.text()], GameVersion.text(), "Dev tools used in this game: %s" % ("yes" if state.dev_tools_used else "no")]
 	var people := 0.0
 	var by_class := {}
 	var by_people := {}

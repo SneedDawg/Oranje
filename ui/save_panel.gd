@@ -15,11 +15,12 @@ var _names: Array[String] = []   ## Saves in the list, in lower case, because Wi
 
 func _init() -> void:
 	visible = false
-	custom_minimum_size = Vector2(720, 480)
+	custom_minimum_size = Vector2(900, 480)
 	add_theme_stylebox_override("panel", Style.card())
 	var column := VBoxContainer.new()
 	add_child(column)
 	column.add_child(Style.label("Saved games", Style.ACCENT, 24))
+	column.add_child(Style.label("This is version %s of the game." % GameVersion.number(), Style.QUIET, 13))
 	var row := HBoxContainer.new()
 	_name.size_flags_horizontal = SIZE_EXPAND_FILL
 	_name.max_length = 60
@@ -72,7 +73,8 @@ func refresh() -> void:
 		title.mouse_filter = MOUSE_FILTER_STOP
 		_rows.add_child(title)
 		_rows.add_child(Style.label("%s, %s people%s" % [save.date, Style.number(save.people), ", dev tools" if save.get("dev_tools", false) else ""], Style.QUIET))
-		_rows.add_child(Style.label("saved " + Time.get_datetime_string_from_unix_time(save.saved_at + minutes_from_utc * 60, true).left(16), Style.QUIET, 13))
+		var made_by := ", version %s" % save.game if save.has("game") else ""
+		_rows.add_child(Style.label("saved " + Time.get_datetime_string_from_unix_time(save.saved_at + minutes_from_utc * 60, true).left(16) + made_by, Style.QUIET, 13))
 		_rows.add_child(Style.button("Load", func() -> void: load_wanted.emit(save.name)))
 		_rows.add_child(_delete_button(save.name))
 	if _names.is_empty():
