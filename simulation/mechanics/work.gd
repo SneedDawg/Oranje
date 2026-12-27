@@ -201,7 +201,7 @@ static func places(state: GameState, province: Province, job: String) -> float:
 		built *= LandMechanic.timber_left(province)
 	elif where == "peat_bog":
 		built *= HeatingMechanic.bog_left(state, province)
-	elif state.jobs[job].get("field", false) and built > 0.0:
+	elif state.jobs[job].get("field", false) and FarmMechanic.grows(province, where):
 		return _ground_for(state, province, where, built)
 	return minf(built, WaysMechanic.room_for(state, province, job))
 
@@ -220,15 +220,20 @@ static func suits(entry: Dictionary, province: Province) -> bool:
 
 static func _ground_for(state: GameState, province: Province, job: String, usual: float) -> float:
 	## How many people a crop could take if nobody grew anything else. Grain grows on any field. The other crops need
-	## ground that suits them, which grows with the fields.
+	## ground that suits them, which grows with the fields. Farms that somebody paid for come on top, for their crop alone.
 	var room := LandMechanic.room(state, province)
 	if job == "grain_farm":
 		return room
+	var planted: Dictionary = province.land.get("planted", {})
+	var others := room
+	for crop: String in planted:
+		others -= planted[crop]
 	var all := 0.0
 	for other: String in province.slots:
 		if state.jobs[other].get("field", false):
 			all += province.slots[other]
-	return minf(room, maxf(usual, room * province.slots[job] / all))
+	var usually := maxf(usual, maxf(0.0, others) * province.slots[job] / all) if usual > 0.0 else 0.0
+	return minf(room, usually + planted.get(job, 0.0))
 
 
 static func site(state: GameState, job: String) -> String:

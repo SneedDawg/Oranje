@@ -490,6 +490,7 @@ static func hand_over(state: GameState, province: Province, winner: String, lose
 	OwnersMechanic.leave_nation(province)
 	province.occupier = ""
 	province.construction.clear()
+	province.land.held = 0.0
 	province.lost_by[loser] = PoliticsMechanic.months(state)
 	province.taken = 0 if welcome else PoliticsMechanic.months(state)
 	var country: Country = state.countries[loser]

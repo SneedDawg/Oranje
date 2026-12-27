@@ -7,7 +7,7 @@ extends RefCounted
 ## worked like gardens. built is land under towns. All numbers are in data/land.json.
 
 const COSTLY := ["drain", "terrace", "intensive"]   ## Works beyond clearing. See costly in land.json.
-const MADE_LATER := ["intensive", "drained", "terraced", "built"]   ## Zero at the start, and in older saves.
+const MADE_LATER := ["intensive", "drained", "terraced", "built", "held"]   ## Zero at the start, and in older saves.
 
 
 static func begin(state: GameState, province: Province, measured: Dictionary) -> void:
@@ -22,6 +22,8 @@ static func begin(state: GameState, province: Province, measured: Dictionary) ->
 		"drained": 0.0,    ## Fields that the state won from the marsh.
 		"terraced": 0.0,   ## Slopes that can be ploughed since the state had them terraced.
 		"built": 0.0,      ## Under towns and what belongs to them.
+		"held": 0.0,       ## Wild land set aside for farms under way. See FarmMechanic.
+		"planted": {},     ## Crop -> places on farms and plantations that somebody paid for.
 		"soil": 1.0,       ## Grain per field next to fresh soil.
 		"unpaid": 0.0,     ## Share of the upkeep that went unpaid last month.
 		"neglect": 0.0,    ## 0 to 1, how long that has gone on.
@@ -94,7 +96,7 @@ static func townspeople(state: GameState, province: Province) -> float:
 
 
 static func left_to_clear(state: GameState, province: Province) -> float:
-	return maxf(0.0, farmable(state, province) - province.land.fields)
+	return maxf(0.0, farmable(state, province) - province.land.fields - province.land.held)
 
 
 static func soil(province: Province) -> float:
@@ -298,6 +300,7 @@ static func _lose_fields(land: Dictionary, share: float) -> void:
 	var left: float = 1.0 - share / maxf(land.fields, 0.000001)
 	for kind: String in ["fields", "improved", "intensive", "drained"]:
 		land[kind] *= left
+	FarmMechanic.shrink(land, left)
 
 
 static func _ease(state: GameState, province: Province) -> float:
@@ -356,6 +359,7 @@ static func _go_wild(state: GameState, province: Province, hands: Dictionary) ->
 	var slipping := maxf(empty, land.neglect)
 	land.improved = maxf(0.0, land.improved * (1.0 - slipping / (rules.improved_lost_years * 12.0)))
 	var gone: float = land.fields * maxf(empty, land.neglect * 0.5) / (rules.fields_lost_years * 12.0)
+	FarmMechanic.shrink(land, 1.0 - gone / maxf(land.fields, 0.000001))
 	land.fields -= gone
 	land.improved = minf(land.improved, land.fields)
 	land.intensive = minf(land.intensive * (1.0 - slipping / (rules.improved_lost_years * 12.0)), land.improved)

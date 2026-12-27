@@ -30,7 +30,7 @@ static func pull(state: GameState, province: Province) -> float:
 	## 0 to 1, how much gentry would like to work this land with enslaved people. Fields for cash crops pull most.
 	var worth := 0.0
 	for job: String in state.jobs:
-		if state.jobs[job].get("gang_work", 0.0) >= state.slave_trade.suited_above and province.slots.get(job, 0) > 0:
+		if state.jobs[job].get("gang_work", 0.0) >= state.slave_trade.suited_above and (province.slots.get(job, 0) > 0 or FarmMechanic.grows(province, job)):
 			worth = maxf(worth, SlaveTradeMechanic.gain_from(state, province, job))
 	return clampf(worth / state.rules.slavery.ban_full_gain, 0.0, 1.0)
 
