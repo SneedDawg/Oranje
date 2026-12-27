@@ -1529,17 +1529,17 @@
     },
     "cachocay": {
       "name": "Cachocay", "number": 528, "km2": 25540, "area": "tanahuel", "ground": "jungle", "owner": "espera", "center": [1368, 1403],
-      "description": "Estates cut from the forest, worked by Nahuri who may not leave them", "worth": "Good", "known_for": ["grain", "cotton"], "fertility": 1.14,
+      "description": "Estates cut from the forest and worked by enslaved Nahuri", "worth": "Good", "known_for": ["grain", "cotton"], "fertility": 1.14,
       "neighbours": ["tanahuel", "yaribamba", "pacari", "antarapata", "ollomarca", "yarumarca"],
-      "slots": {"grain_farm": 11, "cotton_field": 1, "peat_bog": 1},
-      "pops": [{"culture": "castaran", "farmers": 2, "gentry": 1}, {"culture": "castaran+nahuri:first", "farmers": 2}, {"culture": "castaran+nahuri:middle", "farmers": 1}, {"culture": "castaran+nahuri:second", "farmers": 2}, {"culture": "nahuri", "farmers": 4}]
+      "slots": {"grain_farm": 11, "cotton_field": 3, "forest": 1, "peat_bog": 1},
+      "pops": [{"culture": "castaran", "farmers": 2, "gentry": 1}, {"culture": "castaran+nahuri:first", "farmers": 2}, {"culture": "castaran+nahuri:middle", "farmers": 1}, {"culture": "castaran+nahuri:second", "farmers": 2}, {"culture": "nahuri", "farmers": 1, "enslaved": 4}]
     },
     "ollomarca": {
       "name": "Ollomarca", "number": 529, "km2": 19086, "area": "tanahuel", "ground": "jungle", "owner": "espera", "center": [1357, 1432],
-      "description": "A walled Castaran town deep in the forest, with a bell tower and one gate", "worth": "Good", "known_for": ["grain", "cotton"], "fertility": 1.14, "defences": 1, "granary": 1,
+      "description": "A walled Castaran town in the forest, with a small gold mine and a powder mill", "worth": "Good", "known_for": ["gold", "saltpetre", "cotton"], "fertility": 1.14, "defences": 1, "mint": true, "granary": 1,
       "neighbours": ["yallacu", "huarahua", "cachocay", "cunabamba", "yarumarca"],
-      "slots": {"grain_farm": 13, "cotton_field": 1},
-      "pops": [{"culture": "castaran", "farmers": 2, "merchants": 1, "gentry": 2, "clerisy": 1}, {"culture": "castaran+nahuri:first", "farmers": 1, "artisans": 1}, {"culture": "castaran+nahuri:middle", "farmers": 3, "labourers": 1}, {"culture": "castaran+nahuri:second", "farmers": 1}, {"culture": "nahuri", "farmers": 5}]
+      "slots": {"grain_farm": 13, "cotton_field": 2, "gold_mine": 2, "saltpetre_pit": 2, "gunpowder_works": 1},
+      "pops": [{"culture": "castaran", "farmers": 2, "merchants": 1, "gentry": 2, "clerisy": 1}, {"culture": "castaran+nahuri:first", "farmers": 1, "artisans": 1}, {"culture": "castaran+nahuri:middle", "farmers": 3, "labourers": 1}, {"culture": "castaran+nahuri:second", "farmers": 1}, {"culture": "nahuri", "farmers": 1, "enslaved": 5}]
     },
     "cunabamba": {
       "name": "Cunabamba", "number": 530, "km2": 18600, "area": "tanahuel", "ground": "steppe", "owner": "nahuri", "center": [1385, 1447],
