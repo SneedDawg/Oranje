@@ -58,6 +58,20 @@
   "estate_places": 100,
   "estate_days": 365
  },
+ "farms_help": "Farms and plantations: new fields of one crop on arable land that nobody uses yet, 100 places at a time. The state or an estate pays. coins_per_place: seed, stock and sheds, on top of clearing the land. days: until they are ready. introduce: extra price of bringing a crop to a province that does not grow it, and introduce_days how long that takes. good_price: rulers and estates only pay while the crop costs this many times its usual price in goods.json, and new_crop_price the same for a crop new to the province. spare: they also want the fields there nearly full, with no more than this share empty. crops: where each crop can be brought. grounds: kinds of ground. south_of: the warmth it needs, as the distance from the top of the map (0 to 2148). north_of: too hot beyond this. rain: least and most, 1 is plenty. A province that grows a crop already can always have more.",
+ "farms": {
+  "coins_per_place": 4.0, "days": 270, "introduce": 5000, "introduce_days": 730,
+  "good_price": 1.2, "new_crop_price": 1.5, "spare": 0.25,
+  "crops": {
+   "grain_farm": {"grounds": ["grassland", "steppe", "forest", "pine_forest", "jungle", "hills", "mountains", "marsh", "desert"], "south_of": 450, "north_of": 2148, "rain": [0.0, 2.0]},
+   "pasture": {"grounds": ["grassland", "steppe", "forest", "pine_forest", "hills", "mountains"], "south_of": 500, "north_of": 2148, "rain": [0.15, 2.0]},
+   "fiber_field": {"grounds": ["grassland", "steppe", "forest", "pine_forest", "marsh", "hills"], "south_of": 550, "north_of": 1450, "rain": [0.3, 2.0]},
+   "cotton_field": {"grounds": ["grassland", "steppe", "forest", "jungle", "marsh"], "south_of": 950, "north_of": 2148, "rain": [0.25, 1.1]},
+   "cane_field": {"grounds": ["grassland", "forest", "jungle", "marsh"], "south_of": 1100, "north_of": 2148, "rain": [0.5, 2.0]},
+   "tobacco_field": {"grounds": ["grassland", "forest"], "south_of": 900, "north_of": 2148, "rain": [0.35, 1.2]},
+   "indigo_field": {"grounds": ["grassland", "jungle"], "south_of": 1050, "north_of": 2148, "rain": [0.5, 2.0]}
+  }
+ },
  "costly_help": "Works that open land nobody could farm before, or make fields hold more people. Only the state pays for them. coins and labour: price and months of work for each farmer's place. dearer: each further third of the province costs so many times as much. drain takes all standing water. terrace opens this share of the slopes too steep to plough, once less than flat_left of the province is still easy to clear. intensive: improved fields worked by many hands. They take intensive_adds more farmers, and the state can pay for them once it knows the tech.",
  "costly": {
   "dearer": 1.5,

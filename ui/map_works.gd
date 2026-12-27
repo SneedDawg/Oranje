@@ -99,6 +99,8 @@ func _kind_of_building(building: Dictionary) -> String:
 func _days_of(building: Dictionary) -> float:
 	if building.job == "clearing":
 		return state.land_rules.works.estate_days
+	if building.has("farm"):
+		return building.farm
 	if building.job in EstateBuildingMechanic.KINDS:
 		return EstateBuildingMechanic.days(state, building.job)
 	if building.has("method"):

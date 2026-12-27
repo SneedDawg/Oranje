@@ -770,6 +770,26 @@ static func build(state: GameState, country: String, province: String, job: Stri
 	return ""
 
 
+static func build_farm(state: GameState, country: String, province: String, job: String, levels := 1) -> String:
+	## Pays for new fields of one crop, on arable land that nobody uses yet. The state does not own them.
+	var place: Province = state.provinces[province]
+	var nation: Country = state.countries[country]
+	if place.owner != country:
+		return "You can only build in your own provinces."
+	if RebellionMechanic.is_held(state, province):
+		return "Rebels hold %s." % place.name
+	job = WorkMechanic.site(state, job)
+	var problem := FarmMechanic.problem(state, nation, place, job, levels)
+	if problem != "":
+		return problem
+	var cost := FarmMechanic.price(state, place, job, levels)
+	if nation.treasury < cost:
+		return "You need %d coins." % ceili(cost)
+	nation.note_money("Farms and plantations", -cost)
+	FarmMechanic.begin(state, place, job, levels)
+	return ""
+
+
 static func build_state_farm(state: GameState, country: String, province: String, levels := 1) -> String:
 	## The state clears land and runs the farm itself. A level is 100 places.
 	var place: Province = state.provinces[province]

@@ -43,6 +43,7 @@ var _anger := Style.wrapped("")   ## What the people here are angry about.
 var _ways := Style.wrapped("", Style.TEXT)
 var _classes := GridContainer.new()
 var _jobs := GridContainer.new()
+var _arable := Style.wrapped("")
 var _hands := WorkforceBox.new()
 var _pops := Tree.new()
 var _portrait := Style.portrait(Portraits.SIZE)
@@ -161,6 +162,7 @@ func _init() -> void:
 	_pages.Buildings.add_child(_works)
 	_pages.Buildings.add_child(_estate_buildings)
 	_pages.Buildings.add_child(Style.heading("Land and other work"))
+	_pages.Buildings.add_child(_arable)
 	_jobs.columns = 4
 	Style.ledger(_jobs)
 	_pages.Buildings.add_child(_jobs)
@@ -661,7 +663,7 @@ func _build_job_rows() -> void:
 		name_label.mouse_filter = Control.MOUSE_FILTER_STOP
 		var row := {"name": name_label, "places": Style.label(""), "pay": Style.label(""),
 			"build": Style.small(Style.button("", func() -> void:
-				order.emit(func() -> String: return Sounds.play_if_done(Commands.build(state, state.player, province_id, job), "build_start"))))}
+				order.emit(func() -> String: return Sounds.play_if_done(Commands.build_farm(state, state.player, province_id, job) if state.land_rules.farms.crops.has(job) else Commands.build(state, state.player, province_id, job), "build_start"))))}
 		for cell: Control in row.values():
 			_jobs.add_child(cell)
 		_job_rows[job] = row
@@ -683,11 +685,19 @@ func _recipe(entry: Dictionary) -> String:
 
 
 func _show_jobs(province: Province, mine: bool) -> void:
+	_arable.visible = province.owner != ""
+	if _arable.visible:
+		_arable.text = "Arable land in use: %d%%. Room for %s more farmers on the rest." % [
+			roundi(FarmMechanic.in_use(state, province) * 100.0), Style.number(FarmMechanic.unused(state, province))]
 	for job: String in _job_rows:
 		var row: Dictionary = _job_rows[job]
 		var workers := province.workers_in(job)
 		var limited: bool = state.jobs[job].building != "none"
 		var visible_row: bool = workers > 0.0 or (limited and (province.slots.has(WorkMechanic.site(state, job)) or (mine and state.jobs[job].has("needs_way") and Commands.can_build(state, province, job))))
+		var crop: bool = state.land_rules.farms.crops.has(job)
+		if state.jobs[job].get("field", false):
+			var here := FarmMechanic.grows(province, WorkMechanic.site(state, job))
+			visible_row = workers > 0.0 or (here and WorkMechanic.suits(state.jobs[job], province)) or (mine and crop and FarmMechanic.suits(state, province, job))
 		if state.jobs[job].has("opened_by"):
 			visible_row = workers > 0.0 or (province.owner != "" and WorkMechanic.places(state, province, job) > 0.0 and WorkMechanic.is_open(state, state.countries[province.owner], state.jobs[job]))
 		for cell: Control in row.values():
@@ -698,7 +708,9 @@ func _show_jobs(province: Province, mine: bool) -> void:
 		if limited:
 			row.places.text += " / " + Style.number(WorkMechanic.places(state, province, job))
 		row.pay.text = "" if province.owner == "" else "%.2f" % WorkMechanic.pay_for(state, province, job)
-		if limited and mine and not state.jobs[job].get("field", false) and not state.jobs[job].has("shares") and Commands.can_build(state, province, job):
+		if mine and crop:
+			_show_farm(province, job, row.build)
+		elif limited and mine and not state.jobs[job].get("field", false) and not state.jobs[job].has("shares") and Commands.can_build(state, province, job):
 			row.build.text = "+100 (%s)" % Style.number(BuildingMechanic.cost(state, job, state.countries[state.player]))
 			row.build.disabled = state.countries[state.player].treasury < BuildingMechanic.cost(state, job, state.countries[state.player])
 			row.build.flat = false
@@ -710,6 +722,27 @@ func _show_jobs(province: Province, mine: bool) -> void:
 			row.build.tooltip_text = ""
 			row.build.flat = true
 			row.build.disabled = true
+
+
+func _show_farm(province: Province, job: String, button: Button) -> void:
+	## Pays for more fields of a crop, or brings the crop here.
+	var country: Country = state.countries[state.player]
+	var problem := FarmMechanic.problem(state, country, province, job)
+	var cost := FarmMechanic.price(state, province, job)
+	var new := not FarmMechanic.grows(province, job)
+	var more := int(FarmMechanic.hundred(state))
+	button.text = ("Introduce (%s)" if new else "+%d (%%s)" % more) % Style.number(cost)
+	button.flat = false
+	button.disabled = problem != "" or country.treasury < cost
+	if problem != "":
+		button.tooltip_text = problem
+		return
+	var unused := FarmMechanic.unused(state, province)
+	button.tooltip_text = "Room for farmers %s → %s. Unused arable land %s → %s places. Ready in %d months.\nOther crops keep their fields. %s" % [
+		Style.number(LandMechanic.room(state, province)), Style.number(LandMechanic.room(state, province) + more),
+		Style.number(unused), Style.number(unused - more), roundi(FarmMechanic.days(state, province, job) / 30.4), OwnersMechanic.who_gets(state, country, province)]
+	if new:
+		button.tooltip_text += "\nBringing a new crop here costs %s of this price." % Style.number(state.land_rules.farms.introduce)
 
 
 func _show_pops(province: Province) -> void:
