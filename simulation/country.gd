@@ -152,6 +152,8 @@ var credit := DebtMechanic.new_credit()   ## What lenders know of it.
 var coins_silver := true        ## Whether its mint coins the state's silver. Otherwise it is sold raw.
 var digging := {}               ## Silver and gold its mines have dug so far this month. See MintMechanic.
 var minted := {}                ## The same for last month, and what came of it.
+var office_money := 0.0         ## What administration cost, until PaidWorkMechanic pays it to the people in the offices.
+var building_money := 0.0       ## The same for building, paid out over some months.
 var budget := {}                ## Last month's money in and out, for display.
 
 
@@ -191,4 +193,6 @@ static func no_movement() -> Dictionary:
 
 func note_money(label: String, amount: float) -> void:
 	treasury += amount
+	if amount < 0.0 and PaidWorkMechanic.SET_ASIDE.has(label):
+		set(PaidWorkMechanic.SET_ASIDE[label], get(PaidWorkMechanic.SET_ASIDE[label]) - amount)
 	budget[label] = budget.get(label, 0.0) + amount

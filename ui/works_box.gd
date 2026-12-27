@@ -312,6 +312,7 @@ func _show_facts(province: Province, site: String) -> void:
 	if not shares.is_empty():
 		var words := ", ".join(shares)
 		_fact("Curing" if state.jobs[site].get("harbour", false) else "Material", words.left(1).to_upper() + words.substr(1))
+	_show_busy(province, site)
 	_show_area(province, site, people)
 	var size := roundi((MethodMechanic.size_gain(state, province, site) - 1.0) * 100.0)
 	if size > 0:
@@ -321,6 +322,16 @@ func _show_facts(province: Province, site: String) -> void:
 	_warning.visible = trade.get("supplied", 1.0) < 0.95
 	if _warning.visible:
 		_warning.text = "Only %d%% of the tools and fuel they need could be bought last month. The gain from the method and the owners' share fall by as much." % roundi(trade.supplied * 100.0)
+
+
+func _show_busy(province: Province, site: String) -> void:
+	## How busy the market keeps works of this kind.
+	var market: Market = state.markets.get(province.market)
+	var good: String = state.jobs[site].makes
+	if market == null or market.can_make.get(good, 0.0) <= 0.0:
+		return
+	_fact("Busy", "%d%% (%s: %s ordered, %s possible)" % [roundi(OrdersMechanic.busy(market, good) * 100.0), state.goods[good].name.to_lower(),
+		Style.number(market.orders[good]), Style.number(market.can_make[good])])
 
 
 func _show_ground(province: Province, site: String) -> void:

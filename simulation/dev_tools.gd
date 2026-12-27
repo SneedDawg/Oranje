@@ -111,6 +111,14 @@ static func add_goods(state: GameState, market: Market, goods: Array, amount: fl
 	return "The market of %s: %s of %s." % [state.provinces[market.center].name, "%+d" % roundi(amount), what]
 
 
+static func fill_orders(state: GameState, market: Market, good: String) -> String:
+	## Its makers work at full pace for the rest of this month's orders.
+	if market.can_make.get(good, 0.0) <= 0.0 or not OrdersMechanic.to_order(state, good):
+		return "Nobody makes %s to order there." % state.goods[good].name.to_lower()
+	market.orders[good] = market.can_make[good]
+	return "The makers of %s have orders for 100%% of what they can make." % state.goods[good].name.to_lower()
+
+
 static func empty_stock(state: GameState, market: Market, good: String) -> String:
 	market.stock[good] = 0.0
 	return "The market of %s has no %s left." % [state.provinces[market.center].name, state.goods[good].name.to_lower()]

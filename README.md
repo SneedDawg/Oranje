@@ -216,7 +216,7 @@ One island nation keeps a lighthouse and a hospital for everyone. The numbers ar
 
 - Each country names a `ruler` from `rulers.json`. It sets how much the ruler saves, how high it taxes, what it likes to build, when it stores grain, and whether it tightens its laws when its first people are outnumbered.
 - How often rulers decide is under `rulers` in `rules.json`.
-- They use the same orders as you. They raise tariffs when taxes are not enough, and some close their borders when their first people are outnumbered. They claim land without a state, and raise soldiers only for that. They do not use embargoes or fight each other yet.
+- They use the same orders as you. They raise tariffs when taxes are not enough, and some close their borders when their first people are outnumbered. They claim land without a state, and raise soldiers only for that. With two years of costs saved they cut taxes as far as 5%. They do not use embargoes or fight each other yet.
 
 ### Neglect and good rule
 
@@ -240,7 +240,7 @@ All the numbers are in `public_works.json`.
 - **Roads** run from one province to a neighbouring one, and a province can have roads to several neighbours. Each road has five levels of its own. The fourth is the railway, which needs its tech and burns fuel every month. The fifth, the steel railway, comes with one order for the whole nation: see Steel. You can build between your own provinces, or out into land without a state. For a longer route, build it province by province. Each level needs goods from your market, coins, and months of labour by the labourers and farmers of the province you build from. A longer or rougher way takes more labour. The roads at the start of a game are in `data/roads.json`. The jobless go first. Everyone else gives up to `most_of_a_pop` of their month and makes less of their usual goods. Without goods, work stops. Enslaved people are not called up.
 - **Upkeep** is paid every month for each road, by the country it was built from. After `neglect_months` unpaid, a road loses a level.
 - **Governors** hold a distant province almost as well as a capital, and their control spreads from there. They are limited in three ways: the price, `gentry_for_each` gentry in the country for every governor, and `days_apart` from any other seat. One real gentry pop leaves its estates to govern and lives on a salary. If it dies out, another takes over. An unpaid governor has no hold.
-- Computer-run countries build a road or a seat when the extra tax repays its price within the years set under `rulers` in `rules.json`. A very rich ruler also seats a governor simply to hold a distant province.
+- Computer-run countries build roads and seats, one at a time for each 15,000 people (`public_work_for_people`), when the extra tax repays its price within the years set under `rulers` in `rules.json`. A very rich ruler also seats a governor simply to hold a distant province.
 
 ### Land without a state
 
@@ -275,6 +275,18 @@ All the numbers are in `claims.json`.
 - **Lowest prices:** no good falls below `lowest_price` times its base price. Once the owner of a market center has embraced the factory system, manufactured, artisan and luxury goods there can fall to `lowest_price_made`, except fuel. Before that, craftsmen would earn too little to live on.
 - The army buys in the market where it stands, and the government in the market of the capital.
 - The **Markets** map mode shows the areas, paler where access is poor. The **Market** tab has a page for every market.
+
+### Orders, pay and work
+
+- **Made to order:** works, craftsmen, growers and mines make what sold last month plus enough to refill the shelves, less what farm families made at home. Grain, fish and fuel (`never` under `orders` in `rules.json`), silver and gold are not. Where a good is cheaper than in other markets, or the homeland pays more, its makers stock up for ships. The rule is `simulation/mechanics/orders.gd`.
+- **Paid for sales:** makers earn only on the share of their goods that found a buyer, averaged over some months. The merchants of the market keep `share_of_sales`. People keep their money when a good has run out.
+- **Usual price:** the price of a made good drifts around what it costs to make, from its materials and a fair wage. Raw goods drift around `base_price`. Living standards still compare with the prices of 1650.
+- **Demand follows price:** at half the usual price people want about 40% more of a good on their list, and at twice the price about 30% less. Bread and salt stay the same (`follows_price` and the settings beside it under `market` in `rules.json`). Living standards still compare income with the whole list.
+- **Cloth is scarce by hand:** wool, fiber and cotton growers, cloth works and tailors make less than people would like, so clothes stay expensive until machines come. The numbers are in `jobs.json`.
+- **Openings:** trades take newcomers only when they have work, and works without orders let people go. The numbers are under `openings`, the rule is `simulation/mechanics/openings.gd`.
+- **Every coin goes to somebody:** what is paid for carrying goes to farmers, labourers and merchants of the province. The cost of building goes to craftsmen and labourers of the nation over about nine months. The cost of administration goes to the classes that hold the offices, by the rank law. The numbers are under `paid_work`, the rule is `simulation/mechanics/paid_work.gd`. Roads and other public works are not in it, because their crews are called up.
+- **Farm animals:** barns keep what people need until the harvest and five months more. Farms feed part of the rest to their animals, which raises the living standard of farmers. The numbers are under `animals` in `food.json`.
+- **What the player sees:** the Market tab shows how busy the makers of each good are, and pointing at a price shows what the good costs to make. The Buildings page shows the same for each works.
 
 ### Food
 
@@ -320,16 +332,17 @@ The Buildings page of a province builds them and lists every other building of t
 There is one building for each product. Rules: `simulation/mechanics/methods.gd`. Numbers: `data/methods.json`. In the game: the Buildings page of a province.
 
 - **Materials from the same area:** works buy what their own area produces (all provinces of that area in the same market) at the price the producers get there, with no carrying. Anything the area cannot supply comes from the market center and is carried. Producers earn the same either way. This pays most for heavy materials such as ore, timber and sugar cane, far from the center. A town can work up what the countryside around it digs and grows. The Buildings page shows the share from the area and what it adds to pay. Rules: `simulation/mechanics/nearby.gd`.
+- **Rum works** can use grain in place of sugar cane.
 - **Materials:** a cloth works weaves wool, fiber crops or cotton, side by side. Workers drift to what pays best. You can fix one building to one material. The choice stays until you lift it or lose the province, and nobody makes up lost pay.
 - **Working methods:** each trade in a province works by hand, as a manufactory (from 300 places) or with machines (from 500). A better method raises both the goods made and the material used by each worker, and needs tools. If tools or fuel run short, the gain and the owners' share shrink with them.
-- **Machines** need the factory system, the tech for that trade, and Great mills in the province. Rotary engine lets them burn fuel anywhere. Electric power halves that fuel.
+- **Machines** need the factory system, the tech for that trade, and Great mills in the province. A trade that works by hand can go straight to them. Each level takes 60 bar iron, which is paid for at the start and arrives as the market has it. In cloth works they multiply output by 3.5, or 4.2 with cotton. Rotary engine lets them burn fuel anywhere. Electric power halves that fuel.
 - **Levels:** one level is 100 places. Each level above the first makes every worker there produce and use 2% more, up to 20%. You can order one or five levels at once.
-- **Owners:** whoever pays for levels or methods owns a stake, as large as their part of all the coins paid. Owners together receive 10% (by hand), 20% (manufactory) or 40% (machines) of the earnings. Stakes belong to the state, to an estate, or to merchants of another nation. After a conquest the state's stake goes to the new state. At the start craftsmen own works up to level 2 and merchants the larger ones. Rules: `simulation/mechanics/works_owners.gd`.
+- **Owners:** whoever pays for levels or methods owns a stake, as large as their part of all the coins paid. Owners together receive 20% (by hand), 30% (manufactory) or 40% (machines) of the earnings. Stakes belong to the state, to an estate, or to merchants of another nation. After a conquest the state's stake goes to the new state. At the start craftsmen own works up to level 2 and merchants the larger ones. Rules: `simulation/mechanics/works_owners.gd`.
 - **Works law** (Laws tab): only the state may build, or also your own people, or also merchants of other nations. Foreign merchants need joint-stock companies and a market they share with the province. Their profit goes to their own nation. During a war between the two it goes to your treasury.
 - **Buying, selling, seizing:** a stake costs ten years of its usual profit. A new works is worth what was paid for it until it shows what it earns. Your merchants buy from their purse, and buy a part if it holds too little. Seizing is free, but the owners' estate loses up to 15 satisfaction, and nobody but the state builds works for ten years. Another nation thinks 30 less of you and gains a just cause for war.
 - **Works in the Ledger** lists every works of a nation with level, owners, workers and profit, and the profit that leaves for other nations. It can show one kind of building and sort by profit, workers, open places, level or province. Click a row to open that building.
 - **The Buildings page** has one row for each building. Click its name to see its method, owners and orders below the table. What a better method changes is shown as Change, Now and After.
-- **Who pays:** you, on the Buildings page, or merchants from their own purse. Merchants need joint-stock companies for a manufactory. Tick "Lock Production Method" to stop them.
+- **Who pays:** you, on the Buildings page, or merchants from their own purse. Merchants need joint-stock companies for a manufactory. Tick "Lock Production Method" to stop them. An estate can begin a better method with a tenth of its price (`paid_at_once` in `methods.json`). Everything its members give it then goes to the builders until the rest is paid, and it starts nothing else before that.
 - **Caution:** rulers and estates expect the lower of today's price and the average of about two years, and a lower one still when the market already gets more than it wants, counting what is being built and half of the empty places in works. A new building must promise 20% more than people earn now. They look again before they pay. The numbers are under `prudence` and `rulers` in `rules.json`.
 - **Decline:** a trade with fewer than half its workers for three years falls back one method. After that it falls back once a year: method by method, then level by level, down to level 1.
 - **Arsenal, tool works, clothing works:** arsenals make weapons and only the state builds them. Tool works are open from the start, worked by hand or as a manufactory, and can use machines once you know the rotary engine. Clothing works come with the sewing machine.
@@ -341,8 +354,7 @@ To give another building better methods, list it under `trades` in `methods.json
 The rules beyond ordinary goods and works are in `simulation/mechanics/steel.gd`.
 
 - **Crucible steel** (1740) opens a small furnace worked by hand, with low output and high fuel use. The Old World sells a little steel at a high price from the start (`before` in `homeland.json`).
-- **Machines take steel:** 40 for each level (`goods` in `methods.json`). It is paid for at the start, arrives as the market has it, and the work finishes once all of it is there. Steelworks take none.
-- **Steelworks** come with Bulk steel (1860) and turn bar iron and coal into steel. They have machines from the first day, so a level costs 11,300 coins and needs the factory system and Great mills or fuel power. The open hearth (1865) is a second material: less iron, more coal.
+- **Steelworks** come with Bulk steel (1860) and turn bar iron and coal into steel. They have machines from the first day, so a level costs 5,800 coins and needs the factory system and Great mills or fuel power. The open hearth (1865) is a second material: less iron, more coal.
 - **Uses:** tool works and arsenals can use steel and then make more with each worker. Steel railways, rifled guns and steel battleships need it. It can also be bought: the Old World sells far more of it from 1860 (`from` in `homeland.json`), and any market that makes it.
 - **Before the first steelworks**, tool works and arsenals that would earn more with steel already ask for it, and so do orders for rails, guns and ships. This raises the price until someone builds.
 - **Steel railways:** the State tab has one switch, Relay railways with steel. It shows the whole price and when it would be done. The state then relays a tenth of its railways at a time, but at least two, busiest first, and lays new ones in steel from the start. Numbers: the last level under `roads`, and `rails`, in `public_works.json`.
@@ -685,7 +697,7 @@ The rules are in `standing.gd`, `charters.gd` and `resettling.gd`, the numbers i
 The Water page of the Province tab plans them, and the Water map mode shows them. The settings are in `data/water.json`, and the rules in `simulation/mechanics/water.gd`.
 
 - **Capacity:** each river has one whole number, the same for all provinces on it. Projects use it up for as long as they stand, whichever nation built them.
-- **Projects:** water the banks (1), a long canal to dry land in the next area (2), open the river to boats (1), great mills (1). Each takes ten years. A nation builds one at a time.
+- **Projects:** water the banks (1), a long canal to dry land in the next area (2), open the river to boats (1), great mills (1). Each takes ten years. A nation builds one at a time. Computer rulers count what machines would earn there.
 - **Who pays:** the state pays in full. Gentry, a company or forced labour lower the price for the state. Gentry take a share of the better land, a company takes tolls for 40 years, and forced labour costs harvests and raises militancy.
 - **Upkeep** is 2% of the price a year. After two years unpaid, the project falls apart and its water is free again.
 - **Dry years** strike a region for twelve months and cut its harvest where rain is low. Watered land loses half as much. If half a river's provinces are dry, its capacity falls by a third, but never below 1.

@@ -82,7 +82,7 @@ static func bring_in(state: GameState, market: Market, province: Province, worke
 	market.made[entry.makes] += sold
 	market.stock[entry.makes] += sold
 	market.note_seller(province.owner, sold * market.prices[entry.makes])
-	return catch * shore_pay(state, province)
+	return catch * shore_pay(state, province, OrdersMechanic.paid(market, entry.makes))
 
 
 static func own_share(state: GameState, province: Province) -> float:

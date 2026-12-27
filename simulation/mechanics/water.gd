@@ -606,6 +606,7 @@ static func yearly_worth(state: GameState, country: Country, project: Dictionary
 				for pop in province.pops:
 					if pop.job != "" and state.jobs[pop.job].building == "works":
 						total += pop.size * pop.usual_income * state.water_rules.mills_add * 12.0
+				total += MethodMechanic.gain_from_power(state, province) * 12.0   ## Mills can drive machines.
 			"boats":
 				total += province.taxable * (1.0 - province.control) * 6.0
 	return total

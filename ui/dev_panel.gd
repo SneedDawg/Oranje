@@ -176,6 +176,7 @@ func _show_goods() -> void:
 		_does("+1,000", func() -> String: return DevTools.add_goods(state, market, [good], 1000.0)),
 		_does("+10,000", func() -> String: return DevTools.add_goods(state, market, [good], 10000.0)),
 		_does("Empty", func() -> String: return DevTools.empty_stock(state, market, good))])
+	_row(OrdersMechanic.text(state, market, good), [_does("Full orders", func() -> String: return DevTools.fill_orders(state, market, good))])
 	_row("Every good", [_does("+1,000", func() -> String: return DevTools.add_goods(state, market, state.goods.keys(), 1000.0))])
 	_row("Every price", [_does("Back to base price", func() -> String: return DevTools.usual_prices(state, market))])
 

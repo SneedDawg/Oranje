@@ -119,6 +119,11 @@ static func review_taxes(state: GameState, country: Country, ruler: Dictionary) 
 		_move_taxes(state, country, ruler, -state.rules.rulers.tax_step)
 
 
+static func lowest_tax(state: GameState, country: Country, ruler: Dictionary) -> float:
+	## A very rich ruler goes below its usual limit.
+	return minf(ruler.lowest_tax, state.rules.rulers.rich_lowest_tax) if months_saved(country) > state.rules.rulers.rich_months else ruler.lowest_tax
+
+
 static func highest_tax(state: GameState, country: Country, ruler: Dictionary) -> float:
 	## A ruler with an empty treasury goes above its usual limit.
 	return ruler.highest_tax + (state.rules.rulers.empty_treasury_tax if months_saved(country) < 1.0 else 0.0)
@@ -127,7 +132,7 @@ static func highest_tax(state: GameState, country: Country, ruler: Dictionary) -
 static func _move_taxes(state: GameState, country: Country, ruler: Dictionary, step: float) -> void:
 	## Raises spare the estates that already do harm, and cuts go to those that do not help, as long as there is a choice.
 	var rules: Dictionary = state.estate_rules.rules
-	var movable := country.estates.keys().filter(func(id: String) -> bool: return country.tax_on(id) < highest_tax(state, country, ruler) - 0.001 if step > 0.0 else country.tax_on(id) > ruler.lowest_tax + 0.001)
+	var movable := country.estates.keys().filter(func(id: String) -> bool: return country.tax_on(id) < highest_tax(state, country, ruler) - 0.001 if step > 0.0 else country.tax_on(id) > lowest_tax(state, country, ruler) + 0.001)
 	var first := movable.filter(func(id: String) -> bool:
 		var satisfaction: float = country.estates[id].satisfaction
 		return satisfaction >= rules.harms_below if step > 0.0 else satisfaction < rules.helps_above)
@@ -141,7 +146,7 @@ static func _move_taxes(state: GameState, country: Country, ruler: Dictionary, s
 		return
 	var moved: Array[String] = []
 	for id: String in first if not first.is_empty() else movable:
-		if Commands.set_tax(state, country.id, id, clampf(country.tax_on(id) + step, ruler.lowest_tax, highest_tax(state, country, ruler))) == "":
+		if Commands.set_tax(state, country.id, id, clampf(country.tax_on(id) + step, lowest_tax(state, country, ruler), highest_tax(state, country, ruler))) == "":
 			moved.append("%s %d%%" % [EstateMechanic.name_of(state, id), roundi(country.tax_on(id) * 100.0)])
 	if not moved.is_empty():
 		state.log_event(country.id, "Taxes were %s: %s." % ["raised" if step > 0.0 else "lowered", Chronicle.join_words(moved)])
@@ -387,11 +392,16 @@ static func _clear_land(state: GameState, country: Country, spare: float) -> boo
 
 
 static func build_public_work(state: GameState, country: Country, ruler: Dictionary) -> void:
-	## One project at a time: the road or governor whose extra tax pays back its price soonest.
+	## The road or governor whose extra tax pays back its price soonest. Larger nations have more projects under way at a time.
 	var rules: Dictionary = state.rules.rulers
+	var under_way := 0
+	var people := 0.0
 	for province in country.provinces:
+		people += province.population()
 		if not province.public_work.is_empty() and not province.public_work.get("relay", false):   ## Relaying goes on beside other works.
-			return
+			under_way += 1
+	if under_way >= maxi(1, ceili(people / rules.public_work_for_people)):
+		return
 	var at_hand: float = country.treasury - monthly_costs(country) * state.food_rules.stores.state_keeps_months - country.center_fund
 	if MintMechanic.rule_building(state, country, at_hand):
 		return

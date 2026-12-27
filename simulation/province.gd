@@ -24,6 +24,7 @@ var arrived := 0.0            ## Grain brought from the market center this month
 var stored_lately := PackedFloat32Array()   ## Months of food in store at the end of each of the last 12 months.
 var bread_sales := 0.0        ## Coins people paid this month for grain that grew here and never left.
 var last_bread_sales := 0.0
+var carrying := 0.0           ## What people here paid this month to have goods carried, until PaidWorkMechanic pays it out.
 var rent_due := 0.0           ## Rent from this month's work, until OwnersMechanic pays it out.
 var neighbours: Array[String] = []
 var area := ""                ## In data/areas.json. An area lies in a region.

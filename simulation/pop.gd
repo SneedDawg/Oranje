@@ -23,6 +23,7 @@ var crew_share := 0.0      ## Share of this month spent on roads and other publi
 var unit := 0              ## Army unit id, or 0 for a civilian pop.
 var income := 0.0          ## Coins per person this month, after tax.
 var usual_income := 0.0    ## Income averaged over recent months. Steadier than income.
+var from_animals := 0.0    ## Coins a month that a farmer's own animals are worth to it. See FarmAnimalsMechanic.
 var savings := 0.0         ## Coins per person kept for lean months.
 var living_standard := 1.0 ## Usual income divided by the cost of everything it wants.
 var food := 1.0            ## Share of its food needs met this month.
@@ -61,6 +62,7 @@ func absorb(other: Pop, people: float) -> void:
 	expected = (expected * size + other.expected * people) / total
 	income = (income * size + other.income * people) / total
 	usual_income = (usual_income * size + other.usual_income * people) / total
+	from_animals = (from_animals * size + other.from_animals * people) / total
 	living_standard = (living_standard * size + other.living_standard * people) / total
 	food = (food * size + other.food * people) / total
 	warmth = (warmth * size + other.warmth * people) / total
@@ -87,6 +89,7 @@ func split_off(people: float, twin: Pop) -> void:
 	twin.income = income
 	twin.crew_share = crew_share
 	twin.usual_income = usual_income
+	twin.from_animals = from_animals
 	twin.savings = savings
 	twin.living_standard = living_standard
 	twin.food = food
