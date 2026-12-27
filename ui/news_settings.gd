@@ -10,6 +10,7 @@ const CHOICES := {"pause": "Pause and show", "show": "Show, keep running", "list
 var state: GameState
 var important_only := false
 var _chosen := {}   ## kind -> one of CHOICES
+var _pickers := {}  ## kind -> its OptionButton
 var _rows := GridContainer.new()
 
 
@@ -17,7 +18,7 @@ func _init() -> void:
 	visible = false
 	var column := VBoxContainer.new()
 	add_child(column)
-	column.add_child(Style.heading("News settings"))
+	column.add_child(Style.heading("Message settings"))
 	column.add_child(Style.wrapped("Choose what stops the game, what only shows a notice, and what you never want to read."))
 	_rows.columns = 2
 	var scroll := Style.scroller(_rows, "Kinds")
@@ -33,6 +34,7 @@ func setup() -> void:
 	file.load(FILE)   ## A missing file simply leaves the usual settings.
 	important_only = file.get_value("list", "important_only", false)
 	Style.clear(_rows)
+	_pickers.clear()
 	for kind: String in state.news:
 		var setting: String = file.get_value("kinds", kind, state.news[kind].setting)
 		_chosen[kind] = setting if CHOICES.has(setting) else "list"
@@ -45,11 +47,18 @@ func setup() -> void:
 		picker.item_selected.connect(func(index: int) -> void:
 			_chosen[kind] = CHOICES.keys()[index]
 			_save())
+		_pickers[kind] = picker
 		_rows.add_child(Style.small(picker))
 
 
 func setting(kind: String) -> String:
 	return _chosen.get(kind, "list")
+
+
+func choose(kind: String, choice: String) -> void:
+	_chosen[kind] = choice
+	_pickers[kind].selected = CHOICES.keys().find(choice)   ## This does not call item_selected.
+	_save()
 
 
 func lists(event: Dictionary) -> bool:

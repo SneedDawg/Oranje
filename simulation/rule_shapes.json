@@ -90,6 +90,11 @@
 				"name": "any_text",
 				"welcome": "number",
 				"description": "any_text"
+			},
+			"purchase": {
+				"name": "any_text",
+				"welcome": "number",
+				"description": "any_text"
 			}
 		},
 		"welcome": {
@@ -100,7 +105,7 @@
 			"better_by": "number",
 			"gift": "number",
 			"most_gifts": "number",
-			"gift_coins_per_person": "number",
+			"amends": "number",
 			"soldiers": "number",
 			"foraging": "number",
 			"castes": "number",
@@ -113,6 +118,12 @@
 			"uninvited": "number",
 			"uninvited_full_at": "number",
 			"uninvited_anger": "number"
+		},
+		"jewelry": {
+			"land": "number",
+			"gift": "number",
+			"amends": "number",
+			"gold_times": "number"
 		},
 		"answers": {
 			"willing_from": "number",
@@ -269,6 +280,7 @@
 			"unjust_far": "number",
 			"unjust_most": "number",
 			"gift": "number",
+			"jewelry": "number",
 			"gifts_most": "number",
 			"stood_by": "number",
 			"abandoned": "number",
@@ -323,6 +335,7 @@
 		},
 		"actions": {
 			"gift": "number",
+			"jewelry": "number",
 			"price_per_point": "number",
 			"sale_needs": "number",
 			"threat_payment": "number",
@@ -691,6 +704,22 @@
 			"repays_above": "number"
 		}
 	},
+	"mint.json": {
+		"fifth": "number",
+		"coins": {
+			"silver": "number",
+			"gold": "number"
+		},
+		"free_share": "number",
+		"dear_times": "number",
+		"strikes": {
+			"chance": "number"
+		},
+		"rulers": {
+			"silver": "number",
+			"better_by": "number"
+		}
+	},
 	"docks.json": {
 		"rules": {
 			"waiting": "number",
@@ -857,6 +886,7 @@
 			"least_need": "number"
 		},
 		"works": {
+			"mint": "list",
 			"center": "list",
 			"hall": "list",
 			"warehouse": "list",
@@ -1085,6 +1115,59 @@
 			"least_places": "number",
 			"estate_places": "number",
 			"estate_days": "number"
+		},
+		"farms": {
+			"coins_per_place": "number",
+			"days": "number",
+			"introduce": "number",
+			"introduce_days": "number",
+			"good_price": "number",
+			"new_crop_price": "number",
+			"spare": "number",
+			"crops": {
+				"grain_farm": {
+					"grounds": "list",
+					"south_of": "number",
+					"north_of": "number",
+					"rain": "list"
+				},
+				"pasture": {
+					"grounds": "list",
+					"south_of": "number",
+					"north_of": "number",
+					"rain": "list"
+				},
+				"fiber_field": {
+					"grounds": "list",
+					"south_of": "number",
+					"north_of": "number",
+					"rain": "list"
+				},
+				"cotton_field": {
+					"grounds": "list",
+					"south_of": "number",
+					"north_of": "number",
+					"rain": "list"
+				},
+				"cane_field": {
+					"grounds": "list",
+					"south_of": "number",
+					"north_of": "number",
+					"rain": "list"
+				},
+				"tobacco_field": {
+					"grounds": "list",
+					"south_of": "number",
+					"north_of": "number",
+					"rain": "list"
+				},
+				"indigo_field": {
+					"grounds": "list",
+					"south_of": "number",
+					"north_of": "number",
+					"rain": "list"
+				}
+			}
 		},
 		"costly": {
 			"dearer": "number",

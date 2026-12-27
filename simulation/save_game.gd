@@ -12,7 +12,7 @@ const VERSION := 10   ## Raise it only when older saves can no longer be read.
 ## game is loaded, so changes to the data files also reach saved games.
 const FROM_DATA := {
 	"GameState": ["goods", "jobs", "classes", "rules", "laws", "families", "distances", "homeland", "arrivals", "docks_rules",
-		"debt_rules", "spending_rules",
+		"debt_rules", "mint_rules", "spending_rules",
 		"slave_trade", "market_rules", "food_rules", "sea", "sea_tiles", "areas", "regions", "place_names", "ports", "sea_ways", "sea_far", "sea_days", "open_days", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "diplomacy_rules", "client_rules", "nation_rules", "former_nations", "ways", "standing", "events", "decisions", "customs", "hospital_rules", "pattern_rules", "rulers", "estate_rules", "land_rules", "water_rules", "rivers", "river_at", "settling_rules", "assembly_rules", "faith_rules", "revolt_rules", "known_faiths", "clerisy_rules", "household_rules", "institution_rules", "research_rules", "fuel_rules", "method_rules", "area_provinces", "coastal_areas", "boats",
 		"unit_types", "news", "_working_classes", "known_contact"],
 	"Country": ["name", "map_name", "style", "ruler", "color"],
@@ -239,6 +239,7 @@ static func unpack(saved: Dictionary, state: GameState) -> String:
 	for province: Province in state.provinces.values():   ## Saves from before costly land works and built-up land.
 		for kind: String in LandMechanic.MADE_LATER:
 			province.land[kind] = province.land.get(kind, 0.0)
+		MintMechanic.show_gold(province)   ## Gold found during play.
 		WorksOwnerMechanic.fill_in(state, province)   ## Saves from before all works had owners.
 	return _missing(state)
 

@@ -182,7 +182,7 @@
       "character": "They dislike walls, debts and being counted. A Nahuri promise lasts until the next autumn meeting, when everyone may renew it or not. They think of farming peoples as brave, in the way one might think of someone who stands very still in a storm.",
       "reasons": "The magenta comes from a beetle that lives on plains cactus and weighs almost nothing to carry. Ponchos double as blankets and saddle cloths. Long braids stay out of the wind, and the zigzag hem is a line of hills seen from a moving camp. Shells on a people so far from the sea show how far their friends reach."
     },
-    "illacan": {"name": "Illacan", "name_start": "Illa", "name_end": "can", "favourite": "silverware", "family": "high_country", "color": "#7a4fa8", "genes": "60bbbKhgdb0dampq",
+    "illacan": {"name": "Illacan", "name_start": "Illa", "name_end": "can", "favourite": "jewelry", "family": "high_country", "color": "#7a4fa8", "genes": "60bbbKhgdb0dampq",
       "varies": {"height": "012", "build": "cdf", "mark": "ab", "skin": "567", "hair": "00", "face": "ab", "eyes": "ab", "nose": "bc"},
       "prizes": {"dye": "K"},
       "inspired_by": "Andean peoples such as the Aymara",
@@ -222,7 +222,7 @@
       "character": "A Kassenka village decides things in the open, by talking until nobody objects. Skill earns respect: with dykes, with boats, with seed. In the Middle Sea they try to keep families and work songs together, and they teach both to children born here.",
       "reasons": "They braid hair in patterns that once named a village, and on the estates still do. Loose wraps are made for standing in water. The dotted hem marks rows of seedlings."
     },
-    "denkari": {"name": "Denkari", "name_start": "Denk", "name_end": "ari", "favourite": "fine_clothes", "family": "forest_coast", "color": "#c98a1e", "genes": "90aabFdccb5cepsu",
+    "denkari": {"name": "Denkari", "name_start": "Denk", "name_end": "ari", "favourite": "jewelry", "family": "forest_coast", "color": "#c98a1e", "genes": "90aabFdccb5cepsu",
       "varies": {"height": "456", "build": "bce", "mark": "abe", "skin": "899", "hair": "00", "face": "ab", "eyes": "ab", "nose": "b"},
       "prizes": {"build": "e"},
       "inspired_by": "Akan states such as Denkyira and Asante",

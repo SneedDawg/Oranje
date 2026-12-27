@@ -2,7 +2,8 @@ class_name ClaimMechanic
 extends RefCounted
 ## Nations claim land without a state, with settlers or soldiers. The people who live there decide how to take it.
 ## GameState.claims holds one claim for each nation at most:
-## country id -> {province, terms, how, progress, gifts, needed, idle, waiting}. The rules are in data/claims.json.
+## country id -> {province, terms, how, progress, gifts, orders, needed, idle, waiting}. The rules are in data/claims.json.
+## Gifts and the price of land are jewelry: see ClaimGiftMechanic.
 
 
 static func run(state: GameState) -> void:
@@ -124,10 +125,11 @@ static func welcome_reasons(state: GameState, country: Country, province: Provin
 	people = maxf(people, 1.0)
 	if kin > 0.0:
 		reasons["Their people already live in your nation"] = rules.kin * kin / people
+	var amended: float = rules.amends if province.amends.has(country.id) else 1.0
 	var squatters: float = SettlingMechanic.settlers_from(province, country.id) / maxf(RevoltMechanic.people_in(inhabitants(province)), 1.0)
 	if squatters > 0.0:
 		reasons["Families from your nation already live there"] = rules.squatters * squatters
-		reasons["They came without asking"] = rules.uninvited * minf(1.0, squatters / rules.uninvited_full_at)
+		reasons["They came without asking"] = rules.uninvited * minf(1.0, squatters / rules.uninvited_full_at) * amended
 	if our_living / maxf(our_people, 1.0) > living / people + rules.better_by:
 		reasons["Your people live better"] = float(rules.better_living)
 	if gifts > 0:
@@ -142,7 +144,7 @@ static func welcome_reasons(state: GameState, country: Country, province: Provin
 	if held > 0.0:
 		reasons["Their kin are enslaved in your nation"] = rules.enslaved * held / people
 	if _broke_a_treaty_near(state, country, province):
-		reasons["You broke a treaty near here"] = float(rules.broken_treaty)
+		reasons["You broke a treaty near here"] = float(rules.broken_treaty) * amended
 	if BarterMechanic.partner(state, province) == country.id:
 		reasons["They trade with you"] = float(state.market_rules.barter.welcome)
 	reasons.merge(SettlingMechanic.welcome(state, country, province))
@@ -209,7 +211,9 @@ static func settlers_problem(state: GameState, country: Country, province: Provi
 
 static func begin(state: GameState, country: Country, province: Province, terms: String, how: String) -> void:
 	var needed := people_needed(state, province, how)
-	state.claims[country.id] = {"province": province.id, "terms": terms, "how": how, "progress": 0.0, "gifts": 0, "needed": needed, "idle": 0, "waiting": ""}
+	state.claims[country.id] = {"province": province.id, "terms": terms, "how": how, "progress": 0.0, "gifts": 0, "orders": [], "needed": needed, "idle": 0, "waiting": ""}
+	if terms == "purchase":
+		ClaimGiftMechanic.place_order(state, country, state.claims[country.id], "land")
 	if how == "settlers":
 		country.note_money("Claims", -state.claims_rules.how.settlers.outfit)
 		var sent := 0.0
@@ -250,7 +254,10 @@ static func _advance(state: GameState, country: Country, claim: Dictionary) -> v
 			country.note_money("Claims", -rules.monthly_cost)
 	claim.progress += step
 	claim.idle = claim.idle + 1 if step <= 0.0 else 0
-	if claim.progress >= 0.9999:
+	if claim.progress >= 0.9999 and ClaimGiftMechanic.missing(claim, "land") > 0.0:   ## The land is theirs until it is paid for.
+		claim.progress = 1.0
+		claim.waiting = "Waiting for %d jewelry to pay for the land." % ceili(ClaimGiftMechanic.missing(claim, "land"))
+	elif claim.progress >= 0.9999:
 		_finish(state, country, province, claim)
 
 
@@ -287,7 +294,7 @@ static func _finish(state: GameState, country: Country, province: Province, clai
 		TreatyMechanic.sign_treaty(state, province, people)
 	if claim.terms == "seizure" or said == "refuse":
 		TreatyMechanic.take_land(state, province, people)
-	OwnersMechanic.join_nation(state, country, province)
+	OwnersMechanic.join_nation(state, country, province, claim.terms == "purchase")
 	LandMechanic.join_nation(state, province)
 	_tell(state, country, province, news)
 	for id: String in state.claims.keys():   ## Whoever finishes first gets it. Rival settlers stay on as subjects.

@@ -75,6 +75,7 @@ func _ready() -> void:
 		panel.state = state
 	_map.setup()
 	_news_settings.setup()
+	_notices.settings = _news_settings
 	_build_layout()
 	_trade_panel.setup()
 	_laws_panel.setup()
@@ -313,7 +314,7 @@ func _make_bottom_bar() -> Control:
 	important.toggle_mode = true
 	important.button_pressed = _news_settings.important_only
 	news_row.add_child(important)
-	news_row.add_child(Style.small(Style.button("News settings", func() -> void: _news_settings.visible = not _news_settings.visible)))
+	news_row.add_child(Style.small(Style.button("Message settings", func() -> void: _news_settings.visible = not _news_settings.visible)))
 	_events.bbcode_enabled = true
 	_events.meta_underlined = false
 	_events.meta_clicked.connect(_open_news)
@@ -325,15 +326,17 @@ func _make_bottom_bar() -> Control:
 
 
 func _make_cards() -> Control:
-	## Notices and news settings lie over the top of the map. Clicks beside them still reach the map.
-	var column := VBoxContainer.new()
-	column.set_anchors_preset(PRESET_FULL_RECT)
-	column.offset_top = 16
-	column.mouse_filter = MOUSE_FILTER_IGNORE
+	## Notices and message settings lie over the top of the map. Clicks beside them still reach the map.
+	## The settings lie over a notice, so that both fit.
+	var pile := MarginContainer.new()
+	pile.set_anchors_preset(PRESET_FULL_RECT)
+	pile.add_theme_constant_override("margin_top", 16)
+	pile.mouse_filter = MOUSE_FILTER_IGNORE
 	for card: Control in [_notices, _news_settings]:
 		card.size_flags_horizontal = SIZE_SHRINK_CENTER
-		column.add_child(card)
-	return column
+		card.size_flags_vertical = SIZE_SHRINK_BEGIN
+		pile.add_child(card)
+	return pile
 
 
 func _show_problems(problems: Array[String]) -> void:
@@ -467,6 +470,10 @@ func _connect_panels() -> void:
 		_nations.selected = state.player
 		_open(_nations))
 	_notices.culture_chosen.connect(_show_people)
+	_notices.nation_chosen.connect(func(country: String) -> void:
+		_nations.selected = country
+		_open(_nations))
+	_notices.setting_chosen.connect(_news_settings.choose)
 	_notices.event_answered.connect(func(choice: String) -> void:
 		_give_order(func() -> String: return Commands.answer_event(state, state.player, choice)))
 	_state_panel.event_opened.connect(func() -> void:

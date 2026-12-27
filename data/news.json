@@ -1,5 +1,5 @@
 {
-	"_help": "Kinds of news. setting is what happens until the player chooses otherwise under News settings: pause (stop the game and show a notice), show (a notice without stopping), list (only in the news list) or hide. important keeps it when the list shows important news only, and for longer.",
+	"_help": "Kinds of news. setting is what happens until the player chooses otherwise under Message settings: pause (stop the game and show a notice), show (a notice without stopping), list (only in the news list) or hide. important keeps it when the list shows important news only, and for longer.",
 	"kinds": {
 		"rising_warning": {"name": "Warnings of a rising", "title": "A rising is being prepared", "setting": "pause", "important": true, "color": "e0a050"},
 		"rising": {"name": "Risings and provinces held by rebels", "title": "Rising!", "setting": "show", "important": true, "color": "e07a5f"},
@@ -7,8 +7,9 @@
 		"rebels_march": {"name": "Rebels on the march, the first time and on the capital", "title": "Rebels on the march", "setting": "pause", "important": true, "color": "e07a5f"},
 		"rebels_move": {"name": "Movements of rebel armies", "title": "Rebels on the march", "setting": "list", "important": true, "color": "e07a5f"},
 		"rising_won": {"name": "Revolts that change the state", "title": "The rebels have won", "setting": "pause", "important": true, "color": "e07a5f"},
-		"nation_born": {"name": "Regions that leave you to found a nation", "title": "A new nation", "setting": "pause", "important": true, "color": "e0b050"},
-		"nation_abroad": {"name": "Peoples who form a nation", "title": "A new nation", "setting": "show", "important": true, "color": "8fb4cf"},
+		"nation_born": {"name": "New nations in land that you lose", "title": "A new nation", "setting": "pause", "important": true, "color": "e0b050"},
+		"nation_abroad": {"name": "All other new nations", "title": "A new nation", "setting": "show", "important": true, "color": "8fb4cf"},
+		"collapse_warning": {"name": "Warnings that your state may collapse", "title": "The state is failing", "setting": "pause", "important": true, "color": "e07a5f"},
 		"rising_over": {"name": "Risings ending", "title": "The rising is over", "setting": "show", "important": true, "color": "e07a5f"},
 		"freedom": {"name": "The end of slavery", "title": "Slavery has ended", "setting": "pause", "important": true, "color": "8fbf7f"},
 		"people": {"name": "New peoples", "title": "A new people", "setting": "pause", "important": true, "color": "e0b050"},
@@ -27,6 +28,7 @@
 		"estate_building": {"name": "The first manor and the first grain mill", "title": "The estates build", "setting": "show", "important": true, "color": "c9a86a"},
 		"food": {"name": "Areas running out of food", "title": "Food runs short", "setting": "pause", "important": true, "color": "e07a5f"},
     "market": {"name": "Your provinces changing markets", "title": "A market", "setting": "show", "important": true, "color": "c9a86a"},
+		"gold": {"name": "Gold strikes", "title": "Gold!", "setting": "show", "important": true, "color": "e0b050"},
 		"land": {"name": "New fields", "title": "New fields", "setting": "list", "important": true, "color": "9cb86a"},
 		"ultimatum": {"name": "Ultimatums and broken promises", "title": "An ultimatum", "setting": "pause", "important": true, "color": "e07a5f"},
 		"war": {"name": "Your wars", "title": "War!", "setting": "pause", "important": true, "color": "e07a5f"},

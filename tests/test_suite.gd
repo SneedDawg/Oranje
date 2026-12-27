@@ -3372,6 +3372,59 @@ func test_the_first_to_finish_gets_the_land() -> void:
 	_check(state.provinces.otanotic.owner == "merrow" and state.claims.is_empty(), "the rival claim went on")
 
 
+# --- The mint, gold and jewelry ---
+
+func test_a_mint_takes_its_fifth_and_falls_with_the_capital() -> void:
+	var state := _whole_world()
+	var country: Country = state.countries.merrow
+	var seat: Province = state.provinces[country.capital]
+	WorkMechanic.run(state)
+	MintMechanic.run(state)
+	_check(country.minted.dug.silver > 0.0 and not country.budget.has("Coined silver"), "coins without a mint")
+	seat.trade_works.mint = 1
+	WorkMechanic.run(state)
+	MintMechanic.run(state)
+	_close(country.budget.get("Coined silver", 0.0), country.minted.dug.silver * 0.2 * 9.0, "coins from the fifth", 0.01)
+	Commands.coin_silver(state, "merrow", false)
+	WorkMechanic.run(state)
+	MintMechanic.run(state)
+	_check(country.budget.get("Silver sold", 0.0) > 0.0 and country.minted.dear == 0.0, "raw silver brought nothing, or made money dear")
+	var mine: Province = country.provinces.filter(func(place: Province) -> bool: return place.workers_in("silver_mine") > 0.0)[0]
+	_close(MintMechanic.workers_keep(state, mine, "silver_mine", 0.3), 0.7, "pay where the rent covers the fifth")
+	_close(MintMechanic.workers_keep(state, mine, "silver_mine", 0.05), 0.8, "pay where it does not")
+	state.give_province(seat, "concord")
+	_check(not seat.trade_works.has("mint"), "the conqueror got a mint")
+
+
+func test_gold_is_found_and_stays_known() -> void:
+	var state := _whole_world()
+	var place: Province = state.provinces.shanee
+	_check(WorkMechanic.places(state, place, "gold_mine") == 0.0, "gold was there from the start")
+	state.give_province(place, "merrow")
+	MintMechanic.strike(state, place)
+	_check(WorkMechanic.places(state, place, "gold_mine") > 0.0 and place.known_for.has("gold"), "no mine was opened")
+	_check(not Commands.can_build(state, place, "gold_mine"), "more places could be built")
+
+
+func test_land_is_bought_with_jewelry() -> void:
+	var state := _whole_world()
+	var market := state.home_market(state.countries.merrow)
+	market.stock.jewelry = 0.0
+	var claim := _claim(state, "purchase", "settlers")
+	claim.progress = 1.0
+	claim.gifts = 2
+	ClaimMechanic.run(state)
+	_check(state.provinces.otanotic.owner == "" and claim.waiting != "", "the land was handed over unpaid")
+	market.stock.jewelry = 10000.0
+	_check(Commands.give_gifts(state, "merrow", "amends") == "", "amends were turned down")
+	_check(ClaimGiftMechanic.missing(claim) == 0.0 and state.provinces.otanotic.amends.has("merrow"), "the jewelry was not bought")
+	ClaimMechanic.run(state)
+	var place: Province = state.provinces.otanotic
+	_check(place.owner == "merrow" and place.treaty.is_empty() and place.lost_land.is_empty(), "the land was not bought")
+	var before := market.stock.jewelry as float
+	_check(Commands.send_jewelry(state, "merrow", "nahuri") == "" and market.stock.jewelry < before, "the jewelry was not sent")
+
+
 # --- Estates ---
 
 func test_estates_cover_all_free_people_and_share_power_with_the_state() -> void:
@@ -5416,3 +5469,12 @@ func test_women_lead_estates_for_a_reason() -> void:
 	country.estates.gentry.leader.merge({"until": state.calendar.year, "reason": "gentry_regent", "woman": true}, true)
 	EstateMechanic._lead(state, country, "gentry", {})
 	_check(not country.estates.gentry.leader.woman and not country.estates.gentry.leader.has("until"), "the regent stays")
+
+
+func test_the_player_hears_of_every_new_nation() -> void:
+	var state := _whole_world()
+	state.notices.clear()
+	var vesh: Country = state.countries.vesh
+	var land: Array[Province] = [state.provinces[vesh.capital]]
+	var id := NationMechanic.break_away(state, vesh, NationMechanic._who(state, vesh, land))
+	_check(state.notices.any(func(event: Dictionary) -> bool: return event.get("nation", "") == id and event.kind == "nation_abroad"), "no news of it")

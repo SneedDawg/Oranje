@@ -100,8 +100,8 @@ static func break_away(state: GameState, country: Country, who: Dictionary, asks
 		state.truces[WarMechanic.pair(country.id, nation.id)] = PoliticsMechanic.months(state) + int(rules.truce_years) * 12
 		DiplomacyMechanic.remember(state, country.id, nation.id, "Broke away from it", rules.standing)
 	var text := "%s has broken away from %s, with %s and %d people. Its capital is %s." % [nation.name, country.name, _provinces(land.size()), roundi(people), state.provinces[nation.capital].name]
-	state.log_event(country.id, text, "nation_born", nation.capital, who.people)
-	state.log_abroad(country.id, text, nation.capital, who.people)
+	if asks:
+		announce(state, nation, text, country.id)
 	if asks and country.id == state.player:
 		_ask_the_player(state, country, nation, people / maxf(before, 1.0))
 	return nation.id
@@ -119,6 +119,14 @@ static func _provinces(count: int) -> String:
 	return "1 province" if count == 1 else "%d provinces" % count
 
 
+static func announce(state: GameState, nation: Country, text: String, left := "") -> void:
+	## Every nation that forms is news for the player, however it came about. left: the country that lost its land.
+	if left != "":
+		state.log_event(left, text, "nation_born", nation.capital, nation.first_people, 0, nation.id)
+	if left != state.player:
+		state.log_event(state.player, text, "nation_abroad", nation.capital, nation.first_people, 0, nation.id)
+
+
 # --- Which side the player guides ---
 
 static func _ask_the_player(state: GameState, country: Country, nation: Country, share: float) -> void:
@@ -134,7 +142,7 @@ static func guide(state: GameState, to: String) -> void:
 	state.offers.clear()
 	state.calls.clear()
 	state.notices.clear()
-	state.log_event(to, "You now guide %s." % state.countries[to].name, "nation_born", state.countries[to].capital, state.countries[to].first_people)
+	state.log_event(to, "You now guide %s." % state.countries[to].name, "diplomacy", state.countries[to].capital, state.countries[to].first_people)
 
 
 static func side_line(state: GameState, country: Country) -> String:
@@ -263,8 +271,8 @@ static func confederate(state: GameState, people: String, land: Array[Province],
 		if rules.truce_years > 0:
 			state.truces[WarMechanic.pair(against, nation.id)] = PoliticsMechanic.months(state) + int(rules.truce_years) * 12
 	var why := " after %s took land from them" % state.countries[against].name if against != "" else ""
-	state.log_event(state.player, "The %s have formed %s%s. It holds %s and has %d people. Its capital is %s." % [state.cultures[people].name, nation.name, why,
-		_provinces(land.size()), roundi(number), state.provinces[nation.capital].name], "nation_abroad", nation.capital, people)
+	announce(state, nation, "The %s have formed %s%s. It holds %s and has %d people. Its capital is %s." % [state.cultures[people].name, nation.name, why,
+		_provinces(land.size()), roundi(number), state.provinces[nation.capital].name])
 	return nation.id
 
 
@@ -365,7 +373,7 @@ static func unite(state: GameState, a: String, b: String) -> void:
 	StandingMechanic.forget(state, first.id)
 	if second.id == state.player:
 		guide(state, first.id)
-	state.log_event(state.player, text, "nation_born" if first.id == state.player else "nation_abroad", first.capital, first.first_people)
+	announce(state, first, text)
 
 
 static func union_line(state: GameState, a: String, b: String) -> String:
@@ -416,8 +424,10 @@ static func proclaim(state: GameState, country: Country, people: String) -> void
 	## It takes the name of its people. Others who rule some of them take it as a threat.
 	var rules: Dictionary = state.nation_rules.proclaim
 	country.proclaimed = people
+	var before := country.name
 	country.name = ClientMechanic._free_name(state, country, proclaimed_name(state, people))
 	country.map_name = state.cultures[people].name
+	announce(state, country, "%s has proclaimed itself the nation of the %s. It is called %s now." % [before, state.cultures[people].name, country.name])
 	for province in country.provinces:
 		for pop in province.pops:
 			if pop.culture == people:
@@ -439,7 +449,7 @@ static func _watch(state: GameState, country: Country) -> void:
 		return
 	if country.unpaid_months == int(rules.warned_months):
 		state.log_event(country.id, "The state is close to collapse. Its officials have gone unpaid for %d months, and it controls %d%% of its land. If this lasts for %d months and the capital is lost, the provinces go their own way. Pay the officials to stop it." % [
-			country.unpaid_months, roundi(average_control(country) * 100.0), int(rules.months)], "nation_born", country.capital)
+			country.unpaid_months, roundi(average_control(country) * 100.0), int(rules.months)], "collapse_warning", country.capital)
 	if country.unpaid_months >= int(rules.months) and capital_is_lost(state, country) and SubjectMechanic.bond(state, country.id).is_empty():
 		collapse(state, country)
 
@@ -508,6 +518,7 @@ static func collapse(state: GameState, country: Country) -> void:
 		return
 	var before := state.population_of(country.id)
 	var largest: Country = null
+	var names: Array[String] = []
 	for pact in SubjectMechanic.subjects(state, country.id):
 		SubjectMechanic.set_free(state, pact)
 	for land: Array[Province] in parts:
@@ -515,11 +526,16 @@ static func collapse(state: GameState, country: Country) -> void:
 			if state.revolts.has(province.id):
 				RevoltMechanic.drop(state, province)
 		var nation: Country = state.countries[break_away(state, country, _who(state, country, land), false)]
+		names.append(nation.name)
 		if largest == null or state.population_of(nation.id) > state.population_of(largest.id):
 			largest = nation
 	country.officials_paid = 1.0
-	var text := "%s has collapsed. %s broken away from it." % [country.name, "1 nation has" if parts.size() == 1 else "%d nations have" % parts.size()]
-	state.log_event(country.id, text, "nation_born", country.capital)
-	state.log_abroad(country.id, text, country.capital)
+	var text := "%s has collapsed. New nations in its land: %s." % [country.name, ", ".join(names)]
+	if names.size() == 1:
+		announce(state, largest, text, country.id)
+	else:   ## One card for all of them.
+		state.log_event(country.id, text, "nation_born", country.capital)
+		if country.id != state.player:
+			state.log_event(state.player, text, "nation_abroad", country.capital)
 	if country.id == state.player:
 		_ask_the_player(state, country, largest, state.population_of(largest.id) / maxf(before, 1.0))

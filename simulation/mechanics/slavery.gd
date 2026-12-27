@@ -30,7 +30,7 @@ static func pull(state: GameState, province: Province) -> float:
 	## 0 to 1, how much gentry would like to work this land with enslaved people. Fields for cash crops pull most.
 	var worth := 0.0
 	for job: String in state.jobs:
-		if state.jobs[job].get("gang_work", 0.0) >= state.slave_trade.suited_above and province.slots.get(job, 0) > 0:
+		if state.jobs[job].get("gang_work", 0.0) >= state.slave_trade.suited_above and (province.slots.get(job, 0) > 0 or FarmMechanic.grows(province, job)):
 			worth = maxf(worth, SlaveTradeMechanic.gain_from(state, province, job))
 	return clampf(worth / state.rules.slavery.ban_full_gain, 0.0, 1.0)
 
@@ -257,7 +257,7 @@ static func earns(state: GameState, province: Province, job: String) -> float:
 	var entry: Dictionary = state.jobs[job]
 	if not WorkMechanic.is_open(state, state.countries[province.owner], entry) or not WorkMechanic.suits(entry, province):
 		return 0.0
-	return WorkMechanic.made_by(state.countries[province.owner], entry) * (province.fertility * WaysMechanic.soil(state, province) * EstateBuildingMechanic.milled(state, province) if entry.makes == "grain" else 1.0) * MarketMechanic.price_for_makers(state, province, entry.makes) * entry.gang_work
+	return WorkMechanic.made_by(state.countries[province.owner], entry) * (province.fertility * WaysMechanic.soil(state, province) * EstateBuildingMechanic.milled(state, province) if entry.makes == "grain" else 1.0) * MarketMechanic.price_for_makers(state, province, entry.makes) * entry.gang_work * (1.0 - MintMechanic.fifth(state, province, job))
 
 
 static func settle_estates(state: GameState, country: Country) -> void:

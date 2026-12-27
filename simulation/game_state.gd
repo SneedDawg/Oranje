@@ -50,6 +50,7 @@ var revolts := {}     ## province id -> Revolt
 var records := {}        ## What the ledger shows of earlier months and years. See RecordsMechanic.
 var public_works := {}   ## From data/public_works.json.
 var roads := {}          ## "province+province" -> {from, to, level, neglect}. Use Travel.road_level and PublicWorksMechanic.set_road.
+var mint_rules := {}         ## From data/mint.json.
 var debt_rules := {}         ## From data/debt.json.
 var banks := {}              ## Country -> its bank. See DebtMechanic.
 var pattern_rules := {}  ## From data/patterns.json. See EquipmentMechanic and MilitiaMechanic.
@@ -174,6 +175,8 @@ func give_province(province: Province, country: String) -> void:
 		province.control = 0.0
 		province.public_work = {}
 		province.has_seat = false
+		province.trade_works.erase("mint")   ## Whoever loses the capital loses the mint.
+		province.trade_neglect.erase("mint")
 		province.no_slavery = false   ## A new ruler starts without the old one's orders.
 		for pop in province.pops:
 			pop.governs = false
@@ -268,14 +271,16 @@ func caste_law_in(country: String) -> Dictionary:
 	return laws.castes[countries[country].caste_law if country != "" else rules.stateless.caste_law]
 
 
-func log_event(country: String, text: String, kind := "routine", province := "", culture := "", war := 0) -> void:
-	## kind is one of those in data/news.json. war: whose record it opens. Land without a state has nobody to send the news to.
+func log_event(country: String, text: String, kind := "routine", province := "", culture := "", war := 0, nation := "") -> void:
+	## kind is one of those in data/news.json. war: whose record it opens. nation: the country it tells of, whose facts its card shows. Land without a state has nobody to send the news to.
 	if not countries.has(country):   ## Nor do rebels.
 		return
 	var events: Array[Dictionary] = countries[country].events
 	var event := {"date": calendar.text(), "text": text, "kind": kind, "province": province, "culture": culture}
 	if war != 0:
 		event.war = war
+	if nation != "":
+		event.nation = nation
 	events.append(event)
 	if events.size() > NEWS_KEPT:
 		# Great events are remembered longer than routine ones.

@@ -23,6 +23,7 @@ func refresh() -> void:
 	var short := StateWorksMechanic.staffed(state, country)
 	if mine and short < 0.995:
 		add_child(Style.wrapped("Your schools, courthouses and missions have %d%% of their staff, and do that much less. The Estates tab sets how many learned people you pay, under the Clerisy." % roundi(short * 100.0), Style.BAD))
+	_show_mint(country, province, mine)
 	_show_farm(country, province, mine)
 	var others := _others(province)
 	add_child(Style.heading("Other state buildings here"))
@@ -38,7 +39,7 @@ func _others(province: Province) -> Array[String]:
 	if province.defences > 0:
 		names.append(FortMechanic.level(state, province).name)
 	for kind: String in province.trade_works:
-		if not kind in StateWorksMechanic.KINDS:
+		if not kind in StateWorksMechanic.KINDS and kind != "mint":
 			names.append(TradeWorksMechanic.rules(state, province, kind).name)
 	return names
 
@@ -95,6 +96,60 @@ func _what_it_does_now(country: Country, place: Province, full: float) -> String
 	if dear > rules.state_buys_below:
 		return price + " The granary buys again at %d%% or less." % roundi(rules.state_buys_below * 100.0)
 	return price + " The granary buys what the market can spare."
+
+
+# --- The mint ---
+
+func _show_mint(country: Country, province: Province, mine: bool) -> void:
+	## Only the capital can have one.
+	if country.capital != province.id:
+		return
+	var stands := province.trade_works.has("mint")
+	if not mine and not stands:
+		return
+	add_child(Style.heading("Mint"))
+	var dug: Dictionary = country.minted.get("dug", {})
+	var share := roundi(state.mint_rules.fifth * 100.0)
+	add_child(Style.wrapped("Your mines dug %s silver and %.1f gold last month." % [Style.number(dug.get("silver", 0.0)), dug.get("gold", 0.0)] if mine else "It coins silver and gold for %s." % country.name, Style.TEXT))
+	if not mine:
+		return
+	super._show(country, province, "mint", mine)
+	if not stands:
+		return
+	if not MintMechanic.has_mint(state, country):
+		add_child(Style.wrapped("The enemy is there, so it stands still.", Style.BAD))
+		return
+	if dug.get("silver", 0.0) <= 0.0:
+		add_child(Style.wrapped("You have no working silver mines."))
+		return
+	var plan := MintMechanic.forecast(state, country)
+	add_child(Style.wrapped("The state's %d%% of the silver" % share, Style.TEXT))
+	var row := HFlowContainer.new()
+	add_child(row)
+	row.add_child(_silver_button(country, true, "Coin it (%+d coins)" % roundi(plan.coins - plan.dear), "%s coins a month from the mint.\n%s" % [Style.number(plan.coins), _dear_text(country, plan)]))
+	row.add_child(_silver_button(country, false, "Sell it raw (%+d coins)" % roundi(plan.raw), "%s coins a month at today's price of silver. No dear money." % Style.number(plan.raw)))
+	if country.coins_silver:
+		add_child(Style.wrapped(_dear_text(country, plan), Style.BAD if plan.dear > 0.5 else Style.QUIET))
+
+
+func _silver_button(country: Country, coins: bool, label: String, tip: String) -> Button:
+	var button := Style.small(Style.button(label, func() -> void:
+		order.emit.call_deferred(func() -> String: return Commands.coin_silver(state, state.player, coins))))
+	button.toggle_mode = true
+	button.set_pressed_no_signal(country.coins_silver == coins)
+	button.tooltip_text = tip
+	return button
+
+
+func _dear_text(country: Country, plan: Dictionary) -> String:
+	## What the coins do to the costs of the state.
+	var part: float = MintMechanic.coins_from(state, country, "silver") / maxf(country.minted.get("income", 0.0), 1.0)
+	var free := roundi(state.mint_rules.free_share * 100.0)
+	if plan.dear < 0.5:
+		return "The new silver coins are %.1f%% of what your people earn. Up to %d%% costs nothing." % [part * 100.0, free]
+	var costs := MintMechanic.costs(country)
+	return "Dear money: the new silver coins are %.1f%% of what your people earn. Each point above %d%% raises state costs by %d%%. Costs %+d%%. %s → %s coins a month." % [
+		part * 100.0, free, roundi(state.mint_rules.dear_times), roundi(MintMechanic.dearness(state, country) * 100.0), Style.number(costs), Style.number(costs + plan.dear)]
 
 
 # --- The farms of the state ---
@@ -166,6 +221,9 @@ func _does(province: Province, kind: String, now: Dictionary) -> String:
 	var country: Country = state.countries[province.owner]
 	var filled := StateWorksMechanic.staffed(state, country)
 	match kind:
+		"mint":
+			var gold := MintMechanic.coins_from(state, country, "gold")
+			return "It takes %d%% of the silver and gold your mines dig, out of the rent on the mines.%s" % [roundi(state.mint_rules.fifth * 100.0), " Gold brought %s coins last month." % Style.number(gold) if gold > 0.0 else ""]
 		"school":
 			return "It teaches %d%% of the people of the area to read." % roundi(StateWorksMechanic.school_teaches(state, country, province.area, filled) * 100.0)
 		"courthouse":
@@ -178,6 +236,10 @@ func _does(province: Province, kind: String, now: Dictionary) -> String:
 func _change(province: Province, kind: String, _now: Dictionary, next: Dictionary) -> String:
 	var country: Country = state.countries[province.owner]
 	var text := ""
+	if kind == "mint":
+		var plan := MintMechanic.forecast(state, country)
+		return "The state takes %d%% of the silver and gold your mines dig, out of the rent on the mines.\nSilver now: %d coins a month if you coin it, less %d of dear money, or %d if you sell it raw.\nGold now: %d coins a month. If the capital falls, the mint is lost." % [
+			roundi(state.mint_rules.fifth * 100.0), roundi(plan.coins), roundi(plan.dear), roundi(plan.raw), roundi(MintMechanic.coins_from(state, country, "gold"))]
 	match kind:
 		"school":
 			var more := StateWorksMechanic.school_teaches(state, country, province.area, 1.0)

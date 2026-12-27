@@ -47,6 +47,7 @@ func new_game() -> GameState:
 	state.customs = _read("customs.json")
 	state.institution_rules = _read("institutions.json")
 	state.research_rules = _read("research.json")
+	state.mint_rules = _read("mint.json")
 	state.war_rules = _read("war.json")
 	state.diplomacy_rules = _read("diplomacy.json")
 	state.client_rules = _read("clients.json")
@@ -328,6 +329,8 @@ func _section(file: String, key: String) -> Dictionary:
 
 
 func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary, player: String) -> void:
+	for id: String in state.mint_rules.get("strikes", {}).get("places", {}):
+		_need(provinces, id, "mint.json", "strikes")
 	_need(countries, player, "countries.json", "player")
 	for country: String in countries:
 		for kind: String in state.laws.get("menu", {}):

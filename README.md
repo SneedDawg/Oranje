@@ -49,7 +49,7 @@ Godot makes a hidden `.godot` folder when you first open the project. It is not 
 - **Militancy and consciousness** are the last two columns of the pop list. Choose a pop to see what makes it angry. Both also have a map mode, as has **Faith**, and a red flag marks a province in revolt.
 - **Who came and left:** the Nations tab shows who came and left last year.
 - **The state granary and the food subsidy** are in the State tab, and taxes are in the Estates tab. Click a culture born during the game in the State tab to rename it.
-- **Notices:** risings, the end of slavery and new peoples stop the game and show a card over the map. Petitions show a card without stopping it. **News settings**, above the news list, changes this for each kind of news, and **Important news only** hides the routine lines. Click a line of news to go to the place or people it is about.
+- **Notices:** risings, the end of slavery and new peoples stop the game and show a card over the map. Petitions show a card without stopping it. A new nation, however it forms, opens a window with its capital, land, people and overlord. Tick **Log only** in the corner of a notice to send that kind of news to the news list from then on. **Message settings**, above the news list, changes this for each kind of news, and **Important news only** hides the routine lines. Click a line of news to go to the place or people it is about.
 - **Music:** the note at the top right opens the player, with volume, track list and credits. It remembers the volume and the last track.
 - **Map modes** are under the map: nations, terrain, land worth, fields, landowners, culture, living standard, population and control. Stars are capitals and squares are governors. Colonizers are painted solid, native states are striped, and land without a state is bare.
 - **Nations** tab: any country's people, laws, treasury and recent news. Clicking a province chooses its country.
@@ -100,7 +100,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | --- | --- |
 | `music.json` | Tracks and their credits. To add one, put an .ogg file in the `music` folder and add its entry here |
 | `sounds.json` | Which file in the `sounds` folder plays for each action of the interface. Empty means silent |
-| `goods.json` | The 28 goods and their base prices |
+| `goods.json` | The 34 goods and their base prices |
 | `jobs.json` | Production: what each job makes and uses. Wool, fiber crops and cotton can all be woven in the same cloth works |
 | `methods.json` | Working methods of the works: by hand, manufactory, machines. What they need, cost and change |
 | `classes.json` | The seven classes, their colours in graphs, what they buy and what they make at home |
@@ -132,6 +132,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `households.json` | What paid work changes, which household each people thinks normal, and when women lead estates |
 | `clerisy.json` | Who pays the Clerisy, how many learned people the state can pay, and what makes them clerical or secular |
 | `spending.json` | The spending sliders: how far they go, what they change, and how computer rulers use them |
+| `mint.json` | What a mint takes and coins, when money grows dear, and where gold can still be found |
 | `debt.json` | What states can borrow, the interest, who lends, and what missed payments bring |
 | `hospital.json` | The light and hospital of Saint Orlane: dues, gifts, wages and physicians |
 | `rulers.json` | How each computer-run country behaves |
@@ -229,6 +230,8 @@ All the numbers are in `claims.json`.
 - **Soldiers** take about a year with one man for every three inhabitants. They cost their usual pay and supplies.
 - **Welcome** runs from 0 to 100, and the Province tab lists every reason. When the claim is complete, 60 or more means the people join willingly, and 30 or more means they join under protest. Below that they refuse. Settlers are then driven out, but soldiers take the land by force: some people die and some flee.
 - **Treaty:** the people pay no tax for ten years, and newcomers may not use half of the fields and mines. Their share shows as "Native peoples, by treaty" among the landowners. **Breaking** it opens all the land, angers them, and makes stateless peoples nearby less welcoming for 20 years.
+- **Buying the land:** the people sell all of it for 1 jewelry for every five inhabitants. You can give it out and tax it at once, and they hold no grievance. The claim cannot end before the price is paid.
+- **Gifts** are jewelry as well: 1 for every 20 inhabitants gives 10 more welcome, twice at most. **Amends** (1 for every ten) halve the welcome lost to squatters or a broken treaty, once in each province. Where gold is known, everything costs twice as much (`jewelry` in `claims.json`). The state buys the jewelry at its home market while the claim runs. The rule is `simulation/mechanics/claim_gifts.gd`.
 - **Lost land:** people whose land was seized, taken by force or opened by a broken treaty hold a grievance that fades over 30 years.
 - **Rivals:** several nations can claim the same province. Whoever finishes first gets it.
 - What each computer-run nation likes is under `claims` in `rulers.json`.
@@ -318,6 +321,18 @@ The rules beyond ordinary goods and works are in `simulation/mechanics/steel.gd`
 - **Before the first steelworks**, tool works and arsenals that would earn more with steel already ask for it, and so do orders for rails, guns and ships. This raises the price until someone builds.
 - **Steel railways:** the State tab has one switch, Relay railways with steel. It shows the whole price and when it would be done. The state then relays a tenth of its railways at a time, but at least two, busiest first, and lays new ones in steel from the start. Numbers: the last level under `roads`, and `rails`, in `public_works.json`.
 - **Computer nations** build one level of steelworks a year while their market makes less steel than they want and has iron and coal to spare. They relay railways if more tax and less upkeep return the price in 15 years. Nations with the steam pump and fewer than 8 places in coal fields look for coal when they claim land.
+
+### The mint, gold and jewelry
+
+The numbers are in `mint.json`, and the rule is `simulation/mechanics/mint.gd`.
+
+- A nation can build one **mint**, in its capital (Buildings page). If the capital falls, the mint is lost, and the conqueror does not get it.
+- The state takes a **fifth** of the silver and gold its mines dig. It comes out of the rent of the landowners, and out of the miners' pay only where the rent is less than a fifth.
+- Gold is always coined, 140 coins each. For silver the player chooses: **coin it** (9 coins each) or **sell it raw** at the price of the market.
+- **Dear money:** silver coined in a month may reach 2% of what the people earn. Each point above that raises the costs of the state by 3%, shown as one line of the budget.
+- **Gold** is known in six provinces without a state, and hidden in six more. Once a nation holds one of those, its people find the gold sooner or later (`strikes`). Nobody can build more places in a gold mine.
+- **Goldsmiths** make jewelry from gold or silver and need no building. Gentry and merchants buy it, it is the favourite comfort of the Denkari and Illacan, and native people take it as gifts and as the price of land. Native nations take 20 as a gift, which raises standing by 15.
+- Computer nations build a mint once they dig 20 silver a month or any gold, and use their silver whichever way brings more.
 
 ### Trade
 
@@ -648,6 +663,8 @@ The Land page of the Province tab shows both. The numbers are in `data/land.json
 - **Back to the land:** each month 10% of labourers without work, or on odd jobs, become farmers if fields stand open and farming feeds them at least as well. Farmers without land come first. Where 100 or more of a class lack work, others only join it if they would live better as one of those. The number is `back_to_land_monthly` under `class_change` in `data/rules.json`.
 - **Paid clearing:** you pay the full price at once. Local people then clear up to a third of the farmland over about five years. A nation can have two works under way, and one more for each governor.
 - **Costly works:** the state can also drain marsh, terrace steep land once the flat land is nearly all cleared, and make improved fields intensive (after Four-course farming), which take more farmers again. Each further third of a province costs 50% more. They use the same crews, cost half as much again in upkeep, and are lost if that goes unpaid or nobody works them.
+- **Farms and plantations** (Buildings page): you pay for 100 more places of one crop. They use arable land that nobody works yet, so other crops keep their fields. If all arable land is in use, you cannot build more until draining, terracing or lost fields free some. The state does not own them: the land law decides who does. Farmers still choose what they grow, and paid fields go wild like others if nobody works them. An estate can pay too, and then owns the land.
+- **New crops:** a crop can be brought to any province whose ground, warmth and rain suit it, however far from others that grow it. That costs 5,000 coins more and takes two years. Rulers and estates do it when the crop is dear. The climates are under `farms` in `data/land.json`, and the rules in `simulation/mechanics/farms.gd`.
 - **Towns:** 1,000 people outside farming cover 10 km², and 20 km² once their nation has the railway, up to 8% of a province. Seven tenths of that was farmland. This is more than real towns covered, because it also stands for roads, quarries and yards. Near a town of 2,000 or more, farmers who are short of land make some fields intensive by themselves.
 - **Upkeep:** owners pay for improved land from what is left after taxes and food. Unpaid, it falls back to plain fields in ten years. Fields that nobody works go wild, and then turn to woods.
 - **Soil:** resting and manure keep it good. Farming everything without improving wears it out.
@@ -695,7 +712,7 @@ The Assembly page of the Laws tab shows it. The numbers are in `data/assembly.js
 - **Taxes:** you can cut a tax at any time. A rise needs a vote, except in war, and then it falls back at peace. A nearly empty treasury makes estates more willing.
 - **Veto:** where the ruler has one, as in Merrow, it stops an issue and angers its backers.
 - **Dissolving** a meeting ends every issue. It costs satisfaction and militancy, stops all tax rises until the next meeting, and may start a rebellion. The page shows the chance first.
-- **The game stops** one month before a vote only if a privilege, a land or slavery law, or a large tax cut is about to pass and you have not supported it. Change this under News settings.
+- **The game stops** one month before a vote only if a privilege, a land or slavery law, or a large tax cut is about to pass and you have not supported it. Change this under Message settings.
 - **Petitions** come only where there is no assembly. Ultimatums still come everywhere.
 
 ### Faiths
