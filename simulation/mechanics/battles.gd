@@ -117,7 +117,7 @@ static func strength(state: GameState, unit: ArmyUnit, province: Province) -> fl
 	var rules: Dictionary = state.war_rules.land
 	var power: float = unit.pop.size * man_strength(state, unit, province) * (0.4 + 0.6 * unit.supply) * (0.5 + 0.5 * unit.morale)
 	if state.countries.has(unit.country):   ## Rebels keep no customs.
-		power *= state.countries[unit.country].effect("fights")
+		power *= state.countries[unit.country].effect("fights") * SpendingMechanic.strength(state, unit.country)
 	if unit.mustering > 0:
 		power *= 0.5
 	if province.storm_by != "" and FortMechanic.in_fort(state, unit):

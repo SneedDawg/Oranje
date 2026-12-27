@@ -91,10 +91,9 @@ static func _pay_province(state: GameState, country: Country, province: Province
 			pop.income += (total * taken + rent) / people
 
 
-static func state_posts(state: GameState, country: Country, level := "") -> float:
-	## People the state would pay for at a level of funding, or at its own.
-	var share: float = state.clerisy_rules.learning[level if level != "" else country.learning].posts / 1000.0
-	return share * state.population_of(country.id)
+static func state_posts(state: GameState, country: Country, learned := -1.0) -> float:
+	## People the state would pay for with this many for each 1000 people, or with its own number.
+	return (learned if learned >= 0.0 else country.spends.learned) / 1000.0 * state.population_of(country.id)
 
 
 static func tithe_in(state: GameState, country: Country) -> float:

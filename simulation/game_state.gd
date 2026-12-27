@@ -109,6 +109,7 @@ var low_rivers := {}     ## River -> {country -> the use that gets water first},
 var water_touched := {}  ## Provinces that a project served last month.
 var faith_rules := {}     ## From data/faiths.json.
 var clerisy_rules := {}   ## From data/clerisy.json.
+var spending_rules := {}  ## From data/spending.json.
 var household_rules := {}   ## From data/households.json.
 var revolt_rules := {}    ## From data/revolts.json.
 var rulers := {}      ## From data/rulers.json.

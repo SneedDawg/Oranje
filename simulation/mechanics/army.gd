@@ -118,23 +118,31 @@ static func _ready(state: GameState, unit: ArmyUnit) -> void:
 
 static func pay(state: GameState) -> void:
 	for country: Country in state.countries.values():
-		var wages := 0.0
-		var units := state.units_of(country.id)
 		var kept := CharterMechanic.kept_by_charter(state, country)
 		for unit: ArmyUnit in kept:   ## Their own people see to them.
 			unit.pop.income = kind(state, unit).pay_per_man
 			unit.paid = 1.0
-		units = units.filter(func(unit: ArmyUnit) -> bool: return not kept.has(unit))
-		for unit in units:
-			wages += unit.pop.size * kind(state, unit).pay_per_man
-		var due := wages * country.effect("soldier_pay")   ## Gentry who raise troops pay part of them.
-		if wages <= 0.0:
+		var level: float = country.spends.soldiers
+		var due := wages(state, country) * level
+		if due <= 0.0:
 			continue
 		var share: float = clampf(country.treasury / due, 0.0, 1.0)
 		country.note_money("Army pay", -due * share)
-		for unit in units:
-			unit.pop.income = kind(state, unit).pay_per_man * share
+		for unit in state.units_of(country.id):
+			if kept.has(unit):
+				continue
+			unit.pop.income = kind(state, unit).pay_per_man * level * share
 			unit.paid = share
+
+
+static func wages(state: GameState, country: Country) -> float:
+	## Usual pay of everyone under arms in a month. Units that a charter keeps cost the state nothing.
+	var kept := CharterMechanic.kept_by_charter(state, country)
+	var sum := 0.0
+	for unit in state.units_of(country.id):
+		if not kept.has(unit):
+			sum += unit.pop.size * kind(state, unit).pay_per_man
+	return sum * country.effect("soldier_pay")   ## Gentry who raise troops pay part of them.
 
 
 static func apply_losses(state: GameState) -> void:

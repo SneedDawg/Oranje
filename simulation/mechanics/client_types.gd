@@ -192,6 +192,8 @@ static func govern(state: GameState, client: Country, type: String) -> void:
 		client.usual_tariff = entry.tariffs
 	if entry.has("learning"):
 		client.learning = entry.learning
+		client.spending.learned = float(state.clerisy_rules.learning[entry.learning].posts)
+		client.spends.learned = client.spending.learned
 
 
 # --- Every month ---

@@ -2,8 +2,6 @@ class_name ClerisyPage
 extends VBoxContainer
 ## The part of the Estates tab that only the clerisy has: who pays them, which way they lean, and what the state pays.
 
-signal order(action: Callable)
-
 
 func show_country(state: GameState, country: Country) -> void:
 	add_child(Style.heading("Posts and pay"))
@@ -38,21 +36,8 @@ func _show_posts(country: Country) -> void:
 
 
 func _show_funding(state: GameState, country: Country) -> void:
-	add_child(Style.wrapped("Learned people the state pays in the capital. This is the most it can cost each month:", Style.TEXT))
-	var row := GridContainer.new()
-	row.columns = 2
-	var wage := ClerisyMechanic.wage_in(state, country)
-	for level: String in state.clerisy_rules.learning:
-		var people := ClerisyMechanic.state_posts(state, country, level)
-		var text: String = state.clerisy_rules.learning[level].name
-		if people > 0.0:
-			text += ": %s people, %s coins" % [Style.number(people), Style.number(people * wage)]
-		var button := Style.small(Style.button(text, func() -> void:
-			order.emit.call_deferred(func() -> String: return Commands.set_learning(state, state.player, level))))
-		button.toggle_mode = true
-		button.button_pressed = level == country.learning
-		row.add_child(button)
-	add_child(row)
+	add_child(Style.wrapped("The state pays for up to %s learned people in the capital, %s for each 1,000 people. The State tab sets this under Spending." % [
+		Style.number(ClerisyMechanic.state_posts(state, country)), String.num(country.spends.learned, 1)], Style.TEXT))
 
 
 func _show_leaning(state: GameState, country: Country) -> void:

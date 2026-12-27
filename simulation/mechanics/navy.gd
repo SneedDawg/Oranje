@@ -283,7 +283,7 @@ static func guns(state: GameState, unit: ArmyUnit) -> float:
 
 
 static func strength(state: GameState, unit: ArmyUnit) -> float:
-	return guns(state, unit) * (0.3 + 0.7 * unit.hull) * (0.5 + 0.5 * unit.supply)
+	return guns(state, unit) * (0.3 + 0.7 * unit.hull) * (0.5 + 0.5 * unit.supply) * SpendingMechanic.strength(state, unit.country)
 
 
 static func fight_one_day(state: GameState) -> void:

@@ -237,7 +237,7 @@ func _show_mothball(ships: Array) -> void:
 	var unit: ArmyUnit = state.units[ships[0]]
 	var kind := ArmyMechanic.kind(state, unit)
 	var rules: Dictionary = state.war_rules.mothball
-	var pay: float = kind.pay_per_man * state.countries[state.player].effect("soldier_pay")
+	var pay: float = kind.pay_per_man * state.countries[state.player].effect("soldier_pay") * state.countries[state.player].spends.soldiers
 	if unit.laid_up:
 		_mothball.text = "Return to service"
 		_mothball.disabled = unit.mustering > 0

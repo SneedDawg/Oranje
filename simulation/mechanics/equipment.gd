@@ -184,7 +184,7 @@ static func recruit(state: GameState) -> void:
 	## Units that stand in their own land fill up again with people from the province they were raised in, if they are paid.
 	for unit: ArmyUnit in state.units.values():
 		if unit.raised_in == "" or unit.paid < 1.0 or unit.mustering > 0 or unit.at_sea or unit.retreating or ArmyMechanic.kind(state, unit).get("stays", false) \
-				or NavyMechanic.is_ship(state, unit) or not state.countries.has(unit.country):
+				or NavyMechanic.is_ship(state, unit) or not state.countries.has(unit.country) or not SpendingMechanic.gets_replacements(state, state.countries[unit.country]):
 			continue
 		var home: Province = state.provinces[unit.raised_in]
 		var here: Province = state.provinces[unit.province()]

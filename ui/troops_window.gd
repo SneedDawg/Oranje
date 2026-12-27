@@ -219,7 +219,7 @@ func _strength(man: Dictionary) -> float:
 	var weapon := _average(man, func(unit: ArmyUnit) -> float: return EquipmentMechanic.blend(state, unit, "strength"))
 	if man.units.is_empty():
 		weapon = EquipmentMechanic.about(state, EquipmentMechanic.first_pattern(state, man.country, man.type)).strength if kind.has("arms") else 1.0
-	return base * weapon * man.country.effect("fights")
+	return base * weapon * man.country.effect("fights") * SpendingMechanic.strength(state, man.country.id)
 
 
 func _show_table(shown: Array[Dictionary]) -> void:

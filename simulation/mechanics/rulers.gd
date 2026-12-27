@@ -13,7 +13,8 @@ static func run_country(state: GameState, id: String) -> void:
 	var month := state.calendar.year * 12 + state.calendar.month + turn
 	var ruler: Dictionary = state.rulers[country.ruler]
 	if month % 12 == 0:
-		review_taxes(state, country, ruler)
+		if not SpendingMechanic.review(state, country, ruler):
+			review_taxes(state, country, ruler)
 		review_tariff(state, country, ruler)
 		review_granary(state, country, ruler)
 		review_subsidy(state, country)

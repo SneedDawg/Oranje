@@ -30,6 +30,7 @@ var _rails := VBoxContainer.new()
 var _rails_on := CheckButton.new()
 var _rails_note := Style.wrapped("", Style.TEXT)
 var _odd_jobs := Style.wrapped("", Style.TEXT)
+var _spending := SpendingBox.new()
 var _budget := GridContainer.new()
 var _bar := CultureBar.new()
 var _people := GridContainer.new()
@@ -55,9 +56,6 @@ func _init() -> void:
 		order.emit(func() -> String: return Commands.set_granary(state, state.player, on)))
 	add_child(_granary)
 	add_child(_granary_note)
-	add_child(Style.label("Food subsidy", Style.TEXT))
-	add_child(_subsidies)
-	add_child(_subsidy_note)
 	add_child(Style.heading("Settlement"))
 	add_child(_settlement)
 	add_child(Style.heading("Control"))
@@ -72,6 +70,12 @@ func _init() -> void:
 	add_child(_rails)
 	add_child(Style.heading("Work"))
 	add_child(_odd_jobs)
+	add_child(Style.heading("Spending"))
+	_spending.order.connect(func(action: Callable) -> void: order.emit(action))
+	add_child(_spending)
+	add_child(Style.label("Food subsidy", Style.TEXT))
+	add_child(_subsidies)
+	add_child(_subsidy_note)
 	add_child(Style.heading("Last month's budget"))
 	_budget.columns = 2
 	Style.ledger(_budget, false)
@@ -119,6 +123,8 @@ func refresh() -> void:
 	_granary_note.text = "%s grain in %d granaries, food for everyone for %.1f months. They buy while grain costs its usual price or less, and sell when it runs short or costs %d%% of that. The Buildings page of a province builds them, one for each area." % [
 		Style.number(grain), country.provinces.filter(func(place: Province) -> bool: return place.granary > 0).size(), grain / maxf(state.population_of(country.id), 1.0), roundi(state.food_rules.stores.state_sells_above * 100.0)]
 	_show_subsidies(country)
+	_spending.state = state
+	_spending.refresh()
 	_settlement.text = "Attracting settlers to %s." % state.provinces[country.settlement_province].name \
 		if country.settlement_province != "" else "Not attracting settlers. Choose a province to start."
 	_settlement.text += "\nIn the last year %s people settled new land in your provinces and %s beyond the border. Border law: %s." % [

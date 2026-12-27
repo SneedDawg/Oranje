@@ -59,6 +59,7 @@ func _monthly_rules() -> Array[Callable]:
 	var rules: Array[Callable] = []
 	rules.assign([
 		_start_month,
+		SpendingMechanic.run,
 		NavyMechanic.run,
 		PresenceMechanic.run,
 		SubsistenceMechanic.run,

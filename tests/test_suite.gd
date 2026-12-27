@@ -4896,8 +4896,25 @@ func test_clerisy_live_on_what_others_pay() -> void:
 		held += posts[source]
 	_check(held > 0.0, "someone should pay them")
 	_check(held <= 300.0 * 1.05, "no more people in posts than there are")
-	_check(Commands.set_learning(state, merrow.id, "many") == "", "the order should be accepted")
+	_check(Commands.set_spending(state, merrow.id, "learned", 10.0) == "", "the order should be accepted")
+	Simulation.new(state).advance_months(4)
+	_check(merrow.learning == "few" and merrow.spends.learned > 2.0, "spending should grow slowly")
+	merrow.spends.learned = 10.0
+	SpendingMechanic.run(state)
 	_check(merrow.learning == "many", "the state should pay many")
+
+
+func test_fewer_officials_cost_control_but_not_honesty() -> void:
+	var state := _new_game()
+	var merrow: Country = state.countries.merrow
+	var before := SpendingMechanic.with_officials(state, merrow, 1.0)
+	var after := SpendingMechanic.with_officials(state, merrow, 0.75)
+	_check(after.cost < before.cost and after.control < before.control, "fewer officials should cost less and hold less")
+	Commands.set_spending(state, merrow.id, "officials", 0.0)
+	_close(merrow.spending.officials, 0.5, "the slider should stop at its least")
+	Simulation.new(state).advance_months(1)
+	_close(merrow.spends.officials, 0.95, "spending should move 5 points a month")
+	_close(merrow.officials_paid, 1.0, "those who are left should be paid in full")
 
 
 func test_clerisy_lean_toward_who_pays_them() -> void:

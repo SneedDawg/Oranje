@@ -729,11 +729,17 @@ static func set_food_subsidy(state: GameState, country: String, level: String) -
 	return ""
 
 
-static func set_learning(state: GameState, country: String, level: String) -> String:
-	## How many learned people the state pays.
-	if not state.clerisy_rules.learning.has(level):
-		return "There is no such level."
-	state.countries[country].learning = level
+static func set_spending(state: GameState, country: String, kind: String, amount: float) -> String:
+	## Officials and soldiers as a share of the usual, learned people for each 1000 people. See SpendingMechanic.
+	if not kind in SpendingMechanic.KINDS:
+		return "There is no such spending."
+	state.countries[country].spending[kind] = clampf(amount, SpendingMechanic.least(state, kind), SpendingMechanic.most(state, kind))
+	return ""
+
+
+static func set_war_pay(state: GameState, country: String, on: bool) -> String:
+	## Whether soldiers get at least their usual pay in a war, whatever the slider says.
+	state.countries[country].war_pay = on
 	return ""
 
 
