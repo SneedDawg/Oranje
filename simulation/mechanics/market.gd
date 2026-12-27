@@ -22,6 +22,16 @@ static func cost_at(state: GameState, province: Province, basket: Dictionary) ->
 	return total
 
 
+static func shop_cost(state: GameState, province: Province, basket: Dictionary) -> float:
+	## The same with the duty on drink, which only people who shop for themselves pay.
+	return cost_at(state, province, basket) + IntoxicantMechanic.duty_on(state, province, basket)
+
+
+static func basket_of(state: GameState, market: Market, pop_class: String, tier: String, dry := false) -> Dictionary:
+	## What one person of a class wants of a tier, in goods. dry: under a Drink law that stops drink.
+	return IntoxicantMechanic.in_goods(state, market, pop_class, state.classes[pop_class].needs[tier], dry)
+
+
 static func price_for_makers(state: GameState, province: Province, good: String) -> float:
 	## What people here get for a good after carrying it to the center. Grain that is eaten here is not carried.
 	return state.market_at(province).prices[good] * maxf(0.0, 1.0 - province.haul * state.goods[good].bulk / state.goods[good].base_price * (province.grain_sent if good == "grain" else 1.0))
@@ -45,8 +55,9 @@ static func _at_these_prices(market: Market, basket: Dictionary) -> Dictionary:
 static func needs_at(state: GameState, province: Province, pop_class: String) -> float:
 	## What a month of everything one person of this class needs costs here.
 	var total := 0.0
+	var dry := IntoxicantMechanic.is_dry(state, state.countries.get(province.owner))
 	for tier: String in TIERS:
-		total += cost_at(state, province, state.classes[pop_class].needs[tier])
+		total += shop_cost(state, province, basket_of(state, state.market_at(province), pop_class, tier, dry))
 	return total + HeatingMechanic.usual_cost(state, province, pop_class)
 
 
@@ -64,7 +75,7 @@ static func needs_cost(state: GameState, market: Market, pop_class: String) -> f
 	## The same at the center itself, without fuel, because every province needs its own.
 	var total := 0.0
 	for tier: String in TIERS:
-		total += market.cost_of(state.classes[pop_class].needs[tier])
+		total += market.cost_of(basket_of(state, market, pop_class, tier))
 	return total
 
 
@@ -78,9 +89,9 @@ static func favourite_of(state: GameState, culture: String) -> String:
 	return favourite_of(state, entry.parents[0]) if not entry.get("parents", []).is_empty() else ""
 
 
-static func comfort_shares(state: GameState, pop_class: String, favourite := "") -> Dictionary:
+static func comfort_shares(state: GameState, market: Market, pop_class: String, favourite := "", dry := false) -> Dictionary:
 	## Good -> share of the money for comforts. The favourite counts for more than usual, and the rest make room.
-	var usual: Dictionary = state.classes[pop_class].get("comforts", {})
+	var usual := IntoxicantMechanic.share_among(state, market, pop_class, state.classes[pop_class].get("comforts", {}), dry)
 	if favourite == "" or usual.is_empty():
 		return usual
 	var shares := usual.duplicate()
@@ -96,7 +107,7 @@ static func comfort_shares(state: GameState, pop_class: String, favourite := "")
 static func dearness_of_comforts(state: GameState, market: Market, pop_class: String, favourite := "") -> float:
 	## Prices of the comforts of a class next to their usual prices. 1 is usual. Each good weighs its share of the money.
 	var total := 0.0
-	var shares := comfort_shares(state, pop_class, favourite)
+	var shares := comfort_shares(state, market, pop_class, favourite)
 	for good: String in shares:
 		total += shares[good] * log(market.prices[good] / state.goods[good].base_price)
 	return exp(total)
@@ -109,16 +120,17 @@ static func living(ratio: float, dearness_here: float) -> float:
 
 static func comforts_for_a_coin(state: GameState, province: Province, pop_class: String, favourite := "") -> Dictionary:
 	## goods: what one coin set aside for comforts buys here. spent: the part of the coin that is spent, because people
-	## hold back from expensive goods. worth: what those goods cost at the center.
+	## hold back from expensive goods. worth: what those goods cost at the center. duty: what goes to the state.
 	var market := state.market_at(province)
 	var stop: float = state.rules.market.comforts_stop_at
-	var result := {"goods": {}, "spent": 0.0, "worth": 0.0}
-	var shares := comfort_shares(state, pop_class, favourite)
+	var result := {"goods": {}, "spent": 0.0, "worth": 0.0, "duty": 0.0}
+	var shares := comfort_shares(state, market, pop_class, favourite, IntoxicantMechanic.is_dry(state, state.countries.get(province.owner)))
 	for good: String in shares:
 		var part: float = shares[good] * clampf((stop - market.prices[good] / state.goods[good].base_price) / (stop - 1.0), 0.0, 1.0)
 		if part <= 0.0:
 			continue
-		var units := part / maxf(cost_at(state, province, {good: 1.0}), 0.001)
+		var units := part / maxf(shop_cost(state, province, {good: 1.0}), 0.001)
+		result.duty += units * IntoxicantMechanic.duty_on(state, province, {good: 1.0})
 		result.goods[good] = units
 		result.spent += part
 		result.worth += units * market.prices[good]
@@ -156,11 +168,13 @@ static func _shopping(state: GameState, market: Market) -> void:
 	var spent := {}   ## Country id -> value its people want to buy.
 	var bread := {}   ## Province -> grain its people pay for.
 	var rations := {} ## Unit -> the same.
-	var shopping := {"paid": 0.0, "goods": {}}   ## paid: coins the people of one province spend. goods: pop -> coins each spends besides bread and fuel.
+	var duties := {}  ## Country -> duty on the drink its people want to buy.
+	var shopping := {"paid": 0.0, "duty": 0.0, "goods": {}}   ## paid: coins the people of one province spend, with their duty. goods: pop -> coins each spends besides bread and fuel.
 	var center: Province = state.provinces[market.center]
 	market.appetite = {}
 	for good: String in state.goods:
 		market.appetite[good] = appetite(state, market, good)
+	IntoxicantMechanic.find_mixes(state, market)
 	market.hearths = 0.0
 	market.hearths_now = 0.0
 	market.hearths_swing = 0.0
@@ -169,7 +183,9 @@ static func _shopping(state: GameState, market: Market) -> void:
 		wanted.erase("grain")
 		var worth := _fill_baskets(state, market, province, province.pops, {}, wanted, shopping)
 		spent[province.owner] = spent.get(province.owner, 0.0) + worth
-		province.carrying += maxf(0.0, shopping.paid - worth)
+		province.carrying += maxf(0.0, shopping.paid - worth - shopping.duty)
+		if shopping.duty > 0.0:
+			duties[province.owner] = duties.get(province.owner, 0.0) + shopping.duty
 		bread[province] = wanted.get("grain", 0.0)
 	var soldiers := state.units.values().filter(func(unit: ArmyUnit) -> bool:
 		return state.countries.has(unit.country) and SupplyMechanic.market_of(state, unit) == market)   ## Rebels take what they need.
@@ -194,6 +210,8 @@ static func _shopping(state: GameState, market: Market) -> void:
 	if missing > 0.0:   ## People keep their money when a good has run out.
 		for pop: Pop in shopping.goods:
 			pop.savings += shopping.goods[pop] * missing / asked
+	for country: String in duties:
+		state.countries[country].note_money("Duty on drink", duties[country] * (1.0 - missing / maxf(asked, 0.001)))
 	for country: String in spent:
 		market.note_buyer(country, spent[country])
 	var got := FoodMechanic.serve(state, market, bread, rations)
@@ -231,7 +249,10 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 	## shopping: see _shopping.
 	if not shopping.is_empty():
 		shopping.paid = 0.0
+		shopping.duty = 0.0
 	var tier_costs := {}
+	var duty := {}     ## Class -> duty in what it wants of each tier. Soldiers drink free of it.
+	var dry := reach.is_empty() and IntoxicantMechanic.is_dry(state, state.countries.get(province.owner))
 	var baskets := {}   ## Class -> what it wants of each tier at these prices.
 	var held_back := {} ## Class -> what its whole list costs more than that.
 	var worth := {}
@@ -253,12 +274,15 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 	var help := {}   ## Class -> part of the price of its food that the state pays.
 	for pop in shoppers:
 		if not tier_costs.has(pop.pop_class):
-			baskets[pop.pop_class] = TIERS.map(func(tier: String) -> Dictionary: return _at_these_prices(market, state.classes[pop.pop_class].needs[tier]))
+			baskets[pop.pop_class] = TIERS.map(func(tier: String) -> Dictionary: return _at_these_prices(market, basket_of(state, market, pop.pop_class, tier, dry)))
+			duty[pop.pop_class] = baskets[pop.pop_class].map(func(basket: Dictionary) -> float: return IntoxicantMechanic.duty_on(state, province, basket) if reach.is_empty() else 0.0)
 			tier_costs[pop.pop_class] = baskets[pop.pop_class].map(func(basket: Dictionary) -> float: return cost_at(state, province, basket))
+			for i in TIERS.size():
+				tier_costs[pop.pop_class][i] += duty[pop.pop_class][i]
 			worth[pop.pop_class] = baskets[pop.pop_class].map(func(basket: Dictionary) -> float: return market.cost_of(basket))
 			held_back[pop.pop_class] = 0.0
 			for i in TIERS.size():
-				held_back[pop.pop_class] += cost_at(state, province, state.classes[pop.pop_class].needs[TIERS[i]]) - tier_costs[pop.pop_class][i]
+				held_back[pop.pop_class] += shop_cost(state, province, basket_of(state, market, pop.pop_class, TIERS[i], dry)) - tier_costs[pop.pop_class][i]
 			if fish > 0.0:
 				tier_costs[pop.pop_class][0] += fish * (cost_at(state, province, {"fish": 1.0}) - cost_at(state, province, {"grain": 1.0}))
 				worth[pop.pop_class][0] += fish * (market.prices.fish - market.prices.grain)
@@ -276,6 +300,8 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 			money -= share * cost
 			if i > 0:
 				on_goods += share * cost
+				if not shopping.is_empty():
+					shopping.duty += share * duty[pop.pop_class][i] * pop.size
 			if i == 0:
 				pop.food = share
 				if home != null:   ## Fires come right after food.
@@ -310,6 +336,8 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 					wanted[good] = wanted.get(good, 0.0) + buys.goods[good] * coins * pop.size
 				worth_all += buys.worth * coins * pop.size
 				money -= buys.spent * coins
+				if not shopping.is_empty():
+					shopping.duty += buys.duty * coins * pop.size
 				on_goods += buys.spent * coins
 		if not shopping.is_empty():
 			shopping.goods[pop] = on_goods

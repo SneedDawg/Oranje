@@ -30,7 +30,8 @@
 		"clothing_works": {"machines": "clothing_works"},
 		"arsenal": {"machines": "arsenal_machines"},
 		"cannon_foundry": {"machines": "iron_machines"},
-		"rum_works": {},
+		"brewery": {},
+		"distillery": {},
 		"sugar_works": {},
 		"gunpowder_works": {},
 		"fuel_works": {}

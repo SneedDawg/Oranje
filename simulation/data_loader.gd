@@ -64,6 +64,7 @@ func new_game() -> GameState:
 	state.faith_rules = _read("faiths.json")
 	state.clerisy_rules = _read("clerisy.json")
 	state.spending_rules = _read("spending.json")
+	state.intoxicant_rules = _read("intoxicants.json")
 	state.household_rules = _read("households.json")
 	state.revolt_rules = _read("revolts.json")
 	state.hospital_rules = _read("hospital.json")
@@ -203,6 +204,7 @@ func _add_country(state: GameState, id: String, entry: Dictionary) -> void:
 	country.trade_law = entry.trade_law
 	country.works_law = entry.works_law
 	country.mining_law = entry.mining_law
+	country.drink_law = entry.drink_law
 	country.meeting_law = entry.meeting_law
 	country.faith_law = entry.faith_law
 	country.faith = state.faith_rules.states.get(id, {}).get("faith", "")
@@ -283,6 +285,8 @@ func _add_province(state: GameState, id: String, entry: Dictionary) -> void:
 
 func _fill_granaries_from_last_harvest(state: GameState) -> void:
 	## Works out what a normal harvest would have been and how much of it is left by the start date.
+	for market: Market in state.markets.values():
+		IntoxicantMechanic.find_mixes(state, market)
 	WorkMechanic.assign_jobs(state)
 	for market: Market in state.markets.values():
 		NearbyMechanic.note(state, market)
@@ -434,6 +438,19 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 		if state.cultures[culture].has("way"):
 			_need(ways, state.cultures[culture].way, "cultures.json", culture)
 		_need(state.goods, state.cultures[culture].get("favourite", ""), "cultures.json", culture)
+	for good: String in state.intoxicant_rules.rules.goods + state.intoxicant_rules.rules.drinks:
+		_need(state.goods, good, "intoxicants.json", "rules")
+	for culture: String in state.intoxicant_rules.peoples:
+		_need(state.cultures, culture, "intoxicants.json", "peoples")
+	for culture: String in state.cultures:
+		if state.cultures[culture].has("family") and not state.intoxicant_rules.peoples.has(culture):
+			problems.append("intoxicants.json: \"%s\" has no habits." % culture)
+		elif state.intoxicant_rules.peoples.has(culture):
+			var habits := 0.0
+			for good: String in state.intoxicant_rules.rules.goods:
+				habits += state.intoxicant_rules.peoples[culture].get(good, 0.0)
+			if absf(habits - 1.0) > 0.001:
+				problems.append("intoxicants.json: the habits of \"%s\" add up to %.2f. They must add up to 1." % [culture, habits])
 	_check_happenings(state, ways)
 	for kind: String in state.settling_rules.get("kinds", {}):
 		for pop_class: String in state.settling_rules.kinds[kind].classes:
@@ -477,10 +494,12 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 			_need(state.classes, other, "classes.json", pop_class)
 		for tier: String in entry.needs:
 			for good: String in entry.needs[tier]:
-				_need(state.goods, good, "classes.json", pop_class)
+				if good != IntoxicantMechanic.NEED:
+					_need(state.goods, good, "classes.json", pop_class)
 		var shares := 0.0
 		for good: String in entry.get("comforts", {}):
-			_need(state.goods, good, "classes.json", pop_class)
+			if good != IntoxicantMechanic.NEED:
+				_need(state.goods, good, "classes.json", pop_class)
 			shares += entry.comforts[good]
 		if entry.has("comforts") and absf(shares - 1.0) > 0.001:
 			problems.append("classes.json: the comforts of \"%s\" add up to %.2f. They must add up to 1." % [pop_class, shares])

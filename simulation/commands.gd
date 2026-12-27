@@ -647,6 +647,10 @@ static func set_mining_law(state: GameState, country: String, law: String) -> St
 	return _set_plain_law(state, country, "mining", law)
 
 
+static func set_drink_law(state: GameState, country: String, law: String) -> String:
+	return _set_plain_law(state, country, "drink", law)
+
+
 static func set_works_law(state: GameState, country: String, law: String) -> String:
 	return _set_plain_law(state, country, "works", law)
 

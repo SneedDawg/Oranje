@@ -12,7 +12,7 @@ const SITES := {               ## Kind of site -> the tool of its workman, and w
 	"clearing": {"tool": "axe", "at": Vector2(-2.2, 1.8)},
 	"digging": {"tool": "pick", "at": Vector2(0.6, 2.0)}}
 const DUG := ["road", "banks", "canal", "boats", "drain", "terrace"]   ## Public works, land works and water works that are mostly digging.
-const FIELDS := ["grain", "wool", "fiber", "cotton", "sugar_cane", "tobacco", "indigo", "timber"]   ## Goods of jobs that need cleared land.
+const FIELDS := ["grain", "wool", "fiber", "cotton", "sugar_cane", "tobacco", "indigo", "wine", "timber"]   ## Goods of jobs that need cleared land.
 const SHORES := ["fish", "lamp_oil"]   ## Goods of jobs that need sheds on the shore. Other goods from the land are dug up.
 const DONE := Color("f0bb3c")
 const STOPPED := Color("a39a8c")

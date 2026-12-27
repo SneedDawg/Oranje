@@ -818,6 +818,26 @@
 			"for_months": "number"
 		}
 	},
+	"intoxicants.json": {
+		"rules": {
+			"goods": "list",
+			"drinks": "list",
+			"habits": "number",
+			"cheapness": "number",
+			"upper": "list",
+			"upper_habits": {
+				"wine": "number",
+				"tobacco": "number",
+				"own": "number"
+			},
+			"home_beer": "number",
+			"smuggled_and_brewed": "number",
+			"stills_anger": {
+				"farmers": "number",
+				"labourers": "number"
+			}
+		}
+	},
 	"households.json": {
 		"yearly": "number",
 		"draws": {
@@ -1207,6 +1227,13 @@
 					"grounds": "list",
 					"south_of": "number",
 					"north_of": "number",
+					"rain": "list"
+				},
+				"vineyard": {
+					"grounds": "list",
+					"south_of": "number",
+					"north_of": "number",
+					"not_between": "list",
 					"rain": "list"
 				}
 			}

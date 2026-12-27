@@ -119,6 +119,7 @@ static func causes(state: GameState, context: Dictionary, pop: Pop) -> Dictionar
 		result[cause] = faith[cause] * (rules.headmen_faith if own_headmen else 1.0)
 	result.merge(ClerisyMechanic.militancy(state, country, pop))
 	result.merge(FoodMechanic.militancy(state, country, pop))
+	result.merge(IntoxicantMechanic.militancy(state, country, pop))
 	result.merge(HealthMechanic.militancy(state, state.provinces[pop.province]))
 	result.merge(LawEffectMechanic.militancy(state, context, pop))
 	result.merge(ClientTypeMechanic.militancy(state, context, pop))

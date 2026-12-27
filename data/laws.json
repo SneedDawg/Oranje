@@ -114,6 +114,12 @@
     "land": {"name": "Goes with the land", "royalty_to": "land", "description": "Whoever owns the land receives a royalty on what is dug out of it."},
     "state": {"name": "Belongs to the state", "royalty_to": "state", "description": "The state receives a royalty on everything that is dug, whoever owns the land or the mine."}
   },
+  "drink_help": "What the state does about beer, wine and spirits. duty: the part added to their price in the shops, which goes to the treasury as far as its control reaches. dry: breweries and distilleries stop, and people buy only the share smuggled_and_brewed (intoxicants.json) of what they usually would.",
+  "drink": {
+    "free": {"name": "Free trade in drink", "duty": 0, "description": "Anyone may brew, distil and sell."},
+    "licensed": {"name": "Licensed houses", "duty": 0.15, "militancy": {"farmers": 0.1, "labourers": 0.2}, "description": "Only licensed houses may sell drink, and they collect a duty for the state."},
+    "temperance": {"name": "Temperance", "duty": 0, "dry": true, "militancy": {"farmers": 0.6, "labourers": 1, "artisans": 0.5}, "description": "Breweries and distilleries stop. Vineyards can only sell abroad. Some people brew at home or buy from smugglers, and most of the rest smoke more."}
+  },
   "menu": {
     "meetings": {"name": "Meetings", "field": "meeting_law", "needs_assembly": true, "calm": true},
     "faith": {"name": "Faith", "field": "faith_law", "calm": true},
@@ -124,6 +130,7 @@
     "border": {"name": "Border", "field": "border_law", "by_order": true, "cause": "land"},
     "trade": {"name": "Trade", "field": "trade_law", "calm": true},
     "works": {"name": "Works", "field": "works_law", "calm": true},
+    "drink": {"name": "Drink", "field": "drink_law", "calm": true},
     "mining": {"name": "Mining", "field": "mining_law", "calm": true, "no_scale": true},
     "household": {"name": "Household", "field": "household_law", "no_scale": true, "calm": true},
     "marriage": {"name": "Marriage", "field": "marriage_law", "cause": "national"},
@@ -150,6 +157,15 @@
       "merchants": {"family_trade": 0.35},
       "artisans": {"family_trade": 0.25},
       "farmers": {"family_trade": -0.2}
+    },
+    "drink": {
+      "clerisy_clerical": {"free": -0.2, "licensed": 0.1, "temperance": 0.3},
+      "merchants": {"licensed": -0.2, "temperance": -0.6},
+      "gentry": {"licensed": -0.1, "temperance": -0.5},
+      "owners": {"licensed": -0.1, "temperance": -0.5},
+      "artisans": {"licensed": -0.1, "temperance": -0.4},
+      "farmers": {"licensed": -0.2, "temperance": -0.5},
+      "labourers": {"licensed": -0.2, "temperance": -0.7}
     },
     "mining": {
       "gentry": {"land": 0.3, "state": -0.5},

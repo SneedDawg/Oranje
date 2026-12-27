@@ -32,6 +32,7 @@ var paid_share := {}   ## Share of what is made that is paid for, because it sol
 var cost_to_make := {} ## Materials, wages and the shops' share for one of each made good, averaged over a year or so.
 var costs_now := {}    ## Good -> [coins, amount] this month.
 var for_ships := {}    ## 0 to 1: how far makers stock up for merchants to take away.
+var mixes := {}        ## Class (and " dry") -> beer, wine, spirits, tobacco -> share of the money. See IntoxicantMechanic.
 var made_at_home := {} ## What farm families made last month.
 var shop_money := 0.0  ## What its merchants keep of this month's sales.
 var input_supply := {} ## job id -> share of its inputs it could get last month.
