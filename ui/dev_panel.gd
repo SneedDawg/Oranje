@@ -126,6 +126,14 @@ func _show_nation() -> void:
 	_row("Figures as text", [Style.small(Style.button("Copy a report", func() -> void:
 		DisplayServer.clipboard_set(DevTools.report(state, _country()))
 		tell("Copied. Paste it into a message to Claude.")))])
+	_row("Figures of all nations and markets, as CSV files", [
+		Style.small(Style.button("Save", func() -> void:
+			var record := TestLog.new(state, "own game", TestLog.OWN)
+			record.note()
+			tell(record.problem if record.problem != "" else "Saved two files, marked version %s." % GameVersion.number()))),
+		Style.small(Style.button("Open the folder", func() -> void:
+			DirAccess.make_dir_recursive_absolute(TestLog.OWN)
+			OS.shell_open(ProjectSettings.globalize_path(TestLog.OWN))))])
 
 
 func _show_learning() -> void:

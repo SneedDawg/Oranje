@@ -103,6 +103,18 @@ godot --headless --path . -s res://tests/check_files.gd
 
 GitHub runs this check on every pull request.
 
+To run a game by itself and save its figures as CSV files, marked with the version of the game:
+
+```
+godot --headless --path . -s res://tests/trial.gd -- --years=5 --name=usual
+```
+
+One file has a row for each nation each year, the other a row for each good in each market. A trial script of its own does the same with `TestLog` (`simulation/test_log.gd`). In the game, F12 has a **Save** button on its Nation page that writes the same files.
+
+## Version
+
+The version, such as 0.80, stands in the **Save and load** window, in saves and in every CSV file. The second number is how many updates main has had, so it rises by itself with each merge. For a copy without git, run `tests/stamp_version.gd` first and copy `version.json` along.
+
 ## Change the game
 
 Everything is in the `data` folder, much like Victoria 2's `common` folder. Any text editor works. Save, then press F5 again. If there is a mistake, such as a missing or misspelled key, the game does not start and says what is wrong, in which file and where.

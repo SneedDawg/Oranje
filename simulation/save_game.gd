@@ -41,7 +41,8 @@ static func write(state: GameState, name: String) -> String:
 	if file == null:
 		return "The game could not be saved: %s." % error_string(FileAccess.get_open_error())
 	file.store_var({"version": VERSION, "country": state.countries[state.player].name, "date": state.calendar.text(),
-		"people": state.population_of(state.player), "treasury": state.countries[state.player].treasury, "dev_tools": state.dev_tools_used})
+		"people": state.population_of(state.player), "treasury": state.countries[state.player].treasury, "dev_tools": state.dev_tools_used,
+		"game": GameVersion.number()})
 	var complete := file.store_var(pack(state))
 	file.close()
 	if not complete or DirAccess.rename_absolute(path + ".new", path) != OK:
