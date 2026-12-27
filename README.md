@@ -69,6 +69,19 @@ Godot makes a hidden `.godot` folder when you first open the project. It is not 
 - Saves are in `%APPDATA%\Godot\app_userdata\Project Hughes\saves`. **Open the folder** takes you there.
 - For programmers: `simulation/save_game.gd` saves every variable of the classes that hold the world by itself. Only a new class of object has to be added there.
 
+### Dev tools
+
+- **F12** opens and closes a panel of shortcuts for trying things out. The list at its top chooses the nation they act on. The province is the one you click on the map.
+- **Nation:** coins, debts, militancy, consciousness, literacy, control, finish all building, play as another nation, and **Copy a report**, which puts the nation's figures on the clipboard as text.
+- **Learning:** learn or forget any tech, learn a whole age or everything up to this year, and embrace any institution.
+- **Goods:** fill or empty the market of the chosen province, or reset its prices.
+- **Province:** give it, or its whole area, to any nation, change how many live there, add works, and finish what is being built.
+- **Trouble:** disease, empty barns, a dry year, any kind of revolt, and events.
+- **War:** raise units for nothing, restore an army, start or end wars, and change what one nation thinks of another.
+- **Time:** run ahead up to 25 years at full speed.
+- The list of saves marks games in which a shortcut was used. Running ahead or copying a report does not count.
+- For programmers: what the buttons do is in `simulation/dev_tools.gd`, and the panel is `ui/dev_panel.gd`.
+
 ## Test
 
 Open `tests/run_tests.tscn` in Godot and press **F6**. Every line should say PASS.

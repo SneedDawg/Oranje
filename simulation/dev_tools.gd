@@ -1,0 +1,404 @@
+class_name DevTools
+extends RefCounted
+## Shortcuts for trying things out, behind the panel that F12 opens. They skip every price, vote and wait.
+## Each one changes the world and answers with a sentence that says what it did, or why it could not.
+
+const ANGRY := 9.0
+
+
+# --- A nation ---
+
+static func add_coins(state: GameState, country: Country, coins: float) -> String:
+	country.treasury = maxf(0.0, country.treasury + coins)
+	return "%s now has %d coins." % [country.name, roundi(country.treasury)]
+
+
+static func clear_debts(state: GameState, country: Country) -> String:
+	## The lenders get their coins back, so that their own books stay right.
+	var all := DebtMechanic.owed(country)
+	if all <= 0.0:
+		return "%s owes nothing." % country.name
+	country.treasury += all
+	DebtMechanic.repay(state, country, all)
+	country.credit.barred_until = 0
+	return "The debts of %s are paid: %d coins." % [country.name, roundi(all)]
+
+
+static func set_people(state: GameState, country: Country, what: String, value: float) -> String:
+	## what: militancy, consciousness (0 to 10) or literacy (0 to 1).
+	for province in country.provinces:
+		for pop in state.everyone_in(province):
+			pop.set(what, value)
+	if what == "literacy":
+		LiteracyMechanic.count(state, country)
+		return "%d%% of the people of %s can now read." % [roundi(value * 100.0), country.name]
+	return "Everyone in %s now has a %s of %d." % [country.name, what, roundi(value)]
+
+
+static func full_control(country: Country) -> String:
+	for province in country.provinces:
+		province.control = 1.0
+	return "%s has 100%% control everywhere. It drifts back month by month." % country.name
+
+
+static func finish_all(state: GameState, country: Country) -> String:
+	var done := 0
+	for province in country.provinces:
+		done += _finish_in(state, province)
+	if not country.water_work.is_empty():
+		var work := country.water_work
+		country.water_work = {}
+		WaterMechanic._finish(state, country, work)
+		done += 1
+	return "Building projects finished in %s: %d." % [country.name, done]
+
+
+# --- Learning ---
+
+static func learn(state: GameState, country: Country, techs: Array) -> String:
+	## Leaves out what it knows already and techs whose part of the game is not built yet.
+	var learned: Array[String] = []
+	var told := state.notices.size()
+	for tech: String in techs:
+		if not country.techs.has(tech) and not ResearchMechanic.about(state, tech).has("waits_for"):
+			ResearchMechanic.learn(state, country, tech)
+			learned.append(ResearchMechanic.about(state, tech).name)
+	state.notices.resize(told)   ## No card for each. The news list has them.
+	return "%s has nothing new to learn there." % country.name if learned.is_empty() else "%s has learned: %s." % [country.name, ", ".join(learned)]
+
+
+static func forget(state: GameState, country: Country, tech: String) -> String:
+	country.techs.erase(tech)
+	country.effects = EstateDeals.effects_of(state, country)
+	return "%s no longer knows: %s." % [country.name, ResearchMechanic.about(state, tech).name]
+
+
+static func techs_until(state: GameState, year: int) -> Array:
+	return state.research_rules.techs.keys().filter(func(tech: String) -> bool: return ResearchMechanic.about(state, tech).year <= year)
+
+
+static func embrace(state: GameState, country: Country, institutions: Array) -> String:
+	## All its people live with the institution from now on, and the state embraces it.
+	var embraced: Array[String] = []
+	var told := state.notices.size()
+	for institution: String in institutions:
+		var entry := InstitutionMechanic.about(state, institution)
+		if country.embraced.has(institution) or entry.has("waits_for"):
+			continue
+		var areas := {}
+		for province in country.provinces:
+			if InstitutionMechanic.can_live_in(state, province.area, institution):
+				areas[province.area] = true
+		if areas.is_empty():
+			continue
+		for area: String in areas:
+			state.held.get_or_add(area, {})[institution] = 1.0
+		if not state.began.has(institution):
+			state.began[institution] = state.calendar.year
+		country.lives_with[institution] = 1.0   ## So that it costs nothing.
+		InstitutionMechanic.embrace(state, country, institution)
+		embraced.append(entry.name)
+	state.notices.resize(told)
+	return "%s has nothing new to embrace there." % country.name if embraced.is_empty() else "%s has embraced: %s." % [country.name, ", ".join(embraced)]
+
+
+# --- Goods ---
+
+static func add_goods(state: GameState, market: Market, goods: Array, amount: float) -> String:
+	for good: String in goods:
+		market.stock[good] = maxf(0.0, market.stock[good] + amount)
+	var what: String = state.goods[goods[0]].name if goods.size() == 1 else "every good"
+	return "The market of %s: %s of %s." % [state.provinces[market.center].name, "%+d" % roundi(amount), what]
+
+
+static func empty_stock(state: GameState, market: Market, good: String) -> String:
+	market.stock[good] = 0.0
+	return "The market of %s has no %s left." % [state.provinces[market.center].name, state.goods[good].name.to_lower()]
+
+
+static func usual_prices(state: GameState, market: Market) -> String:
+	for good: String in market.prices:
+		market.prices[good] = float(state.goods[good].base_price)
+	return "Every price in the market of %s is back at its base price." % state.provinces[market.center].name
+
+
+# --- A province ---
+
+static func give_land(state: GameState, land: Array[Province], to: String) -> String:
+	## to: a country, or "" to leave the land without a state.
+	var given := 0
+	var names := ""
+	for province in land:
+		var from := province.owner
+		if from == to:
+			continue
+		if from == state.player and state.countries[from].provinces.size() == 1:
+			return "You cannot give away your last province. Play as another nation first."
+		if from != "":
+			PeaceMechanic.hand_over(state, province, to, from, true)
+		else:
+			_join(state, province, state.countries[to])
+		province.control = 1.0 if to != "" else 0.0
+		for unit in state.units_in(province.id):
+			if state.countries.has(unit.country) and not unit.at_sea:
+				PeaceMechanic.bring_home(state, unit)
+		names = province.name
+		given += 1
+	state.sea_days.clear()
+	var owner: String = state.countries[to].name if to != "" else "nobody"
+	if given == 0:
+		return "That land already belongs to %s." % owner
+	return "%s now belongs to %s." % [names, owner] if given == 1 else "%d provinces now belong to %s." % [given, owner]
+
+
+static func _join(state: GameState, province: Province, country: Country) -> void:
+	## Land without a state joins a nation, as at the end of a claim. See ClaimMechanic.
+	SettlingMechanic.forget(province)
+	state.give_province(province, country.id)
+	ClaimMechanic.bring_food(state, country, province)
+	OwnersMechanic.join_nation(state, country, province, false)
+	LandMechanic.join_nation(state, province)
+	for id: String in state.claims.keys():
+		if state.claims[id].province == province.id:
+			ClaimMechanic.stop(state, state.countries[id])
+
+
+static func scale_people(province: Province, times: float) -> String:
+	for pop in province.pops:
+		pop.size = maxf(1.0, pop.size * times)
+	return "%s now has %d people." % [province.name, roundi(province.population())]
+
+
+static func set_anger(province: Province, value: float) -> String:
+	for pop in province.pops:
+		pop.militancy = value
+	return "Everyone in %s now has a militancy of %d." % [province.name, roundi(value)]
+
+
+static func finish_here(state: GameState, province: Province) -> String:
+	return "Building projects finished in %s: %d." % [province.name, _finish_in(state, province)]
+
+
+static func _finish_in(state: GameState, province: Province) -> int:
+	if province.owner == "":
+		return 0
+	var done := province.construction.size()
+	for project: Dictionary in province.construction:
+		project.days_left = 1
+		project.goods = {}
+	BuildingMechanic.build_one_day(state, province)
+	done -= province.construction.size()
+	if not province.public_work.is_empty():
+		PublicWorksMechanic._finish(state, state.countries[province.owner], province)
+		done += 1
+	return done
+
+
+static func add_works(state: GameState, province: Province, job: String, levels: int) -> String:
+	if province.owner == "":
+		return "%s has no state to build there." % province.name
+	if RebellionMechanic.is_held(state, province.id):
+		return "Rebels hold %s. Nothing can be built there." % province.name
+	BuildingMechanic.begin(state, state.countries[province.owner], province, job, WorksOwnerMechanic.STATE, levels)
+	var project: Dictionary = province.construction.pop_back()
+	var waiting := province.construction.duplicate()
+	province.construction.assign([project])
+	_finish_works(state, province)
+	province.construction.assign(waiting)
+	return "%s in %s: %+d levels." % [MethodMechanic.building_name(state, job, province), province.name, levels]
+
+
+static func _finish_works(state: GameState, province: Province) -> void:
+	province.construction[0].days_left = 1
+	province.construction[0].goods = {}
+	BuildingMechanic.build_one_day(state, province)
+
+
+static func best_public_works(state: GameState, province: Province) -> String:
+	## Fort, granary and, on a coast, harbour at their highest level.
+	province.defences = state.public_works.defences.size() - 1
+	province.fort_food = 1.0
+	province.granary = state.public_works.granaries.size() - 1
+	if Routes.is_coast(state, province.id):
+		province.harbour = state.public_works.harbours.size() - 1
+	state.sea_days.clear()
+	return "%s has the best fort, granary%s." % [province.name, " and harbour" if Routes.is_coast(state, province.id) else ""]
+
+
+# --- Trouble ---
+
+static func outbreak(state: GameState, province: Province) -> String:
+	if province.owner == "":
+		return "Choose a province that belongs to a nation."
+	HealthMechanic.fall_sick(state, province)
+	return "Disease has broken out in %s." % province.name
+
+
+static func empty_barns(state: GameState, province: Province) -> String:
+	## Hunger follows if the market cannot feed them.
+	province.store = 0.0
+	province.store_own = 0.0
+	province.state_grain = 0.0
+	return "The barns and the granary of %s are empty." % province.name
+
+
+static func drought(state: GameState, province: Province) -> String:
+	var region: String = state.areas[province.area].region
+	WaterMechanic.make_dry(state, region)
+	return "The rains fail in %s for a year." % state.regions[region].name
+
+
+static func revolt(state: GameState, province: Province, kind: String, at_once: bool) -> String:
+	if province.owner == "":
+		return "Choose a province that belongs to a nation."
+	if state.revolts.has(province.id):
+		return "There is already a revolt in %s." % province.name
+	if kind == "slave" and not province.pops.any(func(pop: Pop) -> bool: return SlaveryMechanic.is_owned(state, pop)):
+		return "Nobody is enslaved in %s." % province.name
+	var country: Country = state.countries[province.owner]
+	if kind == "restoration" and country.old_order.is_empty():
+		return "No revolt has won in %s, so there is no old order to restore." % country.name
+	var classes := []
+	if kind == "estate":   ## The largest one here rises.
+		var people := {}
+		for pop in province.pops:
+			if country.estates.has(pop.pop_class):
+				people[pop.pop_class] = people.get(pop.pop_class, 0.0) + pop.size
+		if people.is_empty():
+			return "No estate lives in %s." % province.name
+		classes = [FaithMechanic.largest(people)]
+	set_anger(province, ANGRY)
+	var began := RevoltMechanic.begin(state, province, kind, {}, classes) if at_once else RevoltMechanic.gather(state, province, kind, {}, classes)
+	return "%s in %s %s." % [RevoltMechanic.kind_name(state, began), province.name, "has begun" if at_once else "is being prepared"]
+
+
+static func events(state: GameState) -> Array:
+	## Those that need no facts from another rule.
+	return state.events.events.keys().filter(func(id: String) -> bool: return not state.events.events[id].get("urgent", false))
+
+
+static func event(state: GameState, country: Country, province: Province, id: String) -> String:
+	if not country.event.is_empty():
+		return "%s must first answer the choice it already has." % country.name
+	var scopes := EventMechanic._scopes(state, country, id, StandingMechanic.shares(state, country))
+	if scopes.is_empty():
+		return "There is nobody in %s that this event could be about." % country.name
+	var here := scopes.filter(func(scope: Dictionary) -> bool: return scope.culture == province.largest_culture())
+	EventMechanic._begin(state, country, scopes[0] if here.is_empty() else here[0])
+	return "The event has come to %s." % country.name
+
+
+# --- War ---
+
+static func raise_units(state: GameState, country: Country, province: Province, type: String, count: int) -> String:
+	## New people, so nobody leaves their work.
+	var ship: bool = state.unit_types[type].category == "ships"
+	if ship and Seas.port(state, province.id) == "":
+		return "%s has no coast." % province.name
+	if not MarchingMechanic.may_enter(state, country.id, province.id):
+		return "%s may not enter %s. Choose its own land, land without a state or that of an enemy." % [country.name, province.name]
+	var like: Pop = null
+	for home: Province in [province] + country.provinces:
+		for pop in home.pops:
+			if state.classes[pop.pop_class].can_serve and pop.revolt == 0 and (like == null or pop.size > like.size):
+				like = pop
+		if like != null:
+			break
+	if like == null:
+		return "Nobody in %s can serve." % country.name
+	var men := float(ArmyMechanic.men_in(state, type))
+	for i in count:
+		var pop := state.add_pop(like.culture, like.genes, like.pop_class, province.id, 0.0)
+		like.size += men
+		like.split_off(men, pop)
+		var unit := ArmyMechanic.take_into_service(state, country, pop, type)
+		unit.mustering = 0
+		if ship:
+			NavyMechanic.launch(state, unit)
+	return "%s has %d more: %s, in %s." % [country.name, count, state.unit_types[type].name, province.name]
+
+
+static func refit(state: GameState, country: Country) -> String:
+	var units := state.units_of(country.id)
+	for unit in units:
+		unit.pop.size = maxf(unit.pop.size, ArmyMechanic.men_in(state, unit.type))
+		for what: String in ["morale", "hull", "supply", "paid", "gunpowder", "weapons", "fires"]:
+			unit.set(what, 1.0)
+	return "Units of %s at full strength: %d." % [country.name, units.size()]
+
+
+static func war(state: GameState, country: Country, other: Country) -> String:
+	## A war for a payment, whatever truce or agreement stands between them.
+	if country == other:
+		return "Choose another nation as the second one."
+	if WarMechanic.at_war(state, country.id, other.id):
+		return "%s and %s are already at war." % [country.name, other.name]
+	if WarMechanic.together(state, country.id, other.id):
+		return "%s and %s are fighting on the same side." % [country.name, other.name]
+	state.truces.erase(WarMechanic.pair(country.id, other.id))
+	WarMechanic.begin(state, country.id, other.id, "payment", "")
+	return "%s has declared war on %s." % [country.name, other.name]
+
+
+static func peace(state: GameState, country: Country) -> String:
+	## Ends all its wars. Nothing changes hands, and no truces are left.
+	var ended := 0
+	for war: Dictionary in WarMechanic.wars_of(state, country.id):
+		PeaceMechanic.end(state, war, PeaceMechanic.even())
+		for a: String in war.attackers:
+			for b: String in war.defenders:
+				state.truces.erase(WarMechanic.pair(a, b))
+		ended += 1
+	return "Wars of %s that have ended: %d." % [country.name, ended]
+
+
+static func opinion(state: GameState, country: Country, other: Country, points: float) -> String:
+	## What the second nation thinks of the first.
+	if country == other:
+		return "Choose another nation as the second one."
+	DiplomacyMechanic.remember(state, other.id, country.id, "Dev tools", points)
+	return "%s now has an opinion of %d of %s." % [other.name, roundi(DiplomacyMechanic.standing(state, other.id, country.id)), country.name]
+
+
+# --- A report ---
+
+static func report(state: GameState, country: Country) -> String:
+	## The figures of a nation as plain text, to paste into a message.
+	var lines: Array[String] = ["%s, %s" % [country.name, state.calendar.text()], "Dev tools used in this game: %s" % ("yes" if state.dev_tools_used else "no")]
+	var people := 0.0
+	var by_class := {}
+	var by_people := {}
+	var living := {}
+	var anger := 0.0
+	for province in country.provinces:
+		for pop in province.pops:
+			people += pop.size
+			anger += pop.militancy * pop.size
+			by_class[pop.pop_class] = by_class.get(pop.pop_class, 0.0) + pop.size
+			living[pop.pop_class] = living.get(pop.pop_class, 0.0) + LivingScale.of_pop(state, pop) * pop.size
+			by_people[pop.culture] = by_people.get(pop.culture, 0.0) + pop.size
+	lines.append("People: %d in %d provinces. Average militancy: %.1f. Literacy: %d%%" % [roundi(people), country.provinces.size(), anger / maxf(people, 1.0), roundi(maxf(country.literacy, 0.0) * 100.0)])
+	lines.append("Treasury: %d coins. Debts: %d" % [roundi(country.treasury), roundi(DebtMechanic.owed(country))])
+	lines.append("\nBudget this month")
+	for entry: String in country.budget:
+		lines.append("  %s: %+d" % [entry, roundi(country.budget[entry])])
+	lines.append("\nClasses (people, living standard)")
+	for pop_class: String in by_class:
+		lines.append("  %s: %d, %.1f" % [state.classes[pop_class].name, roundi(by_class[pop_class]), living[pop_class] / maxf(by_class[pop_class], 1.0)])
+	lines.append("\nPeoples")
+	for culture: String in by_people:
+		lines.append("  %s: %d" % [state.cultures[culture].name, roundi(by_people[culture])])
+	var market := state.home_market(country)
+	lines.append("\nHome market (price, base price, stock, made, wanted)")
+	for good: String in market.prices:
+		lines.append("  %s: %.2f, %.2f, %d, %d, %d" % [state.goods[good].name, market.prices[good], state.goods[good].base_price, roundi(market.stock[good]), roundi(market.made.get(good, 0.0)), roundi(market.demand.get(good, 0.0))])
+	var units := {}
+	for unit in state.units_of(country.id):
+		units[unit.type] = units.get(unit.type, 0) + 1
+	lines.append("\nUnits")
+	for type: String in units:
+		lines.append("  %s: %d" % [state.unit_types[type].name, units[type]])
+	lines.append("\nTechs: %s" % ", ".join(country.techs.keys().map(func(tech: String) -> String: return ResearchMechanic.about(state, tech).name)))
+	lines.append("Institutions: %s" % ", ".join(country.embraced.keys().map(func(id: String) -> String: return InstitutionMechanic.about(state, id).name)))
+	lines.append("Wars: %s" % ", ".join(WarMechanic.wars_of(state, country.id).map(func(fight: Dictionary) -> String: return "%s against %s" % [state.countries[fight.attacker].name, state.countries[fight.defender].name])))
+	return "\n".join(lines)
