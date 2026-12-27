@@ -1618,6 +1618,12 @@
 			"refused_angers": "number",
 			"refused_wakes": "number"
 		},
+		"living_scale": {
+			"farmers_list": "number",
+			"doubling": "number",
+			"least": "number",
+			"most": "number"
+		},
 		"expectations": {
 			"share_of_best": "number",
 			"plain_life": "number",

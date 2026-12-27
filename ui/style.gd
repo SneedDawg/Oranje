@@ -490,4 +490,5 @@ static func anger_color(value: float) -> Color:
 
 
 static func living_color(value: float) -> Color:
-	return BAD if value < 0.75 else (GOOD if value >= 1.0 else TEXT)
+	## value: points of LivingScale. Destitute is bad, middling and better is good.
+	return BAD if value < 5.0 else (GOOD if value >= 15.0 else TEXT)

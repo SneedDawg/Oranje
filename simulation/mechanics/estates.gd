@@ -221,7 +221,7 @@ static func causes(state: GameState, country: Country, id: String, taxes: Dictio
 
 	var level: float = living if living >= 0.0 else estate.living
 	var beyond := ExpectationMechanic.gap(level, estate.expected)
-	result["Living standard %.2f, expected %.2f" % [level, estate.expected]] = clampf(beyond * (rules.living_beyond if beyond > 0.0 else rules.living_short), rules.living_points[0], rules.living_points[1])
+	result["Living standard %.1f, expected %.1f" % [LivingScale.points(state, id, level), LivingScale.points(state, id, estate.expected)]] = clampf(beyond * (rules.living_beyond if beyond > 0.0 else rules.living_short), rules.living_points[0], rules.living_points[1])
 
 	var unfair := {}
 	var others := 0.0

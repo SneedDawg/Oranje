@@ -9,7 +9,7 @@ extends RefCounted
 ##   sums: births, deaths and moves so far this year
 ## All the lists under recent are equally long, and so are those under yearly.
 ## Series: people, soldiers, class/<id>, culture/<id>, living, living/<class> (countries only), food, militancy,
-## consciousness, height, idle/unemployed, idle/odd_jobs, idle/farmers, and the FLOWS.
+## consciousness, height (living and expected on the scale of LivingScale), idle/unemployed, idle/odd_jobs, idle/farmers, and the FLOWS.
 
 const MONTHS_KEPT := 121   ## Ten years, with the month before them to compare with.
 const FLOWS := ["born", "died", "came", "left"]   ## Counted over a month, or a year in the yearly lists.
@@ -51,7 +51,7 @@ static func run(state: GameState) -> void:
 
 static func open_page(state: GameState) -> void:
 	if state.records.is_empty():   ## A new game, or a save from before there were records.
-		state.records = {"last": 0, "recent": 0, "years": 0, "provinces": {}, "countries": {}}
+		state.records = {"last": 0, "recent": 0, "years": 0, "provinces": {}, "countries": {}, "living_scale": true}
 	state.records.last = state.calendar.year * 12 + state.calendar.month - 1
 	state.records.recent = mini(state.records.recent + 1, MONTHS_KEPT)
 	if state.calendar.month == 1:
@@ -119,15 +119,16 @@ static func _describe(state: GameState, pops: Array[Pop], living_by_class: bool)
 	var living := {}
 	for pop in pops:
 		values.people += pop.size
-		values.living += pop.living_standard * pop.size
-		values.expected += pop.expected * pop.size
+		var points := LivingScale.of_pop(state, pop)
+		values.living += points * pop.size
+		values.expected += LivingScale.expected_by(state, pop) * pop.size
 		values.food += pop.food * pop.size
 		values.militancy += pop.militancy * pop.size
 		values.consciousness += pop.consciousness * pop.size
 		values.height += BodyMechanic.height(state, pop) * pop.size
 		for series: String in ["class/" + pop.pop_class, "culture/" + pop.culture]:
 			values[series] = values.get(series, 0.0) + pop.size
-		living[pop.pop_class] = living.get(pop.pop_class, 0.0) + pop.living_standard * pop.size
+		living[pop.pop_class] = living.get(pop.pop_class, 0.0) + points * pop.size
 	for series: String in ["living", "expected", "food", "militancy", "consciousness", "height"]:
 		values[series] /= maxf(values.people, 1.0)
 	if living_by_class:

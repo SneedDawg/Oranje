@@ -634,13 +634,13 @@ func _show_classes(province: Province) -> void:
 		for pop in province.pops:
 			if pop.pop_class == pop_class:
 				people += pop.size
-				living += pop.living_standard * pop.size
+				living += LivingScale.of_pop(state, pop) * pop.size
 				food += pop.food * pop.size
 		if people <= 0.0:
 			continue
 		_classes.add_child(Style.label(state.classes[pop_class].name))
 		_classes.add_child(Style.label(Style.number(people)))
-		_classes.add_child(Style.label("%.2f" % (living / people), Style.living_color(living / people)))
+		_classes.add_child(Style.label(LivingScale.text(state, living / people), Style.living_color(living / people)))
 		_classes.add_child(Style.label("%d%%" % roundi(100.0 * food / people), Style.BAD if food / people < 0.9 else Style.TEXT))
 
 
@@ -766,8 +766,8 @@ func _show_pops(province: Province) -> void:
 		item.set_text(1, state.classes[pop.pop_class].name)
 		item.set_text(2, PopText.job(state, pop))
 		item.set_text(3, str(roundi(pop.size)))
-		item.set_text(4, "%.2f" % pop.living_standard)
-		item.set_custom_color(4, Style.living_color(pop.living_standard))
+		item.set_text(4, "%d" % roundi(LivingScale.of_pop(state, pop)))
+		item.set_custom_color(4, Style.living_color(LivingScale.of_pop(state, pop)))
 		if province.owner != "":
 			item.set_text(5, "%.1f" % pop.militancy)
 			item.set_custom_color(5, Style.anger_color(pop.militancy))

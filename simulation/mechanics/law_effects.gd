@@ -187,9 +187,9 @@ static func _base(state: GameState, effect: String) -> Array:
 		"control_reach":
 			return [state.public_works.control.fades_over_days, " days of travel"]
 		"change_class":
-			return [state.rules.class_change.chance_yearly * 100.0, "% a year for each step in living standard"]
+			return [state.rules.class_change.chance_yearly * 100.0, "% a year if they could live twice as well"]
 		"move":
-			return [state.rules.migration.chance_yearly * 100.0, "% a year for each step in living standard"]
+			return [state.rules.migration.chance_yearly * 100.0, "% a year if they could live twice as well"]
 		"fees_artisans":
 			return [state.clerisy_rules.pay.fees.artisans * 100.0, "% of what they earn beyond bread"]
 	return [100.0, ""]
