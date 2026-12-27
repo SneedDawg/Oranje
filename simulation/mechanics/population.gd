@@ -25,9 +25,17 @@ static func live_and_die(state: GameState, first := 0, last := 1 << 30) -> void:
 static func birth_rate(state: GameState, pop: Pop) -> float:
 	## Share of the pop born this month.
 	var rules: Dictionary = state.rules.births_and_deaths
-	var yearly: float = rules.births_yearly + _from_comfort(state, pop) + _from_expectations(state, pop) + FoodMechanic.births_change(state, state.provinces[pop.province])
+	var yearly: float = rules.births_yearly * _left_by_reading(state, pop) - rules.births_lost_to_wealth * maxf(0.0, LivingScale.of_pop(state, pop) - rules.births_wealth_from) \
+		+ _from_comfort(state, pop) + _from_expectations(state, pop) + FoodMechanic.births_change(state, state.provinces[pop.province])
 	return state.classes[pop.pop_class].get("births", 1.0) * yearly * FoodMechanic.births_left(state, pop) * HouseholdMechanic.change(state, pop, "births") / 12.0 \
 		+ weddings(state, pop) / 12.0
+
+
+static func _left_by_reading(state: GameState, pop: Pop) -> float:
+	## Share of the usual births left as a nation learns to read.
+	var owner: String = state.provinces[pop.province].owner
+	var rules: Dictionary = state.rules.births_and_deaths
+	return 1.0 if owner == "" else 1.0 - rules.births_lost_to_reading * maxf(0.0, state.countries[owner].literacy - rules.births_reading_from)
 
 
 static func weddings(state: GameState, pop: Pop) -> float:

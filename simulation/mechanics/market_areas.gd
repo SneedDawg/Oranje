@@ -44,7 +44,7 @@ static func start_month(state: GameState) -> void:
 			state.markets.erase(id)
 	for market: Market in state.markets.values():
 		update_size(state, market)
-		market.start_month()
+		OrdersMechanic.start_month(state, market)
 
 
 static func run(state: GameState) -> void:

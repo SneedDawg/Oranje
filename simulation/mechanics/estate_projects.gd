@@ -309,6 +309,8 @@ static func _begin(state: GameState, country: Country, id: String) -> void:
 	var province: Province = state.provinces[project.province]
 	var cost: float = project.cost
 	estate.purse -= cost
+	if not project.type in ["trade", "road", "bread"]:   ## Those pass through the treasury, or go to the hungry.
+		_host(state, country, project).building_money += cost
 	match project.type:
 		"trade":
 			country.note_money("Gifts from estates", cost)

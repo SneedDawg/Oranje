@@ -45,7 +45,7 @@
   "privilege_weight": 1.2,
   "satisfaction_drift": 0.08,
   "dues": 0.03,
-  "purse_upkeep": 0.02,
+  "purse_upkeep": 0.005,
   "starting_purse_months": 12,
   "granted": 12,
   "refused": -15,

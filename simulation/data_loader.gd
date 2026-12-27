@@ -135,6 +135,7 @@ func new_game() -> GameState:
 			market.stock[good] = state.goods[good].start_stock * market.size
 		market.start_month()
 	SlaveryMechanic.run(state)   ## Gives everyone enslaved at the start an owner.
+	_thin_out(state)
 	_fill_granaries_from_last_harvest(state)
 	ControlMechanic.settle(state)
 	StandingMechanic.find_headmen(state)
@@ -152,6 +153,20 @@ func new_game() -> GameState:
 	HouseholdMechanic.begin(state)
 	ResearchMechanic.begin(state)
 	return state
+
+
+func _thin_out(state: GameState) -> void:
+	## The provinces hold whole hundreds, which is too many for the rarest classes. The rest of them begin as farmers.
+	for province: Province in state.provinces.values():
+		if province.owner == "":
+			continue
+		for pop: Pop in province.pops.duplicate():
+			var stay: float = state.rules.start.classes_kept.get(pop.pop_class, 1.0)
+			if stay >= 1.0 or pop.governs or not SlaveryMechanic.people_of(state, pop).is_empty():
+				continue
+			var part := Portions.take(state, pop, pop.size * (1.0 - stay))
+			ExpectationMechanic.change_class(state, part, "farmers")
+			part.job = ""
 
 
 func _add_country(state: GameState, id: String, entry: Dictionary) -> void:
