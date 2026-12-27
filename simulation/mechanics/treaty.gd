@@ -7,7 +7,7 @@ extends RefCounted
 static func sign_treaty(state: GameState, province: Province, people: Dictionary) -> void:
 	var land := {}
 	for job: String in province.slots:
-		if state.jobs[job].building == "land" and not state.jobs[job].get("field", false):
+		if state.jobs[job].building in ["land", "mine"] and not state.jobs[job].get("field", false):
 			land[job] = roundf(WorkMechanic.places(state, province, job) * state.claims_rules.treaty.land_kept)
 	land[WorkMechanic.FIELDS] = 0.0   ## Of the fields they keep whatever share they own.
 	province.treaty = {"people": people, "land": land, "signed": PoliticsMechanic.months(state)}

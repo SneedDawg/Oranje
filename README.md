@@ -286,7 +286,7 @@ The Buildings page of a province builds them and lists every other building of t
 - **Cold:** in a place like Port Merrow, people without any fuel have 5 points more yearly deaths. Farther north it rises to 10. Cold also brings more disease. The numbers are under `cold`.
 - **Making it:** fuel works turn timber or coal into fuel, and peat bogs give it directly. Workers go where the pay is best, so the trade moves from timber to coal by itself as wood gets dear. Salt, sugar and rum works burn fuel too. Iron works burn timber until coke smelting is known.
 - **Woods and bogs:** timber cut or gathered beyond what grows back turns woods into scrub. Cutting peat drains the marsh, and the places shrink once less than 10% of it is left.
-- **Coal** lies in the provinces under `coal_fields`, large in the Skatic Uplands and the Dry Coast hills, small elsewhere. Pit places stop at that number. Deep shafts, from the steam pump, add four times as many. Their pumps burn some of the coal they dig.
+- **Coal** lies in the provinces listed under `coal_mine` in `deposits.json`, large in the Skatic Uplands, smaller elsewhere. See "Mines, metals and fisheries".
 - **Techs:** closed stoves lower the need by 20%, coke smelting makes bar iron with coal, the railway is the fourth level of road, and steamships are faster.
 - The numbers are in `fuel.json`, and the rules in `simulation/mechanics/heating.gd`.
 
@@ -327,13 +327,25 @@ The rules beyond ordinary goods and works are in `simulation/mechanics/steel.gd`
 The numbers are in `mint.json`, and the rule is `simulation/mechanics/mint.gd`.
 
 - A nation can build one **mint**, in its capital (Buildings page). If the capital falls, the mint is lost, and the conqueror does not get it.
-- The state takes a **fifth** of the silver and gold its mines dig. It comes out of the rent of the landowners, and out of the miners' pay only where the rent is less than a fifth.
+- The state takes a **fifth** of the silver and gold its mines dig, in place of the royalty. Miners there keep 70%, the owners of the mine get 10%.
 - Gold is always coined, 140 coins each. For silver the player chooses: **coin it** (9 coins each) or **sell it raw** at the price of the market.
 - **Dear money:** silver coined in a month may reach 2% of what the people earn. Each point above that raises the costs of the state by 3%, shown as one line of the budget.
 - **Gold** is known in six provinces without a state, and hidden in six more. Once a nation holds one of those, its people find the gold sooner or later (`strikes`). Nobody can build more places in a gold mine.
 - **Goldsmiths** make jewelry from gold or silver and need no building. Gentry and merchants buy it, it is the favourite comfort of the Denkari and Illacan, and native people take it as gifts and as the price of land. Native nations take 20 as a gift, which raises standing by 15.
 - Computer nations build a mint once they dig 20 silver a month or any gold, and use their silver whichever way brings more.
 
+
+### Mines, metals and fisheries
+
+Code: `simulation/mechanics/mines.gd`, `fishing.gd`. Numbers: `data/deposits.json`, `data/fishing.json`.
+
+- **Mines** (and whaling stations, salt pans, saltpetre pits) belong to whoever paid for them, like works. Owners get 10% of what is dug. A **royalty** of 10% goes to the owners of the land, or to the state where the Mining law says so. Whaling and land under Traditional uses pay none.
+- Each deposit has a **size**. Nothing stops a mine from growing past it, but every 100 places cost more: 1,400 x (1 + 2/3 x places / size) squared. Steam pumps, blasting powder and dynamite make places cheaper. Mines never run dry.
+- Below the surface a nation needs **Shaft mining**. A few deposits can also take **deep shafts**: one large payment that raises the size, to 15,000 people in Arillayoc. Deep iron, coal, copper and minor metals also wait for the steam pump.
+- **Copper** goes into bronze, stills, cannon, hulls and wire. **Minor metals** are tin, lead, zinc and quicksilver: gunsmiths, foundries, silver mines, canneries, steelworks and later all machines use a little. A shortage of either only slows these trades (`extras` and `without` in `jobs.json`).
+- **Tools and arms:** nations without Ironworking make stone tools (0.8 a month), Vesh makes bronze ones (1.4) and bronze arms with 70% of the strength of pike and matchlock. Iron gives 2.0. Anyone can buy iron tools and muskets.
+- **Subsistence fishing** is work for farmers on a coast. They eat most of the catch, pay no rent, and take it up when it pays better than their land, when the fields are full, when they are hungry, or because their people live by the sea. Where fish is dear they sell more of it.
+- A **fishery** is a works at a harbour. Its owners get a share, and the harbour works limit its places. The catch is sold fresh, smoked (fuel), salted (salt), both, or canned, whichever pays best. Fishing ships (300 places) and steam trawlers (500 places) are its better methods.
 ### Trade
 
 - Merchants carry goods between market centers wherever the price there, less freight, dues and tariff, beats the price here. The most profitable cargoes go first.
@@ -610,7 +622,7 @@ The decision to end a custom is in the State tab. It costs 0.4 coins for each fr
 - **A new home:** a charter can name an area where they do not live yet. Some of them are invited there at once, and they have ten years to settle it.
 - **Breaking a charter** costs far more than refusing it. Lowering their standing below Tolerated breaks it too. Losing all of that area to another nation ends it and angers them.
 - **Sending a people to a province** (Laws, Peoples): invite them with a grant of 4 coins each, and those who expect a better life go. An Outlawed or Disfavoured people can be moved by force. That is quicker and cheaper, but 5% die, and the whole people remembers it for 15 years. You can send three peoples at once.
-- **Fish:** fisheries stand on every coast. A few coasts are rich in fish.
+- **Fish:** people fish for themselves on every coast, and fisheries stand where there is a harbour. A few coasts are rich in fish.
 
 The rules are in `standing.gd`, `charters.gd` and `resettling.gd`, the numbers in `standing.json` and under `peoples` in `laws.json`.
 

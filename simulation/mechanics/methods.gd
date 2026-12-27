@@ -19,8 +19,11 @@ static func about(state: GameState, method: String) -> Dictionary:
 	return state.method_rules.methods[method]
 
 
-static func name_of(state: GameState, method: String) -> String:
-	return "By hand" if method == HAND else about(state, method).name
+static func name_of(state: GameState, method: String, site := "") -> String:
+	## Fishing ships are the manufactory of a fishery.
+	if method == HAND:
+		return "By hand"
+	return state.method_rules.trades.get(site, {}).get("names", {}).get(method, about(state, method).name)
 
 
 # --- What a trade uses ---
@@ -43,11 +46,13 @@ static func method_of(state: GameState, province: Province, site: String) -> Str
 static func method_now(state: GameState, province: Province, site: String) -> String:
 	## Machines without power stand still, and people work around them as in a manufactory.
 	var method := method_of(state, province, site)
-	return "manufactory" if method == "machines" and first_method(state, site) != method and power(state, province) == "" else method
+	return "manufactory" if method == "machines" and first_method(state, site) != method and power(state, province, site) == "" else method
 
 
-static func power(state: GameState, province: Province) -> String:
-	## What can drive machines here: "mills", "fuel" or nothing.
+static func power(state: GameState, province: Province, site: String) -> String:
+	## What can drive machines here: "mills", "fuel" or nothing. A ship carries its own engine.
+	if state.method_rules.trades.get(site, {}).has("power"):
+		return state.method_rules.trades[site].power
 	if province.mill_gain > 0.0:
 		return "mills"
 	return "fuel" if province.owner != "" and ResearchMechanic.opened(state, state.countries[province.owner], rules(state).power) else ""
@@ -76,6 +81,8 @@ static func output(state: GameState, province: Province, job: String) -> float:
 
 static func size_gain(state: GameState, province: Province, site: String, levels := -1) -> float:
 	## What the size of a works does to what each worker makes and uses. levels: as many as it has if left out.
+	if MineMechanic.is_mine(state, site):
+		return 1.0
 	var gain: Dictionary = state.method_rules.levels
 	return 1.0 + clampf(((province.slots.get(site, 0) if levels < 0 else levels) - 1) * gain.gain, 0.0, gain.most)
 
@@ -85,13 +92,13 @@ static func usual_share(state: GameState, method: String) -> float:
 	return state.method_rules.owners.by_hand if method == HAND else about(state, method).owner
 
 
-static func upkeep(state: GameState, province: Province, method: String) -> Dictionary:
+static func upkeep(state: GameState, province: Province, method: String, site: String) -> Dictionary:
 	## Goods one worker needs a month besides the material.
 	if method == HAND:
 		return {}
 	var entry := about(state, method)
 	var goods: Dictionary = entry.upkeep.duplicate()
-	if entry.has("fuel") and power(state, province) != "mills":
+	if entry.has("fuel") and power(state, province, site) != "mills":
 		var saves: bool = province.owner != "" and ResearchMechanic.opened(state, state.countries[province.owner], rules(state).electric)
 		goods[HeatingMechanic.GOOD] = entry.fuel * (rules(state).electric_fuel if saves else 1.0)
 	return goods
@@ -109,7 +116,7 @@ static func worker_gets(state: GameState, province: Province, job: String, pay: 
 	var method := method_now(state, province, site)
 	if method == HAND:
 		return made * (1.0 - usual_share(state, HAND))
-	return maxf(0.0, made - state.market_at(province).cost_of(upkeep(state, province, method)) * province.trades.get(site, {}).get("supplied", 1.0)) * (1.0 - owner_share(state, province, site))
+	return maxf(0.0, made - state.market_at(province).cost_of(upkeep(state, province, method, site)) * province.trades.get(site, {}).get("supplied", 1.0)) * (1.0 - owner_share(state, province, site))
 
 
 static func take_upkeep(state: GameState, market: Market) -> void:
@@ -125,11 +132,12 @@ static func take_upkeep(state: GameState, market: Market) -> void:
 			trade.earned = 0.0
 			trade.costs = 0.0
 			var people: float = minf(workers.get(site, 0.0), WorkMechanic.places(state, province, site))
-			var goods := upkeep(state, province, method_now(state, province, site))
+			var goods := upkeep(state, province, method_now(state, province, site), site)
 			if people > 0.0:
-				needs.append({"province": province, "trade": trade, "people": people, "goods": goods})
+				needs.append({"province": province, "site": site, "trade": trade, "people": people, "goods": goods})
 				for good: String in goods:
 					wanted[good] = wanted.get(good, 0.0) + goods[good] * people
+	_oil_machines(state, market, needs)
 	var had := {}
 	for good: String in wanted:
 		had[good] = market.take(good, wanted[good]) / maxf(wanted[good], 0.001)
@@ -139,6 +147,23 @@ static func take_upkeep(state: GameState, market: Market) -> void:
 			need.trade.supplied = minf(need.trade.supplied, had[good])
 			need.trade.costs += need.goods[good] * need.people * had[good] * market.prices[good]
 		market.note_buyer(need.province.owner, need.trade.costs)
+
+
+static func _oil_machines(state: GameState, market: Market, needs: Array[Dictionary]) -> void:
+	## Bearings, solder and wire: machines take a little of other goods, and nothing stops where there are none.
+	var wanted := {}
+	for need in needs:
+		var method := method_now(state, need.province, need.site)
+		var entry: Dictionary = {} if method == HAND else about(state, method)
+		if state.calendar.year < entry.get("extras_from", 100000):
+			continue
+		for good: String in entry.extras:
+			wanted[good] = wanted.get(good, 0.0) + entry.extras[good] * need.people
+		if ResearchMechanic.opened(state, state.countries[need.province.owner], rules(state).electric):
+			for good: String in entry.electric_extras:
+				wanted[good] = wanted.get(good, 0.0) + entry.electric_extras[good] * need.people
+	for good: String in wanted:
+		market.take(good, wanted[good])
 
 
 static func owners_take(state: GameState, province: Province, job: String, money: float, share_of_site: float) -> float:
@@ -239,14 +264,14 @@ static func problem(state: GameState, country: Country, province: Province, site
 	if RebellionMechanic.is_held(state, province.id):
 		return "Rebels hold %s." % province.name
 	if entry.has("needs") and not country.embraced.has(entry.needs):
-		return "%s: embrace the institution %s first." % [entry.name, InstitutionMechanic.about(state, entry.needs).name.to_lower()]
+		return "%s: embrace the institution %s first." % [name_of(state, method, site), InstitutionMechanic.about(state, entry.needs).name.to_lower()]
 	if method == "machines":
 		if not ResearchMechanic.opened(state, country, state.method_rules.trades[site].machines):
-			return "%s: learn %s first." % [entry.name, tech_for(state, state.method_rules.trades[site].machines)]
-		if power(state, province) == "":
-			return "%s: build Great mills here, or learn %s." % [entry.name, tech_for(state, rules(state).power)]
+			return "%s: learn %s first." % [name_of(state, method, site), tech_for(state, state.method_rules.trades[site].machines)]
+		if power(state, province, site) == "":
+			return "%s: build Great mills here, or learn %s." % [name_of(state, method, site), tech_for(state, rules(state).power)]
 	if province.slots.get(site, 0) * state.rules.pops.normal_size < entry.places:
-		return "%s: needs %d places." % [entry.name, int(entry.places)]
+		return "%s: needs %d places." % [name_of(state, method, site), int(entry.places)]
 	if payer != "state":
 		if state.jobs[site].get("state_only", false):
 			return "Only the state can pay for this."
@@ -268,7 +293,7 @@ static func problem_with_start(state: GameState, country: Country, province: Pro
 	var entry := about(state, method)
 	if entry.has("needs") and not country.embraced.has(entry.needs):
 		return "%s: embrace the institution %s first." % [building_name(state, site), InstitutionMechanic.about(state, entry.needs).name.to_lower()]
-	if method == "machines" and power(state, province) == "":
+	if method == "machines" and power(state, province, site) == "":
 		return "%s: build Great mills here, or learn %s." % [building_name(state, site), tech_for(state, rules(state).power)]
 	return ""
 
@@ -293,10 +318,13 @@ static func finish(state: GameState, province: Province, project: Dictionary) ->
 	trade.idle = 0
 	WorksOwnerMechanic.note_payment(state, province, project.job, project.payer, project.coins)
 	if project.payer == "state":
-		state.log_event(province.owner, "%s in %s now works with a better method: %s." % [building_name(state, project.job), province.name, String(about(state, project.method).name).to_lower()], "routine", province.id)
+		state.log_event(province.owner, "%s in %s now works with a better method: %s." % [building_name(state, project.job), province.name, name_of(state, project.method, project.job).to_lower()], "routine", province.id)
 
 
-static func building_name(state: GameState, site: String) -> String:
+static func building_name(state: GameState, site: String, province: Province = null) -> String:
+	## Some mines are called after what they dig.
+	if province != null and MineMechanic.is_mine(state, site):
+		return MineMechanic.name_of(state, province, site)
 	return state.jobs[site].get("building_name", state.jobs[site].name)
 
 
@@ -304,7 +332,7 @@ static func forecast(state: GameState, province: Province, site: String, method:
 	## What the people at work there now would make, use and earn in a month with a method, if material does not run short
 	## and prices stand still, or change by price_factor. made, used, worker (coins each), owner (coins), and extra: job -> material for how many more.
 	var result := {"made": 0.0, "used": 0.0, "worker": 0.0, "owner": 0.0, "paces": {}}
-	var goods := upkeep(state, province, method)
+	var goods := upkeep(state, province, method, site)
 	var costs := state.market_at(province).cost_of(goods)
 	var owner := usual_share(state, method)
 	var people := 0.0
@@ -410,6 +438,8 @@ static func open_jobs(state: GameState, province: Province, site: String) -> Arr
 static func material(state: GameState, job: String) -> String:
 	## What sets a job apart from the others in its building, such as "wool", or everything it uses if it is alone there.
 	var others := jobs_of(state, WorkMechanic.site(state, job))
+	if state.jobs[WorkMechanic.site(state, job)].get("harbour", false):   ## Fisheries differ by how they cure the catch.
+		return String(state.jobs[job].name).get_slice("(", 1).trim_suffix(")")
 	var words: Array[String] = []
 	for good: String in state.jobs[job].uses:
 		if others.size() < 2 or not others.all(func(other: String) -> bool: return state.jobs[other].uses.has(good)):
@@ -478,7 +508,7 @@ static func run(state: GameState) -> void:
 			var trade: Dictionary = province.trades[site]
 			var places: float = province.slots[site] * state.rules.pops.normal_size
 			trade.idle = trade.idle + 1 if workers.get(site, 0.0) < places * rules(state).empty_below else 0
-			if trade.idle >= rules(state).empty_months:
+			if trade.idle >= rules(state).empty_months and not MineMechanic.is_mine(state, site):   ## A shaft stays where it is.
 				_fall_back(state, province, site)
 
 

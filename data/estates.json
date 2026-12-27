@@ -137,6 +137,7 @@
   "fees_artisans": "Fees craftsmen pay the Clerisy",
   "works_output": "Goods made in workshops",
   "grain": "Grain a farmer grows",
+  "bar_iron": "Bar iron a worker makes",
   "outbreaks": "Deaths in an outbreak of disease",
   "deaths": "Deaths from age and illness",
   "ship_speed": "Speed of ships",
@@ -213,6 +214,7 @@
    "projects": [
     "short_fields",
     "mill",
+    "works",
     "manor",
     "crop",
     "farm"

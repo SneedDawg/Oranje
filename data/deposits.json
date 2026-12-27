@@ -1,0 +1,28 @@
+{
+  "_help": "Mines, salt pans, pits and whaling stations: what each deposit allows, and who earns from it. The rules are in simulation/mechanics/mines.gd. Whoever pays for places holds a stake, as in works (see owners in methods.json, where by_hand is the owners' share). Which provinces have a mine at all is in their slots in provinces.json.",
+  "rules_help": "royalty: share of the earnings that goes to whoever holds the right to the ground, by the mining law (laws.json). A nation with a mint takes its fifth of silver and gold instead (mint.json). dearer: how much more another 100 places cost as a mine fills. Its price is mine_cost in rules.json, times (1 + dearer x places / size) squared. cheaper: techs that take this much off the price of places. shaft_tech: without it nobody digs past the surface. pump: what a tech opens that deep iron, coal, copper and minor metals wait for, and pump_saves is what it takes off the price of deep shafts where they can be dug without. ruler_payback_months: a computer ruler pays for places that return their price this soon.",
+  "rules": {"royalty": 0.1, "dearer": 0.6667, "cheaper": {"powder_blasting": 0.15, "steam_pump": 0.3, "dynamite": 0.3}, "shaft_tech": "shaft_mining", "pump": "deep_shafts", "pump_saves": 0.5, "ruler_payback_months": 240},
+  "kinds_help": "In places of 100 people. surface: the most that can be dug without shaft_tech, if there is a limit. size: how many it takes before places get dear. deep: its size once deep shafts are sunk, which costs coins and days.",
+  "kinds": {
+    "mountain": {"name": "Mountain of silver", "surface": 5, "size": 20, "deep": 150, "coins": 50000, "days": 1825},
+    "great": {"name": "Great deposit", "surface": 5, "size": 20, "deep": 100, "coins": 35000, "days": 1460},
+    "deep": {"name": "Deep deposit", "surface": 3, "size": 10, "deep": 60, "coins": 20000, "days": 1095},
+    "good": {"name": "Good deposit", "surface": 2, "size": 6},
+    "small": {"name": "Small deposit", "surface": 1, "size": 2},
+    "open": {"name": "Open ground", "size": 8},
+    "shore": {"name": "Whaling coast", "size": 4}
+  },
+  "jobs_help": "usual: the kind of every deposit that is not listed. waits_for_pump: deep shafts need the pump. no_royalty: nobody holds a right to the ground. names: what a mine is called where it digs something of its own.",
+  "jobs": {
+    "silver_mine": {"usual": "small", "provinces": {"arillayoc": "mountain", "damiath": "deep", "sanara": "deep", "nimubad": "deep", "xochizin": "deep", "zamatan": "deep", "blackmere": "good", "xotipan": "good", "marovane": "good", "sumipur": "good", "bahanmun": "good", "zapepan": "good", "maxihuac": "good", "quematla": "good", "tzipan": "good", "quinamarca": "good", "dorvan": "good", "haremsa": "good"}},
+    "iron_mine": {"usual": "small", "waits_for_pump": true, "provinces": {"quicanahu": "great", "rashasari": "deep", "coapetepec": "deep", "paxitan": "deep", "blackmere": "good", "lindholm": "good", "val_remy": "good", "apunahu": "good", "sudevane": "good", "dador": "good", "vedor": "good", "maruri": "good", "carimarca": "good", "picasuyo": "good", "xotipan": "good", "marovane": "good", "tyath": "good", "idoansung": "good", "selanrak": "good", "eruandai": "good"}},
+    "coal_mine": {"usual": "small", "waits_for_pump": true, "provinces": {"heskul": "great", "chomiwin": "deep", "oskgar": "deep", "shanee": "deep", "highfell": "good", "nekapee": "good", "pataquon": "good", "oroesung": "good", "oskurak": "good", "oskmon": "good", "sudevane": "good", "selanrak": "good", "idoansung": "good", "apunahu": "good", "cholasett": "good", "uldarom": "good"}},
+    "copper_mine": {"usual": "small", "waits_for_pump": true, "provinces": {"tetla": "great", "pacalli": "deep", "maelanmon": "deep", "khaluryn": "deep", "sudevane": "good", "dador": "good", "sathevel": "good", "woolcliffe": "good", "tommerfjord": "good", "apunahu": "good", "quillanahu": "good", "ocomahuac": "good", "nekapee": "good", "coatihuac": "good", "ixmel": "good", "veltei": "good"}},
+    "minor_mine": {"usual": "small", "waits_for_pump": true, "provinces": {"tetotla": "deep", "rinwen": "deep", "obolaku": "deep", "highfell": "good", "lindholm": "good", "vedevel": "good", "nedevesh": "good", "cholasett": "good", "picasuyo": "good", "maelinath": "good", "chimel": "good", "mapan": "good", "malotlan": "good", "tzipetepec": "good", "belshalun": "good", "shanee": "good", "sarhol": "good", "oskgar": "good"},
+      "names": {"tetotla": "Tin mine", "obolaku": "Tin mine", "vedevel": "Tin mine", "nedevesh": "Tin mine", "mapan": "Tin mine", "oskgar": "Tin mine", "coapemel": "Tin mine", "tamorlei": "Tin mine", "barule": "Tin mine", "amasha": "Tin mine", "rinwen": "Tin mine", "picasuyo": "Quicksilver mine", "chimel": "Quicksilver mine", "malotlan": "Quicksilver mine", "tlahuac": "Quicksilver mine", "maelinath": "Zinc mine", "shanee": "Zinc mine", "kernar": "Zinc mine", "highfell": "Lead mine", "lindholm": "Lead mine", "cholasett": "Lead mine", "tzipetepec": "Lead mine", "belshalun": "Lead mine", "sarhol": "Lead mine", "coldcombe": "Lead mine", "grande_marais": "Lead mine", "mowaquon": "Lead mine", "iskganar": "Lead mine", "orithedor": "Lead mine", "quematla": "Lead mine"}},
+    "gold_mine": {"usual": "small", "provinces": {}},
+    "salt_pan": {"usual": "open", "provinces": {}},
+    "saltpetre_pit": {"usual": "open", "provinces": {}},
+    "whaling_station": {"usual": "shore", "no_royalty": true, "provinces": {}}
+  }
+}

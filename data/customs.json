@@ -5,7 +5,7 @@
     "lords_levies": {
       "name": "Lords' levies",
       "estate": "gentry",
-      "effects": {"fights": -0.25},
+      "effects": {"fights": -0.2},
       "about": "Each lord brings his own men to war, armed and drilled as he sees fit.",
       "ended": "{country} has ended the lords' levies. Its soldiers now train under one command."
     },

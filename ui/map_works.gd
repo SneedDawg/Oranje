@@ -51,7 +51,7 @@ func refresh() -> void:
 					"stopped": project.months > 0 and project.get("crew", 0.0) <= 0.0})
 			var held := RebellionMechanic.is_held(state, province.id)
 			for building in province.construction:
-				works.append({"kind": _kind_of_building(building), "project": building, "left": "days_left", "whole": _days_of(building), "stopped": held})
+				works.append({"kind": _kind_of_building(building), "project": building, "left": "days_left", "whole": _days_of(building, province), "stopped": held})
 			if not works.is_empty():
 				by_province[province] = works
 		var water := country.water_work
@@ -93,16 +93,18 @@ func _kind_of_building(building: Dictionary) -> String:
 		return "clearing"
 	if job.building == "state":
 		return "clearing"
-	return "digging" if job.building == "land" and job.makes not in SHORES else "build"
+	return "digging" if job.building in ["land", "mine"] and job.makes not in SHORES else "build"
 
 
-func _days_of(building: Dictionary) -> float:
+func _days_of(building: Dictionary, place: Province) -> float:
 	if building.job == "clearing":
 		return state.land_rules.works.estate_days
 	if building.has("farm"):
 		return building.farm
 	if building.job in EstateBuildingMechanic.KINDS:
 		return EstateBuildingMechanic.days(state, building.job)
+	if building.has("shafts"):
+		return MineMechanic.deposit(state, place, building.job).days
 	if building.has("method"):
 		return MethodMechanic.about(state, building.method).days
 	return BuildingMechanic.days(state, building.job)

@@ -327,13 +327,16 @@ static func build(state: GameState, country: Country, ruler: Dictionary) -> void
 		return
 	if ruler.works > 0.0 and MethodMechanic.rule(state, country, spare):
 		return
+	if MineMechanic.rule(state, country, spare):
+		return
 	var best_score := 0.0
 	var best_job := ""
 	var best_place: Province = null
 	var earned := average_income(country)
 	for job: String in state.jobs:
 		var entry: Dictionary = state.jobs[job]
-		if entry.building in ["none", "state"] or entry.has("shares") or ruler[entry.building] <= 0.0 or BuildingMechanic.cost(state, job, country) > spare:
+		var weight: float = ruler.get({"mine": "land"}.get(entry.building, entry.building), 0.0)
+		if entry.building in ["none", "state", "shore"] or entry.has("shares") or weight <= 0.0 or entry.building != "mine" and BuildingMechanic.cost(state, job, country) > spare:
 			continue
 		for province in country.provinces:
 			var market := state.market_at(province)
@@ -348,7 +351,9 @@ static func build(state: GameState, country: Country, ruler: Dictionary) -> void
 			var gain := PrudenceMechanic.gain(state, country, province, way, earned)
 			if gain < 1.0 + rules.pays_better_by:
 				continue
-			var score: float = gain * ruler[entry.building] * sqrt(province.population())
+			if entry.building == "mine" and WorksOwnerMechanic.pays_back(state, country, province, job, way) > state.deposit_rules.rules.ruler_payback_months:
+				continue
+			var score: float = gain * weight * sqrt(province.population())
 			if score > best_score:
 				best_score = score
 				best_job = job

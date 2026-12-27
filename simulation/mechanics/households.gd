@@ -38,7 +38,7 @@ static func draw(state: GameState, pop_class: String, job: String) -> float:
 	var draws: Dictionary = state.household_rules.draws
 	if job == "":
 		return draws.get(pop_class, 0.0)
-	return draws.land if state.jobs[job].building == "land" else draws.works
+	return draws.land if state.jobs[job].building in ["land", "mine", "shore"] else draws.works
 
 
 static func change(state: GameState, pop: Pop, what: String) -> float:
@@ -52,7 +52,7 @@ static func times(state: GameState, paid_work: float, what: String) -> float:
 
 static func hands(state: GameState, pop: Pop) -> float:
 	## Farm families work together already, so paid work adds nobody to the fields, forests and mines.
-	return 1.0 if pop.job != "" and state.jobs[pop.job].building == "land" else change(state, pop, "hands")
+	return 1.0 if pop.job != "" and state.jobs[pop.job].building in ["land", "mine", "shore"] else change(state, pop, "hands")
 
 
 # --- Custom ---

@@ -19,6 +19,17 @@ static func home_of(payer: String) -> String:
 	return payer.trim_prefix(ABROAD) if payer.begins_with(ABROAD) else ""
 
 
+static func has_owners(state: GameState, site: String) -> bool:
+	## Whether a building belongs to whoever paid for it, and not to the land.
+	return state.jobs[site].building in ["works", "mine"] and not state.jobs[site].has("shares")
+
+
+static func pays_for(state: GameState, payer: String, site: String) -> bool:
+	## What kinds of building this payer puts money into.
+	var kinds: Array = rules(state).pays_for.get(payer if home_of(payer) == "" else "merchants", ["works"])
+	return site in kinds or state.jobs[site].building in kinds
+
+
 static func name_of(state: GameState, payer: String) -> String:
 	if payer == STATE:
 		return "the state"
@@ -38,11 +49,15 @@ static func fill_in(state: GameState, province: Province) -> void:
 	if province.owner == "":
 		return
 	for site: String in province.slots:
-		if state.jobs[site].building != "works" or state.jobs[site].has("shares") or province.slots[site] <= 0 or province.trades.get(site, {}).has("usual"):
+		if not has_owners(state, site) or province.slots[site] <= 0 or province.trades.get(site, {}).has("usual"):
 			continue
 		var trade := trade_of(state, province, site)
 		trade.usual = trade.received
 		var level: int = province.slots[site]
+		if MineMechanic.is_mine(state, site):   ## They belonged to the land, so its owners share them.
+			for owner: String in province.owners:
+				note_payment(state, province, site, "farmers" if owner == "kept" else owner, province.owners[owner] * MineMechanic.worth_built(state, province, site))
+			continue
 		var likely := ["artisans", "merchants"] if level <= rules(state).small_level else ["merchants", "artisans"]
 		var payer := STATE
 		for pop_class: String in likely:
@@ -54,7 +69,7 @@ static func fill_in(state: GameState, province: Province) -> void:
 
 static func note_payment(state: GameState, province: Province, site: String, payer: String, coins: float) -> void:
 	## Until it shows what it earns, a works is worth what was paid for it.
-	if coins <= 0.0 or state.jobs[site].building != "works":
+	if coins <= 0.0 or not has_owners(state, site):
 		return
 	var trade := trade_of(state, province, site)
 	trade.owned[payer] = trade.owned.get(payer, 0.0) + coins
@@ -174,7 +189,7 @@ static func pays_back(state: GameState, country: Country, province: Province, si
 	var hundred: float = state.rules.pops.normal_size
 	var method := MethodMechanic.method_now(state, province, site)
 	var each := WorkMechanic.before_method(state, province, job, factor) * MethodMechanic.output(state, province, job) \
-		- state.market_at(province).cost_of(MethodMechanic.upkeep(state, province, method))
+		- state.market_at(province).cost_of(MethodMechanic.upkeep(state, province, method, site))
 	return BuildingMechanic.cost(state, site, country, province) / maxf(0.01, each * hundred * MethodMechanic.owner_share(state, province, site))
 
 
@@ -183,7 +198,7 @@ static func pays_back(state: GameState, country: Country, province: Province, si
 static func worth(state: GameState, country: Country, province: Province, site: String) -> float:
 	## The price of the whole trade: years of usual profit, but never less than a part of what it costs to build.
 	var trade: Dictionary = province.trades[site]
-	var built: float = BuildingMechanic.cost(state, site, country, province) * province.slots[site]
+	var built: float = MineMechanic.worth_built(state, province, site) if MineMechanic.is_mine(state, site) else BuildingMechanic.cost(state, site, country, province) * province.slots[site]
 	return maxf(trade.usual * rules(state).price_years * 12.0, built * rules(state).least_price)
 
 

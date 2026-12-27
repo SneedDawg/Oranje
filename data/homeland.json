@@ -9,6 +9,8 @@
     "indigo": {"price": 1.6, "normal": 60},
     "silver": {"price": 1.25, "normal": 400},
     "gold": {"price": 1.25, "normal": 20},
+    "copper": {"price": 1.1, "normal": 80},
+    "minor_metals": {"price": 1.1, "normal": 60},
     "lamp_oil": {"price": 1.3, "normal": 80},
     "furs": {"price": 1.6, "normal": 200}
   },

@@ -76,6 +76,7 @@ var household_law := "fathers"  ## Who holds the property of a family. See House
 var household_since := -100000   ## Month that law began. Long ago for the laws a nation starts with.
 var trade_law := "protected"   ## How far foreign markets reach into the nation. See MarketAreaMechanic.push.
 var works_law := "own"         ## Who may own works. See WorksOwnerMechanic.
+var mining_law := "land"       ## Who receives the royalty on what mines dig. See MineMechanic.
 var works_seized := -100000    ## Month it last took works without paying.
 var contracts: Array[Dictionary] = []   ## Goods the state has brought from a market: {good, from}. See TradeMechanic.
 var center_founded := -100000   ## Month it last founded a market center.

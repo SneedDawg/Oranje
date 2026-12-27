@@ -7,7 +7,5 @@
 	"woods_help": "grows_monthly: timber that grows back each month in a typical province full of trees. stands: timber standing there. What is cut or gathered beyond the growth thins the woods. peat: fuel in a typical province that is all marsh. Cutting it drains the marsh. peat_ends_below: places in the bogs shrink once less of the province than this is marsh.",
 	"woods": {"grows_monthly": 2500, "stands": 300000, "peat": 2000000, "peat_ends_below": 0.1},
 	"cold_help": "deaths_yearly: added for people with no fuel at all, in a month in which usual_need is burned. It grows with the need, up to worst_need times. outbreaks_yearly: added to the chance of disease in a province where everyone is that cold.",
-	"cold": {"deaths_yearly": 0.05, "usual_need": 0.23, "worst_need": 2.0, "outbreaks_yearly": 0.05},
-	"coal_help": "coal_fields: how many places of 100 people each province has room for near the surface. Deep shafts add more to every one that is built: see deep_coal_mine in jobs.json.",
-	"coal_fields": {"nekapee": 8, "chomiwin": 8, "keska": 8, "shanee": 8, "pataquon": 8, "oroesung": 8, "oskgar": 8, "oskurak": 8, "oskmon": 8, "highfell": 3, "sudevane": 3, "apunahu": 3, "selanrak": 3, "tamenath": 3, "idoansung": 3, "cholasett": 3, "jamira": 3, "belshalun": 3, "sarhol": 3, "veltei": 3, "baruri": 3, "barulati": 3, "nimubad": 3, "bahirud": 3, "ocomahuac": 3, "zamitl": 3}
+	"cold": {"deaths_yearly": 0.05, "usual_need": 0.23, "worst_need": 2.0, "outbreaks_yearly": 0.05}
 }

@@ -29,6 +29,8 @@ func new_game() -> GameState:
 	state.food_rules = _read("food.json")
 	state.fuel_rules = _read("fuel.json")
 	state.method_rules = _read("methods.json")
+	state.deposit_rules = _read("deposits.json")
+	state.fishing_rules = _read("fishing.json")
 	state.arrivals = _read("arrivals.json").get("waves", [])
 	state.docks_rules = _read("docks.json")
 	state.slave_trade = _read("slave_trade.json")
@@ -184,6 +186,7 @@ func _add_country(state: GameState, id: String, entry: Dictionary) -> void:
 	country.household_law = entry.household_law
 	country.trade_law = entry.trade_law
 	country.works_law = entry.works_law
+	country.mining_law = entry.mining_law
 	country.meeting_law = entry.meeting_law
 	country.faith_law = entry.faith_law
 	country.faith = state.faith_rules.states.get(id, {}).get("faith", "")
@@ -329,8 +332,8 @@ func _section(file: String, key: String) -> Dictionary:
 
 
 func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary, player: String) -> void:
-	if only_country == "":
-		for id: String in state.mint_rules.get("strikes", {}).get("places", {}):
+	for id: String in state.mint_rules.get("strikes", {}).get("places", {}):
+		if only_country == "":
 			_need(provinces, id, "mint.json", "strikes")
 	_need(countries, player, "countries.json", "player")
 	for country: String in countries:
@@ -430,13 +433,25 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 			_need(state.institution_rules.get("institutions", {}), entry.institution, "jobs.json", job)
 		if entry.has("shares"):
 			_need(state.jobs, entry.shares, "jobs.json", job)
-		if entry.has("deepens"):
-			_need(state.jobs, entry.deepens, "jobs.json", job)
+		if entry.building == "mine":
+			_need(state.deposit_rules.get("jobs", {}), job, "deposits.json", "jobs")
 		if entry.has("opened_by") and not state.research_rules.get("techs", {}).values().any(func(tech: Dictionary) -> bool: return entry.opened_by in tech.get("opens", [])):
 			problems.append("jobs.json: no tech in research.json opens \"%s\", which \"%s\" needs." % [entry.opened_by, job])
-		for good: String in entry.uses:
+		if entry.has("closed_by") and not state.research_rules.get("techs", {}).values().any(func(tech: Dictionary) -> bool: return entry.closed_by in tech.get("opens", [])):
+			problems.append("jobs.json: no tech in research.json opens \"%s\", which would end \"%s\"." % [entry.closed_by, job])
+		for good: String in entry.uses.merged(entry.get("extras", {})):
 			_need(state.goods, good, "jobs.json", job)
 	_check_methods(state)
+	for job: String in state.deposit_rules.get("jobs", {}):
+		var deposit: Dictionary = state.deposit_rules.jobs[job]
+		_need(state.jobs, job, "deposits.json", "jobs")
+		_need(state.deposit_rules.kinds, deposit.usual, "deposits.json", job)
+		for id: String in deposit.provinces:
+			_need(state.deposit_rules.kinds, deposit.provinces[id], "deposits.json", id)
+			if only_country == "":
+				_need(provinces, id, "deposits.json", job)
+	for tech: String in state.deposit_rules.rules.cheaper.keys() + [state.deposit_rules.rules.shaft_tech]:
+		_need(state.research_rules.get("techs", {}), tech, "deposits.json", "rules")
 	for pop_class: String in state.classes:
 		var entry: Dictionary = state.classes[pop_class]
 		for other: String in entry.can_become:
@@ -460,9 +475,6 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 			_need(state.goods, good, "public_works.json", road.name)
 	for pop_class: String in state.public_works.get("crews", {}).get("classes", []):
 		_need(state.classes, pop_class, "public_works.json", "crews")
-	if only_country == "":
-		for id: String in state.fuel_rules.get("coal_fields", {}):
-			_need(provinces, id, "fuel.json", "coal_fields")
 	for pop_class: String in state.fuel_rules.get("gather", {}).get("classes", []):
 		_need(state.classes, pop_class, "fuel.json", "gather")
 	var numbers := {}   ## number -> province
@@ -810,6 +822,8 @@ func _check_techs(state: GameState, countries: Dictionary) -> void:
 		var entry: Dictionary = state.pattern_rules.patterns[pattern]
 		if entry.has("tech"):
 			_need(techs, entry.tech, "patterns.json", pattern)
+		if entry.has("until"):
+			_need(techs, entry.until, "patterns.json", pattern)
 		for good: String in entry.needs:
 			_need(state.goods, good, "patterns.json", pattern)
 	for country: String in state.research_rules.get("literacy", {}).get("starts", {}):
