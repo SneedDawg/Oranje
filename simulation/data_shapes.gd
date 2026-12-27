@@ -84,7 +84,7 @@ const ENTRIES := {
 		"need?": "object", "supplies?": "object", "opens?": "texts", "changes?": "text", "starts_in?": "texts", "masters?": "object", "waits_for?": "text", "cost?": "number 0.1", "society?": "text", "useful_with?": "one_of coast|fort|foot"}},
 	"decisions.json": {"decisions": {"title": "text", "about": "object", "shown": "object", "needs": "object", "text": "any_text", "done": "any_text", "effects": "list",
 		"ruler?": "object", "again_after_years?": "number 0", "news?": "text"}},
-	"customs.json": {"customs": {"name": "text", "estate": "text", "effects": "object", "allows?": "one_of raids", "about": "text", "ended": "text"}},
+	"customs.json": {"customs": {"name": "text", "estate": "text", "effects": "object", "about": "text", "ended": "text"}},
 	"estates.json": {
 		"estates": {"name": "text", "color": "color", "about": "text", "bodies": "object", "policies": "object", "gifts": "object", "threats": "object",
 			"projects": "list", "privileges": "object", "lends?": "yes_no", "embargo?": "number"},

@@ -2142,21 +2142,6 @@
 			},
 			"poor_months": "number"
 		},
-		"raids": {
-			"coins": "number",
-			"captives": "number",
-			"most_share": "number",
-			"chance": "number",
-			"per_100_soldiers": "number",
-			"per_defence": "number",
-			"least_chance": "number",
-			"rest_years": "number",
-			"standing": "number",
-			"infamy": "number",
-			"militancy": "number",
-			"cause_years": "number",
-			"rulers_most_held": "number"
-		},
 		"score": {
 			"occupied": "number",
 			"aim_held": "number",

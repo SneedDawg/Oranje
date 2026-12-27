@@ -74,4 +74,4 @@ static func _held(country: Country, targets: Dictionary) -> float:
 static func text(state: GameState, custom: String) -> String:
 	## The custom in one paragraph, for the State tab and the encyclopedia.
 	var entry := about(state, custom)
-	return " ".join(PackedStringArray(["%s. %s" % [entry.name, entry.about]]) + effect_lines(state, custom) + PackedStringArray(["The %s want to keep it." % EstateMechanic.name_of(state, entry.estate)]))
+	return "%s. %s %s The %s want to keep it." % [entry.name, entry.about, " ".join(effect_lines(state, custom)), EstateMechanic.name_of(state, entry.estate)]

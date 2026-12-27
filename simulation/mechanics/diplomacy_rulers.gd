@@ -11,7 +11,6 @@ static func run(state: GameState, country: Country, yearly: bool) -> void:
 		_choose_rival(state, country)
 		_drop_partners(state, country)
 		_take_a_step(state, country)
-		RaidMechanic.rule(state, country)
 
 
 static func _go_home(state: GameState, country: Country, war: Dictionary) -> void:

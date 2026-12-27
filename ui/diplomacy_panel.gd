@@ -13,7 +13,6 @@ var country := ""
 var _good := ""      ## Chosen for a sole buyer deal.
 var _target := ""    ## Chosen for a joint embargo.
 var _land := ""      ## Chosen for a purchase or a threat.
-var _raided := ""    ## Chosen for a raid.
 
 
 static func reasons_text(parts: Dictionary) -> String:
@@ -168,7 +167,6 @@ func _show_other() -> void:
 	if other.provinces.any(func(place: Province) -> bool: return place.lost_by.has(state.player)):
 		add_child(_action("Give up your claim to land you lost to them. Standing +%d" % state.diplomacy_rules.standing.claim_dropped, "", Commands.give_up_claims.bind(state, state.player, country)))
 	_show_land(other)
-	_show_raids()
 
 
 func _show_pact(pact: Dictionary) -> void:
@@ -280,26 +278,6 @@ func _show_land(other: Country) -> void:
 	var coins := roundi(PeaceMechanic.half_year(state, country) * 2.0)
 	if coins > 0 and other.treasury >= coins:
 		_show_threat("Demand %s coins" % Style.number(coins), {"kind": "payment", "from": country, "halves": 2})
-
-
-func _show_raids() -> void:
-	## Only for nations whose customs allow raids, and neighbours they can reach.
-	if not RaidMechanic.may(state, state.countries[state.player]):
-		return
-	var places := RaidMechanic.targets(state, state.player, country)
-	if places.is_empty():
-		return
-	add_child(Style.label("Raids", Style.ACCENT))
-	var ids := places.map(func(place: Province) -> String: return place.id)
-	if not _raided in ids:
-		_raided = ids[0]
-	_picker(ids, places.map(func(place: Province) -> String: return place.name), _raided, func(id: String) -> void: _raided = id)
-	var target: Province = state.provinces[_raided]
-	var rules := RaidMechanic.rules(state)
-	var tip := "Chance of success: %d%%. Captives if it succeeds: about %d, sold to your gentry.\nStanding with them -%d, and they have a just cause for war for %d years." % [
-		roundi(RaidMechanic.chance(state, target) * 100.0), roundi(RaidMechanic.captives(state, state.player, target)), int(rules.standing), int(rules.cause_years)]
-	var problem := RaidMechanic.problem(state, state.player, target)
-	add_child(_action("Raid %s for captives. %d coins" % [target.name, int(rules.coins)], "%s\n%s" % [problem, tip] if problem != "" else "", Commands.raid.bind(state, state.player, _raided), tip))
 
 
 func _show_threat(text: String, demand: Dictionary) -> void:

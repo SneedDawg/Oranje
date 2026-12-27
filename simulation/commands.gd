@@ -1765,15 +1765,6 @@ static func threaten(state: GameState, country: String, other: String, demand: D
 	return ""
 
 
-static func raid(state: GameState, country: String, province_id: String) -> String:
-	## Sends riders over the border to take captives. See RaidMechanic.
-	var province: Province = state.provinces[province_id]
-	var problem := RaidMechanic.problem(state, country, province)
-	if problem == "":
-		RaidMechanic.start(state, country, province)
-	return problem
-
-
 static func buy_province(state: GameState, country: String, province_id: String) -> String:
 	var province: Province = state.provinces[province_id]
 	var problem := DiplomacyMechanic.sale_problem(state, country, province)

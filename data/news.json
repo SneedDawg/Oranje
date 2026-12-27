@@ -37,7 +37,6 @@
 		"call": {"name": "Calls to war", "title": "A call to war", "setting": "pause", "important": true, "color": "e07a5f"},
 		"diplomacy": {"name": "Treaties, offers and trust", "title": "Diplomacy", "setting": "list", "important": true, "color": "8fb4cf"},
 		"diplomacy_abroad": {"name": "Treaties between other nations", "title": "Diplomacy abroad", "setting": "list", "important": false, "color": "8fb4cf"},
-		"raid": {"name": "Raids across the border", "title": "A raid", "setting": "show", "important": true, "color": "e07a5f"},
 		"war_abroad": {"name": "Wars between other nations", "title": "War abroad", "setting": "list", "important": true, "color": "c79a86"},
 		"trouble": {"name": "Hunger, disease and flight", "title": "Trouble", "setting": "list", "important": true, "color": "d99a7c"},
 		"abroad": {"name": "Great events in other lands", "title": "News from abroad", "setting": "list", "important": true, "color": "8fb4cf"},

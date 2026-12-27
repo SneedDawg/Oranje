@@ -1,6 +1,6 @@
 {
   "_help": "Old customs: handicaps a country keeps from before the modern age, until a decision ends them. Name them under customs in countries.json. Any country can have any of them. They are ended by the decision end_custom in decisions.json. The rules are in simulation/mechanics/customs.gd.",
-  "customs_help": "estate: who likes the custom and is angry when it ends. effects: added to 1 wherever a rule asks Country.effect(), as with privileges in estates.json. Every effect needs a name under words. allows: something only nations with this custom can do, such as raids (raids in war.json). about: what the player reads.",
+  "customs_help": "estate: who likes the custom and is angry when it ends. effects: added to 1 wherever a rule asks Country.effect(), as with privileges in estates.json. Every effect needs a name under words. about: what the player reads.",
   "customs": {
     "lords_levies": {
       "name": "Lords' levies",
@@ -33,7 +33,6 @@
     "hired_regiments": {"name": "Hired regiments", "estate": "gentry", "effects": {"fights": 0.1}, "about": "Captains keep standing companies of paid professionals, trained the same way in every state that hires them.", "ended": "{country} has dismissed the hired regiments. Its soldiers are now raised at home."},
     "household_rule": {"name": "Household rule", "estate": "gentry", "effects": {"officials": -0.4}, "about": "The ruler's own household keeps the accounts, judges disputes and collects the rents, so few officials are needed.", "ended": "{country} has ended household rule. Paid officials now do the work."},
     "bound_tenants": {"name": "Bound tenants", "estate": "gentry", "effects": {"farmers_move": -0.5}, "about": "Tenants belong to the estate they were born on and need a pass to leave it.", "ended": "{country} has freed the bound tenants. Farmers may now leave the estates."},
-    "slave_raids": {"name": "Slave raids", "estate": "gentry", "effects": {}, "allows": "raids", "about": "Riders cross the border in peacetime and take captives, who are sold to the gentry. This gives the neighbours a just cause for war.", "ended": "{country} has ended the slave raids. Its riders no longer cross the border in peacetime."},
     "closed_roads": {"name": "Closed roads", "estate": "gentry", "effects": {"institutions": -0.9}, "about": "Strangers are turned back at the border, and nothing foreign is taught without leave.", "ended": "{country} has opened its roads. Its people may now learn from foreigners as they please."},
     "hereditary_trades": {
       "name": "Hereditary trades",

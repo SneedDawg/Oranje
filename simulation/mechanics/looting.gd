@@ -90,7 +90,7 @@ static func _strip(state: GameState, war: Dictionary, country: String, province:
 	WarRecordMechanic.note_dead(state, war, province, "looters", dead)
 	var slaves := 0.0
 	if conduct == "captives":
-		var sold := take_captives(state, captor, province, province.population() * rules(state).captives_taken * share)
+		var sold := _take_captives(state, captor, province, province.population() * rules(state).captives_taken * share)
 		slaves = sold.people
 		captor.note_money("Captives sold", sold.coins)
 		WarRecordMechanic.lose(state, province.owner, "slaves", slaves, war)
@@ -113,20 +113,20 @@ static func _strip(state: GameState, war: Dictionary, country: String, province:
 
 static func done(state: GameState, captor: Country, province: Province, conduct: String) -> String:
 	## What the order comes to in this province. Without anyone to take, or anywhere to send them, it is only looting.
-	if conduct != "captives" or not SlaveryMechanic.is_allowed(state, captor.id) or not province.pops.any(func(pop: Pop) -> bool: return can_take(state, captor, pop)):
+	if conduct != "captives" or not SlaveryMechanic.is_allowed(state, captor.id) or not province.pops.any(func(pop: Pop) -> bool: return _can_take(state, captor, pop)):
 		return "loot"
 	return "captives" if _buyer(state, captor) != null or _state_land(state, captor) != null else "loot"
 
 
-static func can_take(state: GameState, captor: Country, pop: Pop) -> bool:
+static func _can_take(state: GameState, captor: Country, pop: Pop) -> bool:
 	## Nobody enslaves their own people or kin.
 	return pop.pop_class != "gentry" and not pop.governs and pop.revolt == 0 and not CasteMechanic.is_first_or_kin(state, captor.id, pop.culture)
 
 
-static func take_captives(state: GameState, captor: Country, from: Province, people: float) -> Dictionary:
+static func _take_captives(state: GameState, captor: Country, from: Province, people: float) -> Dictionary:
 	## {people, coins}: how many were carried off, and what gentry paid for them.
 	var result := {"people": 0.0, "coins": 0.0}
-	var pops := from.pops.filter(func(pop: Pop) -> bool: return can_take(state, captor, pop))
+	var pops := from.pops.filter(func(pop: Pop) -> bool: return _can_take(state, captor, pop))
 	pops.sort_custom(func(a: Pop, b: Pop) -> bool: return a.size > b.size)
 	for pop: Pop in pops:
 		var group := minf(people - result.people, pop.size * 0.25)   ## Families from several villages, not one emptied.

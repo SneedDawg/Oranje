@@ -134,8 +134,6 @@ static func cause(state: GameState, country: String, other: String, aim: String,
 	## What makes a war just in the eyes of the attacker's own people, or "".
 	if aim == "freedom":
 		return "They refuse you your freedom"
-	if RaidMechanic.gave_cause(state, other, country):
-		return "Their raiders carried off your people"
 	if aim == "payment":
 		if state.countries[other].embargoes.has(country):
 			return "They have closed their markets to you"
