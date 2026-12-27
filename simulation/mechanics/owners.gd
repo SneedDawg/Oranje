@@ -307,11 +307,11 @@ static func _watch_the_landless(state: GameState, country: Country) -> void:
 
 # --- Treaties and conquest ---
 
-static func join_nation(state: GameState, country: Country, province: Province) -> void:
+static func join_nation(state: GameState, country: Country, province: Province, bought := false) -> void:
 	## Province.owners is empty until now. Without a treaty, the land goes the way the land law sends it.
 	province.owners = {"kept": 1.0}
 	keep_only(state, country, province, state.claims_rules.treaty.land_kept if not province.treaty.is_empty() else 0.0)
-	if province.treaty.is_empty() and province.lost_land.is_empty():   ## They joined without losing anything.
+	if not bought and province.treaty.is_empty() and province.lost_land.is_empty():   ## They joined without losing anything.
 		province.owners = {"farmers": 1.0}
 
 

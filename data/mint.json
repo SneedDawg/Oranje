@@ -1,0 +1,11 @@
+{
+	"_help": "The mint, see simulation/mechanics/mint.gd. fifth: the share of the silver and gold mined that goes to a state with a mint. coins: what one unit of each metal gives. free_share: silver coined in a month, next to what the people earn in it, that does no harm. dear_times: how much the state's costs rise for each point above that. The mint itself is under works in markets.json.",
+	"fifth": 0.2,
+	"coins": {"silver": 9, "gold": 140},
+	"free_share": 0.02,
+	"dear_times": 3,
+	"strikes_help": "Gold that nobody knows of. chance: how likely it is found in a month once a nation holds the province. places: how many hundreds of miners the mine then has room for.",
+	"strikes": {"chance": 0.02, "places": {"shanee": 2, "coapetepec": 2, "oroesung": 1, "tyath": 2, "ndebo": 1, "yapamarca": 2}},
+	"rulers_help": "Computer nations. silver: how much they must mine in a month before they build a mint. Any gold is enough. better_by: how much more the other use of silver must bring before they change.",
+	"rulers": {"silver": 20, "better_by": 0.1}
+}

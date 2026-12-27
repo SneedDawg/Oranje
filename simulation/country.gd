@@ -6,7 +6,7 @@ extends RefCounted
 var id: String
 var name: String
 var map_name: String
-var style := "colonizer"       ## colonizer or native. For the map only.
+var style := "colonizer"       ## colonizer or native. For the map, and for gifts of jewelry.
 var ruler := ""                ## How the computer runs it. See data/rulers.json.
 var color: Color
 var farm_wages_paid := 1.0  ## Share of the wages on state farms that the treasury could pay last month.
@@ -145,6 +145,9 @@ var food_warnings := {}         ## Area -> month the player was last warned that
 var fallen := 0.0               ## Soldiers it lost in battle lately, fading month by month. See RebellionMechanic.haste.
 var debts := {}                 ## Lender -> coins it owes. See DebtMechanic.
 var credit := DebtMechanic.new_credit()   ## What lenders know of it.
+var coins_silver := true        ## Whether its mint coins the state's silver. Otherwise it is sold raw.
+var digging := {}               ## Silver and gold its mines have dug so far this month. See MintMechanic.
+var minted := {}                ## The same for last month, and what came of it.
 var budget := {}                ## Last month's money in and out, for display.
 
 

@@ -129,7 +129,7 @@ static func needed(state: GameState, country: Country, what: String) -> bool:
 		"miners":
 			var miners := 0.0
 			for province in country.provinces:
-				for job: String in ["iron_mine", "coal_mine", "silver_mine"]:
+				for job: String in ["iron_mine", "coal_mine", "silver_mine", "gold_mine"]:
 					miners += province.workers_in(job)
 			return miners >= 300.0
 		"landless":

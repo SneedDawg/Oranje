@@ -16,6 +16,7 @@
     "salt": {"name": "Salt", "type": "Mineral", "base_price": 0.4, "bulk": 0.8, "spoilage": 0.02, "reserve": 0, "start_stock": 3000},
     "saltpetre": {"name": "Saltpetre", "type": "Mineral", "base_price": 1.1, "bulk": 0.5, "spoilage": 0.02, "reserve": 300, "start_stock": 300},
     "silver": {"name": "Silver", "type": "Mineral", "base_price": 4.5, "bulk": 0.05, "spoilage": 0.01, "reserve": 0, "start_stock": 120},
+    "gold": {"name": "Gold", "type": "Mineral", "base_price": 70, "bulk": 0.05, "spoilage": 0.001, "reserve": 0, "start_stock": 2},
     "fuel": {"name": "Fuel", "type": "Manufactured", "base_price": 0.4, "bulk": 1.5, "spoilage": 0.01, "reserve": 0, "start_stock": 11000},
     "bar_iron": {"name": "Bar iron", "type": "Manufactured", "base_price": 1.6, "bulk": 0.8, "spoilage": 0.02, "reserve": 0, "start_stock": 700},
     "steel": {"name": "Steel", "type": "Manufactured", "base_price": 2.6, "bulk": 0.8, "spoilage": 0.002, "reserve": 0, "start_stock": 0},
@@ -32,6 +33,7 @@
     "furs": {"name": "Furs", "type": "Luxury", "base_price": 3, "bulk": 0.2, "spoilage": 0.03, "reserve": 0, "start_stock": 40},
     "fine_clothes": {"name": "Fine clothes", "type": "Luxury", "base_price": 6, "bulk": 0.2, "spoilage": 0.03, "reserve": 0, "start_stock": 300},
     "silverware": {"name": "Silverware", "type": "Luxury", "base_price": 12.5, "bulk": 0.1, "spoilage": 0.01, "reserve": 0, "start_stock": 110},
+    "jewelry": {"name": "Jewelry", "type": "Luxury", "base_price": 25, "bulk": 0.05, "spoilage": 0.002, "reserve": 0, "start_stock": 15},
     "refined_sugar": {"name": "Refined sugar", "type": "Luxury", "base_price": 2.4, "bulk": 0.5, "spoilage": 0.03, "reserve": 0, "start_stock": 280}
   }
 }

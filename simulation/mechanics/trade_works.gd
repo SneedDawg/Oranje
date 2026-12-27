@@ -34,6 +34,8 @@ static func problem(state: GameState, country: Country, province: Province, kind
 	if kind in StateWorksMechanic.KINDS:
 		return StateWorksMechanic.problem(state, country, province, kind)
 	match kind:
+		"mint":
+			return MintMechanic.problem(country, province)
 		"university":
 			if not country.embraced.has(wanted.institution):
 				return "Your nation must first embrace %s." % String(state.institution_rules.institutions[wanted.institution].name).to_lower()
@@ -88,7 +90,7 @@ static func pay_upkeep(state: GameState) -> void:
 				var now := rules(state, province, kind)
 				if country.treasury >= now.upkeep:
 					country.note_money({"university": "Universities", "town": "Town works", "quarantine": "Quarantine", "hospital": "Hospitals",
-						"school": "Schools", "courthouse": "Courthouses", "mission": "Missions", "barracks": "Barracks"}.get(kind, "Trade buildings"), -now.upkeep)
+						"school": "Schools", "courthouse": "Courthouses", "mission": "Missions", "barracks": "Barracks", "mint": "Upkeep of the mint"}.get(kind, "Trade buildings"), -now.upkeep)
 					province.trade_neglect[kind] = maxi(0, province.trade_neglect.get(kind, 0) - 1)
 					continue
 				province.trade_neglect[kind] = province.trade_neglect.get(kind, 0) + 1

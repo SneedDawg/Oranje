@@ -16,6 +16,7 @@ var _forecast := Style.wrapped("", Style.TEXT)
 var _buttons := HFlowContainer.new()
 var _begin: Button
 var _gifts: Button
+var _amends: Button
 var _abandon: Button
 var _break: Button
 
@@ -36,6 +37,8 @@ func _init() -> void:
 	Style.seal(_begin)
 	_gifts = Style.button("", func() -> void:
 		order.emit(func() -> String: return Commands.give_gifts(state, state.player)))
+	_amends = Style.button("", func() -> void:
+		order.emit(func() -> String: return Commands.give_gifts(state, state.player, "amends")))
 	_abandon = Style.button("Give up this claim", func() -> void:
 		order.emit(func() -> String: return Commands.abandon_claim(state, state.player)))
 	_abandon.tooltip_text = "Settlers come home. What was spent is lost."
@@ -43,7 +46,7 @@ func _init() -> void:
 		var place := province_id
 		order.emit(func() -> String: return Commands.break_treaty(state, state.player, place)))
 	_break.tooltip_text = "Opens all the land to newcomers and ends the tax exemption. The people here will be angry, and stateless peoples nearby will remember."
-	for button: Button in [_begin, _gifts, _abandon, _break]:
+	for button: Button in [_begin, _gifts, _amends, _abandon, _break]:
 		_buttons.add_child(button)
 
 
@@ -66,6 +69,7 @@ func refresh() -> void:
 	_rivals.text = "\n".join(rivals)
 	_rivals.visible = not rivals.is_empty()
 	_gifts.visible = ours
+	_amends.visible = ours and not province.amends.has(state.player) and ClaimGiftMechanic.resented(state, country, province) > 0.0
 	_abandon.visible = ours
 	_break.visible = province.owner == state.player and not province.treaty.is_empty()
 	_choices.visible = false
@@ -80,9 +84,13 @@ func refresh() -> void:
 		if claim.waiting != "":
 			_text.text += " " + claim.waiting
 		var rules: Dictionary = state.claims_rules.welcome
-		var price := Commands.gift_price(state, province)
-		_gifts.text = "Give gifts (%s coins, %+d welcome)" % [Style.number(price), rules.gift]
-		_gifts.disabled = claim.gifts >= rules.most_gifts or country.treasury < price
+		var missing := ClaimGiftMechanic.missing(claim)
+		if missing > 0.0:
+			_text.text += "\nYou still need %s jewelry. Your market has %s, and the state buys what comes in each month at %.1f coins apiece." % [
+				Style.number(ceilf(missing)), Style.number(floorf(ClaimGiftMechanic.in_stock(state, country))), ClaimGiftMechanic.price(state, country)]
+		_show_gift(_gifts, country, claim, "gift", "Give gifts", "%+d welcome" % rules.gift)
+		_show_gift(_amends, country, claim, "amends", "Make amends", "%+d welcome" % roundi(ClaimGiftMechanic.resented(state, country, province) * (1.0 - rules.amends)))
+		_amends.tooltip_text = _amends.tooltip_text + ("\n" if _amends.tooltip_text != "" else "") + "Halves the welcome lost because families came without asking or because you broke a treaty near here. It can be done once in each province."
 		_show_welcome(country, province, claim.terms, claim.how, claim.gifts)
 	else:
 		var problem := ClaimMechanic.problem(state, country, province)
@@ -109,10 +117,22 @@ func _offer(country: Country, province: Province) -> void:
 	else:
 		_begin.text = "Claim it with soldiers"
 		_text.text += " It takes about %d months with %s soldiers here." % [rules.months, Style.number(needed)]
+	if terms == "purchase":
+		var size := ClaimGiftMechanic.size_of(state, province, "land")
+		_text.text += "\nThe price is %s jewelry%s, about %s coins. Your market has %s. The state buys it while the claim runs, and it is lost if they refuse." % [Style.number(size),
+			" because they know of the gold" if MintMechanic.knows_gold(province) else "", Style.number(ClaimGiftMechanic.price_of(state, country, province, "land")), Style.number(floorf(ClaimGiftMechanic.in_stock(state, country)))]
 	_begin.disabled = problem != ""
 	if problem != "":
 		_text.text += "\n" + problem
 	_show_welcome(country, province, terms, how, 0)
+
+
+func _show_gift(button: Button, country: Country, claim: Dictionary, kind: String, label: String, does: String) -> void:
+	var place: Province = state.provinces[claim.province]
+	var problem := ClaimGiftMechanic.problem(state, country, claim, kind)
+	button.text = "%s (%s jewelry, about %s coins, %s)" % [label, Style.number(ClaimGiftMechanic.size_of(state, place, kind)), Style.number(ClaimGiftMechanic.price_of(state, country, place, kind)), does]
+	button.disabled = problem != ""
+	button.tooltip_text = problem
 
 
 func _show_welcome(country: Country, province: Province, terms: String, how: String, gifts: int) -> void:

@@ -96,6 +96,7 @@ var quarrel := 0.0            ## 0 to 100, between settlers and natives on land 
 var headmen := ""             ## The people here that is led by headmen of its own, or empty. See StandingMechanic.find_headmen.
 var left_alone := {}          ## Country id -> month since when its settlers here have been left to themselves.
 var own_laws := {}            ## Country id -> month its settlers here wrote laws of their own.
+var amends := {}              ## Country id -> month it made amends to these people for squatters or a broken treaty.
 var refusals := {}            ## Country id -> month these people last refused it.
 var courtships := {}          ## Mixed families still too few to be a pop. See BlendingMechanic.
 var mixed_since := {}         ## Mixed people's id -> month their first pop appeared here.

@@ -159,6 +159,11 @@ func _show_other() -> void:
 	var gift: int = int(state.diplomacy_rules.actions.gift)
 	add_child(_action("Send a gift of %d coins. Standing +%d" % [gift, state.diplomacy_rules.standing.gift], "" if state.countries[state.player].treasury >= gift else "You need %d coins." % gift,
 		Commands.send_gift.bind(state, state.player, country), "Gifts add up to %d points at most." % state.diplomacy_rules.standing.gifts_most))
+	if other.style == "native":
+		var pieces: float = state.diplomacy_rules.actions.jewelry
+		add_child(_action("Send %d jewelry (about %s coins). Standing +%d" % [int(pieces), Style.number(pieces * ClaimGiftMechanic.price(state, state.countries[state.player])), state.diplomacy_rules.standing.jewelry],
+			DiplomacyMechanic.jewelry_problem(state, state.player, country), Commands.send_jewelry.bind(state, state.player, country),
+			"Bought at your home market. Gifts add up to %d points at most." % state.diplomacy_rules.standing.gifts_most))
 	if other.provinces.any(func(place: Province) -> bool: return place.lost_by.has(state.player)):
 		add_child(_action("Give up your claim to land you lost to them. Standing +%d" % state.diplomacy_rules.standing.claim_dropped, "", Commands.give_up_claims.bind(state, state.player, country)))
 	_show_land(other)

@@ -101,6 +101,22 @@ static func _still(state: GameState, memory: Dictionary) -> float:
 	return memory.points * clampf(1.0 - faded, 0.0, 1.0)
 
 
+static func jewelry_problem(state: GameState, country: String, other: String) -> String:
+	## Why a nation cannot send jewelry to another now, or "".
+	var giver: Country = state.countries[country]
+	var market := state.home_market(giver)
+	var amount: float = state.diplomacy_rules.actions.jewelry
+	if country == other or WarMechanic.at_war(state, country, other):
+		return "You cannot send gifts there."
+	if state.countries[other].style != "native":
+		return "They are not a native nation."
+	if market == null or market.stock.jewelry < amount:
+		return "Your market has %d jewelry. This takes %d." % [0 if market == null else floori(market.stock.jewelry), int(amount)]
+	if giver.treasury < amount * market.prices.jewelry:
+		return "You need %d coins." % ceili(amount * market.prices.jewelry)
+	return ""
+
+
 static func remember(state: GameState, who: String, about: String, cause: String, points: float, most := 100.0) -> void:
 	## Adds to a memory, which then fades from today.
 	if who == about or points == 0.0:
