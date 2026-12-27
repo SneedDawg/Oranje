@@ -5399,3 +5399,12 @@ func test_women_lead_estates_for_a_reason() -> void:
 	country.estates.gentry.leader.merge({"until": state.calendar.year, "reason": "gentry_regent", "woman": true}, true)
 	EstateMechanic._lead(state, country, "gentry", {})
 	_check(not country.estates.gentry.leader.woman and not country.estates.gentry.leader.has("until"), "the regent stays")
+
+
+func test_the_player_hears_of_every_new_nation() -> void:
+	var state := _whole_world()
+	state.notices.clear()
+	var vesh: Country = state.countries.vesh
+	var land: Array[Province] = [state.provinces[vesh.capital]]
+	var id := NationMechanic.break_away(state, vesh, NationMechanic._who(state, vesh, land))
+	_check(state.notices.any(func(event: Dictionary) -> bool: return event.get("nation", "") == id and event.kind == "nation_abroad"), "no news of it")

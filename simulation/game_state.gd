@@ -267,14 +267,16 @@ func caste_law_in(country: String) -> Dictionary:
 	return laws.castes[countries[country].caste_law if country != "" else rules.stateless.caste_law]
 
 
-func log_event(country: String, text: String, kind := "routine", province := "", culture := "", war := 0) -> void:
-	## kind is one of those in data/news.json. war: whose record it opens. Land without a state has nobody to send the news to.
+func log_event(country: String, text: String, kind := "routine", province := "", culture := "", war := 0, nation := "") -> void:
+	## kind is one of those in data/news.json. war: whose record it opens. nation: the country it tells of, whose facts its card shows. Land without a state has nobody to send the news to.
 	if not countries.has(country):   ## Nor do rebels.
 		return
 	var events: Array[Dictionary] = countries[country].events
 	var event := {"date": calendar.text(), "text": text, "kind": kind, "province": province, "culture": culture}
 	if war != 0:
 		event.war = war
+	if nation != "":
+		event.nation = nation
 	events.append(event)
 	if events.size() > NEWS_KEPT:
 		# Great events are remembered longer than routine ones.

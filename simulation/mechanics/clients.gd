@@ -398,6 +398,9 @@ static func found(state: GameState, country: String, plan: Dictionary, overlord 
 	settle_in(state, client)
 	DiplomacyMechanic.sign_pact(state, plan.type, overlord, client.id)
 	SubjectMechanic.bond(state, client.id).sum = due
+	var text := "%s has been founded as %s of %s, with %d people. Its capital is %s." % [client.name, state.client_rules.types[plan.type].words,
+		state.countries[overlord].name, roundi(people_in(land)), state.provinces[client.capital].name]
+	NationMechanic.announce(state, client, text, country if forced and not ours.is_empty() else "")
 	return client.id
 
 
