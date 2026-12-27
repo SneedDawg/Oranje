@@ -431,8 +431,10 @@ static func _new_leader(state: GameState, country: Country, id: String, voices: 
 
 
 static func _names_for(state: GameState, culture: String) -> Dictionary:
-	## The names of its family of peoples, or of the wider family around that.
+	## Its own names, those of its family of peoples, or those of the wider family around that.
 	var lists: Dictionary = state.estate_rules.people
+	if lists.has(culture):
+		return lists[culture]
 	var family: String = state.cultures[culture].get("family", "")
 	while family != "" and not lists.has(family):
 		family = state.families.get(family, {}).get("within", "")

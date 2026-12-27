@@ -87,6 +87,7 @@ func new_game() -> GameState:
 		if only_country == "":
 			_check_place_names(state, provinces)
 		_check_histories(state, countries)
+		_check_promises(state, countries, countries_file.get("promises", []))
 		if only_country == "":
 			for center: String in state.market_rules.get("centers", []):
 				_need(provinces, center, "markets.json", "centers")
@@ -125,7 +126,7 @@ func new_game() -> GameState:
 		HeatingMechanic.measure(state, state.provinces[id])
 		HeatingMechanic.find_gathered(state, state.provinces[id])
 	WaterMechanic.begin(state)
-	DiplomacyMechanic.begin(state)
+	DiplomacyMechanic.begin(state, countries_file.get("promises", []))
 	InstitutionMechanic.begin(state)
 	PresenceMechanic.settle(state)   ## Ships find their way sooner where their nation is at home.
 	MarketAreaMechanic.begin(state)
@@ -247,10 +248,11 @@ func _add_province(state: GameState, id: String, entry: Dictionary) -> void:
 	state.give_province(province, entry.owner)
 	var market := state.market_at(province)   ## The usual prices, because markets open later.
 	for group: Dictionary in entry.pops:
+		var culture := CasteMechanic.from_the_start(state, group.culture)
 		for pop_class: String in state.classes:
 			for i in int(group.get(pop_class, 0)):
-				var genes := Genes.vary(state, state.cultures[group.culture].genes, state.cultures[group.culture].get("varies", {}))
-				var pop := state.add_pop(group.culture, genes, pop_class, id,
+				var genes := Genes.vary(state, state.cultures[culture].genes, state.cultures[culture].get("varies", {}))
+				var pop := state.add_pop(culture, genes, pop_class, id,
 					float(state.rules.pops.normal_size))
 				pop.months_here = int(state.rules.assimilation.years_to_root * 12)
 				if province.owner == "":
@@ -498,12 +500,25 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 		for job: String in entry.slots:
 			_need(state.jobs, job, "provinces.json", id)
 		for group: Dictionary in entry.pops:
-			_need(state.cultures, group.culture, "provinces.json", id)
+			if ":" in group.culture:
+				_check_caste(state, group.culture, id)
+			else:
+				_need(state.cultures, group.culture, "provinces.json", id)
 			for key: String in group:
 				if key != "culture":
 					_need(state.classes, key, "provinces.json", id)
 				if state.classes.get(key, {}).get("owned", false) and not entry.pops.any(func(other: Dictionary) -> bool: return other.has("gentry")):
 					problems.append("provinces.json: %s has enslaved people but no gentry to own them." % id)
+
+
+func _check_caste(state: GameState, caste: String, province: String) -> void:
+	## A caste is written as two distant peoples and a band, such as "castaran+nahuri:middle".
+	var pair := caste.get_slice(":", 0).split("+")
+	if pair.size() != 2 or pair[0] >= pair[1] or not caste.get_slice(":", 1) in CasteMechanic.BANDS:
+		problems.append("provinces.json: \"%s\" in %s should be two peoples in alphabetical order and first, middle or second, such as \"castaran+nahuri:middle\"." % [caste, province])
+		return
+	for people in pair:
+		_need(state.cultures, people, "provinces.json", province)
 
 
 func _check_roads(state: GameState, provinces: Dictionary, roads: Array) -> void:
@@ -593,6 +608,13 @@ func _check_trade(state: GameState, countries: Dictionary, sea: Dictionary) -> v
 	for list: String in ["to_west_edge", "distance"]:
 		if sea.get(list, []).size() != sea.get("coasts", []).size():
 			problems.append("sea.json: %s should have one entry for each coast." % list)
+
+
+func _check_promises(state: GameState, countries: Dictionary, promises: Array) -> void:
+	for promise: Dictionary in promises:
+		_need(state.diplomacy_rules.pacts, promise.get("kind", ""), "countries.json", "promises")
+		for country: String in promise.get("between", []):
+			_need(countries, country, "countries.json", "promises")
 
 
 func _check_histories(state: GameState, countries: Dictionary) -> void:

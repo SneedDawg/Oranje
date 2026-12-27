@@ -7,9 +7,15 @@ extends RefCounted
 ## GameState.calls: calls to war waiting for the player: {war, from, side, month}.
 
 
-static func begin(state: GameState) -> void:
+static func begin(state: GameState, promises := []) -> void:
+	## promises: agreements that stand when the game begins, from data/countries.json.
 	for id: String in state.countries:
 		state.trust[id] = float(state.diplomacy_rules.trust.start)
+	for promise: Dictionary in promises:
+		var nations: Array = promise.between
+		for i in nations.size():
+			for j in range(i + 1, nations.size()):
+				_add_pact(state, promise.kind, nations[i], nations[j])
 
 
 static func run(state: GameState) -> void:
@@ -280,6 +286,8 @@ static func problem(state: GameState, from: String, to: String, kind: String, go
 			return "You already have this agreement."
 	if rules.get("client", false):
 		return "A client is made out of your own land."
+	if rules.get("founding", false):
+		return "This promise was sworn when both nations were founded. Offer an alliance instead."
 	if rules.get("subject", false):
 		var unfit := SubjectMechanic.problem(state, from, to, kind)
 		if unfit != "":
@@ -316,10 +324,15 @@ static func problem(state: GameState, from: String, to: String, kind: String, go
 	return ""
 
 
-static func sign_pact(state: GameState, kind: String, a: String, b: String, good := "", target := "") -> void:
+static func _add_pact(state: GameState, kind: String, a: String, b: String, good := "", target := "") -> Dictionary:
 	var pact := {"id": state.next_pact, "kind": kind, "a": a, "b": b, "good": good, "target": target, "since": PoliticsMechanic.months(state), "ends": -1}
 	state.next_pact += 1
 	state.pacts[pact.id] = pact
+	return pact
+
+
+static func sign_pact(state: GameState, kind: String, a: String, b: String, good := "", target := "") -> void:
+	var pact := _add_pact(state, kind, a, b, good, target)
 	if target != "":
 		for side: String in [a, b]:
 			if not state.countries[side].embargoes.has(target):

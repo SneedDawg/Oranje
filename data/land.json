@@ -210,6 +210,17 @@
     "state": 0.25
    }
   },
+  "beralum": {"owners": {"gentry": 0.6, "clerisy": 0.05, "merchants": 0.03, "farmers": 0.27, "state": 0.05}, "tolerates": {"clerisy": 0.12, "gentry": 0.7, "merchants": 0.2, "state": 0.25}},
+  "vamrok": {"owners": {"gentry": 0.6, "clerisy": 0.05, "merchants": 0.03, "farmers": 0.27, "state": 0.05}, "tolerates": {"clerisy": 0.12, "gentry": 0.7, "merchants": 0.2, "state": 0.25}},
+  "volimba": {"owners": {"gentry": 0.6, "clerisy": 0.05, "merchants": 0.03, "farmers": 0.27, "state": 0.05}, "tolerates": {"clerisy": 0.12, "gentry": 0.7, "merchants": 0.2, "state": 0.25}},
+  "gurmel": {"owners": {"gentry": 0.6, "clerisy": 0.05, "merchants": 0.03, "farmers": 0.27, "state": 0.05}, "tolerates": {"clerisy": 0.12, "gentry": 0.7, "merchants": 0.2, "state": 0.25}},
+  "malbero": {"owners": {"gentry": 0.1, "clerisy": 0.5, "merchants": 0.03, "farmers": 0.32, "state": 0.05}, "tolerates": {"clerisy": 0.6, "gentry": 0.4, "merchants": 0.2, "state": 0.25}},
+  "larembel": {"owners": {"gentry": 0.1, "clerisy": 0.5, "merchants": 0.03, "farmers": 0.32, "state": 0.05}, "tolerates": {"clerisy": 0.6, "gentry": 0.4, "merchants": 0.2, "state": 0.25}},
+  "sembol": {"owners": {"gentry": 0.15, "clerisy": 0.02, "merchants": 0.4, "farmers": 0.38, "state": 0.05}, "tolerates": {"clerisy": 0.1, "gentry": 0.4, "merchants": 0.6, "state": 0.25}},
+  "kambuli": {"owners": {"gentry": 0.15, "clerisy": 0.02, "merchants": 0.4, "farmers": 0.38, "state": 0.05}, "tolerates": {"clerisy": 0.1, "gentry": 0.4, "merchants": 0.6, "state": 0.25}},
+  "rashasari": {"owners": {"merchants": 0.05, "farmers": 0.95}, "tolerates": {"gentry": 0.3, "merchants": 0.3, "state": 0.25}},
+  "sanara": {"owners": {"gentry": 0.25, "clerisy": 0.15, "merchants": 0.02, "farmers": 0.28, "state": 0.3}, "tolerates": {"clerisy": 0.25, "gentry": 0.5, "merchants": 0.2, "state": 0.5}},
+  "espera": {"owners": {"gentry": 0.75, "clerisy": 0.08, "merchants": 0.02, "farmers": 0.1, "state": 0.05}, "tolerates": {"clerisy": 0.15, "gentry": 0.8, "merchants": 0.2, "state": 0.25}},
   "vesh": {
    "owners": {
     "gentry": 0.57,

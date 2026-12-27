@@ -301,6 +301,9 @@
         }
       ],
       "neighbours": {
+        "tumbal": "They took the lake while we were fighting for our coast. We went for it once. It is still on the list.",
+        "sembol": "They came with a paper from the last people we expelled.",
+        "rashasari": "Hill people with long spears. Our cousins live among them and say they are fair.",
         "new_armance": "They are living in our house. We have not forgotten the address.",
         "merrow": "They took Saltreach with paper instead of cannon. It is still taken.",
         "sahvar": "Our younger brothers. They charge us for the visit.",
@@ -425,6 +428,8 @@
         }
       ],
       "neighbours": {
+        "espera": "A closed town in the forest, with our people inside it. Those who come out do not go back.",
+        "sanara": "They guard a door that nobody was trying to open.",
         "vesh": "They count the grass and call it theirs.",
         "sahvar": "Good prices, small portions.",
         "new_armance": "They build walls and then wonder what is outside.",
@@ -729,6 +734,10 @@
         }
       ],
       "neighbours": {
+        "sembol": "They say the crown sold us. The crown has not said so to us.",
+        "dombari": "They borrow our cattle. We borrow them back.",
+        "beralum": "They send complaints with a very fine seal.",
+        "sanara": "Proper soldiers. They returned our salute.",
         "nahuri": "Our grandmothers' people. They forgive us once a year, in autumn.",
         "vesh": "They beat Castara. They have not beaten us, and we have not raised it.",
         "upper_storehouses": "They count beans as we once counted soldiers.",
@@ -934,6 +943,438 @@
         "moorings": "They helped our founders and asked for nothing.",
         "sahvar": "Our grandmothers' people. We still marry across the border.",
         "tolume": "A great many people, and good customers for salt."
+      }
+    },
+    "sembol": {
+      "called": "the City",
+      "government": "The Signory, a council of banking houses and guild masters, makes the laws. Every three years it elects a Burgomaster, from the banks and from the guilds in turn. The last Burgomaster stays on as deputy and holds the second key to the treasury.",
+      "story": "In 1519 a group of Lidoran banks lent the crown of Castara the money for a colony on this coast. The colony fell five years later. In 1561 the crown settled the debt by signing over its rights to the whole southern shore, which it no longer held. The paper was passed from vault to vault until 1606, when four families decided to use it. They brought weavers and builders from the Reuthen towns, and landed where the Ombarel let them. The city sold parts of the paper to other lords and towns to pay for its walls. That is how the Lesser Empire began, and why Sembol is still asked to settle everyone's boundaries.",
+      "timeline": [
+        {
+          "year": 1519,
+          "text": "Lidoran banks lend the crown of Castara the price of a colony."
+        },
+        {
+          "year": 1561,
+          "text": "Castara repays the debt with its rights to the southern shore, thirty-seven years after losing it."
+        },
+        {
+          "year": 1603,
+          "text": "Smaller houses and towns buy shares of the claim."
+        },
+        {
+          "year": 1606,
+          "text": "Three ships land at Sembol with 420 people, half of them Lidoran and half Reuthen."
+        },
+        {
+          "year": 1617,
+          "text": "Reuthen settlers cut down an Ombarel house-fig. The Burgomaster stands trial before the Ombarel elders, loses, and pays. The city has kept peace with them since."
+        },
+        {
+          "year": 1622,
+          "text": "After a year of street fights the banks and guilds agree to take the Burgomaster's office in turn."
+        },
+        {
+          "year": 1634,
+          "text": "Sembol pays for the army that turns back Vesh."
+        }
+      ],
+      "neighbours": {
+        "quinta_marca": "Their crown sold us their country in 1561. We have the paper, and have not yet pressed the matter.",
+        "kambuli": "They charge less because they inspect less.",
+        "vamrok": "Good timber, bad temper.",
+        "vesh": "A large customer and a larger danger.",
+        "verhaven": "They understand credit. We watch what they buy."
+      }
+    },
+    "tumbal": {
+      "called": "the Shield",
+      "government": "The margrave commands the border and may raise soldiers without asking anyone. For money, the margrave has to ask the estates.",
+      "story": "Tumbal holds the best wheat land on the cape and the whole length of its frontier with Vesh. The first margrave was a dismissed colonel who marched his regiment there in 1621 because nobody else wanted a border. When Vesh was busy fighting New Armance, his son took the lake shore as well. Vesh came to take it back in 1634 and lost its baggage. The mill at the lake is still claimed by Vesh, by Beralum and by the margrave's own cousin, and the case is still open.",
+      "timeline": [
+        {
+          "year": 1621,
+          "text": "A dismissed regiment settles at Tumbal with its wives, its wagons and its colonel."
+        },
+        {
+          "year": 1628,
+          "text": "While Vesh fights New Armance, Tumbal seizes the lake shore at Nombir."
+        },
+        {
+          "year": 1634,
+          "text": "Two thousand men come from Vesh. Thirteen quarrelling states send help, and Vesh retreats without its baggage."
+        },
+        {
+          "year": 1641,
+          "text": "The Diet hears the case of the lake mill for the first time. It is adjourned."
+        }
+      ],
+      "neighbours": {
+        "vesh": "They will be back. The walls are kept in repair.",
+        "beralum": "Our mill, our water, our wheat.",
+        "rashasari": "The best foot soldiers in the world, for as long as they are paid.",
+        "sembol": "They lend us the money to defend them."
+      }
+    },
+    "kovambi": {
+      "called": "the Duke's Company",
+      "government": "The duke rules as captains rule, by order. The regiments are paid first, then the officials.",
+      "story": "The dukes of Kovambi began as captains for hire. In the last years of the war in the Old World their employer could not pay, and offered them his share of the Castaran claim instead. They came in 1631 with four hundred soldiers and took a hill of silver at Mbolari before anyone had surveyed it. The silver pays for the regiments, and the regiments keep the silver. They still hire out companies to other states, sometimes to both sides of the same quarrel.",
+      "timeline": [
+        {
+          "year": 1629,
+          "text": "An unpaid captain accepts a share of the Castaran claim in place of four years' wages."
+        },
+        {
+          "year": 1631,
+          "text": "Four hundred soldiers land at Kovambi and build a barracks before a church."
+        },
+        {
+          "year": 1632,
+          "text": "They occupy the silver hill at Mbolari. Gurmel protests that it lay inside its own grant."
+        },
+        {
+          "year": 1639,
+          "text": "The captain is made a duke by the Diet, at the price of a loan."
+        }
+      ],
+      "neighbours": {
+        "gurmel": "They have a map that shows our silver as theirs. It is a handsome map.",
+        "sembol": "They pay on time.",
+        "larembel": "Two silver hills and one road between them.",
+        "vesh": "A hard enemy. We learned a good deal from them in 1634."
+      }
+    },
+    "beralum": {
+      "called": "the Palatinate",
+      "government": "The count palatine governs with the lords of the castles. The house also keeps the seal of the Diet, and no decision of the Lesser Empire is valid without it.",
+      "story": "The counts of Beralum were electors in the Elder Empire, with a vote in choosing the emperor. They lost their lands there in the thirty years' war and brought the title with them. They chose the middle of the new country, where every road crosses, and built a hall for a Diet before there was a Diet to sit in it. The other states came because it was the only roof large enough. The counts consider themselves first among equals and are often reminded of the second part.",
+      "timeline": [
+        {
+          "year": 1624,
+          "text": "The counts lose their castle in the Old World and sail with their archive."
+        },
+        {
+          "year": 1627,
+          "text": "The hall at Beralum is finished."
+        },
+        {
+          "year": 1630,
+          "text": "The first Diet meets there. It agrees on a seal, a seating order and very little else."
+        },
+        {
+          "year": 1634,
+          "text": "The Diet votes to defend Tumbal, the only unanimous vote in its history."
+        }
+      ],
+      "neighbours": {
+        "tumbal": "Brave neighbours who have mistaken our mill for theirs.",
+        "volimba": "Our vassals, by right. They dispute the right.",
+        "quinta_marca": "They pasture on our side of the river and salute us when we complain.",
+        "sembol": "The purse of the Empire. We are its seal."
+      }
+    },
+    "vamrok": {
+      "called": "the Old Lines",
+      "government": "The count rules by inheritance. A noble must show sixteen noble ancestors to sit at the count's table, and the herald checks.",
+      "story": "The counts of Vamrok left the Old World because the war had made nobles out of colonels and grain dealers. They wanted a country where birth still decided. In 1613 they bought the southern cliffs from Sembol. Their peasants came with them, under the same lords as before. The first clearing cost them a trial, because a crew cut down a living Ombarel house-fig, and Sembol paid the fine. The counts have never repaid it, and do not admit that they owe it.",
+      "timeline": [
+        {
+          "year": 1613,
+          "text": "The count buys the southern cliffs and brings eleven noble families."
+        },
+        {
+          "year": 1617,
+          "text": "A Vamrok crew cuts down an Ombarel house-fig. Sembol pays the fine."
+        },
+        {
+          "year": 1629,
+          "text": "The county extends to Churamarca, where Taruay families fish. They are allowed to stay."
+        },
+        {
+          "year": 1638,
+          "text": "A daughter of the house marries a Kambuli shipowner and is struck from the family register."
+        }
+      ],
+      "neighbours": {
+        "sembol": "Shopkeepers, and our creditors, or so they say.",
+        "kambuli": "They took a daughter of ours.",
+        "kovambi": "A duke whose grandfather sold boots.",
+        "beralum": "A house as old as our own."
+      }
+    },
+    "dombari": {
+      "called": "the Grass March",
+      "government": "The margrave governs with an assembly of landowners. Reuthen squires hold most of the seats and Castaran herders are allowed to speak.",
+      "story": "Dombari is open grass, and the first settlers there were Castaran herders left behind when their colony fell. The Reuthen came in 1619 with ploughs and Reformed preachers, and learned to ride from the people they had come to displace. The two still live side by side. Dombari sells horses and tobacco to the whole cape, and supplies most of the cavalry of the Lesser Empire. Every summer its riders and those of Quinta Marca take cattle from each other, and in autumn most are returned.",
+      "timeline": [
+        {
+          "year": 1524,
+          "text": "Castaran herders stay on the grass after their colony falls."
+        },
+        {
+          "year": 1619,
+          "text": "Reuthen settlers of the Reformed faith arrive with a margrave and a printing of the psalms."
+        },
+        {
+          "year": 1626,
+          "text": "The herders are promised their pastures in writing."
+        },
+        {
+          "year": 1634,
+          "text": "Riders from Dombari take the baggage train of the Veshari army."
+        }
+      ],
+      "neighbours": {
+        "quinta_marca": "Good riders. Count the herd after they visit.",
+        "malbero": "The abbot preaches against us on Sundays and buys our horses on Mondays.",
+        "volimba": "Twelve castles and no road.",
+        "vesh": "We have some of their wagons."
+      }
+    },
+    "malbero": {
+      "called": "the Abbey",
+      "government": "The monks elect an abbot for life, who is also the prince of everyone living on abbey land.",
+      "story": "The monks of Malbero were burned out of three houses in the thirty years' war. In 1622 a pious widow in Sembol left them her share of the Castaran claim, which proved to be the best indigo land on the cape. They drained it, planted it and built a school. The abbey now owns half the country and is landlord to nearly all of it. Its almshouse feeds anyone who asks. Its tenants pay rent and tithe to the same door.",
+      "timeline": [
+        {
+          "year": 1622,
+          "text": "A widow leaves the monks a piece of forest she has never seen."
+        },
+        {
+          "year": 1625,
+          "text": "Forty monks arrive and begin to dig drains."
+        },
+        {
+          "year": 1633,
+          "text": "The first indigo is sold at Sembol. It pays for a stone church."
+        },
+        {
+          "year": 1645,
+          "text": "Tenants petition for lower tithes. The abbot reads the petition aloud in church and reduces nothing."
+        }
+      ],
+      "neighbours": {
+        "dombari": "Heretics with excellent horses.",
+        "sembol": "A city that worships as it pleases. We pray for it.",
+        "gurmel": "They have mortgaged two villages to us.",
+        "volimba": "They send us their younger sons."
+      }
+    },
+    "volimba": {
+      "called": "the Twelve Castles",
+      "government": "Twelve knightly families hold a castle each. They meet as equals and elect a captain when there is a war. They recognise no lord except the Emperor, and there is no emperor here.",
+      "story": "The free knights of the Elder Empire answered to the emperor alone, and their neighbours had been trying to end this for two hundred years. When the war finally did, twelve families pooled what they had left and bought a stretch of hills in 1626. Beralum says that the land was sold as a fief and that the knights are its vassals. The knights say it was sold outright. Both have a copy of the deed, and the copies differ.",
+      "timeline": [
+        {
+          "year": 1626,
+          "text": "Twelve families buy the hills of Volimba together and draw lots for the ridges."
+        },
+        {
+          "year": 1629,
+          "text": "Beralum demands homage. The knights return the letter."
+        },
+        {
+          "year": 1634,
+          "text": "Eleven of the twelve ride against Vesh. The twelfth arrives late and is still reminded of it."
+        },
+        {
+          "year": 1643,
+          "text": "Two of the families fight over a bridge for a whole summer."
+        }
+      ],
+      "neighbours": {
+        "beralum": "We bought the land. We did not buy a lord.",
+        "dombari": "They sell us horses and ask for the money.",
+        "quinta_marca": "Men of honour, though badly dressed.",
+        "malbero": "A comfortable place for a second son."
+      }
+    },
+    "kambuli": {
+      "called": "the Lower Harbour",
+      "government": "A council of shipowners and master craftsmen governs the port. Seats are for life and are filled by those already sitting.",
+      "story": "Kambuli was founded in 1611 by five Sembol families who had lost an election. They took ships, a notary and a list of customers, and settled in a better harbour two days down the coast. Everything Sembol taxes, Kambuli taxes slightly less. The two cities have been at law over fishing, coinage, pilots and the right to ring a bell for the noon market. Their ships still sail together when there are pirates.",
+      "timeline": [
+        {
+          "year": 1611,
+          "text": "Five families leave Sembol after losing an election and found a rival port."
+        },
+        {
+          "year": 1618,
+          "text": "Kambuli strikes its own coins. Sembol weighs them and publishes the result."
+        },
+        {
+          "year": 1627,
+          "text": "Raiders burn the lower quay. Sembol sends ships and later a bill."
+        },
+        {
+          "year": 1646,
+          "text": "For the first time more sugar leaves from Kambuli than from Sembol."
+        }
+      ],
+      "neighbours": {
+        "sembol": "Our mother city, as she often mentions.",
+        "vamrok": "They will not sit at a table with us, but they buy our wine.",
+        "kovambi": "Soldiers eat a great deal. We are glad to supply it.",
+        "strathorne": "An honest harbour on the way home."
+      }
+    },
+    "rashasari": {
+      "called": "the Pikes",
+      "government": "The villages govern themselves. Once a year every householder comes to an open meadow, armed, and votes by raising a hand.",
+      "story": "The Cantons have no lords, and the reason is that they killed the last one. They were mountain villages in the Old World, famous for renting out their young men as pikemen. When the war ended the work and burned the valleys, several hundred families moved together. In 1615 they chose the only mountains on the cape and found iron in them. Pike squares from Rashasari stood in the front rank against Vesh in 1634. Veshari families who lived in the high valleys before them kept their pastures and have the vote.",
+      "timeline": [
+        {
+          "year": 1615,
+          "text": "Families from nine mountain villages settle the high valleys and swear to help one another."
+        },
+        {
+          "year": 1620,
+          "text": "The first iron is smelted."
+        },
+        {
+          "year": 1634,
+          "text": "Six hundred pikemen hold the ford against Vesh for a day."
+        },
+        {
+          "year": 1640,
+          "text": "The meadow votes to hire out companies only for coin paid in advance."
+        }
+      ],
+      "neighbours": {
+        "vesh": "They have better horses. Horses do not like pikes.",
+        "larembel": "The bishop owns the pass and we use it.",
+        "tumbal": "They pay in wheat when coin is short, and we need the wheat.",
+        "kovambi": "Good captains. We ask for the money first."
+      }
+    },
+    "gurmel": {
+      "called": "the First Title",
+      "government": "The landgrave rules a castle, a town and one new farm, with the ceremonial of a much larger court.",
+      "story": "Gurmel holds the first deed that Sembol ever sold, signed in 1608, and with it the oldest title in the Lesser Empire. The land was chosen from a map. It is hot, wet and worn out by old cane. A silver hill that the deed may or may not include was occupied by soldiers from Kovambi before the landgrave could afford to survey it. The family has sold its plate and mortgaged two villages. It has never sold the title, though offers have been made.",
+      "timeline": [
+        {
+          "year": 1608,
+          "text": "The landgrave buys the first deed, from a map."
+        },
+        {
+          "year": 1619,
+          "text": "A quarter of the settlers leave for Beralum in a single year."
+        },
+        {
+          "year": 1632,
+          "text": "Kovambi occupies the silver hill at Mbolari. The landgrave appeals to the Diet."
+        },
+        {
+          "year": 1647,
+          "text": "A single family is sent to resettle Lormor."
+        }
+      ],
+      "neighbours": {
+        "kovambi": "They are sitting on our silver.",
+        "malbero": "Patient creditors.",
+        "beralum": "A younger title than ours.",
+        "sembol": "They sold us this."
+      }
+    },
+    "larembel": {
+      "called": "the Mitre",
+      "government": "The cathedral canons elect a bishop, who rules the valley as its prince and sends an account of it to no one.",
+      "story": "The bishopric was founded in 1623 to serve the miners, and in a few years it employed them. The bishops own both silver hills, the only pass between Rashasari and the plains, and the toll on it. The money goes into a cathedral meant to seat two thousand, in a country of nine hundred people. The canons say that the rest will come. The miners have asked several times for a roof on their own chapel first.",
+      "timeline": [
+        {
+          "year": 1623,
+          "text": "A mission to the silver miners is raised to a bishopric."
+        },
+        {
+          "year": 1628,
+          "text": "The foundations of the cathedral are laid."
+        },
+        {
+          "year": 1634,
+          "text": "The bishop closes the pass behind the Veshari army."
+        },
+        {
+          "year": 1644,
+          "text": "Miners stop work for eleven days over the price of candles, and win."
+        }
+      ],
+      "neighbours": {
+        "rashasari": "They will not pay the toll, and there are too many of them to insist.",
+        "kovambi": "A duke with one silver hill who looks at our two.",
+        "tumbal": "The wall we stand behind.",
+        "vesh": "We rang the bells the whole night they left."
+      }
+    },
+    "sanara": {
+      "called": "the Eastern Gate",
+      "government": "The knights of the order elect a commander for life. All land belongs to the order, which lets most of it to farmers.",
+      "story": "The Order of the Gate was founded to protect pilgrims on roads that the thirty years' war had emptied. In 1629 the Diet offered it the eastern pass, the only way on to the cape by land from the Nahuri plains, and the silver in it. The knights built a fortress and waited for an enemy. So far the pass has seen horse traders, two weddings and one lost Veshari regiment. The knights keep watch all the same, and lend out their silver at a fair rate.",
+      "timeline": [
+        {
+          "year": 1629,
+          "text": "The Diet grants the eastern pass to an order of knights who have lost their own."
+        },
+        {
+          "year": 1633,
+          "text": "The fortress is finished."
+        },
+        {
+          "year": 1634,
+          "text": "A Veshari regiment loses its way in the hills and surrenders to the garrison."
+        },
+        {
+          "year": 1642,
+          "text": "A Nahuri band is given the right to winter below the walls."
+        }
+      ],
+      "neighbours": {
+        "nahuri": "They come to trade each spring. The gate is open by day.",
+        "quinta_marca": "Fellow soldiers. Their drill is a hundred years out of date and very correct.",
+        "vesh": "If they come this way, we are ready.",
+        "beralum": "They hold the seal that made us."
+      }
+    },
+    "espera": {
+      "called": "the Lost Garrison",
+      "government": "A captain-general governs in the name of the crown of Castara, to be replaced when the crown sends a successor. None has come. The Table of Founders, where the eight first families sit, chooses each captain-general from among its own members.",
+      "story": "In 1521 the governor of New Castara sent 240 people north to look for silver. They found none, and built a town in the forest to wait for orders. Three years later the colony on the coast surrendered. Two parties were sent south for news, and neither came back. The town concluded that the crown had enemies between it and the sea, closed its roads, and carried on. It took the Nahuri villages around it by force and divided them among the founders, who still hold them. As the Castaran were few, the first captains recorded every birth by ancestry in the Rolls. The Bellkin, the Gateborn and the Grasskin come after the Castaran in that order, and the Rolls decide what work each may do and whom each may marry. The people of Espera know the reigning king of Castara as Fernan the Second. He died in 1547.",
+      "timeline": [
+        {
+          "year": 1521,
+          "text": "An expedition of 240 people leaves the coast of New Castara. It builds a town in the forest and names it Espera, which means waiting."
+        },
+        {
+          "year": 1524,
+          "text": "The colony falls. Espera is not told."
+        },
+        {
+          "year": 1526,
+          "text": "The first party goes south for news and does not return."
+        },
+        {
+          "year": 1533,
+          "text": "The second party is lost as well. The captain-general closes the roads."
+        },
+        {
+          "year": 1548,
+          "text": "The Rolls are opened. Every child is entered by the ancestry of both parents."
+        },
+        {
+          "year": 1587,
+          "text": "Nahuri on the San Alonso estates rise and are put down. After this they may not leave without a pass."
+        },
+        {
+          "year": 1604,
+          "text": "A sickness kills one person in four. The founders close the gates for a year."
+        },
+        {
+          "year": 1639,
+          "text": "A trader from the plains says that the colony has been gone for a century. He is held as a spy, and nothing he said is written down."
+        }
+      ],
+      "neighbours": {
+        "nahuri": "The people outside the walls. Their cousins inside belong to the estates."
       }
     }
   }

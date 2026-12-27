@@ -5,6 +5,7 @@ extends RefCounted
 ## A pop keeps its true ancestry whatever the law says, so repealing a law sorts everyone again.
 
 const TOP_RANK := 4
+const BANDS: Array[String] = ["first", "middle", "second"]
 
 
 static func run(state: GameState) -> void:
@@ -65,6 +66,13 @@ static func _people_of_band(state: GameState, country: String, pair: Array, band
 			if entry.get("parents", []) == pair and entry.get("band", "") == band and not AssimilationMechanic.is_mixed(state, pop.culture):
 				return pop.culture
 	return ""
+
+
+static func from_the_start(state: GameState, culture: String) -> String:
+	## A people from provinces.json. A caste such as "castaran+nahuri:middle" is made here, as nobody has been born into it yet.
+	if state.cultures.has(culture) or not ":" in culture:
+		return culture
+	return _caste(state, Array(culture.get_slice(":", 0).split("+")), culture.get_slice(":", 1))
 
 
 static func _caste(state: GameState, pair: Array, band: String) -> String:

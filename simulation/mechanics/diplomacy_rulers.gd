@@ -75,7 +75,7 @@ static func _take_a_step(state: GameState, country: Country) -> void:
 	if not WarMechanic.wars_of(state, country.id).is_empty():
 		return
 	var neutral: bool = state.rulers[country.ruler].get("neutral", false)
-	if not neutral and DiplomacyMechanic.greatest_danger(state, country.id) != "" and DiplomacyMechanic.allies(state, country.id).is_empty():
+	if not neutral and DiplomacyMechanic.greatest_danger(state, country.id) != "" and DiplomacyMechanic.allies(state, country.id).is_empty() and not _sworn(state, country.id):
 		if _offer_best(state, country, "alliance"):
 			return
 	if not neutral and SubjectMechanic.bond(state, country.id).is_empty():
@@ -86,6 +86,11 @@ static func _take_a_step(state: GameState, country: Country) -> void:
 		return
 	if not _offer_best(state, country, "commercial"):
 		_offer_best(state, country, "trading_post")
+
+
+static func _sworn(state: GameState, country: String) -> bool:
+	## Whether it has friends by a promise as old as the nation itself, so that it need not look for an ally.
+	return DiplomacyMechanic.pacts_of(state, country).any(func(pact: Dictionary) -> bool: return state.diplomacy_rules.pacts[pact.kind].get("founding", false))
 
 
 static func _offer_best(state: GameState, country: Country, kind: String) -> bool:
