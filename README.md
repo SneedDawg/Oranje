@@ -49,7 +49,7 @@ Godot makes a hidden `.godot` folder when you first open the project. It is not 
 - **Militancy and consciousness** are the last two columns of the pop list. Choose a pop to see what makes it angry. Both also have a map mode, as has **Faith**, and a red flag marks a province in revolt.
 - **Who came and left:** the Nations tab shows who came and left last year.
 - **The state granary and the food subsidy** are in the State tab, and taxes are in the Estates tab. Click a culture born during the game in the State tab to rename it.
-- **Notices:** risings, the end of slavery and new peoples stop the game and show a card over the map. Petitions show a card without stopping it. **News settings**, above the news list, changes this for each kind of news, and **Important news only** hides the routine lines. Click a line of news to go to the place or people it is about.
+- **Notices:** risings, the end of slavery and new peoples stop the game and show a card over the map. Petitions show a card without stopping it. A new nation, however it forms, opens a window with its capital, land, people and overlord. Tick **Log only** in the corner of a notice to send that kind of news to the news list from then on. **Message settings**, above the news list, changes this for each kind of news, and **Important news only** hides the routine lines. Click a line of news to go to the place or people it is about.
 - **Music:** the note at the top right opens the player, with volume, track list and credits. It remembers the volume and the last track.
 - **Map modes** are under the map: nations, terrain, land worth, fields, landowners, culture, living standard, population and control. Stars are capitals and squares are governors. Colonizers are painted solid, native states are striped, and land without a state is bare.
 - **Nations** tab: any country's people, laws, treasury and recent news. Clicking a province chooses its country.
@@ -707,7 +707,7 @@ The Assembly page of the Laws tab shows it. The numbers are in `data/assembly.js
 - **Taxes:** you can cut a tax at any time. A rise needs a vote, except in war, and then it falls back at peace. A nearly empty treasury makes estates more willing.
 - **Veto:** where the ruler has one, as in Merrow, it stops an issue and angers its backers.
 - **Dissolving** a meeting ends every issue. It costs satisfaction and militancy, stops all tax rises until the next meeting, and may start a rebellion. The page shows the chance first.
-- **The game stops** one month before a vote only if a privilege, a land or slavery law, or a large tax cut is about to pass and you have not supported it. Change this under News settings.
+- **The game stops** one month before a vote only if a privilege, a land or slavery law, or a large tax cut is about to pass and you have not supported it. Change this under Message settings.
 - **Petitions** come only where there is no assembly. Ultimatums still come everywhere.
 
 ### Faiths
