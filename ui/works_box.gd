@@ -328,7 +328,7 @@ func _show_ground(province: Province, site: String) -> void:
 	var kind := MineMechanic.deposit(state, province, site)
 	var hundred: float = state.rules.pops.normal_size
 	_fact("Deposit", String(kind.name))
-	_fact("People it has room for before places get dear", Style.number(MineMechanic.size(state, province, site) * hundred))
+	_fact("People it has room for before places get expensive", Style.number(MineMechanic.size(state, province, site) * hundred))
 	if kind.has("deep"):
 		_fact("Deep shafts", "Open" if province.deep_shafts.has(site) else "None")
 	var fifth := MintMechanic.fifth(state, province, site)
@@ -350,7 +350,7 @@ func _show_shafts(country: Country, province: Province, site: String, mine: bool
 	var kind := MineMechanic.deposit(state, province, site)
 	_shafts.text = "Sink deep shafts (%s)" % Style.number(price)
 	_shafts.disabled = problem != "" or country.treasury < price
-	_shafts.tooltip_text = problem if problem != "" else "People it has room for before places get dear: %s → %s. Ready in %d months. The state gets a stake as large as the price.%s" % [
+	_shafts.tooltip_text = problem if problem != "" else "People it has room for before places get expensive: %s → %s. Ready in %d months. The state gets a stake as large as the price.%s" % [
 		Style.number(kind.size * hundred), Style.number(kind.deep * hundred), roundi(kind.days / 30.4), _short_of(country, price)]
 
 

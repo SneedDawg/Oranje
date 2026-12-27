@@ -94,7 +94,7 @@ static func living(ratio: float, dearness_here: float) -> float:
 
 static func comforts_for_a_coin(state: GameState, province: Province, pop_class: String, favourite := "") -> Dictionary:
 	## goods: what one coin set aside for comforts buys here. spent: the part of the coin that is spent, because people
-	## hold back from dear goods. worth: what those goods cost at the center.
+	## hold back from expensive goods. worth: what those goods cost at the center.
 	var market := state.market_at(province)
 	var stop: float = state.rules.market.comforts_stop_at
 	var result := {"goods": {}, "spent": 0.0, "worth": 0.0}
@@ -216,7 +216,7 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 		heat = HeatingMechanic.now(state, home)
 		heat_price = HeatingMechanic.price(state, home)
 	var comforts := {}   ## Class and favourite good -> what a coin for comforts buys here.
-	var dear := {}       ## The same -> how dear those comforts are.
+	var dear := {}       ## The same -> how expensive those comforts are.
 	var help := {}   ## Class -> part of the price of its food that the state pays.
 	for pop in shoppers:
 		if not tier_costs.has(pop.pop_class):

@@ -1,6 +1,6 @@
 class_name TradeMechanic
 extends RefCounted
-## Merchants carry goods between market centers, from where they are cheap to where they are dear, by land and sea.
+## Merchants carry goods between market centers, from where they are cheap to where they are expensive, by land and sea.
 ## The most profitable cargoes go first, until the merchants of both markets can carry no more. Between centers of two
 ## nations a cargo pays dues to the owner of each center, and the tariff of the nation it enters.
 ## A few colonies can also trade with their homeland in the Old World. See data/homeland.json.

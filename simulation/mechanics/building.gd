@@ -4,7 +4,7 @@ extends RefCounted
 
 
 static func cost(state: GameState, job: String, country: Country, province: Province = null) -> float:
-	## Guilds and lenders can make workshops cheaper or dearer. In a province whose trade has a better method, the new
+	## Guilds and lenders can make workshops cheaper or more expensive. In a province whose trade has a better method, the new
 	## places get it too, and cost more.
 	## The next 100 places of a mine have a price of their own.
 	var kind: String = state.jobs[job].building

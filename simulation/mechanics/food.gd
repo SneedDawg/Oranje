@@ -29,7 +29,7 @@ static func lowest(state: GameState, province: Province) -> float:
 
 
 static func keeps_for(state: GameState, province: Province) -> float:
-	## Months a barn holds beyond the next harvest. When grain is dear farmers sell what they can.
+	## Months a barn holds beyond the next harvest. When grain is expensive farmers sell what they can.
 	var dear := MarketMechanic.dearness(state, state.market_at(province))
 	return state.food_rules.stores.barn_months * clampf(2.0 - dear, 0.0, 1.0)
 
@@ -307,7 +307,7 @@ static func _from_granary(state: GameState, province: Province, amount: float, s
 
 
 static func opens(state: GameState, province: Province) -> bool:
-	## Whether grain is dear enough for the granaries to sell before the market does.
+	## Whether grain is expensive enough for the granaries to sell before the market does.
 	return MarketMechanic.dearness(state, state.market_at(province)) >= state.food_rules.stores.state_sells_above
 
 
@@ -458,7 +458,7 @@ static func militancy(state: GameState, country: Country, pop: Pop) -> Dictionar
 
 
 static func aid_is_wanted(state: GameState, country: Country) -> bool:
-	## Whether people would ask for relief: there is no subsidy, and grain is dear or somebody goes hungry.
+	## Whether people would ask for relief: there is no subsidy, and grain is expensive or somebody goes hungry.
 	if country.food_subsidy != "none" or country.provinces.is_empty():
 		return false
 	var relief: Dictionary = state.food_rules.subsidies.relief

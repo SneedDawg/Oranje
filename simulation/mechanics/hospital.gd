@@ -34,7 +34,7 @@ static func dues_between(state: GameState, a: String, b: String) -> float:
 
 
 static func danger(state: GameState, a: String, b: String) -> float:
-	## How many times dearer freight is because the light is out.
+	## How many times more expensive freight is because the light is out.
 	return state.hospital_rules.dark_freight if not state.hospital.lit and guides(state, a, b) else 1.0
 
 
