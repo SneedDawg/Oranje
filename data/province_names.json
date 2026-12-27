@@ -138,6 +138,8 @@
     "saltpan_nahur": {"haverin": "Zoutpan Nahur", "armance": "Saline-Nahur", "castaran": "Salina Nahur", "ostren": "Saltpande"},
     "nahura": {"armance": "Nahoure"},
     "quillanahu": {"castaran": "Quillanagua", "armance": "Quillanaou"},
-    "quinamarca": {"castaran": "Quinta Marca"}
+    "quinamarca": {"castaran": "Quinta Marca"},
+    "ollomarca": {"castaran": "Espera"},
+    "cachocay": {"castaran": "San Alonso"}
   }
 }

@@ -153,7 +153,7 @@ func _show_other() -> void:
 	for group: String in GROUPS:
 		add_child(Style.label(GROUPS[group], Style.ACCENT))
 		for kind: String in state.diplomacy_rules.pacts:
-			if state.diplomacy_rules.pacts[kind].group == group and not state.diplomacy_rules.pacts[kind].get("client", false):
+			if state.diplomacy_rules.pacts[kind].group == group and not state.diplomacy_rules.pacts[kind].get("client", false) and not state.diplomacy_rules.pacts[kind].get("founding", false):
 				_show_kind(kind)
 	_show_union()
 	var gift: int = int(state.diplomacy_rules.actions.gift)

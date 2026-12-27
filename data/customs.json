@@ -30,6 +30,10 @@
       "about": "Every city keeps its own officials, courts and tolls.",
       "ended": "{country} has ended the old rights of its cities. Officials now answer to the capital."
     },
+    "hired_regiments": {"name": "Hired regiments", "estate": "gentry", "effects": {"fights": 0.1}, "about": "Captains keep standing companies of paid professionals, trained the same way in every state that hires them.", "ended": "{country} has dismissed the hired regiments. Its soldiers are now raised at home."},
+    "household_rule": {"name": "Household rule", "estate": "gentry", "effects": {"officials": -0.4}, "about": "The ruler's own household keeps the accounts, judges disputes and collects the rents, so few officials are needed.", "ended": "{country} has ended household rule. Paid officials now do the work."},
+    "bound_tenants": {"name": "Bound tenants", "estate": "gentry", "effects": {"farmers_move": -0.5}, "about": "Tenants belong to the estate they were born on and need a pass to leave it.", "ended": "{country} has freed the bound tenants. Farmers may now leave the estates."},
+    "closed_roads": {"name": "Closed roads", "estate": "gentry", "effects": {"institutions": -0.9}, "about": "Strangers are turned back at the border, and nothing foreign is taught without leave.", "ended": "{country} has opened its roads. Its people may now learn from foreigners as they please."},
     "hereditary_trades": {
       "name": "Hereditary trades",
       "estate": "artisans",
@@ -40,7 +44,7 @@
   },
   "words_help": "What each effect changes, to follow 'Reduces' or 'Increases'.",
   "words": {
-    "fights": "the fighting strength of soldiers",
+    "fights": "the fighting strength of soldiers", "officials": "the pay of officials", "farmers_move": "the number of farmers who move away",
     "clearing": "the speed at which people clear land",
     "control_reach": "the distance over which control fades",
     "change_class": "the speed at which people change class",

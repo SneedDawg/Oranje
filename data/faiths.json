@@ -27,7 +27,7 @@
 		"long_night": {"name": "Long Night", "group": "New World faiths", "color": "#1f3a66", "converts": 0.2, "related": {}, "about": "The faith of the far north. The sun leaves each winter to visit the dead, and must be given a reason to come back. People keep a fire, tell it the year's news and are careful to end on something unfinished."}
 	},
 	"followers": {
-		"by_people": {"kedmar": "kedmar", "armancel": "old_church", "castaran": "old_church", "quinturi": {"old_church": 0.6, "high_places": 0.4}, "arrazti": "old_church", "brannoch": "old_church", "halmric": "gathered", "wendlower": "gathered", "mavundi": {"old_church": 0.5, "named_dead": 0.5}, "kassenka": "river_shrines", "ummari": "quiet_dark", "pelao": "great_circle", "taruay": "island_spirits", "keshona": "open_sky", "wethuan": "great_circle", "ombarel": "island_spirits", "zegwen": "cave_church", "tushevan": {"high_places": 0.65, "cave_church": 0.35}, "quillome": "given_hair", "dekkemu": "open_sky", "seorin": "hall_of_registers", "samberu": "island_spirits", "kuhiran": "island_spirits", "engatu": "high_places", "kurrawe": "open_sky", "aukelin": "long_night"},
+		"by_people": {"kedmar": "kedmar", "armancel": "old_church", "castaran": "old_church", "lidoran": "old_church", "reuthen": {"old_church": 0.5, "reformed": 0.5}, "sembolin": {"old_church": 0.7, "reformed": 0.3}, "quinturi": {"old_church": 0.6, "high_places": 0.4}, "arrazti": "old_church", "brannoch": "old_church", "halmric": "gathered", "wendlower": "gathered", "mavundi": {"old_church": 0.5, "named_dead": 0.5}, "kassenka": "river_shrines", "ummari": "quiet_dark", "pelao": "great_circle", "taruay": "island_spirits", "keshona": "open_sky", "wethuan": "great_circle", "ombarel": "island_spirits", "zegwen": "cave_church", "tushevan": {"high_places": 0.65, "cave_church": 0.35}, "quillome": "given_hair", "dekkemu": "open_sky", "seorin": "hall_of_registers", "samberu": "island_spirits", "kuhiran": "island_spirits", "engatu": "high_places", "kurrawe": "open_sky", "aukelin": "long_night"},
 		"by_family": {"old_world": "reformed", "woodland": "shared_fires", "great_river": "mound_rites", "northern": "open_sky", "salt_shore": "tide_songs", "high_country": "high_places", "southern": "high_places", "new_world": "shared_fires", "forest_coast": "palace_shrines", "far_coast": "palace_shrines", "long_winter": "long_night", "gulf_shore": "turning_water", "sunrise": "high_places", "outer_sea": "island_spirits"},
 		"otherwise": "reformed"
 	},
@@ -49,6 +49,19 @@
 		"samber": {"faith": "island_spirits"},
 		"upper_storehouses": {"faith": "high_places"},
 		"quinta_marca": {"faith": "old_church"},
+		"tumbal": {"faith": "reformed"},
+		"kovambi": {"faith": "old_church"},
+		"beralum": {"faith": "old_church"},
+		"vamrok": {"faith": "old_church"},
+		"dombari": {"faith": "reformed"},
+		"malbero": {"faith": "old_church"},
+		"volimba": {"faith": "old_church"},
+		"kambuli": {"faith": "old_church"},
+		"rashasari": {"faith": "reformed"},
+		"gurmel": {"faith": "reformed"},
+		"larembel": {"faith": "old_church"},
+		"sanara": {"faith": "old_church"},
+		"espera": {"faith": "old_church"},
 		"strathorne": {"faith": "reformed"},
 		"weirs": {"faith": "shared_fires"},
 		"moorings": {"faith": "great_circle"},

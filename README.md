@@ -119,7 +119,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `provinces.json` | Owner, area, neighbours, job places, starting pops, and what the map shows |
 | `province_names.json` | What a province is called when a nation of another people owns it. The other names are in `provinces.json` |
 | `areas.json`, `regions.json` | Areas are a few provinces that belong together. Regions are groups of areas, named on the map from far away |
-| `countries.json` | Countries, their starting laws, and which one you play |
+| `countries.json` | Countries, their starting laws, promises between them at the start, and which one you play |
 | `roads.json` | The roads at the start of a game |
 | `public_works.json` | Road levels, governors, travel speeds, and how control fades |
 | `estates.json` | The estates: taxes, power, privileges, what they pay for, and their manors and grain mills |
@@ -477,7 +477,7 @@ All the numbers are in `diplomacy.json`. Open the **Nations** tab and choose a n
 
 - **Standing** is how one nation feels about you, from -100 to 100. Shared peoples, agreements, trade and gifts raise it. Slavery, embargoes and conquest lower it.
 - **Trust** is how far everyone believes your word, from 0 to 100. Broken agreements and abandoned allies lower it, and it returns slowly.
-- **Safety:** Non-aggression Pact, alliance, guarantee and passage for armies. An ally who is attacked calls you, and refusing costs trust.
+- **Safety:** Non-aggression Pact, alliance, guarantee and passage for armies. An ally who is attacked calls you, and refusing costs trust. The states of the Lesser Empire begin with a sworn defence between them (`promises` in `countries.json`). It works like an alliance in defence only, cannot be offered during play, and never leads to a union.
 - **Protectorate:** you defend it and decide its wars and alliances. It pays 5% of its taxes. You must be twice as strong.
 - **Tributary:** it pays 10% of its taxes and runs itself. You must be 1.5 times as strong. Either kind comes from an offer or a peace, and tribute also from a threat.
 - **Liberty Desire** runs from 0 to 100 for each subject. Consciousness, militancy, tribute, bad standing and its own strength raise it. At 50 it pays half its tribute and stays out of your wars. At 75 a tributary stops paying and a protectorate demands its freedom. Refusing means war. The numbers are under `liberty`, and the code is in `subjects.gd`.
@@ -569,7 +569,7 @@ The numbers are in `units.json` and `patterns.json`, and the rules in `equipment
 - **Assimilation** is in `rules.json` under `assimilation`. A pop drifts toward the culture around it, but mostly notices its own class. Merchants and artisans also look up to the gentry.
 - **Blending** is under `blending`. Two cultures with at least 10% each slowly form mixed families, which become a new culture once they number 500 people, reach 10% of the province and have been there 25 years. Its name joins parts of both parents' names, or comes from the province or the land there, and it always differs from every other people by at least three letters. The words are under `names` in `encyclopedia.json`.
 - **Ancestry and castes:** every pop records its ancestry in eighths. `distance` in `cultures.json` says how different two peoples are. Close peoples blend directly. Distant ones hardly assimilate, so mixed families are the bridge: half and half first, then three quarters, and at seven eighths they join that people.
-- **Caste laws** are in `laws.json` under `castes`, with the class each rank can rise to and how much rank slows marriage. Under the Caste system, mixed families of distant peoples fall into three castes, named in `castes.json`. A caste that meets the same tests as any new culture becomes a people and survives repeal. `first_people` in `countries.json` is the people at the top. The rates are under `castes` in `rules.json`.
+- **Caste laws** are in `laws.json` under `castes`, with the class each rank can rise to and how much rank slows marriage. Under the Caste system, mixed families of distant peoples fall into three castes, named in `castes.json`. A caste that meets the same tests as any new culture becomes a people and survives repeal. `first_people` in `countries.json` is the people at the top. The rates are under `castes` in `rules.json`. A caste can also exist from the start: in `provinces.json`, write its people as `castaran+nahuri:first`, `:middle` or `:second`, as Espera does.
 - **Contact between classes** is under `contact`. `between_ranks` uses the `rank` numbers in `classes.json`. The same section holds the effects of farm work, crafts and garrisons.
 
 - **Drift and famous traits** are under `drift`. Each year some of the people in a pop, counted by the hundred, may copy one body trait from their own people, so small, cut-off groups slowly grow alike. A people becomes famous for a trait once 80% share it for 10 years and most outsiders do not. Ordinary looks, listed as `never_famous` in `portraits.json`, never count. A community of 500 or more with no kin in the next province, and almost no newcomers for 60 years, becomes a people of its own.
@@ -604,7 +604,7 @@ To add an event, copy one in `events.json`. The help lines at the top name every
 
 ### Old customs
 
-Some countries keep customs from before the modern age. Each is one handicap that one estate likes. `customs.json` describes them, and `customs` in `countries.json` says who has which, so any country can be given any of them.
+Some countries keep customs from before the modern age. Each is one rule that one estate likes, and most are handicaps. `customs.json` describes them, and `customs` in `countries.json` says who has which, so any country can be given any of them.
 
 - **Closed quays** (Vesh): institutions pass on 90% slower, and foreign shipwrights teach Naval Thought 90% slower.
 - **Lords' levies** (Vesh): soldiers fight 25% weaker.

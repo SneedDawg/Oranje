@@ -1528,18 +1528,18 @@
       "pops": [{"culture": "nahuri", "farmers": 7, "labourers": 2, "artisans": 1, "merchants": 1}]
     },
     "cachocay": {
-      "name": "Cachocay", "number": 528, "km2": 25540, "area": "tanahuel", "ground": "jungle", "owner": "nahuri", "center": [1368, 1403],
-      "description": "Jungle", "worth": "Good", "known_for": ["grain", "cotton"], "fertility": 1.14,
+      "name": "Cachocay", "number": 528, "km2": 25540, "area": "tanahuel", "ground": "jungle", "owner": "espera", "center": [1368, 1403],
+      "description": "Estates cut from the forest, worked by Nahuri who may not leave them", "worth": "Good", "known_for": ["grain", "cotton"], "fertility": 1.14,
       "neighbours": ["tanahuel", "yaribamba", "pacari", "antarapata", "ollomarca", "yarumarca"],
-      "slots": {"grain_farm": 7, "cotton_field": 1, "peat_bog": 1},
-      "pops": [{"culture": "nahuri", "farmers": 4}]
+      "slots": {"grain_farm": 11, "cotton_field": 1, "peat_bog": 1},
+      "pops": [{"culture": "castaran", "farmers": 2, "gentry": 1}, {"culture": "castaran+nahuri:first", "farmers": 2}, {"culture": "castaran+nahuri:middle", "farmers": 1}, {"culture": "castaran+nahuri:second", "farmers": 2}, {"culture": "nahuri", "farmers": 4}]
     },
     "ollomarca": {
-      "name": "Ollomarca", "number": 529, "km2": 19086, "area": "tanahuel", "ground": "jungle", "owner": "nahuri", "center": [1357, 1432],
-      "description": "Jungle", "worth": "Good", "known_for": ["grain", "cotton"], "fertility": 1.14,
+      "name": "Ollomarca", "number": 529, "km2": 19086, "area": "tanahuel", "ground": "jungle", "owner": "espera", "center": [1357, 1432],
+      "description": "A walled Castaran town deep in the forest, with a bell tower and one gate", "worth": "Good", "known_for": ["grain", "cotton"], "fertility": 1.14, "defences": 1, "granary": 1,
       "neighbours": ["yallacu", "huarahua", "cachocay", "cunabamba", "yarumarca"],
-      "slots": {"grain_farm": 8, "cotton_field": 1},
-      "pops": [{"culture": "nahuri", "farmers": 5}]
+      "slots": {"grain_farm": 13, "cotton_field": 1},
+      "pops": [{"culture": "castaran", "farmers": 2, "merchants": 1, "gentry": 2, "clerisy": 1}, {"culture": "castaran+nahuri:first", "farmers": 1, "artisans": 1}, {"culture": "castaran+nahuri:middle", "farmers": 3, "labourers": 1}, {"culture": "castaran+nahuri:second", "farmers": 1}, {"culture": "nahuri", "farmers": 5}]
     },
     "cunabamba": {
       "name": "Cunabamba", "number": 530, "km2": 18600, "area": "tanahuel", "ground": "steppe", "owner": "nahuri", "center": [1385, 1447],
@@ -1717,25 +1717,25 @@
       "pops": [{"culture": "yuldar", "farmers": 1}]
     },
     "chumabamba": {
-      "name": "Sembol", "number": 15, "km2": 29899, "area": "chumabamba", "ground": "grassland", "owner": "", "center": [1153, 1674],
-      "description": "Sea-breeze meadows and fig groves spinning wool and cotton under living arches", "worth": "Fair", "known_for": ["wool", "cotton"], "fertility": 1.0,
+      "name": "Sembol", "number": 15, "km2": 29899, "area": "chumabamba", "ground": "grassland", "owner": "sembol", "center": [1153, 1674],
+      "description": "A walled port of banks and dye works, with orchards and old house-figs behind it", "worth": "Fair", "known_for": ["harbour", "wool", "cotton"], "fertility": 1.0, "defences": 1, "granary": 1, "harbour": 1,
       "neighbours": ["quinahu", "urunapata"],
-      "slots": {"grain_farm": 10, "pasture": 2, "cotton_field": 2, "shore_fishing": 3},
-      "pops": [{"culture": "ombarel", "farmers": 3}]
+      "slots": {"grain_farm": 16, "pasture": 2, "cotton_field": 2, "shore_fishing": 3, "salt_pan": 1, "cloth_works": 2, "fuel_works": 1},
+      "pops": [{"culture": "lidoran", "farmers": 4, "labourers": 1, "artisans": 2, "merchants": 3, "gentry": 1, "clerisy": 1}, {"culture": "reuthen", "farmers": 5, "labourers": 1, "artisans": 2}, {"culture": "sembolin", "farmers": 2, "labourers": 1}, {"culture": "ombarel", "farmers": 3}]
     },
     "quinahu": {
-      "name": "Dombul", "number": 282, "km2": 28629, "area": "chumabamba", "ground": "jungle", "owner": "", "center": [1119, 1660],
-      "description": "Weaving shore of wool and cotton where couples tie fig shoots for future roofs", "worth": "Good", "known_for": ["wool", "cotton"], "fertility": 0.98,
+      "name": "Dombul", "number": 282, "km2": 28629, "area": "chumabamba", "ground": "jungle", "owner": "sembol", "center": [1119, 1660],
+      "description": "Sheep walks and small farms that supply the looms of Sembol", "worth": "Good", "known_for": ["wool", "cotton"], "fertility": 0.98,
       "neighbours": ["chumabamba", "quirahua", "dathesari", "javepur", "urunapata"],
-      "slots": {"grain_farm": 6, "pasture": 2, "cotton_field": 1},
-      "pops": [{"culture": "ombarel", "farmers": 2}]
+      "slots": {"grain_farm": 9, "pasture": 2, "cotton_field": 1},
+      "pops": [{"culture": "lidoran", "farmers": 3}, {"culture": "sembolin", "farmers": 2}, {"culture": "ombarel", "farmers": 2}]
     },
     "quirahua": {
-      "name": "Vamrok", "number": 283, "km2": 33264, "area": "chumabamba", "ground": "jungle", "owner": "", "center": [1084, 1701],
-      "description": "Cotton looms hum inside multi-story fig houses overlooking the southern surf", "worth": "Good", "known_for": ["wool", "cotton"], "fertility": 0.98,
+      "name": "Vamrok", "number": 283, "km2": 33264, "area": "chumabamba", "ground": "jungle", "owner": "vamrok", "center": [1084, 1701],
+      "description": "Steep manors above the surf, each with its own court and gallows", "worth": "Good", "known_for": ["wool", "cotton"], "fertility": 0.98, "defences": 1,
       "neighbours": ["quinahu", "javepur", "churamarca"],
-      "slots": {"grain_farm": 7, "pasture": 2, "cotton_field": 1},
-      "pops": [{"culture": "ombarel", "farmers": 2}]
+      "slots": {"grain_farm": 9, "pasture": 2, "cotton_field": 1},
+      "pops": [{"culture": "reuthen", "farmers": 7, "artisans": 1, "gentry": 1, "clerisy": 1}, {"culture": "ombarel", "farmers": 2}]
     },
     "manavesh": {
       "name": "Manavesh", "number": 16, "km2": 26810, "area": "manavesh", "ground": "marsh", "owner": "", "center": [961, 1249],
@@ -1801,11 +1801,11 @@
       "pops": [{"culture": "wennatok", "farmers": 3}]
     },
     "rashasari": {
-      "name": "Rashasari", "number": 19, "km2": 53408, "area": "rashasari", "ground": "mountains", "owner": "", "center": [1038, 1545],
-      "description": "Mountains", "worth": "Fair", "known_for": ["iron_ore"], "fertility": 0.7,
+      "name": "Rashasari", "number": 19, "km2": 53408, "area": "rashasari", "ground": "mountains", "owner": "rashasari", "center": [1038, 1545],
+      "description": "High valleys of cattle and iron, where every village keeps its own pikes", "worth": "Fair", "known_for": ["iron_ore"], "fertility": 0.85, "defences": 1, "granary": 1,
       "neighbours": ["tyrador", "sumipur", "suath", "sudevane", "dador"],
-      "slots": {"grain_farm": 5, "iron_mine": 3, "shore_fishing": 3},
-      "pops": [{"culture": "veshari", "farmers": 2}]
+      "slots": {"grain_farm": 11, "iron_mine": 3, "shore_fishing": 3, "pasture": 3},
+      "pops": [{"culture": "reuthen", "farmers": 8, "labourers": 1, "artisans": 1}, {"culture": "veshari", "farmers": 2}]
     },
     "carimarca": {
       "name": "Carimarca", "number": 20, "km2": 50149, "area": "carimarca", "ground": "mountains", "owner": "", "center": [1206, 1462],
@@ -2277,18 +2277,18 @@
       "pops": [{"culture": "tolumen", "farmers": 3}, {"culture": "ikarran", "farmers": 2}]
     },
     "damilun": {
-      "name": "Tumbal", "number": 55, "km2": 32798, "area": "damilun", "ground": "grassland", "owner": "", "center": [1103, 1485],
-      "description": "Open cape meadows growing grain between living fig fences that never rot", "worth": "Good", "known_for": ["grain"], "fertility": 1.2,
+      "name": "Tumbal", "number": 55, "km2": 32798, "area": "damilun", "ground": "grassland", "owner": "tumbal", "center": [1103, 1485],
+      "description": "Wheat country behind a line of earthworks facing Vesh", "worth": "Good", "known_for": ["grain"], "fertility": 1.2, "defences": 2, "granary": 1,
       "neighbours": ["vekar", "malador", "sarimira", "nedevesh", "maramira"],
       "slots": {"grain_farm": 28},
-      "pops": [{"culture": "ombarel", "farmers": 6}]
+      "pops": [{"culture": "reuthen", "farmers": 7, "labourers": 1, "artisans": 1, "merchants": 1, "gentry": 1, "clerisy": 1}, {"culture": "ombarel", "farmers": 6}]
     },
     "malador": {
-      "name": "Nombir", "number": 357, "km2": 32396, "area": "damilun", "ground": "grassland", "owner": "", "center": [1096, 1515],
-      "description": "Grassland hamlets planning grain stores and house branches three generations out", "worth": "Good", "known_for": ["grain"], "fertility": 1.22,
+      "name": "Nombir", "number": 357, "km2": 32396, "area": "damilun", "ground": "grassland", "owner": "tumbal", "center": [1096, 1515],
+      "description": "Fortified farms along the river that Vesh still counts as its own", "worth": "Good", "known_for": ["grain"], "fertility": 1.22, "defences": 1,
       "neighbours": ["damilun", "vekar", "tyroath", "sumipur", "nedevesh", "dador"],
       "slots": {"grain_farm": 25},
-      "pops": [{"culture": "ombarel", "farmers": 6}]
+      "pops": [{"culture": "reuthen", "farmers": 5, "gentry": 1}, {"culture": "ombarel", "farmers": 6}]
     },
     "tyath": {
       "name": "Tyath", "number": 57, "km2": 58507, "area": "tyath", "ground": "mountains", "owner": "", "center": [892, 1384],
@@ -2333,18 +2333,18 @@
       "pops": []
     },
     "vekar": {
-      "name": "Beralum", "number": 59, "km2": 36459, "area": "vekar", "ground": "jungle", "owner": "", "center": [1135, 1526],
-      "description": "Jungle grain and cane clearings where cut timber rots away inside four years", "worth": "Good", "known_for": ["grain", "sugar_cane"], "fertility": 1.13,
+      "name": "Beralum", "number": 59, "km2": 36459, "area": "vekar", "ground": "jungle", "owner": "beralum", "center": [1135, 1526],
+      "description": "Grain and cane around the oldest castle in the Lesser Empire", "worth": "Good", "known_for": ["grain", "sugar_cane"], "fertility": 1.13, "defences": 1, "granary": 1,
       "neighbours": ["damilun", "tyroath", "quinamarca", "malador", "masari", "jashakar"],
       "slots": {"grain_farm": 28, "cane_field": 4, "forest": 1, "cotton_field": 3},
-      "pops": [{"culture": "ombarel", "farmers": 5}]
+      "pops": [{"culture": "reuthen", "farmers": 10, "labourers": 1, "artisans": 1, "gentry": 1, "clerisy": 1}, {"culture": "ombarel", "farmers": 5}]
     },
     "masari": {
-      "name": "Volimba", "number": 366, "km2": 35676, "area": "vekar", "ground": "jungle", "owner": "", "center": [1142, 1558],
-      "description": "Root-bridged hollows raising maize and sweet cane under shaded fig canopies", "worth": "Good", "known_for": ["grain", "sugar_cane"], "fertility": 1.13,
+      "name": "Volimba", "number": 366, "km2": 35676, "area": "vekar", "ground": "jungle", "owner": "volimba", "center": [1142, 1558],
+      "description": "Hill country with a small castle on every second ridge", "worth": "Good", "known_for": ["grain", "sugar_cane"], "fertility": 1.13, "defences": 1,
       "neighbours": ["vekar", "raath", "yahua", "quinamarca", "yapamarca"],
       "slots": {"grain_farm": 18, "cane_field": 3, "forest": 1, "cotton_field": 2},
-      "pops": [{"culture": "ombarel", "farmers": 3}]
+      "pops": [{"culture": "reuthen", "farmers": 6, "labourers": 1, "artisans": 1, "gentry": 2}, {"culture": "ombarel", "farmers": 3}]
     },
     "otasett": {
       "name": "Otasett", "number": 60, "km2": 41156, "area": "otasett", "ground": "pine_forest", "owner": "", "center": [964, 874],
@@ -2718,25 +2718,25 @@
       "pops": [{"culture": "sahvari", "farmers": 5}, {"culture": "nahuri", "farmers": 2}]
     },
     "raath": {
-      "name": "Lormor", "number": 82, "km2": 25286, "area": "raath", "ground": "jungle", "owner": "", "center": [1112, 1584],
-      "description": "Overgrown cane and cotton glades still holding intact living fig frames", "worth": "Good", "known_for": ["sugar_cane", "cotton"], "fertility": 0.83,
+      "name": "Lormor", "number": 82, "km2": 25286, "area": "raath", "ground": "jungle", "owner": "gurmel", "center": [1112, 1584],
+      "description": "Overgrown glades with one new farm among the empty house-figs", "worth": "Good", "known_for": ["sugar_cane", "cotton"], "fertility": 0.83,
       "neighbours": ["tyroath", "yapamarca", "masari", "dathesari", "suath"],
       "slots": {"grain_farm": 2, "cane_field": 1, "cotton_field": 1},
-      "pops": []
+      "pops": [{"culture": "reuthen", "farmers": 1}]
     },
     "dathesari": {
-      "name": "Gurmel", "number": 399, "km2": 45981, "area": "raath", "ground": "jungle", "owner": "", "center": [1106, 1624],
-      "description": "Humid cotton and cane groves whose grandchildren add rooms to elders' figs", "worth": "Good", "known_for": ["sugar_cane", "cotton"], "fertility": 0.84,
+      "name": "Gurmel", "number": 399, "km2": 45981, "area": "raath", "ground": "jungle", "owner": "gurmel", "center": [1106, 1624],
+      "description": "Worn cane fields around a castle with a very old name", "worth": "Good", "known_for": ["sugar_cane", "cotton"], "fertility": 0.84,
       "neighbours": ["raath", "yapamarca", "quinahu", "javepur", "suath", "urunapata"],
-      "slots": {"grain_farm": 6, "cane_field": 2, "forest": 1, "cotton_field": 2},
-      "pops": [{"culture": "ombarel", "farmers": 2}]
+      "slots": {"grain_farm": 8, "cane_field": 2, "forest": 1, "cotton_field": 2},
+      "pops": [{"culture": "reuthen", "farmers": 5, "gentry": 1, "clerisy": 1}, {"culture": "ombarel", "farmers": 2}]
     },
     "javepur": {
-      "name": "Kambuli", "number": 400, "km2": 31042, "area": "raath", "ground": "jungle", "owner": "", "center": [1081, 1657],
-      "description": "Surf-side fig groves pressing cane and ginned cotton under aerial roots", "worth": "Good", "known_for": ["sugar_cane", "cotton"], "fertility": 0.84,
+      "name": "Kambuli", "number": 400, "km2": 31042, "area": "raath", "ground": "jungle", "owner": "kambuli", "center": [1081, 1657],
+      "description": "A deep anchorage under steep red roofs, always a little cheaper than Sembol", "worth": "Good", "known_for": ["harbour", "sugar_cane", "cotton"], "fertility": 0.84, "defences": 1, "harbour": 1,
       "neighbours": ["quinahu", "quirahua", "dathesari", "suath", "churamarca"],
-      "slots": {"grain_farm": 4, "cane_field": 2, "forest": 1, "cotton_field": 2, "shore_fishing": 3},
-      "pops": [{"culture": "ombarel", "farmers": 2}]
+      "slots": {"grain_farm": 9, "cane_field": 2, "forest": 1, "cotton_field": 2, "shore_fishing": 3, "salt_pan": 1, "rum_works": 1},
+      "pops": [{"culture": "lidoran", "farmers": 4, "labourers": 1, "artisans": 1, "merchants": 2, "clerisy": 1}, {"culture": "sembolin", "farmers": 1}, {"culture": "ombarel", "farmers": 2}]
     },
     "sarikar": {
       "name": "Sarikar", "number": 83, "km2": 28968, "area": "sarikar", "ground": "jungle", "owner": "", "center": [841, 1290],
@@ -2865,25 +2865,25 @@
       "pops": [{"culture": "orlokin", "farmers": 3}]
     },
     "tyroath": {
-      "name": "Mbolari", "number": 91, "km2": 34872, "area": "tyroath", "ground": "jungle", "owner": "", "center": [1085, 1562],
-      "description": "Silver workings and cane plots beneath a living house-tree eleven centuries old", "worth": "Rich", "known_for": ["silver", "sugar_cane"], "fertility": 0.87,
+      "name": "Mbolari", "number": 91, "km2": 34872, "area": "tyroath", "ground": "jungle", "owner": "kovambi", "center": [1085, 1562],
+      "description": "Silver workings whose yield pays the duke's regiments", "worth": "Rich", "known_for": ["silver", "sugar_cane"], "fertility": 0.87,
       "neighbours": ["vekar", "raath", "malador", "sumipur", "suath"],
-      "slots": {"grain_farm": 6, "cane_field": 2, "forest": 1, "silver_mine": 1, "cotton_field": 3},
-      "pops": [{"culture": "ombarel", "farmers": 3}]
+      "slots": {"grain_farm": 8, "cane_field": 2, "forest": 1, "silver_mine": 1, "cotton_field": 3},
+      "pops": [{"culture": "lidoran", "farmers": 2, "labourers": 1}, {"culture": "reuthen", "farmers": 1, "labourers": 1}, {"culture": "ombarel", "farmers": 3}]
     },
     "sumipur": {
-      "name": "Larembel", "number": 414, "km2": 25117, "area": "tyroath", "ground": "mountains", "owner": "", "center": [1068, 1538],
-      "description": "Highland silver veins above sugar valleys, linked by root-woven gorge bridges", "worth": "Rich", "known_for": ["silver", "sugar_cane"], "fertility": 0.71,
+      "name": "Larembel", "number": 414, "km2": 25117, "area": "tyroath", "ground": "mountains", "owner": "larembel", "center": [1068, 1538],
+      "description": "A cathedral still under scaffolding, paid for by the silver below it", "worth": "Rich", "known_for": ["silver", "sugar_cane"], "fertility": 0.71,
       "neighbours": ["rashasari", "tyroath", "malador", "dador"],
-      "slots": {"grain_farm": 2, "cane_field": 1, "silver_mine": 2, "cotton_field": 1},
-      "pops": [{"culture": "ombarel", "farmers": 1}]
+      "slots": {"grain_farm": 6, "cane_field": 1, "silver_mine": 2, "cotton_field": 1, "pasture": 2},
+      "pops": [{"culture": "reuthen", "farmers": 5, "labourers": 2, "clerisy": 1}, {"culture": "ombarel", "farmers": 1}]
     },
     "suath": {
-      "name": "Kovambi", "number": 415, "km2": 47885, "area": "tyroath", "ground": "jungle", "owner": "", "center": [1070, 1602],
-      "description": "Beachside cane presses tended by red-painted gardeners with bobbed hair", "worth": "Fair", "known_for": ["sugar_cane"], "fertility": 0.9,
+      "name": "Kovambi", "number": 415, "km2": 47885, "area": "tyroath", "ground": "jungle", "owner": "kovambi", "center": [1070, 1602],
+      "description": "The camp town of a mercenary house, with a drill field larger than the market", "worth": "Fair", "known_for": ["sugar_cane"], "fertility": 0.9, "defences": 1,
       "neighbours": ["rashasari", "raath", "tyroath", "dathesari", "javepur"],
-      "slots": {"grain_farm": 6, "cane_field": 2, "forest": 1, "cotton_field": 2, "shore_fishing": 3},
-      "pops": [{"culture": "ombarel", "farmers": 2}]
+      "slots": {"grain_farm": 9, "cane_field": 2, "forest": 1, "cotton_field": 2, "shore_fishing": 3},
+      "pops": [{"culture": "lidoran", "farmers": 6, "labourers": 1, "artisans": 1, "gentry": 1, "clerisy": 1}, {"culture": "ombarel", "farmers": 2}]
     },
     "tlacalli": {
       "name": "Tlacalli", "number": 93, "km2": 32861, "area": "tlacalli", "ground": "steppe", "owner": "", "center": [1181, 888],
@@ -2991,11 +2991,11 @@
       "pops": []
     },
     "yahua": {
-      "name": "Dombari", "number": 100, "km2": 36882, "area": "yahua", "ground": "grassland", "owner": "", "center": [1183, 1594],
-      "description": "Breezy grass coast drying tobacco and cotton beside bright-wrapped ferrymen", "worth": "Good", "known_for": ["tobacco", "cotton"], "fertility": 1.05,
+      "name": "Dombari", "number": 100, "km2": 36882, "area": "yahua", "ground": "grassland", "owner": "dombari", "center": [1183, 1594],
+      "description": "Open grass where Reuthen squires breed horses beside Castaran herders", "worth": "Good", "known_for": ["tobacco", "cotton"], "fertility": 1.05, "defences": 1,
       "neighbours": ["quinamarca", "yapamarca", "masari"],
-      "slots": {"grain_farm": 26, "tobacco_field": 6, "cotton_field": 5, "shore_fishing": 3},
-      "pops": [{"culture": "ombarel", "farmers": 5}, {"culture": "castaran", "farmers": 3}]
+      "slots": {"grain_farm": 26, "tobacco_field": 6, "cotton_field": 5, "shore_fishing": 3, "pasture": 3},
+      "pops": [{"culture": "reuthen", "farmers": 5, "labourers": 1, "artisans": 1, "merchants": 1, "gentry": 1}, {"culture": "ombarel", "farmers": 5}, {"culture": "castaran", "farmers": 3}]
     },
     "azahshah": {
       "name": "Golker", "number": 104, "km2": 34173, "area": "azahshah", "ground": "pine_forest", "owner": "golker", "center": [1775, 1007],
@@ -4433,11 +4433,11 @@
       "pops": [{"culture": "castaran", "farmers": 11, "labourers": 1, "merchants": 1, "gentry": 1, "clerisy": 1}, {"culture": "quinturi", "farmers": 6, "labourers": 1}, {"culture": "nahuri", "farmers": 3}]
     },
     "sanara": {
-      "name": "Sanara", "number": 633, "km2": 16462, "area": "quinamarca", "ground": "mountains", "owner": "", "center": [1185, 1501],
-      "description": "Mountains", "worth": "Good", "known_for": ["silver"], "fertility": 0.78,
+      "name": "Sanara", "number": 633, "km2": 16462, "area": "quinamarca", "ground": "mountains", "owner": "sanara", "center": [1185, 1501],
+      "description": "A fortress of the order, closing the eastern pass", "worth": "Good", "known_for": ["silver"], "fertility": 0.78, "defences": 2,
       "neighbours": ["carimarca", "quinamarca", "jashakar"],
-      "slots": {"grain_farm": 2, "tobacco_field": 1, "silver_mine": 3},
-      "pops": [{"culture": "nahuri", "farmers": 1}]
+      "slots": {"grain_farm": 6, "tobacco_field": 1, "silver_mine": 3, "pasture": 2},
+      "pops": [{"culture": "reuthen", "farmers": 5, "labourers": 1, "gentry": 1, "clerisy": 1}, {"culture": "nahuri", "farmers": 1}]
     },
     "nequon": {
       "name": "Bormut", "number": 194, "km2": 31338, "area": "nequon", "ground": "pine_forest", "owner": "", "center": [920, 631],
@@ -4657,18 +4657,18 @@
       "pops": [{"culture": "wethuan", "farmers": 3}]
     },
     "yapamarca": {
-      "name": "Malbero", "number": 208, "km2": 32057, "area": "yapamarca", "ground": "jungle", "owner": "", "center": [1153, 1597],
-      "description": "Inland indigo and cane beds governed by slow, multi-generation fig councils", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 0.98,
+      "name": "Malbero", "number": 208, "km2": 32057, "area": "yapamarca", "ground": "jungle", "owner": "malbero", "center": [1153, 1597],
+      "description": "An abbey of forty monks in the middle of its own indigo fields", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 0.98, "granary": 1,
       "neighbours": ["raath", "yahua", "masari", "dathesari", "urunapata"],
       "slots": {"grain_farm": 14, "cane_field": 4, "indigo_field": 4, "forest": 1, "cotton_field": 3},
-      "pops": [{"culture": "ombarel", "farmers": 4}]
+      "pops": [{"culture": "reuthen", "farmers": 5, "labourers": 1, "artisans": 1, "clerisy": 2}, {"culture": "ombarel", "farmers": 4}]
     },
     "urunapata": {
-      "name": "Yembula", "number": 669, "km2": 21477, "area": "yapamarca", "ground": "jungle", "owner": "", "center": [1145, 1624],
-      "description": "Tidewater fig settlement shipping indigo cakes and raw sugar up the cape", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 0.98,
+      "name": "Yembula", "number": 669, "km2": 21477, "area": "yapamarca", "ground": "jungle", "owner": "sembol", "center": [1145, 1624],
+      "description": "Country houses of the banking families, set among cane and indigo", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 0.98,
       "neighbours": ["chumabamba", "yapamarca", "quinahu", "dathesari"],
-      "slots": {"grain_farm": 7, "cane_field": 2, "indigo_field": 2, "forest": 1, "cotton_field": 2, "shore_fishing": 3},
-      "pops": [{"culture": "ombarel", "farmers": 2}]
+      "slots": {"grain_farm": 9, "cane_field": 2, "indigo_field": 2, "forest": 1, "cotton_field": 2, "shore_fishing": 3},
+      "pops": [{"culture": "lidoran", "farmers": 1, "gentry": 1}, {"culture": "sembolin", "farmers": 2}, {"culture": "ombarel", "farmers": 2}]
     },
     "sumiath": {
       "name": "Limbativir", "number": 209, "km2": 38892, "area": "sumiath", "ground": "jungle", "owner": "", "center": [904, 1464],
@@ -4965,11 +4965,11 @@
       "pops": []
     },
     "churamarca": {
-      "name": "Churamarca", "number": 711, "km2": 31994, "area": "sashan", "ground": "jungle", "owner": "", "center": [1048, 1714],
-      "description": "Jungle", "worth": "Fair", "known_for": [], "fertility": 0.98,
+      "name": "Churamarca", "number": 711, "km2": 31994, "area": "sashan", "ground": "jungle", "owner": "vamrok", "center": [1048, 1714],
+      "description": "A forest shore shared with Taruay fishing villages", "worth": "Fair", "known_for": [], "fertility": 0.98,
       "neighbours": ["quirahua", "javepur"],
       "slots": {"grain_farm": 13},
-      "pops": [{"culture": "taruay", "farmers": 3}]
+      "pops": [{"culture": "reuthen", "farmers": 2}, {"culture": "taruay", "farmers": 3}]
     },
     "selormon": {
       "name": "Zhorvusak", "number": 712, "km2": 32925, "area": "quenanlei", "ground": "pine_forest", "owner": "", "center": [2758, 778],
