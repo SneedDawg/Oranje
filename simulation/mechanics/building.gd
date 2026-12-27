@@ -33,32 +33,36 @@ static func days(state: GameState, job: String) -> int:
 
 static func run_day(state: GameState) -> void:
 	for province: Province in state.provinces.values():
-		if not province.construction.is_empty() and RebellionMechanic.is_held(state, province.id):
-			continue
-		for project: Dictionary in province.construction.duplicate():
-			if project.days_left <= 1 and not project.get("goods", {}).is_empty():
-				continue   ## It waits for goods. See MethodMechanic.deliver.
-			project.days_left -= 1
-			if project.days_left <= 0 and project.job == "clearing":   ## An estate cleared new land. See EstateProjects.
-				province.construction.erase(project)
-				var made := LandMechanic.add_fields(state, state.countries[province.owner], province, project.places, project.estate)
-				state.log_event(province.owner, "The %s have cleared land in %s for %d farmers. It is theirs." % [EstateMechanic.name_of(state, project.estate), province.name, roundi(made)], "land", province.id)
-			elif project.days_left <= 0 and project.has("farm"):
-				province.construction.erase(project)
-				FarmMechanic.finish(state, province, project)
-			elif project.days_left <= 0 and project.job in EstateBuildingMechanic.KINDS:
-				province.construction.erase(project)
-				EstateBuildingMechanic.finish(state, province, project)
-			elif project.days_left <= 0 and project.has("shafts"):
-				province.construction.erase(project)
-				MineMechanic.finish(state, province, project)
-			elif project.days_left <= 0 and project.has("method"):
-				province.construction.erase(project)
-				MethodMechanic.finish(state, province, project)
-			elif project.days_left <= 0:
-				WorksOwnerMechanic.note_payment(state, province, project.job, project.get("payer", WorksOwnerMechanic.STATE), project.get("coins", 0.0))
-				province.slots[project.job] = province.slots.get(project.job, 0) + int(project.get("levels", 1))
-				if project.job == StateFarmMechanic.JOB:
-					StateFarmMechanic.finish(state, province, int(project.get("levels", 1)))
-				province.construction.erase(project)
-				state.log_event(province.owner, "%s finished in %s." % [MethodMechanic.building_name(state, project.job, province), province.name])
+		build_one_day(state, province)
+
+
+static func build_one_day(state: GameState, province: Province) -> void:
+	if province.construction.is_empty() or RebellionMechanic.is_held(state, province.id):
+		return
+	for project: Dictionary in province.construction.duplicate():
+		if project.days_left <= 1 and not project.get("goods", {}).is_empty():
+			continue   ## It waits for goods. See MethodMechanic.deliver.
+		project.days_left -= 1
+		if project.days_left <= 0 and project.job == "clearing":   ## An estate cleared new land. See EstateProjects.
+			province.construction.erase(project)
+			var made := LandMechanic.add_fields(state, state.countries[province.owner], province, project.places, project.estate)
+			state.log_event(province.owner, "The %s have cleared land in %s for %d farmers. It is theirs." % [EstateMechanic.name_of(state, project.estate), province.name, roundi(made)], "land", province.id)
+		elif project.days_left <= 0 and project.has("farm"):
+			province.construction.erase(project)
+			FarmMechanic.finish(state, province, project)
+		elif project.days_left <= 0 and project.job in EstateBuildingMechanic.KINDS:
+			province.construction.erase(project)
+			EstateBuildingMechanic.finish(state, province, project)
+		elif project.days_left <= 0 and project.has("shafts"):
+			province.construction.erase(project)
+			MineMechanic.finish(state, province, project)
+		elif project.days_left <= 0 and project.has("method"):
+			province.construction.erase(project)
+			MethodMechanic.finish(state, province, project)
+		elif project.days_left <= 0:
+			WorksOwnerMechanic.note_payment(state, province, project.job, project.get("payer", WorksOwnerMechanic.STATE), project.get("coins", 0.0))
+			province.slots[project.job] = province.slots.get(project.job, 0) + int(project.get("levels", 1))
+			if project.job == StateFarmMechanic.JOB:
+				StateFarmMechanic.finish(state, province, int(project.get("levels", 1)))
+			province.construction.erase(project)
+			state.log_event(province.owner, "%s finished in %s." % [MethodMechanic.building_name(state, project.job, province), province.name])

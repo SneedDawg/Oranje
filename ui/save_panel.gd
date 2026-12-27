@@ -71,7 +71,7 @@ func refresh() -> void:
 		title.tooltip_text = save.name
 		title.mouse_filter = MOUSE_FILTER_STOP
 		_rows.add_child(title)
-		_rows.add_child(Style.label("%s, %s people" % [save.date, Style.number(save.people)], Style.QUIET))
+		_rows.add_child(Style.label("%s, %s people%s" % [save.date, Style.number(save.people), ", dev tools" if save.get("dev_tools", false) else ""], Style.QUIET))
 		_rows.add_child(Style.label("saved " + Time.get_datetime_string_from_unix_time(save.saved_at + minutes_from_utc * 60, true).left(16), Style.QUIET, 13))
 		_rows.add_child(Style.button("Load", func() -> void: load_wanted.emit(save.name)))
 		_rows.add_child(_delete_button(save.name))

@@ -4,6 +4,7 @@ extends Control
 
 const DAYS_PER_SECOND := [2.0, 6.0, 15.0, 40.0, 120.0]
 const WORK_PER_FRAME := 8000   ## Microseconds of simulation in one frame, so that the map stays smooth.
+const AHEAD_PER_FRAME := 50000   ## The same while the dev tools run the world ahead.
 const AUTOSAVE_MINUTES := 5.0  ## Of play. The save happens at the next turn of the month.
 const QUICK_SAVE := "Quick save"
 
@@ -45,6 +46,8 @@ var _news_settings := NewsSettings.new()
 var _paused_by_notice := false
 var _saves := SavePanel.new()
 var _music_panel := MusicPanel.new()
+var _dev := DevPanel.new()
+var _ahead := 0               ## Months still to run at full speed. See DevPanel.
 var _order_done := false      ## The last order succeeded, although it answered with words.
 var _was_paused := true       ## Before the list of saves was opened.
 var _saved_at := 0            ## Milliseconds, when the game was last saved or loaded.
@@ -71,7 +74,7 @@ func _ready() -> void:
 	_saved_date = state.calendar.text()
 	_guided = state.player
 	simulation = Simulation.new(state)
-	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _pop_window, _ledger, _battle_window, _war_window, _troops]:
+	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _pop_window, _ledger, _battle_window, _war_window, _troops, _dev]:
 		panel.state = state
 	_map.setup()
 	_news_settings.setup()
@@ -101,6 +104,9 @@ func _notification(what: int) -> void:
 
 func _process(delta: float) -> void:
 	_map.show_time(state != null and not paused, clampf(_day_progress, 0.0, 1.0))
+	if _ahead > 0:
+		_go_ahead()
+		return
 	if state == null or (paused and not simulation.is_busy()):
 		return
 	if not paused:
@@ -134,6 +140,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_save_game(QUICK_SAVE)
 	elif event.keycode == KEY_F9:
 		_load_game(QUICK_SAVE)
+	elif event.keycode == KEY_F12:
+		if _dev.visible:
+			_dev.hide()
+		else:
+			_dev.open()
 	elif event.keycode == KEY_ESCAPE and _saves.visible:
 		_saves.close()
 	elif _saves.visible:
@@ -193,7 +204,7 @@ func _build_layout() -> void:
 	add_child(_music_panel)
 	_music_panel.setup(Music.player(get_tree()))
 	_music_panel.setup_sounds(Sounds.player(get_tree()))
-	for window: Control in [_ledger, _pop_window, _war_window, _troops, _saves, _music_panel, _news_settings]:
+	for window: Control in [_ledger, _pop_window, _war_window, _troops, _saves, _music_panel, _news_settings, _dev]:
 		Sounds.watch(window)
 	Sounds.watch(_notices, "news")
 	Sounds.watch(_battle_window, "battle")
@@ -215,6 +226,8 @@ func _build_layout() -> void:
 	frame.add_theme_stylebox_override("panel", SkinBox.make("picture", Vector2(9, 9), Vector2.ZERO))
 	_map.add_child(frame)
 	_map.add_child(_battle_window)
+	_map.add_child(_dev)
+	_dev.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE, PRESET_MODE_MINSIZE, 8)   ## As high as the map, whatever the window.
 	_map.add_child(_make_cards())
 	left.add_child(_make_bottom_bar())
 
@@ -451,6 +464,8 @@ func _connect_panels() -> void:
 		_select_province(id)
 		_map.look_at_province(id)
 		_open(_province_panel))
+	_dev.order.connect(_use_dev_tool)
+	_dev.run_wanted.connect(_run_ahead)
 	_saves.save_wanted.connect(_save_game)
 	_saves.load_wanted.connect(_load_game)
 	_saves.closed.connect(func() -> void: _set_paused(_was_paused))
@@ -612,6 +627,7 @@ func _select_province(id: String) -> void:
 	_map.selected_tile = ""
 	_map.selected_province = id
 	_province_panel.show_province(id)
+	_dev.choose_place(id)
 	if state.provinces[id].owner != "":
 		_nations.selected = state.provinces[id].owner
 	_map.refresh()
@@ -656,6 +672,52 @@ func _set_speed(value: int) -> void:
 	speed = value
 	for i in _speed_buttons.size():
 		_speed_buttons[i].set_pressed_no_signal(i == speed)
+
+
+# --- Dev tools ---
+
+func _use_dev_tool(action: Callable) -> void:
+	_finish_month()   ## No rule should see the world change halfway through its month.
+	state.dev_tools_used = true
+	_give_order(func() -> String:
+		var answer: String = action.call()
+		_order_done = true
+		return answer)
+	_dev.tell(_message.text)
+	_dev.refresh()
+
+
+func _run_ahead(months: int) -> void:
+	if months > 0:
+		_set_paused(true)
+		_ahead = months
+	elif _ahead > 0:
+		_finish_month()
+		_stop_ahead()
+
+
+func _go_ahead() -> void:
+	var started := Time.get_ticks_usec()
+	while _ahead > 0 and Time.get_ticks_usec() - started < AHEAD_PER_FRAME:
+		if simulation.is_busy():
+			simulation.run_step()
+			if not simulation.is_busy():
+				_ahead -= 1
+		else:
+			simulation.begin_day()
+	_date.text = state.calendar.text()
+	_dev.tell("%s. %d months to go." % [state.calendar.text(), _ahead])
+	if _ahead == 0:
+		_stop_ahead()
+
+
+func _stop_ahead() -> void:
+	_ahead = 0
+	state.notices.clear()   ## Years of cards. The news list still has them.
+	_refresh_all()
+	_message.text = "Ran ahead to %s. Paused." % state.calendar.text()
+	_dev.tell(_message.text)
+	_dev.refresh()
 
 
 # --- Saving and loading ---
@@ -715,6 +777,8 @@ func _open_window(world: GameState, greeting: String, at := "") -> void:
 	var tree := get_tree()
 	tree.root.add_child(next)
 	next._tabs.current_tab = _tabs.current_tab
+	if _dev.visible:
+		next._dev.open(_dev.page)
 	tree.current_scene = next
 	queue_free()
 

@@ -117,6 +117,7 @@ var revolt_rules := {}    ## From data/revolts.json.
 var rulers := {}      ## From data/rulers.json.
 var unit_types := {}  ## From data/units.json.
 var player := ""
+var dev_tools_used := false   ## So that nobody takes a game with shortcuts in it for a fair trial. See DevTools.
 var rng := RandomNumberGenerator.new()
 
 var known_distances := {}     ## "country culture" -> distance to its first people, worked out once. See CasteMechanic.
