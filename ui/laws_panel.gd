@@ -255,7 +255,7 @@ func _offices(country: Country) -> String:
 	var words: Array[String] = []
 	for pop_class: String in shares:
 		words.append("%s %d%%" % [state.classes[pop_class].name.to_lower(), roundi(shares[pop_class] * 100.0)])
-	return "\nPay for the offices of the state goes to: %s." % ", ".join(words)
+	return "\nPay for the offices of the state, after what they buy, goes to: %s." % ", ".join(words)
 
 
 func _numbers(kind: String, country: Country) -> String:

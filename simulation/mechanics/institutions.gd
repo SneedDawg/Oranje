@@ -442,6 +442,8 @@ static func _begin_new_ones(state: GameState, view: Dictionary) -> void:
 	var births: Dictionary = rules(state).births
 	for institution: String in rules(state).institutions:
 		var entry := about(state, institution)
+		if state.calendar.year >= entry.get("elsewhere_from", 100000):
+			_begin_elsewhere(state, institution)
 		if state.began.has(institution) or state.calendar.year < entry.from:
 			continue
 		var anywhere := false
@@ -456,11 +458,16 @@ static func _begin_new_ones(state: GameState, view: Dictionary) -> void:
 		if anywhere:
 			state.possible_until[institution] = state.calendar.year
 		elif not state.began.has(institution) and state.calendar.year - state.possible_until.get(institution, int(entry.from)) >= births.fallback_years:
-			for place: String in rules(state).places:
-				if rules(state).places[place].get("fallback", false):
-					state.places_know[place][institution] = true
-					state.began[institution] = state.calendar.year
-					state.log_event(state.player, "%s has begun in %s." % [entry.name, rules(state).places[place].name], "institution_news")
+			_begin_elsewhere(state, institution)
+
+
+static func _begin_elsewhere(state: GameState, institution: String) -> void:
+	for place: String in rules(state).places:
+		if rules(state).places[place].get("fallback", false) and not state.places_know[place].has(institution):
+			state.places_know[place][institution] = true
+			if not state.began.has(institution):
+				state.began[institution] = state.calendar.year
+				state.log_event(state.player, "%s has begun in %s." % [about(state, institution).name, rules(state).places[place].name], "institution_news")
 
 
 static func start_in(state: GameState, country: Country, institution: String, area: String) -> void:
