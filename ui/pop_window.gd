@@ -124,6 +124,8 @@ func _show_life(pop: Pop, place: Province) -> void:
 	if favourite != "":
 		bought += "\nFavourite of their people: %s." % state.goods[favourite].name.to_lower()
 	_pair("Comforts", "%.2f" % comforts.coins if comforts.coins > 0.0 else "None", bought)
+	if pop.from_animals > 0.005:
+		_pair("Farm animals", "%.2f" % pop.from_animals, "What meat, milk and eggs from their own animals are worth to each person in a month. They are fed with grain that nobody needs.")
 	_pair("Savings", "%.2f" % pop.savings if ruled else "None", "Coins kept by each person.")
 	_pair("Militancy", "%.1f" % pop.militancy if ruled else "None", "0 to 10: how angry they are.", Style.anger_color(pop.militancy) if ruled else Style.TEXT)
 	_pair("Consciousness", "%.1f" % pop.consciousness if ruled else "None", "0 to 10: how clearly they see a cause and a remedy.")

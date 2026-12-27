@@ -216,7 +216,7 @@ One island nation keeps a lighthouse and a hospital for everyone. The numbers ar
 
 - Each country names a `ruler` from `rulers.json`. It sets how much the ruler saves, how high it taxes, what it likes to build, when it stores grain, and whether it tightens its laws when its first people are outnumbered.
 - How often rulers decide is under `rulers` in `rules.json`.
-- They use the same orders as you. They raise tariffs when taxes are not enough, and some close their borders when their first people are outnumbered. They claim land without a state, and raise soldiers only for that. They do not use embargoes or fight each other yet.
+- They use the same orders as you. They raise tariffs when taxes are not enough, and some close their borders when their first people are outnumbered. They claim land without a state, and raise soldiers only for that. With two years of costs saved they cut taxes as far as 5%. They do not use embargoes or fight each other yet.
 
 ### Neglect and good rule
 
@@ -240,7 +240,7 @@ All the numbers are in `public_works.json`.
 - **Roads** run from one province to a neighbouring one, and a province can have roads to several neighbours. Each road has five levels of its own. The fourth is the railway, which needs its tech and burns fuel every month. The fifth, the steel railway, comes with one order for the whole nation: see Steel. You can build between your own provinces, or out into land without a state. For a longer route, build it province by province. Each level needs goods from your market, coins, and months of labour by the labourers and farmers of the province you build from. A longer or rougher way takes more labour. The roads at the start of a game are in `data/roads.json`. The jobless go first. Everyone else gives up to `most_of_a_pop` of their month and makes less of their usual goods. Without goods, work stops. Enslaved people are not called up.
 - **Upkeep** is paid every month for each road, by the country it was built from. After `neglect_months` unpaid, a road loses a level.
 - **Governors** hold a distant province almost as well as a capital, and their control spreads from there. They are limited in three ways: the price, `gentry_for_each` gentry in the country for every governor, and `days_apart` from any other seat. One real gentry pop leaves its estates to govern and lives on a salary. If it dies out, another takes over. An unpaid governor has no hold.
-- Computer-run countries build a road or a seat when the extra tax repays its price within the years set under `rulers` in `rules.json`. A very rich ruler also seats a governor simply to hold a distant province.
+- Computer-run countries build roads and seats, one at a time for each 15,000 people (`public_work_for_people`), when the extra tax repays its price within the years set under `rulers` in `rules.json`. A very rich ruler also seats a governor simply to hold a distant province.
 
 ### Land without a state
 
@@ -275,6 +275,16 @@ All the numbers are in `claims.json`.
 - **Lowest prices:** no good falls below `lowest_price` times its base price. Once the owner of a market center has embraced the factory system, manufactured, artisan and luxury goods there can fall to `lowest_price_made`, except fuel. Before that, craftsmen would earn too little to live on.
 - The army buys in the market where it stands, and the government in the market of the capital.
 - The **Markets** map mode shows the areas, paler where access is poor. The **Market** tab has a page for every market.
+
+### Orders, pay and work
+
+- **Made to order:** works, craftsmen, growers and mines make what sold last month plus enough to refill the shelves, less what farm families made at home. Grain, fish and fuel (`never` under `orders` in `rules.json`), silver and gold are not. Where a good is cheaper than in other markets, or the homeland pays more, its makers stock up for ships. The rule is `simulation/mechanics/orders.gd`.
+- **Paid for sales:** makers earn only on the share of their goods that found a buyer, averaged over some months. The merchants of the market keep `share_of_sales`. People keep their money when a good has run out.
+- **Usual price:** the price of a made good drifts around what it costs to make, from its materials and a fair wage. Raw goods drift around `base_price`. Living standards still compare with the prices of 1650.
+- **Openings:** trades take newcomers only when they have work, and works without orders let people go. The numbers are under `openings`, the rule is `simulation/mechanics/openings.gd`.
+- **Every coin goes to somebody:** what is paid for carrying goes to farmers, labourers and merchants of the province. The cost of building goes to craftsmen and labourers of the nation over about nine months. The cost of administration goes to the classes that hold the offices, by the rank law. The numbers are under `paid_work`, the rule is `simulation/mechanics/paid_work.gd`. Roads and other public works are not in it, because their crews are called up.
+- **Farm animals:** barns keep what people need until the harvest and five months more. Farms feed part of the rest to their animals, which raises the living standard of farmers. The numbers are under `animals` in `food.json`.
+- **What the player sees:** the Market tab shows how busy the makers of each good are, and pointing at a price shows what the good costs to make. The Buildings page shows the same for each works.
 
 ### Food
 

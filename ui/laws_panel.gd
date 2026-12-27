@@ -249,9 +249,20 @@ static func _names(groups: Dictionary) -> String:
 	return ", ".join(names.slice(0, 5)) + (" and others" if names.size() > 5 else "")
 
 
+func _offices(country: Country) -> String:
+	## Who would be paid for the offices of the state under the law looked at.
+	var shares: Dictionary = state.rules.paid_work.offices[_looked_at.get("rank", country.rank_law)]
+	var words: Array[String] = []
+	for pop_class: String in shares:
+		words.append("%s %d%%" % [state.classes[pop_class].name.to_lower(), roundi(shares[pop_class] * 100.0)])
+	return "\nPay for the offices of the state goes to: %s." % ", ".join(words)
+
+
 func _numbers(kind: String, country: Country) -> String:
 	## Who the law as it stands now holds down.
 	match kind:
+		"rank":
+			return _offices(country)
 		"land":
 			return _land_grants(country)
 		"border":

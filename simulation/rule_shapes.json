@@ -1472,8 +1472,7 @@
 			"seed": "number",
 			"stocks_are_for_people": "number",
 			"classes_kept": {
-				"gentry": "number",
-				"clerisy": "number"
+				"gentry": "number"
 			}
 		},
 		"pops": {

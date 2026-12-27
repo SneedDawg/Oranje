@@ -49,6 +49,25 @@ static func busy(market: Market, good: String) -> float:
 	return clampf(market.orders[good] / market.can_make[good], 0.0, 1.0)
 
 
+static func text(state: GameState, market: Market, good: String) -> String:
+	## For the interface: how busy the makers of a good are, and why.
+	if market.can_make.get(good, 0.0) <= 0.0 or not market.orders.has(good):
+		return "Nobody made it last month." if to_order(state, good) else "It is not made to order."
+	var wanted: float = market.orders[good]
+	return "Busy: %d%%. Orders this month: %d. Its makers could make %d." % [roundi(busy(market, good) * 100.0), roundi(wanted), roundi(market.can_make[good])]
+
+
+static func price_text(state: GameState, market: Market, good: String) -> String:
+	## For the interface: today's price and the usual one, next to 1650.
+	var base: float = state.goods[good].base_price
+	var result := "Price: %d%% of normal in 1650." % roundi(100.0 * market.prices[good] / base)
+	if market.cost_to_make.has(good):
+		result += "\nCost of making: %d%% of normal in 1650. The price drifts around it." % roundi(100.0 * usual_price(state, market, good) / base)
+	if to_order(state, good) and market.paid_share.has(good):
+		result += "\nSold: %d%% of what was made in recent months. Makers are paid only for what sells." % roundi(100.0 * minf(1.0, paid(market, good)))
+	return result
+
+
 static func usual_price(state: GameState, market: Market, good: String) -> float:
 	## The price a good drifts around. For made goods it follows what they cost to make, for the rest it never changes.
 	var base: float = state.goods[good].base_price
