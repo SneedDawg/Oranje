@@ -50,7 +50,7 @@ const ENTRIES := {
 		"society?": "text", "learning?": "text"}},
 	"provinces.json": {"provinces": {"name": "text", "number": "whole 0 32510", "km2": "whole 1", "area": "text", "ground": "text", "owner": "any_text", "center": "spot", "description": "any_text",
 		"worth": "one_of Poor|Fair|Good|Rich", "known_for": "texts", "fertility": "number 0 2", "neighbours": "texts", "slots": "amounts", "pops": "list",
-		"harbour?": "whole 0 3", "granary?": "whole 0 3", "town_works?": "whole 0 2", "defences?": "whole 0 3"}},
+		"harbour?": "whole 0 3", "granary?": "whole 0 3", "town_works?": "whole 0 2", "mint?": "yes_no", "defences?": "whole 0 3"}},
 	"areas.json": {"areas": {"name": "text", "region": "text"}},
 	"regions.json": {"regions": {"name": "text"}},
 	"province_names.json": {"names": {}},   ## Its keys are peoples and families. See _check_place_names.
@@ -84,7 +84,7 @@ const ENTRIES := {
 		"need?": "object", "supplies?": "object", "opens?": "texts", "changes?": "text", "starts_in?": "texts", "masters?": "object", "waits_for?": "text", "cost?": "number 0.1", "society?": "text", "useful_with?": "one_of coast|fort|foot"}},
 	"decisions.json": {"decisions": {"title": "text", "about": "object", "shown": "object", "needs": "object", "text": "any_text", "done": "any_text", "effects": "list",
 		"ruler?": "object", "again_after_years?": "number 0", "news?": "text"}},
-	"customs.json": {"customs": {"name": "text", "estate": "text", "effects": "object", "about": "text", "ended": "text"}},
+	"customs.json": {"customs": {"name": "text", "estate": "text", "effects": "object", "allows?": "one_of raids", "about": "text", "ended": "text"}},
 	"estates.json": {
 		"estates": {"name": "text", "color": "color", "about": "text", "bodies": "object", "policies": "object", "gifts": "object", "threats": "object",
 			"projects": "list", "privileges": "object", "lends?": "yes_no", "embargo?": "number"},

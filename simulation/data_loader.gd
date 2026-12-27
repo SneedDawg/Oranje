@@ -246,6 +246,8 @@ func _add_province(state: GameState, id: String, entry: Dictionary) -> void:
 		province.slots[job] = int(entry.slots[job])
 	state.provinces[id] = province
 	state.give_province(province, entry.owner)
+	if entry.get("mint", false):
+		province.trade_works.mint = 1
 	var market := state.market_at(province)   ## The usual prices, because markets open later.
 	for group: Dictionary in entry.pops:
 		var culture := CasteMechanic.from_the_start(state, group.culture)

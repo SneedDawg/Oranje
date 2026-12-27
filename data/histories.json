@@ -428,7 +428,7 @@
         }
       ],
       "neighbours": {
-        "espera": "A closed town in the forest, with our people inside it. Those who come out do not go back.",
+        "espera": "They come out of the forest at night and take our people. We have counted every one.",
         "sanara": "They guard a door that nobody was trying to open.",
         "vesh": "They count the grass and call it theirs.",
         "sahvar": "Good prices, small portions.",
@@ -1338,7 +1338,7 @@
     "espera": {
       "called": "the Lost Garrison",
       "government": "A captain-general governs in the name of the crown of Castara, to be replaced when the crown sends a successor. None has come. The Table of Founders, where the eight first families sit, chooses each captain-general from among its own members.",
-      "story": "In 1521 the governor of New Castara sent 240 people north to look for silver. They found none, and built a town in the forest to wait for orders. Three years later the colony on the coast surrendered. Two parties were sent south for news, and neither came back. The town concluded that the crown had enemies between it and the sea, closed its roads, and carried on. It took the Nahuri villages around it by force and divided them among the founders, who still hold them. As the Castaran were few, the first captains recorded every birth by ancestry in the Rolls. The Bellkin, the Gateborn and the Grasskin come after the Castaran in that order, and the Rolls decide what work each may do and whom each may marry. The people of Espera know the reigning king of Castara as Fernan the Second. He died in 1547.",
+      "story": "In 1521 the governor of New Castara sent 240 people north to look for silver. They found a little gold instead, and built a town beside it to wait for orders. Three years later the colony on the coast surrendered. Two parties were sent south for news, and neither came back. The town closed its roads and carried on. It took the Nahuri villages around it by force and divided the land and the people among the founders. When the estates ran short of hands, riders went out on the plains for more, and they still do. A powder mill keeps their guns supplied. As the Castaran were few, the first captains recorded every birth by ancestry in the Rolls. The Bellkin, the Gateborn and the Grasskin come after the Castaran in that order, and the Rolls decide what work each may do and whom each may marry. The people of Espera know the reigning king of Castara as Fernan the Second. He died in 1547.",
       "timeline": [
         {
           "year": 1521,
@@ -1362,7 +1362,7 @@
         },
         {
           "year": 1587,
-          "text": "Nahuri on the San Alonso estates rise and are put down. After this they may not leave without a pass."
+          "text": "Nahuri on the San Alonso estates rise and are put down. Tenants may no longer leave without a pass."
         },
         {
           "year": 1604,
@@ -1374,7 +1374,7 @@
         }
       ],
       "neighbours": {
-        "nahuri": "The people outside the walls. Their cousins inside belong to the estates."
+        "nahuri": "The estates always need hands, and the plains are close."
       }
     }
   }

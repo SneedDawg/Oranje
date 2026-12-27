@@ -482,6 +482,7 @@ All the numbers are in `diplomacy.json`. Open the **Nations** tab and choose a n
 - **Tributary:** it pays 10% of its taxes and runs itself. You must be 1.5 times as strong. Either kind comes from an offer or a peace, and tribute also from a threat.
 - **Liberty Desire** runs from 0 to 100 for each subject. Consciousness, militancy, tribute, bad standing and its own strength raise it. At 50 it pays half its tribute and stays out of your wars. At 75 a tributary stops paying and a protectorate demands its freedom. Refusing means war. The numbers are under `liberty`, and the code is in `subjects.gd`.
 - **Client states** are subjects too. See below.
+- **Raids:** a nation with the custom "Slave raids" (Espera) can send riders into a neighbour's border province in peacetime, from its page in the Nations tab. Those they carry off are sold to its gentry. The neighbour gets a just cause for war for five years. The numbers are under `raids` in `war.json`, and any nation can be given the custom.
 - **Trade:** commercial treaty, sole buyer, joint embargo, customs union and subsidy.
 - **Single actions:** gift, threat, buying a province, giving up a claim and mediating in a war.
 - **Answers** add up reasons, and the panel shows each with its points before you ask.
