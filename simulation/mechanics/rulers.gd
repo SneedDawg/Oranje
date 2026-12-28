@@ -429,11 +429,13 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 		var key := Travel.road_key(way[0], way[1])
 		var standing: Dictionary = state.roads.get(key, {})
 		state.roads[key] = {"from": way[0], "to": way[1], "level": project.level, "neglect": 0}
+		Travel.road_changed(state, way[0], way[1])
 		var better := tax_with(country, ControlMechanic.targets_of(state, country))
 		if standing.is_empty():
 			state.roads.erase(key)
 		else:
 			state.roads[key] = standing
+		Travel.road_changed(state, way[0], way[1])
 		var upkeep: float = state.public_works.roads[project.level - 1].upkeep
 		if not standing.is_empty():
 			upkeep -= state.public_works.roads[standing.level - 1].upkeep

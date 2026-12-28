@@ -6,6 +6,26 @@ extends RefCounted
 
 static func step_days(state: GameState, from: String, to: String) -> float:
 	## Between two neighbours over land, along the road that joins them if there is one, or by river boat.
+	return steps_from(state, from)[to] if steps_from(state, from).has(to) else _measure_step(state, from, to)
+
+
+static func steps_from(state: GameState, from: String) -> Dictionary:
+	## Neighbour -> step_days, for all neighbours at once. Kept until a road or the boats change. Do not change it.
+	if not state.steps_known.has(from):
+		var steps := {}
+		for id in state.provinces[from].neighbours:
+			steps[id] = _measure_step(state, from, id)
+		state.steps_known[from] = steps
+	return state.steps_known[from]
+
+
+static func road_changed(state: GameState, a: String, b: String) -> void:
+	## To be called after every change to GameState.roads.
+	state.steps_known.erase(a)
+	state.steps_known.erase(b)
+
+
+static func _measure_step(state: GameState, from: String, to: String) -> float:
 	var level := road_level(state, from, to)
 	var speed: float = state.public_works.roads[level - 1].speed if level > 0 else 1.0
 	if state.boat_ways.has(road_key(from, to)):
@@ -48,25 +68,34 @@ static func days_from(state: GameState, start: Province) -> Dictionary:
 	## Province id -> days from the start, through the owner's own land or by sea between its own coasts.
 	var days := {start.id: 0.0}
 	var done := {}
-	var own: Array[Province] = state.provinces_of(start.owner)
-	while true:
-		var here: Province = null
-		for province in own:
-			if days.has(province.id) and not done.has(province.id) and (here == null or days[province.id] < days[here.id]):
-				here = province
-		if here == null:
-			return days
-		done[here.id] = true
-		for neighbour in here.neighbours:
+	var coasts: Array[String] = []
+	for province in state.provinces_of(start.owner):
+		if Routes.is_coast(state, province.id):
+			coasts.append(province.id)
+	var waiting := PackedFloat64Array([0.0])   ## Sorted, the longest first. places are the provinces they belong to.
+	var places: Array[String] = [start.id]
+	while not places.is_empty():
+		var here: String = places.pop_back()
+		var so_far := waiting[-1]
+		waiting.remove_at(waiting.size() - 1)
+		so_far = -so_far
+		if done.has(here):
+			continue   ## A shorter way was found after this one.
+		done[here] = true
+		var steps := steps_from(state, here)
+		for neighbour: String in steps:
 			if state.provinces[neighbour].owner == start.owner:
-				_reach(days, neighbour, days[here.id] + step_days(state, here.id, neighbour))
-		if Routes.is_coast(state, here.id):
-			for province in own:
-				if province != here and Routes.is_coast(state, province.id):
-					_reach(days, province.id, days[here.id] + sea_days(state, start.owner, here.id, province.id))
+				_reach(days, waiting, places, neighbour, so_far + steps[neighbour])
+		if Routes.is_coast(state, here):
+			for coast in coasts:
+				if not done.has(coast):
+					_reach(days, waiting, places, coast, so_far + sea_days(state, start.owner, here, coast))
 	return days
 
 
-static func _reach(days: Dictionary, province: String, when: float) -> void:
+static func _reach(days: Dictionary, waiting: PackedFloat64Array, places: Array[String], province: String, when: float) -> void:
 	if when < days.get(province, INF):
 		days[province] = when
+		var place := waiting.bsearch(-when)   ## Kept as numbers below 0, because bsearch wants the smallest first.
+		waiting.insert(place, -when)
+		places.insert(place, province)

@@ -204,9 +204,10 @@ static func _spread(state: GameState, market: Market, queue: Array) -> void:
 		var here: Province = state.provinces[queue[next]]
 		next += 1
 		var so_far := market.days[here.number]
-		for id in here.neighbours:
+		var steps := Travel.steps_from(state, here.id)
+		for id: String in steps:
 			var number: int = state.provinces[id].number
-			var total := so_far + Travel.step_days(state, here.id, id)
+			var total: float = so_far + steps[id]
 			if total < market.days[number] - 0.001:
 				market.days[number] = total
 				market.boarded[number] = market.boarded[here.number]

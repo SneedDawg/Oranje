@@ -26,6 +26,7 @@ static func run(state: GameState) -> void:
 	for pact: Dictionary in state.pacts.values():
 		if state.countries[pact.a].provinces.is_empty() or state.countries[pact.b].provinces.is_empty():
 			state.pacts.erase(pact.id)
+			pacts_changed(state)
 		elif pact.ends >= 0 and now >= pact.ends:
 			_tell_both(state, pact, "%s between %s and %s has ended." % [rules.pacts[pact.kind].name, state.countries[pact.a].name, state.countries[pact.b].name])
 			end_pact(state, pact)
@@ -188,25 +189,35 @@ static func can_reach(state: GameState, from: String, to: String) -> bool:
 
 # --- Agreements ---
 
+static func pacts_changed(state: GameState) -> void:
+	## To be called after every change to GameState.pacts, or to who or what stands in one of them.
+	state.pacts_known = {}
+
+
+static func pacts_with(state: GameState, who: String) -> Array[Dictionary]:
+	## Agreements of a country, or between two as "a>b", oldest first. The list belongs to everyone, so do not change it.
+	if state.pacts_known.is_empty():
+		var none: Array[Dictionary] = []
+		state.pacts_known[""] = none
+		for pact: Dictionary in state.pacts.values():
+			for key: String in [pact.a, pact.b, pact.a + ">" + pact.b, pact.b + ">" + pact.a]:
+				if not state.pacts_known.has(key):
+					state.pacts_known[key] = none.duplicate()
+				state.pacts_known[key].append(pact)
+	return state.pacts_known.get(who, state.pacts_known[""])
+
+
 static func pacts_of(state: GameState, country: String) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	for pact: Dictionary in state.pacts.values():
-		if country in [pact.a, pact.b]:
-			result.append(pact)
-	return result
+	return pacts_with(state, country).duplicate()
 
 
 static func pacts_between(state: GameState, a: String, b: String) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	for pact: Dictionary in state.pacts.values():
-		if pact.a == a and pact.b == b or pact.a == b and pact.b == a:
-			result.append(pact)
-	return result
+	return pacts_with(state, a + ">" + b).duplicate()
 
 
 static func has_pact(state: GameState, a: String, b: String, kind: String) -> bool:
-	for pact: Dictionary in state.pacts.values():
-		if pact.kind == kind and (pact.a == a and pact.b == b or pact.a == b and pact.b == a):
+	for pact in pacts_with(state, a + ">" + b):
+		if pact.kind == kind:
 			return true
 	return false
 
@@ -328,6 +339,7 @@ static func _add_pact(state: GameState, kind: String, a: String, b: String, good
 	var pact := {"id": state.next_pact, "kind": kind, "a": a, "b": b, "good": good, "target": target, "since": PoliticsMechanic.months(state), "ends": -1}
 	state.next_pact += 1
 	state.pacts[pact.id] = pact
+	pacts_changed(state)
 	return pact
 
 
@@ -343,6 +355,7 @@ static func sign_pact(state: GameState, kind: String, a: String, b: String, good
 		for old in pacts_between(state, a, b):
 			if old.kind in ["non_attack", "guarantee"]:
 				state.pacts.erase(old.id)
+				pacts_changed(state)
 	state.offers = state.offers.filter(func(offer: Dictionary) -> bool: return not (offer.kind == kind and offer.from in [a, b]))
 	_tell_both(state, pact, "%s signed by %s and %s." % [pact_text(state, pact), state.countries[a].name, state.countries[b].name] if not state.diplomacy_rules.pacts[kind].get("free", false) and not SubjectMechanic.is_subject_kind(state, kind) \
 		else "%s is now %s of %s." % [state.countries[b].name, state.diplomacy_rules.pacts[kind].words, state.countries[a].name] if SubjectMechanic.is_subject_kind(state, kind) \
@@ -359,6 +372,7 @@ static func _tell_both(state: GameState, pact: Dictionary, text: String) -> void
 static func end_pact(state: GameState, pact: Dictionary) -> void:
 	## Ends it and whatever rests on it.
 	state.pacts.erase(pact.id)
+	pacts_changed(state)
 	if pact.target != "":
 		for side: String in [pact.a, pact.b]:
 			if state.countries[side].embargoes.has(pact.target):

@@ -3,11 +3,10 @@ extends RefCounted
 ## People move into another class when it is clearly better off. Labourers without work take up open fields much sooner.
 
 
-static func run(state: GameState, first := 0, last := 1 << 30) -> void:
-	## first and last pick a run of provinces, so that the work can be spread over several frames.
+static func run(state: GameState, first := 0, last := 1 << 30, offered := {}, markets := {}) -> void:
+	## first and last pick a run of provinces, so that the work can be spread out.
+	## Shared by all runs: offered, see WorkMechanic.offer_at, and markets, see OpeningsMechanic.note.
 	var rules: Dictionary = state.rules.class_change
-	var offered := {}
-	var markets := {}   ## See OpeningsMechanic.note.
 	for province: Province in state.provinces.values().slice(first, last):
 		if province.owner == "":
 			continue

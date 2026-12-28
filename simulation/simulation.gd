@@ -54,6 +54,9 @@ func _monthly_rules() -> Array[Callable]:
 	## To add a mechanic, write it as its own file in simulation/mechanics and add it here. Heavy rules are cut
 	## into parts, by country or by runs of provinces, because the interface can only draw between two parts.
 	var plan := {}    ## Shared by the steps of migration.
+	var offered := {}       ## Shared by the steps that give people work.
+	var better_life := {}   ## Shared by the steps in which people change class.
+	var openings := {}      ## The same.
 	var drift := {}   ## Shared by the steps of drift.
 	var lands := {}   ## Shared by the steps of institutions.
 	var rules: Array[Callable] = []
@@ -66,7 +69,7 @@ func _monthly_rules() -> Array[Callable]:
 		SteelMechanic.relay,
 		PublicWorksMechanic.call_up,
 		WaterMechanic.send_labour,
-		_by_province(WorkMechanic.assign_jobs),
+		_by_province(func(world: GameState, first: int, last: int) -> void: WorkMechanic.assign_jobs(world, first, last, offered)),
 		_by_market(WorkMechanic.work_market),
 		SteelMechanic.note_demand,
 		MethodMechanic.deliver,
@@ -111,7 +114,7 @@ func _monthly_rules() -> Array[Callable]:
 		ResettleMechanic.run,
 		DocksMechanic.run,
 		ArrivalsMechanic.run,
-		_by_province(ClassMechanic.run),
+		_by_province(func(world: GameState, first: int, last: int) -> void: ClassMechanic.run(world, first, last, better_life)),
 		CasteMechanic.run,
 		_by_province(BlendingMechanic.run),
 		_by_province(AssimilationMechanic.run),

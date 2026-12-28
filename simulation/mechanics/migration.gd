@@ -15,7 +15,7 @@ static func run(state: GameState) -> void:
 static func look_around(state: GameState, plan: Dictionary, first := 0, last := 1 << 30) -> void:
 	## Step 1: what every province promises. first and last pick a run of provinces. The plan is shared by all steps.
 	var outlook: Dictionary = plan.get_or_add("outlook", {})   ## province -> class -> living standard a newcomer could expect
-	var offered := {}
+	var offered: Dictionary = plan.get_or_add("offered", {})
 	for province: Province in state.provinces.values().slice(first, last):
 		if province.owner == "":
 			outlook[province.id] = {}   ## People go there for land and not for wages. See SettlingMechanic.
@@ -234,11 +234,11 @@ static func prospects(state: GameState, province: Province, offer: Dictionary) -
 	var best_open_pay := {}
 	var free := TreatyMechanic.open_to_newcomers(state, province, WorkMechanic.free_here(state, province, offer))
 	free = CharterMechanic.open_to(state, CharterMechanic.bars(state, province), "", free)   ## Newcomers are taken for strangers to any charter.
-	var pay := WorkMechanic.pay_here(state, province, offer)
+	var pay := {}   ## See WorkMechanic.pay_here.
 	for job: String in offer.supplied:
 		var pop_class: String = offer.supplied[job]
 		if not jobless.has(pop_class) and WorkMechanic.room_at(free, offer.fields, offer.site[job]) >= newcomer:
-			best_open_pay[pop_class] = maxf(best_open_pay.get(pop_class, 0.0), pay[job])
+			best_open_pay[pop_class] = maxf(best_open_pay.get(pop_class, 0.0), WorkMechanic.pay_here(state, province, offer, pay, job))
 	var result := {}
 	var paid := {}   ## Classes whose prospects come from pay. The rest are living standards already.
 	for pop_class: String in state.classes:

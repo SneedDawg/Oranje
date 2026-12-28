@@ -99,13 +99,25 @@ static func slowness(state: GameState, country: String, tile: String) -> float:
 
 static func days_between(state: GameState, country: String, from: String, to: String) -> float:
 	## Days for officials to sail between two coasts, without loading.
+	return _slowed(state, country, from, to) / Routes.ship_speed(state, country)
+
+
+static func _slowed(state: GameState, country: String, from: String, to: String) -> float:
+	## Map units between two coasts, with strange waters counted as longer. Kept until presence changes.
+	var known: Dictionary = state.sea_days.get_or_add(country, {}).get_or_add("from " + from, {})
+	if not known.has(to):
+		known[to] = _measure_way(state, country, from, to)
+	return known[to]
+
+
+static func _measure_way(state: GameState, country: String, from: String, to: String) -> float:
 	var start := Seas.port(state, from)
 	var end := Seas.port(state, to)
 	var units := Seas.to_port(state, from) * slowness(state, country, start) + Seas.to_port(state, to) * slowness(state, country, end)
 	units += _easiest_ways(state, country, start).get(end, INF)
 	# Ships do not really pass through the middle of every tile, so this is measured against the true distance.
 	var by_tiles := Seas.to_port(state, from) + Seas.far(state, start, end) + Seas.to_port(state, to)
-	return units * minf(1.0, Routes.at_sea(state, from, to) / maxf(by_tiles, 1.0)) / Routes.ship_speed(state, country)
+	return units * minf(1.0, Routes.at_sea(state, from, to) / maxf(by_tiles, 1.0))
 
 
 static func _easiest_ways(state: GameState, country: String, start: String) -> Dictionary:

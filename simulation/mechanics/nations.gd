@@ -366,6 +366,7 @@ static func unite(state: GameState, a: String, b: String) -> void:
 		DiplomacyMechanic.end_pact(state, pact)
 	for pact in SubjectMechanic.subjects(state, second.id):
 		pact.a = first.id
+		DiplomacyMechanic.pacts_changed(state)
 	var text := "%s and %s have become one nation. It is called %s, and its capital is %s." % [state.countries[a].name, state.countries[b].name, first.name, state.provinces[first.capital].name]
 	ClientMechanic.join(state, first, second)
 	for province in first.provinces:
