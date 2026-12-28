@@ -739,7 +739,7 @@ func _show_jobs(province: Province, mine: bool) -> void:
 		var row: Dictionary = _job_rows[job]
 		var workers := province.workers_in(job)
 		var limited: bool = state.jobs[job].building != "none"
-		var visible_row: bool = workers > 0.0 or (limited and (province.slots.has(WorkMechanic.site(state, job)) or (mine and state.jobs[job].has("needs_way") and Commands.can_build(state, province, job))))
+		var visible_row: bool = workers > 0.0 or (limited and (province.slots.has(WorkMechanic.site(state, job)) or (mine and state.jobs[job].has("needs_way") and Routes.is_coast(state, province.id))))
 		var crop: bool = state.land_rules.farms.crops.has(job)
 		if state.jobs[job].get("field", false):
 			var here := FarmMechanic.grows(province, WorkMechanic.site(state, job))
@@ -756,6 +756,11 @@ func _show_jobs(province: Province, mine: bool) -> void:
 		row.pay.text = "" if province.owner == "" else "%.2f" % WorkMechanic.pay_for(state, province, job)
 		if mine and crop:
 			_show_farm(province, job, row.build)
+		elif mine and state.jobs[job].has("needs_way") and WaysMechanic.problem(state, province, job) != "":   ## Says what is missing.
+			row.build.text = "+%d" % int(state.rules.pops.normal_size)
+			row.build.disabled = true
+			row.build.flat = false
+			row.build.tooltip_text = WaysMechanic.problem(state, province, job)
 		elif limited and mine and not state.jobs[job].get("field", false) and not state.jobs[job].has("shares") and Commands.can_build(state, province, job):
 			row.build.text = "+100 (%s)" % Style.number(BuildingMechanic.cost(state, job, state.countries[state.player], province))
 			row.build.disabled = state.countries[state.player].treasury < BuildingMechanic.cost(state, job, state.countries[state.player], province)
