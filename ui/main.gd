@@ -45,6 +45,8 @@ var _notices := Notices.new()
 var _news_settings := NewsSettings.new()
 var _paused_by_notice := false
 var _saves := SavePanel.new()
+var _start: StartScreen      ## Only while no game is open.
+var _help := HelpCard.new()
 var _music_panel := MusicPanel.new()
 var _dev := DevPanel.new()
 var _ahead := 0               ## Months still to run at full speed. See DevPanel.
@@ -53,7 +55,7 @@ var _was_paused := true       ## Before the list of saves was opened.
 var _saved_at := 0            ## Milliseconds, when the game was last saved or loaded.
 var _saved_date := ""
 var _guided := ""             ## The nation this window was opened for. See NationMechanic.guide.
-var _greeting := "Paused. Press Space to begin. Drag with the right button to move the map."
+var _greeting := "Paused. Press Space to begin."
 
 
 func _ready() -> void:
@@ -63,12 +65,42 @@ func _ready() -> void:
 	texture_filter = TEXTURE_FILTER_NEAREST   ## Letters and frames are drawn pixel for pixel. See Style.
 	RenderingServer.set_default_clear_color(Style.BACKGROUND)
 	if state == null:   ## A loaded game arrives with its state. See _load_game.
-		var loader := DataLoader.new()
-		state = loader.new_game()
+		_show_start()
+	else:
+		_open_game()
+
+
+func _show_start() -> void:
+	Music.player(get_tree())
+	Sounds.player(get_tree())
+	_start = StartScreen.new()
+	add_child(_start)
+	_start.new_wanted.connect(_new_game)
+	_start.load_wanted.connect(func(name: String) -> void:
+		var problems: Array[String] = []
+		state = SaveGame.read(name, problems)
 		if state == null:
-			_show_problems(loader.problems)
+			Sounds.play("refused")
+			_start.tell(" ".join(problems))
 			return
-		PopulationMechanic.tidy_pops(state)
+		_greeting = "Loaded \"%s\". Paused." % name
+		_start.queue_free()
+		_open_game())
+
+
+func _new_game() -> void:
+	var loader := DataLoader.new()
+	state = loader.new_game()
+	_start.queue_free()
+	if state == null:
+		_show_problems(loader.problems)
+		return
+	PopulationMechanic.tidy_pops(state)
+	_open_game()
+	_help.show_first_time()
+
+
+func _open_game() -> void:
 	get_tree().auto_accept_quit = false   ## So that closing the window can save first.
 	_saved_at = Time.get_ticks_msec()
 	_saved_date = state.calendar.text()
@@ -96,10 +128,28 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		if state != null and state.calendar.text() != _saved_date:
-			_finish_month()
-			SaveGame.autosave(state)
-		get_tree().quit()
+		_quit()
+
+
+func _quit() -> void:
+	_save_before_leaving()
+	get_tree().quit()
+
+
+func _save_before_leaving() -> void:
+	if state != null and state.calendar.text() != _saved_date:
+		_finish_month()
+		SaveGame.autosave(state)
+
+
+func _leave() -> void:
+	## Back to the start screen, in a fresh window.
+	_save_before_leaving()
+	var next: Control = load("res://ui/main.tscn").instantiate()
+	var tree := get_tree()
+	tree.root.add_child(next)
+	tree.current_scene = next
+	queue_free()
 
 
 func _process(delta: float) -> void:
@@ -140,15 +190,19 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_save_game(QUICK_SAVE)
 	elif event.keycode == KEY_F9:
 		_load_game(QUICK_SAVE)
-	elif event.keycode == KEY_F12:
+	elif event.keycode == KEY_F12 and not OS.has_feature("demo"):   ## Players of the demo get no test tools.
 		if _dev.visible:
 			_dev.hide()
 		else:
 			_dev.open()
+	elif event.keycode == KEY_F1:
+		_help.visible = not _help.visible
 	elif event.keycode == KEY_ESCAPE and _saves.visible:
 		_saves.close()
 	elif _saves.visible:
 		return
+	elif event.keycode == KEY_ESCAPE and _help.visible:
+		_help.hide()
 	elif event.keycode == KEY_ESCAPE and _music_panel.visible:
 		_music_panel.hide()
 	elif event.keycode == KEY_ESCAPE:
@@ -185,6 +239,7 @@ func _build_layout() -> void:
 	var over_everything := CenterContainer.new()
 	over_everything.set_anchors_preset(PRESET_FULL_RECT)
 	over_everything.mouse_filter = MOUSE_FILTER_IGNORE
+	over_everything.add_child(_help)
 	over_everything.add_child(_saves)
 	var over_map := CenterContainer.new()
 	over_map.set_anchors_preset(PRESET_FULL_RECT)
@@ -204,7 +259,7 @@ func _build_layout() -> void:
 	add_child(_music_panel)
 	_music_panel.setup(Music.player(get_tree()))
 	_music_panel.setup_sounds(Sounds.player(get_tree()))
-	for window: Control in [_ledger, _pop_window, _war_window, _troops, _saves, _music_panel, _news_settings, _dev]:
+	for window: Control in [_ledger, _pop_window, _war_window, _troops, _saves, _music_panel, _news_settings, _dev, _help]:
 		Sounds.watch(window)
 	Sounds.watch(_notices, "news")
 	Sounds.watch(_battle_window, "battle")
@@ -289,6 +344,9 @@ func _make_top_bar() -> Control:
 	var ledger := Style.button("Ledger", _toggle_ledger)
 	ledger.tooltip_text = "Graphs and figures of your people (key L)"
 	row.add_child(ledger)
+	var help := Style.button("Help", func() -> void: _help.visible = not _help.visible)
+	help.tooltip_text = "How to play (key F1)"
+	row.add_child(help)
 	var music := Style.button("", func() -> void: _music_panel.visible = not _music_panel.visible)
 	music.icon = Style.sized("icons/music_light", Vector2i(22, 22))
 	music.tooltip_text = "Music and sounds"
@@ -468,6 +526,8 @@ func _connect_panels() -> void:
 	_dev.run_wanted.connect(_run_ahead)
 	_saves.save_wanted.connect(_save_game)
 	_saves.load_wanted.connect(_load_game)
+	_saves.leave_wanted.connect(_leave)
+	_saves.quit_wanted.connect(_quit)
 	_saves.closed.connect(func() -> void: _set_paused(_was_paused))
 	_news_settings.changed.connect(_show_news)
 	_notices.finished.connect(_on_notices_finished)

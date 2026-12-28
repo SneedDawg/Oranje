@@ -1,4 +1,4 @@
-# Project Hughes: rulebook for a second AI
+# Mather Colony: rulebook for a second AI
 
 Grand strategy game set from 1650, in the spirit of EU5, Victoria 2 and Colonization. Godot **4.8**, GDScript only, **Compatibility renderer** (no Forward+ features).
 Claude is the lead engineer and puts everything into the game. You deliver pictures, data entries, or a review.

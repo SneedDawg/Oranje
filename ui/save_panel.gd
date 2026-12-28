@@ -5,9 +5,13 @@ extends PanelContainer
 signal save_wanted(name: String)
 signal load_wanted(name: String)
 signal closed
+signal leave_wanted   ## To the start screen.
+signal quit_wanted
 
 var _name := LineEdit.new()
 var _save := Style.button("Save", _on_save)
+var _naming := HBoxContainer.new()   ## The name of a new save.
+var _leaving := HBoxContainer.new()
 var _message := Style.wrapped("", Style.ACCENT)
 var _rows := GridContainer.new()
 var _names: Array[String] = []   ## Saves in the list, in lower case, because Windows does not tell "A" from "a".
@@ -21,15 +25,14 @@ func _init() -> void:
 	add_child(column)
 	column.add_child(Style.label("Saved games", Style.ACCENT, 24))
 	column.add_child(Style.label("This is version %s of the game." % GameVersion.number(), Style.QUIET, 13))
-	var row := HBoxContainer.new()
 	_name.size_flags_horizontal = SIZE_EXPAND_FILL
 	_name.max_length = 60
 	_name.placeholder_text = "Name of the save"
 	_name.text_changed.connect(func(_text: String) -> void: _show_whether_new())
 	_name.text_submitted.connect(func(_text: String) -> void: _on_save())
-	row.add_child(_name)
-	row.add_child(_save)
-	column.add_child(row)
+	_naming.add_child(_name)
+	_naming.add_child(_save)
+	column.add_child(_naming)
 	column.add_child(_message)
 	_rows.columns = 5
 	Style.ledger(_rows, false, 9)
@@ -41,6 +44,12 @@ func _init() -> void:
 		DirAccess.make_dir_recursive_absolute(SaveGame.FOLDER)
 		OS.shell_open(ProjectSettings.globalize_path(SaveGame.FOLDER))))
 	buttons.add_child(Style.button("Close", close))
+	_leaving.size_flags_horizontal = SIZE_EXPAND_FILL
+	_leaving.alignment = BoxContainer.ALIGNMENT_END
+	for leave: Button in [Style.button("Start screen", leave_wanted.emit), Style.button("Quit", quit_wanted.emit)]:
+		leave.tooltip_text = "Saves your game first, as an autosave."
+		_leaving.add_child(leave)
+	buttons.add_child(_leaving)
 	column.add_child(buttons)
 
 
@@ -49,6 +58,13 @@ func open(suggested_name: String) -> void:
 	_message.text = ""
 	show()
 	refresh()
+
+
+func open_to_load() -> void:
+	## On the start screen, where there is no game to save.
+	_naming.hide()
+	_leaving.hide()
+	open("")
 
 
 func close() -> void:

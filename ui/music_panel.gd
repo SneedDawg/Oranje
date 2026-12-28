@@ -87,7 +87,6 @@ func setup(music: Music) -> void:
 	for title: String in ["", "Track", "Artist", "Length"]:
 		_rows.add_child(Style.label(title))
 	_rows.get_child(0).size_flags_horizontal = SIZE_FILL
-	var lines: Array[String] = ["Every track was converted to Ogg Vorbis and set to the same loudness."]
 	for i in music.tracks.size():
 		var track := music.tracks[i]
 		var button := Style.small(Style.button("", _choose.bind(i)))
@@ -102,11 +101,17 @@ func setup(music: Music) -> void:
 		artist.custom_minimum_size.x = 190
 		_rows.add_child(artist)
 		_rows.add_child(Style.label("%d:%02d" % [int(track.seconds) / 60, int(track.seconds) % 60]))
-		lines.append("[b]%s[/b], %s\n%s\nLicence: [url=%s]%s[/url]. Source: [url=%s]%s[/url]" % [track.title, track.artist,
-			track.credit, track.licence_link, track.licence, track.source, track.source.get_slice("/", 2)])
-	_credits.text = "\n\n".join(lines)
+	_credits.text = credits(music.tracks)
 	music.changed.connect(_refresh)
 	_refresh()
+
+
+static func credits(tracks: Array[Dictionary]) -> String:
+	var lines: Array[String] = ["Every track was converted to Ogg Vorbis and set to the same loudness."]
+	for track in tracks:
+		lines.append("[b]%s[/b], %s\n%s\nLicence: [url=%s]%s[/url]. Source: [url=%s]%s[/url]" % [track.title, track.artist,
+			track.credit, track.licence_link, track.licence, track.source, track.source.get_slice("/", 2)])
+	return "\n\n".join(lines)
 
 
 func setup_sounds(sounds: Sounds) -> void:
