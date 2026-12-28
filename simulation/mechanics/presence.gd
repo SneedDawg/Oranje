@@ -114,19 +114,82 @@ static func _easiest_ways(state: GameState, country: String, start: String) -> D
 	if known.has(start):
 		return known[start]
 	var units := {start: 0.0}
-	var open := {start: true}
-	while not open.is_empty():
-		var here := ""
-		for tile: String in open:
-			if here == "" or units[tile] < units[here]:
-				here = tile
-		open.erase(here)
-		var slow := slowness(state, country, here)
-		for next: String in state.sea_tiles[here].neighbours:
-			var total: float = units[here] + state.sea_tiles[here].neighbours[next] * (slow + slowness(state, country, next)) / 2.0
+	var done := {}
+	var slow_cache := {}
+	var sea_tiles := state.sea_tiles
+	var slowest: float = state.rules.seas.slowest
+	var fastest: float = state.rules.seas.fastest
+	var blockaded_slow: float = state.war_rules.sea.blockaded_slowness
+	var pres: Dictionary = state.presence.get(country, {})
+	var blockades: Dictionary = state.blockades.get(country, {})
+	var heap_d: Array[float] = [0.0]
+	var heap_t: Array[String] = [start]
+	while not heap_t.is_empty():
+		var here: String = heap_t[0]
+		var here_d: float = heap_d[0]
+		var last_idx := heap_t.size() - 1
+		if last_idx > 0:
+			heap_t[0] = heap_t[last_idx]
+			heap_d[0] = heap_d[last_idx]
+		heap_t.resize(last_idx)
+		heap_d.resize(last_idx)
+		if last_idx > 0:
+			var idx := 0
+			while true:
+				var left := idx * 2 + 1
+				if left >= last_idx:
+					break
+				var smallest := left
+				var right := left + 1
+				if right < last_idx and heap_d[right] < heap_d[left]:
+					smallest = right
+				if heap_d[idx] <= heap_d[smallest]:
+					break
+				var tmp_d := heap_d[idx]
+				var tmp_t := heap_t[idx]
+				heap_d[idx] = heap_d[smallest]
+				heap_t[idx] = heap_t[smallest]
+				heap_d[smallest] = tmp_d
+				heap_t[smallest] = tmp_t
+				idx = smallest
+		if done.has(here):
+			continue
+		done[here] = true
+		var slow: float
+		if slow_cache.has(here):
+			slow = slow_cache[here]
+		else:
+			slow = lerpf(slowest, fastest, pres.get(here, 0.0))
+			if not blockades.is_empty() and not blockades.get(here, {}).is_empty():
+				slow *= blockaded_slow
+			slow_cache[here] = slow
+		var neighbours: Dictionary = sea_tiles[here].neighbours
+		for next: String in neighbours:
+			if done.has(next):
+				continue
+			var next_slow: float
+			if slow_cache.has(next):
+				next_slow = slow_cache[next]
+			else:
+				next_slow = lerpf(slowest, fastest, pres.get(next, 0.0))
+				if not blockades.is_empty() and not blockades.get(next, {}).is_empty():
+					next_slow *= blockaded_slow
+				slow_cache[next] = next_slow
+			var total: float = here_d + neighbours[next] * (slow + next_slow) * 0.5
 			if total < units.get(next, INF):
 				units[next] = total
-				open[next] = true
+				var pidx := heap_t.size()
+				heap_d.append(total)
+				heap_t.append(next)
+				while pidx > 0:
+					var parent := (pidx - 1) >> 1
+					if heap_d[parent] <= total:
+						break
+					heap_d[pidx] = heap_d[parent]
+					heap_t[pidx] = heap_t[parent]
+					pidx = parent
+				heap_d[pidx] = total
+				heap_t[pidx] = next
 	known[start] = units
 	return units
 
@@ -137,7 +200,12 @@ static func with_harbour(state: GameState, country: Country, province: Province)
 	var known: Dictionary = state.sea_days
 	state.sea_days = {}
 	province.harbour += 1
-	state.presence[country.id] = targets_of(state, country.id, strengths_of_all(state))
+	var needed := {country.id: strengths(state, country)}
+	if not state.wars.is_empty():
+		for other_id: String in state.countries:
+			if other_id != country.id and WarMechanic.at_war(state, country.id, other_id):
+				needed[other_id] = strengths(state, state.countries[other_id])
+	state.presence[country.id] = targets_of(state, country.id, needed)
 	var control := ControlMechanic.targets_of(state, country)
 	province.harbour -= 1
 	state.presence[country.id] = before

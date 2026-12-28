@@ -61,7 +61,7 @@ static func bought(state: GameState, province: Province, pop_class: String) -> f
 
 
 static func price(state: GameState, province: Province) -> float:
-	return MarketMechanic.cost_at(state, province, {GOOD: 1.0})
+	return MarketMechanic.unit_cost_at(state, state.market_at(province), province, GOOD)
 
 
 static func usual_cost(state: GameState, province: Province, pop_class: String) -> float:
@@ -107,7 +107,9 @@ static func outbreak_chance(state: GameState, province: Province) -> float:
 static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 	## Once a month, after the work and the shopping. first and last pick a run of provinces.
 	var woods: Dictionary = state.fuel_rules.woods
-	for province: Province in state.provinces.values().slice(first, last):
+	var all_provs := state.province_list()
+	for pi in range(first, mini(last, all_provs.size())):
+		var province := all_provs[pi]
 		if province.owner == "":
 			province.cut = {}
 			continue

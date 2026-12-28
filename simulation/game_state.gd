@@ -127,6 +127,10 @@ var known_kin := {}           ## "country culture" -> whether it is kin to the f
 var known_standings := {}     ## "country culture" -> how the state treats it. See StandingMechanic.
 var _working_classes := {}
 var known_contact := {}       ## class -> class -> [attention, closeness], worked out once. See ContactMechanic.
+var _list_costs := {}         ## class -> cost of its basic list at base prices. See ExpectationMechanic.
+var _provinces_list: Array[Province] = []   ## Cached provinces.values() so chunked rules do not copy the dict every step.
+var _sea_groups := {}         ## coastal province -> connected sea component id. Worked out once.
+var _inst_lands := {}         ## Transient workspace shared across daily InstitutionMechanic steps.
 var _next_pop := 1
 var _next_unit := 1
 var _next_revolt := 1
@@ -165,6 +169,35 @@ func new_unit_id() -> int:
 func new_revolt_id() -> int:
 	_next_revolt += 1
 	return _next_revolt - 1
+
+
+func province_list() -> Array[Province]:
+	if _provinces_list.size() != provinces.size():
+		_provinces_list.assign(provinces.values())
+	return _provinces_list
+
+
+func sea_group_of(province: String) -> int:
+	## Connected component id for a coastal province in state.sea, or -1 if inland.
+	if not sea.has(province):
+		return -1
+	if _sea_groups.is_empty():
+		var next_group := 0
+		for coast: String in sea:
+			if _sea_groups.has(coast):
+				continue
+			var group := next_group
+			next_group += 1
+			_sea_groups[coast] = group
+			var stack: Array[String] = [coast]
+			while not stack.is_empty():
+				var here: String = stack.pop_back()
+				var links: Dictionary = sea[here]
+				for other: String in links:
+					if not _sea_groups.has(other) and links[other] < INF:
+						_sea_groups[other] = group
+						stack.append(other)
+	return _sea_groups.get(province, -1)
 
 
 func provinces_of(country: String) -> Array[Province]:

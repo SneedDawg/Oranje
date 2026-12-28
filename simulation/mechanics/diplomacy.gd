@@ -173,17 +173,41 @@ static func condemn(state: GameState, attacker: String) -> void:
 
 
 static func share_border(state: GameState, a: String, b: String) -> bool:
-	for province in state.countries[b].provinces:
-		if province.neighbours.any(func(id: String) -> bool: return state.provinces[id].owner == a):
-			return true
+	var pa: Array[Province] = state.countries[a].provinces
+	var pb: Array[Province] = state.countries[b].provinces
+	var provinces := state.provinces
+	if pa.size() <= pb.size():
+		for province in pa:
+			for id in province.neighbours:
+				if provinces[id].owner == b:
+					return true
+	else:
+		for province in pb:
+			for id in province.neighbours:
+				if provinces[id].owner == a:
+					return true
 	return false
 
 
 static func can_reach(state: GameState, from: String, to: String) -> bool:
-	var taste: Dictionary = state.rulers.get(state.countries[from].ruler, {}).get("war", {})
 	if share_border(state, from, to):
 		return true
-	return (from == state.player or taste.get("by_sea", false)) and not WarMechanic.targets(state, from, to).is_empty()
+	var from_country: Country = state.countries[from]
+	if from != state.player:
+		var taste: Dictionary = state.rulers.get(from_country.ruler, {}).get("war", {})
+		if not taste.get("by_sea", false):
+			return false
+	var sea := state.sea
+	var from_groups := {}
+	for province in from_country.provinces:
+		if sea.has(province.id):
+			from_groups[state.sea_group_of(province.id)] = true
+	if from_groups.is_empty():
+		return false
+	for province in state.countries[to].provinces:
+		if sea.has(province.id) and from_groups.has(state.sea_group_of(province.id)):
+			return true
+	return false
 
 
 # --- Agreements ---
@@ -191,7 +215,7 @@ static func can_reach(state: GameState, from: String, to: String) -> bool:
 static func pacts_of(state: GameState, country: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for pact: Dictionary in state.pacts.values():
-		if country in [pact.a, pact.b]:
+		if pact.a == country or pact.b == country:
 			result.append(pact)
 	return result
 
@@ -249,14 +273,14 @@ static func defenders(state: GameState, country: String, attacker := "") -> Arra
 	return result
 
 
-static func help_expected(state: GameState, country: String, attacker: String) -> float:
+static func help_expected(state: GameState, country: String, attacker: String, powers := {}) -> float:
 	## The strength an attacker should expect to meet besides the country's own. Friends whose word is doubted count for less.
 	var sum := 0.0
 	for friend in defenders(state, country, attacker):
 		if WarMechanic.wars_of(state, friend).is_empty():
-			sum += WarRulerMechanic.power(state, friend) * clampf(state.trust[friend] / state.diplomacy_rules.trust.full_help, 0.0, 1.0)
+			sum += _power(state, friend, powers) * clampf(state.trust[friend] / state.diplomacy_rules.trust.full_help, 0.0, 1.0)
 	for friend in SubjectMechanic.loyal(state, country, attacker):
-		sum += WarRulerMechanic.power(state, friend)
+		sum += _power(state, friend, powers)
 	return sum
 
 
@@ -272,7 +296,7 @@ static func help_in_attack(state: GameState, country: String, target: String) ->
 	return sum
 
 
-static func problem(state: GameState, from: String, to: String, kind: String, good := "", target := "") -> String:
+static func problem(state: GameState, from: String, to: String, kind: String, good := "", target := "", powers := {}) -> String:
 	## Why an agreement cannot be offered now, or "".
 	var rules: Dictionary = state.diplomacy_rules.pacts[kind]
 	var other: Country = state.countries[to]
@@ -289,7 +313,7 @@ static func problem(state: GameState, from: String, to: String, kind: String, go
 	if rules.get("founding", false):
 		return "This promise was sworn when both nations were founded. Offer an alliance instead."
 	if rules.get("subject", false):
-		var unfit := SubjectMechanic.problem(state, from, to, kind)
+		var unfit := SubjectMechanic.problem(state, from, to, kind, powers)
 		if unfit != "":
 			return unfit
 	elif rules.get("no_attack", false) or rules.get("defends", false):
@@ -376,7 +400,15 @@ static func fall_out(state: GameState, a: String, b: String) -> void:
 
 # --- Whether they agree ---
 
-static func answer_parts(state: GameState, from: String, to: String, kind: String, good := "", target := "") -> Dictionary:
+static func _power(state: GameState, country: String, powers: Dictionary) -> float:
+	if powers.has(country):
+		return powers[country]
+	var p := WarRulerMechanic.power(state, country)
+	powers[country] = p
+	return p
+
+
+static func answer_parts(state: GameState, from: String, to: String, kind: String, good := "", target := "", powers := {}) -> Dictionary:
 	## Reason -> points a computer nation gives an offer. It agrees when the total reaches "needs".
 	var rules: Dictionary = state.diplomacy_rules.answers
 	var asker: Country = state.countries[from]
@@ -387,11 +419,11 @@ static func answer_parts(state: GameState, from: String, to: String, kind: Strin
 	parts["Trust in your word"] = (state.trust[from] - 50.0) * rules.trust
 	parts["Their ruler's taste"] = float(state.rulers.get(other.ruler, {}).get("diplomacy", {}).get(kind, 0.0))
 	var danger: float = state.diplomacy_rules.rulers.danger
-	var ours := WarRulerMechanic.power(state, from)
-	var theirs := WarRulerMechanic.power(state, to)
+	var ours := _power(state, from, powers)
+	var theirs := _power(state, to, powers)
 	match kind:
 		"alliance":
-			var feared := greatest_danger(state, to, from)
+			var feared := greatest_danger(state, to, from, powers)
 			if feared != "":
 				parts["Danger from %s" % state.countries[feared].map_name] = rules.shared_danger
 			parts["Your strength"] = rules.strength * clampf(ours / maxf(theirs, 1.0), 0.0, 1.5)
@@ -399,16 +431,16 @@ static func answer_parts(state: GameState, from: String, to: String, kind: Strin
 			parts["Other allies"] = rules.each_ally * count
 			if not WarMechanic.wars_of(state, from).is_empty():
 				parts["Your war"] = rules.their_wars
-			if _wants_land(state, to, from):
+			if _wants_land(state, to, from, powers):
 				parts["They want your land"] = rules.wants_land
 		"non_attack":
-			if _wants_land(state, to, from):
+			if _wants_land(state, to, from, powers):
 				parts["They want your land"] = rules.wants_land
 			if ours > theirs * danger and can_reach(state, from, to):
 				parts["Your strength"] = rules.fear
 		"protectorate":
 			parts["Love of freedom"] = rules.freedom
-			var danger_to := greatest_danger(state, to, from)
+			var danger_to := greatest_danger(state, to, from, powers)
 			if danger_to != "":
 				parts["Danger from %s" % state.countries[danger_to].map_name] = rules.shared_danger
 			parts["Your strength"] = rules.strength * clampf(ours / maxf(theirs, 1.0) / 2.0, 0.0, 2.0)
@@ -416,7 +448,7 @@ static func answer_parts(state: GameState, from: String, to: String, kind: Strin
 		"tributary":
 			parts["Love of freedom"] = rules.freedom
 			if can_reach(state, from, to):
-				parts["They fear your army"] = rules.fear * clampf(ours / maxf(theirs + help_expected(state, to, from), 1.0) / 2.0, 0.0, 2.5)
+				parts["They fear your army"] = rules.fear * clampf(ours / maxf(theirs + help_expected(state, to, from, powers), 1.0) / 2.0, 0.0, 2.5)
 		"passage":
 			if has_pact(state, from, to, "alliance"):
 				parts["Alliance"] = rules.fear
@@ -460,42 +492,64 @@ static func _sold_to_others(state: GameState, country: Country, buyer: String) -
 	return 1.0 - here / all if all > 0.0 else 0.0
 
 
-static func agrees(state: GameState, from: String, to: String, kind: String, good := "", target := "") -> bool:
+static func agrees(state: GameState, from: String, to: String, kind: String, good := "", target := "", powers := {}) -> bool:
 	var rules: Dictionary = state.diplomacy_rules.pacts[kind]
 	if rules.get("free", false):
 		return true
 	if state.rulers.get(state.countries[to].ruler, {}).get("neutral", false) and (rules.get("defends", false) or rules.get("target", false)):
 		return false   ## It has sworn to take no side.
-	return total(answer_parts(state, from, to, kind, good, target)) >= rules.needs
+	return total(answer_parts(state, from, to, kind, good, target, powers)) >= rules.needs
 
 
-static func is_danger(state: GameState, to: String, from: String) -> bool:
+static func is_danger(state: GameState, to: String, from: String, powers := {}) -> bool:
 	## Whether one nation could attack another with good hope.
 	if state.rulers.get(state.countries[from].ruler, {}).get("war", {}).is_empty() and from != state.player:
 		return false
-	return WarRulerMechanic.power(state, from) >= WarRulerMechanic.power(state, to) * state.diplomacy_rules.rulers.danger and can_reach(state, from, to)
+	return _power(state, from, powers) >= _power(state, to, powers) * state.diplomacy_rules.rulers.danger and can_reach(state, from, to)
 
 
-static func greatest_danger(state: GameState, country: String, friend := "") -> String:
+static func greatest_danger(state: GameState, country: String, friend := "", powers := {}) -> String:
 	## The strongest nation that could attack a country. One that the friend is tied to does not count.
 	var worst := ""
 	var most := 0.0
+	var threshold: float = _power(state, country, powers) * state.diplomacy_rules.rulers.danger
+	var my_overlord: String = SubjectMechanic.bond(state, country).get("a", "")
+	var pacts_blocked := {}
+	for pact: Dictionary in state.pacts.values():
+		if pact.kind == "alliance" or pact.kind == "non_attack":
+			if pact.a == country:
+				pacts_blocked[pact.b] = true
+			elif pact.b == country:
+				pacts_blocked[pact.a] = true
+			if friend != "":
+				if pact.a == friend:
+					pacts_blocked[pact.b] = true
+				elif pact.b == friend:
+					pacts_blocked[pact.a] = true
+	var rulers := state.rulers
+	var player := state.player
 	for id: String in state.countries:
-		if id in [country, friend] or state.countries[id].provinces.is_empty() or has_pact(state, country, id, "alliance") or has_pact(state, country, id, "non_attack") \
-				or SubjectMechanic.bond(state, country).get("a", "") == id or SubjectMechanic.bond(state, id).get("a", "") == country:
+		if id == country or id == friend or pacts_blocked.has(id) or id == my_overlord:
 			continue
-		if friend != "" and (has_pact(state, friend, id, "alliance") or has_pact(state, friend, id, "non_attack")):
+		var other: Country = state.countries[id]
+		if other.provinces.is_empty():
 			continue
-		var strength := WarRulerMechanic.power(state, id)
-		if strength > most and is_danger(state, country, id):
+		if id != player and rulers.get(other.ruler, {}).get("war", {}).is_empty():
+			continue
+		var strength := _power(state, id, powers)
+		if strength <= most or strength < threshold:
+			continue
+		if SubjectMechanic.bond(state, id).get("a", "") == country:
+			continue
+		if can_reach(state, id, country):
 			most = strength
 			worst = id
 	return worst
 
 
-static func _wants_land(state: GameState, who: String, whose: String) -> bool:
+static func _wants_land(state: GameState, who: String, whose: String, powers := {}) -> bool:
 	var taste: Dictionary = state.rulers.get(state.countries[who].ruler, {}).get("war", {})
-	return taste.get("eager", 0.0) >= 0.1 and is_danger(state, whose, who)
+	return taste.get("eager", 0.0) >= 0.1 and is_danger(state, whose, who, powers)
 
 
 # --- Calls to war ---

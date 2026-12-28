@@ -220,12 +220,56 @@ static func next_tech(state: GameState, country: Country) -> String:
 	var best := ""
 	var least := INF
 	var asked := for_works(state, country)
+	var r := rules(state)
+	var costs: Dictionary = r.costs
+	var ages: Array = r.ages
+	var pop_scale: float = sqrt(maxf(state.population_of(country.id), 1.0) / costs.usual_people)
+	var cur_age := age_now(state)
+	var cur_year := state.calendar.year
+	var need_cache := {}
+	var has_coast := -1
+	var has_fort := -1
+	var foot_is_company := -1
+	var works_ask: float = r.works_ask
 	for tech in open_to(state, country):
-		if not is_useful(state, country, tech):
+		var entry := about(state, tech)
+		if EquipmentMechanic.is_outdated(state, country, tech):
 			continue
-		var points_left: float = left(state, country, tech) / float(about(state, tech).get("cost", 1.0))
+		var uw: String = entry.get("useful_with", "")
+		if uw == "coast":
+			if has_coast < 0:
+				has_coast = 1 if country.provinces.any(func(p: Province) -> bool: return Routes.is_coast(state, p.id)) else 0
+			if has_coast == 0:
+				continue
+		elif uw == "fort":
+			if has_fort < 0:
+				var fl := FortMechanic.fort_level(state)
+				has_fort = 1 if country.provinces.any(func(p: Province) -> bool: return p.defences >= fl) else 0
+			if has_fort == 0:
+				continue
+		elif uw == "foot":
+			if foot_is_company < 0:
+				foot_is_company = 1 if ArmyMechanic.foot_of(state, country.id) == "company" else 0
+			if foot_is_company == 0:
+				continue
+		var base_cost: float = ages[int(entry.age) - 1].cost * pop_scale
+		var early: float = entry.year - cur_year
+		if early > 0.0:
+			base_cost *= 1.0 + early * costs.early_yearly
+		var known := teachers(state, country, tech).size()
+		if known > 0:
+			base_cost *= 1.0 - minf(costs.partners_most, known * costs.partner)
+		if entry.has("need"):
+			var nw: String = entry.need.what
+			if not need_cache.has(nw):
+				need_cache[nw] = needed(state, country, nw)
+			if need_cache[nw]:
+				base_cost *= 1.0 - costs.need
+		if entry.age < cur_age:
+			base_cost *= 1.0 - costs.old
+		var points_left: float = base_cost * (1.0 - country.research.get(tech, 0.0))
 		if asked.has(tech):
-			points_left /= rules(state).works_ask
+			points_left /= works_ask
 		if points_left < least:
 			least = points_left
 			best = tech

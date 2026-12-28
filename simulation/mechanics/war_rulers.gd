@@ -59,10 +59,16 @@ static func power(state: GameState, country: String) -> float:
 	## Soldiers it has, and could soon raise and pay.
 	var rules: Dictionary = state.war_rules.rulers
 	var men := 0.0
-	for unit in state.units_of(country):
-		if ArmyMechanic.is_regular(state, unit):
-			men += unit.pop.size
-	var could: float = state.population_of(country) * rules.draft * clampf(state.countries[country].treasury / rules.treasury, 0.2, 1.5)
+	var pop_total := 0.0
+	for province in state.countries[country].provinces:
+		for pop in province.pops:
+			pop_total += pop.size
+	for unit: ArmyUnit in state.units.values():
+		if unit.country == country:
+			pop_total += unit.pop.size
+			if ArmyMechanic.is_regular(state, unit):
+				men += unit.pop.size
+	var could: float = pop_total * rules.draft * clampf(state.countries[country].treasury / rules.treasury, 0.2, 1.5)
 	return maxf(men, could)
 
 

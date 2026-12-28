@@ -3,13 +3,18 @@ extends RefCounted
 ## People move into another class when it is clearly better off. Labourers without work take up open fields much sooner.
 
 
-static func run(state: GameState, first := 0, last := 1 << 30) -> void:
+static func run(state: GameState, first := 0, last := 1 << 30, cache := {}) -> void:
 	## first and last pick a run of provinces, so that the work can be spread over several frames.
 	var rules: Dictionary = state.rules.class_change
-	var offered := {}
-	var markets := {}   ## See OpeningsMechanic.note.
-	for province: Province in state.provinces.values().slice(first, last):
-		if province.owner == "":
+	var offered: Dictionary = cache.get_or_add("offered", {})
+	var markets: Dictionary = cache.get_or_add("markets", {})   ## See OpeningsMechanic.note.
+	var classes_data := state.classes
+	var countries := state.countries
+	var normal_size: float = state.rules.pops.normal_size
+	var all_provs := state.province_list()
+	for pi in range(first, mini(last, all_provs.size())):
+		var province := all_provs[pi]
+		if province.owner == "" or province.pops.is_empty():
 			continue
 		OpeningsMechanic.let_go(state, province)
 		var offer := WorkMechanic.offer_at(state, offered, province)
@@ -19,29 +24,32 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 		var openings := OpeningsMechanic.note(state, markets, province)
 		OpeningsMechanic.leave_crafts(state, province, openings, outlook)
 		var open := {}
-		for pop_class: String in state.classes:
+		for pop_class: String in classes_data:
 			open[pop_class] = OpeningsMechanic.is_open(state, province, openings, pop_class)
+		var country: Country = countries[province.owner]
+		var eff_change := country.effect("change_class")
 		var joining: Array[Pop] = []
 		for pop: Pop in province.pops.duplicate():
 			if pop.revolt != 0 or pop.governs:
 				continue   ## Rebels stay together.
+			var pclass := pop.pop_class
 			var best := ""
 			var best_gap: float = rules.must_be_better_by
-			for other: String in state.classes[pop.pop_class].can_become:
+			for other: String in classes_data[pclass].can_become:
 				if not open[other]:
 					continue
 				var gap: float = outlook[other] - pop.living_standard
-				if gap > best_gap and CasteMechanic.may_enter(state, province.owner, pop.culture, pop.pop_class, other) and WaysMechanic.may_enter(state, pop, other):
+				if gap > best_gap and CasteMechanic.may_enter(state, province.owner, pop.culture, pclass, other) and WaysMechanic.may_enter(state, pop, other):
 					best_gap = gap
 					best = other
-			if best == "" or not SlaveryMechanic.people_of(state, pop).is_empty():
+			if best == "" or (pclass == "gentry" and not SlaveryMechanic.people_of(state, pop).is_empty()):
 				continue   ## Gentry who own people stay gentry.
-			var openness: float = state.countries[province.owner].effect("become_" + best) * state.countries[province.owner].effect("change_class")
-			if state.classes[best].rank > state.classes[pop.pop_class].rank:
-				openness *= state.countries[province.owner].effect("rise_" + pop.pop_class)
+			var openness: float = country.effect("become_" + best) * eff_change
+			if classes_data[best].rank > classes_data[pclass].rank:
+				openness *= country.effect("rise_" + pclass)
 			var chance: float = openness * min(rules.max_chance_yearly, rules.chance_yearly * best_gap) / 12.0 * ExpectationMechanic.keenness(state, pop)
 			if best == ClerisyMechanic.CLASS:
-				if state.rng.randf() < chance * pop.size / state.rules.pops.normal_size * LiteracyMechanic.can_join_clerisy(state, pop):
+				if state.rng.randf() < chance * pop.size / normal_size * LiteracyMechanic.can_join_clerisy(state, pop):
 					joining.append(pop)
 					outlook[best] = 0.0   ## One group a month.
 				continue

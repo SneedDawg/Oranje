@@ -12,7 +12,9 @@ extends RefCounted
 static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 	## first and last pick a run of provinces, so that the work can be spread over several frames.
 	var rules: Dictionary = state.settling_rules
-	for province: Province in state.provinces.values().slice(first, last):
+	var all_provinces := state.province_list()
+	for i in range(first, mini(last, all_provinces.size())):
+		var province: Province = all_provinces[i]
 		province.newcomers *= 11.0 / 12.0
 		if province.owner == "":
 			_live_side_by_side(state, province)

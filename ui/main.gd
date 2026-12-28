@@ -920,6 +920,9 @@ func _refresh_day() -> void:
 	if not state.units.is_empty():
 		_map.refresh_units()
 	_battle_window.refresh()
+	if not state.notices.is_empty():
+		_show_news()
+		_show_notices()
 
 
 func _refresh_all() -> void:

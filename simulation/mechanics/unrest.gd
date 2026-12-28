@@ -47,18 +47,46 @@ static func run_country(state: GameState, id: String) -> void:
 	var rules: Dictionary = state.rules.unrest
 	var settling: bool = _months_played(state) < rules.settling_months
 	var country: Country = state.countries[id]
+	if country.provinces.is_empty():
+		return
 	var context := PoliticsMechanic.context(state, id)
+	var fast := _prepare_fast(state, context, country)
+	var wakes: Dictionary = country.wakes
+	var wakes_everyone: float = wakes.get("everyone", 0.0)
+	var lit_consciousness: float = LiteracyMechanic.rules(state).consciousness
+	var state_awareness: float = state.rules.slavery.state_awareness
+	var clerisy_effects: Dictionary = state.clerisy_rules.effects
+	var has_answers := not country.answers.is_empty()
 	for province in country.provinces:
-		var town := town_share(state, province)
+		var town_and_pop := _town_and_pop(state, province)
+		var town: float = town_and_pop[0]
+		var prov_pop: float = town_and_pop[1]
 		var news := _free_land_nearby(state, province)
+		var prov_fast := _prepare_province(state, country, province, prov_pop, fast)
+		var clerisy_aware_self: float = prov_fast.clerisy_idle * clerisy_effects.no_post_awareness
+		var clerisy_aware_other: float = fast.clerisy_aware_base * prov_fast.clerisy_strength
+		var town_aw: float = town * rules.town_awareness
+		var has_liberties := not province.liberties.is_empty()
 		for pop in province.pops:
 			if settling:
 				pop.expected = ExpectationMechanic.from_living(state, pop.living_standard)
-			var level := total(causes(state, context, pop))
-			var angers: float = rules.enslaved_angers_monthly if SlaveryMechanic.is_owned(state, pop) else rules.angers_monthly
+			var is_owned: bool = fast.owned_classes.get(pop.pop_class, false)
+			var level := total(causes(state, context, pop)) if has_liberties else _causes_total(state, context, country, province, pop, is_owned, fast, prov_fast)
+			var angers: float = rules.enslaved_angers_monthly if is_owned else rules.angers_monthly
 			pop.militancy = lerpf(pop.militancy, level, angers if level > pop.militancy else rules.calms_monthly)
-			var aware := awareness(state, pop, town, news)
-			if not country.answers.is_empty():   ## A people that was refused wakes a little more each month.
+			var aware: float = fast.class_awareness.get(pop.pop_class, 1.0) + town_aw
+			aware += clerisy_aware_self if pop.pop_class == ClerisyMechanic.CLASS else clerisy_aware_other
+			if pop.owner == 0:
+				aware += wakes.get(pop.pop_class, 0.0) + wakes_everyone
+			aware += pop.literacy * lit_consciousness
+			if pop.veteran:
+				aware += rules.veteran_awareness
+			if pop.owner == SlaveryMechanic.STATE:
+				aware += state_awareness
+			if news and is_owned:
+				aware += rules.free_land_awareness
+			aware = clampf(aware, 0.0, MOST)
+			if has_answers:   ## A people that was refused wakes a little more each month.
 				var waking := EffectMechanic.consciousness(state, context, pop)
 				if waking.monthly > 0.0:
 					aware = minf(aware + waking.level, MOST)
@@ -67,6 +95,296 @@ static func run_country(state: GameState, id: String) -> void:
 			ExpectationMechanic.run_pop(state, country, pop)
 		_food_riot(state, country, province)
 		_flight(state, province)
+
+
+static func _town_and_pop(state: GameState, province: Province) -> Array[float]:
+	var town := 0.0
+	var people := 0.0
+	for pop in province.pops:
+		people += pop.size
+		if pop.pop_class == "artisans" or pop.pop_class == "merchants" or (pop.job != "" and state.jobs[pop.job].building == "works"):
+			town += pop.size
+	return [town / maxf(people, 1.0), people]
+
+
+static func _prepare_fast(state: GameState, context: Dictionary, country: Country) -> Dictionary:
+	var id := country.id
+	var now := PoliticsMechanic.months(state)
+	if not context.has("war"):
+		context.war = {} if state.wars.is_empty() else WarMechanic.anger(state, id)
+	var war_sum := 0.0
+	for cause: String in context.war:
+		war_sum += context.war[cause]
+	var taxes := {}
+	var has_seat := {}
+	var owned_classes := {}
+	var class_awareness := {}
+	for pop_class: String in state.classes:
+		taxes[pop_class] = tax_points(state, country.tax_on(pop_class))
+		has_seat[pop_class] = AssemblyMechanic.has_seat(state, country, pop_class)
+		owned_classes[pop_class] = state.classes[pop_class].get("owned", false)
+		class_awareness[pop_class] = float(state.classes[pop_class].get("awareness", 1.0))
+	if not context.has("law_feelings"):
+		context.law_feelings = LawEffectMechanic.feelings(state, country)
+	var law_feelings_by_class := {}
+	var law_feelings_everyone := 0.0
+	for cause: String in context.law_feelings.militancy:
+		var points: Dictionary = context.law_feelings.militancy[cause]
+		law_feelings_everyone += points.get("everyone", 0.0)
+		for k: String in points:
+			if k != "everyone":
+				law_feelings_by_class[k] = law_feelings_by_class.get(k, 0.0) + points[k]
+	var inst_by_class := {}
+	if not country.embraced.is_empty():
+		var with_vote := 0.0
+		var without_vote := 0.0
+		for institution: String in country.embraced:
+			var points: Dictionary = InstitutionMechanic.about(state, institution).get("militancy", {})
+			if not points.is_empty():
+				with_vote += points.with_vote
+				without_vote += points.without_vote
+		for pop_class: String in state.classes:
+			inst_by_class[pop_class] = with_vote if has_seat[pop_class] else without_vote
+	var faith_law := FaithMechanic.law_of(state, country) if country.faith != "" else {}
+	var faith_devout := 0.0
+	if country.faith != "" and faith_law.has("devout_anger"):
+		if not context.has("other_faiths"):
+			var people := FaithMechanic.in_country(country)
+			var all := 0.0
+			var others := 0.0
+			for faith: String in people:
+				all += people[faith]
+				others += people[faith] * FaithMechanic.strangeness(state, country, faith)
+			context.other_faiths = others / maxf(all, 1.0)
+		var pts: float = faith_law.devout_anger * minf(1.0, context.other_faiths / state.faith_rules.rules.rare_below)
+		if pts > 0.05:
+			faith_devout = pts
+	var clerisy_pull := ClerisyMechanic.pull(country)
+	var clerisy_effects: Dictionary = state.clerisy_rules.effects
+	if not context.has("land"):
+		context.land = OwnersMechanic.too_much(state, country)
+	var owners_rules: Dictionary = state.land_rules.owners
+	var owners_over_sum := 0.0
+	for owner: String in context.land:
+		owners_over_sum += context.land[owner] * owners_rules.too_much_militancy
+	var owners_no_land: float = owners_rules.no_land_no_work * (owners_rules.crisis_times if country.landless_months >= owners_rules.crisis_months else 1.0)
+	if not context.has("client_type"):
+		context.client_type = ClientMechanic.type_of(state, id)
+		context.shut_out = {}
+		for pact in ClientMechanic.clients_of(state, id):
+			if state.client_rules.types[pact.kind].has("shuts_out"):
+				for province in ClientTypeMechanic.next_door(state, pact):
+					context.shut_out[province.id] = pact
+	var raised_pts := 0.0
+	if country.raised >= 0:
+		var srules: Dictionary = state.standing.rules
+		var left: float = 1.0 - (now - country.raised) / (srules.raised_years * 12.0)
+		if left > 0.0:
+			raised_pts = srules.raised * left
+	var aid_cut_left := 0.0
+	if country.aid_cut.has("losses"):
+		aid_cut_left = 1.0 - float(now - int(country.aid_cut.month)) / state.food_rules.cut.months
+	var factor_rules := FactorMechanic.rules(state)
+	return {
+		"now": now,
+		"war_sum": war_sum,
+		"taxes": taxes,
+		"has_seat": has_seat,
+		"owned_classes": owned_classes,
+		"class_awareness": class_awareness,
+		"law_feelings_by_class": law_feelings_by_class,
+		"law_feelings_everyone": law_feelings_everyone,
+		"inst_by_class": inst_by_class,
+		"stills_stopped": IntoxicantMechanic.stills_stopped(state, country),
+		"stills_anger": IntoxicantMechanic.rules(state).stills_anger,
+		"faith_law_anger": float(faith_law.get("anger", 0.0)),
+		"faith_devout": faith_devout,
+		"clerisy_calm_base": -minf(clerisy_pull, 0.0) * clerisy_effects.comfort,
+		"clerisy_aware_base": clerisy_pull * (clerisy_effects.wakes if clerisy_pull > 0.0 else clerisy_effects.quiets),
+		"owners_over_sum": owners_over_sum,
+		"owners_no_land": owners_no_land,
+		"raised_pts": raised_pts,
+		"aid_cut_left": aid_cut_left,
+		"factor_classes": factor_rules.classes,
+		"factor_militancy": float(factor_rules.militancy),
+		"standing_pts": {},
+		"law_sums": {},
+		"mixed": {},
+		"has_charters": not country.charters.is_empty() or not country.broken_charters.is_empty(),
+		"has_removed": not country.removed.is_empty(),
+		"has_answers": not country.answers.is_empty(),
+	}
+
+
+static func _prepare_province(state: GameState, country: Country, province: Province, prov_pop: float, fast: Dictionary) -> Dictionary:
+	var clerisy_idle := 1.0 - ClerisyMechanic.filled(province)
+	var clerisy_strength := 0.0
+	if not province.learned.is_empty():
+		clerisy_strength = clampf(province.learned.people * province.learned.filled / maxf(prov_pop * state.clerisy_rules.effects.full_share, 1.0), 0.0, 1.0)
+	var clerisy_calm: float = fast.clerisy_calm_base * clerisy_strength
+	if clerisy_calm < 0.05:
+		clerisy_calm = 0.0
+	var manor_park := 0.0
+	if province.manor > 0 and EstateBuildingMechanic.park(state, province) > 0.0:
+		manor_park = EstateBuildingMechanic.rules(state, EstateBuildingMechanic.MANOR).park_militancy
+	var conquered_pts := 0.0
+	if province.taken > 0:
+		var years: float = (fast.now - province.taken) / 12.0
+		var left: float = 1.0 - years / state.revolt_rules.rules.conquered_years
+		if left > 0.0:
+			conquered_pts = state.revolt_rules.rules.conquered * left
+	var work := country.water_work
+	return {
+		"clerisy_idle": clerisy_idle,
+		"clerisy_strength": clerisy_strength,
+		"clerisy_calm": clerisy_calm,
+		"manor_park": manor_park,
+		"conquered_pts": conquered_pts,
+		"mission_anger": StateWorksMechanic.mission_anger(state, province) if country.faith != "" else 0.0,
+		"water_forced": work.get("payer", "") == "forced" and province.id in work.provinces,
+		"closed_pts": float(state.rules.disease.closed.militancy) if province.closed else 0.0,
+		"ban_anger": -1.0,
+	}
+
+
+static func _causes_total(state: GameState, context: Dictionary, country: Country, province: Province, pop: Pop, is_owned: bool, fast: Dictionary, prov_fast: Dictionary) -> float:
+	var rules: Dictionary = state.rules.unrest
+	var sum: float = rules.everyday + ExpectationMechanic.militancy(state, pop)
+	if pop.food < 0.99:
+		sum += (1.0 - pop.food) * rules.hunger
+	if is_owned:
+		var law: Dictionary = state.laws.slavery[country.slavery_law]
+		sum += law.get("anger", 0.0) + pop.consciousness * rules.aware_of_bondage
+		var deadly: float = state.jobs[pop.job].get("wears_out", 0.0) * law.get("deadly_work", 1.0) if pop.job != "" else 0.0
+		if deadly > 0.0:
+			sum += deadly * rules.deadly_work
+		return clampf(sum, 0.0, MOST)
+	var cls := pop.pop_class
+	sum += fast.war_sum
+	var taxes: float = fast.taxes[cls]
+	if taxes > 0.0:
+		taxes *= province.control
+	sum += taxes
+	if prov_fast.manor_park > 0.0 and cls == "farmers":
+		sum += prov_fast.manor_park
+	if not province.lost_land.is_empty():
+		sum += TreatyMechanic.grievance(state, province, pop)
+	var gap: int = CasteMechanic.TOP_RANK - context.rank[pop.culture]
+	if gap > 0:
+		var mixed: Variant = fast.mixed.get(pop.culture)
+		if mixed == null:
+			mixed = AssimilationMechanic.is_mixed(state, pop.culture)
+			fast.mixed[pop.culture] = mixed
+		if mixed:
+			sum += gap * rules.rank_gap
+	if prov_fast.conquered_pts > 0.0 and not context.first.get(pop.culture, false):
+		sum += prov_fast.conquered_pts
+	var own_headmen := province.headmen == pop.culture and StandingMechanic.led_by_own(state, country, pop)
+	if country.faith != "":
+		if pop.faith != country.faith:
+			if not CharterMechanic.keeps_ways(state, country.id, pop.culture):
+				var strange := FaithMechanic.strangeness(state, country, pop.faith)
+				var fpts: float = (fast.faith_law_anger + prov_fast.mission_anger) * strange
+				if fpts > 0.0:
+					sum += fpts * (rules.headmen_faith if own_headmen else 1.0)
+		elif fast.faith_devout > 0.0:
+			sum += fast.faith_devout * (rules.headmen_faith if own_headmen else 1.0)
+	if cls == ClerisyMechanic.CLASS:
+		if prov_fast.clerisy_idle > 0.05:
+			sum += prov_fast.clerisy_idle * state.clerisy_rules.effects.no_post
+	elif prov_fast.clerisy_calm > 0.0 and pop.faith == country.faith:
+		sum -= prov_fast.clerisy_calm
+	if fast.aid_cut_left > 0.0:
+		var cut_pts: float = country.aid_cut.losses.get(cls, 0.0) * state.food_rules.cut.anger * fast.aid_cut_left
+		if cut_pts > 0.0:
+			sum += cut_pts
+	if country.aid_paid < 0.99:
+		var promised := FoodMechanic.aid(state, country, province, cls)
+		if promised > 0.0:
+			sum += promised * (1.0 - country.aid_paid) * state.food_rules.cut.anger
+	if fast.stills_stopped:
+		var still_pts: float = fast.stills_anger.get(cls, 0.0)
+		if still_pts > 0.0:
+			sum += still_pts
+	sum += prov_fast.closed_pts
+	sum += fast.law_feelings_by_class.get(cls, 0.0) + fast.law_feelings_everyone
+	var ctype: Dictionary = context.client_type
+	if not ctype.is_empty():
+		if ctype.has("squeezes") and cls in ctype.squeezes.classes:
+			sum += ctype.squeezes.points
+		if ctype.has("calms_its_faith") and pop.faith == country.faith:
+			sum += ctype.calms_its_faith
+	if not context.shut_out.is_empty() and context.shut_out.has(province.id) and (cls == "farmers" or cls == "labourers"):
+		var pact: Dictionary = context.shut_out[province.id]
+		if pop.culture != state.countries[pact.b].first_people:
+			sum += state.client_rules.types[pact.kind].shuts_out
+	if province.factor != "" and cls in fast.factor_classes:
+		sum += fast.factor_militancy
+	if context.get("household_left", 1.0) > 0.0:
+		var hh := HouseholdMechanic.militancy(state, context, pop)
+		for k: String in hh:
+			sum += hh[k]
+	if not fast.inst_by_class.is_empty():
+		sum += fast.inst_by_class[cls]
+	var aware: float = pop.consciousness - state.revolt_rules.rules.no_say_above
+	if aware > 0.0 and not fast.has_seat[cls]:
+		sum += aware * state.revolt_rules.rules.no_say
+	var not_first := pop.culture != country.first_people
+	var slight := slighted(state, pop.consciousness) if not_first else 1.0
+	var key := PoliticsMechanic.kind_of(context, pop)
+	var lpair: Variant = fast.law_sums.get(key)
+	if lpair == null:
+		var lpts := _law_points(state, context, pop)
+		var norm := 0.0
+		var nat_pos := 0.0
+		var kinds: Dictionary = context.get("cause_kinds", {})
+		for cause: String in lpts:
+			var val: float = lpts[cause]
+			if val > 0.0 and cause.ends_with(" law") and kinds.get(cause, "") == "national":
+				nat_pos += val
+			else:
+				norm += val
+		lpair = [norm, nat_pos]
+		fast.law_sums[key] = lpair
+	sum += lpair[0] + lpair[1] * slight
+	if cls == "farmers" or cls == "labourers":
+		sum += fast.owners_over_sum
+		if pop.job == "" and pop.crew_share < 0.5:
+			sum += fast.owners_no_land
+		if prov_fast.water_forced:
+			sum += state.water_rules.payers.forced.militancy
+	if cls == "farmers" and province.parched:
+		sum += state.water_rules.dry.parched
+	var st_pts: Variant = fast.standing_pts.get(pop.culture)
+	if st_pts == null:
+		st_pts = StandingMechanic.points(state, country, StandingMechanic.of(state, country.id, pop.culture))
+		fast.standing_pts[pop.culture] = st_pts
+	if st_pts > 0.0:
+		sum += st_pts * slight
+	elif st_pts < 0.0:
+		sum += st_pts
+	if fast.raised_pts > 0.0 and not not_first and cls in state.standing.rules.raised_classes:
+		sum += fast.raised_pts
+	if own_headmen:
+		sum += rules.headmen
+	if cls == "gentry":
+		if prov_fast.ban_anger < 0.0:
+			prov_fast.ban_anger = SlaveryMechanic.anger_over_bans(state, province)
+		if prov_fast.ban_anger > 0.0:
+			sum += prov_fast.ban_anger
+	if fast.has_charters:
+		var ch := CharterMechanic.militancy(state, context, pop)
+		for k: String in ch:
+			sum += ch[k]
+	if fast.has_removed:
+		var rem := ResettleMechanic.militancy(state, context, pop)
+		for k: String in rem:
+			sum += rem[k]
+	if fast.has_answers:
+		var eff := EffectMechanic.militancy(state, context, pop)
+		for k: String in eff:
+			sum += eff[k]
+	return clampf(sum, 0.0, MOST)
 
 
 static func _months_played(state: GameState) -> int:

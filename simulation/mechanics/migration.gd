@@ -15,8 +15,10 @@ static func run(state: GameState) -> void:
 static func look_around(state: GameState, plan: Dictionary, first := 0, last := 1 << 30) -> void:
 	## Step 1: what every province promises. first and last pick a run of provinces. The plan is shared by all steps.
 	var outlook: Dictionary = plan.get_or_add("outlook", {})   ## province -> class -> living standard a newcomer could expect
-	var offered := {}
-	for province: Province in state.provinces.values().slice(first, last):
+	var offered: Dictionary = plan.get_or_add("offered", {})
+	var all_provs := state.province_list()
+	for pi in range(first, mini(last, all_provs.size())):
+		var province := all_provs[pi]
 		if province.owner == "":
 			outlook[province.id] = {}   ## People go there for land and not for wages. See SettlingMechanic.
 			continue
@@ -46,17 +48,30 @@ static func set_out(state: GameState, plan: Dictionary, first := 0, last := 1 <<
 	var best_coasts: Dictionary = plan.best_coasts
 	var living_here: Dictionary = plan.living_here
 	var let_in: Dictionary = plan.get_or_add("let_in", {})   ## country -> people -> whether it may settle, asked once a month
+	var draws_cache: Dictionary = plan.get_or_add("draws", {})   ## province id -> FoodMechanic.draws * HealthMechanic.draws
+	var welcome_cache: Dictionary = plan.get_or_add("welcome", {})   ## "country\tfaith" -> FaithMechanic.welcome
 	var rules: Dictionary = state.rules.migration
-	for province: Province in state.provinces.values().slice(first, last):
-		if province.owner == "":
+	var leave_hungry: float = state.food_rules.growth.leave_when_hungry
+	var provinces := state.provinces
+	var countries := state.countries
+	var revolts := state.revolts
+	var all_provs := state.province_list()
+	for pi in range(first, mini(last, all_provs.size())):
+		var province := all_provs[pi]
+		if province.owner == "" or province.pops.is_empty():
 			continue   ## People without a state stay on their own land.
-		if state.revolts.has(province.id):
+		if revolts.has(province.id):
 			continue   ## Nobody travels through a rising.
-		var country: Country = state.countries[province.owner]
+		var country: Country = countries[province.owner]
 		var bonus := _bonus(state, country, province.id)
 		var by_sea := Routes.is_coast(state, province.id)
 		var crossing := {}   ## Coast -> _ease_of_crossing
+		var coast_list := {}   ## Class -> Array of [other_country, there_id, out_val, cross_draw, no_slavery]
 		var most := {}   ## Class -> the best living standard anywhere within reach, before law and distance.
+		var move_eff := country.effect("move")
+		var farmers_move_eff := country.effect("farmers_move")
+		var from_owner := province.owner
+		var c_faith := country.faith
 		for pop: Pop in province.pops.duplicate():
 			if SlaveryMechanic.is_owned(state, pop):
 				continue   ## Enslaved people cannot choose to move. They go where their owner goes.
@@ -64,43 +79,104 @@ static func set_out(state: GameState, plan: Dictionary, first := 0, last := 1 <<
 				continue   ## The state sent them here.
 			if pop.governs:
 				continue   ## A governor stays at the seat.
-			var here: float = pop.living_standard + bonus - FaithMechanic.push(state, country, pop) - (1.0 - pop.food) * state.food_rules.growth.leave_when_hungry
-			if not most.has(pop.pop_class):
-				most[pop.pop_class] = _best_in_reach(province, pop.pop_class, outlook, best_coasts, by_sea)
-			if most[pop.pop_class] - here <= 0.0:
+			var pclass := pop.pop_class
+			var fpush := 0.0 if pop.faith == c_faith else FaithMechanic.push(state, country, pop)
+			var here: float = pop.living_standard + bonus - fpush - (1.0 - pop.food) * leave_hungry
+			if not most.has(pclass):
+				most[pclass] = _best_in_reach(province, pclass, outlook, best_coasts, by_sea)
+			if most[pclass] - here <= 0.0:
 				continue   ## Nowhere is better.
 			var best := ""
 			var best_gap := 0.0
+			var owns_slaves := -1   ## Lazy per pop: 0 or 1, only checked for gentry.
 			for neighbour in province.neighbours:
-				var gap: float = outlook[neighbour].get(pop.pop_class, 0.0) - here
+				var gap: float = outlook[neighbour].get(pclass, 0.0) - here
 				if gap > best_gap:   ## Only now is it worth asking whether the law lets it in.
-					gap *= ease_of_entry(state, pop, province.owner, state.provinces[neighbour].owner, living_here, let_in) * _keeps_property(state, pop, neighbour) * FoodMechanic.draws(state, state.provinces[neighbour]) * HealthMechanic.draws(state, state.provinces[neighbour])
+					var nb_prov: Province = provinces[neighbour]
+					var d_mult: float
+					if draws_cache.has(neighbour):
+						d_mult = draws_cache[neighbour]
+					else:
+						d_mult = FoodMechanic.draws(state, nb_prov) * HealthMechanic.draws(state, nb_prov)
+						draws_cache[neighbour] = d_mult
+					gap *= d_mult
+					if gap <= best_gap:
+						continue
+					if nb_prov.no_slavery and pclass == "gentry":
+						if owns_slaves < 0:
+							owns_slaves = 0 if SlaveryMechanic.people_of(state, pop).is_empty() else 1
+						if owns_slaves == 1:
+							continue
+					gap *= _ease_of_entry_fast(state, pop, from_owner, nb_prov.owner, living_here, let_in, welcome_cache)
 					if gap > best_gap:
 						best_gap = gap
 						best = neighbour
 			if by_sea:
-				for other: String in best_coasts:
-					var there: String = best_coasts[other].get(pop.pop_class, "")
-					if there == "" or there == province.id:
-						continue
-					var gap: float = outlook[there][pop.pop_class] - here
+				var clist: Variant = coast_list.get(pclass)
+				if clist == null:
+					clist = []
+					for other: String in best_coasts:
+						var there: String = best_coasts[other].get(pclass, "")
+						if there == "" or there == province.id:
+							continue
+						var out_val: float = outlook[there][pclass]
+						var cr: float
+						if crossing.has(there):
+							cr = crossing[there]
+						else:
+							cr = _ease_of_crossing(state, province.id, there)
+							crossing[there] = cr
+						var th_prov: Province = provinces[there]
+						var d_mult: float
+						if draws_cache.has(there):
+							d_mult = draws_cache[there]
+						else:
+							d_mult = FoodMechanic.draws(state, th_prov) * HealthMechanic.draws(state, th_prov)
+							draws_cache[there] = d_mult
+						clist.append([other, there, out_val, cr * d_mult, th_prov.no_slavery])
+					coast_list[pclass] = clist
+				for entry: Array in clist:
+					var gap: float = (entry[2] - here) * entry[3]
 					if gap > best_gap:
-						if not crossing.has(there):
-							crossing[there] = _ease_of_crossing(state, province.id, there)
-						gap *= crossing[there] * FoodMechanic.draws(state, state.provinces[there]) * HealthMechanic.draws(state, state.provinces[there])
+						if entry[4] and pclass == "gentry":
+							if owns_slaves < 0:
+								owns_slaves = 0 if SlaveryMechanic.people_of(state, pop).is_empty() else 1
+							if owns_slaves == 1:
+								continue
+						gap *= _ease_of_entry_fast(state, pop, from_owner, entry[0], living_here, let_in, welcome_cache)
 						if gap > best_gap:
-							gap *= ease_of_entry(state, pop, province.owner, other, living_here, let_in) * _keeps_property(state, pop, there)
-							if gap > best_gap:
-								best_gap = gap
-								best = there
+							best_gap = gap
+							best = entry[1]
 			if best == "":
 				continue
-			var chance: float = min(rules.max_chance_yearly, rules.chance_yearly * best_gap) / 12.0 * country.effect("move") * ExpectationMechanic.keenness(state, pop)
-			if pop.pop_class == "farmers":
-				chance *= country.effect("farmers_move")
+			var chance: float = min(rules.max_chance_yearly, rules.chance_yearly * best_gap) / 12.0 * move_eff * ExpectationMechanic.keenness(state, pop)
+			if pclass == "farmers":
+				chance *= farmers_move_eff
 			var people := Portions.how_many(state, pop, chance)
 			if people > 0.0:
-				_settle(state, Portions.take(state, pop, people, true), province, state.provinces[best])
+				_settle(state, Portions.take(state, pop, people, true), province, provinces[best])
+
+
+static func _ease_of_entry_fast(state: GameState, pop: Pop, from: String, to: String, living_here: Dictionary, let_in: Dictionary, welcome_cache: Dictionary) -> float:
+	if from == to:
+		return 1.0
+	var rules: Dictionary = state.rules.migration
+	if to == "":
+		return rules.across_border
+	var country: Country = state.countries[to]
+	var answers: Dictionary = let_in.get_or_add(to, {})
+	if not answers.has(pop.culture):
+		answers[pop.culture] = may_settle(state, country, pop.culture, living_here[to])
+	if not answers[pop.culture]:
+		return 0.0
+	if pop.pop_class == "gentry" and not SlaveryMechanic.is_allowed(state, to) and not SlaveryMechanic.people_of(state, pop).is_empty():
+		return 0.0
+	var wkey := to + "\t" + pop.faith
+	var w: Variant = welcome_cache.get(wkey)
+	if w == null:
+		w = FaithMechanic.welcome(state, country, pop.faith)
+		welcome_cache[wkey] = w
+	return (rules.across_border if living_here[to].has(pop.culture) else rules.for_strangers) * w
 
 
 static func _best_in_reach(province: Province, pop_class: String, outlook: Dictionary, best_coasts: Dictionary, by_sea: bool) -> float:
@@ -225,43 +301,57 @@ static func prospects(state: GameState, province: Province, offer: Dictionary) -
 	var people := {}
 	var jobless := {}
 	for pop in province.pops:
-		living[pop.pop_class] = living.get(pop.pop_class, 0.0) + pop.living_standard * pop.size
-		people[pop.pop_class] = people.get(pop.pop_class, 0.0) + pop.size
-		if PopulationMechanic.is_jobless(state, pop):
-			jobless[pop.pop_class] = true
+		var pc := pop.pop_class
+		living[pc] = living.get(pc, 0.0) + pop.living_standard * pop.size
+		people[pc] = people.get(pc, 0.0) + pop.size
+		if pop.job == "" and pop.unit == 0 and state.class_works(pc):
+			jobless[pc] = true
 	var country: Country = state.countries[province.owner]
 	var newcomer: float = state.rules.pops.normal_size
 	var best_open_pay := {}
-	var free := TreatyMechanic.open_to_newcomers(state, province, WorkMechanic.free_here(state, province, offer))
-	free = CharterMechanic.open_to(state, CharterMechanic.bars(state, province), "", free)   ## Newcomers are taken for strangers to any charter.
-	var pay := WorkMechanic.pay_here(state, province, offer)
+	var free := WorkMechanic.free_here(state, province, offer)
+	if not province.treaty.is_empty():
+		free = TreatyMechanic.open_to_newcomers(state, province, free)
+	if not country.charters.is_empty():
+		var bars := CharterMechanic.bars(state, province)
+		if not bars.is_empty():
+			free = CharterMechanic.open_to(state, bars, "", free)   ## Newcomers are taken for strangers to any charter.
+	var fields_dict: Dictionary = offer.fields
+	var site_dict: Dictionary = offer.site
+	var rent := -1.0
 	for job: String in offer.supplied:
 		var pop_class: String = offer.supplied[job]
-		if not jobless.has(pop_class) and WorkMechanic.room_at(free, offer.fields, offer.site[job]) >= newcomer:
-			best_open_pay[pop_class] = maxf(best_open_pay.get(pop_class, 0.0), pay[job])
+		if not jobless.has(pop_class) and WorkMechanic.room_at(free, fields_dict, site_dict[job]) >= newcomer:
+			if rent < 0.0:
+				rent = OwnersMechanic.rent_share(state, province)
+			best_open_pay[pop_class] = maxf(best_open_pay.get(pop_class, 0.0), WorkMechanic.pay_one(state, province, offer, job, rent))
 	var result := {}
 	var paid := {}   ## Classes whose prospects come from pay. The rest are living standards already.
 	for pop_class: String in state.classes:
-		if best_open_pay.get(pop_class, 0.0) > 0.0:
+		var bp: float = best_open_pay.get(pop_class, 0.0)
+		if bp > 0.0:
 			paid[pop_class] = true
-			result[pop_class] = best_open_pay[pop_class] * (1.0 - country.tax_on(pop_class)) \
+			result[pop_class] = bp * (1.0 - country.tax_on(pop_class)) \
 				/ WorkMechanic.needs_here(state, province, offer, pop_class)
 		else:
 			result[pop_class] = living[pop_class] / people[pop_class] if people.has(pop_class) else 0.0
 	result[ClerisyMechanic.CLASS] = ClerisyMechanic.prospect(state, province)
 	paid[ClerisyMechanic.CLASS] = true
 	var market := state.market_at(province)
-	if not people.has("merchants") and market.merchant_income <= 0.0:
-		# With no merchants in the market, the first ones could carry the cargoes nobody takes now.
-		paid.merchants = true
-		var trade: float = min(state.rules.merchants.trade_value_per_person, market.missed_trade / newcomer)
-		result.merchants = trade * market.missed_profit / maxf(market.missed_trade, 1.0) / WorkMechanic.needs_here(state, province, offer, "merchants")
-	if not people.has("merchants") and province.post_income > 0.0:
-		paid.merchants = true
-		result.merchants = maxf(result.get("merchants", 0.0), province.post_income / newcomer / WorkMechanic.needs_here(state, province, offer, "merchants"))
+	if not people.has("merchants"):
+		if market.merchant_income <= 0.0:
+			# With no merchants in the market, the first ones could carry the cargoes nobody takes now.
+			paid.merchants = true
+			var trade: float = min(state.rules.merchants.trade_value_per_person, market.missed_trade / newcomer)
+			result.merchants = trade * market.missed_profit / maxf(market.missed_trade, 1.0) / WorkMechanic.needs_here(state, province, offer, "merchants")
+		if province.post_income > 0.0:
+			paid.merchants = true
+			result.merchants = maxf(result.get("merchants", 0.0), province.post_income / newcomer / WorkMechanic.needs_here(state, province, offer, "merchants"))
+	var dearness_map: Dictionary = offer.get("dearness", {})
 	for pop_class: String in paid:
 		if result[pop_class] > 1.0:
-			result[pop_class] = MarketMechanic.living(result[pop_class], MarketMechanic.dearness_of_comforts(state, market, pop_class))
+			var d: float = dearness_map[pop_class] if dearness_map.has(pop_class) else MarketMechanic.dearness_of_comforts(state, market, pop_class)
+			result[pop_class] = MarketMechanic.living(result[pop_class], d)
 	return result
 
 

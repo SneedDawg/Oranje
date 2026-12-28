@@ -370,7 +370,9 @@ static func _settle(state: GameState, country: Country, place: Province, fleet: 
 static func count_weddings(state: GameState, first := 0, last := 1 << 30) -> void:
 	## Shares the children of the brides among everyone free in the province.
 	var now := PoliticsMechanic.months(state)
-	for province: Province in state.provinces.values().slice(first, last):
+	var all_provinces := state.province_list()
+	for i in range(first, mini(last, all_provinces.size())):
+		var province: Province = all_provinces[i]
 		province.wedding_births = 0.0
 		if province.weddings.is_empty():
 			continue

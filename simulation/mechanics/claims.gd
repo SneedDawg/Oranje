@@ -32,12 +32,14 @@ static func problem(state: GameState, country: Country, province: Province) -> S
 
 
 static func is_near(state: GameState, country: Country, province: Province) -> bool:
+	var provinces := state.provinces
 	for neighbour in province.neighbours:
-		if state.provinces[neighbour].owner == country.id:
+		if provinces[neighbour].owner == country.id:
 			return true
-	if Routes.is_coast(state, province.id):
+	var grp := state.sea_group_of(province.id)
+	if grp >= 0:
 		for own in country.provinces:
-			if Routes.at_sea(state, own.id, province.id) < INF:
+			if state.sea_group_of(own.id) == grp:
 				return true
 	return false
 
@@ -45,24 +47,63 @@ static func is_near(state: GameState, country: Country, province: Province) -> b
 static func seats_of(state: GameState, country: Country) -> Array[Dictionary]:
 	## The capital and governors, with the days from each to the rest of the country. Work this out once for many provinces.
 	var seats: Array[Dictionary] = []
+	var sea := state.sea
 	for seat in country.provinces:
 		var strength := ControlMechanic.strength_of(state, country, seat)
 		if strength > 0.0:
-			seats.append({"country": country.id, "strength": strength, "days": Travel.days_from(state, seat)})
+			var days := Travel.days_from(state, seat)
+			var coasts: Array[String] = []
+			for own: String in days:
+				if sea.has(own):
+					coasts.append(own)
+			seats.append({"country": country.id, "strength": strength, "days": days, "coasts": coasts})
 	return seats
 
 
 static func expected_control(state: GameState, province: Province, seats: Array[Dictionary]) -> float:
 	## The control a nation would come to have if the province were its own.
 	var best: float = state.public_works.control.lowest
-	var coast := Routes.is_coast(state, province.id)
+	var pid := province.id
+	var coast := state.sea.has(pid)
+	var to_tile := ""
+	var to_tp := 0.0
+	var to_load := 0.0
+	var sea_to: Dictionary = {}
+	if coast:
+		to_tile = state.ports[pid]
+		to_tp = float(state.sea_tiles[to_tile].coasts[pid])
+		to_load = float(state.public_works.harbours[province.harbour].loading_days)
+		sea_to = state.sea[pid]
+	var provinces := state.provinces
+	var ports := state.ports
+	var sea_tiles := state.sea_tiles
+	var sea_far := state.sea_far
+	var harbours: Array = state.public_works.harbours
 	for seat in seats:
+		var seat_days: Dictionary = seat.days
 		var days := INF
-		for own: String in seat.days:
-			if province.neighbours.has(own):
-				days = minf(days, seat.days[own] + Travel.step_days(state, own, province.id))
-			elif coast and Routes.is_coast(state, own):
-				days = minf(days, seat.days[own] + Travel.sea_days(state, seat.country, own, province.id))
+		for n in province.neighbours:
+			if seat_days.has(n):
+				days = minf(days, seat_days[n] + Travel.step_days(state, n, pid))
+		if coast:
+			var cid: String = seat.country
+			var ship_speed := Routes.ship_speed(state, cid)
+			var to_slow := PresenceMechanic.slowness(state, cid, to_tile)
+			var to_weighted := to_tp * to_slow
+			var coasts: Array = seat.get("coasts", seat_days.keys())
+			for own: String in coasts:
+				var dist_sea: Variant = sea_to.get(own)
+				if dist_sea == null or dist_sea == INF:
+					continue
+				var from_tile: String = ports[own]
+				var from_tp: float = float(sea_tiles[from_tile].coasts[own])
+				var from_slow := PresenceMechanic.slowness(state, cid, from_tile)
+				var easiest: Dictionary = PresenceMechanic._easiest_ways(state, cid, from_tile)
+				var units: float = from_tp * from_slow + to_weighted + easiest.get(to_tile, INF)
+				var by_tiles: float = from_tp + sea_far[from_tile].get(to_tile, INF) + to_tp
+				var sail: float = units * minf(1.0, float(dist_sea) / maxf(by_tiles, 1.0)) / ship_speed
+				var from_load: float = float(harbours[provinces[own].harbour].loading_days)
+				days = minf(days, seat_days[own] + maxf(1.0, sail) + (from_load + to_load) * 0.5)
 		if days < INF:
 			best = maxf(best, seat.strength - ControlMechanic.loss(state, state.countries[seat.country], days))
 	return best
@@ -95,10 +136,8 @@ static func soldiers_at(state: GameState, country: String, province: String) -> 
 		return unit.country == country and not unit.at_sea and unit.mustering == 0 and ArmyMechanic.holds_land(state, unit))
 
 
-static func welcome_reasons(state: GameState, country: Country, province: Province, terms: String, how: String, gifts := 0) -> Dictionary:
-	## Reason -> points. The interface shows the same list.
-	var rules: Dictionary = state.claims_rules.welcome
-	var reasons := {"First contact": float(rules.start), state.claims_rules.terms[terms].name: float(state.claims_rules.terms[terms].welcome)}
+static func welcome_context(state: GameState, country: Country) -> Dictionary:
+	## Country-wide pop summary used by welcome_reasons, computed once across many candidate provinces.
 	var ours := {}
 	var enslaved := {}
 	var our_people := 0.0
@@ -111,26 +150,45 @@ static func welcome_reasons(state: GameState, country: Country, province: Provin
 				ours[pop.culture] = true
 				our_people += pop.size
 				our_living += pop.living_standard * pop.size
+	var rules: Dictionary = state.claims_rules.welcome
+	var broken := {}
+	var now := PoliticsMechanic.months(state)
+	for place: String in country.broken_treaties:
+		if now - country.broken_treaties[place] < rules.broken_treaty_years * 12:
+			broken[place] = true
+	return {"ours": ours, "enslaved": enslaved, "our_avg": our_living / maxf(our_people, 1.0), "broken": broken}
+
+
+static func welcome_reasons(state: GameState, country: Country, province: Province, terms: String, how: String, gifts := 0, ctx := {}) -> Dictionary:
+	## Reason -> points. The interface shows the same list.
+	var rules: Dictionary = state.claims_rules.welcome
+	var reasons := {"First contact": float(rules.start), state.claims_rules.terms[terms].name: float(state.claims_rules.terms[terms].welcome)}
+	if ctx.is_empty():
+		ctx = welcome_context(state, country)
+	var ours: Dictionary = ctx.ours
+	var enslaved: Dictionary = ctx.enslaved
 	var people := 0.0
 	var living := 0.0
 	var kin := 0.0
 	var held := 0.0
-	for pop in inhabitants(province):
+	for pop in province.pops:
+		if pop.settles != "":
+			continue
 		people += pop.size
 		living += pop.living_standard * pop.size
 		if ours.has(pop.culture) or MigrationMechanic.is_kindred(state, country, pop.culture, rules.kin_within):
 			kin += pop.size
 		if enslaved.has(pop.culture):
 			held += pop.size
-	people = maxf(people, 1.0)
+	var inhabitants_total := maxf(people, 1.0)
 	if kin > 0.0:
-		reasons["Their people already live in your nation"] = rules.kin * kin / people
+		reasons["Their people already live in your nation"] = rules.kin * kin / inhabitants_total
 	var amended: float = rules.amends if province.amends.has(country.id) else 1.0
-	var squatters: float = SettlingMechanic.settlers_from(province, country.id) / maxf(RevoltMechanic.people_in(inhabitants(province)), 1.0)
+	var squatters: float = SettlingMechanic.settlers_from(province, country.id) / inhabitants_total
 	if squatters > 0.0:
 		reasons["Families from your nation already live there"] = rules.squatters * squatters
 		reasons["They came without asking"] = rules.uninvited * minf(1.0, squatters / rules.uninvited_full_at) * amended
-	if our_living / maxf(our_people, 1.0) > living / people + rules.better_by:
+	if ctx.our_avg > living / inhabitants_total + rules.better_by:
 		reasons["Your people live better"] = float(rules.better_living)
 	if gifts > 0:
 		reasons["Gifts"] = float(rules.gift * gifts)
@@ -142,8 +200,8 @@ static func welcome_reasons(state: GameState, country: Country, province: Provin
 	if country.caste_law == "castes" or country.caste_law == "exclusion":
 		reasons["%s law" % state.laws.castes[country.caste_law].name] = float(rules[country.caste_law])
 	if held > 0.0:
-		reasons["Their kin are enslaved in your nation"] = rules.enslaved * held / people
-	if _broke_a_treaty_near(state, country, province):
+		reasons["Their kin are enslaved in your nation"] = rules.enslaved * held / inhabitants_total
+	if not ctx.broken.is_empty() and _broke_a_treaty_near_set(state, ctx.broken, province):
 		reasons["You broke a treaty near here"] = float(rules.broken_treaty) * amended
 	if BarterMechanic.partner(state, province) == country.id:
 		reasons["They trade with you"] = float(state.market_rules.barter.welcome)
@@ -171,14 +229,21 @@ static func _broke_a_treaty_near(state: GameState, country: Country, province: P
 	for place: String in country.broken_treaties:
 		if PoliticsMechanic.months(state) - country.broken_treaties[place] < rules.broken_treaty_years * 12:
 			broken[place] = true
+	return _broke_a_treaty_near_set(state, broken, province)
+
+
+static func _broke_a_treaty_near_set(state: GameState, broken: Dictionary, province: Province) -> bool:
 	if broken.is_empty():
 		return false
 	var near := {province.id: true}
-	for i in int(rules.broken_treaty_reach):
+	for i in int(state.claims_rules.welcome.broken_treaty_reach):
 		for id: String in near.keys():
 			for neighbour: String in state.provinces[id].neighbours:
 				near[neighbour] = true
-	return broken.keys().any(func(place: String) -> bool: return near.has(place))
+	for place: String in broken:
+		if near.has(place):
+			return true
+	return false
 
 
 # --- Beginning and working on a claim ---

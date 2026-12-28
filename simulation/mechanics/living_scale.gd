@@ -6,10 +6,13 @@ extends RefCounted
 ## could buy the list of a farmer. It changes nothing in the world. The numbers are under "living_scale" in rules.json.
 
 
+const INV_LN2 := 1.4426950408889634
+
+
 static func points(state: GameState, pop_class: String, living: float) -> float:
 	## living: a living standard as the rules count it, of someone of this class.
 	var scale: Dictionary = state.rules.living_scale
-	return clampf(scale.farmers_list + scale.doubling * log(maxf(living * _list_next_to_farmers(state, pop_class), 0.001)) / log(2.0), scale.least, scale.most)
+	return clampf(scale.farmers_list + scale.doubling * log(maxf(living * _list_next_to_farmers(state, pop_class), 0.001)) * INV_LN2, scale.least, scale.most)
 
 
 static func of_pop(state: GameState, pop: Pop) -> float:

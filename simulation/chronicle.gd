@@ -32,24 +32,38 @@ static func run(state: GameState) -> void:
 	## A yearly count of who lives where.
 	if state.calendar.month != 1:
 		return
+	var homes_by_culture := {}
+	var alive_culture := {}
+	for province in state.province_list():
+		var seen := {}
+		for pop in province.pops:
+			var c := pop.culture
+			if not seen.has(c):
+				seen[c] = true
+				homes_by_culture.get_or_add(c, []).append(province.id)
+			if pop.size > 0.0:
+				alive_culture[c] = true
+	for unit: ArmyUnit in state.units.values():
+		if unit.pop.size > 0.0:
+			alive_culture[unit.pop.culture] = true
 	for culture: String in state.cultures:
 		if not AssimilationMechanic.is_mixed(state, culture):
-			_note_homes(state, culture)
-	for province: Province in state.provinces.values():
+			var entry: Dictionary = state.cultures[culture]
+			var known: Array = entry.get_or_add("homes", [])
+			var known_set := {}
+			for h: String in known:
+				known_set[h] = true
+			for home: String in homes_by_culture.get(culture, []):
+				if not known_set.has(home):
+					known_set[home] = true
+					known.append(home)
+					note(state, culture, "%s families settled in %s." % [entry.name, state.provinces[home].name])
+			var gone := not alive_culture.has(culture)
+			if gone and not entry.get("gone", false):
+				note(state, culture, "The last %s communities disappeared." % entry.name)
+			entry.gone = gone
+	for province in state.province_list():
 		_note_leader(state, province)
-
-
-static func _note_homes(state: GameState, culture: String) -> void:
-	var entry: Dictionary = state.cultures[culture]
-	var known: Array = entry.get_or_add("homes", [])
-	for home in homes_of(state, culture):
-		if not home in known:
-			known.append(home)
-			note(state, culture, "%s families settled in %s." % [entry.name, state.provinces[home].name])
-	var gone := people_of(state, culture) <= 0.0
-	if gone and not entry.get("gone", false):
-		note(state, culture, "The last %s communities disappeared." % entry.name)
-	entry.gone = gone
 
 
 static func _note_leader(state: GameState, province: Province) -> void:

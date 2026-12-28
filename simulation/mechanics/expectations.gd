@@ -37,9 +37,13 @@ static func least(state: GameState, pop_class: String) -> float:
 
 static func list_cost(state: GameState, pop_class: String) -> float:
 	## The basic list of a class at base prices, without fuel. Living standards of two classes compare by it.
+	var cached: Variant = state._list_costs.get(pop_class)
+	if cached != null:
+		return cached
 	var total := 0.0
 	for tier: String in MarketMechanic.TIERS:
 		total += IntoxicantMechanic.usual_cost(state, state.classes[pop_class].needs[tier])
+	state._list_costs[pop_class] = total
 	return total
 
 

@@ -6,15 +6,20 @@ extends RefCounted
 
 
 static func run(state: GameState) -> void:
-	for country: Country in state.countries.values():
-		_keep_a_capital(state, country)
-		FactorMechanic.check(state, country)
-		var targets := targets_of(state, country)
-		var step: float = state.public_works.control.monthly_change
-		for province in country.provinces:
-			province.control_target = targets[province.id] if province.occupier == "" else 0.0
-			province.control = minf(move_toward(province.control, province.control_target, step), RebellionMechanic.most_control(state, province))
-			NationMechanic.note_neglect(state, province)
+	for id: String in state.countries:
+		run_country(state, id)
+
+
+static func run_country(state: GameState, id: String) -> void:
+	var country: Country = state.countries[id]
+	_keep_a_capital(state, country)
+	FactorMechanic.check(state, country)
+	var targets := targets_of(state, country)
+	var step: float = state.public_works.control.monthly_change
+	for province in country.provinces:
+		province.control_target = targets[province.id] if province.occupier == "" else 0.0
+		province.control = minf(move_toward(province.control, province.control_target, step), RebellionMechanic.most_control(state, province))
+		NationMechanic.note_neglect(state, province)
 
 
 static func settle(state: GameState) -> void:
@@ -25,7 +30,7 @@ static func settle(state: GameState) -> void:
 			province.control = province.control_target
 
 
-static func targets_of(state: GameState, country: Country, extra_seat := "", without_manor := "") -> Dictionary:
+static func targets_of(state: GameState, country: Country, extra_seat := "", without_manor := "", seat_days := {}) -> Dictionary:
 	## Province id -> the control it is heading for. extra_seat asks "what if a governor sat here?", and without_manor "what if no manor stood there?"
 	var targets := {}
 	for province in country.provinces:
@@ -38,7 +43,12 @@ static func targets_of(state: GameState, country: Country, extra_seat := "", wit
 			continue
 		strength *= lerpf(state.public_works.control.when_officials_unpaid, 1.0, country.officials_paid)
 		strength *= country.effect("control") * SpendingMechanic.hold(state, country.spends.officials)
-		var days := Travel.days_from(state, seat)
+		var days: Dictionary
+		if seat_days.has(seat.id):
+			days = seat_days[seat.id]
+		else:
+			days = Travel.days_from(state, seat)
+			seat_days[seat.id] = days
 		for id: String in days:
 			targets[id] = clampf(strength - loss(state, country, days[id]), targets[id], 1.0)
 	var garrisoned: float = ClientMechanic.type_of(state, country.id).get("garrison_control", 0.0)

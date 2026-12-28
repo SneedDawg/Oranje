@@ -201,7 +201,9 @@ static func control_bonus(state: GameState, country: Country, province: Province
 static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 	## Pops take up a faith that is strong around them. The state's own faith gains from its law.
 	var rules: Dictionary = state.faith_rules.rules
-	for province: Province in state.provinces.values().slice(first, last):
+	var all_provinces := state.province_list()
+	for i in range(first, mini(last, all_provinces.size())):
+		var province: Province = all_provinces[i]
 		if state.revolts.has(province.id):
 			continue
 		var people := followers(province.pops)

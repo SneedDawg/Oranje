@@ -42,7 +42,7 @@ static func loyal(state: GameState, overlord: String, enemy := "", attacks := fa
 	return result
 
 
-static func problem(state: GameState, overlord: String, subject: String, kind: String) -> String:
+static func problem(state: GameState, overlord: String, subject: String, kind: String, powers := {}) -> String:
 	## Why a country cannot become a subject, or "".
 	var rules: Dictionary = state.diplomacy_rules.pacts[kind]
 	var other: Country = state.countries[subject]
@@ -54,7 +54,7 @@ static func problem(state: GameState, overlord: String, subject: String, kind: S
 		return "%s has subjects of its own." % other.name
 	if subject == state.hospital_rules.country or overlord == state.hospital_rules.country:
 		return "Saint Orlane has sworn to take no side."
-	if WarRulerMechanic.power(state, subject) * rules.stronger > WarRulerMechanic.power(state, overlord):
+	if DiplomacyMechanic._power(state, subject, powers) * rules.stronger > DiplomacyMechanic._power(state, overlord, powers):
 		return "You must be %s times as strong as %s." % [str(rules.stronger), other.name]
 	return ""
 

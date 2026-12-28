@@ -8,9 +8,10 @@ static func run(state: GameState, country: Country, yearly: bool) -> void:
 	for war in WarMechanic.wars_of(state, country.id):
 		_go_home(state, country, war)
 	if yearly:
-		_choose_rival(state, country)
+		var powers := {}
+		_choose_rival(state, country, powers)
 		_drop_partners(state, country)
-		_take_a_step(state, country)
+		_take_a_step(state, country, powers)
 
 
 static func _go_home(state: GameState, country: Country, war: Dictionary) -> void:
@@ -20,21 +21,21 @@ static func _go_home(state: GameState, country: Country, war: Dictionary) -> voi
 		Commands.leave_war(state, country.id, war.id)
 
 
-static func _choose_rival(state: GameState, country: Country) -> void:
+static func _choose_rival(state: GameState, country: Country, powers := {}) -> void:
 	## A nation keeps its rival until one outgrows the other by far, or they make a pact. Then it looks for a new one.
 	if state.rulers[country.ruler].get("neutral", false):
 		return
 	var rules: Dictionary = state.diplomacy_rules.rivals
-	var ours := maxf(WarRulerMechanic.power(state, country.id), 1.0)
+	var ours := maxf(DiplomacyMechanic._power(state, country.id, powers), 1.0)
 	var now: String = state.rivals.get(country.id, "")
 	if now != "":
-		if _may_be_rival(state, country, now, ours, rules.ends_apart):
+		if _may_be_rival(state, country, now, ours, rules.ends_apart, powers):
 			return
 		state.rivals.erase(country.id)
 	var best := ""
 	var most: float = rules.needs
 	for id: String in state.countries:
-		if id == country.id or not _may_be_rival(state, country, id, ours, rules.apart):
+		if id == country.id or not _may_be_rival(state, country, id, ours, rules.apart, powers):
 			continue
 		var points := -DiplomacyMechanic.standing(state, country.id, id)
 		var wanted: Array = state.rulers[country.ruler].get("claims", {}).get("wants", [])
@@ -52,10 +53,10 @@ static func _choose_rival(state: GameState, country: Country) -> void:
 		state.log_event(state.player, text, "diplomacy" if best == state.player else "diplomacy_abroad")
 
 
-static func _may_be_rival(state: GameState, country: Country, id: String, ours: float, apart: float) -> bool:
+static func _may_be_rival(state: GameState, country: Country, id: String, ours: float, apart: float, powers := {}) -> bool:
 	if state.countries[id].provinces.is_empty() or state.rulers.get(state.countries[id].ruler, {}).get("neutral", false) and id != state.player:
 		return false
-	var ratio := WarRulerMechanic.power(state, id) / ours
+	var ratio := DiplomacyMechanic._power(state, id, powers) / ours
 	if ratio > apart or ratio < 1.0 / apart:
 		return false
 	for pact in DiplomacyMechanic.pacts_between(state, country.id, id):
@@ -71,21 +72,21 @@ static func _drop_partners(state: GameState, country: Country) -> void:
 			return
 
 
-static func _take_a_step(state: GameState, country: Country) -> void:
+static func _take_a_step(state: GameState, country: Country, powers := {}) -> void:
 	if not WarMechanic.wars_of(state, country.id).is_empty():
 		return
 	var neutral: bool = state.rulers[country.ruler].get("neutral", false)
-	if not neutral and DiplomacyMechanic.greatest_danger(state, country.id) != "" and DiplomacyMechanic.allies(state, country.id).is_empty() and not _sworn(state, country.id):
-		if _offer_best(state, country, "alliance"):
+	if not neutral and DiplomacyMechanic.greatest_danger(state, country.id, "", powers) != "" and DiplomacyMechanic.allies(state, country.id).is_empty() and not _sworn(state, country.id):
+		if _offer_best(state, country, "alliance", powers):
 			return
 	if not neutral and SubjectMechanic.bond(state, country.id).is_empty():
 		for kind: String in ["protectorate", "tributary"]:
-			if SubjectMechanic.subjects(state, country.id).size() < state.diplomacy_rules.liberty.rulers_most and _offer_best(state, country, kind):
+			if SubjectMechanic.subjects(state, country.id).size() < state.diplomacy_rules.liberty.rulers_most and _offer_best(state, country, kind, powers):
 				return
-	if not neutral and _guarantee(state, country):
+	if not neutral and _guarantee(state, country, powers):
 		return
-	if not _offer_best(state, country, "commercial"):
-		_offer_best(state, country, "trading_post")
+	if not _offer_best(state, country, "commercial", powers):
+		_offer_best(state, country, "trading_post", powers)
 
 
 static func _sworn(state: GameState, country: String) -> bool:
@@ -93,20 +94,20 @@ static func _sworn(state: GameState, country: String) -> bool:
 	return DiplomacyMechanic.pacts_of(state, country).any(func(pact: Dictionary) -> bool: return state.diplomacy_rules.pacts[pact.kind].get("founding", false))
 
 
-static func _offer_best(state: GameState, country: Country, kind: String) -> bool:
+static func _offer_best(state: GameState, country: Country, kind: String, powers := {}) -> bool:
 	## Offers an agreement to the partner it wants most. True if it made an offer.
 	var rules: Dictionary = state.diplomacy_rules
 	var best := ""
 	var most := float(rules.pacts[kind].needs)   ## It must want this itself as much as the other side must.
 	for id: String in state.countries:
-		if id == country.id or state.countries[id].provinces.is_empty() or DiplomacyMechanic.problem(state, country.id, id, kind) != "" or _was_refused(state, country.id, id, kind):
+		if id == country.id or state.countries[id].provinces.is_empty() or DiplomacyMechanic.problem(state, country.id, id, kind, "", "", powers) != "" or _was_refused(state, country.id, id, kind):
 			continue
 		if state.rulers.get(state.countries[id].ruler, {}).get("neutral", false) and kind == "alliance" and id != state.player:
 			continue
 		if kind in ["commercial", "trading_post"] and DiplomacyMechanic.trade_share(country, id) < rules.rulers.trade_share:
 			continue
-		var points := DiplomacyMechanic.total(DiplomacyMechanic.answer_parts(state, id, country.id, kind))
-		if points >= most and (id == state.player or DiplomacyMechanic.agrees(state, country.id, id, kind)):
+		var points := DiplomacyMechanic.total(DiplomacyMechanic.answer_parts(state, id, country.id, kind, "", "", powers))
+		if points >= most and (id == state.player or DiplomacyMechanic.agrees(state, country.id, id, kind, "", "", powers)):
 			most = points
 			best = id
 	if best == "":
@@ -119,16 +120,16 @@ static func _was_refused(state: GameState, from: String, to: String, kind: Strin
 	return PoliticsMechanic.months(state) - int(state.refusals.get("%s>%s>%s" % [from, to, kind], -100000)) < state.diplomacy_rules.rulers.again_years * 12
 
 
-static func _guarantee(state: GameState, country: Country) -> bool:
+static func _guarantee(state: GameState, country: Country, powers := {}) -> bool:
 	## Protects one weak nation that it likes and that a rival could swallow.
 	var rules: Dictionary = state.diplomacy_rules.rulers
 	if state.trust[country.id] < state.diplomacy_rules.trust.least or DiplomacyMechanic.pacts_of(state, country.id).any(func(pact: Dictionary) -> bool: return pact.kind == "guarantee" and pact.a == country.id):
 		return false
-	var ours := WarRulerMechanic.power(state, country.id)
+	var ours := DiplomacyMechanic._power(state, country.id, powers)
 	for id: String in state.countries:
-		if id == country.id or state.countries[id].provinces.is_empty() or WarRulerMechanic.power(state, id) * rules.guarantee_strength > ours:
+		if id == country.id or state.countries[id].provinces.is_empty() or DiplomacyMechanic._power(state, id, powers) * rules.guarantee_strength > ours:
 			continue
-		if not DiplomacyMechanic.defenders(state, id).is_empty() or DiplomacyMechanic.standing(state, country.id, id) < rules.guarantee_standing or not WarMechanic.wars_of(state, id).is_empty() or DiplomacyMechanic.greatest_danger(state, id, country.id) == "":
+		if not DiplomacyMechanic.defenders(state, id).is_empty() or DiplomacyMechanic.standing(state, country.id, id) < rules.guarantee_standing or not WarMechanic.wars_of(state, id).is_empty() or DiplomacyMechanic.greatest_danger(state, id, country.id, powers) == "":
 			continue
 		if Commands.offer_agreement(state, country.id, id, "guarantee") == "":
 			return true

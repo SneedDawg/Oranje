@@ -10,16 +10,78 @@ static func run(state: GameState) -> void:
 
 static func live_and_die(state: GameState, first := 0, last := 1 << 30) -> void:
 	## first and last pick a run of provinces, so that the work can be spread over several frames.
-	for province: Province in state.provinces.values().slice(first, last):
+	var rules: Dictionary = state.rules.births_and_deaths
+	var births_yearly: float = rules.births_yearly
+	var births_lost_wealth: float = rules.births_lost_to_wealth
+	var births_wealth_from: float = rules.births_wealth_from
+	var births_lost_read: float = rules.births_lost_to_reading
+	var births_read_from: float = rules.births_reading_from
+	var births_living: float = rules.births_change_with_living_standard
+	var births_follow: float = rules.births_follow_expectations
+	var births_exp_most: float = rules.births_lost_to_expectations_most
+	var deaths_yearly: float = rules.deaths_yearly
+	var hunger_deaths: float = rules.hunger_deaths_yearly
+	var jobless_deaths: float = rules.jobless_deaths_yearly
+	var stateless_living: float = state.rules.stateless.living_standard
+	var classes_data := state.classes
+	var countries := state.countries
+	var jobs_data := state.jobs
+	var slavery_laws: Dictionary = state.laws.slavery
+	var all_provs := state.province_list()
+	for pi in range(first, mini(last, all_provs.size())):
+		var province := all_provs[pi]
+		if province.pops.is_empty():
+			continue
+		var owner := province.owner
+		var has_owner := owner != ""
+		var country: Country = countries[owner] if has_owner else null
+		var left_by_reading := 1.0 if not has_owner else (1.0 - births_lost_read * maxf(0.0, country.literacy - births_read_from))
+		var base_births := births_yearly * left_by_reading + FoodMechanic.births_change(state, province)
+		var base_deaths := deaths_yearly * (country.effect("deaths") if has_owner else 1.0)
+		var outbreak := province.outbreak_severity
+		var foul := province.foul
+		var wed := province.wedding_births
+		var slaw: Dictionary = slavery_laws[country.slavery_law] if has_owner else {}
+		var children_free: bool = slaw.get("children_free", false)
+		var deadly_mult: float = slaw.get("deadly_work", 1.0)
+		var born_total := 0.0
+		var died_total := 0.0
+		var cold_mult := -1.0
 		for pop in province.pops:
-			var births := birth_rate(state, pop)
-			var deaths := death_rate(state, pop) + province.outbreak_severity
-			if births > 0.0 and SlaveryMechanic.is_owned(state, pop) and SlaveryMechanic.law_at(state, pop).get("children_free", false):
+			var pclass := pop.pop_class
+			var owned: bool = classes_data[pclass].get("owned", false)
+			var living := pop.living_standard
+			var comfort: float
+			var from_exp := 0.0
+			if has_owner:
+				comfort = births_living * (1.0 - births_follow) * (clampf(living, 0.5, 1.5) - 1.0)
+				var gap := minf(ExpectationMechanic.gap(living, pop.expected), 0.5)
+				from_exp = maxf(-births_exp_most, births_living * births_follow * gap)
+			else:
+				comfort = births_living * (clampf(living + 1.0 - stateless_living, 0.5, 1.5) - 1.0)
+			var yearly_b: float = base_births - births_lost_wealth * maxf(0.0, LivingScale.points(state, pclass, living) - births_wealth_from) + comfort + from_exp
+			var births: float = classes_data[pclass].get("births", 1.0) * yearly_b * FoodMechanic.births_left(state, pop) * HouseholdMechanic.change(state, pop, "births") / 12.0 + (0.0 if owned else wed / 12.0)
+			var yearly_d: float = base_deaths + hunger_deaths * (1.0 - pop.food) + foul
+			if owned and pop.job != "":
+				yearly_d += jobs_data[pop.job].get("wears_out", 0.0) * deadly_mult
+			if pop.warmth < 1.0 and pop.unit == 0:
+				if cold_mult < 0.0:
+					var cr: Dictionary = state.fuel_rules.cold
+					cold_mult = cr.deaths_yearly * minf(cr.worst_need, HeatingMechanic.now(state, province) / cr.usual_need)
+				yearly_d += cold_mult * (1.0 - pop.warmth)
+			if has_owner and pop.job == "" and pop.unit == 0 and state.class_works(pclass):
+				yearly_d += jobless_deaths * HouseholdMechanic.change(state, pop, "jobless_deaths")
+			var deaths := yearly_d / 12.0 + outbreak
+			if births > 0.0 and owned and children_free:
 				province.born_free[pop.culture] = province.born_free.get(pop.culture, 0.0) + pop.size * births
 				births = 0.0
-			RecordsMechanic.count(province, "born", pop.size * births)
-			RecordsMechanic.count(province, "died", minf(pop.size, pop.size * deaths))
+			born_total += pop.size * births
+			died_total += minf(pop.size, pop.size * deaths)
 			pop.size = max(0.0, pop.size * (1.0 + births - deaths))
+		if born_total != 0.0:
+			province.counts["born"] = province.counts.get("born", 0.0) + born_total
+		if died_total != 0.0:
+			province.counts["died"] = province.counts.get("died", 0.0) + died_total
 
 
 static func birth_rate(state: GameState, pop: Pop) -> float:
@@ -67,10 +129,17 @@ static func _from_expectations(state: GameState, pop: Pop) -> float:
 
 static func death_rate(state: GameState, pop: Pop) -> float:
 	## Share of the pop that dies this month, before any outbreak.
-	var yearly := 0.0
-	var causes := death_causes(state, pop)
-	for cause: String in causes:
-		yearly += causes[cause]
+	var rules: Dictionary = state.rules.births_and_deaths
+	var province: Province = state.provinces[pop.province]
+	var yearly: float = rules.deaths_yearly * _held_back(state, pop, "deaths") + rules.hunger_deaths_yearly * (1.0 - pop.food)
+	if pop.job != "" and SlaveryMechanic.is_owned(state, pop):
+		yearly += state.jobs[pop.job].get("wears_out", 0.0) * SlaveryMechanic.law_at(state, pop).get("deadly_work", 1.0)
+	if province.foul > 0.0:
+		yearly += province.foul
+	if pop.warmth < 1.0 and pop.unit == 0:
+		yearly += HeatingMechanic.deaths(state, pop)
+	if is_jobless(state, pop):
+		yearly += rules.jobless_deaths_yearly * HouseholdMechanic.change(state, pop, "jobless_deaths")
 	return yearly / 12.0
 
 
@@ -140,30 +209,41 @@ static func jobless_share(state: GameState, province: Province) -> float:
 
 static func tidy_pops(state: GameState) -> void:
 	## Joins pops of the same kind who do the same work. Never changes the number of people.
-	for province: Province in state.provinces.values():
+	for province in state.province_list():
+		if province.pops.size() <= 1:
+			if province.pops.size() == 1 and province.pops[0].size < 1.0:
+				province.pops.clear()
+			continue
 		var owners := {}
 		for pop in province.pops:
 			if pop.owner != 0:
 				owners[pop.owner] = true
 		var kept: Array[Pop] = []
-		for pop: Pop in province.pops.duplicate():
+		var buckets := {}   ## "culture\tclass\tjob" -> Array[int] indices into kept
+		for pop in province.pops:
 			if pop.size < 1.0:
 				continue
+			var key := pop.culture + "\t" + pop.pop_class + "\t" + pop.job
 			var joined := false
-			for i in kept.size():
-				if not _belong_together(state, kept[i], pop, owners):
-					continue
-				var larger := kept[i] if kept[i].size >= pop.size else pop
-				var smaller := pop if larger == kept[i] else kept[i]
-				Looks.join(state, larger, smaller, smaller.size)
-				larger.absorb(smaller, smaller.size)
-				if owners.has(smaller.id):
-					SlaveryMechanic.pass_on(state, smaller, larger)
-				kept[i] = larger
-				joined = true
-				break
+			if buckets.has(key):
+				var list: Array = buckets[key]
+				for idx: int in list:
+					var existing := kept[idx]
+					if not _belong_together(state, existing, pop, owners):
+						continue
+					var larger := existing if existing.size >= pop.size else pop
+					var smaller := pop if larger == existing else existing
+					Looks.join(state, larger, smaller, smaller.size)
+					larger.absorb(smaller, smaller.size)
+					if owners.has(smaller.id):
+						SlaveryMechanic.pass_on(state, smaller, larger)
+					kept[idx] = larger
+					joined = true
+					break
 			if not joined:
+				var new_idx := kept.size()
 				kept.append(pop)
+				buckets.get_or_add(key, []).append(new_idx)
 		province.pops.assign(kept)
 
 

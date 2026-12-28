@@ -279,27 +279,87 @@ static func days_to_place(state: GameState, place: String, port: String) -> floa
 
 static func areas_near(state: GameState, view: Dictionary, area: String) -> Array:
 	## Inhabited areas within reach over land, or in a small boat: [{area, days}], the nearest first.
-	var spread: Dictionary = rules(state).spread
+	var most: float = rules(state).spread.land_reach_days
 	var start: String = view.areas[area].main.id
 	var days := {start: 0.0}
-	var open := {start: 0.0}
+	var done := {}
 	var found: Array = []
-	while not open.is_empty():
-		var here := ""
-		var least := INF
-		for id: String in open:
-			if open[id] < least:
-				least = open[id]
-				here = id
-		open.erase(here)
-		var there: String = state.provinces[here].area
-		if there != area and view.areas.has(there) and view.areas[there].main.id == here:
+	var provinces := state.provinces
+	var view_areas: Dictionary = view.areas
+	var heap_d: Array[float] = [0.0]
+	var heap_id: Array[String] = [start]
+	while not heap_id.is_empty():
+		var here: String = heap_id[0]
+		var least: float = heap_d[0]
+		var last_idx := heap_id.size() - 1
+		if last_idx > 0:
+			heap_id[0] = heap_id[last_idx]
+			heap_d[0] = heap_d[last_idx]
+		heap_id.resize(last_idx)
+		heap_d.resize(last_idx)
+		if last_idx > 0:
+			var idx := 0
+			while true:
+				var left := idx * 2 + 1
+				if left >= last_idx:
+					break
+				var smallest := left
+				var right := left + 1
+				if right < last_idx and heap_d[right] < heap_d[left]:
+					smallest = right
+				if heap_d[idx] <= heap_d[smallest]:
+					break
+				var tmp_d := heap_d[idx]
+				var tmp_id := heap_id[idx]
+				heap_d[idx] = heap_d[smallest]
+				heap_id[idx] = heap_id[smallest]
+				heap_d[smallest] = tmp_d
+				heap_id[smallest] = tmp_id
+				idx = smallest
+		if done.has(here):
+			continue
+		done[here] = true
+		var here_prov: Province = provinces[here]
+		var there := here_prov.area
+		if there != area and view_areas.has(there) and view_areas[there].main.id == here:
 			found.append({"area": there, "days": least})
-		for neighbour: String in state.provinces[here].neighbours:
-			_reach(days, open, neighbour, least + Travel.step_days(state, here, neighbour), spread.land_reach_days)
+		for neighbour: String in here_prov.neighbours:
+			if done.has(neighbour):
+				continue
+			var when := least + Travel.step_days(state, here, neighbour)
+			if when <= most and when < days.get(neighbour, INF):
+				days[neighbour] = when
+				var pidx := heap_id.size()
+				heap_d.append(when)
+				heap_id.append(neighbour)
+				while pidx > 0:
+					var parent := (pidx - 1) >> 1
+					if heap_d[parent] <= when:
+						break
+					heap_d[pidx] = heap_d[parent]
+					heap_id[pidx] = heap_id[parent]
+					pidx = parent
+				heap_d[pidx] = when
+				heap_id[pidx] = neighbour
 		var boats := _boats_from(state, here)
 		for coast: String in boats:
-			_reach(days, open, coast, least + boats[coast], spread.land_reach_days)
+			if done.has(coast):
+				continue
+			var when: float = least + boats[coast]
+			if when <= most and when < days.get(coast, INF):
+				days[coast] = when
+				var pidx := heap_id.size()
+				heap_d.append(when)
+				heap_id.append(coast)
+				while pidx > 0:
+					var parent := (pidx - 1) >> 1
+					if heap_d[parent] <= when:
+						break
+					heap_d[pidx] = heap_d[parent]
+					heap_id[pidx] = heap_id[parent]
+					pidx = parent
+				heap_d[pidx] = when
+				heap_id[pidx] = coast
 	return found
 
 

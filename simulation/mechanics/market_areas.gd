@@ -49,14 +49,23 @@ static func start_month(state: GameState) -> void:
 
 static func run(state: GameState) -> void:
 	## Each month one province in twelve looks again for the easiest market, and one market in twelve measures its roads again.
+	measure_due(state)
+	check_provinces(state)
+
+
+static func measure_due(state: GameState) -> void:
 	var month := state.calendar.month - 1
 	var number := 0
-	var moves := {}
 	for market: Market in state.markets.values():
 		if number % 12 == month:
 			measure(state, market)
 		number += 1
-	for province: Province in state.provinces.values():
+
+
+static func check_provinces(state: GameState) -> void:
+	var month := state.calendar.month - 1
+	var moves := {}
+	for province: Province in state.province_list():
 		if province.owner == "" or province.number % 12 != month or province.market == province.id:
 			continue
 		var best := best_for(state, province)
@@ -148,8 +157,9 @@ static func measure(state: GameState, market: Market) -> void:
 	## water as well as the owner of the center does. One voyage is enough, because sailing twice only adds loading.
 	var center: Province = state.provinces[market.center]
 	var owner := center.owner
+	var all_provs := state.province_list()
 	var most := 0
-	for province: Province in state.provinces.values():
+	for province in all_provs:
 		most = maxi(most, province.number)
 	market.days.resize(most + 1)
 	market.days.fill(INF)
@@ -160,35 +170,100 @@ static func measure(state: GameState, market: Market) -> void:
 	market.days[center.number] = 0.0
 	_spread(state, market, [center.id])
 
+	var provinces := state.provinces
+	var sea_tiles := state.sea_tiles
+	var harbours: Array = state.public_works.harbours
+	var port_map := state.ports
 	var ports := {}   ## Sea tile -> the coast there that is reached first.
-	for coast: String in state.ports:
-		var tile: String = state.ports[coast]
-		if not ports.has(tile) or _aboard(state, market, coast) < _aboard(state, market, ports[tile]):
+	var port_aboard := {}
+	for coast: String in port_map:
+		var tile: String = port_map[coast]
+		var prov: Province = provinces[coast]
+		var aboard: float = market.days[prov.number] + float(harbours[prov.harbour].loading_days) * 0.5
+		port_aboard[coast] = aboard
+		if not ports.has(tile) or aboard < port_aboard[ports[tile]]:
 			ports[tile] = coast
-	var tried: Array = ports.values().filter(func(coast: String) -> bool: return _aboard(state, market, coast) < INF)
-	tried.sort_custom(func(a: String, b: String) -> bool: return _aboard(state, market, a) < _aboard(state, market, b))
+	var tried: Array = []
+	for coast: String in ports.values():
+		if port_aboard[coast] < INF:
+			tried.append(coast)
+	tried.sort_custom(func(a: String, b: String) -> bool: return port_aboard[a] < port_aboard[b])
 	var reached: Array[String] = []
-	for from: String in tried.slice(0, int(state.market_rules.ports_tried)):
-		var before: float = market.days[state.provinces[from].number]
-		if market.boarded[state.provinces[from].number] != "":
-			continue
-		for to: String in state.ports:
-			if to == from:
+	var reached_set := {}
+	var chosen := tried.slice(0, int(state.market_rules.ports_tried))
+	if not chosen.is_empty():
+		var sea := state.sea
+		var sea_far := state.sea_far
+		var ship_speed := Routes.ship_speed(state, owner)
+		# Precompute per-port metadata once for all chosen origins.
+		var to_list: Array[String] = []
+		var to_nums: PackedInt32Array = PackedInt32Array()
+		var to_tiles: PackedStringArray = PackedStringArray()
+		var to_tp: PackedFloat32Array = PackedFloat32Array()
+		var to_load: PackedFloat32Array = PackedFloat32Array()
+		var tile_slow := {}
+		for coast: String in port_map:
+			var tile: String = port_map[coast]
+			var prov: Province = provinces[coast]
+			to_list.append(coast)
+			to_nums.append(prov.number)
+			to_tiles.append(tile)
+			to_tp.append(float(sea_tiles[tile].coasts[coast]))
+			to_load.append(float(harbours[prov.harbour].loading_days))
+			if not tile_slow.has(tile):
+				tile_slow[tile] = PresenceMechanic.slowness(state, owner, tile)
+		var to_weighted: PackedFloat32Array = PackedFloat32Array()
+		to_weighted.resize(to_list.size())
+		for i in to_list.size():
+			to_weighted[i] = to_tp[i] * float(tile_slow[to_tiles[i]])
+		var days_arr := market.days
+		var boarded_arr := market.boarded
+		var landed_arr := market.landed
+		for from: String in chosen:
+			var from_prov: Province = provinces[from]
+			var from_num := from_prov.number
+			var before: float = days_arr[from_num]
+			if boarded_arr[from_num] != "":
 				continue
-			var number: int = state.provinces[to].number
-			var total := before + Travel.sea_days(state, owner, from, to)
-			if total < market.days[number]:
-				market.days[number] = total
-				market.boarded[number] = from
-				market.landed[number] = to
-				if to not in reached:
-					reached.append(to)
+			var from_tile: String = port_map[from]
+			var from_tp: float = float(sea_tiles[from_tile].coasts[from])
+			var from_weighted: float = from_tp * float(tile_slow[from_tile])
+			var from_load: float = float(harbours[from_prov.harbour].loading_days)
+			var easiest: Dictionary = PresenceMechanic._easiest_ways(state, owner, from_tile)
+			var far_from: Dictionary = sea_far[from_tile]
+			var sea_from: Dictionary = sea.get(from, {})
+			for i in to_list.size():
+				var to := to_list[i]
+				if to == from:
+					continue
+				var dist_sea: Variant = sea_from.get(to)
+				if dist_sea == null or dist_sea == INF:
+					continue
+				var number := to_nums[i]
+				var to_tile := to_tiles[i]
+				var units: float = from_weighted + to_weighted[i] + easiest.get(to_tile, INF)
+				var by_tiles: float = from_tp + far_from.get(to_tile, INF) + to_tp[i]
+				var sail: float = units * minf(1.0, float(dist_sea) / maxf(by_tiles, 1.0)) / ship_speed
+				var total: float = before + maxf(1.0, sail) + (from_load + to_load[i]) * 0.5
+				if total < days_arr[number]:
+					days_arr[number] = total
+					boarded_arr[number] = from
+					landed_arr[number] = to
+					if not reached_set.has(to):
+						reached_set[to] = true
+						reached.append(to)
+		market.days = days_arr
+		market.boarded = boarded_arr
+		market.landed = landed_arr
 	_spread(state, market, reached)
 
 	market.to_homeland = INF
+	var freight: float = state.homeland.freight
+	var per_unit: float = state.homeland.freight_per_map_unit
+	var between_day: float = state.market_rules.between_centers_a_day
 	for coast: String in state.to_west_edge:
-		market.to_homeland = minf(market.to_homeland, state.homeland.freight + state.homeland.freight_per_map_unit * state.to_west_edge[coast]
-			+ market.days[state.provinces[coast].number] * state.market_rules.between_centers_a_day)
+		market.to_homeland = minf(market.to_homeland, freight + per_unit * state.to_west_edge[coast]
+			+ market.days[provinces[coast].number] * between_day)
 	for province in market.provinces:
 		province.haul = haul_to(state, market, province)
 
@@ -198,20 +273,110 @@ static func _aboard(state: GameState, market: Market, coast: String) -> float:
 
 
 static func _spread(state: GameState, market: Market, queue: Array) -> void:
-	## Goes on overland from the provinces in the queue, as long as the way gets shorter.
-	var next := 0
-	while next < queue.size():
-		var here: Province = state.provinces[queue[next]]
-		next += 1
-		var so_far := market.days[here.number]
+	## Goes on overland from the provinces in the queue using Dijkstra, as long as the way gets shorter.
+	if queue.is_empty():
+		return
+	var provinces := state.provinces
+	var days_arr := market.days
+	var boarded_arr := market.boarded
+	var landed_arr := market.landed
+	var roads := state.roads
+	var boat_ways := state.boat_ways
+	var has_fast_ways := not roads.is_empty() or not boat_ways.is_empty()
+	var road_entries: Array = state.public_works.roads
+	var boats_speed: float = state.water_rules.boats_speed
+	var open_days := state.open_days
+	var heap_d: Array[float] = []
+	var heap_p: Array[Province] = []
+	for id: String in queue:
+		var prov: Province = provinces[id]
+		var d := days_arr[prov.number]
+		var idx := heap_p.size()
+		heap_d.append(d)
+		heap_p.append(prov)
+		while idx > 0:
+			var parent := (idx - 1) >> 1
+			if heap_d[parent] <= d:
+				break
+			heap_d[idx] = heap_d[parent]
+			heap_p[idx] = heap_p[parent]
+			idx = parent
+		heap_d[idx] = d
+		heap_p[idx] = prov
+	while not heap_p.is_empty():
+		var here: Province = heap_p[0]
+		var so_far: float = heap_d[0]
+		var last_idx := heap_p.size() - 1
+		if last_idx > 0:
+			heap_p[0] = heap_p[last_idx]
+			heap_d[0] = heap_d[last_idx]
+		heap_p.resize(last_idx)
+		heap_d.resize(last_idx)
+		if last_idx > 0:
+			var idx := 0
+			while true:
+				var left := idx * 2 + 1
+				if left >= last_idx:
+					break
+				var smallest := left
+				var right := left + 1
+				if right < last_idx and heap_d[right] < heap_d[left]:
+					smallest = right
+				if heap_d[idx] <= heap_d[smallest]:
+					break
+				var tmp_d := heap_d[idx]
+				var tmp_p := heap_p[idx]
+				heap_d[idx] = heap_d[smallest]
+				heap_p[idx] = heap_p[smallest]
+				heap_d[smallest] = tmp_d
+				heap_p[smallest] = tmp_p
+				idx = smallest
+		var here_num := here.number
+		if so_far > days_arr[here_num] + 0.0005:
+			continue
+		var here_id := here.id
+		var here_boarded := boarded_arr[here_num]
+		var here_landed := landed_arr[here_num]
+		var cached_open: Variant = open_days.get(here_id)
 		for id in here.neighbours:
-			var number: int = state.provinces[id].number
-			var total := so_far + Travel.step_days(state, here.id, id)
-			if total < market.days[number] - 0.001:
-				market.days[number] = total
-				market.boarded[number] = market.boarded[here.number]
-				market.landed[number] = market.landed[here.number]
-				queue.append(id)
+			var nb: Province = provinces[id]
+			var number := nb.number
+			var base_days: float
+			if cached_open != null and cached_open.has(id):
+				base_days = cached_open[id]
+			else:
+				base_days = Travel.days_without_road(state, here_id, id)
+				cached_open = open_days[here_id]
+			var speed := 1.0
+			if has_fast_ways:
+				var key := here_id + "+" + id if here_id < id else id + "+" + here_id
+				var road: Variant = roads.get(key)
+				if road != null:
+					var lvl: int = road.get("level", 0)
+					if lvl > 0:
+						speed = road_entries[lvl - 1].speed
+				if boat_ways.has(key):
+					speed = maxf(speed, boats_speed)
+			var total := so_far + base_days / speed
+			if total < days_arr[number] - 0.001:
+				days_arr[number] = total
+				boarded_arr[number] = here_boarded
+				landed_arr[number] = here_landed
+				var pidx := heap_p.size()
+				heap_d.append(total)
+				heap_p.append(nb)
+				while pidx > 0:
+					var parent := (pidx - 1) >> 1
+					if heap_d[parent] <= total:
+						break
+					heap_d[pidx] = heap_d[parent]
+					heap_p[pidx] = heap_p[parent]
+					pidx = parent
+				heap_d[pidx] = total
+				heap_p[pidx] = nb
+	market.days = days_arr
+	market.boarded = boarded_arr
+	market.landed = landed_arr
 
 
 # --- Changing markets ---

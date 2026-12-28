@@ -106,14 +106,17 @@ static func groups_of(context: Dictionary, pop: Pop) -> Array[String]:
 		return ["enslaved"]
 	var groups: Array[String] = ["owners" if context.owners.has(pop.id) else pop.pop_class]
 	if pop.pop_class == ClerisyMechanic.CLASS:
-		var side := ClerisyMechanic.side(context.state, context.country)
+		var side: String = context.get("clerisy_side", "")
+		if not context.has("clerisy_side"):
+			side = ClerisyMechanic.side(context.state, context.country)
+			context.clerisy_side = side
 		if side != "":
 			groups.append(side)
 	groups.append("first_people" if context.first.get(pop.culture, true) else "others")
 	groups.append("state_faith" if pop.faith == context.country.faith else "other_faith")
 	if context.enslaved.has(pop.culture):
 		groups.append("kin_of_enslaved")
-	if WaysMechanic.lives_by_it(context.state, pop):
+	if pop.way != "" and WaysMechanic.lives_by_it(context.state, pop):
 		groups.append(pop.way)
 	return groups
 
@@ -121,9 +124,28 @@ static func groups_of(context: Dictionary, pop: Pop) -> Array[String]:
 static func kind_of(context: Dictionary, pop: Pop) -> String:
 	## groups_of in one word. Pops of one kind see every law alike.
 	var kinds: Dictionary = context.kinds
-	if not kinds.has(pop.id):
-		kinds[pop.id] = "+".join(groups_of(context, pop))
-	return kinds[pop.id]
+	var cached: Variant = kinds.get(pop.id)
+	if cached != null:
+		return cached
+	if pop.owner != 0:
+		kinds[pop.id] = "enslaved"
+		return "enslaved"
+	var key: String = "owners" if context.owners.has(pop.id) else pop.pop_class
+	if pop.pop_class == ClerisyMechanic.CLASS:
+		var side: String = context.get("clerisy_side", "")
+		if not context.has("clerisy_side"):
+			side = ClerisyMechanic.side(context.state, context.country)
+			context.clerisy_side = side
+		if side != "":
+			key += "+" + side
+	key += "+first_people" if context.first.get(pop.culture, true) else "+others"
+	key += "+state_faith" if pop.faith == context.country.faith else "+other_faith"
+	if context.enslaved.has(pop.culture):
+		key += "+kin_of_enslaved"
+	if pop.way != "" and WaysMechanic.lives_by_it(context.state, pop):
+		key += "+" + pop.way
+	kinds[pop.id] = key
+	return key
 
 
 static func view(state: GameState, context: Dictionary, kind: String, pop: Pop, law: String) -> float:

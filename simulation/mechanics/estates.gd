@@ -69,9 +69,10 @@ static func run_country(state: GameState, id: String) -> void:
 		return
 	var rules: Dictionary = state.estate_rules.rules
 	var facts := PoliticsMechanic.context(state, id)
-	var voices := voices_of(state, facts)
-	var added := _count(state, country)
-	_weigh(state, country, voices)
+	var gathered := _gather(state, facts, country)
+	var voices: Dictionary = gathered.voices
+	var added := _apply_counts(state, country, gathered.sums)
+	_weigh(state, country, voices, gathered.held, gathered.people)
 	for estate_id: String in country.estates:
 		var estate: Dictionary = country.estates[estate_id]
 		estate.opinions = _opinions(state, facts, voices[estate_id], estate_id)
@@ -105,26 +106,72 @@ static func collect_dues(state: GameState) -> void:
 				country.estates[pop.pop_class].purse += paid * pop.size
 
 
-static func _count(state: GameState, country: Country) -> Dictionary:
-	## Counts people, living standards and incomes. Returns the estates that are new here.
+static func _gather(state: GameState, facts: Dictionary, country: Country) -> Dictionary:
+	## Single pass over a country's pops collecting voices, estate counts, and control-weighted population.
+	var cid := country.id
+	var voices := {}
 	var sums := {}
+	var tax_by_class := {}
 	for id: String in state.estate_rules.estates:
+		voices[id] = {}
 		sums[id] = {"people": 0.0, "living": 0.0, "expected": 0.0, "taxable": 0.0, "held": 0.0, "weight": 0.0, "seated": 0.0}
+		tax_by_class[id] = country.tax_on(id)
+	var entry_cache := {}
+	var charter_tax_cache := {}
+	var faith_bars: bool = country.faith != "" and FaithMechanic.law_of(state, country).get("bars_office", false)
+	var headmen_tax: float = state.rules.unrest.headmen_tax
+	var held := 0.0
+	var people := 0.0
 	for province in country.provinces:
+		var rebel_tax := RebellionMechanic.tax_share(state, province)
+		var prov_base := province.control * rebel_tax
+		var prov_pop := 0.0
+		var headmen := province.headmen
 		for pop in province.pops:
-			if not sums.has(pop.pop_class):
+			prov_pop += pop.size
+			var cls := pop.pop_class
+			if not sums.has(cls):
 				continue
-			var sum: Dictionary = sums[pop.pop_class]
-			var reached := province.control * StandingMechanic.tax_share(state, country, pop) * CharterMechanic.tax_share(state, country, pop) * RebellionMechanic.tax_share(state, province)
-			var earned: float = pop.usual_income * pop.size / maxf(0.1, 1.0 - country.tax_on(pop.pop_class) * reached)
+			var culture := pop.culture
+			var entry: Variant = entry_cache.get(culture)
+			if entry == null:
+				entry = StandingMechanic.entry(state, cid, culture)
+				entry_cache[culture] = entry
+			var ctax: Variant = charter_tax_cache.get(culture)
+			if ctax == null:
+				ctax = CharterMechanic.tax_share(state, country, pop)
+				charter_tax_cache[culture] = ctax
 			var weight := PoliticsMechanic.weight(pop)
+			var kinds: Dictionary = voices[cls]
+			var kind := PoliticsMechanic.kind_of(facts, pop)
+			var v: Variant = kinds.get(kind)
+			if v == null:
+				v = {"weight": 0.0, "pop": pop}
+				kinds[kind] = v
+			v.weight += weight * entry.voice
+			var rate: float = tax_by_class[cls]
+			var stax := 1.0
+			if rate > 0.0:
+				stax = (rate + entry.tax) / rate
+				if headmen == culture and StandingMechanic.led_by_own(state, country, pop):
+					stax *= headmen_tax
+			var reached: float = prov_base * stax * ctax
+			var earned: float = pop.usual_income * pop.size / maxf(0.1, 1.0 - rate * reached)
+			var sum: Dictionary = sums[cls]
 			sum.weight += weight
-			sum.seated += weight if StandingMechanic.entry(state, country.id, pop.culture).seats and FaithMechanic.may_hold_office(state, country, pop) else 0.0
+			if entry.seats and (not faith_bars or pop.faith == country.faith or FaithMechanic.strangeness(state, country, pop.faith) < 1.0):
+				sum.seated += weight
 			sum.people += pop.size
 			sum.living += pop.living_standard * pop.size
 			sum.expected += pop.expected * pop.size
 			sum.taxable += earned
 			sum.held += earned * reached
+		held += province.control * prov_pop
+		people += prov_pop
+	return {"voices": voices, "sums": sums, "held": held, "people": people}
+
+
+static func _apply_counts(state: GameState, country: Country, sums: Dictionary) -> Dictionary:
 	var added := {}
 	for id: String in sums:
 		var sum: Dictionary = sums[id]
@@ -145,6 +192,29 @@ static func _count(state: GameState, country: Country) -> Dictionary:
 	return added
 
 
+static func _count(state: GameState, country: Country) -> Dictionary:
+	## Counts people, living standards and incomes. Returns the estates that are new here.
+	var sums := {}
+	for id: String in state.estate_rules.estates:
+		sums[id] = {"people": 0.0, "living": 0.0, "expected": 0.0, "taxable": 0.0, "held": 0.0, "weight": 0.0, "seated": 0.0}
+	for province in country.provinces:
+		for pop in province.pops:
+			if not sums.has(pop.pop_class):
+				continue
+			var sum: Dictionary = sums[pop.pop_class]
+			var reached := province.control * StandingMechanic.tax_share(state, country, pop) * CharterMechanic.tax_share(state, country, pop) * RebellionMechanic.tax_share(state, province)
+			var earned: float = pop.usual_income * pop.size / maxf(0.1, 1.0 - country.tax_on(pop.pop_class) * reached)
+			var weight := PoliticsMechanic.weight(pop)
+			sum.weight += weight
+			sum.seated += weight if StandingMechanic.entry(state, country.id, pop.culture).seats and FaithMechanic.may_hold_office(state, country, pop) else 0.0
+			sum.people += pop.size
+			sum.living += pop.living_standard * pop.size
+			sum.expected += pop.expected * pop.size
+			sum.taxable += earned
+			sum.held += earned * reached
+	return _apply_counts(state, country, sums)
+
+
 static func voices_of(state: GameState, facts: Dictionary) -> Dictionary:
 	## Estate -> kind of pop -> {weight, pop}. Pops of one kind think alike, so one of them can speak for all.
 	var result := {}
@@ -162,7 +232,7 @@ static func voices_of(state: GameState, facts: Dictionary) -> Dictionary:
 	return result
 
 
-static func _weigh(state: GameState, country: Country, voices: Dictionary) -> void:
+static func _weigh(state: GameState, country: Country, voices: Dictionary, held := -1.0, people := -1.0) -> void:
 	## Shares out 100% between the estates and the state itself.
 	var rules: Dictionary = state.estate_rules.rules
 	var weights := {}
@@ -179,11 +249,13 @@ static func _weigh(state: GameState, country: Country, voices: Dictionary) -> vo
 		weights[id] += land * (country.land_shares.get(id, 0.0) + (country.land_shares.get("kept", 0.0) if id == "farmers" else 0.0))
 		weights[id] *= pow(rules.privilege_weight, country.estates[id].privileges.size())
 		all += weights[id]
-	var held := 0.0
-	var people := 0.0
-	for province in country.provinces:
-		held += province.control * province.population()
-		people += province.population()
+	if held < 0.0:
+		held = 0.0
+		people = 0.0
+		for province in country.provinces:
+			var p := province.population()
+			held += province.control * p
+			people += p
 	var government: float = all * rules.state_control * held / maxf(people, 1.0) * country.officials_paid + land * country.land_shares.get("state", 0.0)
 	for unit in state.units_of(country.id):
 		government += PoliticsMechanic.weight(unit.pop) * rules.state_soldiers

@@ -7,7 +7,9 @@ extends RefCounted
 
 static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 	## first and last pick a run of provinces, so that the work can be spread over several frames.
-	for province: Province in state.provinces.values().slice(first, last):
+	var all_provinces := state.province_list()
+	for i in range(first, mini(last, all_provinces.size())):
+		var province: Province = all_provinces[i]
 		for pop in province.pops:
 			pop.months_here += 1
 		var everyone := state.everyone_in(province)

@@ -147,10 +147,10 @@ static func pay_upkeep(state: GameState) -> void:
 	## After taxes: whoever owns improved land keeps it up from what is left. Farmers eat first.
 	for country: Country in state.countries.values():
 		for province in country.provinces:
-			var needs := MarketMechanic.needs_at(state, province, "farmers")
 			var unpaid := 0.0
 			var bill := upkeep_bill(state, province)
 			if bill > 0.0:
+				var needs := MarketMechanic.needs_at(state, province, "farmers")
 				for owner: String in province.owners:
 					unpaid += province.owners[owner] * _pay_share(state, country, province, owner, bill * province.owners[owner], needs)
 			province.land.unpaid = unpaid
@@ -222,8 +222,20 @@ static func _live_on(state: GameState, country: Country, province: Province) -> 
 	land.earned = 0.0
 	land.gained *= 11.0 / 12.0
 	land.lost *= 11.0 / 12.0
-	var hands := farm_hands(state, province)
-	_clear(state, country, province, {"working": hands.working, "idle": hands.idle + WorkMechanic.jobless(state, province, "labourers")})   ## Labourers without work clear land for themselves too.
+	var working := 0.0
+	var idle_farm := 0.0
+	var idle_lab := 0.0
+	var jobs := state.jobs
+	for pop in province.pops:
+		if pop.job != "":
+			if jobs[pop.job].get("field", false):
+				working += pop.size
+		elif pop.pop_class == "farmers" or pop.pop_class == "enslaved":
+			idle_farm += pop.size
+		elif pop.pop_class == "labourers" and pop.unit == 0:
+			idle_lab += pop.size
+	var hands := {"working": working, "idle": idle_farm}
+	_clear(state, country, province, {"working": working, "idle": idle_farm + idle_lab})   ## Labourers without work clear land for themselves too.
 	_build_up(state, country, province)
 	_go_wild(state, province, hands)
 	land.soil = lerpf(land.soil, _soil_goal(state, province), 1.0 / (state.land_rules.soil.settles_years * 12.0))

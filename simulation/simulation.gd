@@ -29,7 +29,8 @@ func advance_months(count: int) -> void:
 
 func begin_day() -> void:
 	## Moves on one day. On the first of a month the monthly rules are left waiting, so that
-	## the interface can spread them over several frames with run_step.
+	## the interface can spread them over several frames with run_step. Independent rules are
+	## spread across days 2..28 so every month (including February) runs each once without stalling Day 1.
 	var new_month := state.calendar.next_day()
 	BuildingMechanic.run_day(state)
 	ArmyMechanic.run_day(state)
@@ -38,6 +39,88 @@ func begin_day() -> void:
 	if new_month:
 		MarketAreaMechanic.start_month(state)   ## First, because it can open and close markets.
 		_waiting = _monthly_rules()
+	elif state.calendar.day <= 28:
+		_daily_offload(state.calendar.day)
+
+
+func _daily_offload(day: int) -> void:
+	## Spreads independent and slow-moving monthly work across days 2..28.
+	if day <= 25:
+		var slot := day - 2   ## 0..23
+		var total_provs := state.provinces.size()
+		var first := floori(slot * total_provs / 24.0)
+		var last := floori((slot + 1) * total_provs / 24.0)
+		SettlingMechanic.run(state, first, last)
+		BlendingMechanic.run(state, first, last)
+		AssimilationMechanic.run(state, first, last)
+		FaithMechanic.run(state, first, last)
+		var start: Dictionary = state.rules.start
+		var past_start := state.calendar.year > int(start.year) or state.calendar.month > int(start.month)
+		var country_ids := state.countries.keys()
+		for i in country_ids.size():
+			if i % 24 != slot:
+				continue
+			var id: String = country_ids[i]
+			if not state.countries.has(id):
+				continue
+			SettlingMechanic.run_country(state, id)
+			ControlMechanic.run_country(state, id)
+			LandMechanic.run_country(state, id)
+			LiteracyMechanic.run_country(state, id)
+			HouseholdMechanic.run_country(state, id)
+			ResearchMechanic.run_country(state, id)
+			LawEffectMechanic.run_country(state, id)
+			EstateMechanic.run_country(state, id)
+			AssemblyMechanic.run_country(state, id)
+			if past_start:
+				RulerMechanic.run_country(state, id)
+	match day:
+		2:
+			PresenceMechanic.run(state)
+		3:
+			WaysMechanic.run(state)
+		4:
+			BodyMechanic.run(state)
+		5:
+			BeautyMechanic.run(state)
+		7:
+			ClaimMechanic.run(state)
+		8:
+			StandingMechanic.run(state)
+		9:
+			CharterMechanic.run(state)
+		10:
+			PoliticsMechanic.run(state)
+		11:
+			MethodMechanic.run(state)
+		12:
+			NationMechanic.run(state)
+		13:
+			DecisionMechanic.run(state)
+		14:
+			MarketAreaMechanic.measure_due(state)
+		15:
+			MarketAreaMechanic.check_provinces(state)
+		17:
+			state._inst_lands.clear()
+			InstitutionMechanic.look_around(state, state._inst_lands)
+		18, 19, 20, 21, 22:
+			if state._inst_lands.is_empty():
+				InstitutionMechanic.look_around(state, state._inst_lands)
+			var total_areas := state.area_provinces.size()
+			var part := day - 18
+			InstitutionMechanic.learn(state, state._inst_lands, floori(part * total_areas / 5.0), floori((part + 1) * total_areas / 5.0))
+		23:
+			if state._inst_lands.is_empty():
+				InstitutionMechanic.look_around(state, state._inst_lands)
+			InstitutionMechanic.run(state, state._inst_lands)
+			state._inst_lands.clear()
+		26:
+			EstateDeals.run(state)
+		27:
+			EstateProjects.run(state)
+		28:
+			EventMechanic.run(state)
 
 
 func is_busy() -> bool:
@@ -53,20 +136,22 @@ func run_step() -> void:
 func _monthly_rules() -> Array[Callable]:
 	## To add a mechanic, write it as its own file in simulation/mechanics and add it here. Heavy rules are cut
 	## into parts, by country or by runs of provinces, because the interface can only draw between two parts.
-	var plan := {}    ## Shared by the steps of migration.
-	var drift := {}   ## Shared by the steps of drift.
-	var lands := {}   ## Shared by the steps of institutions.
+	var offered := {}      ## Shared by migration and class_change (same post-market offers).
+	var plan := {"offered": offered}    ## Shared by the steps of migration.
+	var drift := {}        ## Shared by the steps of drift.
+	var work_cache := {}   ## Shared by the steps of assign_jobs.
+	var class_cache := {"offered": offered}  ## Shared by the steps of class_change.
+	var rec_cache := {}    ## Shared by the steps of records.
 	var rules: Array[Callable] = []
 	rules.assign([
 		_start_month,
 		SpendingMechanic.run,
 		NavyMechanic.run,
-		PresenceMechanic.run,
 		SubsistenceMechanic.run,
 		SteelMechanic.relay,
 		PublicWorksMechanic.call_up,
 		WaterMechanic.send_labour,
-		_by_province(WorkMechanic.assign_jobs),
+		_by_province(func(world: GameState, first: int, last: int) -> void: WorkMechanic.assign_jobs(world, first, last, work_cache)),
 		_by_market(WorkMechanic.work_market),
 		SteelMechanic.note_demand,
 		MethodMechanic.deliver,
@@ -87,7 +172,9 @@ func _monthly_rules() -> Array[Callable]:
 		HospitalMechanic.pay_staff,
 		SupplyMechanic.run,
 		ClaimGiftMechanic.run,
-		MarketMechanic.shop,
+		FoodMechanic.begin_aid,
+		_by_market(MarketMechanic.shop_market),
+		FoodMechanic.pay_aid,
 		SupplyMechanic.feed,
 		_by_province(HeatingMechanic.run),
 		TradeMechanic.run,
@@ -106,61 +193,30 @@ func _monthly_rules() -> Array[Callable]:
 		_by_province(func(world: GameState, first: int, last: int) -> void: MigrationMechanic.look_around(world, plan, first, last)),
 		func(world: GameState) -> void: MigrationMechanic.weigh_coasts(world, plan),
 		_by_province(func(world: GameState, first: int, last: int) -> void: MigrationMechanic.set_out(world, plan, first, last)),
-		_by_province(SettlingMechanic.run),
-		_by_country(SettlingMechanic.run_country),
 		ResettleMechanic.run,
 		DocksMechanic.run,
 		ArrivalsMechanic.run,
-		_by_province(ClassMechanic.run),
+		_by_province(func(world: GameState, first: int, last: int) -> void: ClassMechanic.run(world, first, last, class_cache)),
 		CasteMechanic.run,
-		_by_province(BlendingMechanic.run),
-		_by_province(AssimilationMechanic.run),
-		_by_province(FaithMechanic.run),
-		WaysMechanic.run,
 		func(world: GameState) -> void: DriftMechanic.look_around(world, drift),
 		_by_province(func(world: GameState, first: int, last: int) -> void: DriftMechanic.spread(world, drift, first, last)),
 		DriftMechanic.judge,
-		BodyMechanic.run,
-		BeautyMechanic.run,
 		Chronicle.run,
 		PopulationMechanic.tidy_pops,
 		SlaveryMechanic.run,
 		SlaveTradeMechanic.run,
-		ClaimMechanic.run,
 		LootingMechanic.run,
 		WarMechanic.run,
 		DiplomacyMechanic.run,
-		MarketAreaMechanic.run,
-		ControlMechanic.run,
 		UnrestMechanic.calm_stateless,
 		_by_country(UnrestMechanic.run_country),
 		RevoltMechanic.run,
-		NationMechanic.run,
-		MethodMechanic.run,
-		_by_country(LandMechanic.run_country),
 		_by_country(ClerisyMechanic.run_country),
-		func(world: GameState) -> void: InstitutionMechanic.look_around(world, lands),
-		_by_area(func(world: GameState, first: int, last: int) -> void: InstitutionMechanic.learn(world, lands, first, last)),
-		func(world: GameState) -> void: InstitutionMechanic.run(world, lands),
-		_by_country(LiteracyMechanic.run_country),
-		_by_country(HouseholdMechanic.run_country),
-		_by_country(ResearchMechanic.run_country),
-		_by_country(LawEffectMechanic.run_country),
-		_by_country(EstateMechanic.run_country),
-		EstateDeals.run,
-		EstateProjects.run,
-		_by_country(AssemblyMechanic.run_country),
-		PoliticsMechanic.run,
-		StandingMechanic.run,
-		CharterMechanic.run,
-		EventMechanic.run,
-		DecisionMechanic.run,
 		MintMechanic.charge_dear_money,
 		DebtMechanic.count_income,
-		_by_country(RulerMechanic.run_country),
-		RecordsMechanic.open_page,
-		_by_province(RecordsMechanic.note_provinces),
-		_by_country(RecordsMechanic.note_country),
+		func(world: GameState) -> void: RecordsMechanic.open_page(world, rec_cache),
+		_by_province(func(world: GameState, first: int, last: int) -> void: RecordsMechanic.note_provinces(world, first, last, rec_cache)),
+		_by_country(func(world: GameState, id: String) -> void: RecordsMechanic.note_country(world, id, rec_cache)),
 	].reduce(func(all: Array, rule: Variant) -> Array:
 		if rule is Array:
 			all.append_array(rule)

@@ -31,7 +31,9 @@ static func spread(state: GameState, plan: Dictionary, first := 0, last := 1 << 
 		return
 	var by_province: Dictionary = plan.by_province
 	var civilians: Dictionary = plan.civilians
-	for province: Province in state.provinces.values().slice(first, last):
+	var all_provs := state.province_list()
+	for pi in range(first, mini(last, all_provs.size())):
+		var province := all_provs[pi]
 		for culture: String in by_province[province.id]:
 			_spread_traits(state, province, culture, by_province)
 			_count_years_apart(state, province, culture, by_province[province.id][culture], civilians)
@@ -42,7 +44,7 @@ static func judge(state: GameState) -> void:
 	if state.calendar.month != 1:
 		return
 	update_fame(state)
-	for province: Province in state.provinces.values():
+	for province in state.province_list():
 		_found_offshoots(state, province)
 
 
@@ -110,40 +112,79 @@ static func update_fame(state: GameState, at_start := false) -> void:
 			slots.append(slot)
 	var everyone := {"people": 0.0, "traits": {}}
 	var by_culture := {}   ## Culture -> its count, and one count for each province in "places".
-	for province: Province in state.provinces.values():
+	for province in state.province_list():
 		for pop in province.pops:
 			_count_traits(pop, slots, everyone, by_culture)
 	for unit: ArmyUnit in state.units.values():
 		_count_traits(unit.pop, slots, everyone, by_culture)
+	var min_people: float = state.rules.drift.min_people
+	var empty_group := {"people": 0.0, "traits": {}}
 	for culture: String in state.cultures.keys():
 		if AssimilationMechanic.is_mixed(state, culture) or not by_culture.has(culture):
 			continue
 		var own: Dictionary = by_culture[culture]
+		var cdata: Dictionary = state.cultures[culture]
+		var famous: Dictionary = cdata.get("famous", {})
+		var building: Dictionary = cdata.get("fame_building", {})
+		var active_places := {}
+		for place: String in own.places:
+			if own.places[place].people >= min_people:
+				active_places[place] = true
+		for key: String in famous:
+			var slash := key.find("/")
+			if slash >= 0 and slash + 1 < key.length():
+				active_places[key.substr(slash + 1)] = true
+		for key: String in building:
+			var slash := key.find("/")
+			if slash >= 0 and slash + 1 < key.length():
+				active_places[key.substr(slash + 1)] = true
 		for slot in slots:
 			_judge(state, culture, slot, own, own, everyone, "", at_start)
-			var places := {}
-			for place: String in own.places:
-				places[place] = true
-			for key: String in state.cultures[culture].get("famous", {}):
-				if key.begins_with(state.gene_slots[slot].name + "/") and not key.ends_with("/"):
-					places[key.get_slice("/", 1)] = true   ## Known there once, perhaps gone now.
-			for place: String in places:
-				_judge(state, culture, slot, own.places.get(place, {"people": 0.0, "traits": {}}), own, everyone, place, at_start)
+			for place: String in active_places:
+				_judge(state, culture, slot, own.places.get(place, empty_group), own, everyone, place, at_start)
 
 
 static func _count_traits(pop: Pop, slots: Array[int], everyone: Dictionary, by_culture: Dictionary) -> void:
 	## A count is {people, traits}, where traits is slot -> character -> people.
-	if not by_culture.has(pop.culture):
-		by_culture[pop.culture] = {"people": 0.0, "traits": {}, "places": {}}
-	var own: Dictionary = by_culture[pop.culture]
-	if not own.places.has(pop.province):
-		own.places[pop.province] = {"people": 0.0, "traits": {}}
-	for count: Dictionary in [everyone, own, own.places[pop.province]]:
-		count.people += pop.size
-		for slot in slots:
-			var letters: Dictionary = count.traits.get_or_add(slot, {})
-			for letter: String in Looks.of(pop, slot):
-				letters[letter] = letters.get(letter, 0.0) + pop.size * Looks.share(pop, slot, letter)
+	var cul := pop.culture
+	var own: Dictionary
+	if by_culture.has(cul):
+		own = by_culture[cul]
+	else:
+		own = {"people": 0.0, "traits": {}, "places": {}}
+		by_culture[cul] = own
+	var pid := pop.province
+	var place_rec: Dictionary
+	if own.places.has(pid):
+		place_rec = own.places[pid]
+	else:
+		place_rec = {"people": 0.0, "traits": {}}
+		own.places[pid] = place_rec
+	var ps := pop.size
+	everyone.people += ps
+	own.people += ps
+	place_rec.people += ps
+	var looks := pop.looks
+	var genes := pop.genes
+	var ev_traits: Dictionary = everyone.traits
+	var own_traits: Dictionary = own.traits
+	var pl_traits: Dictionary = place_rec.traits
+	for slot in slots:
+		var ev_l: Dictionary = ev_traits.get_or_add(slot, {})
+		var own_l: Dictionary = own_traits.get_or_add(slot, {})
+		var pl_l: Dictionary = pl_traits.get_or_add(slot, {})
+		var mixed: Variant = looks.get(slot)
+		if mixed == null:
+			var letter := genes[slot]
+			ev_l[letter] = ev_l.get(letter, 0.0) + ps
+			own_l[letter] = own_l.get(letter, 0.0) + ps
+			pl_l[letter] = pl_l.get(letter, 0.0) + ps
+		else:
+			for letter: String in mixed:
+				var amt: float = ps * mixed[letter]
+				ev_l[letter] = ev_l.get(letter, 0.0) + amt
+				own_l[letter] = own_l.get(letter, 0.0) + amt
+				pl_l[letter] = pl_l.get(letter, 0.0) + amt
 
 
 static func _judge(state: GameState, culture: String, slot: int, group: Dictionary, own: Dictionary, everyone: Dictionary, place: String, at_start: bool) -> void:
