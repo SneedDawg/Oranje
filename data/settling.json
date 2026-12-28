@@ -9,7 +9,7 @@
     "traders": {"classes": ["merchants"], "people": 25, "least_left": 50, "yearly": 0.08, "town_from": 400, "settlers_from": 100}
   },
   "ways_help": "Ways of life that make people keener. eager: multiplies their chance. likes_edge: what thinly settled land is worth to them on top, even in good times.",
-  "ways": {"squatting": {"eager": 2.5, "likes_edge": 0.6}},
+  "ways": {"squatting": {"eager": 2.5, "likes_edge": 0.6}, "following_rain": {"eager": 2.0}, "upland_grazing": {"eager": 1.3}, "far_trading": {"eager": 3.0}},
   "home_help": "no_land: how much worse life feels to a farmer without land or a labourer without steady work, in living standard.",
   "home": {"no_land": 0.35},
   "place_help": "What a place offers besides wages, in living standard. The same is counted for home. empty: when no land there is taken yet. rich_soil: for each point of soil above 1. way_in: a road or harbour. kin: others of their people live there. tenants: taken off where none of the land belongs to those who farm it. hoped_beyond: the living standard people expect on land without a state. hated: taken off where people are very angry, or a quarrel with settlers is at its worst. protected: added if the border law protects them. least_room: farmers a place must have room for.",
