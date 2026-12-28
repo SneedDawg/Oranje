@@ -14,10 +14,44 @@ signal unit_clicked(unit: int, add: bool)
 signal units_boxed(units: Array[int], add: bool)   ## The player drew a box around these. It may be empty.
 
 const MAP_SIZE := Vector2(3000, 2150)   ## Map units. The pictures may be any size of the same shape.
-const MODES := ["Nations", "Diplomacy", "Terrain", "Regions", "Areas", "Land worth", "Markets", "Food", "Fields", "Water", "Landowners", "Settlers", "Culture", "Faith", "Living standard", "Population", "Control", "Sea presence", "Militancy", "Consciousness", "Institutions"]
+const MODES := {   ## Category -> map mode -> what its colours mean. MapModes shows them.
+	"Politics": {
+		"Nations": "Who rules each province. Stripes: native states, and land held by an enemy.",
+		"Diplomacy": "Ties of the nation chosen on the map. Gold: that nation. Red: war. Blue: alliance. Purple: subject or overlord. Teal: guarantee. Green: other treaties. Orange: truce.",
+		"Control": "How firmly the state holds each province. Red: none. Yellow: half. Green: full.",
+		"Sea presence": "The leading nation in each sea. Stronger colour: more presence.",
+	},
+	"Land": {
+		"Terrain": "The land without colours.",
+		"Regions": "Regions share harvests and dry years.",
+		"Areas": "Areas share a granary, schools and a courthouse.",
+		"Land worth": "Grey: poor. Cream: fair. Green: good. Gold: rich.",
+		"Fields": "Green: uncleared. Pale yellow: cleared for fields. Gold: improved fields.",
+		"Water": "Blue: along a river, darker with more water. Green: fields watered by a project. Ochre: dry land that a long canal could reach.",
+	},
+	"Economy": {
+		"Markets": "The area of each market. Paler: poor access.",
+		"Food": "Months of food in store. Red: none. Yellow: two. Green: half a year or more.",
+		"Available workforce": "Free people who could take up new work: the unemployed, those on odd jobs, and farmers without fields. Darker orange: more people. Zoom in for the number.",
+		"Landowners": "Who owns the land, mixed by their shares.",
+	},
+	"People": {
+		"Population": "Darker: more people.",
+		"Settlers": "Green: people came for land this year. Beyond the border: the colour of the nation that settlers left.",
+		"Culture": "The colours of all peoples living there, mixed by their numbers.",
+		"Faith": "The colours of all faiths there, mixed by their numbers.",
+	},
+	"Society": {
+		"Living standard": "Red: destitute. Green: comfortable.",
+		"Militancy": "Darker red: angrier people.",
+		"Consciousness": "Darker blue: more politically aware people.",
+		"Institutions": "How far an institution has spread. Choose it on the Learning tab.",
+	},
+}
 const REGION_COLORS := ["c4766a", "dba94e", "7fa65c", "5f9e97", "7ba0cf", "9a7bb5", "d7a0b4", "8f7a62", "d9d3a0", "5d7a63", "5f6c92"]
 const AREA_SHADES := [0.0, 0.3, -0.14, 0.16, -0.26]   ## Lighter or darker than the colour of the region.
 const WORTH_COLORS := {"Poor": Color("b4b6b8"), "Fair": Color("e6e2c4"), "Good": Color("9cc47c"), "Rich": Color("f0bb3c")}
+const MANY_AVAILABLE := 1000.0   ## Available people that give a province the darkest orange.
 const CLOSEST := 8.0
 const NAMES_FROM := 2.1      ## Zoom at which province names replace country names.
 const MARKS_FROM := 1.1      ## Zoom at which seats and other small marks appear.
@@ -36,6 +70,7 @@ enum { NO_COLOR, NATIVE, SOLID, MEASURE }   ## How the shader paints a province.
 var state: GameState
 var mode := "Nations"
 var institution := "print_culture"   ## The one that the Institutions map shows.
+var _available := {}   ## Province id -> people who could take up new work. Only kept for the map of the available workforce.
 var marked := {}   ## Province id -> true: land the player is choosing. See ClientPanel.
 var selected_province := ""
 var selected_tile := ""
@@ -511,6 +546,12 @@ func _paint_provinces() -> void:
 				else:
 					color = Color("a8433a").lerp(Color("e6d9a0"), clampf(province.control * 2.0, 0.0, 1.0)) if province.control < 0.5 \
 						else Color("e6d9a0").lerp(Color("3f7f5a"), province.control * 2.0 - 1.0)
+			"Available workforce":
+				if province.owner == "":
+					style = NO_COLOR
+				else:
+					_available[province.id] = WorkMechanic.available(state, province)
+					color = Color("efe9d6").lerp(Color("b5500f"), clampf(sqrt(_available[province.id] / MANY_AVAILABLE), 0.0, 1.0))
 			"Population":
 				## Each step doubles the people, so thinly settled land still shows differences.
 				color = Color("e9e3cf").lerp(Color("8c2f1f"), clampf(log(maxf(province.population(), 50.0) / 50.0) / log(200.0), 0.0, 1.0))
@@ -779,7 +820,10 @@ func _draw_province(province: Province, spot: Vector2) -> void:
 	if named:
 		var font_size := (17 if province.owner != "" else 14) - (3 if _zoom < 3.2 else 0)
 		_write(_font, spot + Vector2(0, -7), province.name, font_size)
-		if province.population() > 0.0:
+		if mode == "Available workforce":
+			if province.owner != "":
+				_write(get_theme_default_font(), spot + Vector2(0, 10), "%s available" % Style.number(_available.get(province.id, 0.0)), 12)
+		elif province.population() > 0.0:
 			_write(get_theme_default_font(), spot + Vector2(0, 10), Style.number(province.population()), 12)
 
 

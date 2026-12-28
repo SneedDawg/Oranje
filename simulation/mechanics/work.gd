@@ -381,6 +381,15 @@ static func spare_hands(state: GameState, province: Province) -> Dictionary:
 	return result
 
 
+static func available(state: GameState, province: Province) -> float:
+	## Everyone in spare_hands together.
+	var people := 0.0
+	for by_class: Dictionary in spare_hands(state, province).values():
+		for pop_class: String in by_class:
+			people += by_class[pop_class]
+	return people
+
+
 static func open_places(state: GameState, province: Province) -> float:
 	## People that the works, mines and forests here could still hire. Fields are not counted.
 	var open := 0.0
