@@ -305,7 +305,7 @@ static func must_serve(state: GameState, country: Country, pop: Pop) -> bool:
 static func fill(state: GameState, country: Country, scope: Dictionary, words: String) -> String:
 	return words.format({"who": state.cultures[scope.culture].name if scope.culture != "" else "people",
 		"custom": CustomMechanic.about(state, scope.who.custom).name.to_lower() if scope.get("who", {}).has("custom") else "", "place": state.provinces[scope.province].name,
-		"people": roundi(scope.get("people", 0)), "share": scope.get("share", 0), "faith": FaithMechanic.name_of(state, scope.get("faith", "")), "before": scope.get("before", ""), "after": scope.get("after", ""), "damage": scope.get("damage", ""), "left": scope.get("left", 0),
+		"people": roundi(scope.get("people", 0)), "share": scope.get("share", 0), "faith": FaithMechanic.phrase(state, scope.get("faith", "")), "before": scope.get("before", ""), "after": scope.get("after", ""), "damage": scope.get("damage", ""), "left": scope.get("left", 0),
 		"nation": state.countries[scope.nation].name if scope.has("nation") else "", "country": country.map_name if country.map_name != "" else country.name,
 		"river": scope.get("river_name", ""), "debt": scope.get("debt", 0),
 		"primary": state.cultures[scope.primary].name if scope.get("primary", "") != "" else "old rulers"})

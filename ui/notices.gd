@@ -219,7 +219,7 @@ func _details(event: Dictionary) -> String:
 	if event.kind == "people" and state.cultures.has(event.culture):
 		return state.cultures[event.culture].get("origins", "")
 	if event.kind == "rebels_march":
-		return "Soldiers in their way have the good of the ground. While the army is away, few rebels hold the province it came from. You can also make terms there."
+		return "Soldiers blocking their way hold the advantage of the ground. While the army is away, few rebels hold the province it came from. You can also make terms there."
 	if event.kind in ["rising", "rising_spreads"] and state.revolts.has(event.province):
 		var sides := RevoltMechanic.strength(state, state.provinces[event.province])
 		return "Strength of the rebels: %s. Against them: %s. A company at full supply has a strength of about 100. Send soldiers to beat them in battle, or make terms in the Province tab." \

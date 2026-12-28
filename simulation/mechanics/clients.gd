@@ -423,7 +423,7 @@ static func _recognise(state: GameState, client: Country, province: Province) ->
 	LandMechanic.join_nation(state, province)
 	for id: String in state.claims.keys():
 		if state.claims[id].province == province.id:
-			state.log_event(id, "Our claim to %s has failed. It belongs to %s now." % [province.name, client.name], "claim", province.id)
+			state.log_event(id, "Your claim to %s has failed. It belongs to %s now." % [province.name, client.name], "claim", province.id)
 			ClaimMechanic.stop(state, state.countries[id])
 
 

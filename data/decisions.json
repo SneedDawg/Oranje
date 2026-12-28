@@ -28,7 +28,7 @@
       "about": {"people": true, "them": "{who}"},
       "shown": {"is_primary": true, "proclaimed": false, "rules_of_people": 0.5, "won_of_people": 0.05},
       "needs": {"rules_of_people": 0.75, "won_of_people": 0.25},
-      "text": "Most {who} in the world live under your rule. You can speak for all of them.",
+      "text": "Most {who} in the world live within {country}. The state can speak for all of them.",
       "done": "{country} has proclaimed itself the nation of the {who}.",
       "ruler": {"listens": 0.0, "angry_over": 0},
       "effects": [
@@ -37,7 +37,7 @@
       ]
     },
     "change_faith": {
-      "title": "Make the {faith} the faith of the state",
+      "title": "Make {faith} the faith of the state",
       "about": {
         "people": true,
         "them": "{who}"
@@ -45,8 +45,8 @@
       "shown": {"leads_faith_over": 0.4},
       "needs": {"leads_faith_over": 0.5},
       "again_after_years": 50,
-      "text": "The law on faith would then favour those who follow the {faith}. Most of them here are {who}.",
-      "done": "{country} now follows the {faith}.",
+      "text": "The law on faith would then favour those who follow {faith}. Most of them here are {who}.",
+      "done": "{country} now follows {faith}.",
       "ruler": {"listens": 0.8, "angry_over": 4},
       "effects": [
         {"type": "faith"},
@@ -72,7 +72,7 @@
         "has_charter": false
       },
       "needs": {},
-      "text": "Offered before they ask, it holds one right less. Under Laws, Peoples you can choose the rights and the duty yourself.",
+      "text": "Offered before they ask, it grants one fewer right. Under Laws → Peoples you can choose the rights and duty yourself.",
       "done": "The government has offered the {who} a charter, and they have taken it.",
       "ruler": {"listens": 0.5, "angry_over": 3.5},
       "effects": [

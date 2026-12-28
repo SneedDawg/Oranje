@@ -17,7 +17,7 @@
     "protected_land": {"name": "Protected land", "militancy": -1.0, "resent_here": 0.5, "resent_near": 0.2, "resent_who": "landless", "about": "Only they can take up free land in {place}. Others keep the work they have."},
     "own_courts": {"name": "Own courts", "militancy": -0.6, "control": -0.1, "about": "They judge their own cases. Control of {place} -10 points."},
     "half_tax": {"name": "Half tax", "militancy": -0.6, "resent_here": 0.3, "resent_near": 0.3, "resent_who": "all", "tax": 0.5, "about": "They pay half the tax of their estate."},
-    "sole_trade": {"name": "Sole right to a trade", "militancy": -0.4, "resent_here": 0.4, "resent_near": 0.0, "resent_who": "workers", "merchants": -5, "output": 1.15, "needs_trade": true, "about": "In {place} only they work at the {trade}. They make 15% more there."},
+    "sole_trade": {"name": "Sole right to a trade", "militancy": -0.4, "resent_here": 0.4, "resent_near": 0.0, "resent_who": "workers", "merchants": -5, "output": 1.15, "needs_trade": true, "about": "In {place}, only they may take {trade} jobs. They make 15% more there."},
     "no_service": {"name": "Free from army service", "militancy": -0.6, "resent_here": 0.2, "resent_near": 0.2, "resent_who": "all", "about": "They cannot be raised as soldiers."}
   },
   "duties_help": "What the state gets in return. per_people: one unit for this many of them. coins_yearly: for each person, fixed when the charter begins. siege: how much longer an enemy needs to take the province and those next to it. share_yearly: share of them who can be sent to another province each year. All of this is for two rights: see service_by_rights.",

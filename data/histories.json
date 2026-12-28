@@ -105,7 +105,7 @@
         },
         {
           "year": 1612,
-          "text": "Ikarran traders sell the survivors furs at a price the colony still calls robbery and the Ikarrans call mercy."
+          "text": "Ikarran traders sell the survivors food and furs at a price the colony still calls robbery and the Ikarrans call mercy."
         },
         {
           "year": 1619,
@@ -162,7 +162,7 @@
           "text": "Kedmar families expelled from Castara are allowed to settle and build a school. Their cousins in other ports are worth more than a fleet."
         },
         {
-          "year": 1646,
+          "year": 1647,
           "text": "Eleven unlit ships slip past the fort by night. The gunner's explanation, that they looked poor, is accepted."
         }
       ],
@@ -179,7 +179,7 @@
     "new_armance": {
       "called": "the Crown's Province Overseas",
       "government": "The King of Armance rules through a governor, a bishop and an intendant, who are chosen so that they will spy on each other. It works well, and little else gets done.",
-      "story": "Armance came late and came with a map. The best harbours were marked as blanks labelled 'to be granted', and the Veshari farming them were not marked at all. In four summers the governor's regiments took five provinces' worth of coast from Vesh, and in the fifth they discovered that the sugar would not plant itself. The answer was to seize labour from the Veshari, then to buy it from across the ocean. Fewer than one person in four here is Armancel. The law is written by people who know that number and never say it.",
+      "story": "Armance came late and came with a map. The best harbours were marked as blanks labelled 'to be granted', and the Veshari farming them were not marked at all. In four summers the governor's regiments took a long stretch of coast from Vesh, and in the fifth they discovered that the sugar would not plant itself. The answer was to seize labour from the Veshari, then to buy it from across the ocean. Roughly one person in four here is Armancel. The law is written by people who know that number and never say it.",
       "timeline": [
         {
           "year": 1618,
@@ -366,7 +366,7 @@
         },
         {
           "year": 1612,
-          "text": "Ikarran traders find the Karsholm settlers starving and sell them food. The elders debate the decision for forty years."
+          "text": "Ikarran traders find the Karsholm settlers starving and sell them food and furs. The elders have debated the decision ever since."
         },
         {
           "year": 1621,
@@ -490,11 +490,11 @@
         },
         {
           "year": 611,
-          "text": "The towns bring him back. From now on the king is carried, for his comfort."
+          "text": "The towns bring him back. From then on the king is carried, for his comfort."
         },
         {
           "year": 934,
-          "text": "Shell belts and paper records are found to disagree about a tax. Eleven officials resign, and from now on every record is kept twice."
+          "text": "Shell belts and paper records are found to disagree about a tax. Eleven officials resign, and from then on every record is kept twice."
         },
         {
           "year": 1187,
@@ -686,7 +686,7 @@
     "quinta_marca": {
       "called": "the Fifth March",
       "government": "A captain, chosen each year at the Muster by every householder who arrives with a horse. The roll is still called in the name of the crown of Castara, which has not answered since 1523.",
-      "story": "Quinta Marca is the fifth town to carry the garrison's roll. The first march was planted on a marsh by the landing beach and lost to fever. The second was burned by the people whose fields it stood on. The third was washed away in one night when a river moved. The fourth fell down in an earthquake, on a feast day, with everyone safely outside. Each time the survivors loaded the church bell on a cart, walked on and raised the number by one. When the colony fell in 1524, the order to surrender was sent to the fourth town and found only rubble. The garrison at the fifth waited for a fleet, ate its mules, and then began trading horses to the Nahuri for meat and wool. Trade became marriage. The Muster was once an inspection. Since 1571 it is held in spring as the Nahuri hold theirs in autumn, with everyone talking. Every few years somebody proposes a sixth march, and is asked to carry the bell.",
+      "story": "Quinta Marca is the fifth town to carry the garrison's roll. The first march was planted on a marsh by the landing beach and lost to fever. The second was burned by the people whose fields it stood on. The third was washed away in one night when a river moved. The fourth fell down in an earthquake, on a feast day, with everyone safely outside. Each time the survivors loaded the church bell on a cart, walked on and raised the number by one. When the colony fell in 1524, the order to surrender was sent to the fourth town and found only rubble. The garrison at the fifth waited for a fleet, ate its mules, and then began trading horses to the Nahuri for meat and wool. Trade became marriage. The Muster was once an inspection. Since 1571 it has been held in spring as the Nahuri hold theirs in autumn, with everyone talking. Every few years somebody proposes a sixth march, and is asked to carry the bell.",
       "timeline": [
         {
           "year": 1496,
@@ -786,7 +786,7 @@
       }
     },
     "weirs": {
-      "called": "the trout herders",
+      "called": "the Trout Herders",
       "government": "Every village that keeps a weir sends one speaker, and the clan mothers choose who it is. The council meets twice a year, when the trout go up the rivers and when they come down.",
       "story": "Nemoskatok means \"those who herd trout\". The rivers here fill each spring with sea trout, and the Wennatok drive them with canoes and brush fences into stone pens, take what they need and let the rest go up to spawn. The Wennatok never had a state, and had never needed one. Then the fevers came, and the settlers' ploughs followed them up the coast. In 1644 the villages below Grauskov were pushed off their land without a treaty and walked south with their seed corn. They reached the great weir at Shaska in the week of the trout run, when the whole coast gathers there anyway, and told everyone at once. A weir needs many families to build and more to mend, and no family owns the river. The council that met that week decided that land could be held the same way. It let the empty country next to Merrow go, because there was nobody left to stand on it, and drew a line at the rivers.",
       "timeline": [
@@ -827,9 +827,9 @@
       }
     },
     "moorings": {
-      "called": "the raft villages",
+      "called": "the Raft Villages",
       "government": "Whoever is moored may vote. Nobody can say in advance who that will be, so the harbour is run by the oldest ropemakers, who are always there.",
-      "story": "Kampungen is the Pelao word for villages, and they use it for the ones that float as well as the ones that do not. The Pelao say that they have no country and that Aolape is a delay. A raft village needs new timber and rope every nine years, and the sea has carried it past the broken mountain every nine years for as long as there have been rafts. Some families go ashore to grow fibre, cut trees and wait for the next round. A few have now been waiting for eleven generations. In the drowned crater the water is so still that a hundred rafts can lie side by side, and marriages, lawsuits and very long songs are saved for that week. Ships from both shores found the place in the last century and offered to buy it. They were told that it was not for sale, because nobody lives there.",
+      "story": "Kampungen is the Pelao word for villages, and they use it for the ones that float as well as the ones that do not. The Pelao say that they have no country and that Aolape is a delay. A raft village needs new timber and rope every nine years, and the sea has carried it past the broken mountain every nine years for as long as there have been rafts. Some families go ashore to grow fiber, cut trees and wait for the next round. A few have now been waiting for eleven generations. In the drowned crater the water is so still that a hundred rafts can lie side by side, and marriages, lawsuits and very long songs are saved for that week. Ships from both shores found the place in the last century and offered to buy it. They were told that it was not for sale, because nobody lives there.",
       "timeline": [
         {
           "year": 1020,
@@ -845,7 +845,7 @@
         },
         {
           "year": 1433,
-          "text": "An Orlokin ship limps in, is given a mast, and sails on to the wrong coast."
+          "text": "A Tirrume ship limps in, is given a mast, and sails on to the wrong coast."
         },
         {
           "year": 1561,
@@ -948,11 +948,11 @@
     "sembol": {
       "called": "the City",
       "government": "The Signory, a council of banking houses and guild masters, makes the laws. Every three years it elects a Burgomaster, from the banks and from the guilds in turn. The last Burgomaster stays on as deputy and holds the second key to the treasury.",
-      "story": "In 1519 a group of Lidoran banks lent the crown of Castara the money for a colony on this coast. The colony fell five years later. In 1561 the crown settled the debt by signing over its rights to the whole southern shore, which it no longer held. The paper was passed from vault to vault until 1606, when four families decided to use it. They brought weavers and builders from the Reuthen towns, and landed where the Ombarel let them. The city sold parts of the paper to other lords and towns to pay for its walls. That is how the Lesser Empire began, and why Sembol is still asked to settle everyone's boundaries.",
+      "story": "In 1519 a group of Lidoran banks lent the crown of Castara money to reinforce its failing colony on this coast. The colony fell five years later. In 1561 the crown settled the debt by signing over its rights to the whole southern shore, which it no longer held. The paper was passed from vault to vault until 1606, when four families decided to use it. They brought weavers and builders from the Reuthen towns, and landed where the Ombarel let them. The city sold parts of the paper to other lords and towns to pay for its walls. That is how the Lesser Empire began, and why Sembol is still asked to settle everyone's boundaries.",
       "timeline": [
         {
           "year": 1519,
-          "text": "Lidoran banks lend the crown of Castara the price of a colony."
+          "text": "Lidoran banks lend the crown of Castara money to shore up its colony."
         },
         {
           "year": 1561,
@@ -1019,7 +1019,7 @@
     "kovambi": {
       "called": "the Duke's Company",
       "government": "The duke rules as captains rule, by order. The regiments are paid first, then the officials.",
-      "story": "The dukes of Kovambi began as captains for hire. In the last years of the war in the Old World their employer could not pay, and offered them his share of the Castaran claim instead. They came in 1631 with four hundred soldiers and took a hill of silver at Mbolari before anyone had surveyed it. The silver pays for the regiments, and the regiments keep the silver. They still hire out companies to other states, sometimes to both sides of the same quarrel.",
+      "story": "The dukes of Kovambi began as captains for hire. After a decade of the Old World's war their employer could not pay, and offered them his share of the Castaran claim instead. They came in 1631 with four hundred soldiers and took a hill of silver at Mbolari before anyone had surveyed it. The silver pays for the regiments, and the regiments keep the silver. They still hire out companies to other states, sometimes to both sides of the same quarrel.",
       "timeline": [
         {
           "year": 1629,
@@ -1077,7 +1077,7 @@
     "vamrok": {
       "called": "the Old Lines",
       "government": "The count rules by inheritance. A noble must show sixteen noble ancestors to sit at the count's table, and the herald checks.",
-      "story": "The counts of Vamrok left the Old World because the war had made nobles out of colonels and grain dealers. They wanted a country where birth still decided. In 1613 they bought the southern cliffs from Sembol. Their peasants came with them, under the same lords as before. The first clearing cost them a trial, because a crew cut down a living Ombarel house-fig, and Sembol paid the fine. The counts have never repaid it, and do not admit that they owe it.",
+      "story": "The counts of Vamrok left the Old World because the Elder Empire's wars had made nobles out of colonels and grain dealers. They wanted a country where birth still decided. In 1613 they bought the southern cliffs from Sembol. Their peasants came with them, under the same lords as before. The first clearing cost them a trial, because a crew cut down a living Ombarel house-fig, and Sembol paid the fine. The counts have never repaid it, and do not admit that they owe it.",
       "timeline": [
         {
           "year": 1613,
@@ -1222,7 +1222,7 @@
     "rashasari": {
       "called": "the Pikes",
       "government": "The villages govern themselves. Once a year every householder comes to an open meadow, armed, and votes by raising a hand.",
-      "story": "The Cantons have no lords, and the reason is that they killed the last one. They were mountain villages in the Old World, famous for renting out their young men as pikemen. When the war ended the work and burned the valleys, several hundred families moved together. In 1615 they chose the only mountains on the cape and found iron in them. Pike squares from Rashasari stood in the front rank against Vesh in 1634. Veshari families who lived in the high valleys before them kept their pastures and have the vote.",
+      "story": "The Cantons have no lords, and the reason is that they killed the last one. They were mountain villages in the Old World, famous for renting out their young men as pikemen. When border wars ruined the work and burned their valleys, several hundred families moved together. In 1615 they chose the only mountains on the cape and found iron in them. Pike squares from Rashasari stood in the front rank against Vesh in 1634. Veshari families who lived in the high valleys before them kept their pastures and have the vote.",
       "timeline": [
         {
           "year": 1615,
@@ -1309,10 +1309,10 @@
     "sanara": {
       "called": "the Eastern Gate",
       "government": "The knights of the order elect a commander for life. All land belongs to the order, which lets most of it to farmers.",
-      "story": "The Order of the Gate was founded to protect pilgrims on roads that the thirty years' war had emptied. In 1629 the Diet offered it the eastern pass, the only way on to the cape by land from the Nahuri plains, and the silver in it. The knights built a fortress and waited for an enemy. So far the pass has seen horse traders, two weddings and one lost Veshari regiment. The knights keep watch all the same, and lend out their silver at a fair rate.",
+      "story": "The Order of the Gate was founded to protect pilgrims on roads that the thirty years' war had emptied. In 1630 the Diet offered it the eastern pass, the only way on to the cape by land from the Nahuri plains, and the silver in it. The knights built a fortress and waited for an enemy. So far the pass has seen horse traders, two weddings and one lost Veshari regiment. The knights keep watch all the same, and lend out their silver at a fair rate.",
       "timeline": [
         {
-          "year": 1629,
+          "year": 1630,
           "text": "The Diet grants the eastern pass to an order of knights who have lost their own."
         },
         {

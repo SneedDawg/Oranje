@@ -17,7 +17,7 @@
     "coal_fuel_works": {"name": "Fuel works (coal)", "class": "labourers", "makes": "fuel", "amount": 10.5, "uses": {"coal": 3.5}, "building": "works", "shares": "fuel_works"},
     "iron_mine": {"name": "Iron mine", "class": "labourers", "makes": "iron_ore", "amount": 3.2, "uses": {}, "building": "mine", "gang_work": 0.8, "wears_out": 0.015, "opened_by": "iron"},
     "copper_mine": {"name": "Copper mine", "class": "labourers", "makes": "copper", "amount": 0.75, "uses": {}, "building": "mine", "gang_work": 0.8, "wears_out": 0.015},
-    "minor_mine": {"name": "Mine of minor metals", "class": "labourers", "makes": "minor_metals", "amount": 0.8, "uses": {}, "building": "mine", "gang_work": 0.8, "wears_out": 0.02},
+    "minor_mine": {"name": "Minor metals mine", "class": "labourers", "makes": "minor_metals", "amount": 0.8, "uses": {}, "building": "mine", "gang_work": 0.8, "wears_out": 0.02},
     "salt_pan": {"name": "Salt pan", "class": "labourers", "makes": "salt", "amount": 4, "uses": {"fuel": 0.3}, "building": "mine", "gang_work": 0.8, "wears_out": 0.01},
     "fishery": {"name": "Fishery (fresh fish)", "building_name": "Fishery", "class": "labourers", "makes": "fish", "amount": 2.2, "uses": {}, "building": "works", "gang_work": 0.6, "harbour": true},
     "smoked_fishery": {"name": "Fishery (smoked fish)", "class": "labourers", "makes": "fish", "amount": 2.9, "uses": {"fuel": 0.5}, "building": "works", "shares": "fishery", "gang_work": 0.6},
@@ -59,6 +59,6 @@
     "fine_tailor": {"name": "Fine tailor", "class": "artisans", "makes": "fine_clothes", "amount": 0.68, "uses": {"cloth": 1.36, "indigo": 0.36}, "building": "none"},
     "silversmith": {"name": "Silversmith", "class": "artisans", "makes": "silverware", "amount": 0.27, "uses": {"silver": 0.27, "tools": 0.09}, "building": "none"},
     "goldsmith": {"name": "Goldsmith", "class": "artisans", "makes": "jewelry", "amount": 0.135, "uses": {"gold": 0.018, "tools": 0.09}, "building": "none"},
-    "silver_jeweller": {"name": "Goldsmith (silver)", "class": "artisans", "makes": "jewelry", "amount": 0.117, "uses": {"silver": 0.27, "tools": 0.09}, "building": "none"}
+    "silver_jeweller": {"name": "Jeweller (silver)", "class": "artisans", "makes": "jewelry", "amount": 0.117, "uses": {"silver": 0.27, "tools": 0.09}, "building": "none"}
   }
 }

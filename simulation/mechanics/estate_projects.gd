@@ -296,7 +296,8 @@ static func _what(state: GameState, project: Dictionary) -> String:
 			return "work on level %d of the %s" % [place.manor + 1, called] if project.type == "manor" and place.manor > 0 else EstateMechanic.with_article(called)
 		"method":
 			var works := MethodMechanic.building_name(state, project.job).to_lower()
-			return "machines for the %s" % works if project.method == "machines" else "a %s for the %s" % [MethodMechanic.name_of(state, project.method, project.job).to_lower(), works]
+			var called := MethodMechanic.name_of(state, project.method, project.job).to_lower()
+			return "%s for the %s" % [called if called.ends_with("s") else EstateMechanic.with_article(called), works]
 		"works":
 			var called := MethodMechanic.building_name(state, project.job, state.provinces[project.province]).to_lower()
 			return EstateMechanic.with_article(called) if project.get("levels", 1) == 1 else "%d levels of %s" % [project.levels, called]

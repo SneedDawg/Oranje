@@ -460,9 +460,9 @@ func _ban_text(province: Province) -> String:
 	var estate: Dictionary = state.countries[province.owner].estates.gentry
 	var cost := SlaveryMechanic.ban_cost(state, province) * signf(change)
 	var heading := EstateMechanic.heading_for(estate)
-	text += "\n%s the satisfaction of your gentry by %.1f. %.1f->%.1f." % ["Raises" if cost < 0.0 else "Lowers", absf(cost), heading, clampf(heading - cost, 0.0, 100.0)]
+	text += "\n%s the satisfaction of your gentry by %.1f. %.1f → %.1f." % ["Raises" if cost < 0.0 else "Lowers", absf(cost), heading, clampf(heading - cost, 0.0, 100.0)]
 	if gentry > 0.0 and absf(then - now) / gentry >= 0.05:
-		text += "\n%s the militancy of the gentry here by %.1f. %.1f->%.1f." % ["Lowers" if change < 0.0 else "Raises", absf(then - now) / gentry, now / gentry, then / gentry]
+		text += "\n%s the militancy of the gentry here by %.1f. %.1f → %.1f." % ["Lowers" if change < 0.0 else "Raises", absf(then - now) / gentry, now / gentry, then / gentry]
 	return text
 
 

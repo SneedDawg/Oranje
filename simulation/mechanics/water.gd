@@ -209,11 +209,11 @@ static func start(state: GameState, country: Country, project: Dictionary, payer
 
 
 static func name_of(state: GameState, river: String) -> String:
-	return "the %s river" % state.rivers[river].name
+	return "the %s River" % state.rivers[river].name
 
 
 static func title(state: GameState, project: Dictionary) -> String:
-	## Such as "Water the banks in New Accord" or "Open the Alderbourne river to boats".
+	## Such as "Water the banks in New Accord" or "Open the Alderbourne River to boats".
 	var where: String = state.areas[project.area].name if project.area != "" else ""
 	match project.kind:
 		"boats":

@@ -101,9 +101,9 @@ func _show_scholars(country: Country) -> void:
 	var taught := 0.0
 	for part: String in support:
 		taught += support[part]
-	add_child(Style.wrapped("You pay %s people%s. Those who teach raise literacy, and those who inquire make research points. Your Clerisy support reading for %d%% of ordinary people. Literacy moves %d%% of the way each year." % [
+	add_child(Style.wrapped("You pay %s people%s. Those who teach raise literacy, and those who research make research points. Your Clerisy support reading for %d%% of ordinary people. Literacy moves %d%% of the way each year." % [
 		Style.number(roundf(paid)), " besides the %s who work in your hospitals, schools, courthouses and missions" % Style.number(roundf(nurses)) if nurses >= 0.5 else "", roundi(minf(taught, 1.0) * 100.0), roundi(state.research_rules.literacy.drift_yearly * ResearchMechanic.literacy_pace(state, country) * 100.0)]))
-	add_child(Style.wrapped("The Estates tab sets how many you pay, under the Clerisy."))
+	add_child(Style.wrapped("The State tab sets how many you pay, under Spending."))
 
 
 func _show_universities(country: Country) -> void:

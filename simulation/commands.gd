@@ -1023,7 +1023,7 @@ static func build_harbour(state: GameState, country: String, province: String) -
 
 
 static func build_defences(state: GameState, country: String, province: String) -> String:
-	## Begins the next step of a province's defences: stockade, bunkhouses, fort.
+	## Begins the next step of a province's defences: stockade, blockhouses, fort.
 	return _begin_work(state, country, province, "defences")
 
 
