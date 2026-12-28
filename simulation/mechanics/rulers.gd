@@ -411,7 +411,8 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 	var spare: float = country.treasury - monthly_costs(country) * ruler.saves - country.center_fund
 	if spare <= 0.0 or _build_health(state, country, spare * 0.5):   ## What is cheap for them comes before roads.
 		return
-	var held := ControlMechanic.targets_of(state, country)
+	var seat_days := {}
+	var held := ControlMechanic.targets_of(state, country, "", "", seat_days)
 	var now := tax_with(country, held)
 	var best_years := INF
 	var best_place := ""
@@ -424,10 +425,24 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 		if not province.public_work.is_empty():
 			continue
 		var project := PublicWorksMechanic.plan(state, province, "road", way[1])
-		if PublicWorksMechanic.price(state, province, project) > spare or not _can_supply(state.market_at(province), project):
+		var price := PublicWorksMechanic.price(state, province, project)
+		if price > spare or not _can_supply(state.market_at(province), project):
 			continue
 		var key := Travel.road_key(way[0], way[1])
 		var standing: Dictionary = state.roads.get(key, {})
+		var new_speed: float = state.public_works.roads[project.level - 1].speed
+		if state.boat_ways.has(key):
+			new_speed = maxf(new_speed, state.water_rules.boats_speed)
+		var new_step: float = Travel.days_without_road(state, way[0], way[1]) / new_speed
+		var can_improve := false
+		for days: Dictionary in seat_days.values():
+			var du: float = days.get(way[0], INF)
+			var dv: float = days.get(way[1], INF)
+			if absf(du - dv) > new_step + 1e-6:
+				can_improve = true
+				break
+		if not can_improve:
+			continue
 		state.roads[key] = {"from": way[0], "to": way[1], "level": project.level, "neglect": 0}
 		Travel.road_changed(state, way[0], way[1])
 		var better := tax_with(country, ControlMechanic.targets_of(state, country))
@@ -439,7 +454,7 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 		var upkeep: float = state.public_works.roads[project.level - 1].upkeep
 		if not standing.is_empty():
 			upkeep -= state.public_works.roads[standing.level - 1].upkeep
-		var years := _years_to_pay(PublicWorksMechanic.price(state, province, project), better - now - upkeep)
+		var years := _years_to_pay(price, better - now - upkeep)
 		if years < best_years and years <= rules.road_pays_back_years:
 			best_years = years
 			best_place = province.id
@@ -452,7 +467,7 @@ static func build_public_work(state: GameState, country: Country, ruler: Diction
 		var price := PublicWorksMechanic.price(state, province, project)
 		if price > spare or not _can_supply(state.market_at(province), project):
 			continue
-		var control := ControlMechanic.targets_of(state, country, province.id)
+		var control := ControlMechanic.targets_of(state, country, province.id, "", seat_days)
 		var better := tax_with(country, control)
 		if spare >= price * rules.governor_when_rich and held[province.id] < rules.loosely_held_below:
 			var hold := _better_held(country, held, control)

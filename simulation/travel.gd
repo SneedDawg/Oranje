@@ -85,15 +85,16 @@ static func days_from(state: GameState, start: Province) -> Dictionary:
 		var steps := steps_from(state, here)
 		for neighbour: String in steps:
 			if state.provinces[neighbour].owner == start.owner:
-				_reach(days, waiting, places, neighbour, so_far + steps[neighbour])
+				reach(days, waiting, places, neighbour, so_far + steps[neighbour])
 		if Routes.is_coast(state, here):
 			for coast in coasts:
 				if not done.has(coast):
-					_reach(days, waiting, places, coast, so_far + sea_days(state, start.owner, here, coast))
+					reach(days, waiting, places, coast, so_far + sea_days(state, start.owner, here, coast))
 	return days
 
 
-static func _reach(days: Dictionary, waiting: PackedFloat64Array, places: Array[String], province: String, when: float) -> void:
+static func reach(days: Dictionary, waiting: PackedFloat64Array, places: Array[String], province: String, when: float) -> void:
+	## Notes a way that is shorter than any so far. The nearest place is always the last of places.
 	if when < days.get(province, INF):
 		days[province] = when
 		var place := waiting.bsearch(-when)   ## Kept as numbers below 0, because bsearch wants the smallest first.

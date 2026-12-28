@@ -122,9 +122,23 @@ static func ways_from(state: GameState, country: String, from: String) -> Dictio
 	var known: Dictionary = state.sea_days.get_or_add(country, {})
 	if not known.has("all from " + from):
 		var ways := {}
+		var start := Seas.port(state, from)
+		var out := Seas.to_port(state, from)
+		var out_slow := out * slowness(state, country, start)
+		var easiest := _easiest_ways(state, country, start)
+		var far: Dictionary = state.sea_far[start]
+		var lanes: Dictionary = state.sea[from]
+		var tiles := {}   ## Tile -> how slow it is.
 		for to: String in state.ports:
-			if Routes.at_sea(state, from, to) < INF:
-				ways[to] = _slowed(state, country, from, to)
+			var lane: float = lanes.get(to, INF)
+			if lane == INF:
+				continue
+			var end: String = state.ports[to]
+			if not tiles.has(end):
+				tiles[end] = slowness(state, country, end)
+			var in_port: float = state.sea_tiles[end].coasts[to]
+			var units: float = out_slow + in_port * tiles[end] + easiest.get(end, INF)   ## The same as _measure_way, but quick.
+			ways[to] = units * minf(1.0, lane / maxf(out + far.get(end, INF) + in_port, 1.0))
 		known["all from " + from] = ways
 	return known["all from " + from]
 
@@ -145,19 +159,20 @@ static func _easiest_ways(state: GameState, country: String, start: String) -> D
 	if known.has(start):
 		return known[start]
 	var units := {start: 0.0}
-	var open := {start: true}
-	while not open.is_empty():
-		var here := ""
-		for tile: String in open:
-			if here == "" or units[tile] < units[here]:
-				here = tile
-		open.erase(here)
+	var done := {}
+	var waiting := PackedFloat64Array([0.0])   ## See Travel.reach.
+	var places: Array[String] = [start]
+	while not places.is_empty():
+		var here: String = places.pop_back()
+		waiting.remove_at(waiting.size() - 1)
+		if done.has(here):
+			continue   ## A shorter way was found after this one.
+		done[here] = true
 		var slow := slowness(state, country, here)
-		for next: String in state.sea_tiles[here].neighbours:
-			var total: float = units[here] + state.sea_tiles[here].neighbours[next] * (slow + slowness(state, country, next)) / 2.0
-			if total < units.get(next, INF):
-				units[next] = total
-				open[next] = true
+		var neighbours: Dictionary = state.sea_tiles[here].neighbours
+		for next: String in neighbours:
+			if not done.has(next):
+				Travel.reach(units, waiting, places, next, units[here] + neighbours[next] * (slow + slowness(state, country, next)) / 2.0)
 	known[start] = units
 	return units
 
@@ -168,7 +183,11 @@ static func with_harbour(state: GameState, country: Country, province: Province)
 	var known: Dictionary = state.sea_days
 	state.sea_days = {}
 	province.harbour += 1
-	state.presence[country.id] = targets_of(state, country.id, strengths_of_all(state))
+	var needed := {country.id: strengths(state, country)}   ## Only its own strength and that of its enemies matter.
+	for other: String in state.countries:
+		if not state.wars.is_empty() and other != country.id and WarMechanic.at_war(state, country.id, other):
+			needed[other] = strengths(state, state.countries[other])
+	state.presence[country.id] = targets_of(state, country.id, needed)
 	var control := ControlMechanic.targets_of(state, country)
 	province.harbour -= 1
 	state.presence[country.id] = before

@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://uhpxboafj3a5"
-path="res://.godot/imported/dyes.png-3147d41379ecfb5ac7ca060053c4f148.ctex"
+path="res://.godot/imported/dyes.png-8422d2b289556fa5a82eb4ef1b769d18.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://map/goods/dyes.png"
-dest_files=["res://.godot/imported/dyes.png-3147d41379ecfb5ac7ca060053c4f148.ctex"]
+dest_files=["res://.godot/imported/dyes.png-8422d2b289556fa5a82eb4ef1b769d18.ctex"]
 
 [params]
 
