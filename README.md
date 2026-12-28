@@ -163,6 +163,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `estates.json` | The estates: taxes, power, privileges, what they pay for, and their manors and grain mills |
 | `land.json` | Fields, woods, clearing, upkeep, soil and who owns the land, with each province's measured size, trees, marsh, slopes and rain |
 | `rivers.json` | Each river system: its water capacity, the provinces on it and the share of their land beside it |
+| `lakes.json` | The larger lakes: name, size, and the provinces they lie in. Only the map uses it |
 | `water.json` | Great water projects, who pays for them, dry years, and how computer rulers choose |
 | `assembly.json` | Who has seats, how opinions and votes are counted, and what dissolving costs |
 | `claims.json` | How nations claim land without a state: costs, time, and what makes people welcome or refuse them |
@@ -756,6 +757,7 @@ The Water page of the Province tab plans them, and the Water map mode shows them
 - **Dry years** strike a region for twelve months and cut its harvest where rain is low. Watered land loses half as much. If half a river's provinces are dry, its capacity falls by a third, but never below 1.
 - **A low river:** when the projects no longer fit, their owner is asked once who gets the water: fields, boats or mills. The event is `river_low` in `events.json`, and its answers use the effect `{"type": "water", ...}`.
 - `python3 tools/map/rivers.py . WORK` makes `rivers.json` again after the map's rivers change.
+- **Small rivers and lakes** are part of the map picture and have no water for projects yet. `tools/map/waters.py` makes them, along with `data/lakes.json`. A name in `lakes.json` can be changed by hand, but running the script writes the file again.
 
 ### Land and owners
 
