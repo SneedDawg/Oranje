@@ -943,7 +943,7 @@
 					"furs": "number"
 				},
 				"jungle": {
-					"indigo": "number"
+					"dyes": "number"
 				},
 				"mountains": {
 					"silver": "number"
