@@ -57,6 +57,7 @@ const ENTRIES := {
 	"province_names.json": {"names": {}},   ## Its keys are peoples and families. See _check_place_names.
 	"land.json": {"provinces": {"size": "number 1", "trees": "number 0 1", "wet": "number 0 1", "steep": "number 0 1", "rain": "number 0 2"}},
 	"rivers.json": {"rivers": {"name": "text", "capacity": "whole 1", "provinces": "amounts", "links": "list"}},
+	"lakes.json": {"lakes": {"name": "text", "km2": "whole 1", "salt": "yes_no", "center": "spot", "provinces": "texts"}},
 	"sea_tiles.json": {"tiles": {"name": "text", "number": "whole 0 32510", "center": "spot", "neighbours": "object", "coasts": "object"}},
 	"histories.json": {"nations": {"called": "text", "government": "text", "story": "text", "timeline": "list", "neighbours": "object"}},
 	"news.json": {"kinds": {"name": "text", "title": "text", "setting": "one_of pause|show|list", "important": "yes_no", "color": "color"}},

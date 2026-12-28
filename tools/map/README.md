@@ -6,6 +6,7 @@ Needs Python with numpy, scipy, pillow and opencv-python-headless. WORK is any e
    Then `python3 tools/map/isles.py WORK` adds what came later: two groups of islands, and cuts through provinces that were far too large. To add more, put new lines at the end of its lists: everything it makes gets the last numbers (1033 and up), so older provinces keep theirs.
 2. `python3 tools/map/provinces.py . WORK` numbers the provinces, writes `map/provinces.png`, and brings `center`, `neighbours`, `km2` and `data/land.json` up to date.
 3. `python3 tools/map/seas.py .` divides the sea into tiles and measures the ways of ships.
+   `python3 tools/map/waters.py . WORK` then adds lakes and small rivers (step 3b) and writes `data/lakes.json`. It changes no province and no great river. To add a lake, put a line in its `LAKES` list.
 4. `python3 tools/map/ground.py . WORK` draws the engraved ground.
 5. `python3 tools/map/places.py . WORK` works out where houses, fields, trees and ships may stand. Run it again after changing `known_for` or the starting people.
 6. `python3 tools/map/pieces.py .` gives loose pieces of a province that lie in another region to a province there. The list is in the file.

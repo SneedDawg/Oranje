@@ -59,6 +59,7 @@ func new_game() -> GameState:
 	state.land_rules = _read("land.json")
 	state.water_rules = _read("water.json")
 	state.rivers = _section("rivers.json", "rivers")
+	state.lakes = _section("lakes.json", "lakes")
 	state.settling_rules = _read("settling.json")
 	state.assembly_rules = _read("assembly.json")
 	state.faith_rules = _read("faiths.json")
@@ -585,6 +586,9 @@ func _check_rivers(state: GameState, provinces: Dictionary) -> void:
 		for link: Array in state.rivers[river].links:
 			for id: String in link:
 				_need(state.rivers[river].provinces, id, "rivers.json", river)
+	for lake: String in state.lakes:
+		for id: String in state.lakes[lake].provinces:
+			_need(provinces, id, "lakes.json", lake)
 	for payer: String in state.water_rules.get("payers", {}):
 		for kind: String in state.water_rules.payers[payer].kinds:
 			_need(state.water_rules.projects, kind, "water.json", payer)

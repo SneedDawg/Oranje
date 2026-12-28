@@ -6,10 +6,10 @@ from multiprocessing import Pool
 from scipy import ndimage as nd
 from province_numbers import SEA
 G,O=sys.argv[1:3]; S=1.4; DX,DY=.5,.43       # S: map units for one unit of the drawings. DX, DY: the slant of the drawings.
-z=np.load(O+'/lie.npz'); P,E,din,dout,drv,dpb=[z[k] for k in('P','E','din','dout','drv','dpb')]; h0,w0=P.shape; D=np.load(O+'/stage.npz'); el,veg,temp=D['el'],D['veg'],D['temp']; E0=E
+z=np.load(O+'/lie.npz'); P,E,din,dout,drv,dth,dpb=[z[k] for k in('P','E','din','dout','drv','dth','dpb')]; h0,w0=P.shape; D=np.load(O+'/stage.npz'); el,veg,temp=D['el'],D['veg'],D['temp']; E0=E
 # Everything is worked out on a map K times as large, where the drawings have the size they were made for, and shrunk at the end.
 K=1.4; W,H=int(w0*K),int(h0*K); near=lambda a:cv2.resize(a,(W,H),interpolation=cv2.INTER_NEAREST); soft=lambda a:cv2.resize(a.astype('f4'),(W,H),interpolation=cv2.INTER_LINEAR)
-P,veg=near(P),near(veg); E,din,dout,drv,dpb=[soft(a)*K for a in(E,din,dout,drv,dpb)]; el,temp=soft(el),soft(temp); shrink=lambda v:round(float(v)/K,1)
+P,veg=near(P),near(veg); E,din,dout,drv,dth,dpb=[soft(a)*K for a in(E,din,dout,drv,dth,dpb)]; el,temp=soft(el),soft(temp); shrink=lambda v:round(float(v)/K,1)
 data=json.load(open(G+'/data/provinces.json'))['provinces']; rng=np.random.default_rng(12); clear=np.minimum(np.minimum(dpb,din),drv)
 at=lambda a,x,y:a[min(H-1,max(0,int(y))),min(W-1,max(0,int(x)))]; up=lambda x,y:[shrink(x),shrink(y-at(E,x,y))]
 g=cv2.GaussianBlur(rng.standard_normal((H,W)).astype('f4'),(0,0),7); clump=g/g.std()
@@ -71,7 +71,7 @@ def place(id_):
     for j in range(-6,7):
         for k in range(-6,7):
             x=sx+k*6.4+(j%2)*3.2+rng.uniform(-.8,.8); y=sy+j*4.7+rng.uniform(-.5,.5); b=(x-2.6,y-3,x+3.5,y+.6)
-            if own(x-3,y,2) and own(x+4,y,2) and own(x,y-4,1.5) and free(b): L.append((np.hypot(x-sx-2,(y-sy)*1.5),x,y,b))
+            if own(x-3,y,2) and own(x+4,y,2) and own(x,y-4,1.5) and at(dth,x,y-1)>1.8 and free(b): L.append((np.hypot(x-sx-2,(y-sy)*1.5),x,y,b))
     L=sorted(L,key=lambda v:v[0])[:MOST]
     for k,(d,x,y,b) in enumerate(L): taken.append(b+(101+k,)); r['lots'].append(up(x,y))
     # sites for what the province is known for, a mill and a fort
@@ -86,19 +86,20 @@ def place(id_):
             X,Y=float(xs[i]),float(ys[i]); b=(X-hw,Y-hh*(2 if small else 1.1),X+hw*1.05,Y+hh*.35)
             if free(b) and all(at(P,u,v)==n for u in(b[0],b[2]) for v in(b[1]+2,b[3])): best=(X,Y,b); break
         if best: taken.append(best[2]+(200,)); r['sites'].append([w]+up(best[0],best[1]))
+    # drv: the great rivers and lakes, which nothing stands in. dth: the small ones, which houses and trees leave free.
     # plots lie edge to edge along the slant, like strips
     w_,d_=8.6*S,10.6*DY*S; sh_=10.6*DX*S; pl=[]; ax,ay=rng.uniform(0,w_),rng.uniform(0,d_)
     for j in range(-9,10):
         for k in range(-9,10):
             x=sx+ax+k*(w_+1.2)+j*-sh_*(d_+1)/d_+round(j*sh_/w_)*(w_+1.2); y=sy+ay+j*(d_+1.4); co=[(x-w_/2,y),(x+w_/2,y),(x+w_/2+sh_,y-d_),(x-w_/2+sh_,y-d_),(x+sh_/2,y-d_/2)]
-            if all(own(u,v,1.5) for u,v in co) and free((x-w_/2+2,y-d_+.5,x+w_/2+sh_-2,y-.5),0) and max(at(el,u,v) for u,v in co)<.36: pl.append((np.hypot(x+4-sx,(y-3-sy)*1.3)+rng.uniform(0,7),x,y))
+            if all(own(u,v,1.5) for u,v in co) and free((x-w_/2+2,y-d_+.5,x+w_/2+sh_-2,y-.5),0) and max(at(el,u,v) for u,v in co)<.36: pl.append((np.hypot(x+4-sx,(y-3-sy)*1.3)+rng.uniform(0,7)+14*(min(at(dth,u,v) for u,v in co)<.7),x,y))   # rather not over a small river
     pl=sorted(pl)[:40]; r['plots']=[up(x,y) for _,x,y in pl]
     # trees and ground plants, each with the lot or plot it gives way to
     T=[]
     for y in np.arange(ys.min(),ys.max(),4.1):
         for x in np.arange(xs.min()+(int(y/4.1)%2)*2.8,xs.max(),5.6):
             X,Y=x+rng.uniform(-1.5,1.5),y+rng.uniform(-1.1,1.1)
-            if at(P,X,Y)!=n or at(dpb,X,Y)<1.2 or at(din,X,Y)<2 or at(drv,X,Y)<2.2: continue
+            if at(P,X,Y)!=n or at(dpb,X,Y)<1.2 or at(din,X,Y)<2 or at(drv,X,Y)<2.2 or at(dth,X,Y)<1.1: continue
             gone=0
             for t in taken:
                 if t[0]-1.6<X<t[2]+1.2 and t[1]<Y<t[3]+2.6: gone=t[4]; break
