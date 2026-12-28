@@ -442,6 +442,8 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 	for way: String in ways:
 		for pop_class: String in ways[way].classes:
 			_need(state.classes, pop_class, "ways.json", way)
+		for job: String in ways[way].get("work", {}):
+			_need(state.jobs, job, "ways.json", way)
 	for culture: String in state.cultures:
 		if state.cultures[culture].has("way"):
 			_need(ways, state.cultures[culture].way, "cultures.json", culture)
