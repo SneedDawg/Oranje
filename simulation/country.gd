@@ -157,6 +157,7 @@ var minted := {}                ## The same for last month, and what came of it.
 var office_money := 0.0         ## What administration cost, until PaidWorkMechanic pays it to the people in the offices.
 var building_money := 0.0       ## The same for building, paid out over some months.
 var budget := {}                ## Last month's money in and out, for display.
+var closed_budget := {}   ## Last month's, only while the monthly rules are at work on a new one. See Simulation.
 
 
 func tax_on(estate: String) -> float:
@@ -191,6 +192,11 @@ static func no_movement() -> Dictionary:
 	## Each: culture -> people. came: from other nations. by_ship: from the Old World.
 	## by_force: captives landed and sold. died_crossing: those who did not live to land.
 	return {"came": {}, "left": {}, "by_ship": {}, "by_force": {}, "died_crossing": {}}
+
+
+func books() -> Dictionary:
+	## The budget as the player should see it: that of last month while this month is still being counted.
+	return budget if closed_budget.is_empty() else closed_budget
 
 
 func note_money(label: String, amount: float) -> void:

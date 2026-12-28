@@ -155,16 +155,16 @@ func _show_traders(market: Market) -> void:
 		provinces[province.owner] = provinces.get(province.owner, 0) + 1
 		people[province.owner] = people.get(province.owner, 0.0) + province.population()
 	var nations: Array = provinces.keys()
-	for id: String in market.buyers:   ## Armies buy where they stand.
-		if not provinces.has(id) and market.buyers[id] >= 1.0:
+	for id: String in market.books("buyers"):   ## Armies buy where they stand.
+		if not provinces.has(id) and market.books("buyers")[id] >= 1.0:
 			nations.append(id)
-	nations.sort_custom(func(a: String, b: String) -> bool: return market.sellers.get(a, 0.0) > market.sellers.get(b, 0.0))
+	nations.sort_custom(func(a: String, b: String) -> bool: return market.books("sellers").get(a, 0.0) > market.books("sellers").get(b, 0.0))
 	for id: String in nations:
 		_traders.add_child(Style.label(state.countries[id].map_name))
 		_traders.add_child(Style.label(str(provinces.get(id, 0))))
 		_traders.add_child(Style.label(Style.number(people.get(id, 0.0))))
-		_traders.add_child(Style.label(Style.number(market.sellers.get(id, 0.0))))
-		_traders.add_child(Style.label(Style.number(market.buyers.get(id, 0.0))))
+		_traders.add_child(Style.label(Style.number(market.books("sellers").get(id, 0.0))))
+		_traders.add_child(Style.label(Style.number(market.books("buyers").get(id, 0.0))))
 
 
 func _show_goods(market: Market) -> void:
@@ -186,10 +186,10 @@ func _show_goods(market: Market) -> void:
 		price.tooltip_text = OrdersMechanic.price_text(state, market, good)
 		price.mouse_filter = Control.MOUSE_FILTER_STOP
 		_table.add_child(price)
-		_table.add_child(Style.label(Style.number(market.made[good])))
+		_table.add_child(Style.label(Style.number(market.books("made").get(good, 0.0))))
 		var busy := Style.label("%d%%" % roundi(OrdersMechanic.busy(market, good) * 100.0) if market.can_make.get(good, 0.0) > 0.0 else "")
 		busy.tooltip_text = OrdersMechanic.text(state, market, good)
 		busy.mouse_filter = Control.MOUSE_FILTER_STOP
 		_table.add_child(busy)
-		for column: Dictionary in [market.demand, market.stock, market.imported, market.exported]:
-			_table.add_child(Style.label(Style.number(column[good])))
+		for column: Dictionary in [market.books("demand"), market.books("stock"), market.books("imported"), market.books("exported")]:
+			_table.add_child(Style.label(Style.number(column.get(good, 0.0))))

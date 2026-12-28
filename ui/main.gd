@@ -3,7 +3,7 @@ extends Control
 ## It never changes the game state itself: orders go through Commands, time through Simulation.
 
 const DAYS_PER_SECOND := [2.0, 6.0, 15.0, 40.0, 120.0]
-const WORK_PER_FRAME := 8000   ## Microseconds of simulation in one frame, so that the map stays smooth.
+const WORK_PER_FRAME := [8000, 8000, 10000, 14000, 24000]   ## Microseconds of simulation in one frame, by speed. Little of it keeps the map smooth, much of it keeps the days running.
 const AHEAD_PER_FRAME := 50000   ## The same while the dev tools run the world ahead.
 const AUTOSAVE_MINUTES := 5.0  ## Of play. The save happens at the next turn of the month.
 const QUICK_SAVE := "Quick save"
@@ -49,6 +49,7 @@ var _start: StartScreen      ## Only while no game is open.
 var _help := HelpCard.new()
 var _music_panel := MusicPanel.new()
 var _dev := DevPanel.new()
+var _to_refresh: Array[Callable] = []   ## Parts of the window still to be redrawn after a month, one in each frame.
 var _ahead := 0               ## Months still to run at full speed. See DevPanel.
 var _order_done := false      ## The last order succeeded, although it answered with words.
 var _was_paused := true       ## Before the list of saves was opened.
@@ -133,6 +134,7 @@ func _notification(what: int) -> void:
 
 func _quit() -> void:
 	_save_before_leaving()
+	SaveGame.finish_writing()
 	get_tree().quit()
 
 
@@ -157,30 +159,39 @@ func _process(delta: float) -> void:
 	if _ahead > 0:
 		_go_ahead()
 		return
-	if state == null or (paused and not simulation.is_busy()):
+	if state == null or paused and not simulation.is_busy() and _to_refresh.is_empty():
 		return
 	if not paused:
 		_day_progress = min(_day_progress + delta * DAYS_PER_SECOND[speed], 5.0)
-	# The monthly turn is a lot of work. It is done one rule at a time, over as many frames as it needs.
+	# The monthly rules are a lot of work. Simulation gives each day a share of them, and a day may take several frames.
 	var started := Time.get_ticks_usec()
 	var days := 0
-	var new_month := false
-	while Time.get_ticks_usec() - started < WORK_PER_FRAME:
+	var counting := not simulation.is_month_done()
+	while Time.get_ticks_usec() - started < WORK_PER_FRAME[speed]:
 		if simulation.is_busy():
 			simulation.run_step()
-			new_month = new_month or not simulation.is_busy()
+			if simulation.is_month_done():
+				break   ## Everything is shown anew before the world goes on.
 		elif not paused and _day_progress >= 1.0:
 			_day_progress -= 1.0
 			days += 1
 			simulation.begin_day()
 		else:
 			break
-	if new_month:
-		if Time.get_ticks_msec() - _saved_at > AUTOSAVE_MINUTES * 60000.0:
-			_note_saved(SaveGame.autosave(state), "Autosaved.")
+	if state.player != _guided:   ## The player goes on with another nation.
 		_refresh_all()
-	elif days > 0:
+		return
+	if counting and simulation.is_month_done():
+		if Time.get_ticks_msec() - _saved_at > AUTOSAVE_MINUTES * 60000.0:
+			_note_saved(SaveGame.autosave(state, true), "Autosaved.")
+		_to_refresh = [_refresh_top, _map.refresh, _refresh_panels, _refresh_windows]
+	if days > 0:
 		_refresh_day()
+	if not state.notices.is_empty():   ## News is told on its day.
+		_show_news()
+		_show_notices()
+	elif not _to_refresh.is_empty():
+		(_to_refresh.pop_front() as Callable).call()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -761,10 +772,12 @@ func _go_ahead() -> void:
 	while _ahead > 0 and Time.get_ticks_usec() - started < AHEAD_PER_FRAME:
 		if simulation.is_busy():
 			simulation.run_step()
-			if not simulation.is_busy():
-				_ahead -= 1
 		else:
 			simulation.begin_day()
+			if state.calendar.day == 1:
+				_ahead -= 1
+				if _ahead == 0:
+					simulation.finish_month()
 	_date.text = state.calendar.text()
 	_dev.tell("%s. %d months to go." % [state.calendar.text(), _ahead])
 	if _ahead == 0:
@@ -845,9 +858,8 @@ func _open_window(world: GameState, greeting: String, at := "") -> void:
 
 func _finish_month() -> void:
 	## A month can only be saved whole.
-	if simulation.is_busy():
-		while simulation.is_busy():
-			simulation.run_step()
+	if not simulation.is_month_done():
+		simulation.finish_month()
 		_refresh_all()
 
 
@@ -931,18 +943,23 @@ func _refresh_day() -> void:
 func _refresh_all() -> void:
 	if state.player != _guided:   ## Another nation has other panels, so everything is built afresh.
 		_guided = state.player
-		while simulation.is_busy():
-			simulation.run_step()
+		simulation.finish_month()
 		_open_window(state, "You now guide %s. Paused." % state.countries[state.player].name, state.countries[state.player].capital)
 		return
+	_to_refresh.clear()
 	_refresh_day()
-	_treasury.text = "%s coins" % Style.number(state.countries[state.player].treasury)
-	_population.text = "%s people" % Style.number(state.population_of(state.player))
+	_refresh_top()
 	_map.refresh()
 	_refresh_panels()
 	_refresh_windows()
 	_show_news()
 	_show_notices()
+
+
+func _refresh_top() -> void:
+	_treasury.text = "%s coins" % Style.number(state.countries[state.player].treasury)
+	_population.text = "%s people" % Style.number(state.population_of(state.player))
+	_show_news()
 
 
 func _refresh_panels() -> void:

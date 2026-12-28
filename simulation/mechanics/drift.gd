@@ -9,7 +9,9 @@ static func run(state: GameState) -> void:
 	var plan := {}
 	look_around(state, plan)
 	spread(state, plan)
-	judge(state)
+	count_traits(state, plan)
+	judge(state, plan)
+	part_ways(state)
 
 
 static func look_around(state: GameState, plan: Dictionary) -> void:
@@ -37,12 +39,26 @@ static func spread(state: GameState, plan: Dictionary, first := 0, last := 1 << 
 			_count_years_apart(state, province, culture, by_province[province.id][culture], civilians)
 
 
-static func judge(state: GameState) -> void:
-	## Step 3.
+static func count_traits(state: GameState, plan: Dictionary, first := 0, last := 1 << 30) -> void:
+	## Step 3. first and last pick a run of provinces. Soldiers are counted with the first.
 	if state.calendar.month != 1:
 		return
-	update_fame(state)
-	for province: Province in state.provinces.values():
+	if not plan.has("traits"):
+		plan.traits = _no_traits(state)
+	_add_traits(state, plan.traits, state.provinces.values().slice(first, last), first == 0)
+
+
+static func judge(state: GameState, plan: Dictionary, first := 0, last := 1 << 30) -> void:
+	## Step 4. first and last pick a run of peoples.
+	if state.calendar.month == 1:
+		_judge_peoples(state, plan.traits, state.cultures.keys().slice(first, last), false)
+
+
+static func part_ways(state: GameState, first := 0, last := 1 << 30) -> void:
+	## Step 5. first and last pick a run of provinces.
+	if state.calendar.month != 1:
+		return
+	for province: Province in state.provinces.values().slice(first, last):
 		_found_offshoots(state, province)
 
 
@@ -104,18 +120,35 @@ static func _taste_refuses(state: GameState, culture: String, slot: int, own: St
 static func update_fame(state: GameState, at_start := false) -> void:
 	## Looks at each people as a whole, then at each of its communities.
 	## What is already true when the game starts counts at once and is not news.
+	var traits := _no_traits(state)
+	_add_traits(state, traits, state.provinces.values(), true)
+	_judge_peoples(state, traits, state.cultures.keys(), at_start)
+
+
+static func _no_traits(state: GameState) -> Dictionary:
 	var slots: Array[int] = []
 	for slot in state.gene_slots.size():
 		if state.gene_slots[slot].has("famous_for"):
 			slots.append(slot)
-	var everyone := {"people": 0.0, "traits": {}}
-	var by_culture := {}   ## Culture -> its count, and one count for each province in "places".
-	for province: Province in state.provinces.values():
+	return {"slots": slots, "everyone": {"people": 0.0, "traits": {}}, "by_culture": {}}
+
+
+static func _add_traits(state: GameState, traits: Dictionary, provinces: Array, and_soldiers: bool) -> void:
+	## traits.by_culture: culture -> its count, and one count for each province in "places".
+	for province: Province in provinces:
 		for pop in province.pops:
-			_count_traits(pop, slots, everyone, by_culture)
-	for unit: ArmyUnit in state.units.values():
-		_count_traits(unit.pop, slots, everyone, by_culture)
-	for culture: String in state.cultures.keys():
+			_count_traits(pop, traits.slots, traits.everyone, traits.by_culture)
+	if and_soldiers:
+		for unit: ArmyUnit in state.units.values():
+			_count_traits(unit.pop, traits.slots, traits.everyone, traits.by_culture)
+
+
+static func _judge_peoples(state: GameState, traits: Dictionary, cultures: Array, at_start: bool) -> void:
+	## traits: from _add_traits.
+	var slots: Array[int] = traits.slots
+	var everyone: Dictionary = traits.everyone
+	var by_culture: Dictionary = traits.by_culture
+	for culture: String in cultures:
 		if AssimilationMechanic.is_mixed(state, culture) or not by_culture.has(culture):
 			continue
 		var own: Dictionary = by_culture[culture]

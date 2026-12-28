@@ -117,6 +117,18 @@ static func _slowed(state: GameState, country: String, from: String, to: String)
 	return known[to]
 
 
+static func ways_from(state: GameState, country: String, from: String) -> Dictionary:
+	## Coast -> the same, for every coast that ships can reach.
+	var known: Dictionary = state.sea_days.get_or_add(country, {})
+	if not known.has("all from " + from):
+		var ways := {}
+		for to: String in state.ports:
+			if Routes.at_sea(state, from, to) < INF:
+				ways[to] = _slowed(state, country, from, to)
+		known["all from " + from] = ways
+	return known["all from " + from]
+
+
 static func _measure_way(state: GameState, country: String, from: String, to: String) -> float:
 	var start := Seas.port(state, from)
 	var end := Seas.port(state, to)

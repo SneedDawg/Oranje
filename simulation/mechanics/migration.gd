@@ -187,6 +187,8 @@ static func ease_of_entry(state: GameState, pop: Pop, from: String, to: String, 
 		return rules.across_border
 	var country: Country = state.countries[to]
 	var answers: Dictionary = let_in.get_or_add(to, {})
+	if not living_here.has(to):   ## A nation born since the month began.
+		living_here[to] = peoples_in(country)
 	if not answers.has(pop.culture):
 		answers[pop.culture] = may_settle(state, country, pop.culture, living_here[to])
 	if not answers[pop.culture]:

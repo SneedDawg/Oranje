@@ -3,6 +3,9 @@ extends RefCounted
 ## One market. It stands in a province, its center, and serves the area around it, whoever rules there.
 ## See MarketAreaMechanic for which provinces belong to it.
 
+const IN_BOOKS := ["made", "demand", "stock", "exported", "imported", "sellers", "buyers"]
+
+var closed := {}      ## Last month's figures, only while a new month is being counted.
 var center := ""       ## Province id. The market belongs to whoever owns that province.
 var local := false     ## Opened by people who were shut out of every other market.
 var better_since := -1 ## For a local market: month since when a better one has been open to its people, or -1.
@@ -55,6 +58,17 @@ func setup(goods: Dictionary) -> void:
 		prices[good] = float(goods[good].base_price)
 		stock[good] = float(goods[good].start_stock)
 	start_month()
+
+
+func close_books() -> void:
+	## Keeps last month's figures for the player while this month is being counted. See Simulation.
+	for what: String in IN_BOOKS:
+		closed[what] = get(what).duplicate()
+
+
+func books(what: String) -> Dictionary:
+	## One of IN_BOOKS, as the player should see it.
+	return closed.get(what, get(what))
 
 
 func start_month() -> void:
