@@ -485,8 +485,11 @@ static func siege_with(state: GameState, charter: Dictionary) -> float:
 # --- Words ---
 
 static func right_text(state: GameState, charter: Dictionary, right: String) -> String:
-	return state.standing.rights[right].about.format({"place": place_name(state, charter.province),
-		"trade": state.jobs[charter.trade].name.to_lower() if charter.trade != "" else "trade"})
+	var trade := "trade"
+	if charter.trade != "":
+		var job: Dictionary = state.jobs[charter.trade]
+		trade = String(job.get("building_name", job.name)).get_slice(" (", 0).to_lower()
+	return state.standing.rights[right].about.format({"place": place_name(state, charter.province), "trade": trade})
 
 
 static func duty_text(state: GameState, country: Country, culture: String, charter: Dictionary) -> String:

@@ -218,4 +218,4 @@ static func _hurt_locals(state: GameState) -> void:
 		var share := minf(1.0, province.taken_by_army / maxf(province.population(), 1.0))
 		for pop in province.pops:
 			pop.food *= 1.0 - share
-		state.log_event(province.owner, "Our people in %s went short after an army foraged there." % province.name, "trouble", province.id)
+		state.log_event(province.owner, "People in %s went short after an army foraged there." % province.name, "trouble", province.id)

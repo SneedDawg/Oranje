@@ -30,7 +30,7 @@
   "defences": [
     {"name": "None", "days": 0, "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
     {"name": "Stockade", "days": 7, "goods": {"timber": 400, "tools": 50}, "labour": 370, "most_workers": 150, "upkeep": 5},
-    {"name": "Bunkhouses", "days": 14, "goods": {"timber": 400, "tools": 50}, "labour": 270, "most_workers": 150, "upkeep": 10},
+    {"name": "Blockhouses", "days": 14, "goods": {"timber": 400, "tools": 50}, "labour": 270, "most_workers": 150, "upkeep": 10},
     {"name": "Fort", "days": 14, "goods": {"timber": 1500, "tools": 400, "bar_iron": 500, "weapons": 150}, "labour": 4600, "most_workers": 400, "upkeep": 100,
       "garrison": 3, "food_months": 6, "refill_days": 90, "surround": 2.0, "storm": 3.0, "storm_per_battery": 0.5, "storm_least": 1.5, "storm_morale": 0.5}
   ],

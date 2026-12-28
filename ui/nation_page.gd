@@ -35,7 +35,7 @@ func refresh() -> void:
 	_section("How it came to be", history.get("story", ""))
 	_section("Who rules", history.get("government", ""))
 	if not country.provinces.is_empty() and country.faith != "":
-		_section("Faith", "The state follows the %s. Its law on faith: %s." % [FaithMechanic.name_of(state, country.faith), String(state.laws.faith[country.faith_law].name).to_lower()])
+		_section("Faith", "The state follows %s. Its law on faith: %s." % [FaithMechanic.phrase(state, country.faith), String(state.laws.faith[country.faith_law].name).to_lower()])
 	if not country.provinces.is_empty():
 		_section("Old customs", "\n".join(country.customs.map(func(custom: String) -> String: return CustomMechanic.text(state, custom))))
 	_show_timeline("Before %d" % int(state.rules.start.year), _past(history))

@@ -294,7 +294,7 @@ static func problem(state: GameState, country: Country, province: Province, site
 		if not ResearchMechanic.opened(state, country, state.method_rules.trades[site].machines):
 			return "%s: learn %s first." % [name_of(state, method, site), tech_for(state, state.method_rules.trades[site].machines)]
 		if power(state, province, site) == "":
-			return "%s: build Great mills here, or learn %s." % [name_of(state, method, site), tech_for(state, rules(state).power)]
+			return "%s: build great mills here, or learn %s." % [name_of(state, method, site), tech_for(state, rules(state).power)]
 	if province.slots.get(site, 0) * state.rules.pops.normal_size < entry.places:
 		return "%s: needs %d places." % [name_of(state, method, site), int(entry.places)]
 	if payer != "state":
@@ -319,7 +319,7 @@ static func problem_with_start(state: GameState, country: Country, province: Pro
 	if entry.has("needs") and not country.embraced.has(entry.needs):
 		return "%s: embrace the institution %s first." % [building_name(state, site), InstitutionMechanic.about(state, entry.needs).name.to_lower()]
 	if method == "machines" and power(state, province, site) == "":
-		return "%s: build Great mills here, or learn %s." % [building_name(state, site), tech_for(state, rules(state).power)]
+		return "%s: build great mills here, or learn %s." % [building_name(state, site), tech_for(state, rules(state).power)]
 	return ""
 
 

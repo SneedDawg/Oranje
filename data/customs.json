@@ -14,13 +14,13 @@
       "estate": "farmers",
       "effects": {"clearing": -0.2},
       "about": "The village decides together what is ploughed, and when.",
-      "ended": "{country} has ended the common fields. Families now clear land as they choose."
+      "ended": "{country} has ended common-field farming. Families now clear land as they choose."
     },
     "closed_quays": {
       "name": "Closed quays",
       "estate": "clerisy",
       "effects": {"institutions": -0.9},
-      "about": "Foreigners may trade on the quays and go no further. The keepers of the songs decide what is worth learning from them.",
+      "about": "Foreigners may trade on the quays and go no further. Elders and clerks decide what is worth learning from them.",
       "ended": "{country} has opened the quays. Its people may now learn from foreigners as they please."
     },
     "separate_cities": {
@@ -30,7 +30,7 @@
       "about": "Every city keeps its own officials, courts and tolls.",
       "ended": "{country} has ended the old rights of its cities. Officials now answer to the capital."
     },
-    "hired_regiments": {"name": "Hired regiments", "estate": "gentry", "effects": {"fights": 0.1}, "about": "Captains keep standing companies of paid professionals, trained the same way in every state that hires them.", "ended": "{country} has dismissed the hired regiments. Its soldiers are now raised at home."},
+    "hired_regiments": {"name": "Hired regiments", "estate": "gentry", "effects": {"fights": 0.1}, "about": "Captains keep standing companies of paid soldiers, trained the same way in every state that hires them.", "ended": "{country} has dismissed the hired regiments. Its soldiers are now raised at home."},
     "household_rule": {"name": "Household rule", "estate": "gentry", "effects": {"officials": -0.4}, "about": "The ruler's own household keeps the accounts, judges disputes and collects the rents, so few officials are needed.", "ended": "{country} has ended household rule. Paid officials now do the work."},
     "bound_tenants": {"name": "Bound tenants", "estate": "gentry", "effects": {"farmers_move": -0.5}, "about": "Tenants belong to the estate they were born on and need a pass to leave it.", "ended": "{country} has freed the bound tenants. Farmers may now leave the estates."},
     "closed_roads": {"name": "Closed roads", "estate": "gentry", "effects": {"institutions": -0.9}, "about": "Strangers are turned back at the border, and nothing foreign is taught without leave.", "ended": "{country} has opened its roads. Its people may now learn from foreigners as they please."},
@@ -39,15 +39,15 @@
       "estate": "artisans",
       "effects": {"change_class": -0.5},
       "about": "Children take up the work of their parents, and few masters accept anyone else.",
-      "ended": "{country} has ended the hereditary trades. Anyone may now learn any work."
+      "ended": "{country} has ended the hereditary trades. Anyone may now learn any trade."
     }
   },
   "words_help": "What each effect changes, to follow 'Reduces' or 'Increases'.",
   "words": {
-    "fights": "the fighting strength of soldiers", "officials": "the pay of officials", "farmers_move": "the number of farmers who move away",
+    "fights": "the fighting strength of soldiers", "officials": "the cost of officials", "farmers_move": "the number of farmers who move away",
     "clearing": "the speed at which people clear land",
-    "control_reach": "the distance over which control fades",
+    "control_reach": "the reach of state control",
     "change_class": "the speed at which people change class",
-    "institutions": "the speed at which institutions pass on"
+    "institutions": "the speed at which institutions spread"
   }
 }

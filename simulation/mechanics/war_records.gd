@@ -104,13 +104,14 @@ static func _name_for(state: GameState, war: Dictionary) -> String:
 		"province":
 			name = "%s War" % String(state.provinces[war.province].name).trim_prefix("The ")
 		"freedom":
-			name = "War of Freedom of %s" % state.countries[war.attacker].map_name.capitalize()
+			name = "War of Freedom of %s" % String(state.countries[war.attacker].map_name).trim_prefix("The ").capitalize()
 		_:
-			name = "%s Payment War" % state.countries[war.defender].map_name.capitalize()
+			name = "%s Payment War" % String(state.countries[war.defender].map_name).trim_prefix("The ").capitalize()
 	var before := 1
 	for other: Dictionary in state.war_history + state.wars.values().filter(func(one: Dictionary) -> bool: return one.has("record")).map(func(one: Dictionary) -> Dictionary: return one.record):
 		before += int(other.name.ends_with(" " + name))
-	return "The %s%s" % [ORDINALS[before] if before < ORDINALS.size() else "%dth " % before, name]
+	var ordinal: String = ORDINALS[before] if before < ORDINALS.size() else "%d%s " % [before, "th" if before % 100 in [11, 12, 13] else {1: "st", 2: "nd", 3: "rd"}.get(before % 10, "th")]
+	return "The %s%s" % [ordinal, name]
 
 
 static func today(state: GameState) -> int:

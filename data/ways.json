@@ -12,14 +12,14 @@
     },
     "common_purse": {
       "name": "Common purse", "classes": ["farmers", "labourers", "artisans"], "catches": 0.2,
-      "description": "Their village pools what it earns, so nobody goes short and nobody grows rich. Farms share good tools. The village owns its land as one, so none of it is sold. They will not carry weapons.",
-      "learned": "{people} in {province} have joined a common purse.",
+      "description": "Their village pools what it earns, so nobody goes short and nobody grows rich. Households share good tools. The village owns its land in common, so none of it is sold. They will not carry weapons.",
+      "learned": "{people} in {province} have adopted a common purse.",
       "_help": "farm_work: what farmers produce next to others. highest_rank: the highest class rank they rise to, from classes.json.",
       "farm_work": 1.1, "highest_rank": 1
     },
     "ash_farming": {
       "name": "Ash farming", "classes": ["farmers"], "catches": 0.6,
-      "description": "They burn woods and sow the ashes. The first harvests are rich, the soil tires, and timber is lost for a generation.",
+      "description": "They burn woods and sow the ashes. The first harvests are rich, then the soil wears out, and timber is lost for a generation.",
       "learned": "{people} in {province} have learned to burn woods and farm the ashes.",
       "_help": "Once a year a province with enough of them may burn one place. burns_in: the month. people_per_field: ash farmers for each fresh field. places: hundreds of farmers each fire makes room for. keeps_trees: they leave this share of a province under trees. fresh_yield and tired_yield: grain on that land next to normal soil. It is fresh for fresh_years and fully tired at tired_years, and the wood is back after regrows_years.",
       "burns_in": 4, "people_per_field": 100, "places": 2, "keeps_trees": 0.15,
@@ -27,7 +27,7 @@
     },
     "shore_whaling": {
       "name": "Shore whaling", "classes": ["farmers", "labourers"], "catches": 0.4, "coast_only": true,
-      "description": "They row out to whales and boil the blubber into lamp oil. A coast needs them before it can have a whaling station.",
+      "description": "They row out to whales and boil the blubber into lamp oil. A coastal province needs them before a whaling station can be built.",
       "learned": "{people} in {province} have taken to the whaleboats.",
       "_help": "hands: people each of them can keep at work in the stations, counting themselves.",
       "hands": 2

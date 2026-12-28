@@ -586,7 +586,7 @@ static func answer_call(state: GameState, call: Dictionary, yes: bool) -> void:
 		return
 	if call.side == "attackers":
 		remember(state, call.from, call.friend, "Refused to help", -rules.standing.refused_help)
-		state.log_event(call.from, "%s will not join our war." % state.countries[call.friend].name, "diplomacy")
+		state.log_event(call.from, "%s will not join the war." % state.countries[call.friend].name, "diplomacy")
 		return
 	lose_trust(state, call.friend, rules.trust.ignored_call, "did not come to the defence of %s" % state.countries[call.from].name)
 	remember(state, call.from, call.friend, "Abandoned us", -rules.standing.abandoned)

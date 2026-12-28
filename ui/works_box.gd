@@ -55,7 +55,7 @@ func _init() -> void:
 		var material: String = _picker.get_item_metadata(index)
 		order.emit(func() -> String: return Commands.set_material(state, state.player, province_id, site, material)))
 	_hold.focus_mode = Control.FOCUS_NONE
-	_hold.text = "Lock Production Method"
+	_hold.text = "Lock production method"
 	_hold.tooltip_text = "Merchants will not pay for a better production method here."
 	_hold.toggled.connect(func(on: bool) -> void:
 		var site := chosen

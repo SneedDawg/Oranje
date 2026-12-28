@@ -1,7 +1,7 @@
 class_name FortMechanic
 extends RefCounted
-## Stockades, bunkhouses and forts, and what soldiers do in and around a fort. Numbers are under "defences" in
-## data/public_works.json. Stockades and bunkhouses only make a province take longer to occupy. A fort with soldiers
+## Stockades, blockhouses and forts, and what soldiers do in and around a fort. Numbers are under "defences" in
+## data/public_works.json. Stockades and blockhouses only make a province take longer to occupy. A fort with soldiers
 ## inside cannot be passed over: it must be starved out or stormed before the province can be occupied.
 ## Units inside have ArmyUnit.garrison. Province.siege_by is the enemy around them, storm_by one that attacks the walls.
 

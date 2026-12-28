@@ -101,7 +101,7 @@
     },
     "saltreach": {
       "name": "Saltreach", "number": 3, "km2": 27614, "area": "saltreach", "ground": "grassland", "owner": "merrow", "center": [748, 1044],
-      "description": "Warm coast", "worth": "Good", "known_for": ["sugar_cane"], "fertility": 1.0,
+      "description": "Warm lowlands", "worth": "Good", "known_for": ["sugar_cane"], "fertility": 1.0,
       "neighbours": ["winterbury", "swanbrook", "ashley", "swanstead", "kingsley", "brackford", "thornmere"],
       "slots": {"grain_farm": 4, "cane_field": 2, "indigo_field": 1, "tobacco_field": 1, "cotton_field": 1},
       "pops": [{"culture": "veshari", "farmers": 7, "labourers": 1, "artisans": 2, "merchants": 2, "gentry": 2}, {"culture": "kassenka", "enslaved": 2}, {"culture": "tamrin", "clerisy": 1}]
@@ -143,7 +143,7 @@
     },
     "wendlow": {
       "name": "Wendlow", "number": 4, "km2": 13204, "area": "wendlow", "ground": "forest", "owner": "merrow", "center": [794, 1009],
-      "description": "Empty frontier", "worth": "Good", "known_for": ["grain", "fiber"], "fertility": 1.2,
+      "description": "Wooded frontier", "worth": "Good", "known_for": ["grain", "fiber"], "fertility": 1.2,
       "neighbours": ["oakton", "oakley", "brackford", "thornmere"],
       "slots": {"grain_farm": 7, "saltpetre_pit": 2, "gunpowder_works": 1, "fiber_field": 1},
       "pops": [{"culture": "wendlower", "farmers": 1, "labourers": 1}, {"culture": "tamrin", "artisans": 1}, {"culture": "ostren", "labourers": 1}, {"culture": "veshari", "labourers": 1}]
@@ -429,7 +429,7 @@
       "pops": [{"culture": "armancel", "farmers": 6, "labourers": 8, "artisans": 4, "merchants": 1, "gentry": 4, "clerisy": 1}, {"culture": "veshari", "labourers": 5}]
     },
     "montmont": {
-      "name": "Montmont", "number": 443, "km2": 18600, "area": "port_royan", "ground": "marsh", "owner": "new_armance", "center": [775, 1381],
+      "name": "Deux-Monts", "number": 443, "km2": 18600, "area": "port_royan", "ground": "marsh", "owner": "new_armance", "center": [775, 1381],
       "description": "Marsh", "worth": "Good", "known_for": ["fiber"], "fertility": 1.08,
       "neighbours": ["lurivane", "sainte_aure", "port_royan"],
       "slots": {"grain_farm": 37, "fiber_field": 3, "peat_bog": 2, "shore_fishing": 3},
@@ -450,7 +450,7 @@
       "pops": [{"culture": "veshari", "farmers": 10, "labourers": 8, "artisans": 1, "merchants": 1}, {"culture": "armancel", "artisans": 1, "gentry": 2}, {"culture": "iyelu", "enslaved": 2}]
     },
     "hautebois": {
-      "name": "Hautebois", "number": 311, "km2": 24228, "area": "belle_indigue", "ground": "jungle", "owner": "new_armance", "center": [847, 1385],
+      "name": "Hautbois", "number": 311, "km2": 24228, "area": "belle_indigue", "ground": "jungle", "owner": "new_armance", "center": [847, 1385],
       "description": "Jungle", "worth": "Good", "known_for": ["indigo"], "fertility": 1.07,
       "neighbours": ["belle_indigue", "tyath", "clairchamp", "belshalun", "petite_marais"],
       "slots": {"grain_farm": 11, "indigo_field": 1, "forest": 2},
@@ -471,14 +471,14 @@
       "pops": [{"culture": "veshari", "farmers": 7, "artisans": 1}, {"culture": "armancel", "artisans": 1, "merchants": 1, "gentry": 1}, {"culture": "iyelu", "enslaved": 3}]
     },
     "grande_lac": {
-      "name": "Grande Lac", "number": 428, "km2": 16547, "area": "cannebrune", "ground": "jungle", "owner": "new_armance", "center": [831, 1444],
+      "name": "Grand Lac", "number": 428, "km2": 16547, "area": "cannebrune", "ground": "jungle", "owner": "new_armance", "center": [831, 1444],
       "description": "Jungle", "worth": "Fair", "known_for": ["cotton"], "fertility": 0.92,
       "neighbours": ["belle_indigue", "cannebrune", "basse_riviere", "clairchamp", "val_remy"],
       "slots": {"grain_farm": 5, "cotton_field": 1},
       "pops": [{"culture": "veshari", "farmers": 3}, {"culture": "armancel", "farmers": 1}]
     },
     "hautechamp": {
-      "name": "Hautechamp", "number": 429, "km2": 28227, "area": "cannebrune", "ground": "jungle", "owner": "new_armance", "center": [862, 1479],
+      "name": "Hautchamp", "number": 429, "km2": 28227, "area": "cannebrune", "ground": "jungle", "owner": "new_armance", "center": [862, 1479],
       "description": "Jungle", "worth": "Good", "known_for": ["sugar_cane", "cotton"], "fertility": 0.92,
       "neighbours": ["harivesh", "cannebrune", "sumiath", "belvesh"],
       "slots": {"grain_farm": 9, "cane_field": 1, "cotton_field": 1},
@@ -492,14 +492,14 @@
       "pops": [{"culture": "veshari", "farmers": 9, "labourers": 10, "artisans": 1}, {"culture": "armancel", "artisans": 1, "merchants": 1, "gentry": 2, "clerisy": 1}, {"culture": "mavundi", "enslaved": 4}]
     },
     "longuebois": {
-      "name": "Longuebois", "number": 434, "km2": 29370, "area": "sainte_aure", "ground": "jungle", "owner": "new_armance", "center": [798, 1322],
+      "name": "Longbois", "number": 434, "km2": 29370, "area": "sainte_aure", "ground": "jungle", "owner": "new_armance", "center": [798, 1322],
       "description": "Jungle", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 1.07,
       "neighbours": ["lurivane", "sainte_aure", "vaath", "hadelun", "marovane", "petite_marais", "nikar"],
       "slots": {"grain_farm": 12, "cane_field": 1, "indigo_field": 1, "forest": 2},
       "pops": [{"culture": "veshari", "farmers": 8}, {"culture": "armancel", "farmers": 2}]
     },
     "petite_marais": {
-      "name": "Petite Marais", "number": 435, "km2": 22091, "area": "sainte_aure", "ground": "jungle", "owner": "new_armance", "center": [832, 1351],
+      "name": "Petit Marais", "number": 435, "km2": 22091, "area": "sainte_aure", "ground": "jungle", "owner": "new_armance", "center": [832, 1351],
       "description": "Jungle", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 1.07,
       "neighbours": ["sainte_aure", "hautebois", "belshalun", "marovane", "longuebois"],
       "slots": {"grain_farm": 9, "cane_field": 1, "indigo_field": 1, "forest": 2},
@@ -541,7 +541,7 @@
       "pops": [{"culture": "veshari", "farmers": 4, "labourers": 2}, {"culture": "armancel", "farmers": 1}]
     },
     "petite_aubin": {
-      "name": "Petite Aubin", "number": 705, "km2": 27804, "area": "ile_douce", "ground": "grassland", "owner": "new_armance", "center": [612, 1277],
+      "name": "Petit Aubin", "number": 705, "km2": 27804, "area": "ile_douce", "ground": "grassland", "owner": "new_armance", "center": [612, 1277],
       "description": "Grassland", "worth": "Good", "known_for": ["sugar_cane", "salt"], "fertility": 1.04,
       "neighbours": ["ile_douce"],
       "slots": {"grain_farm": 13, "cane_field": 1, "salt_pan": 5, "shore_fishing": 3},
@@ -562,7 +562,7 @@
       "pops": [{"culture": "veshari", "farmers": 3}, {"culture": "armancel", "farmers": 1}]
     },
     "grande_marais": {
-      "name": "Grande Marais", "number": 707, "km2": 23742, "area": "ile_aux_vents", "ground": "grassland", "owner": "new_armance", "center": [701, 1414],
+      "name": "Grand Marais", "number": 707, "km2": 23742, "area": "ile_aux_vents", "ground": "grassland", "owner": "new_armance", "center": [701, 1414],
       "description": "Grassland", "worth": "Fair", "known_for": ["cotton", "minor_metals"], "fertility": 0.85,
       "neighbours": ["ile_aux_vents"],
       "slots": {"grain_farm": 6, "pasture": 4, "iron_mine": 1, "cotton_field": 1, "minor_mine": 1, "shore_fishing": 3},
@@ -1928,7 +1928,7 @@
     },
     "nipbek": {
       "name": "Demtillol", "number": 308, "km2": 30428, "area": "skanoke", "ground": "pine_forest", "owner": "", "center": [955, 585],
-      "description": "Grain granaries bolted beside the hall door so watchers can ration porridge", "worth": "Good", "known_for": ["grain"], "fertility": 1.12,
+      "description": "Timber granaries bolted beside the hall door so watchers can ration porridge", "worth": "Good", "known_for": ["grain"], "fertility": 1.12,
       "neighbours": ["panoke", "skanoke", "choquapee", "tawaquon", "ojuquanee"],
       "slots": {"grain_farm": 21, "forest": 1},
       "pops": [{"culture": "ullemat", "farmers": 4}]
@@ -4889,7 +4889,7 @@
     },
     "surilun": {
       "name": "Surilun", "number": 229, "km2": 34851, "area": "surilun", "ground": "grassland", "owner": "eleven_days", "center": [574, 1350],
-      "description": "A steep green island with no anchorage, which is why anyone is still free there", "worth": "Fair", "known_for": ["salt"], "fertility": 0.97, "harbour": 1, "defences": 2, "granary": 1,
+      "description": "A steep green island with only one hidden cove, which is why anyone is still free there", "worth": "Fair", "known_for": ["salt"], "fertility": 0.97, "harbour": 1, "defences": 2, "granary": 1,
       "neighbours": [],
       "slots": {"grain_farm": 21, "salt_pan": 4, "forest": 1, "tobacco_field": 2, "cloth_works": 1, "distillery": 1, "fuel_works": 1, "shore_fishing": 3, "fishery": 1},
       "pops": [{"culture": "taruay", "farmers": 8, "labourers": 1, "merchants": 1}, {"culture": "mavundi", "farmers": 6, "labourers": 1, "artisans": 2, "clerisy": 1}]
@@ -5372,7 +5372,7 @@
     },
     "namasung": {
       "name": "Ab Gwelan", "number": 769, "km2": 58867, "area": "namasung", "ground": "grassland", "owner": "zegwa", "center": [2707, 1026],
-      "description": "Chief abbey valley of the Cave Church; kings are crowned here and forbidden bells", "worth": "Rich", "known_for": ["wool", "wine"], "fertility": 1.04, "granary": 1,
+      "description": "Chief abbey valley of the Cave Church; kings are crowned here and forbidden to ring a bell", "worth": "Rich", "known_for": ["wool", "wine"], "fertility": 1.04, "granary": 1,
       "neighbours": ["rinethun", "idoansung", "orowen", "selpol", "voralei", "idoupol"],
       "slots": {"vineyard": 2, "grain_farm": 14, "pasture": 3, "cloth_works": 4, "bar_iron_works": 3, "gunpowder_works": 1, "fuel_works": 1},
       "pops": [{"culture": "zegwen", "farmers": 10, "labourers": 7, "artisans": 7, "merchants": 2, "gentry": 3, "clerisy": 2}]
@@ -5491,7 +5491,7 @@
     },
     "ketudrim": {
       "name": "Kil Bregun", "number": 786, "km2": 52752, "area": "ketudrim", "ground": "forest", "owner": "zegwa", "center": [2776, 1115],
-      "description": "Abbey woods named for a worn saint; debtors fast outside its cedar gate", "worth": "Fair", "known_for": [], "fertility": 1.0,
+      "description": "Abbey woods named for an early saint; debtors fast outside its cedar gate", "worth": "Fair", "known_for": [], "fertility": 1.0,
       "neighbours": ["oronath", "idoupol", "haurak", "oroorqir", "tamenath", "maelanmon"],
       "slots": {"grain_farm": 11, "forest": 1},
       "pops": [{"culture": "zegwen", "farmers": 9, "labourers": 1, "artisans": 3, "merchants": 1, "gentry": 1, "clerisy": 1}]
@@ -5848,7 +5848,7 @@
     },
     "maelupol": {
       "name": "Rallama", "number": 837, "km2": 41474, "area": "maelupol", "ground": "steppe", "owner": "", "center": [2447, 1312],
-      "description": "Fog-catching steppe ridges whose red-painted families speak little to save thirst", "worth": "Fair", "known_for": [], "fertility": 0.8,
+      "description": "Fog-catching steppe ridges whose red-painted families speak little to spare their moisture", "worth": "Fair", "known_for": [], "fertility": 0.8,
       "neighbours": ["oskordai", "eruelei", "quenirak", "liradrim"],
       "slots": {"grain_farm": 4, "shore_fishing": 3},
       "pops": [{"culture": "quillome", "farmers": 4}]
@@ -6380,7 +6380,7 @@
     },
     "zudule": {
       "name": "Wagung", "number": 913, "km2": 61554, "area": "yenile", "ground": "jungle", "owner": "", "center": [1611, 1878],
-      "description": "Jungle slopes growing indigo and cane to trade upward for pigs and sea shells", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 0.95,
+      "description": "Jungle slopes growing indigo and cane to trade uphill for pigs and coastward for sea shells", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 0.95,
       "neighbours": ["zukuwa", "obole", "baruri", "zulozi", "yenile", "zumbambe"],
       "slots": {"grain_farm": 11, "cane_field": 2, "indigo_field": 2, "forest": 1},
       "pops": [{"culture": "engatu", "farmers": 4}]
@@ -6653,7 +6653,7 @@
     },
     "amarazi": {
       "name": "Komaui", "number": 952, "km2": 42616, "area": "mbeduku", "ground": "jungle", "owner": "", "center": [1540, 1987],
-      "description": "Thatched roundhouses sweeping their central plaza clean at every dawn", "worth": "Fair", "known_for": [], "fertility": 0.95,
+      "description": "Thatched roundhouses around a central plaza swept clean at every dawn", "worth": "Fair", "known_for": [], "fertility": 0.95,
       "neighbours": ["urulabo", "yeninga", "zuninga", "urumbasha"],
       "slots": {"grain_farm": 8, "forest": 1},
       "pops": [{"culture": "kuhiran", "farmers": 2}]
@@ -6898,7 +6898,7 @@
     },
     "uruniri": {
       "name": "Ruirumo Plain", "number": 987, "km2": 58211, "area": "uruniri", "ground": "grassland", "owner": "", "center": [1389, 2127],
-      "description": "Savanna pocket inside the forest showing faint ridges of old grain plots", "worth": "Good", "known_for": ["grain"], "fertility": 1.04,
+      "description": "Savannah pocket inside the forest showing faint ridges of old grain plots", "worth": "Good", "known_for": ["grain"], "fertility": 1.04,
       "neighbours": ["tshiduzi", "obokumbe", "okewa", "zumbawa", "kwazi"],
       "slots": {"grain_farm": 14},
       "pops": []
@@ -6989,7 +6989,7 @@
     },
     "velkut": {
       "name": "Vukil Crag", "number": 1000, "km2": 153135, "area": "velkut", "ground": "hills", "owner": "", "center": [2045, 260],
-      "description": "Sheer volcanic islet whose distinctive surf boom guides Aukelin boats in fog", "worth": "Fair", "known_for": [], "fertility": 0.92,
+      "description": "Sheer volcanic headland whose distinctive surf boom guides Aukelin boats in fog", "worth": "Fair", "known_for": [], "fertility": 0.92,
       "neighbours": ["hedigai", "velgamek", "jorhol", "kaunek", "tolkall", "naukel"],
       "slots": {"grain_farm": 16, "shore_fishing": 3},
       "pops": []
@@ -7038,7 +7038,7 @@
     },
     "khalevar": {
       "name": "Skaul", "number": 1007, "km2": 146046, "area": "khalevar", "ground": "tundra", "owner": "", "center": [2235, 292],
-      "description": "Volcanic fog island sounding a low stone horn for every boat approaching home", "worth": "Poor", "known_for": [], "fertility": 0.19,
+      "description": "Fog-bound volcanic headland sounding a low stone horn for every boat approaching home", "worth": "Poor", "known_for": [], "fertility": 0.19,
       "neighbours": ["jorhol", "klonau"],
       "slots": {"grain_farm": 2, "shore_fishing": 3},
       "pops": [{"culture": "aukelin", "farmers": 1}]
@@ -7052,7 +7052,7 @@
     },
     "tuvanar": {
       "name": "Sanaur", "number": 1009, "km2": 163482, "area": "tuvanar", "ground": "tundra", "owner": "", "center": [2103, 399],
-      "description": "Double-inked islanders here foster every seven-year-old across the northern sound", "worth": "Poor", "known_for": [], "fertility": 0.27,
+      "description": "Double-inked coastal clans here foster every seven-year-old across the northern sound", "worth": "Poor", "known_for": [], "fertility": 0.27,
       "neighbours": ["olengai", "aldryn", "kernar", "khaluryn", "yelundar"],
       "slots": {"grain_farm": 2, "shore_fishing": 3},
       "pops": [{"culture": "aukelin", "farmers": 3}]
@@ -7178,7 +7178,7 @@
     },
     "khaluryn": {
       "name": "Urdema", "number": 1027, "km2": 115555, "area": "veltei", "ground": "mountains", "owner": "", "center": [2071, 501],
-      "description": "Alpine silver pocket worked by Yuldar clans between summer horse races", "worth": "Good", "known_for": ["silver", "copper"], "fertility": 0.73,
+      "description": "High-mountain silver pocket worked by Yuldar clans between summer horse races", "worth": "Good", "known_for": ["silver", "copper"], "fertility": 0.73,
       "neighbours": ["tuvanar", "kernar", "olenamek", "sarhol", "yelundar", "dyurel"],
       "slots": {"grain_farm": 2, "silver_mine": 1, "copper_mine": 1},
       "pops": [{"culture": "yuldar", "farmers": 3}]

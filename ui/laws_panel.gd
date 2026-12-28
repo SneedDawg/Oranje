@@ -342,7 +342,7 @@ func _faith_law(country: Country) -> String:
 	var total := 0.0
 	for faith: String in people:
 		total += people[faith]
-	var text := " The state follows the %s. %s of the people have another faith." % [FaithMechanic.name_of(state, country.faith), Style.share(total - people.get(country.faith, 0.0), total)]
+	var text := " The state follows %s. %s of the people have another faith." % [FaithMechanic.phrase(state, country.faith), Style.share(total - people.get(country.faith, 0.0), total)]
 	if law.get("anger", 0.0) > 0.0:
 		text += " Militancy of other faiths up to %+.1f." % law.anger
 	if law.get("devout_anger", 0.0) > 0.0:

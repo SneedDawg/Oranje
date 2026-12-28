@@ -20,10 +20,10 @@
   },
   "slavery_help": "allowed: whether gentry may hold people as property. Where it is false, enslaved people are free at once. anger: points of militancy from being held. deadly_work: multiplies the extra deaths of dangerous work. output: what gangs produce next to the Property law. own_earnings: coins each person can save a month towards freedom. children_free: children of enslaved people are born free.",
   "slavery": {
-    "property": {"name": "Property", "allowed": true, "anger": 4.5, "description": "Gentry may hold people as property, and so are their children. Owners may punish and work people as they like."},
+    "property": {"name": "Property", "allowed": true, "anger": 4.5, "description": "Gentry may hold people as property, and their children are born enslaved too. Owners may punish and work people as they like."},
     "regulated": {"name": "Regulated", "allowed": true, "anger": 3.7, "deadly_work": 0.6, "output": 0.93, "own_earnings": 0.05, "description": "People can still be owned, but the law limits work and punishment. They may sell what they grow on their own plots and buy their freedom."},
     "free_births": {"name": "Children born free", "allowed": true, "anger": 3.2, "deadly_work": 0.6, "output": 0.93, "own_earnings": 0.05, "children_free": true, "description": "As Regulated, and every child is born free. Slavery ends within a lifetime."},
-    "forbidden": {"name": "Forbidden", "allowed": false, "description": "Nobody can be held as property. Everyone enslaved is free at once, as are people who reach this country."}
+    "forbidden": {"name": "Forbidden", "allowed": false, "description": "Nobody can be held as property. Everyone enslaved is free at once, as are any enslaved people who reach this country."}
   },
   "slave_trade_help": "The import law: whether captives may be brought from overseas for sale. It matters only where slavery is allowed. price: multiplies what a buyer pays. duty: coins the state takes for each arrival, paid by the buyer. gets_through: share of purchases that reach the country. Prices and deaths are in slave_trade.json.",
   "slave_trade": {
@@ -66,7 +66,7 @@
     "free": {"name": "Free", "spread": 0.25, "consciousness": {"everyone": 0.5}, "description": "Anyone may print anything."}
   },
   "meetings": {
-    "call": {"name": "Only when you call it", "years": 0, "control": 0.05, "description": "The assembly meets when you call it, and never otherwise."},
+    "call": {"name": "Only when summoned", "years": 0, "control": 0.05, "description": "The assembly meets only when the government summons it."},
     "eight": {"name": "Every eight years", "years": 8, "control": 0.02, "description": "The assembly meets every eight years for four months."},
     "four": {"name": "Every four years", "years": 4, "control": 0.0, "description": "The assembly meets every four years for four months."},
     "two": {"name": "Every two years", "years": 2, "control": -0.02, "description": "The assembly meets every two years for four months."},
@@ -74,7 +74,7 @@
   },
   "land": {
     "towns": {"name": "Grants to whole towns", "privilege": "town_grants", "estate": "farmers", "favours": {"farmers": 5.0}, "clearing": 0.7, "improving": 0.8, "wanted_spare": 0.06, "together": true, "description": "Land is granted to a whole town, which shares it out among its families. Clearing is slow, because everyone lives close together."},
-    "clears": {"name": "Whoever clears it owns it", "privilege": "free_clearing", "estate": "farmers", "favours": {"farmers": 3.0}, "clearing": 1.5, "improving": 1.0, "wanted_spare": 0.3, "settling": {"families": 1.4}, "description": "A family that clears land owns it. Settling is fast and thin, with many small owners."},
+    "clears": {"name": "Whoever clears it owns it", "privilege": "free_clearing", "estate": "farmers", "favours": {"farmers": 3.0}, "clearing": 1.5, "improving": 1.0, "wanted_spare": 0.3, "settling": {"families": 1.4}, "description": "A family that clears land owns it. Settling is fast and sparse, with many small owners."},
     "none": {"name": "No land law", "favours": {}, "clearing": 1.0, "improving": 1.0, "wanted_spare": 0.1, "description": "Custom decides. New land goes to whoever has the people and the money to hold it."},
     "sale": {"name": "Sale to anyone", "privilege": "land_sale", "estate": "merchants", "favours": {"merchants": 5.0, "gentry": 1.5}, "clearing": 1.0, "improving": 1.1, "wanted_spare": 0.12, "sold": true, "description": "New land is sold to whoever pays. The state earns from every sale."},
     "grants": {"name": "Large grants for bringing settlers", "privilege": "large_grants", "estate": "gentry", "favours": {"gentry": 6.0, "merchants": 1.5}, "clearing": 1.3, "improving": 0.8, "wanted_spare": 0.2, "settling": {"sons": 2.0}, "description": "Whoever brings settlers receives a large estate. The new land is worked by tenants or enslaved people."},
@@ -106,13 +106,13 @@
   "works_help": "Who may build works, pay for better working methods and buy the stakes the state sells. builders: own (estates of the nation) and abroad (merchants of nations that share a market with the province). The state always may. Whoever owns works already keeps them. The rules are in works_owners.gd and the numbers in methods.json.",
   "works": {
     "state": {"name": "State works", "builders": [], "description": "Only the state builds works. Your people keep what they own already."},
-    "own": {"name": "Your own people", "builders": ["own"], "description": "The state and your own estates build works."},
+    "own": {"name": "Domestic estates", "builders": ["own"], "description": "The state and your own estates build works."},
     "foreign": {"name": "Open to foreigners", "builders": ["own", "abroad"], "description": "Merchants of other nations may also build works in provinces that share a market with theirs. Their profit leaves the country."}
   },
   "mining_help": "Who holds the right to what lies under the ground, and so receives the royalty on everything the mines dig. royalty_to: land (whoever owns the land of the province) or state. The rate is in deposits.json.",
   "mining": {
-    "land": {"name": "Goes with the land", "royalty_to": "land", "description": "Whoever owns the land receives a royalty on what is dug out of it."},
-    "state": {"name": "Belongs to the state", "royalty_to": "state", "description": "The state receives a royalty on everything that is dug, whoever owns the land or the mine."}
+    "land": {"name": "Landowner's rights", "royalty_to": "land", "description": "Whoever owns the land receives a royalty on what is dug out of it."},
+    "state": {"name": "State royalty", "royalty_to": "state", "description": "The state receives a royalty on everything that is dug, whoever owns the land or the mine."}
   },
   "drink_help": "What the state does about beer, wine and spirits. duty: the part added to their price in the shops, which goes to the treasury as far as its control reaches. dry: breweries and distilleries stop, and people buy only the share smuggled_and_brewed (intoxicants.json) of what they usually would.",
   "drink": {

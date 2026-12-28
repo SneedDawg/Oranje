@@ -99,7 +99,7 @@ static func change_state_faith(state: GameState, country: Country, faith: String
 		return
 	country.faith = faith
 	RevoltMechanic.spark(state, country, "zealot")
-	state.log_abroad(country.id, "%s now follows the %s." % [country.name, name_of(state, faith)])
+	state.log_abroad(country.id, "%s now follows %s." % [country.name, phrase(state, faith)])
 
 
 static func largest(people: Dictionary) -> String:
@@ -128,6 +128,14 @@ static func law_of(state: GameState, country: Country) -> Dictionary:
 
 static func name_of(state: GameState, faith: String) -> String:
 	return state.faith_rules.faiths[faith].name if faith != "" else "No faith of its own"
+
+
+static func phrase(state: GameState, faith: String) -> String:
+	## The faith's name with "the" where English expects it, e.g. "the Old Church" vs "Shared Fires".
+	if faith == "":
+		return "no faith of its own"
+	var called := name_of(state, faith)
+	return called if faith in ["given_hair", "turning_water", "shared_fires"] else "the " + called
 
 
 # --- What the law does ---

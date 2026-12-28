@@ -102,7 +102,7 @@ func refresh() -> void:
 		button.set_pressed_no_signal(button.name == selected)
 	var country: Country = state.countries[selected]
 	_title.text = country.name
-	_about.text = "You rule this country."
+	_about.text = "You guide this country."
 	if selected != state.player and state.rulers.has(country.ruler):
 		var ruler: Dictionary = state.rulers[country.ruler]
 		_about.text = "%s. %s" % [ruler.name, ruler.description]

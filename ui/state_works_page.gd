@@ -22,7 +22,7 @@ func refresh() -> void:
 		_show(country, province, kind, mine)
 	var short := StateWorksMechanic.staffed(state, country)
 	if mine and short < 0.995:
-		add_child(Style.wrapped("Your schools, courthouses and missions have %d%% of their staff, and do that much less. The Estates tab sets how many learned people you pay, under the Clerisy." % roundi(short * 100.0), Style.BAD))
+		add_child(Style.wrapped("Your schools, courthouses and missions have %d%% of their staff, and do that much less. The State tab sets how many learned people you pay, under Spending." % roundi(short * 100.0), Style.BAD))
 	_show_mint(country, province, mine)
 	_show_farm(country, province, mine)
 	var others := _others(province)
@@ -229,7 +229,7 @@ func _does(province: Province, kind: String, now: Dictionary) -> String:
 		"courthouse":
 			return "Control in the area %+d points, up to %d%%." % [roundi(now.control * filled * 100.0), roundi(now.most * 100.0)]
 		"mission":
-			return "People in the area take up the %s %d%% faster. Militancy of other faiths there up to %+.1f." % [FaithMechanic.name_of(state, country.faith), roundi(now.converts * filled * 100.0), now.militancy]
+			return "People in the area take up %s %d%% faster. Militancy of other faiths there up to %+.1f." % [FaithMechanic.phrase(state, country.faith), roundi(now.converts * filled * 100.0), now.militancy]
 	return "New units from the area are ready %d%% sooner. Recruits for units that stand there %+d%%." % [roundi(-now.musters * 100.0), roundi(now.recruits * 100.0)]
 
 
@@ -243,7 +243,7 @@ func _change(province: Province, kind: String, _now: Dictionary, next: Dictionar
 	match kind:
 		"school":
 			var more := StateWorksMechanic.school_teaches(state, country, province.area, 1.0)
-			text = "People in the area who can read, in the end: %+d points. It takes decades. Readers speed up research and grow conscious sooner." % roundi(more * 100.0)
+			text = "People in the area who can read, in the end: %+d points. It takes decades. Readers speed up research and gain consciousness sooner." % roundi(more * 100.0)
 		"courthouse":
 			var before := 0.0
 			var after := 0.0
@@ -257,8 +257,8 @@ func _change(province: Province, kind: String, _now: Dictionary, next: Dictionar
 				text = "Control in the area %+d%%. %d%% → %d%%. More of the tax arrives." % [roundi((after / maxf(before, 0.01) - 1.0) * 100.0), roundi(before * 100.0), roundi(after * 100.0)]
 		"mission":
 			var yearly: float = state.faith_rules.rules.yearly * FaithMechanic.law_of(state, country).conversion * state.faith_rules.faiths[country.faith].converts * 100.0
-			text = "People in the area take up the %s %d%% faster. %.1f%% → %.1f%% a year where nearly everyone follows it.\nMilitancy of people of other faiths there up to %+.1f." % [
-				FaithMechanic.name_of(state, country.faith), roundi(next.converts * 100.0), yearly, yearly * (1.0 + next.converts), next.militancy] if country.faith != "" else ""
+			text = "People in the area take up %s %d%% faster. %.1f%% → %.1f%% a year where nearly everyone follows it.\nMilitancy of people of other faiths there up to %+.1f." % [
+				FaithMechanic.phrase(state, country.faith), roundi(next.converts * 100.0), yearly, yearly * (1.0 + next.converts), next.militancy] if country.faith != "" else ""
 		"barracks":
 			var days: float = state.rules.armies.muster_days * country.effect("muster")
 			var men: float = EquipmentMechanic.rules(state).recruits_monthly
