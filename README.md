@@ -64,6 +64,7 @@ Godot makes a hidden `.godot` folder when you first open the project. It is not 
 ### Start screen and help
 
 - The game opens on a start screen: continue the newest save, start a new game, load, read how to play, see the credits and licences, or quit. **Start screen** and **Quit** in the **Save and load** window save your game first.
+- **Side panel**: **Hide**, below its tabs, or **P** folds it to a narrow strip of icons, and **Show**, **P** or any icon opens it again. While it is folded, clicks on the map leave it folded. **Move left** and **Move right** put it on the other side of the map. The game remembers both.
 - **Help**, at the top right, or **F1** opens the card on how to play. It also opens by itself in a player's first new game.
 
 ### Making the Windows demo
