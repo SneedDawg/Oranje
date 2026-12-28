@@ -139,6 +139,15 @@
     "nahura": {"armance": "Nahoure"},
     "quillanahu": {"castaran": "Quillanagua", "armance": "Quillanaou"},
     "quinamarca": {"castaran": "Quinta Marca"},
+    "chonequon": {"arrazti": "Arrazkoa"},
+    "chokeg": {"arrazti": "Balezelai"},
+    "onalahoya": {"arrazti": "Izeibaso"},
+    "vemivel": {"brannoch": "Carrowmoy"},
+    "damiath": {"brannoch": "Slieveargid"},
+    "oskirak": {"tamrin": "Kingsholt"},
+    "ketuarak": {"tamrin": "Long Meadow"},
+    "oroilei": {"tamrin": "Cottonfield"},
+    "lirdai": {"tamrin": "Greenpan"},
     "ollomarca": {"castaran": "Espera"},
     "cachocay": {"castaran": "San Alonso"}
   }

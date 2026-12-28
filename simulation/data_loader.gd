@@ -89,6 +89,7 @@ func new_game() -> GameState:
 			_check_place_names(state, provinces)
 		_check_histories(state, countries)
 		_check_promises(state, countries, countries_file.get("promises", []))
+		_check_first_clients(state, countries, provinces, countries_file.get("clients", []))
 		if only_country == "":
 			for center: String in state.market_rules.get("centers", []):
 				_need(provinces, center, "markets.json", "centers")
@@ -138,6 +139,10 @@ func new_game() -> GameState:
 	SlaveryMechanic.run(state)   ## Gives everyone enslaved at the start an owner.
 	_thin_out(state)
 	_fill_granaries_from_last_harvest(state)
+	for id: String in countries:
+		for post: String in countries[id].get("factors", []):
+			if state.provinces.has(post):
+				FactorMechanic.open(state, state.countries[id], state.provinces[post], true)
 	ControlMechanic.settle(state)
 	StandingMechanic.find_headmen(state)
 	UnrestMechanic.begin(state)
@@ -153,6 +158,9 @@ func new_game() -> GameState:
 	LiteracyMechanic.begin(state)
 	HouseholdMechanic.begin(state)
 	ResearchMechanic.begin(state)
+	for client: Dictionary in countries_file.get("clients", []):
+		if only_country == "":
+			ClientMechanic.found_before_the_game(state, client)
 	return state
 
 
@@ -651,6 +659,21 @@ func _check_promises(state: GameState, countries: Dictionary, promises: Array) -
 		_need(state.diplomacy_rules.pacts, promise.get("kind", ""), "countries.json", "promises")
 		for country: String in promise.get("between", []):
 			_need(countries, country, "countries.json", "promises")
+
+
+func _check_first_clients(state: GameState, countries: Dictionary, provinces: Dictionary, clients: Array) -> void:
+	for country: String in countries:
+		for post: String in countries[country].get("factors", []):
+			if only_country in ["", country]:
+				_need(provinces, post, "countries.json", "factors")
+	for client: Dictionary in clients:
+		_need(countries, client.get("by", ""), "countries.json", "clients")
+		_need(state.client_rules.types, client.get("type", ""), "countries.json", "clients")
+		for id: String in client.get("provinces", []):
+			if only_country == "":
+				_need(provinces, id, "countries.json", "clients")
+			if provinces.get(id, {}).get("owner", client.get("by", "")) != client.get("by", ""):
+				problems.append("countries.json: %s cannot make a client of %s, which belongs to someone else." % [client.by, id])
 
 
 func _check_histories(state: GameState, countries: Dictionary) -> void:

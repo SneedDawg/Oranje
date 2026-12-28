@@ -179,6 +179,7 @@ func give_province(province: Province, country: String) -> void:
 		province.control = 0.0
 		province.public_work = {}
 		province.has_seat = false
+		province.factor = ""
 		province.trade_works.erase("mint")   ## Whoever loses the capital loses the mint.
 		province.trade_neglect.erase("mint")
 		province.no_slavery = false   ## A new ruler starts without the old one's orders.

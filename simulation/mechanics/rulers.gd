@@ -36,6 +36,7 @@ static func run_country(state: GameState, id: String) -> void:
 		DocksMechanic.rule(state, country, ruler)
 	if month % 12 == 10:
 		ClientMechanic.rule(state, country, ruler)
+		FactorMechanic.rule(state, country)
 	DebtMechanic.rule(state, country, ruler)
 	MintMechanic.rule(state, country)
 	WorksOwnerMechanic.rule(state, country)

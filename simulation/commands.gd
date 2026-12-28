@@ -1221,6 +1221,24 @@ static func close_governor(state: GameState, country: String, province: String) 
 	return ""
 
 
+static func open_factor(state: GameState, country: String, province: String) -> String:
+	## Leaves the area of a distant province to a factor.
+	var problem := FactorMechanic.problem(state, state.countries[country], state.provinces[province])
+	if problem != "":
+		return problem
+	FactorMechanic.open(state, state.countries[country], state.provinces[province])
+	return ""
+
+
+static func close_factor(state: GameState, country: String, province: String) -> String:
+	## Direct rule returns.
+	var place: Province = state.provinces[province]
+	if place.owner != country or place.factor == "":
+		return "No factor holds this land."
+	FactorMechanic.close(state, state.countries[country], place)
+	return ""
+
+
 static func claim_land(state: GameState, country: String, province: String, terms: String, how: String) -> String:
 	## Begins a claim on land without a state. terms and how are named in data/claims.json.
 	if not state.claims_rules.terms.has(terms) or not state.claims_rules.how.has(how):
@@ -1290,6 +1308,8 @@ static func raise_unit(state: GameState, country: String, pop_id: int, type := "
 	var home: Province = state.provinces[pop.province]
 	if home.harbour < kind.get("harbour", 0) or kind.has("harbour") and not Routes.is_coast(state, home.id):
 		return "%s can only be built where there are %s." % [kind.name, state.public_works.harbours[kind.harbour].name.to_lower()]
+	if home.factor != "":
+		return "A factor holds %s. No soldiers can be raised there." % home.name
 	if home.control < state.public_works.control.to_raise_soldiers:
 		return "You control only %d%% of %s. Raising soldiers takes %d%%." % [
 			roundi(home.control * 100.0), home.name, roundi(state.public_works.control.to_raise_soldiers * 100.0)]

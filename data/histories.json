@@ -51,7 +51,7 @@
     "concord": {
       "called": "the Common Accord",
       "government": "Every town meets yearly, and every householder may speak and most do. The towns send speakers to a common Assembly. Land is granted to whole towns, which share it out among their families. There are no lords, and the word is an insult.",
-      "story": "Concord is what was left of an army. In Estmere's civil war the regiments that beat the king's men asked what they had fought for, printed the answer, and were crushed by the generals they had made. The survivors were offered pardon or exile. They chose exile, took the printing press, and sailed past every colony that would have hanged them until the sea ran out of flags. The Ikarran village at the landing place asked them who their chief was. It took the Assembly nine days to answer that there was none, by which time the Ikarrans had stopped worrying about them.",
+      "story": "Concord is what was left of an army. In Estmere's civil war the regiments that beat the king's men asked what they had fought for, printed the answer, and were crushed by the generals they had made. The survivors were offered pardon or exile. They chose exile, took the printing press, and sailed past every colony that would have hanged them until the sea ran out of flags. The Miswinok village at the landing place asked them who their chief was. It took the Assembly nine days to answer that there was none, by which time the Miswinok had stopped worrying about them.",
       "timeline": [
         {
           "year": 1641,
@@ -71,7 +71,7 @@
         },
         {
           "year": 1647,
-          "text": "New Accord is founded on land lent by an Ikarran village. The loan has no end date, which both sides consider a courtesy."
+          "text": "New Accord is founded on land lent by a Miswinok village. The loan has no end date, which both sides consider a courtesy."
         },
         {
           "year": 1648,
@@ -162,6 +162,10 @@
           "text": "Kedmar families expelled from Castara are allowed to settle and build a school. Their cousins in other ports are worth more than a fleet."
         },
         {
+          "year": 1644,
+          "text": "Middelwaard, a hundred days from the directors, is given a council of its own. It pays a fifth of its taxes and its letters arrive more cheerful."
+        },
+        {
           "year": 1647,
           "text": "Eleven unlit ships slip past the fort by night. The gunner's explanation, that they looked poor, is accepted."
         }
@@ -179,7 +183,7 @@
     "new_armance": {
       "called": "the Crown's Province Overseas",
       "government": "The King of Armance rules through a governor, a bishop and an intendant, who are chosen so that they will spy on each other. It works well, and little else gets done.",
-      "story": "Armance came late and came with a map. The best harbours were marked as blanks labelled 'to be granted', and the Veshari farming them were not marked at all. In four summers the governor's regiments took a long stretch of coast from Vesh, and in the fifth they discovered that the sugar would not plant itself. The answer was to seize labour from the Veshari, then to buy it from across the ocean. Roughly one person in four here is Armancel. The law is written by people who know that number and never say it.",
+      "story": "Armance came late and came with a map. The best harbours were marked as blanks labelled 'to be granted', and the Manaveshi farming them were not marked at all. In four summers the governor's regiments took a long stretch of coast from Vesh, and in the fifth they discovered that the sugar would not plant itself. The answer was to seize labour from the Manaveshi, then to buy it from across the ocean. Roughly one person in four here is Armancel. The law is written by people who know that number and never say it.",
       "timeline": [
         {
           "year": 1618,
@@ -310,47 +314,6 @@
         "nahuri": "They steal horses that we stole first."
       }
     },
-    "tolume": {
-      "called": "the Five Councils",
-      "government": "Five cities, five councils and one treaty, which each city has carved in stone with small differences. A shared council meets in Tolum to argue about them.",
-      "story": "There were once nineteen Tolume cities, and the five that remain all have a theory about the other fourteen. Drought is mentioned, and war, and pride, usually another city's. What survived was a habit of balance: whenever one city grows too strong, the other four discover a common heritage. They have applied the same method to foreigners. Merrow holds a trading right in Itzamel that Verhaven believes it bought in Tolum, and both hold a document promising that Armance will get neither. All three documents are genuine.",
-      "timeline": [
-        {
-          "year": 410,
-          "text": "The oldest dated stone in Tolum records a ball game, its score and a complaint about the score."
-        },
-        {
-          "year": 1080,
-          "text": "The dry century begins. Over four generations, fourteen cities are left to the forest."
-        },
-        {
-          "year": 1260,
-          "text": "The League of Five is sworn at Tolum. The oath forbids any city to call itself first. All five use a different word for it."
-        },
-        {
-          "year": 1498,
-          "text": "A Castaran captain demands gold from Itzamel. He is shown the drains instead, at length, and leaves."
-        },
-        {
-          "year": 1583,
-          "text": "Fever crosses the northern shore. Xochitar loses half its people and has never refilled its terraces."
-        },
-        {
-          "year": 1615,
-          "text": "Verhaven and Merrow both win exclusive trading rights. The celebrations are held on the same day in different cities."
-        },
-        {
-          "year": 1638,
-          "text": "A dispute over a ball court closes the road between Tolum and Quetzin for two years. Foreign merchants pay to reopen it."
-        }
-      ],
-      "neighbours": {
-        "verhaven": "They think that they are the clever ones. We encourage it.",
-        "merrow": "They read contracts carefully. This is new, and tiring.",
-        "ikarra": "They sent word of every ship before the ship arrived.",
-        "vesh": "A kingdom is what happens to people who have only one city."
-      }
-    },
     "ikarra": {
       "called": "the Seven Fires",
       "government": "Clan mothers name the chiefs of seven nations, and the chiefs sit together at the great fire. A decision needs every nation's consent. This is slow, and has never been reversed.",
@@ -389,7 +352,7 @@
         "merrow": "They keep the belt in a glass case. It was meant to be read.",
         "karsholm": "They pay what they owe and stay where they are.",
         "concord": "They talk before deciding. Someone must have raised them well.",
-        "tolume": "They sell the same field to three buyers. We admire it from a distance.",
+        "tolum": "They sell the same field to three buyers. We admire it from a distance.",
         "weirs": "They have learned to answer with one voice. We are still discussing ours."
       }
     },
@@ -474,7 +437,7 @@
       "neighbours": {
         "vesh": "Elder brothers remember lending. Younger brothers remember being borrowed from.",
         "verhaven": "They dream of a ditch. We wish them sweet dreams.",
-        "tolume": "Fair customers. They count twice, and so do we.",
+        "tolum": "Fair customers. They count twice, and so do we.",
         "nahuri": "They come once a year, buy everything, and pay in horses.",
         "golker": "Our cousins by marriage. They keep honest accounts."
       }
@@ -942,7 +905,7 @@
         "nine_harbours": "Our ancestors came from their shore. We would like to trade with it again.",
         "moorings": "They helped our founders and asked for nothing.",
         "sahvar": "Our grandmothers' people. We still marry across the border.",
-        "tolume": "A great many people, and good customers for salt."
+        "tolum": "A great many people, and good customers for salt."
       }
     },
     "sembol": {
@@ -1375,6 +1338,311 @@
       ],
       "neighbours": {
         "nahuri": "The people outside the walls. Their cousins inside belong to the estates."
+      }
+    },
+    "tolum": {
+      "called": "the first city",
+      "government": "A council of lineages, priests and guild wardens, elected by those who own land or a workshop.",
+      "story": "There were once nineteen Tolumen cities, and the five that remain all have a theory about the other fourteen. Drought is mentioned, and war, and pride, usually another city's. Tolum is the largest of the five. It keeps the stone on which their treaty is carved and the ball court where most of their disputes begin. The cities defend each other and agree on little else.",
+      "timeline": [
+        {
+          "year": 410,
+          "text": "The oldest dated stone in Tolum records a ball game, its score and a complaint about the score."
+        },
+        {
+          "year": 1080,
+          "text": "The dry century begins. Over four generations, fourteen cities are left to the forest."
+        },
+        {
+          "year": 1260,
+          "text": "The League of Five is sworn at Tolum. The oath forbids any city to call itself first. All five use a different word for it."
+        },
+        {
+          "year": 1615,
+          "text": "Verhaven and Merrow both win exclusive trading rights. The celebrations are held on the same day in different cities."
+        },
+        {
+          "year": 1638,
+          "text": "A dispute over a ball court closes the road between Tolum and Quetzin for two years. Foreign merchants pay to reopen it."
+        }
+      ],
+      "neighbours": {
+        "verhaven": "They think that they are the clever ones. We encourage it.",
+        "merrow": "They read contracts carefully. This is new, and tiring.",
+        "quetzin": "The ball was out.",
+        "ikarra": "They sent word of every ship before the ship arrived.",
+        "vesh": "A kingdom is what happens to people who have only one city."
+      }
+    },
+    "quetzin": {
+      "called": "the wool city",
+      "government": "Every household sends a voice to the council, which meets in the open so that nobody can claim not to have heard.",
+      "story": "Quetzin lies on open grass and lives from its flocks. It has the smallest walls of the five cities and the longest memory. After the quarrel of 1638 it built its own ball court, one step wider than the one in Tolum.",
+      "timeline": [
+        {
+          "year": 1260,
+          "text": "The League of Five is sworn at Tolum. The oath forbids any city to call itself first. All five use a different word for it."
+        },
+        {
+          "year": 1562,
+          "text": "Quetzin buys its first sheep from a wrecked Castaran ship. They do better than the crew."
+        },
+        {
+          "year": 1638,
+          "text": "A dispute over a ball court closes the road to Tolum for two years."
+        }
+      ],
+      "neighbours": {
+        "tolum": "The ball was in.",
+        "matlapan": "They sell us the shears and buy the wool.",
+        "verhaven": "They asked to buy the whole flock. We asked what they would do next year."
+      }
+    },
+    "matlapan": {
+      "called": "the copper city",
+      "government": "A council of mine owners, smiths and landholders. The city itself owns the copper under the ground.",
+      "story": "Matlapan stands furthest inland, among pines, on the only copper the five cities have. Its smiths supplied the others with axes, bells and drain covers for centuries. Iron from the ships has cost it much of that trade, and it is looking for something else to be good at.",
+      "timeline": [
+        {
+          "year": 1260,
+          "text": "The League of Five is sworn at Tolum. The oath forbids any city to call itself first. All five use a different word for it."
+        },
+        {
+          "year": 1410,
+          "text": "The bells of all five cities are cast here in one winter."
+        },
+        {
+          "year": 1615,
+          "text": "Foreign merchants arrive with iron axes. The smiths buy one, take it apart and say nothing for a week."
+        }
+      ],
+      "neighbours": {
+        "tolum": "They keep the stone. We made the chisel.",
+        "merrow": "Good iron. We would like to know how.",
+        "ikarra": "Fair neighbours, and they pay in furs."
+      }
+    },
+    "xochitar": {
+      "called": "the dry city",
+      "government": "What is left of the council meets in one corner of a hall built for four hundred.",
+      "story": "Xochitar was the second city of the League until fever crossed the northern shore in 1583 and took half its people. It never refilled its terraces. It has fiber, saltpetre and room for anyone who will come, and it depends on the other four to keep the promise of 1260.",
+      "timeline": [
+        {
+          "year": 1260,
+          "text": "The League of Five is sworn at Tolum. The oath forbids any city to call itself first. All five use a different word for it."
+        },
+        {
+          "year": 1583,
+          "text": "Fever crosses the northern shore. Xochitar loses half its people."
+        },
+        {
+          "year": 1621,
+          "text": "The other cities offer to buy the empty terraces. The council votes to keep them for the grandchildren."
+        }
+      ],
+      "neighbours": {
+        "tolum": "They would come if we were attacked. We think of it often.",
+        "itzamel": "They send grain in bad years and mention it in good ones."
+      }
+    },
+    "itzamel": {
+      "called": "the harbour city",
+      "government": "A council of landholders and harbour merchants. Foreigners may speak in it, for a fee.",
+      "story": "Itzamel grows more grain than it eats and has the easiest harbour for foreign ships. Merrow holds a trading right here that Verhaven believes it bought in Tolum, and both hold a document promising that Armance will get neither. All three documents are genuine.",
+      "timeline": [
+        {
+          "year": 1260,
+          "text": "The League of Five is sworn at Tolum. The oath forbids any city to call itself first. All five use a different word for it."
+        },
+        {
+          "year": 1498,
+          "text": "A Castaran captain demands gold from Itzamel. He is shown the drains instead, at length, and leaves."
+        },
+        {
+          "year": 1615,
+          "text": "Merrow wins an exclusive trading right. So, on the same day, does Verhaven, in Tolum."
+        }
+      ],
+      "neighbours": {
+        "merrow": "Regular customers. They count the sacks.",
+        "verhaven": "They have a paper from Tolum. We are sure it is a fine paper.",
+        "new_armance": "They were promised nothing, in writing.",
+        "xochitar": "We send grain. It is what cousins are for."
+      }
+    },
+    "arrazkoa": {
+      "called": "the Brotherhood",
+      "government": "The shipowners and crews of each harbour form a brotherhood, and the three brotherhoods meet once a year after the whales have gone.",
+      "story": "Arrazti whalers have boiled oil on this shore every summer since about 1560. For a long time they went home in autumn. In 1631 a crew was frozen in, survived on rye and cod, and sent for its families. The settlement takes no orders from Castara or Armance, whose border runs through the old country, and wants above all to be left to its work.",
+      "timeline": [
+        {
+          "year": 1560,
+          "text": "The first Arrazti ships boil whale oil on the northern cape."
+        },
+        {
+          "year": 1631,
+          "text": "A crew is frozen in at the inlet and spends the winter."
+        },
+        {
+          "year": 1633,
+          "text": "Eleven families arrive with seed rye, two bells and a priest."
+        },
+        {
+          "year": 1644,
+          "text": "Karsholm asks the Brotherhood to pay for the right to fish. It replies that the whales have not been consulted."
+        }
+      ],
+      "neighbours": {
+        "karsholm": "They own the sound and would like to own the sea.",
+        "merrow": "They buy oil for their lamps and whale by themselves. We do not mind company far away.",
+        "haute_armance": "They speak to us in Armancel. We answer in Arrazti."
+      }
+    },
+    "haute_armance": {
+      "called": "the Post",
+      "government": "A lieutenant of the crown commands. A council of officers and fur buyers advises him, and an Ullemat speaker sits with it on matters of land.",
+      "story": "The crown of Armance founded the post in 1624 to buy furs before Karsholm could. The Ullemat of the headland let the ships in because their own harbour hall needed a new roof, and because two buyers pay better than one. About half the people are Ullemat still. The governor of New Armance considers the post his. The post reports to the crown directly and copies him in late.",
+      "timeline": [
+        {
+          "year": 1624,
+          "text": "Two crown ships anchor at Vumterol and trade a ship's sail for the winter's furs."
+        },
+        {
+          "year": 1629,
+          "text": "The first church is built against the wall of the Ullemat hall, to share the heat."
+        },
+        {
+          "year": 1641,
+          "text": "Fur prices double when Karsholm sends buyers inland. The hunters of both sides enjoy a good year."
+        }
+      ],
+      "neighbours": {
+        "karsholm": "They pay too much for furs, on purpose.",
+        "new_armance": "Sugar, silk and advice.",
+        "ikarra": "The best furs come from them, and the hardest bargains.",
+        "arrazkoa": "Hard workers. They claim not to understand us."
+      }
+    },
+    "carrowmoy": {
+      "called": "the Settlement",
+      "government": "Every household has a voice in the harbour assembly, which chooses a steward for one year at a time.",
+      "story": "When Estmere conquered their island for the third time, in 1641, several hundred Brannoch families left rather than swear the oath. Ombarel villagers at Gandombila let them winter beside the root pier. They stayed, found silver in the hills behind it, and have been careful since about whom they tell. New Armance lies next door and has noticed.",
+      "timeline": [
+        {
+          "year": 1641,
+          "text": "Estmere's army takes the last Brannoch towns. Nine ships leave from the western harbours."
+        },
+        {
+          "year": 1642,
+          "text": "The ships land at Gandombila. The Ombarel lend them a hill."
+        },
+        {
+          "year": 1646,
+          "text": "Two shepherds find silver at Lurm."
+        },
+        {
+          "year": 1648,
+          "text": "The assembly votes to share the silver road with the Ombarel villages that it crosses."
+        }
+      ],
+      "neighbours": {
+        "merrow": "Tamrin, all of them. Some are decent to deal with.",
+        "new_armance": "They send a priest and a surveyor. We keep the priest.",
+        "concord": "They ran from the same king."
+      }
+    },
+    "kingsholt": {
+      "called": "the Company",
+      "government": "The court of planters sits twice a year and elects a governor from among those with the most land.",
+      "story": "A company of Estmere landowners and merchants bought ten ships in 1636 and sent them the long way round to a coast that nobody lived on. The people of the rift pass through with their herds after the rains and do not stay. The planters grow cotton and tobacco. The nearest settlement of their own kind is an ocean away, so a missed ship means a year without nails.",
+      "timeline": [
+        {
+          "year": 1636,
+          "text": "The company buys its charter and sells shares in land that it has not seen."
+        },
+        {
+          "year": 1638,
+          "text": "The first fleet lands on the tidewater flats during a storm."
+        },
+        {
+          "year": 1639,
+          "text": "Planters clear old furrows left by herders and find that cotton already grows there."
+        },
+        {
+          "year": 1647,
+          "text": "The first full cargo of tobacco reaches Estmere. The shareholders are paid for the first time."
+        }
+      ],
+      "neighbours": {
+        "merrow": "The same king, a different ocean.",
+        "seora": "They would sell to us if we filled in the form.",
+        "nine_harbours": "Good pilots."
+      }
+    },
+    "vashkor": {
+      "called": "the northern towers",
+      "government": "The heads of the tower families meet when there is a feud to price or a road to close.",
+      "story": "Vashkor is a league of Tushevan clans in the hills above Seora's wall. Nine families keep the tariff of 1204, which sets a price for every injury and so keeps most feuds short. The clans united in 1597, after a Seorin army came up the valley to count them.",
+      "timeline": [
+        {
+          "year": 1204,
+          "text": "Nine families agree on the feud tariff."
+        },
+        {
+          "year": 1597,
+          "text": "A Seorin army enters the valley to take a census. It leaves without the figures."
+        },
+        {
+          "year": 1640,
+          "text": "Vashkor and Skorvi quarrel over a pass and stop marrying each other's daughters."
+        }
+      ],
+      "neighbours": {
+        "seora": "They built a wall. We thank them for the stone.",
+        "skorvi": "Thieves, and cousins.",
+        "zegwa": "They count the crosses on our towers and call it a claim."
+      }
+    },
+    "skorvi": {
+      "called": "the shore towers",
+      "government": "The clans of the inlet and the plateau meet at Skorvi when the herring are in, because everyone is there anyway.",
+      "story": "The Tushevan of Skorvi live from herring, sheep and timber on the hills north of Zegwa. Zegwa claims their land because some of its towers carry crosses. In answer the clans sent a list of prices. They stand together against Zegwa and against Vashkor, in that order.",
+      "timeline": [
+        {
+          "year": 1588,
+          "text": "Zegwa claims the Tushevan hills. The clans send a list of prices."
+        },
+        {
+          "year": 1640,
+          "text": "A quarrel over a pass ends the old friendship with Vashkor."
+        }
+      ],
+      "neighbours": {
+        "zegwa": "The price has gone up.",
+        "vashkor": "They think nine towers make a kingdom.",
+        "nine_harbours": "They buy our herring and sell it back dried."
+      }
+    },
+    "kahuira": {
+      "called": "the round towns",
+      "government": "Each town has a chief who sweeps the plaza first. The chiefs meet at Murawai four times a year.",
+      "story": "The Kuhiran towns stand in the forest beside Samber, joined by straight roads as wide as a river. They once shared a court with many more towns to the west, and those stopped sending judges about 1560. Fourteen towns still hold to one law. They sell sugar, indigo and timber to Samber and keep its merchants on the coast.",
+      "timeline": [
+        {
+          "year": 1560,
+          "text": "The western towns stop sending judges to the common court."
+        },
+        {
+          "year": 1612,
+          "text": "Fourteen towns renew the law of roads at Murawai."
+        },
+        {
+          "year": 1645,
+          "text": "A merchant from Samber offers to pave the great road and collect a toll. The chiefs sweep him out."
+        }
+      ],
+      "neighbours": {
+        "samber": "Two councils and one price list. We have learned to ask both."
       }
     }
   }

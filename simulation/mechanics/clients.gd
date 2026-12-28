@@ -290,7 +290,7 @@ static func preview(state: GameState, country: String, plan: Dictionary) -> Dict
 		if ours:
 			our_people += province.population()
 			governed += province.population() * GovernmentMechanic.officials_reach(state, province)
-			result.income[0] += province.taxable * province.control - FortMechanic.level(state, province).get("upkeep", 0.0)
+			result.income[0] += province.taxable * province.control * FactorMechanic.passes_on(state, province) - FortMechanic.level(state, province).get("upkeep", 0.0)
 		taxes += province.taxable * control
 		if type.has("trade_tribute") and state.markets.has(province.market):
 			trade += province.people_in("merchants") * TradeMechanic.each_earns(state.market_at(province), province.owner)
@@ -402,6 +402,27 @@ static func found(state: GameState, country: String, plan: Dictionary, overlord 
 		state.countries[overlord].name, roundi(people_in(land)), state.provinces[client.capital].name]
 	NationMechanic.announce(state, client, text, country if forced and not ours.is_empty() else "")
 	return client.id
+
+
+static func found_before_the_game(state: GameState, entry: Dictionary) -> void:
+	## A client that stands when the game begins, from "clients" in data/countries.json: {by, type, provinces, years, name}.
+	## It costs nothing and is no news. years: how long ago it was made.
+	var owner: Country = state.countries[entry.by]
+	var money := owner.treasury
+	var budget := owner.budget.duplicate(true)
+	var told := {}
+	for id: String in state.countries:
+		told[id] = state.countries[id].events.size()
+	var notices := state.notices.size()
+	var id := found(state, entry.by, {"provinces": entry.provinces, "type": entry.type, "origin": "unit", "name": entry.get("name", "")})
+	owner.treasury = money - state.countries[id].treasury
+	owner.budget = budget
+	for one: String in state.countries:
+		state.countries[one].events.resize(told.get(one, 0))
+	state.notices.resize(notices)
+	var since: int = PoliticsMechanic.months(state) - int(entry.get("years", 0)) * 12
+	state.countries[id].founding.month = since
+	SubjectMechanic.bond(state, id).since = since
 
 
 static func settle_in(state: GameState, country: Country) -> void:

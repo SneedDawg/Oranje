@@ -222,6 +222,12 @@
   "rashasari": {"owners": {"merchants": 0.05, "farmers": 0.95}, "tolerates": {"gentry": 0.3, "merchants": 0.3, "state": 0.25}},
   "sanara": {"owners": {"gentry": 0.25, "clerisy": 0.15, "merchants": 0.02, "farmers": 0.28, "state": 0.3}, "tolerates": {"clerisy": 0.25, "gentry": 0.5, "merchants": 0.2, "state": 0.5}},
   "espera": {"owners": {"gentry": 0.75, "clerisy": 0.08, "merchants": 0.02, "farmers": 0.1, "state": 0.05}, "tolerates": {"clerisy": 0.15, "gentry": 0.8, "merchants": 0.2, "state": 0.25}},
+  "arrazkoa": {"owners": {"merchants": 0.05, "farmers": 0.95}, "tolerates": {"gentry": 0.3, "merchants": 0.3, "state": 0.25}},
+  "carrowmoy": {"owners": {"clerisy": 0.02, "merchants": 0.05, "farmers": 0.93}, "tolerates": {"clerisy": 0.1, "gentry": 0.25, "merchants": 0.3, "state": 0.25}},
+  "kingsholt": {"owners": {"gentry": 0.45, "merchants": 0.25, "farmers": 0.25, "state": 0.05}, "tolerates": {"clerisy": 0.1, "gentry": 0.6, "merchants": 0.5, "state": 0.25}},
+  "vashkor": {"owners": {"farmers": 1.0}, "tolerates": {"gentry": 0.3, "merchants": 0.2, "state": 0.2}},
+  "skorvi": {"owners": {"farmers": 1.0}, "tolerates": {"gentry": 0.3, "merchants": 0.2, "state": 0.2}},
+  "kahuira": {"owners": {"farmers": 1.0}, "tolerates": {"gentry": 0.3, "merchants": 0.2, "state": 0.2}},
   "vesh": {
    "owners": {
     "gentry": 0.57,

@@ -14,7 +14,7 @@ static func is_neglected(state: GameState, province: Province) -> bool:
 
 static func note_neglect(state: GameState, province: Province) -> void:
 	## Every month. Good years count against bad ones.
-	province.neglected = maxi(0, province.neglected + (1 if province.control < state.nation_rules.breakaway.neglect_below else -1))
+	province.neglected = maxf(0.0, province.neglected + (state.public_works.factor.neglect if province.factor != "" else 1.0 if province.control < state.nation_rules.breakaway.neglect_below else -1.0))
 
 
 static func accepts(state: GameState, to: String, country: String, land: Array) -> bool:

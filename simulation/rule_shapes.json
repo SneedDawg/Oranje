@@ -1353,6 +1353,18 @@
 			"monthly_change": "number",
 			"to_raise_soldiers": "number"
 		},
+		"factor": {
+			"fee": "number",
+			"upkeep": "number",
+			"control": "number",
+			"keeps": "number",
+			"militancy": "number",
+			"classes": "list",
+			"neglect": "number",
+			"rulers_below": "number",
+			"rulers_back": "number",
+			"rulers_fees": "number"
+		},
 		"governor": {
 			"name": "any_text",
 			"fee": "number",
@@ -1952,8 +1964,10 @@
 			"per_100_merchants": "number",
 			"most_from_people": "number",
 			"halves_over": "number",
-			"contest": "number",
+			"enemy": "number",
 			"slowest": "number",
+			"fastest": "number",
+			"listed_from": "number",
 			"monthly_change": "number"
 		},
 		"travel": {

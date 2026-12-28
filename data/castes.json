@@ -3,8 +3,8 @@
   "names": {
     "tamrin+veshari": {"tamrin": "Shorekin", "middle": "Saltborn", "veshari": "Reedkin"},
     "ostren+veshari": {"ostren": "Fellkin", "middle": "Emberborn", "veshari": "Tidekin"},
-    "armancel+veshari": {"armancel": "Courtkin", "middle": "Caneborn", "veshari": "Fieldkin"},
-    "haverin+veshari": {"haverin": "Quaykin", "middle": "Dockborn", "veshari": "Palmkin"},
+    "armancel+manaveshi": {"armancel": "Courtkin", "middle": "Caneborn", "manaveshi": "Fieldkin"},
+    "haverin+manaveshi": {"haverin": "Quaykin", "middle": "Dockborn", "manaveshi": "Palmkin"},
     "castaran+nahuri": {"castaran": "Bellkin", "middle": "Gateborn", "nahuri": "Grasskin"}
   }
 }

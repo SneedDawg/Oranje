@@ -27,6 +27,7 @@ var _control := Style.wrapped("", Style.TEXT)
 var _road := Style.wrapped("", Style.TEXT)
 var _work := Style.wrapped("", Style.ACCENT)
 var _works_buttons := HFlowContainer.new()
+var _holding := GridContainer.new()   ## The ways to hold land across the sea, side by side.
 var _roads := GridContainer.new()   ## One row for each neighbour a road leads to, or could.
 var _harbour := Style.wrapped("", Style.TEXT)
 var _improve: Button   ## The next level of harbour works.
@@ -118,7 +119,9 @@ func _init() -> void:
 	_pages.Health.add_child(_health)
 	_pages.Roads.add_child(_realm)
 	_realm.add_child(Style.heading("Control, roads and defences"))
-	for row: Control in [_control, _road, _roads, _harbour, _defences, _work, _works_buttons]:
+	_holding.columns = 4
+	Style.ledger(_holding)
+	for row: Control in [_control, _holding, _road, _roads, _harbour, _defences, _work, _works_buttons]:
 		_realm.add_child(row)
 	_roads.columns = 3
 	Style.ledger(_roads, false, 9)
@@ -496,6 +499,9 @@ func _show_realm(province: Province, mine: bool) -> void:
 			_control.text += ". No way there from the capital through your own land or by sea."
 	if province.has_seat and GovernorMechanic.household(province) == null:
 		_control.text += " The governor's seat stands empty until gentry can be spared."
+	if province.factor != "":
+		_control.text += " A factor in %s holds this area." % state.provinces[province.factor].name
+	_show_holding(province, mine)
 	_road.text = "Ground: %s." % province.ground.replace("_", " ")
 	_show_roads(province, mine)
 
@@ -523,6 +529,44 @@ func _show_realm(province: Province, mine: bool) -> void:
 		_found.disabled = problem != ""
 		_found.tooltip_text = problem if problem != "" else "%s coins now, %s, and %s months of labour.\nOne gentry pop leaves its estates to govern, for %d coins a month. Control here becomes %d%% and spreads from here." % [
 			Style.number(governor.fee), _goods_text(seat.goods), Style.number(seat.labour), governor.salary, roundi(governor.control * 100.0)]
+
+
+func _show_holding(province: Province, mine: bool) -> void:
+	## Direct rule, a factor or a client, for the player's land across the sea.
+	var country: Country = state.countries[province.owner]
+	_holding.visible = mine and FactorMechanic.is_distant(state, country, province)
+	if not _holding.visible:
+		return
+	Style.clear(_holding)
+	for title: String in ["Ways to hold %s" % state.areas[province.area].name, "Control", "Coins a month", ""]:
+		_holding.add_child(Style.label(title))
+	var ways := FactorMechanic.compare(state, country, province)
+	var rules: Dictionary = state.public_works.factor
+	var factored := province.factor != ""
+	_holding_row("Direct rule", ways.direct, not factored, "End the post", func() -> String: return Commands.close_factor(state, state.player, province_id), "",
+		"You pay the officials and keep all the tax. You can raise soldiers. Control follows your presence at sea.")
+	_holding_row("Factor's post", ways.factor, factored, "Open (%d coins)" % int(rules.fee), func() -> String: return Commands.open_factor(state, state.player, province_id),
+		"" if factored else FactorMechanic.problem(state, country, province),
+		"Control is %d%%, whatever the distance. The factor pays his own officials and keeps %d%% of the tax. No soldiers can be raised there. Militancy of farmers, labourers and artisans +%s. After %d years they want to govern themselves." % [roundi(rules.control * 100.0),
+			roundi(rules.keeps * 100.0), String.num(rules.militancy), roundi(state.nation_rules.breakaway.neglect_years / rules.neglect)])
+	if not ways.client.is_empty():
+		_holding_row("Client: %s" % String(state.client_rules.types[ways.client.type].name).to_lower(), ways.client, false, "", Callable(), "",
+			"%s\nMake one under Client states in the Nations tab." % state.client_rules.types[ways.client.type].effect)
+
+
+func _holding_row(title: String, way: Dictionary, current: bool, action: String, what: Callable, problem: String, about: String) -> void:
+	for text: String in [title, "%d%%" % roundi(way.control * 100.0), Style.signed(way.coins)]:
+		var cell := Style.label(text, Style.ACCENT if current else Style.TEXT)
+		cell.tooltip_text = about
+		cell.mouse_filter = Control.MOUSE_FILTER_PASS
+		_holding.add_child(cell)
+	if current or action == "":
+		_holding.add_child(Style.label("Now" if current else "See Nations", Style.ACCENT if current else Style.QUIET))
+		return
+	var button := Style.small(Style.button(action, func() -> void: order.emit(what)))
+	button.disabled = problem != ""
+	button.tooltip_text = problem if problem != "" else about
+	_holding.add_child(button)
 
 
 func _show_harbour(province: Province) -> void:
