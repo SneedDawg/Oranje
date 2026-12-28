@@ -11,7 +11,7 @@ import province_numbers as pn
 GAME, WORK = sys.argv[1:]
 KM = 4.6          # Kilometres in one map unit.
 STEP = 2          # The small rivers are worked out on a grid of this many map units.
-SOURCE = 260.0    # Land in square map units that feeds a river where it begins. Dry land counts for less.
+SOURCE = 560.0    # Land in square map units that feeds a river where it begins. Dry land counts for less.
 DRY_MIDDLE = 9.0  # Map units around the middle of a province that no lake covers.
 # Words that are left out where a lake takes the name of a province.
 GROUNDS = {'Bay', 'Ridge', 'Cape', 'Woods', 'River', 'Plain', 'Crag', 'Glade', 'Strait', 'Rock', 'Isthmus', 'Pass', 'Steppe', 'Inlet', 'Moor', 'Falls', 'Pan', 'Cove', 'Bluff', 'Bight', 'Flats', 'Cay', 'Isle'}
@@ -22,20 +22,20 @@ NAMED = 110       # Lakes of at least this many square map units have a name and
 REACH = 22
 LAKES = [
     # Basins dug by old ice in the northwestern forests.
-    (880, 470, 17, 10, .5, ''), (800, 590, 19, 9, .9, ''), (905, 620, 13, 8, 2.2, ''), (745, 640, 12, 6, .3, ''), (985, 560, 12, 8, 1.4, ''),
+    (880, 470, 17, 10, .5, ''), (800, 590, 19, 9, .9, ''), (985, 560, 12, 8, 1.4, ''),
     # Long narrow lakes on the slopes east of the great range, all dug the same way.
-    (1690, 880, 19, 5, 1.9, ''), (1735, 905, 16, 4.5, 1.8, ''), (1720, 985, 14, 5, 2.0, ''), (1610, 560, 13, 6, .8, ''), (1450, 760, 15, 7, 1.2, ''),
+    (1690, 880, 19, 5, 1.9, ''), (1735, 905, 16, 4.5, 1.8, ''), (1610, 560, 13, 6, .8, ''), (1450, 760, 15, 7, 1.2, ''),
     # The far north.
-    (1830, 390, 15, 9, .4, ''), (1965, 440, 13, 8, 1.1, ''), (2050, 580, 14, 6, 2.4, ''), (1760, 420, 11, 6, .2, ''),
+    (1830, 390, 15, 9, .4, ''), (1965, 440, 13, 8, 1.1, ''), (2050, 580, 14, 6, 2.4, ''),
     # High basins between the mountains.
     (1590, 810, 14, 8, .9, ''), (2745, 1190, 16, 7, 2.2, ''), (930, 1445, 11, 6, 1.0, ''),
     # Cracks in the crust of the eastern and the southern land, filled with deep water.
-    (2660, 1130, 27, 6, 2.25, ''), (2610, 1000, 15, 9, 2.4, ''), (2540, 1050, 13, 8, .6, ''),
-    (1740, 1780, 28, 6, 2.5, ''), (1610, 1900, 20, 6, 2.6, ''), (1330, 1960, 14, 9, .3, ''), (1880, 1800, 18, 10, 2.7, ''),
+    (2660, 1130, 27, 6, 2.25, ''), (2610, 1000, 15, 9, 2.4, ''),
+    (1740, 1780, 28, 6, 2.5, ''), (1610, 1900, 20, 6, 2.6, ''), (1880, 1800, 18, 10, 2.7, ''),
     # Shallow lakes of the low plains.
-    (1080, 960, 14, 8, 2.8, ''), (900, 960, 12, 7, .5, ''), (1240, 1290, 13, 8, .4, ''), (820, 1280, 12, 7, 1.3, ''), (1650, 1350, 12, 6, 1.5, ''),
+    (1080, 960, 14, 8, 2.8, ''), (1240, 1290, 13, 8, .4, ''), (820, 1280, 12, 7, 1.3, ''),
     # Dry basins.
-    (1190, 815, 15, 9, .3, 'salt'), (1325, 830, 13, 8, 1.2, 'salt'), (1275, 1370, 15, 8, .1, 'salt'), (2480, 1250, 19, 11, 1.9, 'salt'), (2420, 1330, 12, 7, .8, 'salt'), (1430, 1465, 11, 7, 2.6, 'salt'), (890, 1990, 14, 9, 1.1, 'salt'),
+    (1325, 830, 13, 8, 1.2, 'salt'), (1275, 1370, 15, 8, .1, 'salt'), (2480, 1250, 19, 11, 1.9, 'salt'), (1430, 1465, 11, 7, 2.6, 'salt'), (890, 1990, 14, 9, 1.1, 'salt'),
 ]
 
 stage = np.load(WORK + '/stage.npz')
@@ -108,7 +108,7 @@ r, ponds = np.random.default_rng(504), 0
 north = land & (Y < np.argmin(np.abs(lat - 49))) & np.isin(veg, (3, 4, 6, 8)) & (high < .3) & (from_middle > 14) & (from_sea > 14)
 ys, xs = np.nonzero(north)
 for i in r.permutation(len(ys))[:900]:
-    if ponds < 85 and not apart[ys[i], xs[i]]:
+    if ponds < 40 and not apart[ys[i], xs[i]]:
         size = r.uniform(2.6, 5.6)
         box, wet = lake_at(xs[i], ys[i], size * r.uniform(1.1, 1.8), size * .8, .9 + r.normal(0, .35), 7)
         if wet.sum() >= 14:
