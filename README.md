@@ -1,4 +1,4 @@
-# Project Hughes prototype
+# Mather Colony prototype
 
 A strategy game set in the 1650s. You rule the Commonwealth of Merrow: 26 provinces, nine cultures and 22,700 people. Twenty-one other nations share the map and run themselves. Another 143,000 people live in 540 provinces that have no state.
 
@@ -51,7 +51,7 @@ Godot makes a hidden `.godot` folder when you first open the project. It is not 
 - **The state granary and the food subsidy** are in the State tab, and taxes are in the Estates tab. Click a culture born during the game in the State tab to rename it.
 - **Notices:** risings, the end of slavery and new peoples stop the game and show a card over the map. Petitions show a card without stopping it. A new nation, however it forms, opens a window with its capital, land, people and overlord. Tick **Log only** in the corner of a notice to send that kind of news to the news list from then on. **Message settings**, above the news list, changes this for each kind of news, and **Important news only** hides the routine lines. Click a line of news to go to the place or people it is about.
 - **Music:** the note at the top right opens the player, with volume, track list and credits. It remembers the volume and the last track.
-- **Map modes** are under the map: nations, terrain, land worth, fields, landowners, culture, living standard, population and control. Stars are capitals and squares are governors. Colonizers are painted solid, native states are striped, and land without a state is bare.
+- **Map modes** are under the map. The row shows the pinned ones and the one in use. The + button opens the full list by category, where a star pins or unpins a map. Pins are kept for all games. Point at a map's name to see what its colours mean. **Available workforce** shows how many free people in each province could take up new work. Stars are capitals and squares are governors. Colonizers are painted solid, native states are striped, and land without a state is bare.
 - **Nations** tab: any country's people, laws, treasury and recent news. Clicking a province chooses its country.
 - Hover over a job's name to see what it makes and uses.
 
@@ -61,13 +61,39 @@ Godot makes a hidden `.godot` folder when you first open the project. It is not 
 
 - **Encyclopedia:** the last tab describes every people, class and nation. Under **Where they live**, **+** divides a place by class, and the buttons above show one class only. **Classes**, at the top, shows where a class lives whatever its people. **Nations** tells how each came to be before 1650. Their histories fill in as you play. **About this people**, beside a chosen pop, opens its entry.
 
+### Start screen and help
+
+- The game opens on a start screen: continue the newest save, start a new game, load, read how to play, see the credits and licences, or quit. **Start screen** and **Quit** in the **Save and load** window save your game first.
+- **Help**, at the top right, or **F1** opens the card on how to play. It also opens by itself in a player's first new game.
+
+### Making the Windows demo
+
+1. Run `godot --headless --path . -s res://tests/stamp_version.gd`, so that the demo knows its version.
+2. In Godot, choose **Project**, **Export**, **Windows demo**, **Export Project**, and turn off **Export With Debug**. The first time, Godot asks to download its export templates. Or run `godot --headless --path . --export-release "Windows demo" MatherColony.exe`.
+
+The preset is in `export_presets.cfg`. It marks the game as a demo, which turns off the F12 panel, and leaves out tests, tools, drafts and docs. Everything goes into one `.exe`. Give all testers the same build, because a newer one may refuse their saves.
+
 ### Save and load
 
 - **Save and load**, at the top right, lists your saves. Type a name to save, or press **Load** beside one. **F5** saves quickly and **F9** goes back to that quick save.
 - The game saves itself after every five minutes of play and when you close its window. It keeps the last three, called Autosave 1 (newest) to 3. Stopping the game from inside Godot does not save.
 - Saves from before land and owners were built cannot be used. After that, you can change the data files and go on with an old save: new prices, rates, laws and texts count at once. A save cannot be used if a province, country, people, class, job, good or unit it needs is gone. Starting pops, treasuries and laws only matter for a new game.
-- Saves are in `%APPDATA%\Godot\app_userdata\Project Hughes\saves`. **Open the folder** takes you there.
+- Saves are in `%APPDATA%\Godot\app_userdata\Mather Colony\saves`. **Open the folder** takes you there.
+- The game was renamed on 2026-12-27, which gave it a new folder. Saves and settings from before are in the folder with the old name, beside this one. To use them, copy them over.
 - For programmers: `simulation/save_game.gd` saves every variable of the classes that hold the world by itself. Only a new class of object has to be added there.
+
+### Dev tools
+
+- **F12** (not in the demo) opens and closes a panel of shortcuts for trying things out. The list at its top chooses the nation they act on. The province is the one you click on the map.
+- **Nation:** coins, debts, militancy, consciousness, literacy, control, finish all building, play as another nation, and **Copy a report**, which puts the nation's figures on the clipboard as text.
+- **Learning:** learn or forget any tech, learn a whole age or everything up to this year, and embrace any institution.
+- **Goods:** fill or empty the market of the chosen province, or reset its prices.
+- **Province:** give it, or its whole area, to any nation, change how many live there, add works, and finish what is being built.
+- **Trouble:** disease, empty barns, a dry year, any kind of revolt, and events.
+- **War:** raise units for nothing, restore an army, start or end wars, and change what one nation thinks of another.
+- **Time:** run ahead up to 25 years at full speed.
+- The list of saves marks games in which a shortcut was used. Running ahead or copying a report does not count.
+- For programmers: what the buttons do is in `simulation/dev_tools.gd`, and the panel is `ui/dev_panel.gd`.
 
 ## Test
 
@@ -89,6 +115,18 @@ godot --headless --path . -s res://tests/check_files.gd
 ```
 
 GitHub runs this check on every pull request.
+
+To run a game by itself and save its figures as CSV files, marked with the version of the game:
+
+```
+godot --headless --path . -s res://tests/trial.gd -- --years=5 --name=usual
+```
+
+One file has a row for each nation each year, the other a row for each good in each market. A trial script of its own does the same with `TestLog` (`simulation/test_log.gd`). In the game, F12 has a **Save** button on its Nation page that writes the same files.
+
+## Version
+
+The version, such as 0.80, stands in the **Save and load** window, in saves and in every CSV file. The second number is how many updates main has had, so it rises by itself with each merge. For a copy without git, run `tests/stamp_version.gd` first and copy `version.json` along.
 
 ## Change the game
 
@@ -125,6 +163,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `estates.json` | The estates: taxes, power, privileges, what they pay for, and their manors and grain mills |
 | `land.json` | Fields, woods, clearing, upkeep, soil and who owns the land, with each province's measured size, trees, marsh, slopes and rain |
 | `rivers.json` | Each river system: its water capacity, the provinces on it and the share of their land beside it |
+| `lakes.json` | The larger lakes: name, size, and the provinces they lie in. Only the map uses it |
 | `water.json` | Great water projects, who pays for them, dry years, and how computer rulers choose |
 | `assembly.json` | Who has seats, how opinions and votes are counted, and what dissolving costs |
 | `claims.json` | How nations claim land without a state: costs, time, and what makes people welcome or refuse them |
@@ -132,7 +171,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `households.json` | What paid work changes, which household each people thinks normal, and when women lead estates |
 | `clerisy.json` | Who pays the Clerisy, how many learned people the state can pay, and what makes them clerical or secular |
 | `spending.json` | The spending sliders: how far they go, what they change, and how computer rulers use them |
-| `mint.json` | What a mint takes and coins, when money grows dear, and where gold can still be found |
+| `mint.json` | What a mint takes and coins, when new coins cause inflation, and where gold can still be found |
 | `debt.json` | What states can borrow, the interest, who lends, and what missed payments bring |
 | `hospital.json` | The light and hospital of Saint Orlane: dues, gifts, wages and physicians |
 | `rulers.json` | How each computer-run country behaves |
@@ -191,7 +230,7 @@ One island nation keeps a lighthouse and a hospital for everyone. The numbers ar
 
 - Each country names a `ruler` from `rulers.json`. It sets how much the ruler saves, how high it taxes, what it likes to build, when it stores grain, and whether it tightens its laws when its first people are outnumbered.
 - How often rulers decide is under `rulers` in `rules.json`.
-- They use the same orders as you. They raise tariffs when taxes are not enough, and some close their borders when their first people are outnumbered. They claim land without a state, and raise soldiers only for that. They do not use embargoes or fight each other yet.
+- They use the same orders as you. They raise tariffs when taxes are not enough, and some close their borders when their first people are outnumbered. They claim land without a state, and raise soldiers only for that. With two years of costs saved they cut taxes as far as 5%. They do not use embargoes or fight each other yet.
 
 ### Neglect and good rule
 
@@ -203,7 +242,7 @@ One island nation keeps a lighthouse and a hospital for everyone. The numbers ar
   - *Soldiers and sailors*, 60% to 140%: fighting strength changes half as much as pay, and units get no replacements on less than 80%. In a war pay climbs back to 100% by itself, unless you switch that off.
   - *Computer rulers* look at theirs once a year, before taxes. With less than a month of costs saved they cut soldiers' pay, then learned people, then officials, until the books balance. Rich ones pay more learned people, and more officials where their control is weak. What each kind usually spends is under `spends` in `rulers.json`.
 - **Living standards** decide how many children are born (`births_change_with_living_standard`). Half of that follows how life compares with what people expect (`births_follow_expectations`), and falling short can cost 0.3 points a year at most, so wealthy nations still grow fastest. They also decide how many ships come from the Old World (`appeal_power` and `appeal_range`). Hunger keeps newcomers away.
-- **Grain** is bulky, so shipping it is dear (`bulk` in `goods.json`). Imports ease a bad harvest but no longer cancel it.
+- **Grain** is bulky, so shipping it is expensive (`bulk` in `goods.json`). Imports ease a bad harvest but no longer cancel it.
 - Computer-run nations also build where people wait for work.
 
 ### Roads, control and governors
@@ -215,7 +254,7 @@ All the numbers are in `public_works.json`.
 - **Roads** run from one province to a neighbouring one, and a province can have roads to several neighbours. Each road has five levels of its own. The fourth is the railway, which needs its tech and burns fuel every month. The fifth, the steel railway, comes with one order for the whole nation: see Steel. You can build between your own provinces, or out into land without a state. For a longer route, build it province by province. Each level needs goods from your market, coins, and months of labour by the labourers and farmers of the province you build from. A longer or rougher way takes more labour. The roads at the start of a game are in `data/roads.json`. The jobless go first. Everyone else gives up to `most_of_a_pop` of their month and makes less of their usual goods. Without goods, work stops. Enslaved people are not called up.
 - **Upkeep** is paid every month for each road, by the country it was built from. After `neglect_months` unpaid, a road loses a level.
 - **Governors** hold a distant province almost as well as a capital, and their control spreads from there. They are limited in three ways: the price, `gentry_for_each` gentry in the country for every governor, and `days_apart` from any other seat. One real gentry pop leaves its estates to govern and lives on a salary. If it dies out, another takes over. An unpaid governor has no hold.
-- Computer-run countries build a road or a seat when the extra tax repays its price within the years set under `rulers` in `rules.json`. A very rich ruler also seats a governor simply to hold a distant province.
+- Computer-run countries build roads and seats, one at a time for each 15,000 people (`public_work_for_people`), when the extra tax repays its price within the years set under `rulers` in `rules.json`. A very rich ruler also seats a governor simply to hold a distant province.
 
 ### Land without a state
 
@@ -239,31 +278,45 @@ All the numbers are in `claims.json`.
 ### Markets
 
 - A market belongs to a place. Thirteen provinces have a **market center** when the game starts (`centers` in `markets.json`), and every other province uses the center that is easiest to reach, even across a border. Prices, stocks and workshop supplies are shared by everyone in that market. The rule is `simulation/mechanics/market_areas.gd`.
-- **Market access** is the share of the price of grain that is left after carrying it to the center. Each day on the way costs `carrying_a_day`, times the `bulk` of the good, and more when the good is dear. Cargoes between two centers cost `between_centers_a_day` instead. Makers earn that much less for what they send, and people pay that much more for what they buy. Grain that is eaten where it grew is not carried.
+- **Market access** is the share of the price of grain that is left after carrying it to the center. Each day on the way costs `carrying_a_day`, times the `bulk` of the good, and more when the good is expensive. Cargoes between two centers cost `between_centers_a_day` instead. Makers earn that much less for what they send, and people pay that much more for what they buy. Grain that is eaten where it grew is not carried.
 - Better roads and harbours shorten the way. Over sea it depends on the presence of the nation that owns the center: without any, ships take three times as long.
 - Each province looks for an easier market once a year and changes if the way is at least 10 days shorter. The trade law can hold it in its own nation's markets, see "Trade laws, buildings and new centers".
 - Whoever holds the province of a center owns it, and collects its dues and tariffs. A nation without a center collects none.
 - An **embargo** shuts provinces out of the other nation's markets from the next month. They go to the best market still open to them. If none gives more than 30% access, the largest town among them opens a local market, which closes once a better one has been open to it for a year. War alone does not stop trade.
 - **Comforts:** once people have everything on the list of their class, they spend `comforts_share` of what is left on comforts, and savings above `savings_months` as well. Each comfort gets a fixed share of that money (`comforts` in `classes.json`), so half the price sells twice as much. People hold back from goods above their base price, and buy none as a comfort at `comforts_stop_at` times that price. The habit grows over the first `comforts_grow_months` of a game. Soldiers and enslaved people buy none. Each people has a **favourite** comfort (`favourite` in `cultures.json`), which counts `favourite_counts` times its usual share. A class that does not usually buy it gives it `favourite_new`. A blended people takes it from one parent. The numbers are under `market` in `rules.json`.
-- **Living standard:** up to 1.0 it is income divided by the cost of the list. Above 1.0 it counts how many comforts the rest can buy, so cheap sugar raises it and dear sugar lowers it.
+- **Living standard:** up to 1.0 it is income divided by the cost of the list. Above 1.0 it counts how many comforts the rest can buy, so cheap sugar raises it and expensive sugar lowers it.
 - **What the player sees** is the same figure on a scale from 1 to 99, for every class alike. A life that just covers a farmer's list is 9, and twice as much adds 10. Someone with money for bread alone stands at about 3. The names, from Destitute to Opulent, and the numbers are under `living_scale` in `rules.json`, and the rule is `simulation/mechanics/living_scale.gd`. The scale changes nothing in the simulation: numbers in the data files, such as `wage_living`, still count the list of a class as 1.0.
 - **Lowest prices:** no good falls below `lowest_price` times its base price. Once the owner of a market center has embraced the factory system, manufactured, artisan and luxury goods there can fall to `lowest_price_made`, except fuel. Before that, craftsmen would earn too little to live on.
 - The army buys in the market where it stands, and the government in the market of the capital.
 - The **Markets** map mode shows the areas, paler where access is poor. The **Market** tab has a page for every market.
+
+### Orders, pay and work
+
+- **Made to order:** works, craftsmen, growers and mines make what sold last month plus enough to refill the shelves, less what farm families made at home. Grain, fish and fuel (`never` under `orders` in `rules.json`), silver and gold are not. Where a good is cheaper than in other markets, or the homeland pays more, its makers stock up for ships. The rule is `simulation/mechanics/orders.gd`.
+- **Paid for sales:** makers earn only on the share of their goods that found a buyer, averaged over some months. The merchants of the market keep `share_of_sales`. People keep their money when a good has run out.
+- **Usual price:** the price of a made good drifts around what it costs to make, from its materials and a fair wage. Raw goods drift around `base_price`. Living standards still compare with the prices of 1650.
+- **Offices buy goods:** 18% of the cost of administration buys furniture, tools and fuel at the market of the capital (`office_goods`). The rest is pay.
+- **Courts:** a computer ruler with more than two years of costs saved spends part of the rest each month on fine clothes, silverware, jewelry and furniture. Courts hold back as prices rise and buy nothing at twice the usual price. The numbers are under `court`, the rule is `simulation/mechanics/court.gd`.
+- **Demand follows price:** at half the usual price people want about 40% more of a good on their list, and at twice the price about 30% less. Bread and salt stay the same (`follows_price` and the settings beside it under `market` in `rules.json`). Living standards still compare income with the whole list.
+- **Cloth is scarce by hand:** wool, fiber and cotton growers, cloth works and tailors make less than people would like, so clothes stay expensive until machines come. The numbers are in `jobs.json`.
+- **Openings:** trades take newcomers only when they have work, and works without orders let people go. The numbers are under `openings`, the rule is `simulation/mechanics/openings.gd`.
+- **Every coin goes to somebody:** what is paid for carrying goes to farmers, labourers and merchants of the province. The cost of building goes to craftsmen and labourers of the nation over about nine months. The cost of administration goes to the classes that hold the offices, by the rank law. The numbers are under `paid_work`, the rule is `simulation/mechanics/paid_work.gd`. Roads and other public works are not in it, because their crews are called up.
+- **Farm animals:** barns keep what people need until the harvest and five months more. Farms feed part of the rest to their animals, which raises the living standard of farmers. The numbers are under `animals` in `food.json`.
+- **What the player sees:** the Market tab shows how busy the makers of each good are, and pointing at a price shows what the good costs to make. The Buildings page shows the same for each works.
 
 ### Food
 
 - **Stores:** every province keeps its own grain, and its people eat from that first. At harvest a province keeps enough to eat until the next one and two months more. What is left over goes to provinces of the same area that grew too little, and then to the market center.
 - **Towns** that grow too little fill their store up to two months from the center. When people run short, they buy from their area first and then from the center.
 - **Hunger** comes when the store is empty and too little can be brought or paid for. Nothing can be brought into a province that is besieged or occupied, or whose goods come through a blockaded coast. Merchants carry grain to a hungry market before anything else.
-- **Dear grain** empties barns: farmers sell their reserve as the price rises, down to nothing at twice the usual price.
+- **Expensive grain** empties barns: farmers sell their reserve as the price rises, down to nothing at twice the usual price.
 - **Fish** takes the place of up to a quarter of people's grain, where it is cheaper and there is enough.
 - **Bad years** often strike a whole area or region at once (`shared` under `harvest` in `rules.json`).
 - **Growth:** each 1% of food that is missing costs 2% of the births and adds 0.24 points to yearly deaths. A store that never held less than four months in the past year adds 0.3 points to births, and one that ran empty takes 0.3 away. The price of food acts through living standards. A province with less than a month in store draws half as many newcomers.
 - **State granaries** (Buildings page of the Province tab): one serves every province of an area that its nation holds. Three levels hold food for 2, 4 and 6 months. Every capital starts with one, half full.
 - **Filling:** a granary buys only while grain costs its usual price or less, only what the market can spare, and at most a twelfth of its room each month. It fills by itself, so there is nothing to order.
 - **Opening:** it sells to people and soldiers of the area whom barns and markets cannot feed, and before the market does once grain costs 150% of usual. The switch in the State tab decides whether those who cannot pay eat for nothing.
-- **State farms** (Buildings page): the state clears open land and hires labourers, at 1,400 coins for each 100 places. Each worker grows 25% less than a farmer. The treasury pays wages for a living standard of 0.9 every month, whatever grain is worth. The harvest fills the state granary of the area first, and only the rest is sold. A farm often loses money. Close it and its land becomes ordinary fields. Computer rulers build them for labourers without work where an area grows less than 80% of its bread or grain is dear. Rules: `simulation/mechanics/state_farms.gd`. Numbers: `state_farms` in `food.json`, `state_farm` in `jobs.json`.
+- **State farms** (Buildings page): the state clears open land and hires labourers, at 1,400 coins for each 100 places. Each worker grows 25% less than a farmer. The treasury pays wages for a living standard of 0.9 every month, whatever grain is worth. The harvest fills the state granary of the area first, and only the rest is sold. A farm often loses money. Close it and its land becomes ordinary fields. Computer rulers build them for labourers without work where an area grows less than 80% of its bread or grain is expensive. Rules: `simulation/mechanics/state_farms.gd`. Numbers: `state_farms` in `food.json`, `state_farm` in `jobs.json`.
 - **War:** a granary in a besieged or occupied province feeds only that province. It adds 2 months of food to a fort beside it for each level. An enemy who takes the province gets the grain.
 - **Food subsidy** (State tab): Relief pays half the price for labourers and craftsmen where grain costs more than 150% of usual. Cheap bread pays a quarter for them, always. Bread for all pays half for every free person. Those who lose a subsidy, or are not paid it, are angry for up to three years.
 - The **Food** map mode shows months in store, with the granary of the area: red is empty, yellow is two months and green is half a year or more. The game warns you when an area that cannot feed itself runs out.
@@ -285,7 +338,7 @@ The Buildings page of a province builds them and lists every other building of t
 - **Need:** everyone burns fuel at home. It rises with every degree north, and in hills and mountains. January takes 80% more than an average month and July 80% less.
 - **Who buys:** farmers and enslaved people gather theirs, up to what the woods of the province grow back. Everyone else buys it right after food. The market keeps a store for winter, so the price does not jump with the season.
 - **Cold:** in a place like Port Merrow, people without any fuel have 5 points more yearly deaths. Farther north it rises to 10. Cold also brings more disease. The numbers are under `cold`.
-- **Making it:** fuel works turn timber or coal into fuel, and peat bogs give it directly. Workers go where the pay is best, so the trade moves from timber to coal by itself as wood gets dear. Salt, sugar and rum works burn fuel too. Iron works burn timber until coke smelting is known.
+- **Making it:** fuel works turn timber or coal into fuel, and peat bogs give it directly. Workers go where the pay is best, so the trade moves from timber to coal by itself as wood gets expensive. Salt pans, sugar works, breweries and distilleries burn fuel too. Iron works burn timber until coke smelting is known.
 - **Woods and bogs:** timber cut or gathered beyond what grows back turns woods into scrub. Cutting peat drains the marsh, and the places shrink once less than 10% of it is left.
 - **Coal** lies in the provinces listed under `coal_mine` in `deposits.json`, large in the Skatic Uplands, smaller elsewhere. See "Mines, metals and fisheries".
 - **Techs:** closed stoves lower the need by 20%, coke smelting makes bar iron with coal, the railway is the fourth level of road, and steamships are faster.
@@ -295,16 +348,17 @@ The Buildings page of a province builds them and lists every other building of t
 There is one building for each product. Rules: `simulation/mechanics/methods.gd`. Numbers: `data/methods.json`. In the game: the Buildings page of a province.
 
 - **Materials from the same area:** works buy what their own area produces (all provinces of that area in the same market) at the price the producers get there, with no carrying. Anything the area cannot supply comes from the market center and is carried. Producers earn the same either way. This pays most for heavy materials such as ore, timber and sugar cane, far from the center. A town can work up what the countryside around it digs and grows. The Buildings page shows the share from the area and what it adds to pay. Rules: `simulation/mechanics/nearby.gd`.
+- **Distilleries** make spirits from sugar cane (rum), grain or wine (brandy).
 - **Materials:** a cloth works weaves wool, fiber crops or cotton, side by side. Workers drift to what pays best. You can fix one building to one material. The choice stays until you lift it or lose the province, and nobody makes up lost pay.
 - **Working methods:** each trade in a province works by hand, as a manufactory (from 300 places) or with machines (from 500). A better method raises both the goods made and the material used by each worker, and needs tools. If tools or fuel run short, the gain and the owners' share shrink with them.
-- **Machines** need the factory system, the tech for that trade, and Great mills in the province. Rotary engine lets them burn fuel anywhere. Electric power halves that fuel.
+- **Machines** need the factory system, the tech for that trade, and Great mills in the province. A trade that works by hand can go straight to them. Each level takes 60 bar iron, which is paid for at the start and arrives as the market has it. In cloth works they multiply output by 3.5, or 4.2 with cotton. Rotary engine lets them burn fuel anywhere. Electric power halves that fuel.
 - **Levels:** one level is 100 places. Each level above the first makes every worker there produce and use 2% more, up to 20%. You can order one or five levels at once.
-- **Owners:** whoever pays for levels or methods owns a stake, as large as their part of all the coins paid. Owners together receive 10% (by hand), 20% (manufactory) or 40% (machines) of the earnings. Stakes belong to the state, to an estate, or to merchants of another nation. After a conquest the state's stake goes to the new state. At the start craftsmen own works up to level 2 and merchants the larger ones. Rules: `simulation/mechanics/works_owners.gd`.
+- **Owners:** whoever pays for levels or methods owns a stake, as large as their part of all the coins paid. Owners together receive 20% (by hand), 30% (manufactory) or 40% (machines) of the earnings. Stakes belong to the state, to an estate, or to merchants of another nation. After a conquest the state's stake goes to the new state. At the start craftsmen own works up to level 2 and merchants the larger ones. Rules: `simulation/mechanics/works_owners.gd`.
 - **Works law** (Laws tab): only the state may build, or also your own people, or also merchants of other nations. Foreign merchants need joint-stock companies and a market they share with the province. Their profit goes to their own nation. During a war between the two it goes to your treasury.
 - **Buying, selling, seizing:** a stake costs ten years of its usual profit. A new works is worth what was paid for it until it shows what it earns. Your merchants buy from their purse, and buy a part if it holds too little. Seizing is free, but the owners' estate loses up to 15 satisfaction, and nobody but the state builds works for ten years. Another nation thinks 30 less of you and gains a just cause for war.
 - **Works in the Ledger** lists every works of a nation with level, owners, workers and profit, and the profit that leaves for other nations. It can show one kind of building and sort by profit, workers, open places, level or province. Click a row to open that building.
 - **The Buildings page** has one row for each building. Click its name to see its method, owners and orders below the table. What a better method changes is shown as Change, Now and After.
-- **Who pays:** you, on the Buildings page, or merchants from their own purse. Merchants need joint-stock companies for a manufactory. Tick "Lock Production Method" to stop them.
+- **Who pays:** you, on the Buildings page, or merchants from their own purse. Merchants need joint-stock companies for a manufactory. Tick "Lock Production Method" to stop them. An estate can begin a better method with a tenth of its price (`paid_at_once` in `methods.json`). Everything its members give it then goes to the builders until the rest is paid, and it starts nothing else before that.
 - **Caution:** rulers and estates expect the lower of today's price and the average of about two years, and a lower one still when the market already gets more than it wants, counting what is being built and half of the empty places in works. A new building must promise 20% more than people earn now. They look again before they pay. The numbers are under `prudence` and `rulers` in `rules.json`.
 - **Decline:** a trade with fewer than half its workers for three years falls back one method. After that it falls back once a year: method by method, then level by level, down to level 1.
 - **Arsenal, tool works, clothing works:** arsenals make weapons and only the state builds them. Tool works are open from the start, worked by hand or as a manufactory, and can use machines once you know the rotary engine. Clothing works come with the sewing machine.
@@ -316,12 +370,22 @@ To give another building better methods, list it under `trades` in `methods.json
 The rules beyond ordinary goods and works are in `simulation/mechanics/steel.gd`.
 
 - **Crucible steel** (1740) opens a small furnace worked by hand, with low output and high fuel use. The Old World sells a little steel at a high price from the start (`before` in `homeland.json`).
-- **Machines take steel:** 40 for each level (`goods` in `methods.json`). It is paid for at the start, arrives as the market has it, and the work finishes once all of it is there. Steelworks take none.
-- **Steelworks** come with Bulk steel (1860) and turn bar iron and coal into steel. They have machines from the first day, so a level costs 11,300 coins and needs the factory system and Great mills or fuel power. The open hearth (1865) is a second material: less iron, more coal.
+- **Steelworks** come with Bulk steel (1860) and turn bar iron and coal into steel. They have machines from the first day, so a level costs 5,800 coins and needs the factory system and Great mills or fuel power. The open hearth (1865) is a second material: less iron, more coal.
 - **Uses:** tool works and arsenals can use steel and then make more with each worker. Steel railways, rifled guns and steel battleships need it. It can also be bought: the Old World sells far more of it from 1860 (`from` in `homeland.json`), and any market that makes it.
 - **Before the first steelworks**, tool works and arsenals that would earn more with steel already ask for it, and so do orders for rails, guns and ships. This raises the price until someone builds.
 - **Steel railways:** the State tab has one switch, Relay railways with steel. It shows the whole price and when it would be done. The state then relays a tenth of its railways at a time, but at least two, busiest first, and lays new ones in steel from the start. Numbers: the last level under `roads`, and `rails`, in `public_works.json`.
 - **Computer nations** build one level of steelworks a year while their market makes less steel than they want and has iron and coal to spare. They relay railways if more tax and less upkeep return the price in 15 years. Nations with the steam pump and fewer than 8 places in coal fields look for coal when they claim land.
+
+### Beer, wine and spirits
+People need intoxicants and do not mind much which: beer, wine, spirits or tobacco. Rules: `simulation/mechanics/intoxicants.gd`. Numbers and habits: `data/intoxicants.json`.
+
+- **The need** is the entry `intoxicants` in `classes.json`, counted in coins at usual prices. 70% of the money follows the habits of the people, and 30% goes to whatever is cheap next to its usual price. Merchants, gentry and clerisy prefer wine. The window of a pop shows its habits and its own words for them.
+- **Beer** is brewed from grain in breweries, and by farm families at home. It is heavy and loses 12% a month, so it stays near its market.
+- **Wine** comes from vineyards, a crop like any other. It suits dry, mild grassland, hills and mountains in two belts: level with Port Merrow, and on the southern cape. New vineyards are bought like any new crop.
+- **Spirits** are light and keep well. The homeland buys them and sells wine, and peoples without a state take them for furs.
+- **The Drink law:** licensed houses bring the treasury a duty of 15% of the price, as far as its control reaches. Temperance stops breweries and distilleries, and people get only 30% of the drink they are used to. Most of the rest goes to tobacco.
+- **Stop the stills** is a decision in the State tab. It appears when people in one of your areas lack more than 8% of their food while grain is distilled. Grain distilling ends until the next harvest.
+- **A new people** needs an entry in `intoxicants.json`. Its shares add up to 1.
 
 ### The mint, gold and jewelry
 
@@ -330,7 +394,7 @@ The numbers are in `mint.json`, and the rule is `simulation/mechanics/mint.gd`.
 - A nation can build one **mint**, in its capital (Buildings page). If the capital falls, the mint is lost, and the conqueror does not get it.
 - The state takes a **fifth** of the silver and gold its mines dig, in place of the royalty. Miners there keep 70%, the owners of the mine get 10%.
 - Gold is always coined, 140 coins each. For silver the player chooses: **coin it** (9 coins each) or **sell it raw** at the price of the market.
-- **Dear money:** silver coined in a month may reach 2% of what the people earn. Each point above that raises the costs of the state by 3%, shown as one line of the budget.
+- **Inflation:** silver coined in a month may reach 2% of what the people earn. Each point above that raises the costs of the state by 3%, shown as one line of the budget.
 - **Gold** is known in six provinces without a state, and hidden in six more. Once a nation holds one of those, its people find the gold sooner or later (`strikes`). Nobody can build more places in a gold mine.
 - **Goldsmiths** make jewelry from gold or silver and need no building. Gentry and merchants buy it, it is the favourite comfort of the Denkari and Illacan, and native people take it as gifts and as the price of land. Native nations take 20 as a gift, which raises standing by 15.
 - Computer nations build a mint once they dig 20 silver a month or any gold, and use their silver whichever way brings more.
@@ -345,7 +409,7 @@ Code: `simulation/mechanics/mines.gd`, `fishing.gd`. Numbers: `data/deposits.jso
 - Below the surface a nation needs **Shaft mining**. A few deposits can also take **deep shafts**: one large payment that raises the size, to 15,000 people in Arillayoc. Deep iron, coal, copper and minor metals also wait for the steam pump.
 - **Copper** goes into bronze, stills, cannon, hulls and wire. **Minor metals** are tin, lead, zinc and quicksilver: gunsmiths, foundries, silver mines, canneries, steelworks and later all machines use a little. A shortage of either only slows these trades (`extras` and `without` in `jobs.json`).
 - **Tools and arms:** nations without Ironworking make stone tools (0.8 a month), Vesh makes bronze ones (1.4) and bronze arms with 70% of the strength of pike and matchlock. Iron gives 2.0. Anyone can buy iron tools and muskets.
-- **Subsistence fishing** is work for farmers on a coast. They eat most of the catch, pay no rent, and take it up when it pays better than their land, when the fields are full, when they are hungry, or because their people live by the sea. Where fish is dear they sell more of it.
+- **Subsistence fishing** is work for farmers on a coast. They eat most of the catch, pay no rent, and take it up when it pays better than their land, when the fields are full, when they are hungry, or because their people live by the sea. Where fish is expensive they sell more of it.
 - A **fishery** is a works at a harbour. Its owners get a share, and the harbour works limit its places. The catch is sold fresh, smoked (fuel), salted (salt), both, or canned, whichever pays best. Fishing ships (300 places) and steam trawlers (500 places) are its better methods.
 ### Trade
 
@@ -432,8 +496,9 @@ One law for every people, in the Laws tab. You can change it at any time without
 ### The sea
 
 - The sea is divided into 44 tiles. Click one to see its coasts, its ships and who has **presence** there. The **Sea presence** map colours each tile by its leading nation.
-- **Presence** runs from 0 to 100%. It comes from harbour works on nearby coasts, a little from their people and merchants, and halves every 220 map units. Rivals in the same water cut it.
-- **Proximity:** control crosses the sea as it does the land. At full presence it moves as fast as a ship. With none it takes three times as long.
+- **Presence** runs from 0 to 100%. It comes from harbour works on nearby coasts, a little from their people and merchants, and halves every 220 map units. Every nation has its own, so several can be strong in the same water. Only enemies at war cut each other's. The Seas tab lists nations with at least 5%, and always yours.
+- **Proximity:** control crosses the sea as it does the land. At full presence officials cross 25% faster than an ordinary ship. With none they take three times as long.
+- **Factor's post** (Roads page of a province across the sea, rules in `public_works.json`): 400 coins hand an area to a trading agent. Control is 45% whatever the distance and he pays his own officials, but he keeps half the tax, no soldiers can be raised there and militancy rises. The page compares direct rule, a factor and a client state.
 - **Harbour works** have three levels: Wharf, Docks and Naval yard. Build them in the Province tab of a coast. Better harbours also load more units a month.
 - **Steam frigates** (1845, strength 1.4) take the place of frigates for computer nations that know them, and **torpedo boats** (1880, strength 3, crew of 40) keep to home waters.
 - **Steam warships:** steam frigates and torpedo boats need Docks, and ironclads (1860, strength 12, built from bar iron) and steel battleships (1876, strength 24, built from steel) need a Naval yard. They burn fuel at sea, `fuel_per_man` in `units.json`, and go into port when they get less than half of it. Computer nations replace their heavy ships one at a time in peace, when they are rich.
@@ -449,8 +514,8 @@ All the numbers are in `war.json`. Open the **Nations** tab to declare war, foll
 - **A beaten army** counts in the war score: 15 points if all the enemy's soldiers were in the battle, and less for a part of them (`army_beaten`). Battles and losses together count for at most 40.
 - **On the road:** armies that meet stop and fight.
 - **Occupation:** soldiers alone in an enemy province take it over in about 30 days, and longer where there are defences. The owner loses all control there. Striped land is occupied.
-- **Defences** are built in steps on the Roads page of the Province tab. A stockade adds 7 days to the time an enemy needs to occupy the province, and bunkhouses bring that to 14. A fort with soldiers inside stops occupation altogether until it falls. The steps, costs and rules are under `defences` in `public_works.json`.
-- **Forts:** send up to three units of Foot inside with **Man the fort** in the Armies tab. An enemy with twice as many men outside surrounds the fort, and its food then lasts six months. **Storm the fort**, on the province's page, attacks at once, but the garrison fights at three times its strength. Each Battery outside takes 0.5 off that, down to 1.5. Stormers whose morale breaks go back to their camp. When a fort falls its garrison is lost, and the enemy can begin to occupy the province. A field army that drives the besiegers off saves it, and the stores fill up again in three months. An empty fort only slows an enemy like bunkhouses. Armies can march past a fort. Against rebels in its own province the garrison comes out to fight.
+- **Defences** are built in steps on the Roads page of the Province tab. A stockade adds 7 days to the time an enemy needs to occupy the province, and blockhouses bring that to 14. A fort with soldiers inside stops occupation altogether until it falls. The steps, costs and rules are under `defences` in `public_works.json`.
+- **Forts:** send up to three units of Foot inside with **Man the fort** in the Armies tab. An enemy with twice as many men outside surrounds the fort, and its food then lasts six months. **Storm the fort**, on the province's page, attacks at once, but the garrison fights at three times its strength. Each Battery outside takes 0.5 off that, down to 1.5. Stormers whose morale breaks go back to their camp. When a fort falls its garrison is lost, and the enemy can begin to occupy the province. A field army that drives the besiegers off saves it, and the stores fill up again in three months. An empty fort only slows an enemy like blockhouses. Armies can march past a fort. Against rebels in its own province the garrison comes out to fight.
 - **Allies** in one battle share the enemy's blows, so three small armies fight as well as one large one.
 - **Warships** are built like units, in a province with harbour works, and take timber, cloth and iron. Any nation can build **war boats** at a Wharf. They have about a third of a frigate's strength and stay in their home waters and those next to them. **Frigates** need Docks and the Frigates tech. **Ships of the line** need a Naval yard, the Line of battle tech and a crew of 300. They have three times a frigate's strength but catch fewer troopships. All of this is in `units.json`.
 - **Orders at sea:** right-click a sea tile to send a warship there. On **patrol** it raises your presence, fights enemy ships, catches troopships and blockades. Right-click one of your harbours, or press **Go into port**, to bring it in.
@@ -609,7 +674,7 @@ Some countries keep customs from before the modern age. Each is one rule that on
 - **Closed quays** (Vesh): institutions pass on 90% slower, and foreign shipwrights teach Naval Thought 90% slower.
 - **Lords' levies** (Vesh): soldiers fight 25% weaker.
 - **Common fields** (Vesh): people clear land 20% slower.
-- **Separate cities** (Tolume): control fades over half the distance.
+- **Separate cities** (Sembol, Samber and the Nine Harbours): control fades over half the distance.
 - **Hereditary trades** (Sahvar): people change class 50% slower.
 
 The decision to end a custom is in the State tab. It costs 0.4 coins for each free person and angers the estate that likes it. Ten years must pass before the next one. Computer rulers end theirs too, sooner if they are rich and listen to their people. `reforms` in `rulers.json` replaces `listens` here, and Vesh has a very low one. The rules are in `simulation/mechanics/customs.gd`.
@@ -660,12 +725,13 @@ The rules are in `standing.gd`, `charters.gd` and `resettling.gd`, the numbers i
 The Water page of the Province tab plans them, and the Water map mode shows them. The settings are in `data/water.json`, and the rules in `simulation/mechanics/water.gd`.
 
 - **Capacity:** each river has one whole number, the same for all provinces on it. Projects use it up for as long as they stand, whichever nation built them.
-- **Projects:** water the banks (1), a long canal to dry land in the next area (2), open the river to boats (1), great mills (1). Each takes ten years. A nation builds one at a time.
+- **Projects:** water the banks (1), a long canal to dry land in the next area (2), open the river to boats (1), great mills (1). Each takes ten years. A nation builds one at a time. Computer rulers count what machines would earn there.
 - **Who pays:** the state pays in full. Gentry, a company or forced labour lower the price for the state. Gentry take a share of the better land, a company takes tolls for 40 years, and forced labour costs harvests and raises militancy.
 - **Upkeep** is 2% of the price a year. After two years unpaid, the project falls apart and its water is free again.
 - **Dry years** strike a region for twelve months and cut its harvest where rain is low. Watered land loses half as much. If half a river's provinces are dry, its capacity falls by a third, but never below 1.
 - **A low river:** when the projects no longer fit, their owner is asked once who gets the water: fields, boats or mills. The event is `river_low` in `events.json`, and its answers use the effect `{"type": "water", ...}`.
 - `python3 tools/map/rivers.py . WORK` makes `rivers.json` again after the map's rivers change.
+- **Small rivers and lakes** are part of the map picture and have no water for projects yet. `tools/map/waters.py` makes them, along with `data/lakes.json`. A name in `lakes.json` can be changed by hand, but running the script writes the file again.
 
 ### Land and owners
 
@@ -677,7 +743,7 @@ The Land page of the Province tab shows both. The numbers are in `data/land.json
 - **Paid clearing:** you pay the full price at once. Local people then clear up to a third of the farmland over about five years. A nation can have two works under way, and one more for each governor.
 - **Costly works:** the state can also drain marsh, terrace steep land once the flat land is nearly all cleared, and make improved fields intensive (after Four-course farming), which take more farmers again. Each further third of a province costs 50% more. They use the same crews, cost half as much again in upkeep, and are lost if that goes unpaid or nobody works them.
 - **Farms and plantations** (Buildings page): you pay for 100 more places of one crop. They use arable land that nobody works yet, so other crops keep their fields. If all arable land is in use, you cannot build more until draining, terracing or lost fields free some. The state does not own them: the land law decides who does. Farmers still choose what they grow, and paid fields go wild like others if nobody works them. An estate can pay too, and then owns the land.
-- **New crops:** a crop can be brought to any province whose ground, warmth and rain suit it, however far from others that grow it. That costs 5,000 coins more and takes two years. Rulers and estates do it when the crop is dear. The climates are under `farms` in `data/land.json`, and the rules in `simulation/mechanics/farms.gd`.
+- **New crops:** a crop can be brought to any province whose ground, warmth and rain suit it, however far from others that grow it. That costs 5,000 coins more and takes two years. Rulers and estates do it when the crop is expensive. The climates are under `farms` in `data/land.json`, and the rules in `simulation/mechanics/farms.gd`.
 - **Towns:** 1,000 people outside farming cover 10 km², and 20 km² once their nation has the railway, up to 8% of a province. Seven tenths of that was farmland. This is more than real towns covered, because it also stands for roads, quarries and yards. Near a town of 2,000 or more, farmers who are short of land make some fields intensive by themselves.
 - **Upkeep:** owners pay for improved land from what is left after taxes and food. Unpaid, it falls back to plain fields in ten years. Fields that nobody works go wild, and then turn to woods.
 - **Soil:** resting and manure keep it good. Farming everything without improving wears it out.
@@ -829,9 +895,9 @@ The Learning tab has a page for techs. All numbers and texts are in `research.js
 - **Reading:** each pop has a share who can read. It moves 4% of the way each year to what the Clerisy in posts support, and state-paid teachers support twice as much as others. Without print culture this halves. Some faiths ask everyone to read, and merchants, gentry and Clerisy nearly always do. Readers raise research, grow conscious sooner, and are the only ones who join the Clerisy.
 - **Points:** Clerisy in posts make them, each month, by who pays them. The learned people the state pays can teach, do research, or half of each. A university gives 100 people better places. Nations without print culture make half.
 - **Cost:** a tech costs more in later ages, for larger nations, and for each year before its date. It costs less when neighbours or trade partners know it, when the nation has a need for it, and when it belongs to an earlier age. A nation keeps the share it has learned.
-- **Choosing:** up to five techs wait in a queue. With an empty queue, the Clerisy work on the one that takes the fewest points. Computer-run nations always do. They skip fort techs without a fort, ship techs without a coast and weapons worse than the ones they have (`useful_with`).
-- **Small techs:** most of the military techs cost half the points of their age (`cost`). This does not move them forward when the Clerisy choose.
-- **Spread:** each neighbour or trade partner who knows a tech teaches 1% of it a year, up to 2%. The Old World teaches its colonies from the date of the tech. War and embargoes stop this.
+- **Choosing:** up to five techs wait in a queue. With an empty queue, the Clerisy turn first to techs that bring machines or power to large works of the nation (`works_ask`), and then to the one that takes the fewest points. Computer-run nations always do. They skip fort techs without a fort, ship techs without a coast and weapons worse than the ones they have (`useful_with`).
+- **Small techs:** most of the military techs, spinning machines and the rotary engine cost half the points of their age or less (`cost`). This does not move them forward when the Clerisy choose.
+- **Spread:** each neighbour or trade partner who knows a tech teaches 1% of it a year, up to 2%. Twenty years after the date of the tech this has doubled, and after forty it is three times as much. The Old World teaches its colonies from the date of the tech. War and embargoes stop this.
 - **Foreign masters:** 20 years after the date of a tech, a nation can pay for masters who teach half of it over ten years. **Foreign shipwrights**, who teach Frigates, travel from 1650 to any nation with a Wharf whose neighbour or trade partner knows the tech. They come even before it has embraced Naval Thought, and spread that too, by 3 points a year in its largest coastal area. See `masters` under a tech in `research.json`.
 - **Not in the game yet:** 5 of the 62 techs have `waits_for`, because new goods are still to come. Take it out once their part exists.
 
@@ -857,5 +923,7 @@ To add an institution, give it an entry under `institutions`. Its `effects` are 
 
 - `simulation/` is the game itself. It knows nothing about the interface.
 - `simulation/mechanics/` has one file per rule. `simulation/simulation.gd` lists the order they run in each month.
+- The monthly rules are spread over the first 26 days of the month, always the same parts on the same day. `advance_months` in a script ends with the whole month done. Days pass between two parts, so a rule must not expect that owners, nations and pops are still those of the part before. The weights in `simulation.gd` (`FOR_A_COUNTRY` and so on) share the work out evenly.
+- Answers that are kept because they are slow to work out: after a change to `state.pacts` call `DiplomacyMechanic.pacts_changed`, and after a change to `state.roads` call `Travel.road_changed`. While a month is being counted, the interface reads `Country.books()` and `Market.books()`, which are last month's figures.
 - `simulation/commands.gd` holds every order a country can give. Computer-run countries use the same orders, from `simulation/mechanics/rulers.gd`.
 - `ui/` draws the map and panels. `ui/style.gd` sets the colours, type and frames of the whole interface, and `ui/skin/ledger` holds the painted pictures it uses. To change one, save your own PNG of the same size over it. A new tab gets its button by itself, with the pictures `<name of the tab>_light.png` and `<name of the tab>_ink.png` in `ui/skin/ledger/icons`. `ui/map.gdshader` paints the map. `ui/portraits.gd` turns a gene code into a picture.

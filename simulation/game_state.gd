@@ -30,6 +30,7 @@ var sea_days := {}           ## Ways across the sea for each country, worked out
 var presence := {}           ## country -> {tile -> 0 to 1}. See PresenceMechanic.
 var to_west_edge := {}       ## coastal province -> distance to the ships from the Old World.
 var open_days := {}          ## province -> {neighbour -> days without a road}. The ground never changes. See Travel.
+var steps_known := {}        ## province -> {neighbour -> days along today's roads and boats}, worked out when needed. See Travel.
 var hospital := {}           ## How the light and the hospital are doing. See HospitalMechanic.
 var caste_names := {}        ## From data/castes.json.
 var texts := {}              ## Sentences from data/encyclopedia.json.
@@ -49,7 +50,10 @@ var units := {}       ## id -> ArmyUnit
 var revolts := {}     ## province id -> Revolt
 var records := {}        ## What the ledger shows of earlier months and years. See RecordsMechanic.
 var public_works := {}   ## From data/public_works.json.
-var roads := {}          ## "province+province" -> {from, to, level, neglect}. Use Travel.road_level and PublicWorksMechanic.set_road.
+var roads := {}:         ## "province+province" -> {from, to, level, neglect}. Use Travel.road_level and PublicWorksMechanic.set_road.
+	set(value):
+		roads = value
+		steps_known = {}
 var mint_rules := {}         ## From data/mint.json.
 var debt_rules := {}         ## From data/debt.json.
 var banks := {}              ## Country -> its bank. See DebtMechanic.
@@ -84,7 +88,13 @@ var client_rules := {}      ## From data/clients.json.
 var former_nations := {}    ## Nations of the past, from data/former_nations.json.
 var nation_rules := {}      ## From data/nations.json.
 var next_client := 1
-var pacts := {}          ## id -> agreement between two nations. See DiplomacyMechanic.
+var pacts := {}:         ## id -> agreement between two nations. See DiplomacyMechanic. After any change call DiplomacyMechanic.pacts_changed.
+	set(value):
+		pacts = value
+		pacts_known = {}
+var pacts_known := {}    ## Country, and "country>country" -> its agreements, worked out when needed. See DiplomacyMechanic.
+var powers_known := {}   ## Country -> its strength, only while a ruler compares nations. See WarRulerMechanic.compare.
+var comparing := false
 var next_pact := 1
 var trust := {}          ## Country id -> how well it keeps its word, 0 to 100.
 var rivals := {}         ## Country id -> the nation it sees as its rival. Only computer nations have one.
@@ -103,26 +113,34 @@ var settling_rules := {}   ## From data/settling.json.
 var land_rules := {}     ## From data/land.json.
 var water_rules := {}    ## From data/water.json. See WaterMechanic for the seven below.
 var rivers := {}         ## From data/rivers.json.
+var lakes := {}          ## From data/lakes.json. Only the map uses them.
 var river_at := {}       ## Province id -> the rivers it lies on.
 var water := {}          ## River -> the great projects on it.
-var boat_ways := {}      ## "province+province" -> true where boats run today.
+var boat_ways := {}:     ## "province+province" -> true where boats run today. Replace it whole.
+	set(value):
+		boat_ways = value
+		steps_known = {}
 var dry_regions := {}    ## Region -> month its dry year ends.
 var low_rivers := {}     ## River -> {country -> the use that gets water first}, while it runs low.
 var water_touched := {}  ## Provinces that a project served last month.
 var faith_rules := {}     ## From data/faiths.json.
 var clerisy_rules := {}   ## From data/clerisy.json.
+var intoxicant_rules := {}   ## From data/intoxicants.json.
 var spending_rules := {}  ## From data/spending.json.
 var household_rules := {}   ## From data/households.json.
 var revolt_rules := {}    ## From data/revolts.json.
 var rulers := {}      ## From data/rulers.json.
 var unit_types := {}  ## From data/units.json.
 var player := ""
+var dev_tools_used := false   ## So that nobody takes a game with shortcuts in it for a fair trial. See DevTools.
 var rng := RandomNumberGenerator.new()
 
 var known_distances := {}     ## "country culture" -> distance to its first people, worked out once. See CasteMechanic.
 var known_faiths := {}        ## "country culture" -> faith -> share, worked out once. See FaithMechanic.
 var known_kin := {}           ## "country culture" -> whether it is kin to the first people.
 var known_standings := {}     ## "country culture" -> how the state treats it. See StandingMechanic.
+var known_lists := {}         ## class -> what its basic list costs at base prices. See ExpectationMechanic.list_cost.
+var known_spread := {}        ## Where each people lives, counted once a day when asked. See NationMechanic.share_ruled.
 var _working_classes := {}
 var known_contact := {}       ## class -> class -> [attention, closeness], worked out once. See ContactMechanic.
 var _next_pop := 1
@@ -177,6 +195,7 @@ func give_province(province: Province, country: String) -> void:
 		province.control = 0.0
 		province.public_work = {}
 		province.has_seat = false
+		province.factor = ""
 		province.trade_works.erase("mint")   ## Whoever loses the capital loses the mint.
 		province.trade_neglect.erase("mint")
 		province.no_slavery = false   ## A new ruler starts without the old one's orders.
@@ -187,6 +206,7 @@ func give_province(province: Province, country: String) -> void:
 			if other != null and other.public_work.get("to", "") == province.id and country != "" and other.owner != country:
 				other.public_work = {}
 	province.owner = country
+	known_spread = {}
 	if country != "":
 		countries[country].provinces.append(province)
 	PlaceNames.give(self, province)

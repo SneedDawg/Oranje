@@ -59,11 +59,13 @@ func new_game() -> GameState:
 	state.land_rules = _read("land.json")
 	state.water_rules = _read("water.json")
 	state.rivers = _section("rivers.json", "rivers")
+	state.lakes = _section("lakes.json", "lakes")
 	state.settling_rules = _read("settling.json")
 	state.assembly_rules = _read("assembly.json")
 	state.faith_rules = _read("faiths.json")
 	state.clerisy_rules = _read("clerisy.json")
 	state.spending_rules = _read("spending.json")
+	state.intoxicant_rules = _read("intoxicants.json")
 	state.household_rules = _read("households.json")
 	state.revolt_rules = _read("revolts.json")
 	state.hospital_rules = _read("hospital.json")
@@ -88,6 +90,7 @@ func new_game() -> GameState:
 			_check_place_names(state, provinces)
 		_check_histories(state, countries)
 		_check_promises(state, countries, countries_file.get("promises", []))
+		_check_first_clients(state, countries, provinces, countries_file.get("clients", []))
 		if only_country == "":
 			for center: String in state.market_rules.get("centers", []):
 				_need(provinces, center, "markets.json", "centers")
@@ -135,7 +138,12 @@ func new_game() -> GameState:
 			market.stock[good] = state.goods[good].start_stock * market.size
 		market.start_month()
 	SlaveryMechanic.run(state)   ## Gives everyone enslaved at the start an owner.
+	_thin_out(state)
 	_fill_granaries_from_last_harvest(state)
+	for id: String in countries:
+		for post: String in countries[id].get("factors", []):
+			if state.provinces.has(post):
+				FactorMechanic.open(state, state.countries[id], state.provinces[post], true)
 	ControlMechanic.settle(state)
 	StandingMechanic.find_headmen(state)
 	UnrestMechanic.begin(state)
@@ -151,7 +159,24 @@ func new_game() -> GameState:
 	LiteracyMechanic.begin(state)
 	HouseholdMechanic.begin(state)
 	ResearchMechanic.begin(state)
+	for client: Dictionary in countries_file.get("clients", []):
+		if only_country == "":
+			ClientMechanic.found_before_the_game(state, client)
 	return state
+
+
+func _thin_out(state: GameState) -> void:
+	## The provinces hold whole hundreds, which is too many for the rarest classes. The rest of them begin as farmers.
+	for province: Province in state.provinces.values():
+		if province.owner == "":
+			continue
+		for pop: Pop in province.pops.duplicate():
+			var stay: float = state.rules.start.classes_kept.get(pop.pop_class, 1.0)
+			if stay >= 1.0 or pop.governs or not SlaveryMechanic.people_of(state, pop).is_empty():
+				continue
+			var part := Portions.take(state, pop, pop.size * (1.0 - stay))
+			ExpectationMechanic.change_class(state, part, "farmers")
+			part.job = ""
 
 
 func _add_country(state: GameState, id: String, entry: Dictionary) -> void:
@@ -188,6 +213,7 @@ func _add_country(state: GameState, id: String, entry: Dictionary) -> void:
 	country.trade_law = entry.trade_law
 	country.works_law = entry.works_law
 	country.mining_law = entry.mining_law
+	country.drink_law = entry.drink_law
 	country.meeting_law = entry.meeting_law
 	country.faith_law = entry.faith_law
 	country.faith = state.faith_rules.states.get(id, {}).get("faith", "")
@@ -246,6 +272,8 @@ func _add_province(state: GameState, id: String, entry: Dictionary) -> void:
 		province.slots[job] = int(entry.slots[job])
 	state.provinces[id] = province
 	state.give_province(province, entry.owner)
+	if entry.get("mint", false):
+		province.trade_works.mint = 1
 	var market := state.market_at(province)   ## The usual prices, because markets open later.
 	for group: Dictionary in entry.pops:
 		var culture := CasteMechanic.from_the_start(state, group.culture)
@@ -266,6 +294,8 @@ func _add_province(state: GameState, id: String, entry: Dictionary) -> void:
 
 func _fill_granaries_from_last_harvest(state: GameState) -> void:
 	## Works out what a normal harvest would have been and how much of it is left by the start date.
+	for market: Market in state.markets.values():
+		IntoxicantMechanic.find_mixes(state, market)
 	WorkMechanic.assign_jobs(state)
 	for market: Market in state.markets.values():
 		NearbyMechanic.note(state, market)
@@ -417,6 +447,19 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 		if state.cultures[culture].has("way"):
 			_need(ways, state.cultures[culture].way, "cultures.json", culture)
 		_need(state.goods, state.cultures[culture].get("favourite", ""), "cultures.json", culture)
+	for good: String in state.intoxicant_rules.rules.goods + state.intoxicant_rules.rules.drinks:
+		_need(state.goods, good, "intoxicants.json", "rules")
+	for culture: String in state.intoxicant_rules.peoples:
+		_need(state.cultures, culture, "intoxicants.json", "peoples")
+	for culture: String in state.cultures:
+		if state.cultures[culture].has("family") and not state.intoxicant_rules.peoples.has(culture):
+			problems.append("intoxicants.json: \"%s\" has no habits." % culture)
+		elif state.intoxicant_rules.peoples.has(culture):
+			var habits := 0.0
+			for good: String in state.intoxicant_rules.rules.goods:
+				habits += state.intoxicant_rules.peoples[culture].get(good, 0.0)
+			if absf(habits - 1.0) > 0.001:
+				problems.append("intoxicants.json: the habits of \"%s\" add up to %.2f. They must add up to 1." % [culture, habits])
 	_check_happenings(state, ways)
 	for kind: String in state.settling_rules.get("kinds", {}):
 		for pop_class: String in state.settling_rules.kinds[kind].classes:
@@ -460,10 +503,12 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 			_need(state.classes, other, "classes.json", pop_class)
 		for tier: String in entry.needs:
 			for good: String in entry.needs[tier]:
-				_need(state.goods, good, "classes.json", pop_class)
+				if good != IntoxicantMechanic.NEED:
+					_need(state.goods, good, "classes.json", pop_class)
 		var shares := 0.0
 		for good: String in entry.get("comforts", {}):
-			_need(state.goods, good, "classes.json", pop_class)
+			if good != IntoxicantMechanic.NEED:
+				_need(state.goods, good, "classes.json", pop_class)
 			shares += entry.comforts[good]
 		if entry.has("comforts") and absf(shares - 1.0) > 0.001:
 			problems.append("classes.json: the comforts of \"%s\" add up to %.2f. They must add up to 1." % [pop_class, shares])
@@ -541,6 +586,9 @@ func _check_rivers(state: GameState, provinces: Dictionary) -> void:
 		for link: Array in state.rivers[river].links:
 			for id: String in link:
 				_need(state.rivers[river].provinces, id, "rivers.json", river)
+	for lake: String in state.lakes:
+		for id: String in state.lakes[lake].provinces:
+			_need(provinces, id, "lakes.json", lake)
 	for payer: String in state.water_rules.get("payers", {}):
 		for kind: String in state.water_rules.payers[payer].kinds:
 			_need(state.water_rules.projects, kind, "water.json", payer)
@@ -615,6 +663,21 @@ func _check_promises(state: GameState, countries: Dictionary, promises: Array) -
 		_need(state.diplomacy_rules.pacts, promise.get("kind", ""), "countries.json", "promises")
 		for country: String in promise.get("between", []):
 			_need(countries, country, "countries.json", "promises")
+
+
+func _check_first_clients(state: GameState, countries: Dictionary, provinces: Dictionary, clients: Array) -> void:
+	for country: String in countries:
+		for post: String in countries[country].get("factors", []):
+			if only_country in ["", country]:
+				_need(provinces, post, "countries.json", "factors")
+	for client: Dictionary in clients:
+		_need(countries, client.get("by", ""), "countries.json", "clients")
+		_need(state.client_rules.types, client.get("type", ""), "countries.json", "clients")
+		for id: String in client.get("provinces", []):
+			if only_country == "":
+				_need(provinces, id, "countries.json", "clients")
+			if provinces.get(id, {}).get("owner", client.get("by", "")) != client.get("by", ""):
+				problems.append("countries.json: %s cannot make a client of %s, which belongs to someone else." % [client.by, id])
 
 
 func _check_histories(state: GameState, countries: Dictionary) -> void:
