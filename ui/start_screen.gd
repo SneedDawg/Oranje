@@ -42,9 +42,8 @@ func _init() -> void:
 	column.add_child(HSeparator.new())
 	var last := _last_save()
 	if not last.is_empty():
-		var go_on := Style.button("Continue: %s, %s" % [last.country, last.date], func() -> void: _begin(load_wanted.emit.bind(last.name)))
-		go_on.clip_text = true
-		go_on.tooltip_text = "Loads \"%s\", your newest save." % last.name
+		var go_on := Style.button("Continue from %s" % last.date, func() -> void: _begin(load_wanted.emit.bind(last.name)))
+		go_on.tooltip_text = "Loads \"%s\", your newest save, as %s." % [last.name, last.country]
 		column.add_child(go_on)
 	column.add_child(Style.button("New game as Merrow", func() -> void: _begin(new_wanted.emit)))
 	column.add_child(Style.button("Load a game", func() -> void: _saves.open_to_load()))
