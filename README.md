@@ -921,5 +921,7 @@ To add an institution, give it an entry under `institutions`. Its `effects` are 
 
 - `simulation/` is the game itself. It knows nothing about the interface.
 - `simulation/mechanics/` has one file per rule. `simulation/simulation.gd` lists the order they run in each month.
+- The monthly rules are spread over the first 26 days of the month, always the same parts on the same day. `advance_months` in a script ends with the whole month done. Days pass between two parts, so a rule must not expect that owners, nations and pops are still those of the part before. The weights in `simulation.gd` (`FOR_A_COUNTRY` and so on) share the work out evenly.
+- Answers that are kept because they are slow to work out: after a change to `state.pacts` call `DiplomacyMechanic.pacts_changed`, and after a change to `state.roads` call `Travel.road_changed`. While a month is being counted, the interface reads `Country.books()` and `Market.books()`, which are last month's figures.
 - `simulation/commands.gd` holds every order a country can give. Computer-run countries use the same orders, from `simulation/mechanics/rulers.gd`.
 - `ui/` draws the map and panels. `ui/style.gd` sets the colours, type and frames of the whole interface, and `ui/skin/ledger` holds the painted pictures it uses. To change one, save your own PNG of the same size over it. A new tab gets its button by itself, with the pictures `<name of the tab>_light.png` and `<name of the tab>_ink.png` in `ui/skin/ledger/icons`. `ui/map.gdshader` paints the map. `ui/portraits.gd` turns a gene code into a picture.
