@@ -135,7 +135,7 @@ static func phrase(state: GameState, faith: String) -> String:
 	if faith == "":
 		return "no faith of its own"
 	var called := name_of(state, faith)
-	return "the " + called if faith in ["old_church", "reformed", "kedmar", "open_sky", "quiet_dark", "great_circle", "cave_church", "hall_of_registers", "long_night"] else called
+	return called if faith in ["given_hair", "turning_water", "shared_fires"] else "the " + called
 
 
 # --- What the law does ---

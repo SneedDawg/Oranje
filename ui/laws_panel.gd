@@ -255,7 +255,7 @@ func _offices(country: Country) -> String:
 	var words: Array[String] = []
 	for pop_class: String in shares:
 		words.append("%s %d%%" % [state.classes[pop_class].name.to_lower(), roundi(shares[pop_class] * 100.0)])
-	return "\nPay for the offices of the state goes to: %s." % ", ".join(words)
+	return "\nPay for the offices of the state, after what they buy, goes to: %s." % ", ".join(words)
 
 
 func _numbers(kind: String, country: Country) -> String:
@@ -293,6 +293,8 @@ func _numbers(kind: String, country: Country) -> String:
 		"works":
 			var sums := WorksOwnerMechanic.summary(state, country)
 			return " Last month %s coins of profit left for other nations, and your merchants received %s from abroad. The Ledger lists all works." % [Style.number(sums.abroad), Style.number(sums.from_abroad)]
+		"drink":
+			return "\n".join(PackedStringArray([""]) + IntoxicantMechanic.law_lines(state, country, _looked_at.get("drink", country.drink_law))) + LawEffectMechanic.law_text(state, country, kind, _looked_at.get("drink", country.drink_law))
 		"mining":
 			var sum := 0.0
 			for province in country.provinces:

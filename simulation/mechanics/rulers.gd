@@ -56,7 +56,7 @@ static func monthly_costs(country: Country) -> float:
 	## What the state spent last month, without one-off building and weapons.
 	var total := 0.0
 	for line: String in country.budget:
-		if country.budget[line] < 0.0 and not line in ["Building", "Weapons", "Public works", "Deals before a vote", "Paid to owners", "Paid to rebels", "Lost to rebels", "Shipping", "Claims", "Gifts", "War payments", "Subsidies", "Land bought and sold", "Works bought and sold", "Shipbuilding", "Clearing land", "Costly land works", "Institutions", "Foreign masters", "Clients", "Bringing settlers", "Settlers' passage", "Water works", "People bought", "Debt paid back"]:
+		if country.budget[line] < 0.0 and not line in ["Building", "Weapons", "Public works", "Deals before a vote", "Paid to owners", "Paid to rebels", "Lost to rebels", "Shipping", "Claims", "Gifts", "War payments", "Subsidies", "Land bought and sold", "Works bought and sold", "Shipbuilding", "Clearing land", "Costly land works", "Institutions", "Foreign masters", "Court", "Clients", "Bringing settlers", "Settlers' passage", "Water works", "People bought", "Debt paid back"]:
 			total -= country.budget[line]
 	return max(total, 1.0)
 

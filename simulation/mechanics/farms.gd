@@ -26,6 +26,7 @@ static func suits(state: GameState, province: Province, job: String) -> bool:
 	## Whether ground, warmth and rain would let a crop grow that is not here yet.
 	var crop: Dictionary = rules(state).crops.get(job, {})
 	return not crop.is_empty() and province.ground in crop.grounds and province.center.y >= crop.south_of and province.center.y <= crop.north_of \
+		and not (crop.has("not_between") and province.center.y > crop.not_between[0] and province.center.y < crop.not_between[1]) \
 		and province.land.rain >= crop.rain[0] and province.land.rain <= crop.rain[1]
 
 

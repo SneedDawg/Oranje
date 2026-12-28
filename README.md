@@ -281,6 +281,8 @@ All the numbers are in `claims.json`.
 - **Made to order:** works, craftsmen, growers and mines make what sold last month plus enough to refill the shelves, less what farm families made at home. Grain, fish and fuel (`never` under `orders` in `rules.json`), silver and gold are not. Where a good is cheaper than in other markets, or the homeland pays more, its makers stock up for ships. The rule is `simulation/mechanics/orders.gd`.
 - **Paid for sales:** makers earn only on the share of their goods that found a buyer, averaged over some months. The merchants of the market keep `share_of_sales`. People keep their money when a good has run out.
 - **Usual price:** the price of a made good drifts around what it costs to make, from its materials and a fair wage. Raw goods drift around `base_price`. Living standards still compare with the prices of 1650.
+- **Offices buy goods:** 18% of the cost of administration buys furniture, tools and fuel at the market of the capital (`office_goods`). The rest is pay.
+- **Courts:** a computer ruler with more than two years of costs saved spends part of the rest each month on fine clothes, silverware, jewelry and furniture. Courts hold back as prices rise and buy nothing at twice the usual price. The numbers are under `court`, the rule is `simulation/mechanics/court.gd`.
 - **Demand follows price:** at half the usual price people want about 40% more of a good on their list, and at twice the price about 30% less. Bread and salt stay the same (`follows_price` and the settings beside it under `market` in `rules.json`). Living standards still compare income with the whole list.
 - **Cloth is scarce by hand:** wool, fiber and cotton growers, cloth works and tailors make less than people would like, so clothes stay expensive until machines come. The numbers are in `jobs.json`.
 - **Openings:** trades take newcomers only when they have work, and works without orders let people go. The numbers are under `openings`, the rule is `simulation/mechanics/openings.gd`.
@@ -322,7 +324,7 @@ The Buildings page of a province builds them and lists every other building of t
 - **Need:** everyone burns fuel at home. It rises with every degree north, and in hills and mountains. January takes 80% more than an average month and July 80% less.
 - **Who buys:** farmers and enslaved people gather theirs, up to what the woods of the province grow back. Everyone else buys it right after food. The market keeps a store for winter, so the price does not jump with the season.
 - **Cold:** in a place like Port Merrow, people without any fuel have 5 points more yearly deaths. Farther north it rises to 10. Cold also brings more disease. The numbers are under `cold`.
-- **Making it:** fuel works turn timber or coal into fuel, and peat bogs give it directly. Workers go where the pay is best, so the trade moves from timber to coal by itself as wood gets expensive. Salt, sugar and rum works burn fuel too. Iron works burn timber until coke smelting is known.
+- **Making it:** fuel works turn timber or coal into fuel, and peat bogs give it directly. Workers go where the pay is best, so the trade moves from timber to coal by itself as wood gets expensive. Salt pans, sugar works, breweries and distilleries burn fuel too. Iron works burn timber until coke smelting is known.
 - **Woods and bogs:** timber cut or gathered beyond what grows back turns woods into scrub. Cutting peat drains the marsh, and the places shrink once less than 10% of it is left.
 - **Coal** lies in the provinces listed under `coal_mine` in `deposits.json`, large in the Skatic Uplands, smaller elsewhere. See "Mines, metals and fisheries".
 - **Techs:** closed stoves lower the need by 20%, coke smelting makes bar iron with coal, the railway is the fourth level of road, and steamships are faster.
@@ -332,7 +334,7 @@ The Buildings page of a province builds them and lists every other building of t
 There is one building for each product. Rules: `simulation/mechanics/methods.gd`. Numbers: `data/methods.json`. In the game: the Buildings page of a province.
 
 - **Materials from the same area:** works buy what their own area produces (all provinces of that area in the same market) at the price the producers get there, with no carrying. Anything the area cannot supply comes from the market center and is carried. Producers earn the same either way. This pays most for heavy materials such as ore, timber and sugar cane, far from the center. A town can work up what the countryside around it digs and grows. The Buildings page shows the share from the area and what it adds to pay. Rules: `simulation/mechanics/nearby.gd`.
-- **Rum works** can use grain in place of sugar cane.
+- **Distilleries** make spirits from sugar cane (rum), grain or wine (brandy).
 - **Materials:** a cloth works weaves wool, fiber crops or cotton, side by side. Workers drift to what pays best. You can fix one building to one material. The choice stays until you lift it or lose the province, and nobody makes up lost pay.
 - **Working methods:** each trade in a province works by hand, as a manufactory (from 300 places) or with machines (from 500). A better method raises both the goods made and the material used by each worker, and needs tools. If tools or fuel run short, the gain and the owners' share shrink with them.
 - **Machines** need the factory system, the tech for that trade, and Great mills in the province. A trade that works by hand can go straight to them. Each level takes 60 bar iron, which is paid for at the start and arrives as the market has it. In cloth works they multiply output by 3.5, or 4.2 with cotton. Rotary engine lets them burn fuel anywhere. Electric power halves that fuel.
@@ -359,6 +361,17 @@ The rules beyond ordinary goods and works are in `simulation/mechanics/steel.gd`
 - **Before the first steelworks**, tool works and arsenals that would earn more with steel already ask for it, and so do orders for rails, guns and ships. This raises the price until someone builds.
 - **Steel railways:** the State tab has one switch, Relay railways with steel. It shows the whole price and when it would be done. The state then relays a tenth of its railways at a time, but at least two, busiest first, and lays new ones in steel from the start. Numbers: the last level under `roads`, and `rails`, in `public_works.json`.
 - **Computer nations** build one level of steelworks a year while their market makes less steel than they want and has iron and coal to spare. They relay railways if more tax and less upkeep return the price in 15 years. Nations with the steam pump and fewer than 8 places in coal fields look for coal when they claim land.
+
+### Beer, wine and spirits
+People need intoxicants and do not mind much which: beer, wine, spirits or tobacco. Rules: `simulation/mechanics/intoxicants.gd`. Numbers and habits: `data/intoxicants.json`.
+
+- **The need** is the entry `intoxicants` in `classes.json`, counted in coins at usual prices. 70% of the money follows the habits of the people, and 30% goes to whatever is cheap next to its usual price. Merchants, gentry and clerisy prefer wine. The window of a pop shows its habits and its own words for them.
+- **Beer** is brewed from grain in breweries, and by farm families at home. It is heavy and loses 12% a month, so it stays near its market.
+- **Wine** comes from vineyards, a crop like any other. It suits dry, mild grassland, hills and mountains in two belts: level with Port Merrow, and on the southern cape. New vineyards are bought like any new crop.
+- **Spirits** are light and keep well. The homeland buys them and sells wine, and peoples without a state take them for furs.
+- **The Drink law:** licensed houses bring the treasury a duty of 15% of the price, as far as its control reaches. Temperance stops breweries and distilleries, and people get only 30% of the drink they are used to. Most of the rest goes to tobacco.
+- **Stop the stills** is a decision in the State tab. It appears when people in one of your areas lack more than 8% of their food while grain is distilled. Grain distilling ends until the next harvest.
+- **A new people** needs an entry in `intoxicants.json`. Its shares add up to 1.
 
 ### The mint, gold and jewelry
 
@@ -866,9 +879,9 @@ The Learning tab has a page for techs. All numbers and texts are in `research.js
 - **Reading:** each pop has a share who can read. It moves 4% of the way each year to what the Clerisy in posts support, and state-paid teachers support twice as much as others. Without print culture this halves. Some faiths ask everyone to read, and merchants, gentry and Clerisy nearly always do. Readers raise research, grow conscious sooner, and are the only ones who join the Clerisy.
 - **Points:** Clerisy in posts make them, each month, by who pays them. The learned people the state pays can teach, do research, or half of each. A university gives 100 people better places. Nations without print culture make half.
 - **Cost:** a tech costs more in later ages, for larger nations, and for each year before its date. It costs less when neighbours or trade partners know it, when the nation has a need for it, and when it belongs to an earlier age. A nation keeps the share it has learned.
-- **Choosing:** up to five techs wait in a queue. With an empty queue, the Clerisy work on the one that takes the fewest points. Computer-run nations always do. They skip fort techs without a fort, ship techs without a coast and weapons worse than the ones they have (`useful_with`).
-- **Small techs:** most of the military techs cost half the points of their age (`cost`). This does not move them forward when the Clerisy choose.
-- **Spread:** each neighbour or trade partner who knows a tech teaches 1% of it a year, up to 2%. The Old World teaches its colonies from the date of the tech. War and embargoes stop this.
+- **Choosing:** up to five techs wait in a queue. With an empty queue, the Clerisy turn first to techs that bring machines or power to large works of the nation (`works_ask`), and then to the one that takes the fewest points. Computer-run nations always do. They skip fort techs without a fort, ship techs without a coast and weapons worse than the ones they have (`useful_with`).
+- **Small techs:** most of the military techs, spinning machines and the rotary engine cost half the points of their age or less (`cost`). This does not move them forward when the Clerisy choose.
+- **Spread:** each neighbour or trade partner who knows a tech teaches 1% of it a year, up to 2%. Twenty years after the date of the tech this has doubled, and after forty it is three times as much. The Old World teaches its colonies from the date of the tech. War and embargoes stop this.
 - **Foreign masters:** 20 years after the date of a tech, a nation can pay for masters who teach half of it over ten years. **Foreign shipwrights**, who teach Frigates, travel from 1650 to any nation with a Wharf whose neighbour or trade partner knows the tech. They come even before it has embraced Naval Thought, and spread that too, by 3 points a year in its largest coastal area. See `masters` under a tech in `research.json`.
 - **Not in the game yet:** 5 of the 62 techs have `waits_for`, because new goods are still to come. Take it out once their part exists.
 

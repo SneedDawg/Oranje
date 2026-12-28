@@ -818,6 +818,26 @@
 			"for_months": "number"
 		}
 	},
+	"intoxicants.json": {
+		"rules": {
+			"goods": "list",
+			"drinks": "list",
+			"habits": "number",
+			"cheapness": "number",
+			"upper": "list",
+			"upper_habits": {
+				"wine": "number",
+				"tobacco": "number",
+				"own": "number"
+			},
+			"home_beer": "number",
+			"smuggled_and_brewed": "number",
+			"stills_anger": {
+				"farmers": "number",
+				"labourers": "number"
+			}
+		}
+	},
 	"households.json": {
 		"yearly": "number",
 		"draws": {
@@ -1208,6 +1228,13 @@
 					"south_of": "number",
 					"north_of": "number",
 					"rain": "list"
+				},
+				"vineyard": {
+					"grounds": "list",
+					"south_of": "number",
+					"north_of": "number",
+					"not_between": "list",
+					"rain": "list"
 				}
 			}
 		},
@@ -1453,10 +1480,12 @@
 			"old": "number",
 			"queue": "number"
 		},
+		"works_ask": "number",
 		"spread": {
 			"partner_trade": "number",
 			"yearly": "number",
-			"most_yearly": "number"
+			"most_yearly": "number",
+			"older_yearly": "number"
 		},
 		"masters": {
 			"years_after": "number",
@@ -1588,6 +1617,17 @@
 			"merchants_idle": "number",
 			"clerisy_live": "number"
 		},
+		"court": {
+			"keeps_months": "number",
+			"over_months": "number",
+			"most_of_costs": "number",
+			"goods": {
+				"fine_clothes": "number",
+				"silverware": "number",
+				"jewelry": "number",
+				"furniture": "number"
+			}
+		},
 		"paid_work": {
 			"carrying": {
 				"farmers": "number",
@@ -1597,6 +1637,12 @@
 			"builders": "list",
 			"building_months": "number",
 			"office_most": "number",
+			"office_goods_share": "number",
+			"office_goods": {
+				"furniture": "number",
+				"tools": "number",
+				"fuel": "number"
+			},
 			"offices": {
 				"hereditary": {
 					"gentry": "number",

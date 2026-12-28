@@ -78,7 +78,7 @@ static func offers(state: GameState, country: Country, market: Market) -> Dictio
 		result.needs_bulk[pop_class] = 0.0
 		result.bread_bulk[pop_class] = 0.0
 		for tier: String in MarketMechanic.TIERS:
-			var basket: Dictionary = state.classes[pop_class].needs[tier]
+			var basket: Dictionary = MarketMechanic.basket_of(state, market, pop_class, tier)
 			var bread: float = bulk_of(state, market, {"grain": basket.get("grain", 0.0)})
 			result.bread_bulk[pop_class] += bread
 			result.needs_bulk[pop_class] += bulk_of(state, market, basket) - bread
@@ -228,7 +228,9 @@ static func places(state: GameState, province: Province, job: String) -> float:
 
 
 static func is_open(state: GameState, country: Country, entry: Dictionary) -> bool:
-	## Whether a nation knows the tech, and lives with the institution, that a job needs.
+	## Whether a nation knows the tech, and lives with the institution, that a job needs, and allows it.
+	if IntoxicantMechanic.is_shut(state, country, entry):
+		return false
 	if entry.has("institution") and not country.embraced.has(entry.institution):
 		return false
 	if entry.has("closed_by") and ResearchMechanic.opened(state, country, entry.closed_by):
@@ -405,6 +407,9 @@ static func assign_jobs(state: GameState, first := 0, last := 1 << 30) -> void:
 				if state.jobs[pop.job]["class"] != pop.pop_class:
 					_fill(free, crops, site_of[pop.job], -pop.size)
 					pop.job = ""
+				elif IntoxicantMechanic.is_shut(state, state.countries[province.owner], state.jobs[pop.job]):   ## Sent home at once.
+					_fill(free, crops, site_of[pop.job], -pop.size)
+					pop.job = ""
 				elif too_many > minf(0.5 * pop.size, 0.5 * normal):   ## Only those without a place have to go.
 					var out := pop.size if pop.size - too_many < fewest else too_many
 					_fill(free, crops, site_of[pop.job], -out)
@@ -502,6 +507,8 @@ static func _produce(state: GameState, market: Market, shares: Dictionary) -> vo
 		var people := 0.0
 		for province in provinces:
 			var count: float = at_work[province].get(job, 0.0)
+			if count > 0.0 and IntoxicantMechanic.is_shut(state, state.countries[province.owner], entry):
+				count = 0.0
 			if count > 0.0:
 				count *= min(1.0, places(state, province, job) / at_site[province][site(state, job)])
 				if entry.get("field", false):
@@ -659,7 +666,7 @@ static func _make_home_goods(state: GameState, market: Market) -> void:
 			var usual: Dictionary = state.classes[pop.pop_class].get("home_goods", {})
 			var goods := {}
 			for good: String in usual:
-				goods[good] = usual[good] * bother[good]
+				goods[good] = usual[good] * bother[good] * (IntoxicantMechanic.home_beer(state, pop) if good == "beer" else 1.0)
 			if pop.job == "" or goods.is_empty():
 				continue
 			var share := (1.0 - pop.crew_share) * HouseholdMechanic.change(state, pop, "home_goods")

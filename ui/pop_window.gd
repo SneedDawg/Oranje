@@ -124,6 +124,18 @@ func _show_life(pop: Pop, place: Province) -> void:
 	if favourite != "":
 		bought += "\nFavourite of their people: %s." % state.goods[favourite].name.to_lower()
 	_pair("Comforts", "%.2f" % comforts.coins if comforts.coins > 0.0 else "None", bought)
+	if not SlaveryMechanic.is_owned(state, pop):
+		var habits := IntoxicantMechanic.habits(state, pop.culture, pop.pop_class)
+		var kinds := habits.keys()
+		kinds.sort_custom(func(a: String, b: String) -> bool: return habits[a] > habits[b])
+		var words := "What they are used to spending on beer, wine, spirits and tobacco. When one of them is cheap, they buy more of it."
+		for good: String in kinds:
+			if habits[good] > 0.0:
+				words += "\n%s: %d%%" % [state.goods[good].name, roundi(habits[good] * 100.0)]
+				if IntoxicantMechanic.name_for(state, pop.culture, good) != state.goods[good].name.to_lower():
+					words += ", which they know as %s" % IntoxicantMechanic.name_for(state, pop.culture, good)
+		var first := IntoxicantMechanic.name_for(state, pop.culture, kinds[0])
+		_pair("Intoxicants", first.left(1).to_upper() + first.substr(1), words)
 	if pop.from_animals > 0.005:
 		_pair("Farm animals", "%.2f" % pop.from_animals, "What meat, milk and eggs from their own animals are worth to each person in a month. They are fed with grain that nobody needs.")
 	_pair("Savings", "%.2f" % pop.savings if ruled else "None", "Coins kept by each person.")

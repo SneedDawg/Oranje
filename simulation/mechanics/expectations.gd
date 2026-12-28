@@ -39,9 +39,7 @@ static func list_cost(state: GameState, pop_class: String) -> float:
 	## The basic list of a class at base prices, without fuel. Living standards of two classes compare by it.
 	var total := 0.0
 	for tier: String in MarketMechanic.TIERS:
-		var basket: Dictionary = state.classes[pop_class].needs[tier]
-		for good: String in basket:
-			total += basket[good] * state.goods[good].base_price
+		total += IntoxicantMechanic.usual_cost(state, state.classes[pop_class].needs[tier])
 	return total
 
 

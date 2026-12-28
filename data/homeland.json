@@ -12,7 +12,8 @@
     "copper": {"price": 1.1, "normal": 80},
     "minor_metals": {"price": 1.1, "normal": 60},
     "lamp_oil": {"price": 1.3, "normal": 80},
-    "furs": {"price": 1.6, "normal": 200}
+    "furs": {"price": 1.6, "normal": 200},
+    "spirits": {"price": 1.2, "normal": 100}
   },
   "sells_price_range": [0.9, 2.0],
   "sells": {
@@ -23,6 +24,7 @@
     "uniforms": {"price": 1.4, "normal": 40},
     "steel": {"price": 1.1, "normal": 40, "from": 1860, "before": {"price": 2.0, "normal": 5}},
     "fine_clothes": {"price": 0.85, "normal": 40},
-    "jewelry": {"price": 1.3, "normal": 20}
+    "jewelry": {"price": 1.3, "normal": 20},
+    "wine": {"price": 1.3, "normal": 150}
   }
 }

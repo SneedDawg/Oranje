@@ -15,7 +15,9 @@ static func pay(state: GameState, country: Country) -> void:
 			if pop.revolt == 0 and not SlaveryMechanic.is_owned(state, pop):
 				by_class.get_or_add(pop.pop_class, []).append(pop)
 	_pay_builders(state, country, by_class)
+	CourtMechanic.furnish_offices(state, country)
 	_pay_offices(state, country, by_class)
+	CourtMechanic.run(state, country)
 
 
 static func office_shares(state: GameState, country: Country) -> Dictionary:

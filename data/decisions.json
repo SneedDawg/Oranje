@@ -1,6 +1,6 @@
 {
   "_help": "Decisions: large, rare things a nation can choose to do. They are listed in the State tab and never pause the game. The rules are in simulation/mechanics/decisions.gd.",
-  "decisions_help": "about: people makes one entry for each people it fits. shown: when it is listed. needs: what must also hold before it can be taken, shown with the figures of today. Conditions and effects are the same as in events.json. about can name custom instead of people: it then makes one entry for each old custom the country keeps, and its texts come from customs.json. news: the kind of news it makes, in news.json. again_after_years: how long before the same decision can be taken again for the same people. ruler: from which value of listens in rulers.json a computer ruler takes it, and angry_over, how angry the people must be. chance and spare instead: the chance each year, times listens, that it takes the decision once it has spare times the price. Without ruler computer rulers never do.",
+  "decisions_help": "about: people makes one entry for each people it fits. shown: when it is listed. needs: what must also hold before it can be taken, shown with the figures of today. Conditions and effects are the same as in events.json. about can name nation instead of people: it then concerns the whole nation once. about can name custom instead of people: it then makes one entry for each old custom the country keeps, and its texts come from customs.json. news: the kind of news it makes, in news.json. again_after_years: how long before the same decision can be taken again for the same people. ruler: from which value of listens in rulers.json a computer ruler takes it, and angry_over, how angry the people must be. chance and spare instead: the chance each year, times listens, that it takes the decision once it has spare times the price. Without ruler computer rulers never do.",
   "decisions": {
     "change_primary": {
       "title": "Make the {who} the primary people",
@@ -91,6 +91,19 @@
       "done": "The charter of the {who} is broken.",
       "effects": [
         {"type": "end_charter"}
+      ]
+    },
+    "stop_stills": {
+      "title": "Stop the stills",
+      "about": {"nation": true, "them": "people"},
+      "shown": {"stills_stopped": false, "grain_stills_over": 20, "hungry_area_over": 0.08},
+      "needs": {},
+      "text": "People go hungry while grain is made into spirits. No grain may go to the distilleries until the next harvest.",
+      "done": "{country} has stopped the stills until the next harvest. The grain goes to bread.",
+      "news": "decision",
+      "ruler": {"listens": 0.3, "angry_over": 0},
+      "effects": [
+        {"type": "stills"}
       ]
     },
     "end_custom": {
