@@ -13,9 +13,10 @@ const VERSION := 11   ## Raise it only when older saves can no longer be read.
 const FROM_DATA := {
 	"GameState": ["goods", "jobs", "classes", "rules", "laws", "families", "distances", "homeland", "arrivals", "docks_rules",
 		"debt_rules", "mint_rules", "spending_rules", "intoxicant_rules",
-		"slave_trade", "market_rules", "food_rules", "sea", "sea_tiles", "areas", "regions", "place_names", "ports", "sea_ways", "sea_far", "sea_days", "open_days", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "diplomacy_rules", "client_rules", "nation_rules", "former_nations", "ways", "standing", "events", "decisions", "customs", "hospital_rules", "pattern_rules", "rulers", "estate_rules", "land_rules", "water_rules", "rivers", "river_at", "settling_rules", "assembly_rules", "faith_rules", "revolt_rules", "known_faiths", "clerisy_rules", "household_rules", "institution_rules", "research_rules", "fuel_rules", "method_rules", "deposit_rules", "fishing_rules", "area_provinces", "coastal_areas", "boats",
+		"slave_trade", "market_rules", "food_rules", "sea", "sea_tiles", "areas", "regions", "place_names", "ports", "sea_ways", "sea_far", "sea_days", "open_days", "steps_known", "known_lists", "known_spread", "pacts_known", "powers_known", "comparing", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "diplomacy_rules", "client_rules", "nation_rules", "former_nations", "ways", "standing", "events", "decisions", "customs", "hospital_rules", "pattern_rules", "rulers", "estate_rules", "land_rules", "water_rules", "rivers", "river_at", "settling_rules", "assembly_rules", "faith_rules", "revolt_rules", "known_faiths", "clerisy_rules", "household_rules", "institution_rules", "research_rules", "fuel_rules", "method_rules", "deposit_rules", "fishing_rules", "area_provinces", "coastal_areas", "boats",
 		"unit_types", "news", "_working_classes", "known_contact"],
-	"Country": ["name", "map_name", "style", "ruler", "color"],
+	"Market": ["closed"],
+	"Country": ["closed_budget", "name", "map_name", "style", "ruler", "color"],
 	"Province": ["name", "base_name", "description", "fertility", "neighbours", "number", "km2", "area", "center", "worth", "known_for", "ground", "heating"],
 }
 ## A nation made during play is in no data file, so these are saved for it.
@@ -32,18 +33,43 @@ const BY_HAND := {
 
 # --- Files ---
 
-static func write(state: GameState, name: String) -> String:
+static var _writing := -1        ## The task that is writing an autosave, or -1.
+static var _went_wrong := ""
+
+
+static func finish_writing() -> void:
+	## Waits for an autosave that is still being written. Everything that touches the files calls it first.
+	if _writing != -1:
+		WorkerThreadPool.wait_for_task_completion(_writing)
+		_writing = -1
+
+
+static func write(state: GameState, name: String, in_background := false) -> String:
 	## Saves under a name, replacing an older save of that name. Returns what went wrong, or "".
+	## in_background: the file is written while the game goes on, and what goes wrong is told by the next save.
+	finish_writing()
+	var header := var_to_bytes({"version": VERSION, "country": state.countries[state.player].name, "date": state.calendar.text(),
+		"people": state.population_of(state.player), "treasury": state.countries[state.player].treasury, "dev_tools": state.dev_tools_used,
+		"game": GameVersion.number()})
+	var world := var_to_bytes(pack(state))   ## A copy, so that the world may change while it is written.
+	if not in_background:
+		return _write_file(name, header, world)
+	var before := _went_wrong
+	_went_wrong = ""
+	_writing = WorkerThreadPool.add_task(func() -> void: _went_wrong = _write_file(name, header, world), false, "Autosave")
+	return before
+
+
+static func _write_file(name: String, header: PackedByteArray, world: PackedByteArray) -> String:
 	DirAccess.make_dir_recursive_absolute(FOLDER)
 	var path := path_of(name)
 	# Written beside the old save first, so that a crash or a full disk cannot ruin it.
 	var file := FileAccess.open_compressed(path + ".new", FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
 	if file == null:
 		return "The game could not be saved: %s." % error_string(FileAccess.get_open_error())
-	file.store_var({"version": VERSION, "country": state.countries[state.player].name, "date": state.calendar.text(),
-		"people": state.population_of(state.player), "treasury": state.countries[state.player].treasury, "dev_tools": state.dev_tools_used,
-		"game": GameVersion.number()})
-	var complete := file.store_var(pack(state))
+	var complete := true
+	for part: PackedByteArray in [header, world]:   ## What FileAccess.get_var reads: the length, and then the value.
+		complete = file.store_32(part.size()) and file.store_buffer(part) and complete
 	file.close()
 	if not complete or DirAccess.rename_absolute(path + ".new", path) != OK:
 		return "The game could not be saved. Is the disk full, or the file open elsewhere?"
@@ -52,6 +78,7 @@ static func write(state: GameState, name: String) -> String:
 
 static func read(name: String, problems: Array[String]) -> GameState:
 	## Returns null, and adds to problems, if the save cannot be used.
+	finish_writing()
 	var file := _open(name)
 	var header := _header(file)
 	if header.is_empty():
@@ -79,6 +106,7 @@ static func read(name: String, problems: Array[String]) -> GameState:
 
 static func list() -> Array[Dictionary]:
 	## Every save, newest first. Each: {name, saved_at, country, date, people, treasury}.
+	finish_writing()
 	var saves: Array[Dictionary] = []
 	if not DirAccess.dir_exists_absolute(FOLDER):
 		return saves
@@ -102,12 +130,13 @@ static func delete(name: String) -> void:
 	DirAccess.remove_absolute(path_of(name))
 
 
-static func autosave(state: GameState) -> String:
+static func autosave(state: GameState, in_background := false) -> String:
 	## Keeps the last three. "Autosave 1" is the newest.
+	finish_writing()
 	for i: int in [2, 1]:
 		if exists("Autosave %d" % i):
 			DirAccess.rename_absolute(path_of("Autosave %d" % i), path_of("Autosave %d" % (i + 1)))
-	return write(state, "Autosave 1")
+	return write(state, "Autosave 1", in_background)
 
 
 static func path_of(name: String) -> String:

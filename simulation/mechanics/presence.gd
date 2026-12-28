@@ -93,19 +93,50 @@ static func targets_of(state: GameState, country: String, strengths_by_country: 
 
 static func slowness(state: GameState, country: String, tile: String) -> float:
 	## How many times longer than an ordinary voyage it takes officials to cross.
+	var known: Dictionary = state.sea_days.get_or_add(country, {}).get_or_add("slow", {})
+	if not known.has(tile):
+		known[tile] = _work_out_slowness(state, country, tile)
+	return known[tile]
+
+
+static func _work_out_slowness(state: GameState, country: String, tile: String) -> float:
 	var slow: float = lerpf(state.rules.seas.slowest, state.rules.seas.fastest, of(state, country, tile))
 	return slow * state.war_rules.sea.blockaded_slowness if NavyMechanic.is_blockaded(state, country, tile) else slow
 
 
 static func days_between(state: GameState, country: String, from: String, to: String) -> float:
 	## Days for officials to sail between two coasts, without loading.
+	return _slowed(state, country, from, to) / Routes.ship_speed(state, country)
+
+
+static func _slowed(state: GameState, country: String, from: String, to: String) -> float:
+	## Map units between two coasts, with strange waters counted as longer. Kept until presence changes.
+	var known: Dictionary = state.sea_days.get_or_add(country, {}).get_or_add("from " + from, {})
+	if not known.has(to):
+		known[to] = _measure_way(state, country, from, to)
+	return known[to]
+
+
+static func ways_from(state: GameState, country: String, from: String) -> Dictionary:
+	## Coast -> the same, for every coast that ships can reach.
+	var known: Dictionary = state.sea_days.get_or_add(country, {})
+	if not known.has("all from " + from):
+		var ways := {}
+		for to: String in state.ports:
+			if Routes.at_sea(state, from, to) < INF:
+				ways[to] = _slowed(state, country, from, to)
+		known["all from " + from] = ways
+	return known["all from " + from]
+
+
+static func _measure_way(state: GameState, country: String, from: String, to: String) -> float:
 	var start := Seas.port(state, from)
 	var end := Seas.port(state, to)
 	var units := Seas.to_port(state, from) * slowness(state, country, start) + Seas.to_port(state, to) * slowness(state, country, end)
 	units += _easiest_ways(state, country, start).get(end, INF)
 	# Ships do not really pass through the middle of every tile, so this is measured against the true distance.
 	var by_tiles := Seas.to_port(state, from) + Seas.far(state, start, end) + Seas.to_port(state, to)
-	return units * minf(1.0, Routes.at_sea(state, from, to) / maxf(by_tiles, 1.0)) / Routes.ship_speed(state, country)
+	return units * minf(1.0, Routes.at_sea(state, from, to) / maxf(by_tiles, 1.0))
 
 
 static func _easiest_ways(state: GameState, country: String, start: String) -> Dictionary:

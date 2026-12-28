@@ -127,7 +127,15 @@ static func kind_of(context: Dictionary, pop: Pop) -> String:
 
 
 static func view(state: GameState, context: Dictionary, kind: String, pop: Pop, law: String) -> float:
-	## From -1, hates this setting, to 1, wants it.
+	## From -1, hates this setting, to 1, wants it. Pops of one kind think alike, so the context keeps the answers.
+	var answers: Dictionary = context.get_or_add("answers", {}).get_or_add(kind_of(context, pop), {})
+	var question := kind + "+" + law
+	if not answers.has(question):
+		answers[question] = _work_out_view(state, context, kind, pop, law)
+	return answers[question]
+
+
+static func _work_out_view(state: GameState, context: Dictionary, kind: String, pop: Pop, law: String) -> float:
 	var views: Dictionary = state.laws.views.get(kind, {})
 	var sum := 0.0
 	for group in groups_of(context, pop):

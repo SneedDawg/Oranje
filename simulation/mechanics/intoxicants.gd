@@ -163,7 +163,7 @@ static func law_lines(state: GameState, country: Country, setting: String) -> Pa
 	if law.duty > 0.0:
 		lines.append("Price of drink +%d%% where your control is full." % roundi(law.duty * 100.0))
 		if country.drink_law == setting:
-			lines.append("The duty brought in %s coins last month." % String.num(maxf(country.budget.get("Duty on drink", 0.0), 0.0), 0))
+			lines.append("The duty brought in %s coins last month." % String.num(maxf(country.books().get("Duty on drink", 0.0), 0.0), 0))
 	if law.get("dry", false):
 		var at_work := 0.0
 		for province in country.provinces:

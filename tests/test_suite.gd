@@ -1742,6 +1742,7 @@ func test_the_monthly_turn_can_be_spread_out() -> void:
 			sim.run_step()
 		else:
 			sim.begin_day()
+	sim.finish_month()
 	_close(parts.total_population(), whole.total_population(), "population", 0.0001)
 	_close(_player(parts).treasury, _player(whole).treasury, "treasury", 0.0001)
 

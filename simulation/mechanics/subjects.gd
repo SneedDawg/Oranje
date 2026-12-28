@@ -12,7 +12,7 @@ static func is_subject_kind(state: GameState, kind: String) -> bool:
 
 static func bond(state: GameState, country: String) -> Dictionary:
 	## The agreement that makes a country a subject, or empty.
-	for pact: Dictionary in state.pacts.values():
+	for pact in DiplomacyMechanic.pacts_with(state, country):
 		if pact.b == country and is_subject_kind(state, pact.kind):
 			return pact
 	return {}
@@ -20,7 +20,7 @@ static func bond(state: GameState, country: String) -> Dictionary:
 
 static func subjects(state: GameState, overlord: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	for pact: Dictionary in state.pacts.values():
+	for pact in DiplomacyMechanic.pacts_with(state, overlord):
 		if pact.a == overlord and is_subject_kind(state, pact.kind):
 			result.append(pact)
 	return result

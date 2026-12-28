@@ -55,8 +55,23 @@ static func _keep_garrison(state: GameState, country: Country) -> void:
 	_raise_one(state, country, places, "company")
 
 
+static func compare(state: GameState, on: bool) -> void:
+	## Switched on while a ruler compares many nations, so that each is only measured once. Nobody may gain or lose
+	## people, soldiers or money until it is switched off again.
+	state.comparing = on
+	state.powers_known = {}
+
+
 static func power(state: GameState, country: String) -> float:
 	## Soldiers it has, and could soon raise and pay.
+	if state.comparing:
+		if not state.powers_known.has(country):
+			state.powers_known[country] = _measure_power(state, country)
+		return state.powers_known[country]
+	return _measure_power(state, country)
+
+
+static func _measure_power(state: GameState, country: String) -> float:
 	var rules: Dictionary = state.war_rules.rulers
 	var men := 0.0
 	for unit in state.units_of(country):
@@ -75,7 +90,9 @@ static func _consider(state: GameState, country: Country, ruler: Dictionary) -> 
 		return
 	if country.treasury < rules.treasury + RulerMechanic.monthly_costs(country) * 3.0 or country.provinces.any(func(place: Province) -> bool: return state.revolts.has(place.id)):
 		return
+	compare(state, true)
 	var wish := choose(state, country, taste)
+	compare(state, false)
 	if not wish.is_empty():
 		Commands.declare_war(state, country.id, wish.other, wish.aim, wish.province)
 

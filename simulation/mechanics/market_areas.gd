@@ -49,13 +49,21 @@ static func start_month(state: GameState) -> void:
 
 static func run(state: GameState) -> void:
 	## Each month one province in twelve looks again for the easiest market, and one market in twelve measures its roads again.
+	for id: String in state.markets.keys():
+		measure_in_turn(state, id)
+	move_provinces(state)
+
+
+static func measure_in_turn(state: GameState, id: String) -> void:
+	## Step 1, for one market.
+	if state.markets.has(id) and state.markets.keys().find(id) % 12 == state.calendar.month - 1:
+		measure(state, state.markets[id])
+
+
+static func move_provinces(state: GameState) -> void:
+	## Step 2.
 	var month := state.calendar.month - 1
-	var number := 0
 	var moves := {}
-	for market: Market in state.markets.values():
-		if number % 12 == month:
-			measure(state, market)
-		number += 1
 	for province: Province in state.provinces.values():
 		if province.owner == "" or province.number % 12 != month or province.market == province.id:
 			continue
@@ -168,15 +176,20 @@ static func measure(state: GameState, market: Market) -> void:
 	var tried: Array = ports.values().filter(func(coast: String) -> bool: return _aboard(state, market, coast) < INF)
 	tried.sort_custom(func(a: String, b: String) -> bool: return _aboard(state, market, a) < _aboard(state, market, b))
 	var reached: Array[String] = []
+	var numbers := {}   ## Coast -> [number of its province, days ships need to load there].
+	for coast: String in state.ports:
+		numbers[coast] = [state.provinces[coast].number, Seas.loading_days(state, coast)]
+	var speed := Routes.ship_speed(state, owner)
 	for from: String in tried.slice(0, int(state.market_rules.ports_tried)):
 		var before: float = market.days[state.provinces[from].number]
 		if market.boarded[state.provinces[from].number] != "":
 			continue
-		for to: String in state.ports:
+		var ways := PresenceMechanic.ways_from(state, owner, from)
+		for to: String in ways:
 			if to == from:
 				continue
-			var number: int = state.provinces[to].number
-			var total := before + Travel.sea_days(state, owner, from, to)
+			var number: int = numbers[to][0]
+			var total: float = before + (maxf(1.0, ways[to] / speed) + (numbers[from][1] + numbers[to][1]) / 2.0)   ## The same as Travel.sea_days.
 			if total < market.days[number]:
 				market.days[number] = total
 				market.boarded[number] = from
@@ -204,9 +217,10 @@ static func _spread(state: GameState, market: Market, queue: Array) -> void:
 		var here: Province = state.provinces[queue[next]]
 		next += 1
 		var so_far := market.days[here.number]
-		for id in here.neighbours:
+		var steps := Travel.steps_from(state, here.id)
+		for id: String in steps:
 			var number: int = state.provinces[id].number
-			var total := so_far + Travel.step_days(state, here.id, id)
+			var total: float = so_far + steps[id]
 			if total < market.days[number] - 0.001:
 				market.days[number] = total
 				market.boarded[number] = market.boarded[here.number]

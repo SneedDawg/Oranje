@@ -5,12 +5,12 @@ extends RefCounted
 ## A project is a plain Dictionary: {type, province, to, job, people, cost, since}. Numbers are in data/estates.json.
 
 
-static func run(state: GameState) -> void:
+static func run_country(state: GameState, country_id: String) -> void:
 	## Runs after EstateMechanic, which keeps the purses.
-	for country: Country in state.countries.values():
-		for id: String in country.estates:
-			_pay_instalment(country, country.estates[id])
-			_think(state, country, id)
+	var country: Country = state.countries[country_id]
+	for id: String in country.estates:
+		_pay_instalment(country, country.estates[id])
+		_think(state, country, id)
 
 
 static func _think(state: GameState, country: Country, id: String) -> void:

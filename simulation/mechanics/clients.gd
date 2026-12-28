@@ -598,6 +598,7 @@ static func set_type(state: GameState, pact: Dictionary, type: String) -> void:
 	var client: Country = state.countries[pact.b]
 	var before := client.name
 	pact.kind = type
+	DiplomacyMechanic.pacts_changed(state)
 	pact.sum = client.budget.get("Taxes", 0.0) * state.client_rules.types[type].get("fixed_tribute", 0.0)
 	pact.type_since = PoliticsMechanic.months(state)
 	client.founding.type = type

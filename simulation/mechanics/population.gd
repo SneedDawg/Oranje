@@ -138,9 +138,10 @@ static func jobless_share(state: GameState, province: Province) -> float:
 	return jobless / max(province.population(), 1.0)
 
 
-static func tidy_pops(state: GameState) -> void:
+static func tidy_pops(state: GameState, first := 0, last := 1 << 30) -> void:
 	## Joins pops of the same kind who do the same work. Never changes the number of people.
-	for province: Province in state.provinces.values():
+	## first and last pick a run of provinces.
+	for province: Province in state.provinces.values().slice(first, last):
 		var owners := {}
 		for pop in province.pops:
 			if pop.owner != 0:

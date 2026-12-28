@@ -213,6 +213,7 @@ static func set_road(state: GameState, from: String, to: String, level: int) -> 
 		state.roads.erase(key)
 	else:
 		state.roads[key] = {"from": from, "to": to, "level": level, "neglect": 0}
+	Travel.road_changed(state, from, to)
 
 
 static func roads_of(state: GameState, province: Province) -> Array[Dictionary]:

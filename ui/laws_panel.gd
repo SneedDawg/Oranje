@@ -389,7 +389,7 @@ func _owners(country: Country) -> String:
 	var text := " Gentry hold %s people and the state holds %s." % [Style.number(by_gentry), Style.number(by_state)]
 	if by_state > 0.0:
 		text += "\nLast month they earned the state %s coins, and food, clothes and overseers cost %s. %d of them did public works, where they take no wages." % [
-			Style.number(country.budget.get("Work of enslaved people", 0.0)), Style.number(-country.budget.get("Keep of enslaved people", 0.0)), roundi(StateSlaveryMechanic.on_works(country))]
+			Style.number(country.books().get("Work of enslaved people", 0.0)), Style.number(-country.books().get("Keep of enslaved people", 0.0)), roundi(StateSlaveryMechanic.on_works(country))]
 	if SlaveryMechanic.may_own(state, country, "state"):
 		text += "\nPeople held by the state produce %d%% less than those held by gentry." % roundi((1.0 - state.rules.slavery.state_output) * 100.0)
 		if country.slave_trade_law == "banned":

@@ -8,8 +8,14 @@ const TIERS := ["food", "everyday", "luxury"]
 static func shop(state: GameState) -> void:
 	FoodMechanic.begin_aid(state)
 	for id: String in state.markets:
-		_shopping(state, state.markets[id])
+		shop_at(state, id)
 	FoodMechanic.pay_aid(state)
+
+
+static func shop_at(state: GameState, id: String) -> void:
+	## Everyone who buys in one market.
+	if state.markets.has(id):
+		_shopping(state, state.markets[id])
 
 
 static func cost_at(state: GameState, province: Province, basket: Dictionary) -> float:

@@ -89,7 +89,7 @@ func refresh() -> void:
 		sold += trade[0]
 		bought += trade[1]
 	_summary.text = "Last month your country sold goods worth %s coins abroad and bought goods worth %s. Your merchants earned %s. The state collected %s in tariffs and %s in market dues." % [
-		Style.number(sold), Style.number(bought), Style.number(country.trade.get("earned", 0.0)), Style.number(country.budget.get("Tariffs", 0.0)), Style.number(country.budget.get("Market dues", 0.0))]
+		Style.number(sold), Style.number(bought), Style.number(country.trade.get("earned", 0.0)), Style.number(country.books().get("Tariffs", 0.0)), Style.number(country.books().get("Market dues", 0.0))]
 	if not state.markets.values().any(func(one: Market) -> bool: return MarketAreaMechanic.owner_of(state, one) == state.player):
 		_summary.text += "\nNo market center stands on your land, so you collect no tariffs and no market dues."
 	if country.trade.get("missed", 0.0) > 1.0:
