@@ -16,6 +16,7 @@ var _day_progress := 0.0
 
 var _map := MapView.new()
 var _tabs := TabContainer.new()
+var _side := SidePanel.new()
 var _province_panel := ProvincePanel.new()
 var _market_panel := MarketPanel.new()
 var _trade_panel := TradePanel.new()
@@ -226,6 +227,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_mark_battles({})
 	elif event.keycode == KEY_L:
 		_toggle_ledger()
+	elif event.keycode == KEY_P:
+		_side.fold(not _side.folded)
 	elif event.keycode == KEY_G:
 		_army_panel.merge()
 	elif event.keycode == KEY_SPACE:
@@ -255,7 +258,6 @@ func _build_layout() -> void:
 	over_everything.add_child(_saves)
 	var over_map := CenterContainer.new()
 	over_map.set_anchors_preset(PRESET_FULL_RECT)
-	over_map.offset_right = -600   ## The width of the panels.
 	over_map.offset_top = 50
 	over_map.mouse_filter = MOUSE_FILTER_IGNORE
 	over_map.add_child(_ledger)
@@ -299,18 +301,6 @@ func _build_layout() -> void:
 	_map.add_child(_modes.sheet)
 	left.add_child(_make_bottom_bar())
 
-	var right := VBoxContainer.new()
-	right.add_theme_constant_override("separation", 0)
-	middle.add_child(right)
-	var shelf := PanelContainer.new()
-	shelf.add_theme_stylebox_override("panel", SkinBox.make("wood", Vector2.ZERO, Vector2(6, 5)))
-	right.add_child(shelf)
-	var medallions := Medallions.new()
-	shelf.add_child(medallions)
-	_tabs.custom_minimum_size.x = 600
-	_tabs.size_flags_vertical = SIZE_EXPAND_FILL
-	_tabs.focus_mode = FOCUS_NONE
-	right.add_child(_tabs)
 	_tabs.add_child(Style.scroller(_province_panel, "Province"))
 	_tabs.add_child(Style.scroller(_market_panel, "Market"))
 	_tabs.add_child(Style.scroller(_trade_panel, "Trade"))
@@ -323,7 +313,16 @@ func _build_layout() -> void:
 	_tabs.add_child(Style.scroller(_nations, "Nations"))
 	_tabs.add_child(Style.scroller(_encyclopedia, "Encyclopedia"))
 	_tabs.tab_changed.connect(func(_tab: int) -> void: _refresh_panels())
-	medallions.setup(_tabs)   ## After the last tab, because it makes one medallion for each.
+	middle.add_child(_side)
+	_side.setup(_tabs)   ## After the last tab, because it makes one medallion for each.
+	var keep_beside := func() -> void:   ## The windows over the map stay clear of the side panel.
+		over_map.offset_left = _side.size.x if _side.on_left else 0.0
+		over_map.offset_right = 0.0 if _side.on_left else -_side.size.x
+	_side.resized.connect(keep_beside)
+	_side.shifted.connect(func(by: float) -> void:
+		_map.shift(by)
+		keep_beside.call())
+	_side.opened.connect(_refresh_panels)
 
 
 func _make_top_bar() -> Control:
@@ -436,11 +435,11 @@ func _connect_panels() -> void:
 			return
 		_mark_battles({})
 		_select_province(id)
-		_open(_province_panel))
+		_turn_to(_province_panel))
 	_map.tile_clicked.connect(func(tile: String) -> void:
 		Sounds.play("map")
 		_select_tile(tile)
-		_open(_sea_panel))
+		_turn_to(_sea_panel))
 	_map.tile_right_clicked.connect(func(tile: String) -> void:
 		if not _army_panel.chosen_units().is_empty():
 			_sail_to(tile))
@@ -457,14 +456,14 @@ func _connect_panels() -> void:
 		else:
 			Sounds.play("map")
 		_select_unit(id, add)
-		_open(_army_panel))
+		_turn_to(_army_panel))
 	_map.units_boxed.connect(func(units: Array[int], add: bool) -> void:
 		if _picking_land():
 			return
 		_select_units(units, add)
 		if not units.is_empty():
 			Sounds.play("map")
-			_open(_army_panel))
+			_turn_to(_army_panel))
 	_map.province_right_clicked.connect(func(id: String) -> void:
 		if not _army_panel.chosen_units().is_empty():
 			_move_units(id))
@@ -567,6 +566,13 @@ func _picking_land() -> bool:
 
 
 func _open(panel: Control) -> void:
+	## For buttons that lead to a page. It unfolds the side panel.
+	_turn_to(panel)
+	_side.fold(false)
+
+
+func _turn_to(panel: Control) -> void:
+	## For clicks on the map. A folded side panel stays folded, and shows this page when the player opens it.
 	_tabs.current_tab = panel.get_parent().get_index()
 
 
@@ -917,7 +923,7 @@ func _open_news(meta: Variant) -> void:
 func _show_place(province: String) -> void:
 	_select_province(province)
 	_map.look_at_province(province)
-	_open(_province_panel)
+	_turn_to(_province_panel)
 
 
 func _show_people(culture: String) -> void:
@@ -958,6 +964,8 @@ func _refresh_top() -> void:
 
 func _refresh_panels() -> void:
 	## Only the panel on show.
+	if _side.folded:
+		return
 	_tabs.get_current_tab_control().get_child(0).refresh()
 
 

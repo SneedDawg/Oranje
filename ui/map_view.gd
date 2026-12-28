@@ -217,6 +217,12 @@ func look_at_tile(tile: String) -> void:
 	_place()
 
 
+func shift(by: float) -> void:
+	## The middle of the view is about to move this far to the right on the screen. The land stays where the player sees it.
+	_middle.x += by / _zoom
+	_place.call_deferred()
+
+
 func keep_view(other: MapView) -> void:
 	## Looks at the same place as another map. Call before setup.
 	mode = other.mode
