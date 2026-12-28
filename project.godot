@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 
-config/name="Project Hughes"
+config/name="Mather Colony"
 run/main_scene="res://ui/main.tscn"
 config/icon="res://ui/icon.png"
 config/features=PackedStringArray("4.8", "GL Compatibility")

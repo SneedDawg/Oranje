@@ -33,7 +33,7 @@ func _init() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	_menu.add_child(column)
-	var title := Style.label("Project Hughes", Style.ACCENT, 32)
+	var title := Style.label("Mather Colony", Style.ACCENT, 32)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	var version := Style.label("%s, version %s" % ["Demo" if OS.has_feature("demo") else "Work in progress", GameVersion.number()], Style.QUIET, 15)

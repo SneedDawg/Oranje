@@ -1,4 +1,4 @@
-# Project Hughes prototype
+# Mather Colony prototype
 
 A strategy game set in the 1650s. You rule the Commonwealth of Merrow: 26 provinces, nine cultures and 22,700 people. Twenty-one other nations share the map and run themselves. Another 143,000 people live in 540 provinces that have no state.
 
@@ -69,7 +69,7 @@ Godot makes a hidden `.godot` folder when you first open the project. It is not 
 ### Making the Windows demo
 
 1. Run `godot --headless --path . -s res://tests/stamp_version.gd`, so that the demo knows its version.
-2. In Godot, choose **Project**, **Export**, **Windows demo**, **Export Project**, and turn off **Export With Debug**. The first time, Godot asks to download its export templates. Or run `godot --headless --path . --export-release "Windows demo" ProjectHughes.exe`.
+2. In Godot, choose **Project**, **Export**, **Windows demo**, **Export Project**, and turn off **Export With Debug**. The first time, Godot asks to download its export templates. Or run `godot --headless --path . --export-release "Windows demo" MatherColony.exe`.
 
 The preset is in `export_presets.cfg`. It marks the game as a demo, which turns off the F12 panel, and leaves out tests, tools, drafts and docs. Everything goes into one `.exe`. Give all testers the same build, because a newer one may refuse their saves.
 
@@ -78,7 +78,8 @@ The preset is in `export_presets.cfg`. It marks the game as a demo, which turns 
 - **Save and load**, at the top right, lists your saves. Type a name to save, or press **Load** beside one. **F5** saves quickly and **F9** goes back to that quick save.
 - The game saves itself after every five minutes of play and when you close its window. It keeps the last three, called Autosave 1 (newest) to 3. Stopping the game from inside Godot does not save.
 - Saves from before land and owners were built cannot be used. After that, you can change the data files and go on with an old save: new prices, rates, laws and texts count at once. A save cannot be used if a province, country, people, class, job, good or unit it needs is gone. Starting pops, treasuries and laws only matter for a new game.
-- Saves are in `%APPDATA%\Godot\app_userdata\Project Hughes\saves`. **Open the folder** takes you there.
+- Saves are in `%APPDATA%\Godot\app_userdata\Mather Colony\saves`. **Open the folder** takes you there.
+- The game was renamed on 2026-12-27, which gave it a new folder. Saves and settings from before are in the folder with the old name, beside this one. To use them, copy them over.
 - For programmers: `simulation/save_game.gd` saves every variable of the classes that hold the world by itself. Only a new class of object has to be added there.
 
 ### Dev tools
