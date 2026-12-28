@@ -199,7 +199,9 @@
       "merchants": {"protected": 0.2, "forbidden": -0.2},
       "gentry": {"protected": -0.1, "forbidden": 0.2},
       "owners": {"protected": -0.1, "forbidden": 0.2},
-      "squatting": {"protected": 0.3, "forbidden": -0.7}
+      "squatting": {"protected": 0.3, "forbidden": -0.7},
+      "following_rain": {"forbidden": -0.4},
+      "upland_grazing": {"forbidden": -0.3}
     },
     "meetings": {
       "clerisy": {"call": -1, "eight": -0.3, "two": 0.3, "year": 0.5},
@@ -264,6 +266,7 @@
       "enslaved": {"property": -1, "regulated": -0.4, "free_births": 0.2, "forbidden": 1}
     },
     "land": {
+      "lent_land": {"traditional": 0.4, "sale": -0.5},
       "gentry": {"grants": 0.6, "sale": 0.1, "towns": -0.3, "clears": -0.5},
       "owners": {"grants": 0.7, "sale": 0.1, "towns": -0.4, "clears": -0.5},
       "merchants": {"sale": 0.6, "grants": -0.1, "towns": -0.2},

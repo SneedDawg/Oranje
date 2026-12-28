@@ -772,6 +772,8 @@ static func build(state: GameState, country: String, province: String, job: Stri
 		var why := problem_with_site(state, state.countries[country], place, job)
 		if why != "":
 			return why
+		if state.jobs[job].has("needs_way") and WaysMechanic.problem(state, place, job) != "":
+			return WaysMechanic.problem(state, place, job)
 		if MethodMechanic.problem_with_start(state, state.countries[country], place, WorkMechanic.site(state, job)) != "":
 			return MethodMechanic.problem_with_start(state, state.countries[country], place, WorkMechanic.site(state, job))
 		return "%s cannot be built in %s." % [state.jobs[job].name, place.name]

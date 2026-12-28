@@ -314,7 +314,7 @@ static func work_done(state: GameState, province: Province) -> Dictionary:
 
 
 static func output_share(state: GameState, pop: Pop) -> float:
-	var share := UnrestMechanic.effort(state, pop) * WaysMechanic.farm_work(state, pop)
+	var share := UnrestMechanic.effort(state, pop) * WaysMechanic.work(state, pop)
 	if SlaveryMechanic.is_owned(state, pop):
 		share *= state.jobs[pop.job].get("gang_work", 0.0) * SlaveryMechanic.law_at(state, pop).get("output", 1.0)
 		return share * StateSlaveryMechanic.output(state, pop) if pop.owner == SlaveryMechanic.STATE else share

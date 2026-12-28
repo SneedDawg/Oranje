@@ -4506,6 +4506,21 @@ func test_squatters_settle_and_sway_a_claim() -> void:
 	_check(reasons.has("They came without asking") and reasons.has("Families from your nation already live there"), "reasons %s" % reasons)
 
 
+func test_every_people_has_a_way_that_helps_only_its_own_work() -> void:
+	var state := _new_game()
+	for culture: String in state.cultures:
+		_check(state.cultures[culture].has("way"), "%s has no way" % culture)
+	var miner := _with_way(state, "highfell", "sworn_crews", "labourers", 1)[0]
+	miner.job = "iron_mine"
+	_close(WaysMechanic.work(state, miner), 1.1, "work in a mine")
+	miner.job = "forest"
+	_close(WaysMechanic.work(state, miner), 1.0, "work in the woods")
+	var flat: Province = state.provinces.values().filter(func(place: Province) -> bool: return place.ground == "grassland")[0]
+	var farmer := _with_way(state, flat.id, "terrace_farming", "farmers", 1)[0]
+	farmer.job = "grain_farm"
+	_close(WaysMechanic.work(state, farmer), 1.0, "terraces on the plain")
+
+
 func test_ways_are_learned_from_neighbours() -> void:
 	var state := _new_game()
 	var place: Province = state.provinces.aldermoor

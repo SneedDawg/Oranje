@@ -2,7 +2,7 @@
   "_help": "Ways: habits of living that a people brings with it, that neighbours pick up and descendants can lose. A people starts with the way named under way in cultures.json. The rules are in simulation/mechanics/ways.gd.",
   "learning_help": "learn_yearly: a pop's chance each year of taking up a way, times the share of the province that already lives by it and the way's own catches. rare_below: where fewer than this share live by a way, it starts to be forgotten. forget_yearly: chance each year for those who learned it. own_forget_yearly: the same for the people it came from. inland_forget_yearly: the same for anyone who carries a coastal way to a province without a coast.",
   "learning": {"learn_yearly": 0.15, "rare_below": 0.1, "forget_yearly": 0.05, "own_forget_yearly": 0.005, "inland_forget_yearly": 0.1},
-  "ways_help": "classes: who lives by it. catches: how easily others take it up, next to the normal rate. coast_only: true if only people in a province on the sea can learn it and live by it.",
+  "ways_help": "classes: who lives by it. catches: how easily others take it up, next to the normal rate. coast_only: true if only people in a province on the sea can learn it and live by it. grounds: the same for the kinds of ground it needs, from provinces.json. work: job -> what they make in it next to others. farm_work: the same for every farmer's job. pools: they share what they earn each month. village_land: the village owns its land as one and sells none. highest_rank: the highest class rank they rise to, from classes.json. How keen they are to settle is under ways in settling.json, and what they think of laws is under views in laws.json. Every way does one or two things, and the description says which.",
   "ways": {
     "squatting": {
       "name": "Squatting", "classes": ["farmers", "labourers"], "catches": 0.4,
@@ -14,8 +14,7 @@
       "name": "Common purse", "classes": ["farmers", "labourers", "artisans"], "catches": 0.2,
       "description": "Their village pools what it earns, so nobody goes short and nobody grows rich. Households share good tools. The village owns its land in common, so none of it is sold. They will not carry weapons.",
       "learned": "{people} in {province} have adopted a common purse.",
-      "_help": "farm_work: what farmers produce next to others. highest_rank: the highest class rank they rise to, from classes.json.",
-      "farm_work": 1.1, "highest_rank": 1
+      "farm_work": 1.1, "highest_rank": 1, "pools": true, "village_land": true
     },
     "ash_farming": {
       "name": "Ash farming", "classes": ["farmers"], "catches": 0.6,
@@ -31,6 +30,118 @@
       "learned": "{people} in {province} have taken to the whaleboats.",
       "_help": "hands: people each of them can keep at work in the stations, counting themselves.",
       "hands": 2
+    },
+    "drained_fields": {
+      "name": "Drained fields", "classes": ["farmers"], "catches": 0.4,
+      "description": "They bank, ditch and drain low ground until it can be sown. Farmers harvest 10% more grain, except on hills, mountains, pine country, desert and ice.",
+      "learned": "{people} in {province} have learned to ditch and drain their fields.",
+      "grounds": ["marsh", "grassland", "forest", "jungle", "steppe"], "work": {"grain_farm": 1.1}
+    },
+    "terrace_farming": {
+      "name": "Terrace farming", "classes": ["farmers"], "catches": 0.4,
+      "description": "They cut the slopes into steps and plant each one for its own cold. In hills and mountains farmers harvest 15% more grain.",
+      "learned": "{people} in {province} have started to cut terraces into the slopes.",
+      "grounds": ["hills", "mountains"], "work": {"grain_farm": 1.15}
+    },
+    "forest_gardens": {
+      "name": "Forest gardens", "classes": ["farmers"], "catches": 0.4,
+      "description": "They farm under the trees and feed the soil with ash, bone and leaves. In forest and jungle farmers harvest 10% more grain.",
+      "learned": "{people} in {province} have learned to plant gardens under the trees.",
+      "grounds": ["forest", "jungle"], "work": {"grain_farm": 1.1}
+    },
+    "lent_land": {
+      "name": "Lent land", "classes": ["farmers"], "catches": 0.3,
+      "description": "Land belongs to the village, which lends it to whoever farms it. Their farmland is never sold.",
+      "learned": "{people} in {province} now hold their land as a village.",
+      "village_land": true
+    },
+    "following_rain": {
+      "name": "Following the rain", "classes": ["farmers", "labourers"], "catches": 0.3,
+      "description": "They own little and leave when the sky does. They move to new land twice as often as others.",
+      "learned": "{people} in {province} have learned to pack up and follow the rain."
+    },
+    "horse_herds": {
+      "name": "Horse herds", "classes": ["farmers"], "catches": 0.4,
+      "description": "Children ride before they walk, and wealth is counted in animals. Farmers breed 15% more horses and shear 10% more wool.",
+      "learned": "{people} in {province} have taken up the herding life.",
+      "work": {"horse_breeder": 1.15, "pasture": 1.1}
+    },
+    "upland_grazing": {
+      "name": "Upland grazing", "classes": ["farmers"], "catches": 0.4,
+      "description": "They drive their animals to high pasture in spring and home in autumn. Farmers shear 10% more wool, and leave for new land 30% more often than others.",
+      "learned": "{people} in {province} have started to drive their animals to summer pasture.",
+      "work": {"pasture": 1.1}
+    },
+    "sworn_crews": {
+      "name": "Sworn crews", "classes": ["labourers"], "catches": 0.4,
+      "description": "Miners swear an oath to their crew and share its risks and wages. Mines give 10% more.",
+      "learned": "{people} in {province} have sworn themselves into mining crews.",
+      "work": {"coal_mine": 1.1, "iron_mine": 1.1, "copper_mine": 1.1, "minor_mine": 1.1, "silver_mine": 1.1, "gold_mine": 1.1}
+    },
+    "fish_weirs": {
+      "name": "Weirs and nets", "classes": ["farmers", "labourers"], "catches": 0.5,
+      "description": "They read the tides and build traps that fish for them. On the coast they catch 10% more fish.",
+      "learned": "{people} in {province} have learned to build fish weirs.",
+      "coast_only": true, "work": {"shore_fishing": 1.1, "fishery": 1.1, "smoked_fishery": 1.1, "salted_fishery": 1.1, "salted_smoked_fishery": 1.1, "canned_fishery": 1.1}
+    },
+    "salt_boiling": {
+      "name": "Salt boiling", "classes": ["labourers"], "catches": 0.4,
+      "description": "They have boiled the sea dry for longer than anyone can count. On the coast salt pans give 10% more.",
+      "learned": "{people} in {province} have learned to boil salt.",
+      "coast_only": true, "work": {"salt_pan": 1.1}
+    },
+    "ship_shares": {
+      "name": "Ship's shares", "classes": ["farmers", "labourers"], "catches": 0.2,
+      "description": "A town on the coast is run like a ship, and everyone gets a share of the month's takings. Nobody goes short and nobody grows rich.",
+      "learned": "{people} in {province} now divide their earnings into ship's shares.",
+      "coast_only": true, "pools": true
+    },
+    "house_looms": {
+      "name": "House looms", "classes": ["labourers", "artisans"], "catches": 0.4,
+      "description": "There is a loom in every house and a dye pot behind it. Weavers and tailors make 10% more.",
+      "learned": "{people} in {province} have set up looms at home.",
+      "work": {"cloth_works": 1.1, "linen_works": 1.1, "cotton_works": 1.1, "clothing_works": 1.1, "tailor": 1.1}
+    },
+    "fine_work": {
+      "name": "Fine work", "classes": ["artisans"], "catches": 0.2,
+      "description": "Skills with needle, gold and silver pass from parent to child. Fine tailors, silversmiths and goldsmiths make 10% more.",
+      "learned": "{people} in {province} have learned to do fine work.",
+      "work": {"fine_tailor": 1.1, "silversmith": 1.1, "goldsmith": 1.1, "silver_jeweller": 1.1}
+    },
+    "vine_keeping": {
+      "name": "Vine keeping", "classes": ["farmers"], "catches": 0.3,
+      "description": "They prune, graft and wait. Vineyards give 10% more wine.",
+      "learned": "{people} in {province} have learned to keep vines.",
+      "work": {"vineyard": 1.1}
+    },
+    "master_smiths": {
+      "name": "Master smiths", "classes": ["labourers", "artisans"], "catches": 0.3,
+      "description": "A smith is a person of rank and guards what an apprentice may see. Toolmakers, gunsmiths and ironworks make 10% more.",
+      "learned": "{people} in {province} have learned the smith's craft.",
+      "work": {"toolmaker": 1.1, "bronze_toolmaker": 1.1, "tool_works": 1.1, "steel_tool_works": 1.1, "gunsmith": 1.1, "bar_iron_works": 1.1, "coke_iron_works": 1.1, "hot_blast_works": 1.1}
+    },
+    "far_trading": {
+      "name": "Far trading", "classes": ["merchants"], "catches": 0.3,
+      "description": "Every family has a cousin in some other town. Merchants open trade in places without any three times as often.",
+      "learned": "{people} in {province} have started to send their children out to trade."
+    },
+    "woodcraft": {
+      "name": "Woodcraft", "classes": ["labourers", "artisans"], "catches": 0.4,
+      "description": "They know a tree by its sound and carve what they fell. Timber workers and cabinetmakers make 10% more.",
+      "learned": "{people} in {province} have learned to fell and carve like their neighbours.",
+      "work": {"forest": 1.1, "cabinetmaker": 1.1}
+    },
+    "shared_hall": {
+      "name": "Shared hall", "classes": ["farmers", "labourers"], "catches": 0.2,
+      "description": "A village spends the winter under one roof, by one fire, and eats from one store. They share what they earn, and their farmland is never sold.",
+      "learned": "{people} in {province} have moved into a shared winter hall.",
+      "pools": true, "village_land": true
+    },
+    "gift_feasts": {
+      "name": "Gift feasts", "classes": ["farmers", "labourers", "artisans"], "catches": 0.2,
+      "description": "Whoever has plenty gives a feast until it is gone. They share what they earn, and nobody rises above artisan.",
+      "learned": "{people} in {province} have started to give away what they earn at feasts.",
+      "pools": true, "highest_rank": 1
     }
   }
 }

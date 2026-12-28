@@ -64,6 +64,7 @@ Godot makes a hidden `.godot` folder when you first open the project. It is not 
 ### Start screen and help
 
 - The game opens on a start screen: continue the newest save, start a new game, load, read how to play, see the credits and licences, or quit. **Start screen** and **Quit** in the **Save and load** window save your game first.
+- **Side panel**: **Hide**, below its tabs, or **P** folds it to a narrow strip of icons, and **Show**, **P** or any icon opens it again. While it is folded, clicks on the map leave it folded. **Move left** and **Move right** put it on the other side of the map. The game remembers both.
 - **Help**, at the top right, or **F1** opens the card on how to play. It also opens by itself in a player's first new game.
 
 ### Making the Windows demo
@@ -163,6 +164,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `estates.json` | The estates: taxes, power, privileges, what they pay for, and their manors and grain mills |
 | `land.json` | Fields, woods, clearing, upkeep, soil and who owns the land, with each province's measured size, trees, marsh, slopes and rain |
 | `rivers.json` | Each river system: its water capacity, the provinces on it and the share of their land beside it |
+| `lakes.json` | The larger lakes: name, size, and the provinces they lie in. Only the map uses it |
 | `water.json` | Great water projects, who pays for them, dry years, and how computer rulers choose |
 | `assembly.json` | Who has seats, how opinions and votes are counted, and what dissolving costs |
 | `claims.json` | How nations claim land without a state: costs, time, and what makes people welcome or refuse them |
@@ -428,7 +430,7 @@ All numbers here are in `markets.json`, except the trade law, which is in `laws.
 - **Trade advantage** decides who carries a cargo that merchants of several nations want. Owning the center, presence at sea, the trade law, an exchange and trading posts at the center all add to it. Merchants therefore earn different amounts in one market, by nation.
 - A **market hall** (3 levels) lets the merchants of a province carry 25, 50 or 75% more. A **warehouse** (3 levels, only at a center) keeps 1, 2 or 3 more months of goods and lowers spoilage. An **exchange** (one for each nation, needs joint-stock companies, 800 merchants and a large harbour) adds 25% advantage everywhere. Merchants build halls and warehouses by themselves.
 - **Founding a market center** costs 20,000 coins, timber, tools and bar iron. The town needs 100 merchants and must be 10 days from your other centers, and 3,000 of your people must join. The Trade page of the Province tab shows who would join and how their access changes. The nations that lose provinces think 20 less of you. A founded center closes after ten years with fewer than 50 merchants.
-- **Barter**: people on land without a state bring a few furs, some indigo or a little silver to the easiest center within 20 days, and take cloth, tools and weapons. This raises their living standard a little. It ends once a state claims the land.
+- **Barter**: people on land without a state bring a few furs, some dyes or a little silver to the easiest center within 20 days, and take cloth, tools and weapons. This raises their living standard a little. It ends once a state claims the land.
 - A **trading post** in your own province gathers four times as much from the lands within 20 days. Its income goes to the merchants of the province, or to the treasury until merchants live there. A post at another nation's market center is a treaty (Nations tab) and gives your merchants 5% advantage there. An embargo ends it.
 - **State contracts** (Market tab, at most two): merchants bring the good you name to the market of your capital first, and the treasury pays what they lose on it.
 - Computer rulers choose trade laws, save for a center when many of their people have poor access or depend on a foreign market, and build trading posts and exchanges.
@@ -603,6 +605,176 @@ The numbers are in `nations.json` and the code is in `simulation/mechanics/natio
 - **Foraging** takes food from the store of the province a unit is in, and its people go hungry once that is empty. On land without a state they go short at once. The land runs out, and recovers over about a year.
 - **Small arms** wear out by 1% a month and are replaced from the market or from stores.
 - **Horses** come from pastures on grassland and steppe, **cannon** from foundries, and the Old World sells both. A unit loses 2% of its horses a month, and up to 4% more on the road.
+- **Uniforms** are made of cloth and dyes once a nation has embraced Standing armies. The state then buys them for its Foot, Horse and Batteries. They last two years and prevent 25% of deaths from sickness and weather.
+- **Recruits:** a unit that is paid in full and stands in its own land takes up to 10 people a month from the province it was raised in, until it has 100 men again.
+- Kinds of unit are in `units.json`, and the rest is under `armies` in `rules.json`.
+
+### Kinds of soldiers and their weapons
+
+The numbers are in `units.json` and `patterns.json`, and the rules in `equipment.gd` and `militia.gd`.
+
+| Unit | Strength of each man | Needs |
+| --- | --- | --- |
+| Foot | 1.0 | 50 small arms |
+| Horse | 1.5 on grassland, steppe and desert, 0.75 elsewhere | 50 small arms, 100 horses |
+| Battery | 2.0 with Foot beside it, 0.5 alone | 6 cannon, 40 horses, 10 small arms |
+| Militia | 0.75 in its own province | nothing |
+| Warriors | 0.8, or 1.1 in forest, jungle and marsh | nothing, and 30 small arms for trade muskets, which add 25% |
+
+- **Warriors** take the place of Foot for nations that live by custom (Ikarra and Nahuri). They march 25% faster and live off the land abroad.
+- **Militia:** one button in the Armies tab calls out 8% of the free farmers and artisans of every province. They get no pay, stay in their province and do no other work until the same button sends them home. If they are beaten they go home by themselves.
+- Only Foot, Militia and Warriors can occupy a province, surround a fort or stand inside one.
+- **Patterns:** a military tech opens a new weapon. Each unit then swaps its weapons over six months, if the small arms or cannon arrive, nearest the capital first, and its strength grows with the share of men who have the new one. New units start with the newest pattern. A switch in the Armies tab stops the swaps and only replaces worn weapons. For Foot: flintlock 1.15, bayonet 1.32, percussion musket 1.42, rifle musket 1.55, breech-loader 1.85, repeating rifle 2.25. For Batteries: siege gun 2, field gun 2.5 at ordinary marching speed, shell gun 3, rifled gun 3.5, which also takes 150 steel for each battery.
+- Bayonets and later weapons make enemy Horse weaker on open ground: 1.25, 1.0 and 0.75 in place of 1.5.
+- **Other military techs** change one rule each through `effects` in `research.json`, as soon as they are learned: the walls of forts and what guns do to them, supplies far from home, marching speed, morale, deaths in battle and at sea, pursuit, landings, and the strength of Horse and Foot. `BattleMechanic.known` asks for them. Field trenches help Foot that has stood in a province for `trench_days` (30). Village gunsmiths are only for nations that raise Warriors.
+- **Typical troops:** the button in the Armies tab, or a click on a soldier's face in the battle window, shows a typical man of each kind, how his unit is equipped and the year each weapon arrived. You can compare two nations.
+- **Computer nations** want one Horse and one Battery for every six units of Foot in a war. They call out the militia while a stronger enemy stands on their land, and give out new patterns while they have two months of costs saved.
+
+### Culture rules
+
+- **Assimilation** is in `rules.json` under `assimilation`. A pop drifts toward the culture around it, but mostly notices its own class. Merchants and artisans also look up to the gentry.
+- **Blending** is under `blending`. Two cultures with at least 10% each slowly form mixed families, which become a new culture once they number 500 people, reach 10% of the province and have been there 25 years. Its name joins parts of both parents' names, or comes from the province or the land there, and it always differs from every other people by at least three letters. The words are under `names` in `encyclopedia.json`.
+- **Ancestry and castes:** every pop records its ancestry in eighths. `distance` in `cultures.json` says how different two peoples are. Close peoples blend directly. Distant ones hardly assimilate, so mixed families are the bridge: half and half first, then three quarters, and at seven eighths they join that people.
+- **Caste laws** are in `laws.json` under `castes`, with the class each rank can rise to and how much rank slows marriage. Under the Caste system, mixed families of distant peoples fall into three castes, named in `castes.json`. A caste that meets the same tests as any new culture becomes a people and survives repeal. `first_people` in `countries.json` is the people at the top. The rates are under `castes` in `rules.json`. A caste can also exist from the start: in `provinces.json`, write its people as `castaran+nahuri:first`, `:middle` or `:second`, as Espera does.
+- **Contact between classes** is under `contact`. `between_ranks` uses the `rank` numbers in `classes.json`. The same section holds the effects of farm work, crafts and garrisons.
+
+- **Drift and famous traits** are under `drift`. Each year some of the people in a pop, counted by the hundred, may copy one body trait from their own people, so small, cut-off groups slowly grow alike. A people becomes famous for a trait once 80% share it for 10 years and most outsiders do not. Ordinary looks, listed as `never_famous` in `portraits.json`, never count. A community of 500 or more with no kin in the next province, and almost no newcomers for 60 years, becomes a people of its own.
+
+- **Traits that are only described:** six characters of the gene code never show on the portrait: height, build, a small mark, table, music and homes. They have `"drawn": false` in `portraits.json`. The Province tab lists them for the chosen pop, and the Encyclopedia gives averages. Food and comfort in childhood add or take a few centimetres of height (`body` in `rules.json`). None of it changes how a pop performs.
+- **Beauty:** each people admires up to three traits, under `prizes` in `cultures.json`. Tastes change every few decades: hunger brings in full builds, the rich set fashions, and people ranked low by law may come to prize what sets them apart. Admired traits spread faster within a people. The rates are under `beauty` in `rules.json`.
+
+- **Culture families** are in `cultures.json` under `families`. Each people names its smallest family, and each family can sit `within` a bigger one. A mixed people that exists when the game starts names its two `parents` instead, as the Quinturi of Quinta Marca do, and then follows the same rules as one born during play. The smallest family two peoples share sets how different they are. `varies` lists the looks found among a people, so not everyone is identical.
+
+### Ways of life
+
+A way is a habit, not a trait in the blood. Every people starts with the one named under `way` in `cultures.json`, and only some classes live by it. Neighbours in the same province can learn it if their class has no use for the way they have, and a people can forget it where few still live by it. Some ways need a coast or a kind of ground (`coast_only`, `grounds`), and those who live elsewhere slowly lose them. Enslaved people keep their way but cannot live by it until they are free. A people born during a game starts without one. Every number is in `ways.json`, and the rules are in `simulation/mechanics/ways.gd`. The province panel shows who lives by what.
+
+Four ways have rules of their own:
+
+- **Squatting** (Wendlowers) makes people two and a half times as eager, and they like empty land even in good times.
+- The **Settlers** map shows where people came for land in the last year, and the nation that settlers beyond the border left.
+
+### The border law
+
+One law for every people, in the Laws tab. You can change it at any time without a vote. Its settings are under `border` in `laws.json`.
+
+- **Protected:** half as many people again settle beyond the border, and land they live on is easier to claim. Native peoples come to trust you less. A neighbour beside whose land 200 of them live has a just cause for war.
+- **Tolerated:** nothing changes at first. After ten years, 200 or more settlers in a province write laws of their own and stop counting as yours.
+- **Forbidden:** soldiers turn settlers back, 25 men for each border province to stop nearly all. Native peoples come to trust you more. Farmers, labourers and squatters resent it.
+- **Trust** is added to the welcome of every claim and moves over about five years, so a quick change of law does not win a claim.
+- **Quarrels:** settlers and native peoples fall out faster the more settlers there are and the fuller the land. At 100 they fight. You are asked what to do at most once in ten years, and otherwise the border law decides. Computer nations always follow their border law.
+
+### The sea
+
+- The sea is divided into 44 tiles. Click one to see its coasts, its ships and who has **presence** there. The **Sea presence** map colours each tile by its leading nation.
+- **Presence** runs from 0 to 100%. It comes from harbour works on nearby coasts, a little from their people and merchants, and halves every 220 map units. Every nation has its own, so several can be strong in the same water. Only enemies at war cut each other's. The Seas tab lists nations with at least 5%, and always yours.
+- **Proximity:** control crosses the sea as it does the land. At full presence officials cross 25% faster than an ordinary ship. With none they take three times as long.
+- **Factor's post** (Roads page of a province across the sea, rules in `public_works.json`): 400 coins hand an area to a trading agent. Control is 45% whatever the distance and he pays his own officials, but he keeps half the tax, no soldiers can be raised there and militancy rises. The page compares direct rule, a factor and a client state.
+- **Harbour works** have three levels: Wharf, Docks and Naval yard. Build them in the Province tab of a coast. Better harbours also load more units a month.
+- **Steam frigates** (1845, strength 1.4) take the place of frigates for computer nations that know them, and **torpedo boats** (1880, strength 3, crew of 40) keep to home waters.
+- **Steam warships:** steam frigates and torpedo boats need Docks, and ironclads (1860, strength 12, built from bar iron) and steel battleships (1876, strength 24, built from steel) need a Naval yard. They burn fuel at sea, `fuel_per_man` in `units.json`, and go into port when they get less than half of it. Computer nations replace their heavy ships one at a time in peace, when they are rich.
+- The rates are under `seas` in `rules.json`, the levels under `harbours` in `public_works.json`, and the names of the tiles in `sea_tiles.json`.
+
+### War
+
+All the numbers are in `war.json`. Open the **Nations** tab to declare war, follow a war and make peace.
+
+- **Aims:** one province within your reach, or a payment. A cause is just if your kin live there, if you lost it before, or if you want payment from a nation that embargoes you. Without one your people are angry for as long as the war lasts, and you lose 15 standing with every nation within your reach and 5 with all others. That fades over 20 years (`unjust_near` and `unjust_far` in `diplomacy.json`).
+- **Battles:** hostile units in the same province fight every day. Men, their weapons, supply, morale, ground and luck decide it. A side whose morale breaks falls back, and lays down its arms if it is surrounded. Click the crossed swords on the map, or the soldiers fighting there, for a window with men, losses, strength and morale of both sides.
+- **Pursuit:** if the winner has more Horse than the side that falls back, 10% of the men who flee die (`pursuit`).
+- **A beaten army** counts in the war score: 15 points if all the enemy's soldiers were in the battle, and less for a part of them (`army_beaten`). Battles and losses together count for at most 40.
+- **On the road:** armies that meet stop and fight.
+- **Occupation:** soldiers alone in an enemy province take it over in about 30 days, and longer where there are defences. The owner loses all control there. Striped land is occupied.
+- **Defences** are built in steps on the Roads page of the Province tab. A stockade adds 7 days to the time an enemy needs to occupy the province, and blockhouses bring that to 14. A fort with soldiers inside stops occupation altogether until it falls. The steps, costs and rules are under `defences` in `public_works.json`.
+- **Forts:** send up to three units of Foot inside with **Man the fort** in the Armies tab. An enemy with twice as many men outside surrounds the fort, and its food then lasts six months. **Storm the fort**, on the province's page, attacks at once, but the garrison fights at three times its strength. Each Battery outside takes 0.5 off that, down to 1.5. Stormers whose morale breaks go back to their camp. When a fort falls its garrison is lost, and the enemy can begin to occupy the province. A field army that drives the besiegers off saves it, and the stores fill up again in three months. An empty fort only slows an enemy like blockhouses. Armies can march past a fort. Against rebels in its own province the garrison comes out to fight.
+- **Allies** in one battle share the enemy's blows, so three small armies fight as well as one large one.
+- **Warships** are built like units, in a province with harbour works, and take timber, cloth and iron. Any nation can build **war boats** at a Wharf. They have about a third of a frigate's strength and stay in their home waters and those next to them. **Frigates** need Docks and the Frigates tech. **Ships of the line** need a Naval yard, the Line of battle tech and a crew of 300. They have three times a frigate's strength but catch fewer troopships. All of this is in `units.json`.
+- **Orders at sea:** right-click a sea tile to send a warship there. On **patrol** it raises your presence, fights enemy ships, catches troopships and blockades. Right-click one of your harbours, or press **Go into port**, to bring it in.
+- **In port** a ship cannot be attacked and is repaired, but it gives no presence and does not break a blockade. The harbour must be good enough to build that ship, must be yours or a war ally's, and must not be occupied. A ship that leaves meets whoever waits outside. A badly damaged ship goes into port by itself if there is one in its water, or else makes for home.
+- **Mothballed** ships keep a tenth of their crew and cost a tenth of the pay, food and gunpowder. The rest of the crew go back to work in the port. Returning one to service takes a quarter of its building time, a tenth of its materials and a full crew from the port. An enemy who occupies the port burns the mothballed ships there. The numbers are under `mothball` in `war.json`.
+- **Better harbours** repair ships 1, 1.5 or 2.5 times as fast (Wharf, Docks, Naval yard) and build them 1, 1.25 or 1.5 times as fast (`repairs` and `shipbuilding` under `harbours` in `public_works.json`).
+- **Computer nations** stay in port when stronger enemies wait outside. In peace they mothball their ships with less than 4 months of costs saved, and man them again above 9 months or when war comes (`mothballs_below` and `mans_ships_above` in `war.json`).
+- **Blockade:** an enemy patrol that you have no ships against. It cuts trade by up to 80%, slows your control across that water and stops supplies by sea.
+- **Peace:** the war score runs from -100 to 100 and is a budget. Every demand has a cost, such as a province, a payment, a treaty or passage. The demands together may not pass your score. At 60, once you have held the aim for three months, you can impose them. Below that the other side may agree. A province's price follows its people, land and buildings next to the average province, and a capital costs more. The lowest price is 33, so one war takes three provinces at most. Hold the pointer over a price to see its parts. Prices are under `demands` in `war.json`. When the map gets more provinces, lower `base`, `value` and `least` there.
+- **Truce:** five years, and one more for every 10 points of demands. Breaking it costs 40 trust and doubles your people's anger. Computer nations never break one.
+- **Allies:** a war has a leader and helpers on each side. Only the leaders make peace, though a helper can leave alone.
+- **Landings:** in a war, ships bound for any coast that is not yours take 45 days to gather and cost 2.5 times the fare. Units wade ashore on enemy land with at most 60% morale. Units bound for the same coast from the same harbour sail together. New orders before they sail lose the fare. The numbers are under `landing` in `war.json`.
+- **Computer nations** leave everyone alone for the first three years. Their appetite is `war` in `rulers.json`. Before attacking they weigh the land against distance, money, enemy strength, enemy ships and the control they could keep (`weighing` in `war.json`). A war without a just cause, or against a nation they share no border with, needs much better reasons, and more so the longer the journey (`no_cause`, `no_border` and `far_month_away`). They never attack for a province they could hold at less than 30%. A rival, bad standing, a closed market, broken promises, and a weak nation that nobody protects all make war more likely. The first, third and fourth can also bring a war for a payment instead of land. For a landing they gather at least four companies in one harbour, stay in port while enemy frigates patrol the way without their own there, and wait two years between attempts (`expedition`).
+- **Civilians** die in three ways. One dies for every ten soldiers killed in a battle around their homes, at most 0.1% of the province in a day (`civilians` in `war.json`). They go hungry where a siege, an occupation or a blockade shuts food out, or where an army eats from their stores: on enemy land soldiers take whatever their supply line and supply units do not bring, so a larger army empties a province sooner. Looters kill 3%.
+- **Looting:** in the Nations tab you give one order for the whole war, and can change it at any time. **Spare the people** is the order at the start. With **Loot**, one soldier for every ten people strips a place in a month: half its people's coins go to your treasury, 3% of them die and their militancy rises by 3. **Loot and take captives** also carries off 3% as slaves, if your laws allow slavery. They go to your gentry, who pay for them, or to the state, as your ownership law says. Your own people and their kin are never taken. A fort with soldiers inside protects its province. A stripped place recovers over ten years. The numbers are under `looting` in `war.json`.
+- **Infamy** is the standing lost by looting: 5 with nations within reach and 2 with others for each place stripped, or 10 and 4 with captives, at most 45. It fades over 20 years. A nation feels all of it only if it cares about the victims: by how close they are to its own people in ancestry and faith, times its standing with their nation. So settlers hardly mind what is done to unrelated peoples, and those peoples hardly mind what is done to settlers. Nations that forbid slavery always mind captives in full. Nations with Equal standing for all peoples, or that have embraced Citizenship, mind any looting in full.
+- **Computer nations loot** if their ruler has `loots` in `rulers.json` (New Armance and Vesh), or if they have less than half a month of costs saved.
+- **Records:** every war between nations is recorded, with battles, sieges, losses and the places hit hardest. Yours opens at the peace, and during the war with **Record of this war** in the Nations tab. All of them are under **Wars** in the Encyclopedia. A finished record keeps the 12 costliest battles and 5 places. See `war_records.gd`.
+- **Saint Orlane:** if it is attacked, the light goes out for everyone and its physicians never visit the attacker again.
+
+### Diplomacy
+
+All the numbers are in `diplomacy.json`. Open the **Nations** tab and choose a nation. The **Diplomacy** map shows who stands where.
+
+- **Standing** is how one nation feels about you, from -100 to 100. Shared peoples, agreements, trade and gifts raise it. Slavery, embargoes and conquest lower it.
+- **Trust** is how far everyone believes your word, from 0 to 100. Broken agreements and abandoned allies lower it, and it returns slowly.
+- **Safety:** Non-aggression Pact, alliance, guarantee and passage for armies. An ally who is attacked calls you, and refusing costs trust. The states of the Lesser Empire begin with a sworn defence between them (`promises` in `countries.json`). It works like an alliance in defence only, cannot be offered during play, and never leads to a union.
+- **Protectorate:** you defend it and decide its wars and alliances. It pays 5% of its taxes. You must be twice as strong.
+- **Tributary:** it pays 10% of its taxes and runs itself. You must be 1.5 times as strong. Either kind comes from an offer or a peace, and tribute also from a threat.
+- **Liberty Desire** runs from 0 to 100 for each subject. Consciousness, militancy, tribute, bad standing and its own strength raise it. At 50 it pays half its tribute and stays out of your wars. At 75 a tributary stops paying and a protectorate demands its freedom. Refusing means war. The numbers are under `liberty`, and the code is in `subjects.gd`.
+- **Client states** are subjects too. See below.
+- **Trade:** commercial treaty, sole buyer, joint embargo, customs union and subsidy.
+- **Single actions:** gift, threat, buying a province, giving up a claim and mediating in a war.
+- **Answers** add up reasons, and the panel shows each with its points before you ask.
+- **Computer nations** take at most one step a year. They seek an ally when a stronger neighbour frightens them. Each may also see one nation of similar strength as its rival, which lowers standing between them by 25 (`rivals`). They do not send threats or gifts, buy land or mediate.
+
+### Client states
+
+A client is a nation you make out of your own provinces. Open the **Nations** tab on your own nation, press **Create a client** and click provinces on the map. Everything is in `clients.json` and the code is in `simulation/mechanics/clients.gd`.
+
+- **Origin:** a **restored nation** once ruled the land and its people are still the majority in its capital. A **new nation** belongs to a people that never had one. Any other land makes an **administrative unit**. Restored and new nations calm their people and want their freedom more.
+- **Former nations** are in `former_nations.json`: name, areas, people, the year it ended and a text for the encyclopedia. A new entry needs no code. Nations that fall during play can be restored as well.
+- **Types:** each sets its tribute, its government, the wars it joins and the land it needs. A new type that uses the same keys needs no code. What sets them apart is in `simulation/mechanics/client_types.gd`.
+
+| Type | Pays | Needs |
+|---|---|---|
+| Vassal | 15% of its taxes | Gentry |
+| March | Nothing | A border |
+| Colony | 20% of its taxes | A sea crossing, or 15 days from your capital |
+| Military administration | 40% of its taxes | Nothing |
+| Company | 25% of its trade profits | A coast, merchants, and joint-stock companies embraced |
+| Religious order | Nothing | Clerisy of your state's faith |
+| Free city | A fixed sum | One province of 1,000 people in the top tenth by merchant income |
+| Treaty nation | 5% of its taxes | A majority who are no kin of yours |
+| Proprietary grant | 10% of its taxes | Room for twice its people, and money in the purse of the gentry |
+| Freedmen's settlement | 15% of its taxes | 100 people who escaped or won their freedom. The land may be without a state |
+| Dominion | 5% of its taxes | A colony of 50 years with an assembly |
+
+- **In a peace:** a former nation or a people whose land your side holds can be demanded as your client. It costs 60% of the war score for taking the land. The numbers are under `client` in `war.json`.
+- **Price:** 500 coins for each 1,000 people. The client also gets a share of your treasury, stores and laws, and the soldiers who stand there. Where there is an assembly, it votes on the plan first.
+- **Later:** a client can change type after 10 years. Its land can be taken back in peace after 30 years while its Liberty Desire is below 25. Earlier means war. Each client after the third adds 5 Liberty Desire to all of them.
+- **Computer nations** make one from land they have held at less than 20% control for five years. The types each prefers are `client` in `rulers.json`. They let a grown colony become a dominion once its Liberty Desire reaches 40.
+- A subject cannot have clients of its own yet.
+
+### Nations that form on their own
+
+The numbers are in `nations.json` and the code is in `simulation/mechanics/nations.gd`.
+
+- **Breaking away:** rebels who want to leave and hold out long enough take their land out of the state: 12 months for a region, five years for one province. War and heavy losses shorten both (see Scale under Militancy and consciousness). They join a nation of their own people that is within reach and not allied or bound to the state they leave. Otherwise they found their own, if at least 3,000 people live in the land that backs them. Fewer live without a state.
+- **Who comes along:** the provinces they hold, and those next to them where half the people back the revolt. Soldiers standing in a province keep it. The Laws tab names the nation they would found.
+- **Forgotten land:** people who have lived 20 years under less than 25% control want to govern themselves, whatever their people. Their revolts over hunger, land or rights then ask to leave.
+- **The split:** the new nation gets a share of the treasury and granary by its people, copies the laws and has a truce of five years. The old state keeps a claim to the land.
+- **Your side:** if a quarter of your people or more leave, a card asks whether you stay or guide the new nation. The computer runs the other one.
+- **Unions:** two nations of the same people or of close kin can become one after ten years as allies, if both governments agree. The one with more people keeps its name, laws and capital. Propose it in the Nations tab. An ally may also ask you.
+- **One people, one nation:** a nation that rules 75% of its people, a quarter of them gained in play, can proclaim itself their nation in the State tab. It takes their name and calms them, and others who rule some of them like it less.
+- **Collapse:** a state falls apart when its officials have gone mostly unpaid for 24 months, it controls less than 30% of its people and its capital is lost. You are warned after 12 months. Up to five parts found nations, and you pick a side.
+- **Confederations:** when a nation has seized land from a people, others of that people without a state may join together within ten years. They need 3,000 people in connected land, and at most six areas join. The chance is 15% a year.
+
+### Armies
+
+- **Moving:** a march takes 20 days a province. Units can enter your land, stateless land and the land of an enemy. They go by ship when that is at least 15 days quicker.
+- **Stacks:** select units in the same place and press **Merge into a stack** in the Armies tab. A stack is selected and ordered as one, and **Split the stack** makes it single units again. Soldiers and ships have separate stacks. Harbours still load each unit of a stack on its own, so a stack can arrive in parts after a crossing.
+- **Ships:** 100 coins a unit and 4 more for each day of sailing. Gathering the ships takes 10 days, and 0.15% of the men die each day at sea. Docks load 5 units a month and an open beach 1. A unit at sea moves from tile to tile. Give it a new order to turn it around. A ship carries food for 2 months.
+- **Food:** marching units eat up to half as much again, and the state pays for the extra. Supplies from home arrive in full within two provinces of your land. Each province further loses a fifth. Ships also land supplies on open coasts, more where you have presence.
+- **Supply units** carry grain, gunpowder and weapons, and share them with your units in the same province. They fill up where supplies from home can reach them.
+- **Foraging** takes food from the store of the province a unit is in, and its people go hungry once that is empty. On land without a state they go short at once. The land runs out, and recovers over about a year.
+- **Small arms** wear out by 1% a month and are replaced from the market or from stores.
+- **Horses** come from pastures on grassland and steppe, **cannon** from foundries, and the Old World sells both. A unit loses 2% of its horses a month, and up to 4% more on the road.
 - **Uniforms** are made of cloth and indigo once a nation has embraced Standing armies. The state then buys them for its Foot, Horse and Batteries. They last two years and prevent 25% of deaths from sickness and weather.
 - **Recruits:** a unit that is paid in full and stands in its own land takes up to 10 people a month from the province it was raised in, until it has 100 men again.
 - Kinds of unit are in `units.json`, and the rest is under `armies` in `rules.json`.
@@ -649,8 +821,34 @@ A way is a habit, not a trait in the blood. A people starts with the one named u
 
 - **Squatting** (Wendlowers): they settle empty land more eagerly than anyone else. See Settling. The more of them live in a province without a state, the more welcome your nation is if you claim it. The peoples who were there first dislike that nobody asked, which lowers the welcome a little and angers them when the claim succeeds.
 - **Common purse** (Halmric): farmers, labourers and artisans pool their money each month, and farm 10% better. The village owns its land as one, so none of it is sold. They never rise above artisans and refuse to bear arms, though they will go as porters.
+- **Ash farming** (Metsalen, Otanoskan): each April they may burn woods for fields. The land law decides who owns the new fields. The grain is rich for three years, poor after seven, and the woods return after 25.
+- **Shore whaling** (Arrazti, Hvalder): a coast where they live can have a whaling station, which makes lamp oil. Each of them keeps two people at work there. Only people on a coast can learn it or live by it, and those who move inland slowly forget it. The hospital of Saint Orlane buys the oil for its light.
+
+The others only use numbers, so a new one needs no code:
+
+| Way | Peoples | What it does |
+| --- | --- | --- |
+| Drained fields | Haverin, Kassenka, Manaveshi, Tolumen, Seorin | 10% more grain on low ground |
+| Terrace farming | Illacan | 15% more grain in hills and mountains |
+| Forest gardens | Kuhiran, Ombarel | 10% more grain in forest and jungle |
+| Lent land | Ikarran, Miswinok | Their farmland is never sold |
+| Following the rain | Dekkemu, Kurrawe | They settle new land twice as often |
+| Horse herds | Keshona, Nahuri, Yuldar, Castaran, Quinturi | 15% more horses, 10% more wool |
+| Upland grazing | Dunmar, Brannoch | 10% more wool, and they settle new land 30% more often |
+| Sworn crews | Ostren, Cawryn, Ummari | Mines give 10% more |
+| Weirs and nets | Wennatok, Pelao, Taruay, Aukelin | 10% more fish on a coast |
+| Salt boiling | Veshari, Tirrume | 10% more salt on a coast |
+| Ship's shares | Orlokin | They pool their earnings, on a coast |
+| House looms | Tamrin, Iyelu, Quillome | 10% more cloth and clothes |
+| Fine work | Armancel, Kedmar, Denkari | 10% more fine clothes, silverware and jewelry |
+| Vine keeping | Revane, Zegwen, Sembolin | 10% more wine |
+| Master smiths | Mavundi, Reuthen | 10% more tools, weapons and bar iron by hand and in ironworks |
+| Far trading | Sahvari, Samberu, Lidoran, Orowen | Merchants open trade in new places three times as often |
+| Woodcraft | Tushevan, Wethuan | 10% more timber and furniture |
+| Shared hall | Ullemat, Hessok | They pool their earnings, and their farmland is never sold |
+| Gift feasts | Engatu | They pool their earnings and never rise above artisans |
 - **Ash farming** (Metsalen): each April they may burn woods for fields. The land law decides who owns the new fields. The grain is rich for three years, poor after seven, and the woods return after 25.
-- **Shore whaling** (Arrazti): a coast where they live can have a whaling station, which makes lamp oil. Each of them keeps two people at work there. Only people on a coast can learn it or live by it, and those who move inland slowly forget it. The hospital of Saint Orlane buys the oil for its light.
+- **Shore whaling** (Arrazti): a coast where they live can have a whaling station, which makes lamp oil. Each of them keeps two people at work there. On your other coasts the province panel shows the station with a greyed button, and its tooltip says how many whalers are missing. Only people on a coast can learn it or live by it, and those who move inland slowly forget it. The hospital of Saint Orlane buys the oil for its light.
 
 ### Events and decisions
 
@@ -730,6 +928,7 @@ The Water page of the Province tab plans them, and the Water map mode shows them
 - **Dry years** strike a region for twelve months and cut its harvest where rain is low. Watered land loses half as much. If half a river's provinces are dry, its capacity falls by a third, but never below 1.
 - **A low river:** when the projects no longer fit, their owner is asked once who gets the water: fields, boats or mills. The event is `river_low` in `events.json`, and its answers use the effect `{"type": "water", ...}`.
 - `python3 tools/map/rivers.py . WORK` makes `rivers.json` again after the map's rivers change.
+- **Small rivers and lakes** are part of the map picture and have no water for projects yet. `tools/map/waters.py` makes them, along with `data/lakes.json`. A name in `lakes.json` can be changed by hand, but running the script writes the file again.
 
 ### Land and owners
 

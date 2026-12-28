@@ -113,6 +113,7 @@ var settling_rules := {}   ## From data/settling.json.
 var land_rules := {}     ## From data/land.json.
 var water_rules := {}    ## From data/water.json. See WaterMechanic for the seven below.
 var rivers := {}         ## From data/rivers.json.
+var lakes := {}          ## From data/lakes.json. Only the map uses them.
 var river_at := {}       ## Province id -> the rivers it lies on.
 var water := {}          ## River -> the great projects on it.
 var boat_ways := {}:     ## "province+province" -> true where boats run today. Replace it whole.

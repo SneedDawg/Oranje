@@ -14,12 +14,20 @@ static func practises(state: GameState, pop: Pop, way: String) -> bool:
 
 
 static func lives_by_it(state: GameState, pop: Pop) -> bool:
-	## A people's gentry may keep its name for a way, but only some classes live by it. Inland, nobody lives by a coastal way.
+	## A people's gentry may keep its name for a way, but only some classes live by it, and only where the land allows it.
 	return pop.way != "" and pop.owner == 0 and pop.pop_class in rules(state, pop.way).classes and fits(state, pop.province, pop.way)
 
 
 static func fits(state: GameState, province: String, way: String) -> bool:
-	return not rules(state, way).get("coast_only", false) or Routes.is_coast(state, province)
+	var entry := rules(state, way)
+	if entry.has("grounds") and not state.provinces[province].ground in entry.grounds:
+		return false
+	return not entry.get("coast_only", false) or Routes.is_coast(state, province)
+
+
+static func entry_of(state: GameState, pop: Pop) -> Dictionary:
+	## The numbers of the way a pop lives by, or nothing.
+	return rules(state, pop.way) if lives_by_it(state, pop) else {}
 
 
 static func people_with(state: GameState, province: Province, way: String) -> float:
@@ -46,8 +54,7 @@ static func shares_in(state: GameState, province: Province) -> Dictionary:
 static func run(state: GameState) -> void:
 	for province: Province in state.provinces.values():
 		_regrow(state, province)
-		if not Routes.is_coast(state, province.id):
-			_forget_the_sea(state, province)
+		_forget_what_does_not_fit(state, province)
 		var shares := shares_in(state, province)
 		if shares.is_empty():
 			continue
@@ -62,10 +69,10 @@ static func _pass_on(state: GameState, province: Province, shares: Dictionary) -
 	for pop: Pop in province.pops.duplicate():
 		if pop.owner != 0 or pop.revolt != 0:
 			continue
-		if pop.way == "":
+		if pop.way == "" or not pop.pop_class in rules(state, pop.way).classes:   ## Nobody misses a habit their class has no use for.
 			for way: String in shares:
 				var entry := rules(state, way)
-				if not pop.pop_class in entry.classes:
+				if not pop.pop_class in entry.classes or not fits(state, province.id, way):
 					continue
 				var going := Portions.how_many(state, pop, learning.learn_yearly * entry.catches * shares[way] / 12.0)
 				if going > 0.0:
@@ -80,8 +87,8 @@ static func _pass_on(state: GameState, province: Province, shares: Dictionary) -
 				Portions.take(state, pop, going).way = ""
 
 
-static func _forget_the_sea(state: GameState, province: Province) -> void:
-	## Those who moved inland, or learned a coastal way there in an older save, lose it. A charter does not keep it alive.
+static func _forget_what_does_not_fit(state: GameState, province: Province) -> void:
+	## Those who moved inland lose a coastal way, and those on the plain lose their terraces. A charter does not keep them alive.
 	for pop: Pop in province.pops.duplicate():
 		if pop.way == "" or pop.owner != 0 or pop.revolt != 0 or fits(state, province.id, pop.way):
 			continue
@@ -101,40 +108,42 @@ static func _tell_learned(state: GameState, province: Province, pop: Pop) -> voi
 	state.log_event(province.owner, text, "culture", province.id, pop.culture)
 
 
-# --- The common purse ---
+# --- What ways change ---
 
 static func pool_purses(state: GameState) -> void:
-	## Everyone in a province who shares the purse ends the month with the same income.
+	## Everyone in a province who shares a purse ends the month with the same income. Each way has a purse of its own.
 	for country: Country in state.countries.values():
 		for province in country.provinces:
-			var people := 0.0
-			var money := 0.0
+			var people := {}
+			var money := {}
 			for pop in province.pops:
-				if practises(state, pop, "common_purse"):
-					people += pop.size
-					money += pop.income * pop.size
-			if people <= 0.0:
+				if entry_of(state, pop).get("pools", false):
+					people[pop.way] = people.get(pop.way, 0.0) + pop.size
+					money[pop.way] = money.get(pop.way, 0.0) + pop.income * pop.size
+			if people.is_empty():
 				continue
 			for pop in province.pops:
-				if practises(state, pop, "common_purse"):
-					pop.income = money / people
+				if people.get(pop.way, 0.0) > 0.0 and lives_by_it(state, pop):
+					pop.income = money[pop.way] / people[pop.way]
 
 
-static func farm_work(state: GameState, pop: Pop) -> float:
-	return rules(state, "common_purse").farm_work if pop.pop_class == "farmers" and practises(state, pop, "common_purse") else 1.0
+static func work(state: GameState, pop: Pop) -> float:
+	## What they make at their job next to others.
+	var entry := entry_of(state, pop)
+	return entry.get("work", {}).get(pop.job, entry.get("farm_work", 1.0) if pop.pop_class == "farmers" else 1.0)
 
 
 static func village_land(state: GameState, province: Province) -> float:
 	## Share of the farmers' land here that villages own as one. No family can sell its part.
 	var sharing := 0.0
 	for pop in province.pops:
-		if pop.pop_class == "farmers" and practises(state, pop, "common_purse"):
+		if pop.pop_class == "farmers" and entry_of(state, pop).get("village_land", false):
 			sharing += pop.size
 	return sharing / maxf(province.people_in("farmers"), 1.0)
 
 
 static func may_enter(state: GameState, pop: Pop, pop_class: String) -> bool:
-	return not practises(state, pop, "common_purse") or state.classes[pop_class].rank <= rules(state, "common_purse").highest_rank
+	return state.classes[pop_class].rank <= entry_of(state, pop).get("highest_rank", INF)
 
 
 static func refuses_weapons(state: GameState, pop: Pop) -> bool:
@@ -222,9 +231,23 @@ static func room_for(state: GameState, province: Province, job: String) -> float
 
 
 static func can_build(state: GameState, province: Province, job: String) -> bool:
-	## A station can be built on a coast while there are more hands than places, counting those being built.
+	return problem(state, province, job) == ""
+
+
+static func problem(state: GameState, province: Province, job: String) -> String:
+	## Why a station cannot get more places here, or "". There must be more hands than places, counting those being built.
+	if not Routes.is_coast(state, province.id):
+		return "%s can only be built on a coast." % state.jobs[job].name
 	var places: int = province.slots.get(job, 0)
 	for project in province.construction:
 		if project.job == job:
 			places += 1
-	return Routes.is_coast(state, province.id) and room_for(state, province, job) >= (places + 0.5) * state.rules.pops.normal_size
+	var size: float = state.rules.pops.normal_size
+	if room_for(state, province, job) >= (places + 0.5) * size:
+		return ""
+	var way: String = state.jobs[job].needs_way
+	var hands: float = rules(state, way).hands
+	var peoples := state.cultures.keys().filter(func(id: String) -> bool: return state.cultures[id].get("way", "") == way)
+	return "The next %d places need %d people who live by %s. %s has %d. Each of them keeps %d people at work. %s settlers bring the trade, and neighbours can learn it." % [
+		int(size), ceili((places + 0.5) * size / hands), String(rules(state, way).name).to_lower(), province.name, floori(people_with(state, province, way)), int(hands),
+		Chronicle.join_words(peoples.map(func(id: String) -> String: return state.cultures[id].name))]
