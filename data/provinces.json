@@ -9,21 +9,21 @@
       "pops": [{"culture": "tamrin", "farmers": 6, "labourers": 6, "artisans": 10, "merchants": 4, "gentry": 3, "clerisy": 1}, {"culture": "ostren", "labourers": 2}, {"culture": "veshari", "labourers": 2}, {"culture": "arrazti", "labourers": 1}]
     },
     "winterlow": {
-      "name": "Winterlow", "number": 240, "km2": 24461, "area": "port_merrow", "ground": "forest", "owner": "merrow", "center": [692, 956],
+      "name": "Gannet Cove", "number": 240, "km2": 24461, "area": "port_merrow", "ground": "forest", "owner": "merrow", "center": [692, 956],
       "description": "Forest", "worth": "Good", "known_for": ["fish"], "fertility": 1.0,
       "neighbours": ["port_merrow", "wintercliffe", "fairlow", "nemobek"],
       "slots": {"grain_farm": 3, "salt_pan": 1, "shore_fishing": 8},
       "pops": [{"culture": "ostren", "farmers": 2, "artisans": 1}, {"culture": "veshari", "farmers": 1, "merchants": 1}, {"culture": "brannoch", "labourers": 1, "farmers": 1}]
     },
     "wintercliffe": {
-      "name": "Wintercliffe", "number": 241, "km2": 12929, "area": "port_merrow", "ground": "forest", "owner": "merrow", "center": [688, 984],
+      "name": "Crow's Head", "number": 241, "km2": 12929, "area": "port_merrow", "ground": "forest", "owner": "merrow", "center": [688, 984],
       "description": "Forest", "worth": "Good", "known_for": ["fish"], "fertility": 1.0,
       "neighbours": ["port_merrow", "winterlow"],
       "slots": {"grain_farm": 2, "salt_pan": 1, "shore_fishing": 8},
       "pops": [{"culture": "veshari", "farmers": 1}, {"culture": "tamrin", "farmers": 1}, {"culture": "brannoch", "farmers": 1}]
     },
     "woodcliffe": {
-      "name": "Woodcliffe", "number": 242, "km2": 15722, "area": "port_merrow", "ground": "forest", "owner": "merrow", "center": [710, 1007],
+      "name": "Sawyer's Creek", "number": 242, "km2": 15722, "area": "port_merrow", "ground": "forest", "owner": "merrow", "center": [710, 1007],
       "description": "Forest", "worth": "Good", "known_for": ["fish"], "fertility": 1.0,
       "neighbours": ["port_merrow", "winterbury", "swanbrook"],
       "slots": {"grain_farm": 3, "salt_pan": 1, "shore_fishing": 8},
@@ -44,21 +44,21 @@
       "pops": [{"culture": "dunmar", "farmers": 3}, {"culture": "ostren", "farmers": 2}, {"culture": "veshari", "farmers": 1}]
     },
     "winterbrook": {
-      "name": "Winterbrook", "number": 244, "km2": 20335, "area": "aldermoor", "ground": "pine_forest", "owner": "merrow", "center": [772, 948],
+      "name": "Sawpit", "number": 244, "km2": 20335, "area": "aldermoor", "ground": "pine_forest", "owner": "merrow", "center": [772, 948],
       "description": "Pine forest", "worth": "Good", "known_for": ["grain", "fiber"], "fertility": 1.1,
       "neighbours": ["aldermoor", "swanwick", "fairlow", "harrowwell", "coldcombe", "oakton"],
       "slots": {"grain_farm": 10, "pasture": 1, "fiber_field": 1},
       "pops": [{"culture": "ostren", "farmers": 5}, {"culture": "tamrin", "farmers": 5}]
     },
     "fairlow": {
-      "name": "Fairlow", "number": 245, "km2": 28058, "area": "aldermoor", "ground": "pine_forest", "owner": "merrow", "center": [727, 948],
+      "name": "Spindle Green", "number": 245, "km2": 28058, "area": "aldermoor", "ground": "pine_forest", "owner": "merrow", "center": [727, 948],
       "description": "Pine forest", "worth": "Good", "known_for": ["grain", "fiber"], "fertility": 1.1,
       "neighbours": ["port_merrow", "aldermoor", "winterlow", "winterbrook", "harrowwell", "nemobek"],
       "slots": {"grain_farm": 14, "pasture": 2, "tobacco_field": 1, "fiber_field": 1},
       "pops": [{"culture": "tamrin", "farmers": 15, "artisans": 1, "gentry": 1}]
     },
     "harrowwell": {
-      "name": "Harrowwell", "number": 246, "km2": 20673, "area": "aldermoor", "ground": "pine_forest", "owner": "merrow", "center": [752, 974],
+      "name": "Ketter's Mill", "number": 246, "km2": 20673, "area": "aldermoor", "ground": "pine_forest", "owner": "merrow", "center": [752, 974],
       "description": "Pine forest", "worth": "Good", "known_for": ["grain", "fiber"], "fertility": 1.1,
       "neighbours": ["port_merrow", "winterbrook", "fairlow", "oakton", "brackford"],
       "slots": {"grain_farm": 10, "pasture": 1, "tobacco_field": 1, "fiber_field": 1},
@@ -72,21 +72,21 @@
       "pops": [{"culture": "ostren", "farmers": 3, "labourers": 7, "artisans": 2, "gentry": 1}, {"culture": "wendlower", "farmers": 1}]
     },
     "woolcliffe": {
-      "name": "Woolcliffe", "number": 247, "km2": 21752, "area": "highfell", "ground": "hills", "owner": "merrow", "center": [799, 908],
+      "name": "Bellpit", "number": 247, "km2": 21752, "area": "highfell", "ground": "hills", "owner": "merrow", "center": [799, 908],
       "description": "Hills", "worth": "Rich", "known_for": ["iron_ore", "silver", "copper"], "fertility": 0.93,
       "neighbours": ["keminoke", "swanwick", "blackmere", "coldcombe", "nipgan", "kequon"],
       "slots": {"grain_farm": 2, "pasture": 1, "forest": 1, "iron_mine": 1, "silver_mine": 1, "copper_mine": 1},
       "pops": [{"culture": "dunmar", "farmers": 2}, {"culture": "cawryn", "labourers": 2}, {"culture": "tamrin", "farmers": 1}]
     },
     "blackmere": {
-      "name": "Blackmere", "number": 248, "km2": 27254, "area": "highfell", "ground": "mountains", "owner": "merrow", "center": [833, 915],
+      "name": "Cinder Crag", "number": 248, "km2": 27254, "area": "highfell", "ground": "mountains", "owner": "merrow", "center": [833, 915],
       "description": "Mountains", "worth": "Rich", "known_for": ["iron_ore", "silver"], "fertility": 0.81,
       "neighbours": ["highfell", "keminoke", "woolcliffe", "coldcombe", "alderbourne", "kisett"],
       "slots": {"grain_farm": 2, "pasture": 1, "iron_mine": 2, "silver_mine": 2, "fuel_works": 1},
       "pops": [{"culture": "cawryn", "labourers": 4}, {"culture": "dunmar", "farmers": 3}]
     },
     "coldcombe": {
-      "name": "Coldcombe", "number": 249, "km2": 19510, "area": "highfell", "ground": "pine_forest", "owner": "merrow", "center": [797, 936],
+      "name": "Forge Hollow", "number": 249, "km2": 19510, "area": "highfell", "ground": "pine_forest", "owner": "merrow", "center": [797, 936],
       "description": "Pine forest", "worth": "Good", "known_for": ["iron_ore", "minor_metals"], "fertility": 0.91,
       "neighbours": ["highfell", "swanwick", "winterbrook", "woolcliffe", "blackmere", "oakton"],
       "slots": {"grain_farm": 2, "pasture": 1, "forest": 1, "iron_mine": 1, "minor_mine": 1},
@@ -107,35 +107,35 @@
       "pops": [{"culture": "veshari", "farmers": 7, "labourers": 1, "artisans": 2, "merchants": 2, "gentry": 2}, {"culture": "kassenka", "enslaved": 2}, {"culture": "tamrin", "clerisy": 1}]
     },
     "winterbury": {
-      "name": "Winterbury", "number": 251, "km2": 17732, "area": "saltreach", "ground": "forest", "owner": "merrow", "center": [737, 1018],
+      "name": "Redbark", "number": 251, "km2": 17732, "area": "saltreach", "ground": "forest", "owner": "merrow", "center": [737, 1018],
       "description": "Forest", "worth": "Good", "known_for": ["sugar_cane"], "fertility": 0.99,
       "neighbours": ["port_merrow", "saltreach", "woodcliffe", "swanbrook", "brackford"],
       "slots": {"grain_farm": 2, "cane_field": 1},
       "pops": [{"culture": "ostren", "farmers": 1}, {"culture": "tamrin", "farmers": 1}]
     },
     "swanbrook": {
-      "name": "Swanbrook", "number": 252, "km2": 24376, "area": "saltreach", "ground": "forest", "owner": "merrow", "center": [705, 1036],
+      "name": "Heron Bay", "number": 252, "km2": 24376, "area": "saltreach", "ground": "forest", "owner": "merrow", "center": [705, 1036],
       "description": "Forest", "worth": "Good", "known_for": ["sugar_cane"], "fertility": 0.99,
       "neighbours": ["saltreach", "woodcliffe", "winterbury", "ashley"],
       "slots": {"grain_farm": 3, "cane_field": 1, "cotton_field": 1},
       "pops": [{"culture": "tamrin", "farmers": 4}]
     },
     "ashley": {
-      "name": "Ashley", "number": 253, "km2": 23170, "area": "saltreach", "ground": "grassland", "owner": "merrow", "center": [715, 1064],
+      "name": "Brine Flats", "number": 253, "km2": 23170, "area": "saltreach", "ground": "grassland", "owner": "merrow", "center": [715, 1064],
       "description": "Grassland", "worth": "Good", "known_for": ["sugar_cane", "salt"], "fertility": 1.01,
       "neighbours": ["saltreach", "swanbrook", "kingsley"],
       "slots": {"grain_farm": 3, "cane_field": 1, "salt_pan": 1, "cotton_field": 1},
       "pops": [{"culture": "veshari", "farmers": 3}, {"culture": "tamrin", "farmers": 1, "labourers": 1}]
     },
     "swanstead": {
-      "name": "Swanstead", "number": 254, "km2": 23720, "area": "saltreach", "ground": "grassland", "owner": "merrow", "center": [774, 1070],
+      "name": "Vesh Landing", "number": 254, "km2": 23720, "area": "saltreach", "ground": "grassland", "owner": "merrow", "center": [774, 1070],
       "description": "Grassland", "worth": "Good", "known_for": ["sugar_cane"], "fertility": 1.01,
       "neighbours": ["saltreach", "kingsley", "thornmere", "patakeg"],
       "slots": {"grain_farm": 3, "cane_field": 1, "indigo_field": 1, "cotton_field": 1},
       "pops": [{"culture": "veshari", "farmers": 5}]
     },
     "kingsley": {
-      "name": "Kingsley", "number": 255, "km2": 24080, "area": "saltreach", "ground": "grassland", "owner": "merrow", "center": [744, 1078],
+      "name": "King's Quay", "number": 255, "km2": 24080, "area": "saltreach", "ground": "grassland", "owner": "merrow", "center": [744, 1078],
       "description": "Grassland", "worth": "Good", "known_for": ["sugar_cane", "salt"], "fertility": 1.01,
       "neighbours": ["saltreach", "ashley", "swanstead", "groenwijk"],
       "slots": {"grain_farm": 3, "cane_field": 1, "indigo_field": 1, "tobacco_field": 1, "salt_pan": 2, "cotton_field": 1, "shore_fishing": 3},
@@ -156,14 +156,14 @@
       "pops": [{"culture": "ostren", "farmers": 2}]
     },
     "oakton": {
-      "name": "Oakton", "number": 257, "km2": 33708, "area": "wendlow", "ground": "pine_forest", "owner": "merrow", "center": [789, 980],
+      "name": "Balkwood", "number": 257, "km2": 33708, "area": "wendlow", "ground": "pine_forest", "owner": "merrow", "center": [789, 980],
       "description": "Pine forest", "worth": "Good", "known_for": ["grain", "fiber"], "fertility": 1.09,
       "neighbours": ["highfell", "wendlow", "winterbrook", "harrowwell", "coldcombe", "redcombe", "oakley", "brackford"],
       "slots": {"grain_farm": 10, "forest": 2, "fiber_field": 1},
       "pops": [{"culture": "ostren", "farmers": 2}]
     },
     "oakley": {
-      "name": "Oakley", "number": 258, "km2": 24969, "area": "wendlow", "ground": "grassland", "owner": "merrow", "center": [824, 1002],
+      "name": "Oxbow", "number": 258, "km2": 24969, "area": "wendlow", "ground": "grassland", "owner": "merrow", "center": [824, 1002],
       "description": "Grassland", "worth": "Good", "known_for": ["grain", "fiber"], "fertility": 1.23,
       "neighbours": ["wendlow", "kinoke", "redcombe", "oakton", "thornmere", "ojuquon", "kemonee"],
       "slots": {"grain_farm": 13, "forest": 1, "fiber_field": 1},
@@ -191,7 +191,7 @@
       "pops": [{"culture": "ostren", "farmers": 1, "labourers": 6, "artisans": 3, "merchants": 1, "gentry": 1}]
     },
     "lindborg": {
-      "name": "Lindborg", "number": 466, "km2": 20229, "area": "kongshavn", "ground": "pine_forest", "owner": "karsholm", "center": [834, 592],
+      "name": "Fyrrenas", "number": 466, "km2": 20229, "area": "kongshavn", "ground": "pine_forest", "owner": "karsholm", "center": [834, 592],
       "description": "Pine forest", "worth": "Good", "known_for": ["fiber"], "fertility": 1.02,
       "neighbours": ["kongshavn", "koldvik", "kolddal"],
       "slots": {"grain_farm": 5, "cane_field": 1, "fiber_field": 1, "peat_bog": 1},
@@ -212,7 +212,7 @@
       "pops": [{"culture": "ostren", "farmers": 2, "labourers": 1, "artisans": 1}, {"culture": "metsalen", "farmers": 2}]
     },
     "koldvik": {
-      "name": "Koldvik", "number": 433, "km2": 22684, "area": "grauskov", "ground": "pine_forest", "owner": "karsholm", "center": [818, 630],
+      "name": "Askevang", "number": 433, "km2": 22684, "area": "grauskov", "ground": "pine_forest", "owner": "karsholm", "center": [818, 630],
       "description": "Pine forest", "worth": "Fair", "known_for": ["fiber"], "fertility": 0.92,
       "neighbours": ["grauskov", "nelanoke", "lindborg", "stenmark", "nelaska", "kolddal"],
       "slots": {"grain_farm": 3, "fiber_field": 1},
@@ -226,7 +226,7 @@
       "pops": [{"culture": "ostren", "farmers": 4, "labourers": 5, "artisans": 1, "merchants": 1, "gentry": 1}, {"culture": "metsalen", "farmers": 1}]
     },
     "lindholm": {
-      "name": "Lindholm", "number": 621, "km2": 22599, "area": "nordvik", "ground": "pine_forest", "owner": "karsholm", "center": [750, 652],
+      "name": "Malmstrand", "number": 621, "km2": 22599, "area": "nordvik", "ground": "pine_forest", "owner": "karsholm", "center": [750, 652],
       "description": "Pine forest", "worth": "Good", "known_for": ["timber", "minor_metals"], "fertility": 1.07,
       "neighbours": ["misquanee", "nordvik", "onamonee", "tashabek", "misnee"],
       "slots": {"grain_farm": 4, "forest": 2, "iron_mine": 1, "minor_mine": 1},
@@ -240,7 +240,7 @@
       "pops": [{"culture": "ostren", "farmers": 5, "labourers": 2, "artisans": 1, "merchants": 1, "gentry": 1}, {"culture": "otanoskan", "labourers": 1}]
     },
     "kolddal": {
-      "name": "Kolddal", "number": 653, "km2": 21308, "area": "tommerfjord", "ground": "pine_forest", "owner": "karsholm", "center": [810, 583],
+      "name": "Birkedal", "number": 653, "km2": 21308, "area": "tommerfjord", "ground": "pine_forest", "owner": "karsholm", "center": [810, 583],
       "description": "Pine forest", "worth": "Good", "known_for": ["timber", "fiber"], "fertility": 0.94,
       "neighbours": ["grauskov", "tommerfjord", "koldvik", "lindborg"],
       "slots": {"grain_farm": 3, "forest": 1, "fiber_field": 1},
@@ -261,14 +261,14 @@
       "pops": [{"culture": "hvalder", "farmers": 3, "labourers": 1}, {"culture": "ostren", "labourers": 1, "artisans": 1}]
     },
     "ravnmark": {
-      "name": "Ravnmark", "number": 677, "km2": 15129, "area": "saltholm", "ground": "pine_forest", "owner": "karsholm", "center": [619, 552],
+      "name": "Ravnklint", "number": 677, "km2": 15129, "area": "saltholm", "ground": "pine_forest", "owner": "karsholm", "center": [619, 552],
       "description": "Pine forest", "worth": "Good", "known_for": ["salt"], "fertility": 0.97,
       "neighbours": ["saltholm"],
       "slots": {"grain_farm": 2, "salt_pan": 1},
       "pops": [{"culture": "otanoskan", "farmers": 1, "labourers": 1}, {"culture": "ostren", "farmers": 1}]
     },
     "egborg": {
-      "name": "Egborg", "number": 678, "km2": 17690, "area": "saltholm", "ground": "pine_forest", "owner": "karsholm", "center": [659, 560],
+      "name": "Tangodde", "number": 678, "km2": 17690, "area": "saltholm", "ground": "pine_forest", "owner": "karsholm", "center": [659, 560],
       "description": "Pine forest", "worth": "Good", "known_for": ["salt"], "fertility": 0.97,
       "neighbours": ["lammholm", "saltholm"],
       "slots": {"grain_farm": 2, "salt_pan": 1},
@@ -282,7 +282,7 @@
       "pops": [{"culture": "haverin", "farmers": 8, "labourers": 9, "artisans": 6, "merchants": 4, "gentry": 2, "clerisy": 1}, {"culture": "manaveshi", "labourers": 4}, {"culture": "denkari", "enslaved": 2}]
     },
     "koudmeer": {
-      "name": "Koudmeer", "number": 695, "km2": 15151, "area": "nieuw_verhaven", "ground": "forest", "owner": "verhaven", "center": [458, 1043],
+      "name": "Loodspunt", "number": 695, "km2": 15151, "area": "nieuw_verhaven", "ground": "forest", "owner": "verhaven", "center": [458, 1043],
       "description": "Forest", "worth": "Good", "known_for": ["grain"], "fertility": 1.15,
       "neighbours": ["lutheath", "nieuw_verhaven", "pirahua", "hoogdijk"],
       "slots": {"grain_farm": 6, "forest": 1},
@@ -296,14 +296,14 @@
       "pops": [{"culture": "manaveshi", "farmers": 3}]
     },
     "hoogmeer": {
-      "name": "Hoogmeer", "number": 697, "km2": 27571, "area": "nieuw_verhaven", "ground": "forest", "owner": "verhaven", "center": [518, 1079],
+      "name": "Korenkaai", "number": 697, "km2": 27571, "area": "nieuw_verhaven", "ground": "forest", "owner": "verhaven", "center": [518, 1079],
       "description": "Forest", "worth": "Good", "known_for": ["sugar_cane", "grain"], "fertility": 1.15,
       "neighbours": ["nieuw_verhaven", "waterdam"],
       "slots": {"grain_farm": 10, "cane_field": 1, "forest": 1},
       "pops": [{"culture": "haverin", "farmers": 7, "gentry": 1}, {"culture": "manaveshi", "farmers": 1, "artisans": 1}, {"culture": "kedmar", "merchants": 1}, {"culture": "denkari", "enslaved": 1}]
     },
     "waterdam": {
-      "name": "Waterdam", "number": 698, "km2": 19086, "area": "nieuw_verhaven", "ground": "grassland", "owner": "verhaven", "center": [536, 1106],
+      "name": "Buitendam", "number": 698, "km2": 19086, "area": "nieuw_verhaven", "ground": "grassland", "owner": "verhaven", "center": [536, 1106],
       "description": "Grassland", "worth": "Good", "known_for": ["sugar_cane", "grain"], "fertility": 1.17,
       "neighbours": ["hoogmeer"],
       "slots": {"grain_farm": 7, "cane_field": 1},
@@ -338,7 +338,7 @@
       "pops": [{"culture": "haverin", "farmers": 6}]
     },
     "waterhoven": {
-      "name": "Waterhoven", "number": 583, "km2": 21435, "area": "rietland", "ground": "forest", "owner": "verhaven", "center": [806, 1183],
+      "name": "Koperkreek", "number": 583, "km2": 21435, "area": "rietland", "ground": "forest", "owner": "verhaven", "center": [806, 1183],
       "description": "Forest", "worth": "Good", "known_for": ["grain", "copper"], "fertility": 1.14,
       "neighbours": ["daath", "rietland", "hathelun", "tygar", "oudeveld"],
       "slots": {"grain_farm": 5, "forest": 1, "iron_mine": 1, "cotton_field": 1, "copper_mine": 1},
@@ -352,14 +352,14 @@
       "pops": [{"culture": "manaveshi", "farmers": 3, "labourers": 1, "artisans": 1}, {"culture": "haverin", "artisans": 1, "merchants": 1, "gentry": 1}]
     },
     "oosterwijk": {
-      "name": "Oosterwijk", "number": 681, "km2": 14452, "area": "schapeneiland", "ground": "steppe", "owner": "verhaven", "center": [573, 787],
+      "name": "Stuifduin", "number": 681, "km2": 14452, "area": "schapeneiland", "ground": "steppe", "owner": "verhaven", "center": [573, 787],
       "description": "Steppe", "worth": "Fair", "known_for": [], "fertility": 0.91,
       "neighbours": ["westermeer"],
       "slots": {"grain_farm": 1, "pasture": 1},
       "pops": [{"culture": "haverin", "farmers": 2}]
     },
     "westermeer": {
-      "name": "Westermeer", "number": 682, "km2": 23530, "area": "schapeneiland", "ground": "grassland", "owner": "verhaven", "center": [554, 811],
+      "name": "Vliesbaai", "number": 682, "km2": 23530, "area": "schapeneiland", "ground": "grassland", "owner": "verhaven", "center": [554, 811],
       "description": "Grassland", "worth": "Good", "known_for": ["wool"], "fertility": 1.05,
       "neighbours": ["schapeneiland", "oosterwijk", "visdrecht"],
       "slots": {"grain_farm": 2, "pasture": 3},
@@ -373,14 +373,14 @@
       "pops": [{"culture": "haverin", "farmers": 2}, {"culture": "manaveshi", "farmers": 1}]
     },
     "oosterhoven": {
-      "name": "Oosterhoven", "number": 684, "km2": 15299, "area": "schapeneiland", "ground": "grassland", "owner": "verhaven", "center": [511, 843],
+      "name": "Wolkade", "number": 684, "km2": 15299, "area": "schapeneiland", "ground": "grassland", "owner": "verhaven", "center": [511, 843],
       "description": "Grassland", "worth": "Good", "known_for": ["wool"], "fertility": 1.05,
       "neighbours": ["schapeneiland", "molenkerk", "visdrecht"],
       "slots": {"grain_farm": 1, "pasture": 2},
       "pops": [{"culture": "manaveshi", "farmers": 2}]
     },
     "visdrecht": {
-      "name": "Visdrecht", "number": 685, "km2": 26810, "area": "schapeneiland", "ground": "steppe", "owner": "verhaven", "center": [546, 860],
+      "name": "Schorren", "number": 685, "km2": 26810, "area": "schapeneiland", "ground": "steppe", "owner": "verhaven", "center": [546, 860],
       "description": "Steppe", "worth": "Fair", "known_for": ["wool"], "fertility": 0.91,
       "neighbours": ["schapeneiland", "westermeer", "oosterhoven"],
       "slots": {"grain_farm": 2, "pasture": 2},
@@ -394,7 +394,7 @@
       "pops": [{"culture": "haverin", "farmers": 2, "artisans": 1, "merchants": 1, "gentry": 1}, {"culture": "manaveshi", "farmers": 1, "artisans": 1}]
     },
     "visdijk": {
-      "name": "Visdijk", "number": 692, "km2": 18346, "area": "middelwaard", "ground": "grassland", "owner": "verhaven", "center": [1128, 1171],
+      "name": "Bieshoek", "number": 692, "km2": 18346, "area": "middelwaard", "ground": "grassland", "owner": "verhaven", "center": [1128, 1171],
       "description": "Grassland", "worth": "Fair", "known_for": [], "fertility": 1.09,
       "neighbours": ["middelwaard"],
       "slots": {"grain_farm": 3, "fiber_field": 1},
@@ -408,14 +408,14 @@
       "pops": [{"culture": "haverin", "farmers": 3, "labourers": 2, "artisans": 1, "merchants": 1}, {"culture": "manaveshi", "labourers": 1}]
     },
     "westerwijk": {
-      "name": "Westerwijk", "number": 702, "km2": 21837, "area": "suikerbaai", "ground": "grassland", "owner": "verhaven", "center": [414, 1139],
+      "name": "Pekelpan", "number": 702, "km2": 21837, "area": "suikerbaai", "ground": "grassland", "owner": "verhaven", "center": [414, 1139],
       "description": "Grassland", "worth": "Good", "known_for": ["salt"], "fertility": 1.0,
       "neighbours": ["suikerbaai"],
       "slots": {"grain_farm": 2, "salt_pan": 1, "cotton_field": 1},
       "pops": [{"culture": "manaveshi", "farmers": 2, "labourers": 1}]
     },
     "zwartedijk": {
-      "name": "Zwartedijk", "number": 703, "km2": 19933, "area": "suikerbaai", "ground": "jungle", "owner": "verhaven", "center": [442, 1196],
+      "name": "Slikkaap", "number": 703, "km2": 19933, "area": "suikerbaai", "ground": "jungle", "owner": "verhaven", "center": [442, 1196],
       "description": "Jungle", "worth": "Good", "known_for": ["salt"], "fertility": 0.95,
       "neighbours": ["suikerbaai", "antari"],
       "slots": {"grain_farm": 2, "salt_pan": 1, "cotton_field": 1},
@@ -450,14 +450,14 @@
       "pops": [{"culture": "manaveshi", "farmers": 10, "labourers": 8, "artisans": 1, "merchants": 1}, {"culture": "armancel", "artisans": 1, "gentry": 2}, {"culture": "iyelu", "enslaved": 2}]
     },
     "hautebois": {
-      "name": "Hautbois", "number": 311, "km2": 24228, "area": "belle_indigue", "ground": "jungle", "owner": "new_armance", "center": [847, 1385],
+      "name": "Morne-Bleu", "number": 311, "km2": 24228, "area": "belle_indigue", "ground": "jungle", "owner": "new_armance", "center": [847, 1385],
       "description": "Jungle", "worth": "Good", "known_for": ["dyes"], "fertility": 1.07,
       "neighbours": ["belle_indigue", "tyath", "clairchamp", "belshalun", "petite_marais"],
       "slots": {"grain_farm": 11, "indigo_field": 1, "forest": 2},
       "pops": [{"culture": "manaveshi", "farmers": 6}, {"culture": "armancel", "farmers": 2}]
     },
     "clairchamp": {
-      "name": "Clairchamp", "number": 312, "km2": 18092, "area": "belle_indigue", "ground": "jungle", "owner": "new_armance", "center": [828, 1405],
+      "name": "Fond-Clair", "number": 312, "km2": 18092, "area": "belle_indigue", "ground": "jungle", "owner": "new_armance", "center": [828, 1405],
       "description": "Jungle", "worth": "Fair", "known_for": [], "fertility": 1.07,
       "neighbours": ["belle_indigue", "sainte_aure", "port_royan", "hautebois", "grande_lac", "val_remy"],
       "slots": {"grain_farm": 8, "forest": 1},
@@ -471,14 +471,14 @@
       "pops": [{"culture": "manaveshi", "farmers": 7, "artisans": 1}, {"culture": "armancel", "artisans": 1, "merchants": 1, "gentry": 1}, {"culture": "iyelu", "enslaved": 3}]
     },
     "grande_lac": {
-      "name": "Grand Lac", "number": 428, "km2": 16547, "area": "cannebrune", "ground": "jungle", "owner": "new_armance", "center": [831, 1444],
+      "name": "Etang-Rouge", "number": 428, "km2": 16547, "area": "cannebrune", "ground": "jungle", "owner": "new_armance", "center": [831, 1444],
       "description": "Jungle", "worth": "Fair", "known_for": ["cotton"], "fertility": 0.92,
       "neighbours": ["belle_indigue", "cannebrune", "basse_riviere", "clairchamp", "val_remy"],
       "slots": {"grain_farm": 5, "cotton_field": 1},
       "pops": [{"culture": "manaveshi", "farmers": 3}, {"culture": "armancel", "farmers": 1}]
     },
     "hautechamp": {
-      "name": "Hautchamp", "number": 429, "km2": 28227, "area": "cannebrune", "ground": "jungle", "owner": "new_armance", "center": [862, 1479],
+      "name": "Clos-Royal", "number": 429, "km2": 28227, "area": "cannebrune", "ground": "jungle", "owner": "new_armance", "center": [862, 1479],
       "description": "Jungle", "worth": "Good", "known_for": ["sugar_cane", "cotton"], "fertility": 0.92,
       "neighbours": ["harivesh", "cannebrune", "sumiath", "belvesh"],
       "slots": {"grain_farm": 9, "cane_field": 1, "cotton_field": 1},
@@ -499,7 +499,7 @@
       "pops": [{"culture": "manaveshi", "farmers": 8}, {"culture": "armancel", "farmers": 2}]
     },
     "petite_marais": {
-      "name": "Petit Marais", "number": 435, "km2": 22091, "area": "sainte_aure", "ground": "jungle", "owner": "new_armance", "center": [832, 1351],
+      "name": "Entre-Eaux", "number": 435, "km2": 22091, "area": "sainte_aure", "ground": "jungle", "owner": "new_armance", "center": [832, 1351],
       "description": "Jungle", "worth": "Good", "known_for": ["sugar_cane", "dyes"], "fertility": 1.07,
       "neighbours": ["sainte_aure", "hautebois", "belshalun", "marovane", "longuebois"],
       "slots": {"grain_farm": 9, "cane_field": 1, "indigo_field": 1, "forest": 2},
@@ -513,14 +513,14 @@
       "pops": [{"culture": "manaveshi", "farmers": 6, "artisans": 1}, {"culture": "armancel", "artisans": 1, "merchants": 1, "gentry": 1}, {"culture": "iyelu", "enslaved": 3}]
     },
     "verrive": {
-      "name": "Verrive", "number": 470, "km2": 35528, "area": "basse_riviere", "ground": "grassland", "owner": "new_armance", "center": [786, 1456],
+      "name": "Anse-Rousse", "number": 470, "km2": 35528, "area": "basse_riviere", "ground": "grassland", "owner": "new_armance", "center": [786, 1456],
       "description": "Grassland", "worth": "Good", "known_for": ["sugar_cane"], "fertility": 0.98,
       "neighbours": ["basse_riviere", "val_remy", "verbois"],
       "slots": {"grain_farm": 10, "cane_field": 1, "peat_bog": 1, "shore_fishing": 3},
       "pops": [{"culture": "manaveshi", "farmers": 6}, {"culture": "armancel", "farmers": 1}]
     },
     "verbois": {
-      "name": "Verbois", "number": 471, "km2": 18176, "area": "basse_riviere", "ground": "jungle", "owner": "new_armance", "center": [811, 1484],
+      "name": "Fort-Maren", "number": 471, "km2": 18176, "area": "basse_riviere", "ground": "jungle", "owner": "new_armance", "center": [811, 1484],
       "description": "Jungle", "worth": "Fair", "known_for": ["sugar_cane"], "fertility": 0.93,
       "neighbours": ["harivesh", "basse_riviere", "verrive"],
       "slots": {"grain_farm": 7, "cane_field": 1},
@@ -534,7 +534,7 @@
       "pops": [{"culture": "manaveshi", "farmers": 5, "labourers": 4, "artisans": 1}, {"culture": "mavundi", "enslaved": 3}, {"culture": "armancel", "merchants": 1, "gentry": 1}]
     },
     "bellefontaine": {
-      "name": "Bellefontaine", "number": 704, "km2": 21075, "area": "ile_douce", "ground": "steppe", "owner": "new_armance", "center": [571, 1245],
+      "name": "Baie-Saline", "number": 704, "km2": 21075, "area": "ile_douce", "ground": "steppe", "owner": "new_armance", "center": [571, 1245],
       "description": "Steppe", "worth": "Good", "known_for": ["sugar_cane", "salt"], "fertility": 0.89,
       "neighbours": ["ile_douce"],
       "slots": {"grain_farm": 6, "cane_field": 1, "salt_pan": 3},
@@ -555,14 +555,14 @@
       "pops": [{"culture": "manaveshi", "farmers": 7, "labourers": 4, "artisans": 1}, {"culture": "armancel", "gentry": 1}, {"culture": "kassenka", "enslaved": 1}]
     },
     "montmarais": {
-      "name": "Montmarais", "number": 706, "km2": 13817, "area": "ile_aux_vents", "ground": "grassland", "owner": "new_armance", "center": [677, 1375],
+      "name": "Les Falaises", "number": 706, "km2": 13817, "area": "ile_aux_vents", "ground": "grassland", "owner": "new_armance", "center": [677, 1375],
       "description": "Grassland", "worth": "Fair", "known_for": ["cotton"], "fertility": 0.85,
       "neighbours": ["ile_aux_vents"],
       "slots": {"grain_farm": 3, "pasture": 2, "cotton_field": 1},
       "pops": [{"culture": "manaveshi", "farmers": 3}, {"culture": "armancel", "farmers": 1}]
     },
     "grande_marais": {
-      "name": "Grand Marais", "number": 707, "km2": 23742, "area": "ile_aux_vents", "ground": "grassland", "owner": "new_armance", "center": [701, 1414],
+      "name": "Pointe-Grise", "number": 707, "km2": 23742, "area": "ile_aux_vents", "ground": "grassland", "owner": "new_armance", "center": [701, 1414],
       "description": "Grassland", "worth": "Fair", "known_for": ["cotton", "minor_metals"], "fertility": 0.85,
       "neighbours": ["ile_aux_vents"],
       "slots": {"grain_farm": 6, "pasture": 4, "iron_mine": 1, "cotton_field": 1, "minor_mine": 1, "shore_fishing": 3},
@@ -576,7 +576,7 @@
       "pops": [{"culture": "manaveshi", "farmers": 12}, {"culture": "armancel", "artisans": 1, "gentry": 1}, {"culture": "mavundi", "enslaved": 2}]
     },
     "montfontaine": {
-      "name": "Montfontaine", "number": 710, "km2": 16547, "area": "la_desolee", "ground": "grassland", "owner": "new_armance", "center": [708, 1486],
+      "name": "Cap-Perdu", "number": 710, "km2": 16547, "area": "la_desolee", "ground": "grassland", "owner": "new_armance", "center": [708, 1486],
       "description": "Grassland", "worth": "Fair", "known_for": ["cotton"], "fertility": 0.91,
       "neighbours": ["la_desolee"],
       "slots": {"grain_farm": 6, "pasture": 3, "cotton_field": 2},
@@ -590,21 +590,21 @@
       "pops": [{"culture": "tamrin", "farmers": 5, "labourers": 4, "artisans": 4, "merchants": 2, "clerisy": 1}, {"culture": "brannoch", "labourers": 1}, {"culture": "miswinok", "labourers": 1}]
     },
     "harhope": {
-      "name": "Harhope", "number": 622, "km2": 18452, "area": "new_accord", "ground": "pine_forest", "owner": "concord", "center": [997, 954],
+      "name": "New Harrow", "number": 622, "km2": 18452, "area": "new_accord", "ground": "pine_forest", "owner": "concord", "center": [997, 954],
       "description": "Pine forest", "worth": "Fair", "known_for": [], "fertility": 1.1,
       "neighbours": ["winquapee", "mismoska", "watic", "opendale", "brotherhope", "winska"],
       "slots": {"grain_farm": 3},
       "pops": [{"culture": "miswinok", "farmers": 1}, {"culture": "tamrin", "farmers": 1}]
     },
     "opendale": {
-      "name": "Opendale", "number": 623, "km2": 24630, "area": "new_accord", "ground": "forest", "owner": "concord", "center": [1028, 970],
+      "name": "Truce Creek", "number": 623, "km2": 24630, "area": "new_accord", "ground": "forest", "owner": "concord", "center": [1028, 970],
       "description": "Forest", "worth": "Good", "known_for": ["grain", "copper"], "fertility": 1.22,
       "neighbours": ["levelton", "new_accord", "plainwater", "harhope", "brotherhope", "winska"],
       "slots": {"grain_farm": 8, "forest": 1, "iron_mine": 1, "fiber_field": 1, "copper_mine": 1},
       "pops": [{"culture": "tamrin", "farmers": 5}, {"culture": "brannoch", "labourers": 1}, {"culture": "miswinok", "artisans": 1}]
     },
     "brotherhope": {
-      "name": "Brotherhope", "number": 624, "km2": 17478, "area": "new_accord", "ground": "forest", "owner": "concord", "center": [1001, 977],
+      "name": "Fair Measure", "number": 624, "km2": 17478, "area": "new_accord", "ground": "forest", "owner": "concord", "center": [1001, 977],
       "description": "Forest", "worth": "Good", "known_for": ["grain"], "fertility": 1.22,
       "neighbours": ["new_accord", "watic", "harhope", "opendale"],
       "slots": {"grain_farm": 6, "fiber_field": 1},
@@ -618,14 +618,14 @@
       "pops": [{"culture": "tamrin", "farmers": 4, "artisans": 1}]
     },
     "peacerest": {
-      "name": "Peacerest", "number": 304, "km2": 18092, "area": "commonfield", "ground": "grassland", "owner": "concord", "center": [1090, 1028],
+      "name": "Lent Meadow", "number": 304, "km2": 18092, "area": "commonfield", "ground": "grassland", "owner": "concord", "center": [1090, 1028],
       "description": "Grassland", "worth": "Good", "known_for": ["grain", "wool"], "fertility": 1.05,
       "neighbours": ["commonfield", "openridge", "evenrest", "friendfield"],
       "slots": {"grain_farm": 2, "pasture": 1, "fiber_field": 1},
       "pops": [{"culture": "miswinok", "farmers": 2}]
     },
     "openridge": {
-      "name": "Openridge", "number": 305, "km2": 20927, "area": "commonfield", "ground": "grassland", "owner": "concord", "center": [1108, 1049],
+      "name": "Sheaf Point", "number": 305, "km2": 20927, "area": "commonfield", "ground": "grassland", "owner": "concord", "center": [1108, 1049],
       "description": "Grassland", "worth": "Good", "known_for": ["grain", "wool"], "fertility": 1.05,
       "neighbours": ["commonfield", "zachipan", "peacerest"],
       "slots": {"grain_farm": 3, "pasture": 1, "fiber_field": 1},
@@ -639,14 +639,14 @@
       "pops": [{"culture": "tamrin", "farmers": 3, "artisans": 1}]
     },
     "evenrest": {
-      "name": "Evenrest", "number": 544, "km2": 20483, "area": "levelton", "ground": "grassland", "owner": "concord", "center": [1063, 1021],
+      "name": "Miskaw", "number": 544, "km2": 20483, "area": "levelton", "ground": "grassland", "owner": "concord", "center": [1063, 1021],
       "description": "Grassland", "worth": "Good", "known_for": ["grain"], "fertility": 1.04,
       "neighbours": ["commonfield", "levelton", "peacerest", "brotherrest", "plainwater", "friendfield"],
       "slots": {"grain_farm": 2},
       "pops": [{"culture": "miswinok", "farmers": 1}]
     },
     "brotherrest": {
-      "name": "Brotherrest", "number": 545, "km2": 25117, "area": "levelton", "ground": "grassland", "owner": "concord", "center": [1037, 1027],
+      "name": "Eleven Sails", "number": 545, "km2": 25117, "area": "levelton", "ground": "grassland", "owner": "concord", "center": [1037, 1027],
       "description": "Grassland", "worth": "Good", "known_for": ["grain", "tobacco"], "fertility": 1.04,
       "neighbours": ["commonfield", "levelton", "new_accord", "evenrest"],
       "slots": {"grain_farm": 3, "tobacco_field": 1, "shore_fishing": 3},
@@ -660,21 +660,21 @@
       "pops": [{"culture": "tamrin", "farmers": 2, "labourers": 2, "artisans": 1}]
     },
     "plainwater": {
-      "name": "Plainwater", "number": 554, "km2": 20948, "area": "freehold", "ground": "grassland", "owner": "concord", "center": [1073, 975],
+      "name": "Sabbath Run", "number": 554, "km2": 20948, "area": "freehold", "ground": "grassland", "owner": "concord", "center": [1073, 975],
       "description": "Grassland", "worth": "Good", "known_for": ["grain"], "fertility": 1.03,
       "neighbours": ["levelton", "freehold", "evenrest", "friendfield", "opendale", "weswawin", "winska"],
       "slots": {"grain_farm": 2},
       "pops": [{"culture": "miswinok", "farmers": 2}]
     },
     "friendhaven": {
-      "name": "Friendhaven", "number": 555, "km2": 22768, "area": "freehold", "ground": "grassland", "owner": "concord", "center": [1118, 968],
+      "name": "Covenant", "number": 555, "km2": 22768, "area": "freehold", "ground": "grassland", "owner": "concord", "center": [1118, 968],
       "description": "Grassland", "worth": "Good", "known_for": ["grain", "wool"], "fertility": 1.03,
       "neighbours": ["tlapetan", "freehold", "chihuac", "zachitepec", "friendfield", "weswawin"],
       "slots": {"grain_farm": 3, "pasture": 1, "cane_field": 1},
       "pops": [{"culture": "dunmar", "farmers": 2}, {"culture": "tamrin", "farmers": 1}]
     },
     "friendfield": {
-      "name": "Friendfield", "number": 556, "km2": 22281, "area": "freehold", "ground": "grassland", "owner": "concord", "center": [1099, 999],
+      "name": "Ploughshare", "number": 556, "km2": 22281, "area": "freehold", "ground": "grassland", "owner": "concord", "center": [1099, 999],
       "description": "Grassland", "worth": "Good", "known_for": ["grain", "wool"], "fertility": 1.03,
       "neighbours": ["freehold", "peacerest", "chihuac", "evenrest", "plainwater", "friendhaven"],
       "slots": {"grain_farm": 2, "pasture": 1},
@@ -688,7 +688,7 @@
       "pops": [{"culture": "tamrin", "farmers": 2, "labourers": 1, "artisans": 1, "merchants": 1, "gentry": 1}, {"culture": "armancel", "farmers": 1, "gentry": 1}, {"culture": "haverin", "farmers": 1}]
     },
     "kingsmere": {
-      "name": "Kingsmere", "number": 691, "km2": 18557, "area": "lantern_rock", "ground": "steppe", "owner": "lantern", "center": [1249, 1190],
+      "name": "Pilgrim Cay", "number": 691, "km2": 18557, "area": "lantern_rock", "ground": "steppe", "owner": "lantern", "center": [1249, 1190],
       "description": "Steppe", "worth": "Fair", "known_for": [], "fertility": 0.84,
       "neighbours": ["lantern_rock"],
       "slots": {"grain_farm": 5},
@@ -6960,14 +6960,14 @@
       "pops": [{"culture": "hvalder", "farmers": 1}]
     },
     "whaleey": {
-      "name": "Whaleey", "number": 996, "km2": 46510, "area": "whaleey", "ground": "pine_forest", "owner": "", "center": [211, 422],
+      "name": "Hvaley", "number": 996, "km2": 46510, "area": "whaleey", "ground": "pine_forest", "owner": "", "center": [211, 422],
       "description": "Pine forest", "worth": "Fair", "known_for": [], "fertility": 0.81,
       "neighbours": ["farrock", "whalesound"],
       "slots": {"grain_farm": 5, "forest": 1, "shore_fishing": 3},
       "pops": [{"culture": "hvalder", "farmers": 1}]
     },
     "whalesound": {
-      "name": "Whalesound", "number": 997, "km2": 32925, "area": "whaleey", "ground": "pine_forest", "owner": "", "center": [258, 433],
+      "name": "Trypot Sound", "number": 997, "km2": 32925, "area": "whaleey", "ground": "pine_forest", "owner": "", "center": [258, 433],
       "description": "Pine forest", "worth": "Fair", "known_for": [], "fertility": 0.81,
       "neighbours": ["farrock", "whaleey"],
       "slots": {"grain_farm": 3, "forest": 1, "shore_fishing": 3},
