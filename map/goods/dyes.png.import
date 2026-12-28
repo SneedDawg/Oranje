@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://uhpxboafj3a5"
-path="res://.godot/imported/indigo.png-3147d41379ecfb5ac7ca060053c4f148.ctex"
+path="res://.godot/imported/dyes.png-3147d41379ecfb5ac7ca060053c4f148.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://map/goods/indigo.png"
-dest_files=["res://.godot/imported/indigo.png-3147d41379ecfb5ac7ca060053c4f148.ctex"]
+source_file="res://map/goods/dyes.png"
+dest_files=["res://.godot/imported/dyes.png-3147d41379ecfb5ac7ca060053c4f148.ctex"]
 
 [params]
 

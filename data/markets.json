@@ -82,6 +82,6 @@
 	"foreign_post": {"_help": "A trading post at the market center of another nation, by agreement. merchants: it carries as much as this many merchants. presence: what it adds in the waters off that town.", "merchants": 150, "presence": 0.05},
 	"contracts": {"_help": "Goods the state orders from a market. most: how many at a time. stock_months: how many more months of the good merchants bring for it. profit: what they earn on a cargo that would lose money, as a share of its cost.", "most": 2, "stock_months": 2, "profit": 0.02},
 	"barter": {"_help": "What people without a state trade with the nearest post or market center. gives: goods a month for each person, by the ground of the province. post_gathers: how many times as much a trading post draws from the same people. takes: the goods they want, in equal value. paid: what those are worth next to what they give. least_access: a center gathers barter only where access is better than this. living: how much better they live for it. welcome: points when the nation they trade with claims their land.",
-		"gives": {"pine_forest": {"furs": 0.01}, "tundra": {"furs": 0.01}, "forest": {"furs": 0.005}, "jungle": {"indigo": 0.004}, "mountains": {"silver": 0.001}},
+		"gives": {"pine_forest": {"furs": 0.01}, "tundra": {"furs": 0.01}, "forest": {"furs": 0.005}, "jungle": {"dyes": 0.004}, "mountains": {"silver": 0.001}},
 		"post_gathers": 4, "takes": ["cloth", "tools", "weapons", "spirits"], "paid": 0.5, "least_access": 0.3, "living": 0.1, "welcome": 10}
 }
