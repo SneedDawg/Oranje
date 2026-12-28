@@ -282,31 +282,25 @@ static func areas_near(state: GameState, view: Dictionary, area: String) -> Arra
 	var spread: Dictionary = rules(state).spread
 	var start: String = view.areas[area].main.id
 	var days := {start: 0.0}
-	var open := {start: 0.0}
+	var done := {}
 	var found: Array = []
-	while not open.is_empty():
-		var here := ""
-		var least := INF
-		for id: String in open:
-			if open[id] < least:
-				least = open[id]
-				here = id
-		open.erase(here)
+	var waiting := PackedFloat64Array([0.0])   ## See Travel.reach.
+	var places: Array[String] = [start]
+	while not places.is_empty():
+		var here: String = places.pop_back()
+		waiting.remove_at(waiting.size() - 1)
+		if done.has(here):
+			continue   ## A shorter way was found after this one.
+		done[here] = true
+		var least: float = days[here]
 		var there: String = state.provinces[here].area
 		if there != area and view.areas.has(there) and view.areas[there].main.id == here:
 			found.append({"area": there, "days": least})
-		for neighbour: String in state.provinces[here].neighbours:
-			_reach(days, open, neighbour, least + Travel.step_days(state, here, neighbour), spread.land_reach_days)
-		var boats := _boats_from(state, here)
-		for coast: String in boats:
-			_reach(days, open, coast, least + boats[coast], spread.land_reach_days)
+		for ways: Dictionary in [Travel.steps_from(state, here), _boats_from(state, here)]:
+			for next: String in ways:
+				if not done.has(next) and least + ways[next] <= spread.land_reach_days:
+					Travel.reach(days, waiting, places, next, least + ways[next])
 	return found
-
-
-static func _reach(days: Dictionary, open: Dictionary, province: String, when: float, most: float) -> void:
-	if when <= most and when < days.get(province, INF):
-		days[province] = when
-		open[province] = when
 
 
 static func _boats_from(state: GameState, province: String) -> Dictionary:

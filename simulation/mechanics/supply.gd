@@ -7,17 +7,34 @@ extends RefCounted
 
 static func run(state: GameState) -> void:
 	## Before the market opens. What soldiers buy for themselves follows in MarketMechanic.
+	var recover: float = state.rules.armies.larder_recovers_monthly
 	for province: Province in state.provinces.values():
 		province.ships_loaded = 0
 		province.taken_by_army = 0.0
-		province.plundered = maxf(0.0, province.plundered - state.rules.armies.larder_recovers_monthly)
+		if province.plundered > 0.0:
+			province.plundered = maxf(0.0, province.plundered - recover)
+	if state.units.is_empty():
+		return
+	var armies := _armies(state)
+	var provinces := state.provinces
 	for country: Country in state.countries.values():
-		var units := state.units_of(country.id)
-		if units.is_empty():
+		if not armies.has(country.id):
 			continue
-		var reach := supply_lines(state, country.id)
+		var units: Array[ArmyUnit] = armies[country.id]
+		var needs_lines := false
 		for unit in units:
-			unit.line = NavyMechanic.supply_line(state, unit) if NavyMechanic.is_ship(state, unit) else 0.0 if unit.at_sea or FortMechanic.is_surrounded(state, unit) else reach.get(unit.province(), 0.0)
+			if not unit.at_sea and not NavyMechanic.is_ship(state, unit) and not FortMechanic.is_surrounded(state, unit):
+				if provinces[unit.province()].owner != country.id:
+					needs_lines = true
+					break
+		var reach: Dictionary = supply_lines(state, country.id) if needs_lines else {}
+		for unit in units:
+			if NavyMechanic.is_ship(state, unit):
+				unit.line = NavyMechanic.supply_line(state, unit)
+			elif unit.at_sea or FortMechanic.is_surrounded(state, unit):
+				unit.line = 0.0
+			else:
+				unit.line = reach.get(unit.province(), 0.0) if needs_lines else 1.0
 			_forage(state, unit)
 			_buy_marching_food(state, country, unit)
 		for unit in units:
@@ -28,11 +45,26 @@ static func run(state: GameState) -> void:
 		EquipmentMechanic.supply(state, country, units)
 
 
+static func _armies(state: GameState) -> Dictionary:
+	## Country -> its units, sorted out once for all nations.
+	var armies := {}
+	for unit: ArmyUnit in state.units.values():
+		if not armies.has(unit.country):
+			armies[unit.country] = [] as Array[ArmyUnit]
+		armies[unit.country].append(unit)
+	return armies
+
+
 static func feed(state: GameState) -> void:
 	## After the market. Fills what is missing from stores and rations, and then fills up the stores.
 	_hurt_locals(state)
+	if state.units.is_empty():
+		return
+	var armies := _armies(state)
 	for country: Country in state.countries.values():
-		var units := state.units_of(country.id)
+		if not armies.has(country.id):
+			continue
+		var units: Array[ArmyUnit] = armies[country.id]
 		for unit in units:
 			if FortMechanic.is_surrounded(state, unit):
 				unit.pop.food = 1.0

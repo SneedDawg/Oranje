@@ -23,18 +23,40 @@ static func _consider(state: GameState, country: Country, ruler: Dictionary) -> 
 	var wants: Array = taste.get("wants", []).duplicate()
 	if _wants_coal(state, country):
 		wants.append("coal")
+	var by_sea: bool = taste.get("by_sea", false)
+	var next_door_set := {}
+	var own_sea_groups := {}
+	var provinces := state.provinces
+	for own in country.provinces:
+		for nb in own.neighbours:
+			var p: Province = provinces[nb]
+			if p.owner == "" and not p.refusals.has(country.id):
+				next_door_set[nb] = true
+		if by_sea:
+			var grp := state.sea_group_of(own.id)
+			if grp >= 0:
+				own_sea_groups[grp] = true
+	var candidates: Array[Province] = []
+	if by_sea and not own_sea_groups.is_empty():
+		for province in state.provinces.values():
+			if province.owner != "" or province.refusals.has(country.id):
+				continue
+			if next_door_set.has(province.id) or own_sea_groups.has(state.sea_group_of(province.id)):
+				candidates.append(province)
+	else:
+		for province in state.provinces.values():
+			if next_door_set.has(province.id):
+				candidates.append(province)
+	var welcome_ctx := ClaimMechanic.welcome_context(state, country)
+	var most_gifts := int(state.claims_rules.welcome.most_gifts)
 	var best: Province = null
 	var most := 0.0
-	for province: Province in state.provinces.values():
-		if province.owner != "" or province.refusals.has(country.id) or not ClaimMechanic.is_near(state, country, province):
-			continue
-		var next_door := province.neighbours.any(func(id: String) -> bool: return state.provinces[id].owner == country.id)
-		if not next_door and not taste.get("by_sea", false):
-			continue
+	for province in candidates:
+		var next_door := next_door_set.has(province.id)
 		var control := ClaimMechanic.expected_control(state, province, seats)
 		if control < state.claims_rules.control_needed or (taste.how == "settlers" and ClaimMechanic.settlers_problem(state, country, province) != ""):
 			continue
-		var reasons := ClaimMechanic.welcome_reasons(state, country, province, taste.terms, taste.how, int(state.claims_rules.welcome.most_gifts))
+		var reasons := ClaimMechanic.welcome_reasons(state, country, province, taste.terms, taste.how, most_gifts, welcome_ctx)
 		if taste.how == "settlers" and ClaimMechanic.answer(state, ClaimMechanic.welcome(reasons)) == "refuse":
 			continue   ## Nobody sends settlers to be driven out.
 		var score: float = rules.worth[province.worth] + (rules.next_door if next_door else 0.0)

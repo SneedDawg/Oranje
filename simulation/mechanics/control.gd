@@ -30,8 +30,9 @@ static func settle(state: GameState) -> void:
 			province.control = province.control_target
 
 
-static func targets_of(state: GameState, country: Country, extra_seat := "", without_manor := "") -> Dictionary:
+static func targets_of(state: GameState, country: Country, extra_seat := "", without_manor := "", seat_days := {}) -> Dictionary:
 	## Province id -> the control it is heading for. extra_seat asks "what if a governor sat here?", and without_manor "what if no manor stood there?"
+	## seat_days: seat -> days to the rest of the country. Pass the same one while no road or harbour changes.
 	var targets := {}
 	for province in country.provinces:
 		targets[province.id] = float(state.public_works.control.lowest)
@@ -43,7 +44,9 @@ static func targets_of(state: GameState, country: Country, extra_seat := "", wit
 			continue
 		strength *= lerpf(state.public_works.control.when_officials_unpaid, 1.0, country.officials_paid)
 		strength *= country.effect("control") * SpendingMechanic.hold(state, country.spends.officials)
-		var days := Travel.days_from(state, seat)
+		if not seat_days.has(seat.id):
+			seat_days[seat.id] = Travel.days_from(state, seat)
+		var days: Dictionary = seat_days[seat.id]
 		for id: String in days:
 			targets[id] = clampf(strength - loss(state, country, days[id]), targets[id], 1.0)
 	var garrisoned: float = ClientMechanic.type_of(state, country.id).get("garrison_control", 0.0)

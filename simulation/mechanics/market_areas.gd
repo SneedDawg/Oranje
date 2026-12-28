@@ -168,35 +168,37 @@ static func measure(state: GameState, market: Market) -> void:
 	market.days[center.number] = 0.0
 	_spread(state, market, [center.id])
 
-	var ports := {}   ## Sea tile -> the coast there that is reached first.
+	var numbers := {}   ## Coast -> number of its province.
+	var loading := {}   ## Coast -> days ships need to load there.
+	var aboard := {}    ## Coast -> days until a cargo from the center is on board there.
+	var ports := {}     ## Sea tile -> the coast there that is reached first.
 	for coast: String in state.ports:
 		var tile: String = state.ports[coast]
-		if not ports.has(tile) or _aboard(state, market, coast) < _aboard(state, market, ports[tile]):
+		numbers[coast] = state.provinces[coast].number
+		loading[coast] = Seas.loading_days(state, coast)
+		aboard[coast] = market.days[numbers[coast]] + loading[coast] / 2.0
+		if not ports.has(tile) or aboard[coast] < aboard[ports[tile]]:
 			ports[tile] = coast
-	var tried: Array = ports.values().filter(func(coast: String) -> bool: return _aboard(state, market, coast) < INF)
-	tried.sort_custom(func(a: String, b: String) -> bool: return _aboard(state, market, a) < _aboard(state, market, b))
-	var reached: Array[String] = []
-	var numbers := {}   ## Coast -> [number of its province, days ships need to load there].
-	for coast: String in state.ports:
-		numbers[coast] = [state.provinces[coast].number, Seas.loading_days(state, coast)]
+	var tried: Array = ports.values().filter(func(coast: String) -> bool: return aboard[coast] < INF)
+	tried.sort_custom(func(a: String, b: String) -> bool: return aboard[a] < aboard[b])
+	var reached := {}   ## The coasts where the way by sea is shorter, in the order they were found.
 	var speed := Routes.ship_speed(state, owner)
 	for from: String in tried.slice(0, int(state.market_rules.ports_tried)):
-		var before: float = market.days[state.provinces[from].number]
-		if market.boarded[state.provinces[from].number] != "":
+		var before: float = market.days[numbers[from]]
+		if market.boarded[numbers[from]] != "":
 			continue
 		var ways := PresenceMechanic.ways_from(state, owner, from)
 		for to: String in ways:
 			if to == from:
 				continue
-			var number: int = numbers[to][0]
-			var total: float = before + (maxf(1.0, ways[to] / speed) + (numbers[from][1] + numbers[to][1]) / 2.0)   ## The same as Travel.sea_days.
+			var number: int = numbers[to]
+			var total: float = before + (maxf(1.0, ways[to] / speed) + (loading[from] + loading[to]) / 2.0)   ## The same as Travel.sea_days.
 			if total < market.days[number]:
 				market.days[number] = total
 				market.boarded[number] = from
 				market.landed[number] = to
-				if to not in reached:
-					reached.append(to)
-	_spread(state, market, reached)
+				reached[to] = true
+	_spread(state, market, reached.keys())
 
 	market.to_homeland = INF
 	for coast: String in state.to_west_edge:
@@ -204,10 +206,6 @@ static func measure(state: GameState, market: Market) -> void:
 			+ market.days[state.provinces[coast].number] * state.market_rules.between_centers_a_day)
 	for province in market.provinces:
 		province.haul = haul_to(state, market, province)
-
-
-static func _aboard(state: GameState, market: Market, coast: String) -> float:
-	return market.days[state.provinces[coast].number] + Seas.loading_days(state, coast) / 2.0
 
 
 static func _spread(state: GameState, market: Market, queue: Array) -> void:

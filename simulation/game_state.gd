@@ -141,6 +141,7 @@ var known_standings := {}     ## "country culture" -> how the state treats it. S
 var known_lists := {}         ## class -> what its basic list costs at base prices. See ExpectationMechanic.list_cost.
 var known_spread := {}        ## Where each people lives, counted once a day when asked. See NationMechanic.share_ruled.
 var _working_classes := {}
+var _sea_groups := {}         ## Coast -> its sea, worked out once. See sea_group_of.
 var known_contact := {}       ## class -> class -> [attention, closeness], worked out once. See ContactMechanic.
 var _next_pop := 1
 var _next_unit := 1
@@ -180,6 +181,29 @@ func new_unit_id() -> int:
 func new_revolt_id() -> int:
 	_next_revolt += 1
 	return _next_revolt - 1
+
+
+func sea_group_of(province: String) -> int:
+	## A number that all coasts share between which ships can sail, or -1 inland.
+	if not sea.has(province):
+		return -1
+	if _sea_groups.is_empty():
+		var next_group := 0
+		for coast: String in sea:
+			if _sea_groups.has(coast):
+				continue
+			var group := next_group
+			next_group += 1
+			_sea_groups[coast] = group
+			var stack: Array[String] = [coast]
+			while not stack.is_empty():
+				var here: String = stack.pop_back()
+				var links: Dictionary = sea[here]
+				for other: String in links:
+					if not _sea_groups.has(other) and links[other] < INF:
+						_sea_groups[other] = group
+						stack.append(other)
+	return _sea_groups.get(province, -1)
 
 
 func provinces_of(country: String) -> Array[Province]:

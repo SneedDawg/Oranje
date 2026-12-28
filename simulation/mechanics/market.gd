@@ -18,13 +18,29 @@ static func shop_at(state: GameState, id: String) -> void:
 		_shopping(state, state.markets[id])
 
 
+static func unit_cost_at(state: GameState, market: Market, province: Province, good: String) -> float:
+	## What one unit of a good costs here, with carrying from the center.
+	var entry: Dictionary = state.goods[good]
+	var carry: float = province.haul * entry.bulk / entry.base_price
+	if good == "grain":
+		carry *= 1.0 - province.bread_grown
+	return market.prices[good] * (1.0 + carry)
+
+
 static func cost_at(state: GameState, province: Province, basket: Dictionary) -> float:
 	## What a basket costs here, with carrying from the center. Carters earn less when goods are cheap, so the cost of
 	## carrying moves with the price. Grain that grew here is not carried.
 	var market := state.market_at(province)
 	var total := 0.0
+	var goods := state.goods
+	var prices := market.prices
+	var haul := province.haul
 	for good: String in basket:
-		total += basket[good] * market.prices[good] * (1.0 + province.haul * state.goods[good].bulk / state.goods[good].base_price * (1.0 - province.bread_grown if good == "grain" else 1.0))
+		var entry: Dictionary = goods[good]
+		var carry: float = haul * entry.bulk / entry.base_price
+		if good == "grain":
+			carry *= 1.0 - province.bread_grown
+		total += basket[good] * prices[good] * (1.0 + carry)
 	return total
 
 
@@ -40,7 +56,11 @@ static func basket_of(state: GameState, market: Market, pop_class: String, tier:
 
 static func price_for_makers(state: GameState, province: Province, good: String) -> float:
 	## What people here get for a good after carrying it to the center. Grain that is eaten here is not carried.
-	return state.market_at(province).prices[good] * maxf(0.0, 1.0 - province.haul * state.goods[good].bulk / state.goods[good].base_price * (province.grain_sent if good == "grain" else 1.0))
+	var entry: Dictionary = state.goods[good]
+	var carry: float = province.haul * entry.bulk / entry.base_price
+	if good == "grain":
+		carry *= province.grain_sent
+	return state.market_at(province).prices[good] * maxf(0.0, 1.0 - carry)
 
 
 static func appetite(state: GameState, market: Market, good: String) -> float:
@@ -53,8 +73,9 @@ static func appetite(state: GameState, market: Market, good: String) -> float:
 
 static func _at_these_prices(market: Market, basket: Dictionary) -> Dictionary:
 	var result := {}
+	var app := market.appetite
 	for good: String in basket:
-		result[good] = basket[good] * market.appetite[good]
+		result[good] = basket[good] * app[good]
 	return result
 
 
@@ -62,14 +83,16 @@ static func needs_at(state: GameState, province: Province, pop_class: String) ->
 	## What a month of everything one person of this class needs costs here.
 	var total := 0.0
 	var dry := IntoxicantMechanic.is_dry(state, state.countries.get(province.owner))
+	var market := state.market_at(province)
 	for tier: String in TIERS:
-		total += shop_cost(state, province, basket_of(state, state.market_at(province), pop_class, tier, dry))
+		total += shop_cost(state, province, basket_of(state, market, pop_class, tier, dry))
 	return total + HeatingMechanic.usual_cost(state, province, pop_class)
 
 
 static func food_cost(state: GameState, province: Province) -> float:
 	## What a month of food costs one person here, with the fish people eat now.
-	return cost_at(state, province, {"grain": 1.0}) * (1.0 - province.fish_eaten) + cost_at(state, province, {"fish": 1.0}) * province.fish_eaten
+	var market := state.market_at(province)
+	return unit_cost_at(state, market, province, "grain") * (1.0 - province.fish_eaten) + unit_cost_at(state, market, province, "fish") * province.fish_eaten
 
 
 static func dearness(state: GameState, market: Market) -> float:
@@ -131,15 +154,23 @@ static func comforts_for_a_coin(state: GameState, province: Province, pop_class:
 	var stop: float = state.rules.market.comforts_stop_at
 	var result := {"goods": {}, "spent": 0.0, "worth": 0.0, "duty": 0.0}
 	var shares := comfort_shares(state, market, pop_class, favourite, IntoxicantMechanic.is_dry(state, state.countries.get(province.owner)))
+	var duty_rate := IntoxicantMechanic.duty(state, province)
+	var drinks: Array = state.intoxicant_rules.rules.drinks
+	var goods_data := state.goods
+	var prices := market.prices
 	for good: String in shares:
-		var part: float = shares[good] * clampf((stop - market.prices[good] / state.goods[good].base_price) / (stop - 1.0), 0.0, 1.0)
+		var base_p: float = goods_data[good].base_price
+		var p: float = prices[good]
+		var part: float = shares[good] * clampf((stop - p / base_p) / (stop - 1.0), 0.0, 1.0)
 		if part <= 0.0:
 			continue
-		var units := part / maxf(shop_cost(state, province, {good: 1.0}), 0.001)
-		result.duty += units * IntoxicantMechanic.duty_on(state, province, {good: 1.0})
+		var u_cost := unit_cost_at(state, market, province, good)
+		var u_duty := u_cost * duty_rate if duty_rate > 0.0 and good in drinks else 0.0
+		var units := part / maxf(u_cost + u_duty, 0.001)
+		result.duty += units * u_duty
 		result.goods[good] = units
 		result.spent += part
-		result.worth += units * market.prices[good]
+		result.worth += units * p
 	return result
 
 
@@ -185,20 +216,21 @@ static func _shopping(state: GameState, market: Market) -> void:
 	market.hearths_now = 0.0
 	market.hearths_swing = 0.0
 	_serve_fish(state, market)
+	var dear_cache := {}   ## Shared across all provinces in this market.
 	for province in market.provinces:
 		wanted.erase("grain")
-		var worth := _fill_baskets(state, market, province, province.pops, {}, wanted, shopping)
+		var worth := _fill_baskets(state, market, province, province.pops, {}, wanted, shopping, dear_cache)
 		spent[province.owner] = spent.get(province.owner, 0.0) + worth
 		province.carrying += maxf(0.0, shopping.paid - worth - shopping.duty)
 		if shopping.duty > 0.0:
 			duties[province.owner] = duties.get(province.owner, 0.0) + shopping.duty
 		bread[province] = wanted.get("grain", 0.0)
-	var soldiers := state.units.values().filter(func(unit: ArmyUnit) -> bool:
-		return state.countries.has(unit.country) and SupplyMechanic.market_of(state, unit) == market)   ## Rebels take what they need.
-	for unit: ArmyUnit in soldiers:
-		wanted.erase("grain")
-		spent[unit.country] = spent.get(unit.country, 0.0) + _fill_baskets(state, market, center, [unit.pop] as Array[Pop], {unit.pop: [SupplyMechanic.market_share(unit), unit.line]}, wanted)
-		rations[unit] = wanted.get("grain", 0.0)
+	if not state.units.is_empty():
+		for unit: ArmyUnit in state.units.values():
+			if state.countries.has(unit.country) and SupplyMechanic.market_of(state, unit) == market:
+				wanted.erase("grain")
+				spent[unit.country] = spent.get(unit.country, 0.0) + _fill_baskets(state, market, center, [unit.pop] as Array[Pop], {unit.pop: [SupplyMechanic.market_share(unit), unit.line]}, wanted, {}, dear_cache)
+				rations[unit] = wanted.get("grain", 0.0)
 	var fires: float = market.take(HeatingMechanic.GOOD, wanted.get(HeatingMechanic.GOOD, 0.0)) / maxf(wanted.get(HeatingMechanic.GOOD, 0.0), 0.001)
 	if market.hearths_now > 0.001 and fires < 0.999:   ## There was not enough to sell. What they gathered they still have.
 		for province in market.provinces:
@@ -214,8 +246,9 @@ static func _shopping(state: GameState, market: Market) -> void:
 		asked += wanted[good] * market.prices[good]
 		missing += (wanted[good] - got_of_it) * market.prices[good]
 	if missing > 0.0:   ## People keep their money when a good has run out.
+		var refund := missing / asked
 		for pop: Pop in shopping.goods:
-			pop.savings += shopping.goods[pop] * missing / asked
+			pop.savings += shopping.goods[pop] * refund
 	for country: String in duties:
 		state.countries[country].note_money("Duty on drink", duties[country] * (1.0 - missing / maxf(asked, 0.001)))
 	for country: String in spent:
@@ -237,7 +270,7 @@ static func _serve_fish(state: GameState, market: Market) -> void:
 	var rules: Dictionary = state.food_rules.stores
 	var wanted := 0.0
 	for province in market.provinces:
-		var ratio := cost_at(state, province, {"grain": 1.0}) / maxf(cost_at(state, province, {"fish": 1.0}), 0.001)
+		var ratio := unit_cost_at(state, market, province, "grain") / maxf(unit_cost_at(state, market, province, "fish"), 0.001)
 		province.fish_eaten = rules.fish_most * clampf((ratio - rules.fish_from) / (rules.fish_all - rules.fish_from), 0.0, 1.0)
 		wanted += province.fish_eaten * province.population()
 	var part := 0.0 if wanted <= 0.0 else minf(1.0, maxf(0.0, market.stock.fish - 1.5 * market.usual_fish) / wanted)
@@ -248,113 +281,164 @@ static func _serve_fish(state: GameState, market: Market) -> void:
 	market.take("fish", wanted * part)
 
 
-static func _fill_baskets(state: GameState, market: Market, province: Province, shoppers: Array[Pop], reach: Dictionary, wanted: Dictionary, shopping := {}) -> float:
+static func _fill_baskets(state: GameState, market: Market, province: Province, shoppers: Array[Pop], reach: Dictionary, wanted: Dictionary, shopping := {}, dear := {}) -> float:
 	## Everyone here buys what their money allows, food first. Adds the goods to wanted and returns their worth at the center.
 	## The state pays its part of the food of those it helps.
 	## reach: a soldier pop -> share of its food, and of everything else, that it can get.
 	## shopping: see _shopping.
-	if not shopping.is_empty():
+	var has_shopping := not shopping.is_empty()
+	if has_shopping:
 		shopping.paid = 0.0
 		shopping.duty = 0.0
 	var tier_costs := {}
 	var duty := {}     ## Class -> duty in what it wants of each tier. Soldiers drink free of it.
-	var dry := reach.is_empty() and IntoxicantMechanic.is_dry(state, state.countries.get(province.owner))
+	var is_civilian := reach.is_empty()
+	var country: Country = state.countries.get(province.owner)
+	var dry := is_civilian and IntoxicantMechanic.is_dry(state, country)
 	var baskets := {}   ## Class -> what it wants of each tier at these prices.
 	var held_back := {} ## Class -> what its whole list costs more than that.
 	var worth := {}
 	var worth_all := 0.0
-	var country: Country = state.countries.get(province.owner)
-	var fish := province.fish_eaten if reach.is_empty() else 0.0   ## Soldiers eat bread.
-	var home := province if reach.is_empty() and country != null else null   ## Soldiers sit by camp fires.
+	var fish := province.fish_eaten if is_civilian else 0.0   ## Soldiers eat bread.
+	var home := province if is_civilian and country != null else null   ## Soldiers sit by camp fires.
 	var usual_heat := 0.0
 	var heat := 0.0
 	var heat_price := 0.0
+	var heat_swing := 0.0
 	var heat_bought := {}   ## Class -> share of its fuel it buys.
+	var fuel_price_center: float = market.prices[HeatingMechanic.GOOD]
 	if home != null:
 		HeatingMechanic.find_gathered(state, home)
 		usual_heat = HeatingMechanic.usual(state, home)
 		heat = HeatingMechanic.now(state, home)
-		heat_price = HeatingMechanic.price(state, home)
-	var comforts := {}   ## Class and favourite good -> what a coin for comforts buys here.
-	var dear := {}       ## The same -> how expensive those comforts are.
+		heat_price = unit_cost_at(state, market, home, HeatingMechanic.GOOD)
+		heat_swing = HeatingMechanic.swing(state, home)
+	var comforts := {}   ## "class\tfavourite" -> what a coin for comforts buys here.
 	var help := {}   ## Class -> part of the price of its food that the state pays.
+	var fish_diff_cost := 0.0
+	var fish_diff_worth := 0.0
+	if fish > 0.0:
+		fish_diff_cost = fish * (unit_cost_at(state, market, province, "fish") - unit_cost_at(state, market, province, "grain"))
+		fish_diff_worth = fish * (market.prices.fish - market.prices.grain)
+	var savings_months: float = state.rules.market.savings_months
+	var inv_mem: float = 1.0 / state.rules.market.income_memory_months
+	var classes_data := state.classes
+	var app := market.appetite
+	var prices := market.prices
+	var duty_rate := IntoxicantMechanic.duty(state, province) if is_civilian else 0.0
+	var drinks: Array = state.intoxicant_rules.rules.drinks
 	for pop in shoppers:
-		if not tier_costs.has(pop.pop_class):
-			baskets[pop.pop_class] = TIERS.map(func(tier: String) -> Dictionary: return _at_these_prices(market, basket_of(state, market, pop.pop_class, tier, dry)))
-			duty[pop.pop_class] = baskets[pop.pop_class].map(func(basket: Dictionary) -> float: return IntoxicantMechanic.duty_on(state, province, basket) if reach.is_empty() else 0.0)
-			tier_costs[pop.pop_class] = baskets[pop.pop_class].map(func(basket: Dictionary) -> float: return cost_at(state, province, basket))
-			for i in TIERS.size():
-				tier_costs[pop.pop_class][i] += duty[pop.pop_class][i]
-			worth[pop.pop_class] = baskets[pop.pop_class].map(func(basket: Dictionary) -> float: return market.cost_of(basket))
-			held_back[pop.pop_class] = 0.0
-			for i in TIERS.size():
-				held_back[pop.pop_class] += shop_cost(state, province, basket_of(state, market, pop.pop_class, TIERS[i], dry)) - tier_costs[pop.pop_class][i]
+		var pclass := pop.pop_class
+		if not tier_costs.has(pclass):
+			var c_baskets: Array = []
+			var c_duty: Array[float] = []
+			var c_costs: Array[float] = []
+			var c_worth: Array[float] = []
+			var c_held := 0.0
+			for i in 3:
+				var raw := basket_of(state, market, pclass, TIERS[i], dry)
+				var adj := {}
+				var t_cost := 0.0
+				var t_duty := 0.0
+				var t_worth := 0.0
+				var raw_cost := 0.0
+				for good: String in raw:
+					var base_qty: float = raw[good]
+					var qty: float = base_qty * app[good]
+					adj[good] = qty
+					var uc := unit_cost_at(state, market, province, good)
+					var ud := uc * duty_rate if duty_rate > 0.0 and good in drinks else 0.0
+					var c_unit := uc + ud
+					t_cost += qty * c_unit
+					t_duty += qty * ud
+					t_worth += qty * prices[good]
+					raw_cost += base_qty * c_unit
+				c_baskets.append(adj)
+				c_duty.append(t_duty)
+				c_costs.append(t_cost)
+				c_worth.append(t_worth)
+				c_held += raw_cost - t_cost
 			if fish > 0.0:
-				tier_costs[pop.pop_class][0] += fish * (cost_at(state, province, {"fish": 1.0}) - cost_at(state, province, {"grain": 1.0}))
-				worth[pop.pop_class][0] += fish * (market.prices.fish - market.prices.grain)
-			help[pop.pop_class] = FoodMechanic.aid(state, country, province, pop.pop_class) * country.aid_paid if reach.is_empty() and country != null else 0.0
-		var helped: float = 0.0 if SlaveryMechanic.is_owned(state, pop) else help[pop.pop_class]
+				c_costs[0] += fish_diff_cost
+				c_worth[0] += fish_diff_worth
+			baskets[pclass] = c_baskets
+			duty[pclass] = c_duty
+			tier_costs[pclass] = c_costs
+			worth[pclass] = c_worth
+			held_back[pclass] = c_held
+			help[pclass] = FoodMechanic.aid(state, country, province, pclass) * country.aid_paid if is_civilian and country != null else 0.0
+		var helped: float = 0.0 if SlaveryMechanic.is_owned(state, pop) else help[pclass]
 		var money := pop.income + pop.savings
 		var needed := 0.0
 		var on_goods := 0.0
-		for i in TIERS.size():
-			var cost: float = tier_costs[pop.pop_class][i] * (1.0 - helped if i == 0 else 1.0)
+		var p_costs: Array = tier_costs[pclass]
+		var p_duty: Array = duty[pclass]
+		var p_worth: Array = worth[pclass]
+		var p_baskets: Array = baskets[pclass]
+		var psize := pop.size
+		var pop_reach: Variant = null if is_civilian else reach.get(pop)
+		for i in 3:
+			var cost: float = p_costs[i] * (1.0 - helped if i == 0 else 1.0)
 			needed += cost
 			var share: float = 1.0 if cost <= 0.0 else clampf(money / cost, 0.0, 1.0)
-			if reach.has(pop):
-				share *= reach[pop][0 if i == 0 else 1]
+			if pop_reach != null:
+				share *= pop_reach[0 if i == 0 else 1]
 			money -= share * cost
 			if i > 0:
 				on_goods += share * cost
-				if not shopping.is_empty():
-					shopping.duty += share * duty[pop.pop_class][i] * pop.size
-			if i == 0:
+				if has_shopping:
+					shopping.duty += share * p_duty[i] * psize
+			else:
 				pop.food = share
 				if home != null:   ## Fires come right after food.
-					if not heat_bought.has(pop.pop_class):
-						heat_bought[pop.pop_class] = HeatingMechanic.bought(state, home, pop.pop_class)
-					var buys: float = heat_bought[pop.pop_class]
+					if not heat_bought.has(pclass):
+						heat_bought[pclass] = HeatingMechanic.bought(state, home, pclass)
+					var buys: float = heat_bought[pclass]
 					var fire := heat * buys * heat_price
 					var lit := 1.0 if fire <= 0.0 else clampf(money / fire, 0.0, 1.0)
 					money -= lit * fire
 					needed += usual_heat * buys * heat_price
 					pop.warmth = 1.0 - buys * (1.0 - lit)
-					worth_all += heat * buys * lit * market.prices[HeatingMechanic.GOOD] * pop.size
-					wanted[HeatingMechanic.GOOD] = wanted.get(HeatingMechanic.GOOD, 0.0) + heat * buys * lit * pop.size
-					market.hearths_now += heat * buys * lit * pop.size
-					market.hearths += usual_heat * buys * lit * pop.size
-					market.hearths_swing += usual_heat * buys * lit * pop.size * HeatingMechanic.swing(state, home)
+					var burned := heat * buys * lit * psize
+					var usual_burned := usual_heat * buys * lit * psize
+					worth_all += burned * fuel_price_center
+					wanted[HeatingMechanic.GOOD] = wanted.get(HeatingMechanic.GOOD, 0.0) + burned
+					market.hearths_now += burned
+					market.hearths += usual_burned
+					market.hearths_swing += usual_burned * heat_swing
 				if helped > 0.0:
-					country.food_aid += share * tier_costs[pop.pop_class][0] * helped * pop.size
-			worth_all += share * worth[pop.pop_class][i] * pop.size
-			var basket: Dictionary = baskets[pop.pop_class][i]
+					country.food_aid += share * p_costs[0] * helped * psize
+			worth_all += share * p_worth[i] * psize
+			var basket: Dictionary = p_baskets[i]
+			var scale := share * psize
 			for good: String in basket:
-				wanted[good] = wanted.get(good, 0.0) + basket[good] * share * pop.size * (1.0 - fish if i == 0 and good == "grain" else 1.0)
+				wanted[good] = wanted.get(good, 0.0) + basket[good] * scale * (1.0 - fish if i == 0 and good == "grain" else 1.0)
 		var favourite := favourite_of(state, pop.culture)
-		if reach.is_empty():
+		if is_civilian:
 			var coins := money_for_comforts(state, pop, needed, money)
 			if coins > 0.0:
-				var kind := [pop.pop_class, favourite]
+				var kind := pclass + "\t" + favourite
 				if not comforts.has(kind):
-					comforts[kind] = comforts_for_a_coin(state, province, pop.pop_class, favourite)
+					comforts[kind] = comforts_for_a_coin(state, province, pclass, favourite)
 				var buys: Dictionary = comforts[kind]
+				var cp := coins * psize
 				for good: String in buys.goods:
-					wanted[good] = wanted.get(good, 0.0) + buys.goods[good] * coins * pop.size
-				worth_all += buys.worth * coins * pop.size
+					wanted[good] = wanted.get(good, 0.0) + buys.goods[good] * cp
+				worth_all += buys.worth * cp
 				money -= buys.spent * coins
-				if not shopping.is_empty():
-					shopping.duty += buys.duty * coins * pop.size
+				if has_shopping:
+					shopping.duty += buys.duty * cp
 				on_goods += buys.spent * coins
-		if not shopping.is_empty():
+		if has_shopping:
 			shopping.goods[pop] = on_goods
-			shopping.paid += maxf(0.0, pop.income + pop.savings - money) * pop.size
-		pop.savings = min(money, needed * state.rules.market.savings_months)
-		pop.usual_income = lerpf(pop.usual_income, pop.income, 1.0 / state.rules.market.income_memory_months)
-		needed += held_back[pop.pop_class]   ## A life is measured by the whole list, however much of it people go without.
-		var measure: String = state.classes[pop.pop_class].get("measured_by", pop.pop_class)
-		if measure != pop.pop_class:   ## Compared at normal prices, or their life would seem to change whenever bread does.
-			needed *= ExpectationMechanic.list_cost(state, measure) / ExpectationMechanic.list_cost(state, pop.pop_class)
-		var taste := [measure, favourite]
+			shopping.paid += maxf(0.0, pop.income + pop.savings - money) * psize
+		pop.savings = min(money, needed * savings_months)
+		pop.usual_income = lerpf(pop.usual_income, pop.income, inv_mem)
+		needed += held_back[pclass]   ## A life is measured by the whole list, however much of it people go without.
+		var measure: String = classes_data[pclass].get("measured_by", pclass)
+		if measure != pclass:   ## Compared at normal prices, or their life would seem to change whenever bread does.
+			needed *= ExpectationMechanic.list_cost(state, measure) / ExpectationMechanic.list_cost(state, pclass)
+		var taste := measure + "\t" + favourite
 		if not dear.has(taste):
 			dear[taste] = dearness_of_comforts(state, market, measure, favourite)
 		pop.living_standard = living((pop.usual_income + pop.from_animals) / needed, dear[taste])

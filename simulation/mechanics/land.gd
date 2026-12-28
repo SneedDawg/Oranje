@@ -147,10 +147,10 @@ static func pay_upkeep(state: GameState) -> void:
 	## After taxes: whoever owns improved land keeps it up from what is left. Farmers eat first.
 	for country: Country in state.countries.values():
 		for province in country.provinces:
-			var needs := MarketMechanic.needs_at(state, province, "farmers")
 			var unpaid := 0.0
 			var bill := upkeep_bill(state, province)
 			if bill > 0.0:
+				var needs := MarketMechanic.needs_at(state, province, "farmers")
 				for owner: String in province.owners:
 					unpaid += province.owners[owner] * _pay_share(state, country, province, owner, bill * province.owners[owner], needs)
 			province.land.unpaid = unpaid
