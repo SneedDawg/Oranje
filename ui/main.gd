@@ -36,7 +36,7 @@ var _date := Style.label("", Style.LIGHT)
 var _treasury := Style.label("", Style.LIGHT)
 var _population := Style.label("", Style.LIGHT)
 var _pause: Button
-var _mode_buttons := {}   ## Map mode -> its button.
+var _modes := MapModes.new()
 var _speed_buttons: Array[Button] = []
 var _message := Style.label("", Style.LIGHT)
 var _events := RichTextLabel.new()
@@ -211,6 +211,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_battle_window.hide()
 		_war_window.hide()
 		_troops.hide()
+		_modes.close()
 		_mark_battles({})
 	elif event.keycode == KEY_L:
 		_toggle_ledger()
@@ -259,7 +260,7 @@ func _build_layout() -> void:
 	add_child(_music_panel)
 	_music_panel.setup(Music.player(get_tree()))
 	_music_panel.setup_sounds(Sounds.player(get_tree()))
-	for window: Control in [_ledger, _pop_window, _war_window, _troops, _saves, _music_panel, _news_settings, _dev, _help]:
+	for window: Control in [_ledger, _pop_window, _war_window, _troops, _saves, _music_panel, _news_settings, _dev, _help, _modes.sheet]:
 		Sounds.watch(window)
 	Sounds.watch(_notices, "news")
 	Sounds.watch(_battle_window, "battle")
@@ -284,6 +285,7 @@ func _build_layout() -> void:
 	_map.add_child(_dev)
 	_dev.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE, PRESET_MODE_MINSIZE, 8)   ## As high as the map, whatever the window.
 	_map.add_child(_make_cards())
+	_map.add_child(_modes.sheet)
 	left.add_child(_make_bottom_bar())
 
 	var right := VBoxContainer.new()
@@ -362,19 +364,9 @@ func _make_bottom_bar() -> Control:
 	bar.add_theme_stylebox_override("panel", Style.bar("bar_bottom"))
 	var column := VBoxContainer.new()
 	bar.add_child(column)
-	var row := HFlowContainer.new()
-	column.add_child(row)
-	row.add_child(Style.label("Map", Style.LIGHT_QUIET))
-	var group := ButtonGroup.new()
-	for mode: String in MapView.MODES:
-		var button := Style.small(Style.button(mode, func() -> void:
-			_map.mode = mode
-			_map.refresh()))
-		button.toggle_mode = true
-		button.button_group = group
-		button.button_pressed = mode == _map.mode
-		_mode_buttons[mode] = button
-		row.add_child(button)
+	_modes.setup(_map.mode)
+	_modes.chosen.connect(_show_mode)
+	column.add_child(_modes)
 	var news_row := HBoxContainer.new()
 	column.add_child(news_row)
 	news_row.add_child(_message)
@@ -494,10 +486,8 @@ func _connect_panels() -> void:
 		_province_panel.show_page("Trade")
 		_open(_province_panel))
 	_market_panel.place_chosen.connect(func(id: String) -> void:
-		_mode_buttons["Markets"].button_pressed = true
-		_map.mode = "Markets"
 		_map.look_at_province(id)
-		_map.refresh())
+		_show_mode("Markets"))
 	_province_panel.ledger_opened.connect(func(id: String) -> void: _open_ledger(state.provinces[id].owner, id))
 	_state_panel.ledger_opened.connect(func() -> void: _open_ledger(state.player))
 	_pop_window.culture_chosen.connect(_show_people)
@@ -534,9 +524,7 @@ func _connect_panels() -> void:
 	_notices.province_chosen.connect(_show_place)
 	_learning.map_wanted.connect(func(institution: String) -> void:
 		_map.institution = institution
-		_mode_buttons["Institutions"].button_pressed = true
-		_map.mode = "Institutions"
-		_map.refresh())
+		_show_mode("Institutions"))
 	_state_panel.estates_opened.connect(func() -> void: _open(_estates))
 	_notices.laws_chosen.connect(func(assembly: bool) -> void:
 		_laws_panel.open_page("Assembly" if assembly else "Laws")
@@ -555,6 +543,12 @@ func _connect_panels() -> void:
 		_notices.add([EventMechanic.card(state, state.countries[state.player])] as Array[Dictionary]))
 	for panel in [_province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _nations]:
 		panel.order.connect(_give_order)
+
+
+func _show_mode(mode: String) -> void:
+	_map.mode = mode
+	_modes.show_mode(mode)
+	_map.refresh()
 
 
 func _picking_land() -> bool:
