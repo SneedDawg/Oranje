@@ -482,8 +482,9 @@ One law for every people, in the Laws tab. You can change it at any time without
 ### The sea
 
 - The sea is divided into 44 tiles. Click one to see its coasts, its ships and who has **presence** there. The **Sea presence** map colours each tile by its leading nation.
-- **Presence** runs from 0 to 100%. It comes from harbour works on nearby coasts, a little from their people and merchants, and halves every 220 map units. Rivals in the same water cut it.
-- **Proximity:** control crosses the sea as it does the land. At full presence it moves as fast as a ship. With none it takes three times as long.
+- **Presence** runs from 0 to 100%. It comes from harbour works on nearby coasts, a little from their people and merchants, and halves every 220 map units. Every nation has its own, so several can be strong in the same water. Only enemies at war cut each other's. The Seas tab lists nations with at least 5%, and always yours.
+- **Proximity:** control crosses the sea as it does the land. At full presence officials cross 25% faster than an ordinary ship. With none they take three times as long.
+- **Factor's post** (Roads page of a province across the sea, rules in `public_works.json`): 400 coins hand an area to a trading agent. Control is 45% whatever the distance and he pays his own officials, but he keeps half the tax, no soldiers can be raised there and militancy rises. The page compares direct rule, a factor and a client state.
 - **Harbour works** have three levels: Wharf, Docks and Naval yard. Build them in the Province tab of a coast. Better harbours also load more units a month.
 - **Steam frigates** (1845, strength 1.4) take the place of frigates for computer nations that know them, and **torpedo boats** (1880, strength 3, crew of 40) keep to home waters.
 - **Steam warships:** steam frigates and torpedo boats need Docks, and ironclads (1860, strength 12, built from bar iron) and steel battleships (1876, strength 24, built from steel) need a Naval yard. They burn fuel at sea, `fuel_per_man` in `units.json`, and go into port when they get less than half of it. Computer nations replace their heavy ships one at a time in peace, when they are rich.
@@ -659,7 +660,7 @@ Some countries keep customs from before the modern age. Each is one rule that on
 - **Closed quays** (Vesh): institutions pass on 90% slower, and foreign shipwrights teach Naval Thought 90% slower.
 - **Lords' levies** (Vesh): soldiers fight 25% weaker.
 - **Common fields** (Vesh): people clear land 20% slower.
-- **Separate cities** (Tolume): control fades over half the distance.
+- **Separate cities** (Sembol, Samber and the Nine Harbours): control fades over half the distance.
 - **Hereditary trades** (Sahvar): people change class 50% slower.
 
 The decision to end a custom is in the State tab. It costs 0.4 coins for each free person and angers the estate that likes it. Ten years must pass before the next one. Computer rulers end theirs too, sooner if they are rich and listen to their people. `reforms` in `rulers.json` replaces `listens` here, and Vesh has a very low one. The rules are in `simulation/mechanics/customs.gd`.

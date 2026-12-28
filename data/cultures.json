@@ -28,7 +28,7 @@
     "gulf_shore": {"name": "Gulf peoples", "within": "sunrise", "distance": 0.2, "about": "The tide people of the gulf, and the crews who sailed from it and stayed away."},
     "outer_sea": {"name": "Outer Sea peoples", "distance": 0.55, "about": "The peoples of the great southern land. The forests between them are wide, and most news arrives with somebody's goods."}
   },
-  "distance": {"_help": "Exceptions to the family distances, written as \"people+people\": 0.4. Usually empty.", "wendlower+brannoch": 0.2, "orlokin+sahvari": 0.2},
+  "distance": {"_help": "Exceptions to the family distances, written as \"people+people\": 0.4. Usually empty.", "wendlower+brannoch": 0.2, "ikarran+otanoskan": 0.1, "ikarran+miswinok": 0.1, "miswinok+otanoskan": 0.12, "manaveshi+veshari": 0.08, "orlokin+sahvari": 0.2},
   "cultures": {
     "tamrin": {"name": "Tamrin", "name_start": "Tam", "name_end": "rin", "favourite": "clothes", "family": "low_coast", "color": "#3f7fe0", "genes": "13adbAbdaa5cdaaa",
       "varies": {"height": "4567", "build": "bcd", "mark": "ab", "skin": "012", "hair": "1234567", "face": "ab", "eyes": "ad", "nose": "abc"},
@@ -90,7 +90,7 @@
       "varies": {"height": "234", "build": "abd", "mark": "adg", "skin": "123", "hair": "0123", "face": "bc", "eyes": "ab", "nose": "ac"},
       "prizes": {"nose": "c", "mark": "d", "ornament": "f"},
       "inspired_by": "French",
-      "origins": "The Armancel arrived from Armance with a royal governor, a bishop and a map that already had their name on it. They settled the hot south coast among a Veshari population three times their number, planted sugar and indigo, and wrote laws to keep the two apart. In 1650 they own nearly everything in New Armance and do very little of the work.",
+      "origins": "The Armancel arrived from Armance with a royal governor, a bishop and a map that already had their name on it. They settled the hot south coast among a Manaveshi population three times their number, planted sugar and indigo, and wrote laws to keep the two apart. In 1650 they own nearly everything in New Armance and do very little of the work.",
       "character": "Rank matters to the Armancel, and so does being seen to have it. They are generous hosts, touchy guests and tireless builders of straight roads. Even a poor Armancel family keeps one good coat and one good story about an ancestor at court.",
       "reasons": "Purple is red cloth dipped again in indigo, a waste of two dyes that only a plantation owner would think of. Heavy curls take an hour each morning, which proves that somebody else is in the fields. The zigzag hem copies the lace of the royal court, as remembered by people who last saw it forty years ago."
     },
@@ -122,7 +122,7 @@
       "varies": {"height": "678", "build": "ab", "mark": "ae", "skin": "567", "hair": "001", "face": "bc", "eyes": "ab", "nose": "bc"},
       "prizes": {"face": "c", "height": "8"},
       "inspired_by": "Haudenosaunee (Iroquois)",
-      "origins": "The Ikarran are the people of the northern forests around the long lakes. Seven of their nations put out separate fires and lit one together, which is how the Confederacy describes its founding. Many more Ikarran villages have never joined it and see no reason to start.",
+      "origins": "The Ikarran are the people of the northern forests around the long lakes. Seven of their nations put out separate fires and lit one together, which is how the Confederacy describes its founding. A few Ikarran villages have never joined it and see no reason to start.",
       "character": "Nothing is decided until everyone has spoken, and then it is decided for good. Women choose the chiefs and can remove them. They adopt strangers readily and expect them to stay adopted. Ikarran runners carry news faster than a settler's horse can carry a rumour.",
       "reasons": "The yellow-green comes from birch leaves and hides a hunter well. Hides are smoked until rain runs off them. The crest is a warrior's haircut that became everybody's, and leaves an enemy something to aim for. Red paint is for war, for weddings and for meetings that may turn into either. The dotted hem marks the villages a person has kin in."
     },
@@ -162,7 +162,7 @@
       "varies": {"height": "345", "build": "bc", "mark": "ag", "skin": "678", "hair": "001", "face": "ac", "eyes": "ac", "nose": "ab"},
       "prizes": {"eyes": "c", "build": "e"},
       "inspired_by": "Invented, with hints of the Swahili coast and Mesoamerica",
-      "origins": "The Veshari fished, boiled salt and farmed the southern shore of the Middle Sea for longer than their songs can count, and their kings still rule most of it from the Kingdom of Vesh. When ships from the Old World arrived, the northern and coastal Veshari traded with the newcomers, only to find themselves inside foreign borders. In 1650 they remain the majority in Saltreach, with their own landowners and merchants, though a minority in the Commonwealth as a whole, while many more live under New Armance and the Verhaven Company, few of them by choice.",
+      "origins": "The Veshari fished, boiled salt and farmed the southern shore of the Middle Sea for longer than their songs can count, and their kings still rule the east of it from the Kingdom of Vesh. When ships from the Old World arrived, the northern and coastal Veshari traded with the newcomers, only to find themselves inside foreign borders. In 1650 they remain the majority in Saltreach, with their own landowners and merchants, though a minority in the Commonwealth as a whole. Their western cousins, the Manaveshi, live mostly under New Armance and the Verhaven Company.",
       "character": "Hospitality is close to law among the Veshari, and a guest who has eaten salt cannot be turned away. They remember debts and kindnesses for generations. Bright eyes are admired as the sign of a good navigator.",
       "reasons": "Loose tunics suit the heat of the cane and salt fields. They dye them yellow with a shore plant, because indigo is worth more sold than worn. Gold earrings are savings that cannot be lost overboard. The zigzag hem is the line of the surf, and long, loose hair is cut only in mourning."
     },
@@ -427,6 +427,30 @@
       "origins": "The Sembolin are the children of Lidoran townspeople and Reuthen craftsmen and farmers, born around Sembol since 1606. The town kept one school because it could not pay for two, so they learned both languages there and then began to mix them. They took the name of the town, since neither side would give up its own.",
       "character": "They translate for both sides and are trusted a little less by each because of it. They are good at contracts, cheese and settling other people's quarrels, and they marry whom they like.",
       "reasons": "The orange lies between Lidoran red and Reuthen amber, and is made from what is left in both vats. The cut of the coat is Lidoran; the cloth is Reuthen wool."
+    },
+    "otanoskan": {"name": "Otanoskan", "name_start": "Otan", "name_end": "oskan", "favourite": "tobacco", "family": "woodland", "color": "#96b96e", "genes": "60cbcDeead7aailj",
+      "varies": {"height": "678", "build": "ab", "mark": "ae", "skin": "567", "hair": "001", "face": "bc", "eyes": "ab", "nose": "bc"},
+      "prizes": {"build": "b", "height": "8"},
+      "inspired_by": "Upland Iroquoian and Appalachian peoples",
+      "origins": "The Otanoskan live on the uplands north of the Middle Sea, where the soil is thin. A village moves every twelve years or so, when its fields tire, and takes its house posts along. They speak much as the Ikarran do and trade with the Confederacy, but never joined it.",
+      "character": "They judge a place by how well it could be left. Families keep few belongings and many relatives, because the next village may need both hands and introductions.",
+      "reasons": "The green is lichen and birch bark. Fringed hides shed the rain on long walks. Hair is worn in one long braid that stays out of the way of a carrying strap."
+    },
+    "miswinok": {"name": "Miswinok", "name_start": "Miswin", "name_end": "ok", "favourite": "fish", "family": "woodland", "color": "#7ab6aa", "genes": "60cbcBcabg7aailj",
+      "varies": {"height": "678", "build": "ab", "mark": "ae", "skin": "567", "hair": "001", "face": "bc", "eyes": "ab", "nose": "bc"},
+      "prizes": {"face": "c", "ornament": "g"},
+      "inspired_by": "Lenape and other peoples of a mild coast",
+      "origins": "The Miswinok grow maize and fish on the mild north shore of the Middle Sea. They have traded by canoe with the southern shore for centuries and share many words with the Ikarran inland. In 1650 the town of New Accord stands on land that one of their villages lent.",
+      "character": "They are easy company and careful bargainers. A stranger is fed first and asked about business the next day. Land is lent, not sold, and they expect to be thanked for it each year.",
+      "reasons": "The blue-green dye comes from a shore plant boiled in copper kettles. Shell necklaces show how far a family trades. Tunics suit the warm summers."
+    },
+    "manaveshi": {"name": "Manaveshi", "name_start": "Manav", "name_end": "eshi", "favourite": "fish", "family": "salt_shore", "color": "#e4be60", "genes": "70ccaFbcdb4bglof",
+      "varies": {"height": "345", "build": "bc", "mark": "ag", "skin": "678", "hair": "001", "face": "ac", "eyes": "ac", "nose": "ab"},
+      "prizes": {"eyes": "c", "build": "c"},
+      "inspired_by": "Invented, with hints of the chinampa farmers of Mexico",
+      "origins": "The Manaveshi farm the wet river country west of Vesh on raised fields cut from the marsh. They were subjects of the kings of Vesh until 1385, when the river lords stopped sending grain, and ruled themselves until 1440. Settlers have taken most of their coast since. In 1650 the greater part of them live under New Armance and the Verhaven Company, few of them by choice.",
+      "character": "Every field has a ditch, and every ditch has two neighbours, so they know a great deal about compromise. They call the Veshari cousins and do not call the king anything.",
+      "reasons": "The ochre is river clay. Wraps are easily tied up for work in the ditches. The stepped hem is the edge of a raised field, and hair is cut short enough to keep out of the water."
     }
   }
 }

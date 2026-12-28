@@ -2631,7 +2631,7 @@ func test_a_state_can_take_the_faith_of_its_majority() -> void:
 
 func test_a_national_revolt_takes_its_province_away() -> void:
 	var state := _whole_world()
-	for pair: Array in [["new_armance", "vesh"], ["tolume", ""]]:
+	for pair: Array in [["new_armance", "vesh"], ["tolum", ""]]:
 		var country: Country = state.countries[pair[0]]
 		var home: Province = null
 		for province in country.provinces:
@@ -3786,14 +3786,16 @@ func test_quarantine_and_closing_hold_sickness_in() -> void:
 
 # --- Seas and war ---
 
-func test_docks_raise_presence_and_rivals_cut_it() -> void:
+func test_docks_raise_presence_and_only_enemies_cut_it() -> void:
 	var state := _whole_world()
 	var tile := Seas.port(state, "port_merrow")
 	var strengths := PresenceMechanic.strengths_of_all(state)
 	var before: float = PresenceMechanic.targets_of(state, "merrow", strengths)[tile]
 	state.provinces.zoutmonde.harbour = 3
-	_check(PresenceMechanic.targets_of(state, "merrow", PresenceMechanic.strengths_of_all(state))[tile] < before, "a rival's harbour did not cut presence")
-	state.provinces.zoutmonde.harbour = 1
+	_close(PresenceMechanic.targets_of(state, "merrow", PresenceMechanic.strengths_of_all(state))[tile], before, "presence in peace")
+	_war(state)
+	_check(PresenceMechanic.targets_of(state, "merrow", PresenceMechanic.strengths_of_all(state))[tile] < before, "an enemy's harbour did not cut presence")
+	before = PresenceMechanic.targets_of(state, "merrow", PresenceMechanic.strengths_of_all(state))[tile]
 	state.provinces.port_merrow.harbour = 3
 	_check(PresenceMechanic.targets_of(state, "merrow", PresenceMechanic.strengths_of_all(state))[tile] > before, "a naval yard did not raise presence")
 
@@ -3891,21 +3893,21 @@ func test_demands_cannot_pass_the_war_score() -> void:
 func test_allies_defend_and_abandoning_them_costs_trust() -> void:
 	var state := _whole_world()
 	DiplomacyMechanic.sign_pact(state, "alliance", "verhaven", "concord")
-	DiplomacyMechanic.sign_pact(state, "alliance", "verhaven", "tolume")
+	DiplomacyMechanic.sign_pact(state, "alliance", "verhaven", "tolum")
 	state.countries.concord.treasury = 0.0
-	DiplomacyMechanic.remember(state, "tolume", "verhaven", "Test", 100.0)
+	DiplomacyMechanic.remember(state, "tolum", "verhaven", "Test", 100.0)
 	DiplomacyMechanic.remember(state, "concord", "verhaven", "Test", -100.0)
-	_check(WarRulerMechanic.power(state, "tolume") <= DiplomacyMechanic.help_expected(state, "verhaven", "merrow"), "no help is expected")
+	_check(WarRulerMechanic.power(state, "tolum") <= DiplomacyMechanic.help_expected(state, "verhaven", "merrow"), "no help is expected")
 	var war := _war(state)
-	_check("tolume" in war.defenders, "a willing ally stayed out")
-	_check(WarMechanic.at_war(state, "merrow", "tolume") and not WarMechanic.at_war(state, "verhaven", "tolume"), "the sides are wrong")
-	_check(MarchingMechanic.may_enter(state, "tolume", "zoutmonde"), "an ally's land is closed")
+	_check("tolum" in war.defenders, "a willing ally stayed out")
+	_check(WarMechanic.at_war(state, "merrow", "tolum") and not WarMechanic.at_war(state, "verhaven", "tolum"), "the sides are wrong")
+	_check(MarchingMechanic.may_enter(state, "tolum", "zoutmonde"), "an ally's land is closed")
 	if not "concord" in war.defenders:
 		_check(state.trust.concord < 50.0 and DiplomacyMechanic.allies(state, "concord").is_empty(), "breaking a promise cost nothing")
-	WarMechanic.note_losses(state, "merrow", ["verhaven", "tolume"], 10.0)
-	_close(war.tally.verhaven + war.tally.tolume, 10.0, "points shared by allies")
-	_check(Commands.leave_war(state, "tolume", war.id) == "", "an ally could not leave")
-	_check(WarMechanic.truce_months(state, "tolume", "merrow") > 0 and not WarMechanic.at_war(state, "merrow", "tolume"), "leaving brought no truce")
+	WarMechanic.note_losses(state, "merrow", ["verhaven", "tolum"], 10.0)
+	_close(war.tally.verhaven + war.tally.tolum, 10.0, "points shared by allies")
+	_check(Commands.leave_war(state, "tolum", war.id) == "", "an ally could not leave")
+	_check(WarMechanic.truce_months(state, "tolum", "merrow") > 0 and not WarMechanic.at_war(state, "merrow", "tolum"), "leaving brought no truce")
 
 
 func test_the_player_answers_a_call_to_war() -> void:
@@ -4723,8 +4725,8 @@ func test_old_customs_hold_a_country_back_until_they_end() -> void:
 
 func test_separate_cities_shorten_the_reach_of_the_state() -> void:
 	var state := _whole_world()
-	_close(ControlMechanic.loss(state, state.countries.tolume, 20.0), 0.5, "separate cities")
-	_close(ControlMechanic.loss(state, state.countries.merrow, 20.0), 0.25, "one state")
+	_close(ControlMechanic.loss(state, state.countries.sembol, 20.0), 0.6, "separate cities")
+	_close(ControlMechanic.loss(state, state.countries.merrow, 20.0), 0.3, "one state")
 
 
 func test_burning_can_be_kept_out_of_the_timber() -> void:
@@ -5525,7 +5527,7 @@ func test_vesh_makes_bronze_and_others_stone() -> void:
 	var state := _whole_world()
 	var open := func(id: String, job: String) -> bool: return WorkMechanic.is_open(state, state.countries[id], state.jobs[job])
 	_check(open.call("vesh", "bronze_toolmaker") and not open.call("vesh", "toolmaker"), "tools in Vesh")
-	_check(open.call("tolume", "stone_toolmaker") and not open.call("tolume", "bronze_toolmaker"), "tools in Tolume")
+	_check(open.call("tolum", "stone_toolmaker") and not open.call("tolum", "bronze_toolmaker"), "tools in Tolume")
 	_check(open.call("seora", "toolmaker") and not open.call("seora", "stone_toolmaker"), "tools in Seora")
 	_check(EquipmentMechanic.first_pattern(state, state.countries.vesh, "company") == "bronze_arms", "arms of Vesh")
 

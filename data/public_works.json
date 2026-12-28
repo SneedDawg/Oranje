@@ -44,6 +44,11 @@
     "_help": "Control falls with the days of travel from the capital or a governor. full_within_days: no loss this close. fades_over_days: after that, from full to nothing over this many days. lowest: never less than this. when_officials_unpaid: how much of the hold is left once officials have gone unpaid for months. monthly_change: how fast it moves toward its new level. to_raise_soldiers: least control needed to raise a unit.",
     "full_within_days": 5, "fades_over_days": 50, "lowest": 0.1, "when_officials_unpaid": 0.4, "monthly_change": 0.02, "to_raise_soldiers": 0.25
   },
+  "factor": {
+    "_help": "A factor's post: a trading agent holds an area across the sea for the state. fee: coins to set it up. upkeep: coins a month. control: what the area is held at, whatever the distance. keeps: the share of its taxes the factor keeps. He pays his own clerks, and no soldiers can be raised there. militancy and classes: whom he squeezes, and by how much. neglect: how much a month under him counts toward the neglect that makes people want to govern themselves (nations.json). rulers_below: a computer nation leaves an area to a factor if it would hold it below this, and rulers_back: it ends the post once it would hold the area this well itself. rulers_fees: it wants this many times the fee in the treasury.",
+    "fee": 400, "upkeep": 15, "control": 0.45, "keeps": 0.5, "militancy": 1, "classes": ["farmers", "labourers", "artisans"], "neglect": 0.5,
+    "rulers_below": 0.25, "rulers_back": 0.65, "rulers_fees": 4
+  },
   "governor": {
     "_help": "fee: coins paid when work begins. control: how strong a governor's own hold is, next to 1 for the capital. salary: coins a month to the household. gentry_for_each: a country needs this many gentry for every governor. days_apart: least travel between a new seat and the capital or another governor.",
     "name": "Governor's seat", "fee": 10000, "goods": {"timber": 1500, "tools": 500, "furniture": 300, "weapons": 200}, "labour": 8000, "most_workers": 500,

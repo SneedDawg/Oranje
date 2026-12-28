@@ -83,6 +83,8 @@ static func problem_with_seat(state: GameState, country: Country, place: Provinc
 		return "The capital needs no governor."
 	if place.has_seat:
 		return "%s already has a governor." % place.name
+	if place.factor != "":
+		return "A factor holds this area. Close the post first."
 	if count(country) >= allowed(state, country):
 		return "Each governor needs %d gentry in the country. You have %d gentry and %d governors." % [
 			rules.gentry_for_each, roundi(gentry_of(country)), count(country)]
