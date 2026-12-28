@@ -13,7 +13,7 @@ const VERSION := 11   ## Raise it only when older saves can no longer be read.
 const FROM_DATA := {
 	"GameState": ["goods", "jobs", "classes", "rules", "laws", "families", "distances", "homeland", "arrivals", "docks_rules",
 		"debt_rules", "mint_rules", "spending_rules", "intoxicant_rules",
-		"slave_trade", "market_rules", "food_rules", "sea", "sea_tiles", "areas", "regions", "place_names", "ports", "sea_ways", "sea_far", "sea_days", "open_days", "steps_known", "known_lists", "known_spread", "pacts_known", "powers_known", "comparing", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "diplomacy_rules", "client_rules", "nation_rules", "former_nations", "ways", "standing", "events", "decisions", "customs", "hospital_rules", "pattern_rules", "rulers", "estate_rules", "land_rules", "water_rules", "rivers", "lakes", "river_at", "settling_rules", "assembly_rules", "faith_rules", "revolt_rules", "known_faiths", "clerisy_rules", "household_rules", "institution_rules", "research_rules", "fuel_rules", "method_rules", "deposit_rules", "fishing_rules", "area_provinces", "coastal_areas", "boats",
+		"slave_trade", "market_rules", "food_rules", "sea", "sea_tiles", "areas", "regions", "place_names", "ports", "sea_ways", "sea_far", "sea_days", "open_days", "steps_known", "known_lists", "known_spread", "pacts_known", "powers_known", "comparing", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "diplomacy_rules", "client_rules", "nation_rules", "former_nations", "ways", "standing", "events", "decisions", "customs", "hospital_rules", "pattern_rules", "rulers", "estate_rules", "land_rules", "water_rules", "rivers", "lakes", "river_at", "settling_rules", "assembly_rules", "faith_rules", "revolt_rules", "known_faiths", "clergy_rules", "household_rules", "institution_rules", "research_rules", "fuel_rules", "method_rules", "deposit_rules", "fishing_rules", "area_provinces", "coastal_areas", "boats",
 		"unit_types", "news", "_working_classes", "_sea_groups", "known_contact"],
 	"Market": ["closed"],
 	"Country": ["closed_budget", "name", "map_name", "style", "ruler", "color"],
@@ -157,7 +157,7 @@ static func _header(file: FileAccess) -> Dictionary:
 # --- The world as plain values ---
 
 static func pack(state: GameState) -> Dictionary:
-	var saved := {"world": _values(state), "calendar": _values(state.calendar),
+	var saved := {"clergy": true, "world": _values(state), "calendar": _values(state.calendar),
 		"random": [state.rng.seed, state.rng.state], "cultures": _changed_cultures(state),
 		"countries": {}, "markets": {}, "provinces": {}, "units": [], "revolts": []}
 	for country: Country in state.countries.values():
@@ -179,6 +179,8 @@ static func pack(state: GameState) -> Dictionary:
 
 static func unpack(saved: Dictionary, state: GameState) -> String:
 	## Turns a new game into the saved one. Returns why it cannot, or "".
+	if not saved.has("clergy"):   ## Saves from when the clergy were called the clerisy.
+		saved = _with_clergy(saved)
 	if not _same_keys(saved.provinces, state.provinces):
 		return "the list of provinces has changed."
 	if not saved.countries.has_all(state.countries.keys()):
@@ -283,6 +285,32 @@ static func unpack(saved: Dictionary, state: GameState) -> String:
 		MintMechanic.show_gold(province)   ## Gold found during play.
 		WorksOwnerMechanic.fill_in(state, province)   ## Saves from before all works had owners.
 	return _missing(state)
+
+
+static func _with_clergy(value: Variant) -> Variant:
+	## Puts the new word for the old one in every text and key. Lists and dictionaries are changed in place, so that
+	## they keep their types and their order.
+	match typeof(value):
+		TYPE_STRING:
+			return value.replace("clerisy", "clergy").replace("Clerisy", "Clergy") if value.containsn("clerisy") else value
+		TYPE_STRING_NAME:
+			return StringName(_with_clergy(String(value)))
+		TYPE_ARRAY, TYPE_PACKED_STRING_ARRAY:
+			for i: int in value.size():
+				value[i] = _with_clergy(value[i])
+		TYPE_DICTIONARY:
+			var names := {}   ## Old key -> new key. A key can be a list, as in Province.courtships.
+			var renamed := false
+			for key: Variant in value:
+				value[key] = _with_clergy(value[key])
+				names[key] = _with_clergy(key.duplicate() if key is Array else key)
+				renamed = renamed or names[key] != key
+			if renamed:
+				var old: Dictionary = value.duplicate()
+				value.clear()
+				for key: Variant in old:
+					value[names[key]] = old[key]
+	return value
 
 
 static func _fill_in_faiths(state: GameState) -> void:

@@ -3,7 +3,7 @@
   "rules_help": "habits: the share of the money that goes to what they are used to. The rest goes to whatever is cheap next to its usual price, and cheapness is how strongly. drinks: what the Drink law is about. upper: classes that drink like gentlemen, with upper_habits, in which own is the share left to the habits of their people. home_beer: farm families of a people with this share of beer among its habits brew what classes.json says. smuggled_and_brewed: how much of their usual drink people still get under temperance. stills_anger: militancy while grain spirits are forbidden.",
   "rules": {
     "goods": ["beer", "wine", "spirits", "tobacco"], "drinks": ["beer", "wine", "spirits"],
-    "habits": 0.7, "cheapness": 4, "upper": ["merchants", "gentry", "clerisy"],
+    "habits": 0.7, "cheapness": 4, "upper": ["merchants", "gentry", "clergy"],
     "upper_habits": {"wine": 0.5, "tobacco": 0.2, "own": 0.3},
     "home_beer": 0.5, "smuggled_and_brewed": 0.3,
     "stills_anger": {"farmers": 0.2, "labourers": 0.4}

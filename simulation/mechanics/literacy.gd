@@ -1,7 +1,7 @@
 class_name LiteracyMechanic
 extends RefCounted
-## Who can read. Pop.literacy moves a little every year towards what the clerisy of its nation, its faith and its class
-## support. Readers raise research, become conscious sooner, and are the only ones who can join the clerisy.
+## Who can read. Pop.literacy moves a little every year towards what the clergy of its nation, its faith and its class
+## support. Readers raise research, become conscious sooner, and are the only ones who can join the clergy.
 ## Every number is under "literacy" in data/research.json.
 
 
@@ -34,7 +34,7 @@ static func usual(state: GameState, country: String, pop_class: String) -> float
 
 
 static func _least(state: GameState, country: Country, pop_class: String) -> float:
-	return rules(state).always.get(pop_class, 0.0) if ClerisyMechanic.can_exist(state, country) else 0.0
+	return rules(state).always.get(pop_class, 0.0) if ClergyMechanic.can_exist(state, country) else 0.0
 
 
 # --- Each month ---
@@ -71,7 +71,7 @@ static func count(_state: GameState, country: Country) -> void:
 static func support(state: GameState, country: Country) -> Dictionary:
 	## Reason -> the share of people who would learn to read because of it.
 	var numbers := rules(state)
-	var posts := ClerisyMechanic.posts(country)
+	var posts := ClergyMechanic.posts(country)
 	var people := maxf(state.population_of(country.id), 1.0)
 	var others := 0.0
 	for source: String in posts:
@@ -96,7 +96,7 @@ static func goal(state: GameState, country: Country, pop: Pop, taught: float) ->
 	if SlaveryMechanic.is_owned(state, pop):
 		return 0.0
 	var numbers := rules(state)
-	return clampf(maxf(taught + numbers.faiths.get(pop.faith, 0.0), _least(state, country, pop.pop_class)), 0.0, 1.0 if pop.pop_class == ClerisyMechanic.CLASS else numbers.most)
+	return clampf(maxf(taught + numbers.faiths.get(pop.faith, 0.0), _least(state, country, pop.pop_class)), 0.0, 1.0 if pop.pop_class == ClergyMechanic.CLASS else numbers.most)
 
 
 # --- What readers do ---
@@ -106,6 +106,6 @@ static func awareness(state: GameState, pop: Pop) -> float:
 	return pop.literacy * rules(state).consciousness
 
 
-static func can_join_clerisy(state: GameState, pop: Pop) -> float:
-	## 0 to 1: how likely enough of them read to form a group of clerisy.
-	return minf(1.0, pop.size * pop.literacy / state.clerisy_rules.joining.group)
+static func can_join_clergy(state: GameState, pop: Pop) -> float:
+	## 0 to 1: how likely enough of them read to form a group of clergy.
+	return minf(1.0, pop.size * pop.literacy / state.clergy_rules.joining.group)

@@ -39,8 +39,8 @@ static func is_open(state: GameState, province: Province, about: Dictionary, pop
 			return about.crafts > state.rules.openings.crafts_open
 		"merchants":
 			return about.merchants
-		ClerisyMechanic.CLASS:
-			return _clerisy_lives(province) >= state.rules.openings.clerisy_live
+		ClergyMechanic.CLASS:
+			return _clergy_lives(province) >= state.rules.openings.clergy_live
 	return true
 
 
@@ -84,12 +84,12 @@ static func leave_crafts(state: GameState, province: Province, about: Dictionary
 			part.job = ""
 
 
-static func _clerisy_lives(province: Province) -> float:
+static func _clergy_lives(province: Province) -> float:
 	## Their living standard here, or a full one where there are none yet.
 	var people := 0.0
 	var living := 0.0
 	for pop: Pop in province.pops:
-		if pop.pop_class == ClerisyMechanic.CLASS:
+		if pop.pop_class == ClergyMechanic.CLASS:
 			people += pop.size
 			living += pop.size * pop.living_standard
 	return living / people if people > 0.0 else INF

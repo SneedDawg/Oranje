@@ -41,8 +41,8 @@ static func problem_with_area(state: GameState, country: Country, province: Prov
 
 static func problem(state: GameState, country: Country, province: Province, kind: String) -> String:
 	var wanted := TradeWorksMechanic.next(state, province, kind)
-	if wanted.get("staff", 0) > 0 and not ClerisyMechanic.can_exist(state, country):
-		return "Your people have no Clerisy who could work in it."
+	if wanted.get("staff", 0) > 0 and not ClergyMechanic.can_exist(state, country):
+		return "Your people have no Clergy who could work in it."
 	if wanted.has("institution") and not country.embraced.has(wanted.institution):
 		return "Your nation must first embrace %s." % String(state.institution_rules.institutions[wanted.institution].name).to_lower()
 	if kind == "mission":
@@ -92,7 +92,7 @@ static func staff_wanted(state: GameState, country: Country) -> float:
 static func staff(state: GameState, country: Country) -> float:
 	## Learned people the state pays who work in these buildings. Hospitals come first.
 	var wanted := staff_wanted(state, country)
-	return 0.0 if wanted <= 0.0 else minf(wanted, maxf(0.0, ClerisyMechanic.posts(country).state - HealthMechanic.nurses(state, country)))
+	return 0.0 if wanted <= 0.0 else minf(wanted, maxf(0.0, ClergyMechanic.posts(country).state - HealthMechanic.nurses(state, country)))
 
 
 static func staffed(state: GameState, country: Country) -> float:

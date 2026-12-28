@@ -105,8 +105,8 @@ static func groups_of(context: Dictionary, pop: Pop) -> Array[String]:
 	if pop.owner != 0:
 		return ["enslaved"]
 	var groups: Array[String] = ["owners" if context.owners.has(pop.id) else pop.pop_class]
-	if pop.pop_class == ClerisyMechanic.CLASS:
-		var side := ClerisyMechanic.side(context.state, context.country)
+	if pop.pop_class == ClergyMechanic.CLASS:
+		var side := ClergyMechanic.side(context.state, context.country)
 		if side != "":
 			groups.append(side)
 	groups.append("first_people" if context.first.get(pop.culture, true) else "others")

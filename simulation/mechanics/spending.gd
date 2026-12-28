@@ -13,9 +13,9 @@ static func usual() -> Dictionary:
 
 
 static func start(state: GameState, country: Country, learning: String) -> void:
-	## Everything at its usual amount, and learned people at one of the levels of clerisy.json.
+	## Everything at its usual amount, and learned people at one of the levels of clergy.json.
 	country.spending = usual()
-	country.spending.learned = float(state.clerisy_rules.learning[learning].posts)
+	country.spending.learned = float(state.clergy_rules.learning[learning].posts)
 	country.spends = country.spending.duplicate()
 	country.learning = learning
 
@@ -46,10 +46,10 @@ static func goal(state: GameState, country: Country, kind: String) -> float:
 
 
 static func level_of(state: GameState, learned: float) -> String:
-	## The word in clerisy.json for this many learned people. Estates and institutions go by it.
+	## The word in clergy.json for this many learned people. Estates and institutions go by it.
 	var result := ""
-	for level: String in state.clerisy_rules.learning:
-		if result == "" or learned >= state.clerisy_rules.learning[level].posts:
+	for level: String in state.clergy_rules.learning:
+		if result == "" or learned >= state.clergy_rules.learning[level].posts:
 			result = level
 	return result
 
@@ -102,7 +102,7 @@ static func cost(state: GameState, country: Country, kind: String, amount: float
 			return with_officials(state, country, amount).cost
 		"soldiers":
 			return ArmyMechanic.wages(state, country) * amount
-	return ClerisyMechanic.state_posts(state, country, amount) * ClerisyMechanic.wage_in(state, country)
+	return ClergyMechanic.state_posts(state, country, amount) * ClergyMechanic.wage_in(state, country)
 
 
 static func gain(state: GameState, country: Country, kind: String, amount: float) -> float:
@@ -136,7 +136,7 @@ static func review(state: GameState, country: Country, ruler: Dictionary) -> boo
 	if saved < ruler.saves * rules.rich_from:
 		return false
 	var spare: float = (country.treasury - RulerMechanic.monthly_costs(country) * ruler.saves - country.center_fund) / rules.for_months
-	if ClerisyMechanic.can_exist(state, country):
+	if ClergyMechanic.can_exist(state, country):
 		var more := minf(country.spending.learned + rules.learned_more, most(state, "learned"))
 		var price := -gain(state, country, "learned", more)
 		if price <= spare:
@@ -155,7 +155,7 @@ static func _cut(state: GameState, country: Country) -> bool:
 	var found := false
 	for kind: String in ["soldiers", "learned", "officials"]:
 		var to: float = rules.cut[kind]
-		if kind == "learned" and not ClerisyMechanic.can_exist(state, country):
+		if kind == "learned" and not ClergyMechanic.can_exist(state, country):
 			continue
 		if short <= 0.0 or country.spending[kind] <= to or kind == "soldiers" and not WarMechanic.wars_of(state, country.id).is_empty():
 			continue

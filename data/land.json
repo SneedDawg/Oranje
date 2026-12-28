@@ -111,7 +111,7 @@
    "gentry": 0.6,
    "farmers": 0.6,
    "merchants": 0.3,
-   "clerisy": 0.6
+   "clergy": 0.6
   },
   "more_than_expected": 0.4,
   "too_much_points": 0.4,
@@ -125,7 +125,7 @@
  "names": {
   "gentry": "Gentry",
   "merchants": "Merchants",
-  "clerisy": "Clerisy",
+  "clergy": "Clergy",
   "farmers": "Farmers",
   "kept": "Native peoples, by treaty",
   "state": "The state"
@@ -133,7 +133,7 @@
  "colors": {
   "gentry": "#b5893a",
   "merchants": "#3f8fa8",
-  "clerisy": "#4d5a66",
+  "clergy": "#4d5a66",
   "farmers": "#6f9a4a",
   "kept": "#8a5a78",
   "state": "#8c8478"
@@ -143,13 +143,13 @@
   "default": {
    "owners": {
     "gentry": 0.375,
-    "clerisy": 0.025,
+    "clergy": 0.025,
     "merchants": 0.08,
     "farmers": 0.47,
     "state": 0.05
    },
    "tolerates": {
-    "clerisy": 0.1,
+    "clergy": 0.1,
     "gentry": 0.5,
     "merchants": 0.3,
     "state": 0.25
@@ -158,13 +158,13 @@
   "merrow": {
    "owners": {
     "gentry": 0.475,
-    "clerisy": 0.025,
+    "clergy": 0.025,
     "merchants": 0.08,
     "farmers": 0.38,
     "state": 0.04
    },
    "tolerates": {
-    "clerisy": 0.1,
+    "clergy": 0.1,
     "gentry": 0.6,
     "merchants": 0.3,
     "state": 0.25
@@ -184,13 +184,13 @@
   "new_armance": {
    "owners": {
     "gentry": 0.62,
-    "clerisy": 0.06,
+    "clergy": 0.06,
     "merchants": 0.04,
     "farmers": 0.18,
     "state": 0.1
    },
    "tolerates": {
-    "clerisy": 0.15,
+    "clergy": 0.15,
     "gentry": 0.75,
     "merchants": 0.25,
     "state": 0.25
@@ -199,45 +199,45 @@
   "verhaven": {
    "owners": {
     "gentry": 0.19,
-    "clerisy": 0.01,
+    "clergy": 0.01,
     "merchants": 0.4,
     "farmers": 0.35,
     "state": 0.05
    },
    "tolerates": {
-    "clerisy": 0.1,
+    "clergy": 0.1,
     "gentry": 0.4,
     "merchants": 0.6,
     "state": 0.25
    }
   },
-  "beralum": {"owners": {"gentry": 0.6, "clerisy": 0.05, "merchants": 0.03, "farmers": 0.27, "state": 0.05}, "tolerates": {"clerisy": 0.12, "gentry": 0.7, "merchants": 0.2, "state": 0.25}},
-  "vamrok": {"owners": {"gentry": 0.6, "clerisy": 0.05, "merchants": 0.03, "farmers": 0.27, "state": 0.05}, "tolerates": {"clerisy": 0.12, "gentry": 0.7, "merchants": 0.2, "state": 0.25}},
-  "volimba": {"owners": {"gentry": 0.6, "clerisy": 0.05, "merchants": 0.03, "farmers": 0.27, "state": 0.05}, "tolerates": {"clerisy": 0.12, "gentry": 0.7, "merchants": 0.2, "state": 0.25}},
-  "gurmel": {"owners": {"gentry": 0.6, "clerisy": 0.05, "merchants": 0.03, "farmers": 0.27, "state": 0.05}, "tolerates": {"clerisy": 0.12, "gentry": 0.7, "merchants": 0.2, "state": 0.25}},
-  "malbero": {"owners": {"gentry": 0.1, "clerisy": 0.5, "merchants": 0.03, "farmers": 0.32, "state": 0.05}, "tolerates": {"clerisy": 0.6, "gentry": 0.4, "merchants": 0.2, "state": 0.25}},
-  "larembel": {"owners": {"gentry": 0.1, "clerisy": 0.5, "merchants": 0.03, "farmers": 0.32, "state": 0.05}, "tolerates": {"clerisy": 0.6, "gentry": 0.4, "merchants": 0.2, "state": 0.25}},
-  "sembol": {"owners": {"gentry": 0.15, "clerisy": 0.02, "merchants": 0.4, "farmers": 0.38, "state": 0.05}, "tolerates": {"clerisy": 0.1, "gentry": 0.4, "merchants": 0.6, "state": 0.25}},
-  "kambuli": {"owners": {"gentry": 0.15, "clerisy": 0.02, "merchants": 0.4, "farmers": 0.38, "state": 0.05}, "tolerates": {"clerisy": 0.1, "gentry": 0.4, "merchants": 0.6, "state": 0.25}},
+  "beralum": {"owners": {"gentry": 0.6, "clergy": 0.05, "merchants": 0.03, "farmers": 0.27, "state": 0.05}, "tolerates": {"clergy": 0.12, "gentry": 0.7, "merchants": 0.2, "state": 0.25}},
+  "vamrok": {"owners": {"gentry": 0.6, "clergy": 0.05, "merchants": 0.03, "farmers": 0.27, "state": 0.05}, "tolerates": {"clergy": 0.12, "gentry": 0.7, "merchants": 0.2, "state": 0.25}},
+  "volimba": {"owners": {"gentry": 0.6, "clergy": 0.05, "merchants": 0.03, "farmers": 0.27, "state": 0.05}, "tolerates": {"clergy": 0.12, "gentry": 0.7, "merchants": 0.2, "state": 0.25}},
+  "gurmel": {"owners": {"gentry": 0.6, "clergy": 0.05, "merchants": 0.03, "farmers": 0.27, "state": 0.05}, "tolerates": {"clergy": 0.12, "gentry": 0.7, "merchants": 0.2, "state": 0.25}},
+  "malbero": {"owners": {"gentry": 0.1, "clergy": 0.5, "merchants": 0.03, "farmers": 0.32, "state": 0.05}, "tolerates": {"clergy": 0.6, "gentry": 0.4, "merchants": 0.2, "state": 0.25}},
+  "larembel": {"owners": {"gentry": 0.1, "clergy": 0.5, "merchants": 0.03, "farmers": 0.32, "state": 0.05}, "tolerates": {"clergy": 0.6, "gentry": 0.4, "merchants": 0.2, "state": 0.25}},
+  "sembol": {"owners": {"gentry": 0.15, "clergy": 0.02, "merchants": 0.4, "farmers": 0.38, "state": 0.05}, "tolerates": {"clergy": 0.1, "gentry": 0.4, "merchants": 0.6, "state": 0.25}},
+  "kambuli": {"owners": {"gentry": 0.15, "clergy": 0.02, "merchants": 0.4, "farmers": 0.38, "state": 0.05}, "tolerates": {"clergy": 0.1, "gentry": 0.4, "merchants": 0.6, "state": 0.25}},
   "rashasari": {"owners": {"merchants": 0.05, "farmers": 0.95}, "tolerates": {"gentry": 0.3, "merchants": 0.3, "state": 0.25}},
-  "sanara": {"owners": {"gentry": 0.25, "clerisy": 0.15, "merchants": 0.02, "farmers": 0.28, "state": 0.3}, "tolerates": {"clerisy": 0.25, "gentry": 0.5, "merchants": 0.2, "state": 0.5}},
-  "espera": {"owners": {"gentry": 0.75, "clerisy": 0.08, "merchants": 0.02, "farmers": 0.1, "state": 0.05}, "tolerates": {"clerisy": 0.15, "gentry": 0.8, "merchants": 0.2, "state": 0.25}},
+  "sanara": {"owners": {"gentry": 0.25, "clergy": 0.15, "merchants": 0.02, "farmers": 0.28, "state": 0.3}, "tolerates": {"clergy": 0.25, "gentry": 0.5, "merchants": 0.2, "state": 0.5}},
+  "espera": {"owners": {"gentry": 0.75, "clergy": 0.08, "merchants": 0.02, "farmers": 0.1, "state": 0.05}, "tolerates": {"clergy": 0.15, "gentry": 0.8, "merchants": 0.2, "state": 0.25}},
   "arrazkoa": {"owners": {"merchants": 0.05, "farmers": 0.95}, "tolerates": {"gentry": 0.3, "merchants": 0.3, "state": 0.25}},
-  "carrowmoy": {"owners": {"clerisy": 0.02, "merchants": 0.05, "farmers": 0.93}, "tolerates": {"clerisy": 0.1, "gentry": 0.25, "merchants": 0.3, "state": 0.25}},
-  "kingsholt": {"owners": {"gentry": 0.45, "merchants": 0.25, "farmers": 0.25, "state": 0.05}, "tolerates": {"clerisy": 0.1, "gentry": 0.6, "merchants": 0.5, "state": 0.25}},
+  "carrowmoy": {"owners": {"clergy": 0.02, "merchants": 0.05, "farmers": 0.93}, "tolerates": {"clergy": 0.1, "gentry": 0.25, "merchants": 0.3, "state": 0.25}},
+  "kingsholt": {"owners": {"gentry": 0.45, "merchants": 0.25, "farmers": 0.25, "state": 0.05}, "tolerates": {"clergy": 0.1, "gentry": 0.6, "merchants": 0.5, "state": 0.25}},
   "vashkor": {"owners": {"farmers": 1.0}, "tolerates": {"gentry": 0.3, "merchants": 0.2, "state": 0.2}},
   "skorvi": {"owners": {"farmers": 1.0}, "tolerates": {"gentry": 0.3, "merchants": 0.2, "state": 0.2}},
   "kahuira": {"owners": {"farmers": 1.0}, "tolerates": {"gentry": 0.3, "merchants": 0.2, "state": 0.2}},
   "vesh": {
    "owners": {
     "gentry": 0.57,
-    "clerisy": 0.05,
+    "clergy": 0.05,
     "merchants": 0.03,
     "farmers": 0.27,
     "state": 0.08
    },
    "tolerates": {
-    "clerisy": 0.13,
+    "clergy": 0.13,
     "gentry": 0.7,
     "merchants": 0.2,
     "state": 0.3

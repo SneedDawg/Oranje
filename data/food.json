@@ -16,6 +16,6 @@
 		"none": {"name": "None", "share": 0, "classes": [], "above": 0, "text": "People pay for their own food."},
 		"relief": {"name": "Relief", "share": 0.5, "classes": ["labourers", "artisans"], "above": 1.5, "text": "Labourers and craftsmen pay 50% less for food where grain costs more than 150% of its usual price."},
 		"cheap": {"name": "Cheap bread", "share": 0.25, "classes": ["labourers", "artisans"], "above": 0, "text": "Labourers and craftsmen pay 25% less for food."},
-		"all": {"name": "Bread for all", "share": 0.5, "classes": ["farmers", "labourers", "artisans", "merchants", "gentry", "clerisy"], "above": 0, "text": "Every free person pays 50% less for food."}
+		"all": {"name": "Bread for all", "share": 0.5, "classes": ["farmers", "labourers", "artisans", "merchants", "gentry", "clergy"], "above": 0, "text": "Every free person pays 50% less for food."}
 	}
 }

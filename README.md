@@ -170,7 +170,7 @@ What every entry must hold is listed in `simulation/data_shapes.gd`. After addin
 | `claims.json` | How nations claim land without a state: costs, time, and what makes people welcome or refuse them |
 | `histories.json` | What the encyclopedia tells about each nation before the game starts |
 | `households.json` | What paid work changes, which household each people thinks normal, and when women lead estates |
-| `clerisy.json` | Who pays the Clerisy, how many learned people the state can pay, and what makes them clerical or secular |
+| `clergy.json` | Who pays the Clergy, how many learned people the state can pay, and what makes them clerical or secular |
 | `spending.json` | The spending sliders: how far they go, what they change, and how computer rulers use them |
 | `mint.json` | What a mint takes and coins, when new coins cause inflation, and where gold can still be found |
 | `debt.json` | What states can borrow, the interest, who lends, and what missed payments bring |
@@ -380,7 +380,7 @@ The rules beyond ordinary goods and works are in `simulation/mechanics/steel.gd`
 ### Beer, wine and spirits
 People need intoxicants and do not mind much which: beer, wine, spirits or tobacco. Rules: `simulation/mechanics/intoxicants.gd`. Numbers and habits: `data/intoxicants.json`.
 
-- **The need** is the entry `intoxicants` in `classes.json`, counted in coins at usual prices. 70% of the money follows the habits of the people, and 30% goes to whatever is cheap next to its usual price. Merchants, gentry and clerisy prefer wine. The window of a pop shows its habits and its own words for them.
+- **The need** is the entry `intoxicants` in `classes.json`, counted in coins at usual prices. 70% of the money follows the habits of the people, and 30% goes to whatever is cheap next to its usual price. Merchants, gentry and clergy prefer wine. The window of a pop shows its habits and its own words for them.
 - **Beer** is brewed from grain in breweries, and by farm families at home. It is heavy and loses 12% a month, so it stays near its market.
 - **Wine** comes from vineyards, a crop like any other. It suits dry, mild grassland, hills and mountains in two belts: level with Port Merrow, and on the southern cape. New vineyards are bought like any new crop.
 - **Spirits** are light and keep well. The homeland buys them and sells wine, and peoples without a state take them for furs.
@@ -443,7 +443,7 @@ The rates are under `disease` in `rules.json`, town works, quarantine stations a
 - **Outbreaks** last three months, kill 4 to 10% of the people there, and leave a province safe for two years. They begin more often in towns, pass on faster to and from towns, and cross the sea between harbours with docks whose nations may trade.
 - **Town works** (Health page of the Province tab, from 1,000 townspeople): wells and drains take away 40% of both dangers, an aqueduct and paved streets 80%. The aqueduct also draws 25% more newcomers. Tolum and Veshkar begin with wells.
 - **Quarantine station** (a harbour with a wharf): 60% fewer outbreaks come in by sea, and freight through the harbour costs 10% more.
-- **Hospital** (from 1,000 townspeople): 25% fewer people die in outbreaks in its province and in its nation's provinces within 10 days of travel, so roads widen its reach. Two hospitals do not add up. Germ theory raises this to 50%. Its staff are 50 of the learned people the state pays, who then neither teach nor inquire. With fewer, it saves fewer. Peoples without a Clerisy cannot build one.
+- **Hospital** (from 1,000 townspeople): 25% fewer people die in outbreaks in its province and in its nation's provinces within 10 days of travel, so roads widen its reach. Two hospitals do not add up. Germ theory raises this to 50%. Its staff are 50 of the learned people the state pays, who then neither teach nor inquire. With fewer, it saves fewer. Peoples without a Clergy cannot build one.
 - **A sick town** asks its nation whether to close it. Closed, it passes on 75% less sickness. Until the sickness ends, its merchants carry nothing, no cargo passes through its market or harbour, and its people gain 1 militancy.
 - Upkeep that goes unpaid for two years costs a level. Computer rulers build town works in their largest towns first, and hospitals once they pay at least 75 learned people who are free.
 
@@ -568,7 +568,7 @@ A client is a nation you make out of your own provinces. Open the **Nations** ta
 | Colony | 20% of its taxes | A sea crossing, or 15 days from your capital |
 | Military administration | 40% of its taxes | Nothing |
 | Company | 25% of its trade profits | A coast, merchants, and joint-stock companies embraced |
-| Religious order | Nothing | Clerisy of your state's faith |
+| Religious order | Nothing | Clergy of your state's faith |
 | Free city | A fixed sum | One province of 1,000 people in the top tenth by merchant income |
 | Treaty nation | 5% of its taxes | A majority who are no kin of yours |
 | Proprietary grant | 10% of its taxes | Room for twice its people, and money in the purse of the gentry |
@@ -784,7 +784,7 @@ The Land page of the Province tab shows both. The numbers are in `data/land.json
 
 The Estates tab shows them. Everything is in `data/estates.json`, with an explanation above each part.
 
-- **Who belongs:** every free person, by class: gentry, merchants, Clerisy, craftsmen, farmers and labourers.
+- **Who belongs:** every free person, by class: gentry, merchants, Clergy, craftsmen, farmers and labourers.
 - **Taxes:** each estate has its own rate, from 0% to 30%. Starting rates are in `countries.json`: `tax` for all, and `"taxes": {"gentry": 0.05}` for an exception. Computer rulers move within `lowest_tax` and `highest_tax` in `rulers.json`.
 - **Power** adds up to 100% together with the state. An estate counts its numbers times wealth and awareness, and 20% more for each privilege. The state counts control, paid officials and soldiers.
 - **Satisfaction** starts at 50. Causes are taxes, living standards next to what its people expect, fair shares, privileges, and laws and memories. The numbers are under `rules`.
@@ -879,7 +879,7 @@ Both run from 0 to 10, and every number is in `rules.json` under `unrest`, `peti
 
 ### Pop portraits
 
-Each culture's `genes` code in `cultures.json` draws its pops. For example, change the sixth character to `C` for green clothes. The painted parts are in seven sheets in the `portraits` folder: `faces`, `hair`, `outfits`, `headwear`, `lands`, `settlers` and `clerisy`. Each part is one square of 160 by 160 pixels. `sheets` in `portraits.json` names the squares in order. A part whose name ends in `_woman` is used for women. Without one, both share the plain part.
+Each culture's `genes` code in `cultures.json` draws its pops. For example, change the sixth character to `C` for green clothes. The painted parts are in seven sheets in the `portraits` folder: `faces`, `hair`, `outfits`, `headwear`, `lands`, `settlers` and `clergy`. Each part is one square of 160 by 160 pixels. `sheets` in `portraits.json` names the squares in order. A part whose name ends in `_woman` is used for women. Without one, both share the plain part.
 
 **The class decides the clothes.** Each class has an outfit and headwear for men and for women, and soldiers have theirs. European and native peoples have separate sets. A people's genes set the dye, the hem and the garment letter, which picks the set: `b`, `c` and `d` are European, the others native.
 
@@ -893,7 +893,7 @@ A mixed pop usually takes its hair colour from one parent, while skin and cloth 
 
 The colours in `portraits.json` can be changed freely, both the pops' own colours under `slots` and the cloth, metal, leaves and sky under `ramps`. The sheets look strange in a paint program because they hold materials and tones instead of colours. This lets one haircut serve every hair colour. `portraits.json` explains the format for adding a part.
 
-The Metsalen, Arrazti, Halmric and Wendlowers have clothes and hats of their own in `portraits/settlers.png`. Where they have none for a class, they wear the shared ones. The Clerisy are painted in `portraits/clerisy.png`.
+The Metsalen, Arrazti, Halmric and Wendlowers have clothes and hats of their own in `portraits/settlers.png`. Where they have none for a class, they wear the shared ones. The Clergy are painted in `portraits/clergy.png`.
 
 ## Households
 
@@ -904,26 +904,26 @@ Who holds a family's property, and how much paid work women do outside it. All n
 - **Custom:** `customs` names the household each people or faith thinks normal. A new law that breaks with it makes them militant, and this fades over 30 years. Laws from before the game anger nobody.
 - **Estate leaders:** `chance` is how often a woman leads each estate, raised by custom and law. Each has a reason, such as widowhood. A regent hands over to her son when he is grown.
 
-## The Clerisy
+## The Clergy
 
-The Clerisy are clergy, teachers, printers, lawyers and physicians. They make no goods and live on what others pay them. All numbers are in `clerisy.json`; the rule is `simulation/mechanics/clerisy.gd`.
+The Clergy are churchmen, teachers, printers, lawyers and physicians. They make no goods and live on what others pay them. All numbers are in `clergy.json`; the rule is `simulation/mechanics/clergy.gd`.
 
 - **Pay comes from five places:** church land and offerings, gentry patrons, merchant patrons, fees, and the state. When the pay in a province does not reach everyone, the rest have no post, live worse and grow more militant and conscious.
 - **State pay:** a slider under Spending in the State tab, from 0 to 10 for each 1,000 people. Estates and institutions still go by four words, none, few, some and many, which begin at 0, 2, 5 and 10. The learned people the state pays work in the capital.
-- **Joining:** well-off farmers, artisans, merchants and gentry join in groups of 50 where the pay would support them. Someone who cannot live from it becomes an artisan or a merchant. Tribal societies have no Clerisy.
-- **Clerical or secular:** a scale from 0 (clerical) to 100 (secular). It follows who pays them, the faith law, the faith of the state and their privileges, and moves slowly. A clerical Clerisy calms the state's faithful and lowers consciousness. A secular one raises consciousness. Their opinion of laws follows the same scale.
-- **Privileges:** Protected endowments keep church land from being sold, Tithes give the church a share of the harvest, and Chartered colleges make the Clerisy more secular.
-- **Research and reading:** both come from the people in posts, which `ClerisyMechanic.posts(country)` counts by who pays them. Only people who can read join the Clerisy. See the next section.
+- **Joining:** well-off farmers, artisans, merchants and gentry join in groups of 50 where the pay would support them. Someone who cannot live from it becomes an artisan or a merchant. Tribal societies have no Clergy.
+- **Clerical or secular:** a scale from 0 (clerical) to 100 (secular). It follows who pays them, the faith law, the faith of the state and their privileges, and moves slowly. A Clergy that leans clerical calms the state's faithful and lowers consciousness. A secular one raises consciousness. Their opinion of laws follows the same scale.
+- **Privileges:** Protected endowments keep church land from being sold, Tithes give the church a share of the harvest, and Chartered colleges make the Clergy more secular.
+- **Research and reading:** both come from the people in posts, which `ClergyMechanic.posts(country)` counts by who pays them. Only people who can read join the Clergy. See the next section.
 
 ## Reading, research and techs
 
 The Learning tab has a page for techs. All numbers and texts are in `research.json`; the rules are `simulation/mechanics/literacy.gd` and `research.gd`.
 
-- **Reading:** each pop has a share who can read. It moves 4% of the way each year to what the Clerisy in posts support, and state-paid teachers support twice as much as others. Without print culture this halves. Some faiths ask everyone to read, and merchants, gentry and Clerisy nearly always do. Readers raise research, grow conscious sooner, and are the only ones who join the Clerisy.
-- **Points:** Clerisy in posts make them, each month, by who pays them. The learned people the state pays can teach, do research, or half of each. A university gives 100 people better places. Nations without print culture make half.
+- **Reading:** each pop has a share who can read. It moves 4% of the way each year to what the Clergy in posts support, and state-paid teachers support twice as much as others. Without print culture this halves. Some faiths ask everyone to read, and merchants, gentry and Clergy nearly always do. Readers raise research, grow conscious sooner, and are the only ones who join the Clergy.
+- **Points:** Clergy in posts make them, each month, by who pays them. The learned people the state pays can teach, do research, or half of each. A university gives 100 people better places. Nations without print culture make half.
 - **Cost:** a tech costs more in later ages, for larger nations, and for each year before its date. It costs less when neighbours or trade partners know it, when the nation has a need for it, and when it belongs to an earlier age. A nation keeps the share it has learned.
-- **Choosing:** up to five techs wait in a queue. With an empty queue, the Clerisy turn first to techs that bring machines or power to large works of the nation (`works_ask`), and then to the one that takes the fewest points. Computer-run nations always do. They skip fort techs without a fort, ship techs without a coast and weapons worse than the ones they have (`useful_with`).
-- **Small techs:** most of the military techs, spinning machines and the rotary engine cost half the points of their age or less (`cost`). This does not move them forward when the Clerisy choose.
+- **Choosing:** up to five techs wait in a queue. With an empty queue, the Clergy turn first to techs that bring machines or power to large works of the nation (`works_ask`), and then to the one that takes the fewest points. Computer-run nations always do. They skip fort techs without a fort, ship techs without a coast and weapons worse than the ones they have (`useful_with`).
+- **Small techs:** most of the military techs, spinning machines and the rotary engine cost half the points of their age or less (`cost`). This does not move them forward when the Clergy choose.
 - **Spread:** each neighbour or trade partner who knows a tech teaches 1% of it a year, up to 2%. Twenty years after the date of the tech this has doubled, and after forty it is three times as much. The Old World teaches its colonies from the date of the tech. War and embargoes stop this.
 - **Foreign masters:** 20 years after the date of a tech, a nation can pay for masters who teach half of it over ten years. **Foreign shipwrights**, who teach Frigates, travel from 1650 to any nation with a Wharf whose neighbour or trade partner knows the tech. They come even before it has embraced Naval Thought, and spread that too, by 3 points a year in its largest coastal area. See `masters` under a tech in `research.json`.
 - **Not in the game yet:** 5 of the 62 techs have `waits_for`, because new goods are still to come. Take it out once their part exists.
@@ -935,7 +935,7 @@ To add a tech, give it an entry under `techs`. Its `effects` are listed under `e
 Institutions are ways of doing things, such as print culture, that pass from place to place. The Learning tab has a page for them, and the Institutions map shows how many people of each area live with the one chosen there. All numbers and texts are in `institutions.json`; the rule is `simulation/mechanics/institutions.gd`.
 
 - **Areas hold them:** each area has 0 to 100% of each institution, and teaches others from 50%. An area learns from the three nearest areas that have it, by days of travel, from the best port its ships call at, and from its own state once that has embraced it. Settlers bring what they live with. Each area works this out once a year, in its own month.
-- **Pace:** faster where there is plenty of what the institution feeds on, where many Clerisy have posts, between related peoples, and under free worship and a free press. Slower in tribal societies, under one faith or censorship, and where a strong estate objects.
+- **Pace:** faster where there is plenty of what the institution feeds on, where many Clergy have posts, between related peoples, and under free worship and a free press. Slower in tribal societies, under one faith or censorship, and where a strong estate objects.
 - **Embracing:** possible once 25% of a nation's people live with it. The price is 0.4 coins for each person who does not. Computer-run nations do it when they can keep six months of costs.
 - **New ones:** six more can begin between 1720 and 1850, wherever a nation qualifies, with a chance of 5% a year. After ten years in which nobody could, they begin in the Old World.
 - **Naval Thought** opens the warship techs. The six colonizers have it from the start, in their areas with Docks. Only areas with a coast can live with it, its share and price count coastal people alone, it passes on at half the usual pace, and harbour works speed it up. The keys are `coastal` and `pace`.

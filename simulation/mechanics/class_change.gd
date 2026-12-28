@@ -39,8 +39,8 @@ static func run(state: GameState, first := 0, last := 1 << 30, offered := {}, ma
 			if state.classes[best].rank > state.classes[pop.pop_class].rank:
 				openness *= state.countries[province.owner].effect("rise_" + pop.pop_class)
 			var chance: float = openness * min(rules.max_chance_yearly, rules.chance_yearly * best_gap) / 12.0 * ExpectationMechanic.keenness(state, pop)
-			if best == ClerisyMechanic.CLASS:
-				if state.rng.randf() < chance * pop.size / state.rules.pops.normal_size * LiteracyMechanic.can_join_clerisy(state, pop):
+			if best == ClergyMechanic.CLASS:
+				if state.rng.randf() < chance * pop.size / state.rules.pops.normal_size * LiteracyMechanic.can_join_clergy(state, pop):
 					joining.append(pop)
 					outlook[best] = 0.0   ## One group a month.
 				continue
@@ -50,7 +50,7 @@ static func run(state: GameState, first := 0, last := 1 << 30, offered := {}, ma
 				ExpectationMechanic.change_class(state, part, best)
 				part.job = ""
 		for pop in joining:
-			ClerisyMechanic.join(state, pop)
+			ClergyMechanic.join(state, pop)
 
 
 static func _go_to_the_land(state: GameState, province: Province, offer: Dictionary, farm_life: float) -> void:

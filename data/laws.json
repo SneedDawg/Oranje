@@ -140,7 +140,7 @@
     "slave_trade": {"name": "Slave trade", "field": "slave_trade_law", "needs_slavery": true},
     "immigration": {"name": "Immigration", "field": "immigration_law"}
   },
-  "views_help": "What each group thinks of each setting, from -1 (hates it) to 1 (wants it). Settings left out count as 0. A pop adds up every group it belongs to: its class (or owners, for gentry who own people), clerisy_clerical or clerisy_secular for clerisy that lean that way (clerisy.json), first_people or others (not kin of the first people), state_faith or other_faith, the way of life it follows (ways.json), and kin_of_enslaved (free people whose own people are held in this country). Enslaved pops only count as enslaved.",
+  "views_help": "What each group thinks of each setting, from -1 (hates it) to 1 (wants it). Settings left out count as 0. A pop adds up every group it belongs to: its class (or owners, for gentry who own people), clergy_clerical or clergy_secular for clergy that lean that way (clergy.json), first_people or others (not kin of the first people), state_faith or other_faith, the way of life it follows (ways.json), and kin_of_enslaved (free people whose own people are held in this country). Enslaved pops only count as enslaved.",
   "views": {
     "slave_owners": {
       "owners": {"both": -0.2, "state": -1},
@@ -150,8 +150,8 @@
       "farmers": {"state": 0.1}
     },
     "household": {
-      "clerisy_clerical": {"family_trade": -0.4},
-      "clerisy_secular": {"family_trade": 0.1},
+      "clergy_clerical": {"family_trade": -0.4},
+      "clergy_secular": {"family_trade": 0.1},
       "gentry": {"family_trade": -0.4},
       "owners": {"family_trade": -0.4},
       "merchants": {"family_trade": 0.35},
@@ -159,7 +159,7 @@
       "farmers": {"family_trade": -0.2}
     },
     "drink": {
-      "clerisy_clerical": {"free": -0.2, "licensed": 0.1, "temperance": 0.3},
+      "clergy_clerical": {"free": -0.2, "licensed": 0.1, "temperance": 0.3},
       "merchants": {"licensed": -0.2, "temperance": -0.6},
       "gentry": {"licensed": -0.1, "temperance": -0.5},
       "owners": {"licensed": -0.1, "temperance": -0.5},
@@ -186,7 +186,7 @@
       "owners": {"free": 0.2, "mercantilism": -0.2}
     },
     "peoples": {
-      "clerisy_secular": {"one_people": -0.4, "kin_first": -0.1, "toleration": 0.2, "equal": 0.3},
+      "clergy_secular": {"one_people": -0.4, "kin_first": -0.1, "toleration": 0.2, "equal": 0.3},
       "first_people": {"one_people": 0.2, "kin_first": 0.2, "toleration": -0.05, "equal": -0.4},
       "others": {"one_people": -1, "kin_first": -0.4, "toleration": 0.4, "equal": 0.9},
       "gentry": {"kin_first": 0.1, "equal": -0.2},
@@ -204,7 +204,7 @@
       "upland_grazing": {"forbidden": -0.3}
     },
     "meetings": {
-      "clerisy": {"call": -1, "eight": -0.3, "two": 0.3, "year": 0.5},
+      "clergy": {"call": -1, "eight": -0.3, "two": 0.3, "year": 0.5},
       "gentry": {"call": -1, "eight": -0.3, "two": 0.3, "year": 0.5},
       "owners": {"call": -1, "eight": -0.3, "two": 0.3, "year": 0.5},
       "merchants": {"call": -1, "eight": -0.3, "two": 0.3, "year": 0.5},
@@ -213,8 +213,8 @@
       "labourers": {"call": -1, "eight": -0.3, "two": 0.3, "year": 0.5}
     },
     "faith": {
-      "clerisy_clerical": {"one": 0.4, "taxed": 0.1, "free": -0.4},
-      "clerisy_secular": {"one": -0.6, "taxed": -0.1, "free": 0.5},
+      "clergy_clerical": {"one": 0.4, "taxed": 0.1, "free": -0.4},
+      "clergy_secular": {"one": -0.6, "taxed": -0.1, "free": 0.5},
       "state_faith": {"one": 0.3, "taxed": 0.15, "free": -0.15},
       "other_faith": {"one": -1, "taxed": -0.3, "free": 0.8},
       "merchants": {"one": -0.3, "free": 0.3},
@@ -225,21 +225,21 @@
       "gentry": {"hereditary": 0.33, "informal": -0.67, "wealth": -0.67, "renewed": -0.33, "lapsing": -1},
       "owners": {"hereditary": 0.33, "informal": -0.67, "wealth": -0.67, "renewed": -0.33, "lapsing": -1},
       "merchants": {"hereditary": -0.1, "martial": -0.33, "wealth": 0.67, "lapsing": 0.2},
-      "clerisy": {"martial": -0.33, "lapsing": -0.1},
+      "clergy": {"martial": -0.33, "lapsing": -0.1},
       "artisans": {"hereditary": -0.1, "wealth": 0.2, "lapsing": 0.3},
       "farmers": {"hereditary": -0.05, "informal": 0.2, "wealth": -0.1, "lapsing": 0.2},
       "labourers": {"hereditary": -0.1, "informal": 0.2, "martial": 0.1, "wealth": -0.2, "lapsing": 0.3}
     },
     "press": {
-      "clerisy_clerical": {"censored": 0.4, "free": -0.5},
-      "clerisy_secular": {"censored": -0.7, "free": 0.6},
+      "clergy_clerical": {"censored": 0.4, "free": -0.5},
+      "clergy_secular": {"censored": -0.7, "free": 0.6},
       "gentry": {"censored": 0.1, "free": -0.2},
       "owners": {"censored": 0.1, "free": -0.2},
       "merchants": {"censored": -0.3, "free": 0.2},
       "artisans": {"censored": -0.3, "free": 0.3}
     },
     "marriage": {
-      "clerisy_clerical": {"separation": 0.2, "encouraged": -0.2},
+      "clergy_clerical": {"separation": 0.2, "encouraged": -0.2},
       "first_people": {"separation": 0.1, "tolerance": 0.1, "encouraged": -0.1},
       "others": {"separation": -0.5, "tolerance": 0.1, "encouraged": 0.3},
       "gentry": {"separation": 0.3, "encouraged": -0.4},
@@ -254,8 +254,8 @@
       "merchants": {"open": 0.1, "exclusion": -0.2}
     },
     "slavery": {
-      "clerisy": {"property": -0.2, "regulated": 0.2, "free_births": 0.1},
-      "clerisy_secular": {"property": -0.5, "regulated": -0.1, "free_births": 0.3, "forbidden": 0.6},
+      "clergy": {"property": -0.2, "regulated": 0.2, "free_births": 0.1},
+      "clergy_secular": {"property": -0.5, "regulated": -0.1, "free_births": 0.3, "forbidden": 0.6},
       "owners": {"property": 1, "regulated": 0.2, "free_births": -0.5, "forbidden": -1},
       "gentry": {"property": 0.2, "regulated": 0.2, "forbidden": -0.3},
       "merchants": {"property": 0.3, "regulated": 0.2, "forbidden": -0.3},
@@ -275,8 +275,8 @@
       "enslaved": {}
     },
     "slave_trade": {
-      "clerisy": {"open": -0.3, "banned": 0.2},
-      "clerisy_secular": {"open": -0.4, "taxed": -0.2, "banned": 0.4},
+      "clergy": {"open": -0.3, "banned": 0.2},
+      "clergy_secular": {"open": -0.4, "taxed": -0.2, "banned": 0.4},
       "owners": {"open": 0.8, "taxed": 0.3, "banned": -0.6},
       "gentry": {"open": 0.3, "taxed": 0.1, "banned": -0.1},
       "merchants": {"open": 0.4, "taxed": 0.1, "banned": -0.3},
@@ -287,7 +287,7 @@
       "enslaved": {"open": -0.8, "taxed": -0.7, "banned": 0.4}
     },
     "immigration": {
-      "clerisy_secular": {"closed": -0.2, "open": 0.2},
+      "clergy_secular": {"closed": -0.2, "open": 0.2},
       "first_people": {"kindred": 0.2, "open": -0.1},
       "others": {"closed": -0.2, "open": 0.3},
       "owners": {"closed": -0.2, "open": 0.2},

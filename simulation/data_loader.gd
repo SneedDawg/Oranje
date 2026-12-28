@@ -63,7 +63,7 @@ func new_game() -> GameState:
 	state.settling_rules = _read("settling.json")
 	state.assembly_rules = _read("assembly.json")
 	state.faith_rules = _read("faiths.json")
-	state.clerisy_rules = _read("clerisy.json")
+	state.clergy_rules = _read("clergy.json")
 	state.spending_rules = _read("spending.json")
 	state.intoxicant_rules = _read("intoxicants.json")
 	state.household_rules = _read("households.json")
@@ -405,7 +405,7 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 	for estate: String in state.estate_rules.get("buildings", {}).get("mill", {}).get("tolls", {}):
 		_need(state.estate_rules.get("estates", {}), estate, "estates.json", "tolls")
 	for country: String in countries:
-		_need(state.clerisy_rules.get("learning", {}), countries[country].get("learning", "few"), "countries.json", country)
+		_need(state.clergy_rules.get("learning", {}), countries[country].get("learning", "few"), "countries.json", country)
 	for kind: String in state.laws.get("views", {}):
 		for group: String in state.laws.views[kind]:
 			for law: String in state.laws.views[kind][group]:
@@ -714,7 +714,7 @@ func _check_clients(state: GameState) -> void:
 		if types[type].has("tariffs"):
 			_need(state.rules.tariffs, types[type].tariffs, "clients.json", type)
 		if types[type].has("learning"):
-			_need(state.clerisy_rules.learning, types[type].learning, "clients.json", type)
+			_need(state.clergy_rules.learning, types[type].learning, "clients.json", type)
 		if types[type].where.has("institution"):
 			_need(state.institution_rules.institutions, types[type].where.institution, "clients.json", type)
 		if types[type].where.has("class"):

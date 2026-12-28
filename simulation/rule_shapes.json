@@ -161,7 +161,7 @@
 			"next_door": "number"
 		}
 	},
-	"clerisy.json": {
+	"clergy.json": {
 		"pay": {
 			"offerings": "number",
 			"fees": {
@@ -620,8 +620,8 @@
 		},
 		"pace": {
 			"feeds": "number",
-			"clerisy": "number",
-			"clerisy_full": "number",
+			"clergy": "number",
+			"clergy_full": "number",
 			"kin": "number",
 			"kin_within": "number",
 			"objects": "number",
@@ -861,7 +861,7 @@
 			"chance": {
 				"gentry": "number",
 				"merchants": "number",
-				"clerisy": "number",
+				"clergy": "number",
 				"artisans": "number",
 				"farmers": "number",
 				"labourers": "number"
@@ -1284,7 +1284,7 @@
 				"gentry": "number",
 				"farmers": "number",
 				"merchants": "number",
-				"clerisy": "number"
+				"clergy": "number"
 			},
 			"more_than_expected": "number",
 			"too_much_points": "number",
@@ -1298,7 +1298,7 @@
 		"names": {
 			"gentry": "any_text",
 			"merchants": "any_text",
-			"clerisy": "any_text",
+			"clergy": "any_text",
 			"farmers": "any_text",
 			"kept": "any_text",
 			"state": "any_text"
@@ -1306,7 +1306,7 @@
 		"colors": {
 			"gentry": "any_text",
 			"merchants": "any_text",
-			"clerisy": "any_text",
+			"clergy": "any_text",
 			"farmers": "any_text",
 			"kept": "any_text",
 			"state": "any_text"
@@ -1627,7 +1627,7 @@
 			"works_let_go_monthly": "number",
 			"merchants_live": "number",
 			"merchants_idle": "number",
-			"clerisy_live": "number"
+			"clergy_live": "number"
 		},
 		"court": {
 			"keeps_months": "number",
@@ -1658,14 +1658,14 @@
 			"offices": {
 				"hereditary": {
 					"gentry": "number",
-					"clerisy": "number",
+					"clergy": "number",
 					"artisans": "number",
 					"labourers": "number",
 					"farmers": "number"
 				},
 				"martial": {
 					"gentry": "number",
-					"clerisy": "number",
+					"clergy": "number",
 					"artisans": "number",
 					"labourers": "number",
 					"farmers": "number"
@@ -1673,13 +1673,13 @@
 				"wealth": {
 					"merchants": "number",
 					"gentry": "number",
-					"clerisy": "number",
+					"clergy": "number",
 					"artisans": "number",
 					"labourers": "number",
 					"farmers": "number"
 				},
 				"renewed": {
-					"clerisy": "number",
+					"clergy": "number",
 					"gentry": "number",
 					"merchants": "number",
 					"artisans": "number",
@@ -1687,7 +1687,7 @@
 					"farmers": "number"
 				},
 				"lapsing": {
-					"clerisy": "number",
+					"clergy": "number",
 					"gentry": "number",
 					"merchants": "number",
 					"artisans": "number",
@@ -1696,7 +1696,7 @@
 				},
 				"informal": {
 					"farmers": "number",
-					"clerisy": "number",
+					"clergy": "number",
 					"gentry": "number",
 					"artisans": "number",
 					"labourers": "number"

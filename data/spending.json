@@ -6,7 +6,7 @@
   "officials": {"least": 0.5, "most": 1.5, "hold_lost": 0.6, "hold_won": 0.32},
   "soldiers_help": "Pay of soldiers and sailors. strength: with 10% more or less pay, fighting strength changes by this times 10%. replacements_from: units get no replacements on less pay than this.",
   "soldiers": {"least": 0.6, "most": 1.4, "strength": 0.5, "replacements_from": 0.8},
-  "learned_help": "Learned people the state pays, for each 1000 people. The levels in clerisy.json are the words for these numbers.",
+  "learned_help": "Learned people the state pays, for each 1000 people. The levels in clergy.json are the words for these numbers.",
   "learned": {"most": 10, "slider_step": 1, "monthly_step": 0.5},
   "rulers_help": "How computer rulers use the sliders, once a year. What each kind usually spends is under spends in rulers.json. cut_below: with fewer months of costs saved they cut, and keep cutting until the books balance. soldiers, learned and officials under cut: how low they go. rich_from: with this many times the savings they like to keep, they spend more. learned_more: learned people added in a year, for each 1000 people. officials: what they raise officials to where average control is under control_below. for_months: they only add what their spare savings could pay for this long.",
   "rulers": {"cut_below": 1.0, "cut": {"soldiers": 0.6, "learned": 1, "officials": 0.75}, "rich_from": 3.0, "learned_more": 2, "officials": 1.25, "control_below": 0.65, "for_months": 120}

@@ -250,8 +250,8 @@ static func prospects(state: GameState, province: Province, offer: Dictionary) -
 				/ WorkMechanic.needs_here(state, province, offer, pop_class)
 		else:
 			result[pop_class] = living[pop_class] / people[pop_class] if people.has(pop_class) else 0.0
-	result[ClerisyMechanic.CLASS] = ClerisyMechanic.prospect(state, province)
-	paid[ClerisyMechanic.CLASS] = true
+	result[ClergyMechanic.CLASS] = ClergyMechanic.prospect(state, province)
+	paid[ClergyMechanic.CLASS] = true
 	var market := state.market_at(province)
 	if not people.has("merchants") and market.merchant_income <= 0.0:
 		# With no merchants in the market, the first ones could carry the cargoes nobody takes now.

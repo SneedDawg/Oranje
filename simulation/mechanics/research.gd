@@ -1,6 +1,6 @@
 class_name ResearchMechanic
 extends RefCounted
-## Techs: single inventions, learned one at a time. The clerisy in posts make research points. Being early is expensive. Techs
+## Techs: single inventions, learned one at a time. The clergy in posts make research points. Being early is expensive. Techs
 ## also pass on by themselves from neighbours and trade partners, very slowly, and foreign masters can be hired to teach one.
 ## Every number is in data/research.json. Country.research keeps how much of each tech is learned, as a share, so that a
 ## change in its cost never takes anything away.
@@ -43,11 +43,11 @@ static func universities(country: Country) -> int:
 static func points(state: GameState, country: Country) -> Dictionary:
 	## Where last month's points came from: {posts: [{name, people, points}], leaning, readers, print}. The last three multiply.
 	var worth: Dictionary = rules(state).points
-	var posts := ClerisyMechanic.posts(country)
+	var posts := ClergyMechanic.posts(country)
 	posts.state = HealthMechanic.scholars(state, country) * rules(state).work[country.scholars].inquire
 	var seats: float = universities(country) * worth.seats
 	var in_university := 0.0
-	var result := {"posts": [] as Array[Dictionary], "leaning": 1.0 + worth.leaning * ClerisyMechanic.pull(country),
+	var result := {"posts": [] as Array[Dictionary], "leaning": 1.0 + worth.leaning * ClergyMechanic.pull(country),
 		"readers": 1.0 + maxf(country.literacy, 0.0), "print": 1.0 if has_print(state, country) else worth.no_print}
 	for source: String in ["state", "gentry", "merchants", "fees", "church"]:
 		var people: float = posts[source]
@@ -56,7 +56,7 @@ static func points(state: GameState, country: Country) -> Dictionary:
 			in_university += seated
 			people -= seated
 		if people >= 0.5:
-			var name := "The state's scholars" if source == "state" else ClerisyMechanic.source_name(source)
+			var name := "The state's scholars" if source == "state" else ClergyMechanic.source_name(source)
 			result.posts.append({"name": name, "people": people, "points": people / 100.0 * worth[source]})
 	if in_university >= 0.5:
 		var each: float = worth.laboratory if country.embraced.has(worth.laboratories) else worth.university
@@ -182,7 +182,7 @@ static func is_for(state: GameState, country: Country, tech: String) -> bool:
 
 
 static func is_useful(state: GameState, country: Country, tech: String) -> bool:
-	## Whether the nation has what a tech is about. The Clerisy skip the others when nobody tells them what to learn.
+	## Whether the nation has what a tech is about. The Clergy skip the others when nobody tells them what to learn.
 	if EquipmentMechanic.is_outdated(state, country, tech):
 		return false
 	match about(state, tech).get("useful_with", ""):

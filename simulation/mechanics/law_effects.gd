@@ -114,7 +114,7 @@ static func come_home(state: GameState, pop: Pop, province: Province) -> void:
 	if chance <= 0.0 or state.rng.randf() >= chance:
 		return
 	for other: String in state.classes[pop.pop_class].can_become:
-		if other != ClerisyMechanic.CLASS and state.classes[other].rank > state.classes[pop.pop_class].rank and CasteMechanic.may_enter(state, province.owner, pop.culture, pop.pop_class, other):
+		if other != ClergyMechanic.CLASS and state.classes[other].rank > state.classes[pop.pop_class].rank and CasteMechanic.may_enter(state, province.owner, pop.culture, pop.pop_class, other):
 			ExpectationMechanic.change_class(state, pop, other)
 			return
 
@@ -191,7 +191,7 @@ static func _base(state: GameState, effect: String) -> Array:
 		"move":
 			return [state.rules.migration.chance_yearly * 100.0, "% a year if they could live twice as well"]
 		"fees_artisans":
-			return [state.clerisy_rules.pay.fees.artisans * 100.0, "% of what they earn beyond bread"]
+			return [state.clergy_rules.pay.fees.artisans * 100.0, "% of what they earn beyond bread"]
 	return [100.0, ""]
 
 
