@@ -8,7 +8,9 @@ static func run(state: GameState, country: Country, yearly: bool) -> void:
 	for war in WarMechanic.wars_of(state, country.id):
 		_go_home(state, country, war)
 	if yearly:
+		WarRulerMechanic.compare(state, true)
 		_choose_rival(state, country)
+		WarRulerMechanic.compare(state, false)
 		_drop_partners(state, country)
 		_take_a_step(state, country)
 
@@ -98,6 +100,7 @@ static func _offer_best(state: GameState, country: Country, kind: String) -> boo
 	var rules: Dictionary = state.diplomacy_rules
 	var best := ""
 	var most := float(rules.pacts[kind].needs)   ## It must want this itself as much as the other side must.
+	WarRulerMechanic.compare(state, true)
 	for id: String in state.countries:
 		if id == country.id or state.countries[id].provinces.is_empty() or DiplomacyMechanic.problem(state, country.id, id, kind) != "" or _was_refused(state, country.id, id, kind):
 			continue
@@ -109,6 +112,7 @@ static func _offer_best(state: GameState, country: Country, kind: String) -> boo
 		if points >= most and (id == state.player or DiplomacyMechanic.agrees(state, country.id, id, kind)):
 			most = points
 			best = id
+	WarRulerMechanic.compare(state, false)
 	if best == "":
 		return false
 	Commands.offer_agreement(state, country.id, best, kind)

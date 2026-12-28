@@ -1,7 +1,7 @@
 class_name PresenceMechanic
 extends RefCounted
-## How much of the traffic, charts and pilots in each sea tile belong to each nation, from 0 to 1.
-## It comes from harbour works, coastal people, merchants and patrols, fades with distance and is cut by rivals.
+## How much at home each nation is in each sea tile, from 0 to 1. Every nation has its own, so several can be strong in one tile.
+## It comes from harbour works, coastal people, merchants and patrols, and fades with distance. Only enemies in a war cut it.
 ## A nation's control crosses its own waters quickly and strange waters slowly. See "seas" in rules.json.
 
 
@@ -38,7 +38,7 @@ static func strengths_of_all(state: GameState) -> Dictionary:
 
 
 static func strengths(state: GameState, country: Country) -> Dictionary:
-	## Tile -> strength before rivals are counted. It can pass 1: more works always help to outweigh a rival.
+	## Tile -> strength before enemies are counted. It can pass 1: more works always help to outweigh an enemy.
 	var result := {}
 	var fade: float = state.rules.seas.halves_over
 	for province in country.provinces:
@@ -77,40 +77,66 @@ static func from_coast(state: GameState, province: Province) -> float:
 
 
 static func targets_of(state: GameState, country: String, strengths_by_country: Dictionary) -> Dictionary:
-	## Tile -> where presence is heading once rivals have taken their part.
+	## Tile -> where presence is heading, once enemies have cut it.
 	var own: Dictionary = strengths_by_country[country]
+	var enemies: Array = [] if state.wars.is_empty() else strengths_by_country.keys().filter(func(other: String) -> bool: return other != country and WarMechanic.at_war(state, country, other))
 	var result := {}
 	for tile: String in own:
-		var rivals := 0.0
-		for other: String in strengths_by_country:
-			if other != country:
-				rivals += strengths_by_country[other].get(tile, 0.0) * contest(state, country, other)
-		result[tile] = minf(own[tile], 1.0) * own[tile] / maxf(own[tile] + rivals, 0.001)
+		var against := 0.0
+		for enemy: String in enemies:
+			against += strengths_by_country[enemy].get(tile, 0.0) * state.rules.seas.enemy
+		result[tile] = minf(own[tile], 1.0) * own[tile] / maxf(own[tile] + against, 0.001)
 	return result
-
-
-static func contest(state: GameState, country: String, other: String) -> float:
-	## How much a rival's strength counts against you. An enemy counts twice.
-	return state.rules.seas.contest * (2.0 if WarMechanic.at_war(state, country, other) else 1.0)
 
 
 # --- What it does ---
 
 static func slowness(state: GameState, country: String, tile: String) -> float:
 	## How many times longer than an ordinary voyage it takes officials to cross.
-	var slow: float = lerpf(state.rules.seas.slowest, 1.0, of(state, country, tile))
+	var known: Dictionary = state.sea_days.get_or_add(country, {}).get_or_add("slow", {})
+	if not known.has(tile):
+		known[tile] = _work_out_slowness(state, country, tile)
+	return known[tile]
+
+
+static func _work_out_slowness(state: GameState, country: String, tile: String) -> float:
+	var slow: float = lerpf(state.rules.seas.slowest, state.rules.seas.fastest, of(state, country, tile))
 	return slow * state.war_rules.sea.blockaded_slowness if NavyMechanic.is_blockaded(state, country, tile) else slow
 
 
 static func days_between(state: GameState, country: String, from: String, to: String) -> float:
 	## Days for officials to sail between two coasts, without loading.
+	return _slowed(state, country, from, to) / Routes.ship_speed(state, country)
+
+
+static func _slowed(state: GameState, country: String, from: String, to: String) -> float:
+	## Map units between two coasts, with strange waters counted as longer. Kept until presence changes.
+	var known: Dictionary = state.sea_days.get_or_add(country, {}).get_or_add("from " + from, {})
+	if not known.has(to):
+		known[to] = _measure_way(state, country, from, to)
+	return known[to]
+
+
+static func ways_from(state: GameState, country: String, from: String) -> Dictionary:
+	## Coast -> the same, for every coast that ships can reach.
+	var known: Dictionary = state.sea_days.get_or_add(country, {})
+	if not known.has("all from " + from):
+		var ways := {}
+		for to: String in state.ports:
+			if Routes.at_sea(state, from, to) < INF:
+				ways[to] = _slowed(state, country, from, to)
+		known["all from " + from] = ways
+	return known["all from " + from]
+
+
+static func _measure_way(state: GameState, country: String, from: String, to: String) -> float:
 	var start := Seas.port(state, from)
 	var end := Seas.port(state, to)
 	var units := Seas.to_port(state, from) * slowness(state, country, start) + Seas.to_port(state, to) * slowness(state, country, end)
 	units += _easiest_ways(state, country, start).get(end, INF)
 	# Ships do not really pass through the middle of every tile, so this is measured against the true distance.
 	var by_tiles := Seas.to_port(state, from) + Seas.far(state, start, end) + Seas.to_port(state, to)
-	return units * minf(1.0, Routes.at_sea(state, from, to) / maxf(by_tiles, 1.0)) / Routes.ship_speed(state, country)
+	return units * minf(1.0, Routes.at_sea(state, from, to) / maxf(by_tiles, 1.0))
 
 
 static func _easiest_ways(state: GameState, country: String, start: String) -> Dictionary:

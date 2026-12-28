@@ -57,4 +57,4 @@ func refresh() -> void:
 		_peoples.add_child(Style.swatch(Color(state.cultures[culture].color), state.cultures[culture].name))
 		_peoples.add_child(Style.label(Style.number(people[culture])))
 		_peoples.add_child(Style.label(Style.share(people[culture], total)))
-	_homes.show_homes(state, pops, "Of all followers of the " + FaithMechanic.name_of(state, selected), "culture")
+	_homes.show_homes(state, pops, "Of all followers of " + FaithMechanic.phrase(state, selected), "culture")

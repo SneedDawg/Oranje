@@ -3,17 +3,23 @@ extends RefCounted
 ## People move into another class when it is clearly better off. Labourers without work take up open fields much sooner.
 
 
-static func run(state: GameState, first := 0, last := 1 << 30) -> void:
-	## first and last pick a run of provinces, so that the work can be spread over several frames.
+static func run(state: GameState, first := 0, last := 1 << 30, offered := {}, markets := {}) -> void:
+	## first and last pick a run of provinces, so that the work can be spread out.
+	## Shared by all runs: offered, see WorkMechanic.offer_at, and markets, see OpeningsMechanic.note.
 	var rules: Dictionary = state.rules.class_change
-	var offered := {}
 	for province: Province in state.provinces.values().slice(first, last):
 		if province.owner == "":
 			continue
+		OpeningsMechanic.let_go(state, province)
 		var offer := WorkMechanic.offer_at(state, offered, province)
 		var outlook := MigrationMechanic.prospects(state, province, offer)
 		_go_to_the_land(state, province, offer, outlook.farmers)
 		_count_the_jobless(state, province, outlook)
+		var openings := OpeningsMechanic.note(state, markets, province)
+		OpeningsMechanic.leave_crafts(state, province, openings, outlook)
+		var open := {}
+		for pop_class: String in state.classes:
+			open[pop_class] = OpeningsMechanic.is_open(state, province, openings, pop_class)
 		var joining: Array[Pop] = []
 		for pop: Pop in province.pops.duplicate():
 			if pop.revolt != 0 or pop.governs:
@@ -21,6 +27,8 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 			var best := ""
 			var best_gap: float = rules.must_be_better_by
 			for other: String in state.classes[pop.pop_class].can_become:
+				if not open[other]:
+					continue
 				var gap: float = outlook[other] - pop.living_standard
 				if gap > best_gap and CasteMechanic.may_enter(state, province.owner, pop.culture, pop.pop_class, other) and WaysMechanic.may_enter(state, pop, other):
 					best_gap = gap

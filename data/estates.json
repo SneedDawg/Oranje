@@ -45,7 +45,7 @@
   "privilege_weight": 1.2,
   "satisfaction_drift": 0.08,
   "dues": 0.03,
-  "purse_upkeep": 0.02,
+  "purse_upkeep": 0.005,
   "starting_purse_months": 12,
   "granted": 12,
   "refused": -15,
@@ -113,10 +113,10 @@
   "control": "Control everywhere",
   "trade": "Goods merchants can carry",
   "building": "Price of workshops and of clearing land",
-  "crews": "Work of road crews",
+  "crews": "Output of road crews",
   "muster": "Time to muster soldiers",
-  "work_artisans": "Work of craftsmen",
-  "work_labourers": "Work of labourers",
+  "work_artisans": "Output of craftsmen",
+  "work_labourers": "Output of labourers",
   "work_gentry": "Taxes the gentry hand over",
   "clearing": "Speed at which people clear land",
   "odd_jobs": "Casual work for the poor",
@@ -127,7 +127,7 @@
   "officials": "Cost of officials",
   "arrivals": "Settlers from the Old World",
   "fights": "Fighting strength of soldiers",
-  "control_reach": "Distance over which control fades",
+  "control_reach": "Reach of state control",
   "change_class": "People who change class",
   "rise_artisans": "Craftsmen who rise in class",
   "rise_merchants": "Merchants who rise in class",
@@ -143,12 +143,12 @@
   "ship_speed": "Speed of ships",
   "home_fuel": "Fuel burned at home",
   "loan_interest": "Interest on loans",
-  "fort_walls": "Walls of your forts",
-  "siege_guns": "What your guns do to the walls of a fort",
-  "trade_muskets": "Small arms that trade muskets take",
+  "fort_walls": "Strength of fort walls",
+  "siege_guns": "Siege damage to fort walls",
+  "trade_muskets": "Small arms used by trade muskets",
   "landing": "Morale left after a landing on an enemy coast",
   "supply_lost": "Supplies lost with distance from home",
-  "pursuit": "Deaths in an army that flees from your Horse",
+  "pursuit": "Enemy losses when fleeing your Horse",
   "morale": "Speed at which units recover morale",
   "liner_guns": "Strength of a Ship of the Line",
   "ship_wear": "Wear of ships on patrol",
@@ -158,8 +158,8 @@
   "battle_deaths": "Deaths of your soldiers in battle",
   "horse_strength": "Strength of your Horse",
   "rough_ground": "Strength of your Foot in forest, jungle, marsh and hills",
-  "trenches": "Strength of your Foot where it has stood for 30 days, when it defends",
-  "foot_defence": "Strength of your Foot when it defends",
+  "trenches": "Defensive strength of Foot entrenched for 30 days",
+  "foot_defence": "Defensive strength of your Foot",
   "enemy_horse": "Strength of enemy Horse on open ground against your Foot"
  },
  "estates_help": "The key is the class. bodies: what the estate calls its own assembly in each country. policies: what it thinks of other policies, from -1 to 1. embargo: the same for each embargo in force.",
@@ -167,7 +167,7 @@
   "gentry": {
    "name": "gentry",
    "color": "#b5893a",
-   "about": "The families who live from land that others work, and the people held on it.",
+   "about": "The families who live from land worked by tenants and enslaved people.",
    "bodies": {
     "default": "Landed Families",
     "merrow": "Landed Families",
@@ -176,7 +176,11 @@
     "new_armance": "Seigneurs",
     "lantern": "Knights of Saint Orlane",
     "vesh": "Great Houses",
-    "tolume": "Mound Lineages",
+    "tolum": "Mound Lineages",
+    "quetzin": "Mound Lineages",
+    "matlapan": "Mound Lineages",
+    "xochitar": "Mound Lineages",
+    "itzamel": "Mound Lineages",
     "ikarra": "Elder Lodges",
     "nahuri": "Herd Lords",
     "sahvar": "Gate Families",
@@ -201,7 +205,12 @@
     "gurmel": "Landgrave's Kin",
     "larembel": "Bishop's Vassals",
     "sanara": "Knights of the Pass",
-    "espera": "Eight Families"
+    "espera": "Eight Families",
+    "haute_armance": "Officers of the Post",
+    "kingsholt": "Great Planters",
+    "vashkor": "Tower Families",
+    "skorvi": "Tower Families",
+    "kahuira": "Plaza Lineages"
    },
    "policies": {
     "food_subsidy": {"none": 0, "relief": 0, "cheap": -0.3, "all": -0.6},
@@ -217,7 +226,7 @@
     }
    },
    "threats": {
-    "text": "They keep back taxes, and their provinces stop listening.",
+    "text": "They withhold taxes, and control slips in their provinces.",
     "effects": {
      "control": -0.25,
      "work_gentry": -0.5
@@ -305,7 +314,11 @@
     "verhaven": "Shareholders' Bench",
     "new_armance": "Chamber of Commerce",
     "vesh": "Salt Road Partners",
-    "tolume": "Market Wardens",
+    "tolum": "Market Wardens",
+    "quetzin": "Market Wardens",
+    "matlapan": "Market Wardens",
+    "xochitar": "Market Wardens",
+    "itzamel": "Market Wardens",
     "ikarra": "River Traders",
     "nahuri": "Trail Partners",
     "sahvar": "Caravan Table",
@@ -324,7 +337,11 @@
     "kovambi": "Army Suppliers",
     "dombari": "Tobacco Dealers",
     "rashasari": "Pass Traders",
-    "espera": "Crown Storekeepers"
+    "espera": "Crown Storekeepers",
+    "arrazkoa": "Ship Owners",
+    "haute_armance": "Fur Buyers",
+    "carrowmoy": "Pier Traders",
+    "kingsholt": "Company Agents"
    },
    "policies": {
     "food_subsidy": {"none": 0, "relief": 0, "cheap": -0.2, "all": -0.5},
@@ -402,7 +419,11 @@
     "concord": "Fellowship of Trades",
     "new_armance": "Sworn Guilds",
     "vesh": "Palace Workshops",
-    "tolume": "Painted Workshops",
+    "tolum": "Painted Workshops",
+    "quetzin": "Painted Workshops",
+    "matlapan": "Painted Workshops",
+    "xochitar": "Painted Workshops",
+    "itzamel": "Painted Workshops",
     "ikarra": "Makers' Circle",
     "nahuri": "Weavers and Smiths",
     "seora": "Registered Workshops",
@@ -433,7 +454,7 @@
     }
    },
    "threats": {
-    "text": "They shut their workshops, and craftsmen do far less.",
+    "text": "They shut their workshops, and craftsmen produce far less.",
     "effects": {
      "work_artisans": -0.4,
      "building": 0.2
@@ -466,7 +487,11 @@
     "concord": "Freeholders' Meeting",
     "new_armance": "Parish Farmers",
     "vesh": "Village Elders",
-    "tolume": "Field Councils",
+    "tolum": "Field Councils",
+    "quetzin": "Field Councils",
+    "matlapan": "Field Councils",
+    "xochitar": "Field Councils",
+    "itzamel": "Field Councils",
     "ikarra": "Longfield Council",
     "nahuri": "Valley Growers",
     "seora": "Terrace Wards",
@@ -483,7 +508,10 @@
     "dombari": "Grazing Communes",
     "rashasari": "Mountain Villages",
     "malbero": "Abbey Tenants",
-    "espera": "Estate Tenants"
+    "espera": "Estate Tenants",
+    "arrazkoa": "Shore Households",
+    "carrowmoy": "Townland Families",
+    "kahuira": "Orchard Towns"
    },
    "policies": {
     "food_subsidy": {"none": 0, "relief": 0, "cheap": 0, "all": 0.3},
@@ -554,7 +582,11 @@
     "default": "Working Brotherhoods",
     "new_armance": "Companions of the Road",
     "vesh": "Bearers' Bands",
-    "tolume": "Carriers' Bands",
+    "tolum": "Carriers' Bands",
+    "quetzin": "Carriers' Bands",
+    "matlapan": "Carriers' Bands",
+    "xochitar": "Carriers' Bands",
+    "itzamel": "Carriers' Bands",
     "ikarra": "Work Lodges",
     "nahuri": "Drovers' Bands",
     "seora": "Ladder Bands",
@@ -565,7 +597,10 @@
     "golker": "Dock Hands",
     "larembel": "Miners' Brotherhood",
     "kovambi": "Miners and Porters",
-    "espera": "Yard Gangs"
+    "espera": "Yard Gangs",
+    "arrazkoa": "Boat Crews",
+    "carrowmoy": "Silver Miners",
+    "kingsholt": "Field Gangs"
    },
    "policies": {
     "food_subsidy": {"none": 0, "relief": 0.2, "cheap": 0.6, "all": 0.7},
@@ -581,7 +616,7 @@
     }
    },
    "threats": {
-    "text": "They walk off the job.",
+    "text": "They down tools and leave the works.",
     "effects": {
      "work_labourers": -0.3,
      "crews": -0.5
@@ -598,7 +633,7 @@
      "effects": {
       "work_labourers": -0.04
      },
-     "description": "They may meet and stop work, and grow more conscious."
+     "description": "They may meet and stop work, and gain consciousness."
     }
    }
   },
@@ -612,7 +647,11 @@
     "verhaven": "College of the Learned",
     "new_armance": "Chapter of the Clergy",
     "vesh": "Keepers of the Songs",
-    "tolume": "House of Priests and Scribes",
+    "tolum": "House of Priests and Scribes",
+    "quetzin": "House of Priests and Scribes",
+    "matlapan": "House of Priests and Scribes",
+    "xochitar": "House of Priests and Scribes",
+    "itzamel": "House of Priests and Scribes",
     "sahvar": "Readers of the Tide",
     "seora": "Board of Examiners",
     "nine_harbours": "Tide Readers",
@@ -640,14 +679,14 @@
     }
    },
    "gifts": {
-    "text": "They speak well of you, and their clerks help your officials.",
+    "text": "They speak well of the government, and their clerks help your officials.",
     "effects": {
      "control": 0.05,
      "officials": -0.15
     }
    },
    "threats": {
-    "text": "They speak against you, and their clerks stop helping your officials.",
+    "text": "They speak against the government, and their clerks stop helping your officials.",
     "effects": {
      "control": -0.1,
      "officials": 0.2
@@ -686,7 +725,7 @@
      "effects": {
       "officials": -0.05
      },
-     "description": "Colleges of law, medicine and letters govern themselves. The clerisy grows more conscious."
+     "description": "Colleges of law, medicine and letters govern themselves. The clerisy gains consciousness."
     }
    }
   }
@@ -697,19 +736,19 @@
    "name": "Firebrand",
    "swing": 1.5,
    "wakes": 0.01,
-   "description": "Satisfaction swings further, and the estate grows more conscious."
+   "description": "Satisfaction swings further, and the estate gains consciousness."
   },
   "dealmaker": {
    "name": "Dealmaker",
    "opposes": 0.5,
-   "description": "Pays more for a promise, and votes half as hard against what it dislikes.",
+   "description": "Pays more for a promise, and opposes disliked proposals half as strongly.",
    "bargains": 1.4
   },
   "miser": {
    "name": "Miser",
    "saves": 0.5,
    "paid": 1.5,
-   "description": "Hoards the purse. A deal wins it over half as much again."
+   "description": "Hoards the purse. A deal wins it over 50% more effectively."
   },
   "grandee": {
    "name": "Grandee",

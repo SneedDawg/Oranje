@@ -249,9 +249,20 @@ static func _names(groups: Dictionary) -> String:
 	return ", ".join(names.slice(0, 5)) + (" and others" if names.size() > 5 else "")
 
 
+func _offices(country: Country) -> String:
+	## Who would be paid for the offices of the state under the law looked at.
+	var shares: Dictionary = state.rules.paid_work.offices[_looked_at.get("rank", country.rank_law)]
+	var words: Array[String] = []
+	for pop_class: String in shares:
+		words.append("%s %d%%" % [state.classes[pop_class].name.to_lower(), roundi(shares[pop_class] * 100.0)])
+	return "\nPay for the offices of the state, after what they buy, goes to: %s." % ", ".join(words)
+
+
 func _numbers(kind: String, country: Country) -> String:
 	## Who the law as it stands now holds down.
 	match kind:
+		"rank":
+			return _offices(country)
 		"land":
 			return _land_grants(country)
 		"border":
@@ -282,6 +293,8 @@ func _numbers(kind: String, country: Country) -> String:
 		"works":
 			var sums := WorksOwnerMechanic.summary(state, country)
 			return " Last month %s coins of profit left for other nations, and your merchants received %s from abroad. The Ledger lists all works." % [Style.number(sums.abroad), Style.number(sums.from_abroad)]
+		"drink":
+			return "\n".join(PackedStringArray([""]) + IntoxicantMechanic.law_lines(state, country, _looked_at.get("drink", country.drink_law))) + LawEffectMechanic.law_text(state, country, kind, _looked_at.get("drink", country.drink_law))
 		"mining":
 			var sum := 0.0
 			for province in country.provinces:
@@ -329,7 +342,7 @@ func _faith_law(country: Country) -> String:
 	var total := 0.0
 	for faith: String in people:
 		total += people[faith]
-	var text := " The state follows the %s. %s of the people have another faith." % [FaithMechanic.name_of(state, country.faith), Style.share(total - people.get(country.faith, 0.0), total)]
+	var text := " The state follows %s. %s of the people have another faith." % [FaithMechanic.phrase(state, country.faith), Style.share(total - people.get(country.faith, 0.0), total)]
 	if law.get("anger", 0.0) > 0.0:
 		text += " Militancy of other faiths up to %+.1f." % law.anger
 	if law.get("devout_anger", 0.0) > 0.0:
@@ -376,7 +389,7 @@ func _owners(country: Country) -> String:
 	var text := " Gentry hold %s people and the state holds %s." % [Style.number(by_gentry), Style.number(by_state)]
 	if by_state > 0.0:
 		text += "\nLast month they earned the state %s coins, and food, clothes and overseers cost %s. %d of them did public works, where they take no wages." % [
-			Style.number(country.budget.get("Work of enslaved people", 0.0)), Style.number(-country.budget.get("Keep of enslaved people", 0.0)), roundi(StateSlaveryMechanic.on_works(country))]
+			Style.number(country.books().get("Work of enslaved people", 0.0)), Style.number(-country.books().get("Keep of enslaved people", 0.0)), roundi(StateSlaveryMechanic.on_works(country))]
 	if SlaveryMechanic.may_own(state, country, "state"):
 		text += "\nPeople held by the state produce %d%% less than those held by gentry." % roundi((1.0 - state.rules.slavery.state_output) * 100.0)
 		if country.slave_trade_law == "banned":

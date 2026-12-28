@@ -122,7 +122,7 @@ static func yearly(state: GameState, province: Province, workers: float) -> floa
 # --- Computer rulers ---
 
 static func rule(state: GameState, country: Country, spare: float) -> bool:
-	## Builds one where an area cannot feed itself, or bread is dear, and labourers have no work. True once it begins.
+	## Builds one where an area cannot feed itself, or bread is expensive, and labourers have no work. True once it begins.
 	## A ruler out of money closes one that loses, a level at a time.
 	var hundred: float = state.rules.pops.normal_size
 	if country.treasury <= 0.0 or country.farm_wages_paid < 0.99:

@@ -399,7 +399,9 @@ static func _hand_over(state: GameState, country: Country, id: String) -> void:
 
 
 static func with_article(word: String) -> String:
-	return ("an " if word.left(1) in "aeiou" else "a ") + word
+	var low := word.to_lower()
+	var use_an := (low.left(1) in "aeiou" and not low.begins_with("uni") and not low.begins_with("use") and not low.begins_with("usu")) or low.begins_with("hour") or low.begins_with("honour") or low.begins_with("honest")
+	return ("an " if use_an else "a ") + word
 
 
 static func _new_leader(state: GameState, country: Country, id: String, voices: Dictionary) -> Dictionary:

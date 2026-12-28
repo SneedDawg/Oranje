@@ -8,6 +8,7 @@ static func collect_taxes(state: GameState) -> void:
 	for country: Country in state.countries.values():
 		var honest := lerpf(state.rules.government.tax_kept_honest_when_unpaid, 1.0, country.officials_paid)
 		var total := 0.0
+		var from_factors := 0.0
 		country.untaxed = 0.0
 		for province in state.provinces_of(country.id):
 			province.taxable = 0.0
@@ -23,16 +24,20 @@ static func collect_taxes(state: GameState) -> void:
 					owed *= UnrestMechanic.effort(state, pop)   ## Rebels pay nothing, and angry gentry and merchants hold some back.
 				province.taxable += pop.income * pop.size * owed
 				pop.income *= 1.0 - owed * province.control
-			total += province.taxable * province.control * honest
+			if province.factor != "":
+				from_factors += province.taxable * province.control * FactorMechanic.passes_on(state, province)
+			else:
+				total += province.taxable * province.control * honest
 			country.untaxed += province.taxable * (1.0 - province.control)
 		country.pocketed = total / honest - total
-		country.note_money("Taxes", total)
+		country.note_money("Taxes", total + from_factors)
 
 
 static func spend(state: GameState) -> void:
 	for country: Country in state.countries.values():
 		var rules: Dictionary = state.rules.government
 		_pay_officials(state, country)
+		FactorMechanic.pay_upkeep(state, country)
 		if country.settlement_province != "":
 			_pay(country, "Settlement", rules.settlement_monthly_cost)
 		_buy_tech_supplies(state, country)
@@ -77,8 +82,8 @@ static func cost_of_one(state: GameState, country: Country) -> float:
 
 
 static func officials_reach(state: GameState, province: Province) -> float:
-	## Share of the full number of officials that a province has. Fewer serve where the state has little control.
-	return reach_at(state, province.control)
+	## Share of the full number of officials that a province has. Fewer serve where the state has little control, and none under a factor.
+	return 0.0 if province.factor != "" else reach_at(state, province.control)
 
 
 static func reach_at(state: GameState, control: float) -> float:
@@ -89,9 +94,7 @@ static func cost_of_living(state: GameState, country: Country) -> float:
 	## What a farmer's needs cost now, next to their normal price. Officials are paid by it.
 	var normal := 0.0
 	for tier: String in MarketMechanic.TIERS:
-		var basket: Dictionary = state.classes.farmers.needs[tier]
-		for good: String in basket:
-			normal += basket[good] * state.goods[good].base_price
+		normal += IntoxicantMechanic.usual_cost(state, state.classes.farmers.needs[tier])
 	return MarketMechanic.needs_cost(state, state.home_market(country), "farmers") / normal
 
 

@@ -211,7 +211,7 @@ func test_weavers_choose_the_best_paid_material() -> void:
 	home.slots.cloth_works = 5
 	home.slots.salt_pan = 0
 	home.slots.fishery = 0
-	home.slots.rum_works = 0
+	home.slots.distillery = 0
 	home.slots.sugar_works = 0
 	_people_of(state, home.id, "tamrin", "labourers", 5)
 	var market := state.market_at(home)
@@ -235,6 +235,8 @@ func test_every_good_has_a_source_and_a_use() -> void:
 		for tier: Dictionary in pop_class.needs.values():
 			for good: String in tier:
 				used[good] = true
+	for good: String in state.intoxicant_rules.rules.goods:
+		used[good] = true
 	used["weapons"] = true
 	used["gunpowder"] = true
 	for good: String in ["horses", "cannon", "uniforms"]:   ## Only soldiers use them.
@@ -278,10 +280,10 @@ func test_wealthy_people_have_more_children_even_when_used_to_it() -> void:
 
 func test_each_people_has_a_favourite_comfort() -> void:
 	var state := _new_game()
-	var usual := MarketMechanic.comfort_shares(state, "farmers")
-	var liked := MarketMechanic.comfort_shares(state, "farmers", "tobacco")
+	var usual := MarketMechanic.comfort_shares(state, state.home_market(state.countries.merrow), "farmers")
+	var liked := MarketMechanic.comfort_shares(state, state.home_market(state.countries.merrow), "farmers", "tobacco")
 	_check(liked.tobacco > usual.tobacco * 1.5 and liked.clothes < usual.clothes, "the favourite does not count for more")
-	_check(MarketMechanic.comfort_shares(state, "gentry", "tobacco").has("tobacco"), "gentry do not share the taste of their people")
+	_check(MarketMechanic.comfort_shares(state, state.home_market(state.countries.merrow), "gentry", "tobacco").has("tobacco"), "gentry do not share the taste of their people")
 	var total := 0.0
 	for good: String in liked:
 		total += liked[good]
@@ -912,7 +914,9 @@ func test_a_workshop_stops_without_inputs() -> void:
 	var market := state.home_market(_player(state))
 	market.start_month()
 	market.stock.sugar_cane = 0.0
-	state.classes.farmers.erase("home_goods")   ## Farmers brew a little rum of their own.
+	market.stock.grain = 0.0
+	market.stock.wine = 0.0
+	state.classes.farmers.erase("home_goods")   ## Farmers brew at home.
 	for province: Province in state.provinces.values():
 		for pop in province.pops:
 			if pop.job == "cane_field":
@@ -921,7 +925,7 @@ func test_a_workshop_stops_without_inputs() -> void:
 	for province: Province in state.provinces.values():
 		province.slots.erase("cane_field")
 	WorkMechanic.run(state)
-	_close(market.made.rum, 0.0, "rum made without cane")
+	_close(market.made.spirits, 0.0, "spirits made without cane")
 
 
 func test_a_worker_leaves_when_the_job_is_gone() -> void:
@@ -1386,7 +1390,7 @@ func test_state_granaries_buy_cheap_and_sell_dear() -> void:
 	town.state_grain = 0.0
 	market.prices.grain = state.goods.grain.base_price * 1.2
 	FoodMechanic._keep_granaries(state, country)
-	_close(town.state_grain, 0.0, "grain bought while dear")
+	_close(town.state_grain, 0.0, "grain bought while expensive")
 	market.prices.grain = state.goods.grain.base_price
 	FoodMechanic._keep_granaries(state, country)
 	_check(town.state_grain > 0.0 and country.treasury < 1000000.0, "bought nothing while cheap")
@@ -1738,6 +1742,7 @@ func test_the_monthly_turn_can_be_spread_out() -> void:
 			sim.run_step()
 		else:
 			sim.begin_day()
+	sim.finish_month()
 	_close(parts.total_population(), whole.total_population(), "population", 0.0001)
 	_close(_player(parts).treasury, _player(whole).treasury, "treasury", 0.0001)
 
@@ -2115,7 +2120,7 @@ func test_cheap_goods_sell_more_and_make_life_better() -> void:
 	_check(MarketMechanic.comforts_for_a_coin(state, town, "labourers").goods.clothes > before.goods.clothes * 1.9, "half the price did not sell twice as much")
 	_check(MarketMechanic.living(2.0, MarketMechanic.dearness_of_comforts(state, market, "labourers")) > living, "cheap clothes did not make life better")
 	market.prices.clothes = state.goods.clothes.base_price * 2.0
-	_check(not MarketMechanic.comforts_for_a_coin(state, town, "labourers").goods.has("clothes"), "people bought dear clothes as a comfort")
+	_check(not MarketMechanic.comforts_for_a_coin(state, town, "labourers").goods.has("clothes"), "people bought expensive clothes as a comfort")
 	pop.usual_income = needed * 0.8
 	_close(MarketMechanic.money_for_comforts(state, pop, needed, needed), 0.0, "comforts of a poor pop")
 
@@ -2627,7 +2632,7 @@ func test_a_state_can_take_the_faith_of_its_majority() -> void:
 
 func test_a_national_revolt_takes_its_province_away() -> void:
 	var state := _whole_world()
-	for pair: Array in [["new_armance", "vesh"], ["tolume", ""]]:
+	for pair: Array in [["new_armance", "vesh"], ["tolum", ""]]:
 		var country: Country = state.countries[pair[0]]
 		var home: Province = null
 		for province in country.provinces:
@@ -3388,7 +3393,7 @@ func test_a_mint_takes_its_fifth_and_falls_with_the_capital() -> void:
 	Commands.coin_silver(state, "merrow", false)
 	WorkMechanic.run(state)
 	MintMechanic.run(state)
-	_check(country.budget.get("Silver sold", 0.0) > 0.0 and country.minted.dear == 0.0, "raw silver brought nothing, or made money dear")
+	_check(country.budget.get("Silver sold", 0.0) > 0.0 and country.minted.dear == 0.0, "raw silver brought nothing, or caused inflation")
 	var mine: Province = country.provinces.filter(func(place: Province) -> bool: return place.workers_in("silver_mine") > 0.0)[0]
 	_close(MineMechanic.workers_keep(state, mine, "silver_mine"), 0.7, "pay after the owners and the fifth")
 	state.give_province(seat, "concord")
@@ -3782,14 +3787,16 @@ func test_quarantine_and_closing_hold_sickness_in() -> void:
 
 # --- Seas and war ---
 
-func test_docks_raise_presence_and_rivals_cut_it() -> void:
+func test_docks_raise_presence_and_only_enemies_cut_it() -> void:
 	var state := _whole_world()
 	var tile := Seas.port(state, "port_merrow")
 	var strengths := PresenceMechanic.strengths_of_all(state)
 	var before: float = PresenceMechanic.targets_of(state, "merrow", strengths)[tile]
 	state.provinces.zoutmonde.harbour = 3
-	_check(PresenceMechanic.targets_of(state, "merrow", PresenceMechanic.strengths_of_all(state))[tile] < before, "a rival's harbour did not cut presence")
-	state.provinces.zoutmonde.harbour = 1
+	_close(PresenceMechanic.targets_of(state, "merrow", PresenceMechanic.strengths_of_all(state))[tile], before, "presence in peace")
+	_war(state)
+	_check(PresenceMechanic.targets_of(state, "merrow", PresenceMechanic.strengths_of_all(state))[tile] < before, "an enemy's harbour did not cut presence")
+	before = PresenceMechanic.targets_of(state, "merrow", PresenceMechanic.strengths_of_all(state))[tile]
 	state.provinces.port_merrow.harbour = 3
 	_check(PresenceMechanic.targets_of(state, "merrow", PresenceMechanic.strengths_of_all(state))[tile] > before, "a naval yard did not raise presence")
 
@@ -3887,21 +3894,21 @@ func test_demands_cannot_pass_the_war_score() -> void:
 func test_allies_defend_and_abandoning_them_costs_trust() -> void:
 	var state := _whole_world()
 	DiplomacyMechanic.sign_pact(state, "alliance", "verhaven", "concord")
-	DiplomacyMechanic.sign_pact(state, "alliance", "verhaven", "tolume")
+	DiplomacyMechanic.sign_pact(state, "alliance", "verhaven", "tolum")
 	state.countries.concord.treasury = 0.0
-	DiplomacyMechanic.remember(state, "tolume", "verhaven", "Test", 100.0)
+	DiplomacyMechanic.remember(state, "tolum", "verhaven", "Test", 100.0)
 	DiplomacyMechanic.remember(state, "concord", "verhaven", "Test", -100.0)
-	_check(WarRulerMechanic.power(state, "tolume") <= DiplomacyMechanic.help_expected(state, "verhaven", "merrow"), "no help is expected")
+	_check(WarRulerMechanic.power(state, "tolum") <= DiplomacyMechanic.help_expected(state, "verhaven", "merrow"), "no help is expected")
 	var war := _war(state)
-	_check("tolume" in war.defenders, "a willing ally stayed out")
-	_check(WarMechanic.at_war(state, "merrow", "tolume") and not WarMechanic.at_war(state, "verhaven", "tolume"), "the sides are wrong")
-	_check(MarchingMechanic.may_enter(state, "tolume", "zoutmonde"), "an ally's land is closed")
+	_check("tolum" in war.defenders, "a willing ally stayed out")
+	_check(WarMechanic.at_war(state, "merrow", "tolum") and not WarMechanic.at_war(state, "verhaven", "tolum"), "the sides are wrong")
+	_check(MarchingMechanic.may_enter(state, "tolum", "zoutmonde"), "an ally's land is closed")
 	if not "concord" in war.defenders:
 		_check(state.trust.concord < 50.0 and DiplomacyMechanic.allies(state, "concord").is_empty(), "breaking a promise cost nothing")
-	WarMechanic.note_losses(state, "merrow", ["verhaven", "tolume"], 10.0)
-	_close(war.tally.verhaven + war.tally.tolume, 10.0, "points shared by allies")
-	_check(Commands.leave_war(state, "tolume", war.id) == "", "an ally could not leave")
-	_check(WarMechanic.truce_months(state, "tolume", "merrow") > 0 and not WarMechanic.at_war(state, "merrow", "tolume"), "leaving brought no truce")
+	WarMechanic.note_losses(state, "merrow", ["verhaven", "tolum"], 10.0)
+	_close(war.tally.verhaven + war.tally.tolum, 10.0, "points shared by allies")
+	_check(Commands.leave_war(state, "tolum", war.id) == "", "an ally could not leave")
+	_check(WarMechanic.truce_months(state, "tolum", "merrow") > 0 and not WarMechanic.at_war(state, "merrow", "tolum"), "leaving brought no truce")
 
 
 func test_the_player_answers_a_call_to_war() -> void:
@@ -4719,8 +4726,8 @@ func test_old_customs_hold_a_country_back_until_they_end() -> void:
 
 func test_separate_cities_shorten_the_reach_of_the_state() -> void:
 	var state := _whole_world()
-	_close(ControlMechanic.loss(state, state.countries.tolume, 20.0), 0.5, "separate cities")
-	_close(ControlMechanic.loss(state, state.countries.merrow, 20.0), 0.25, "one state")
+	_close(ControlMechanic.loss(state, state.countries.sembol, 20.0), 0.6, "separate cities")
+	_close(ControlMechanic.loss(state, state.countries.merrow, 20.0), 0.3, "one state")
 
 
 func test_burning_can_be_kept_out_of_the_timber() -> void:
@@ -5490,7 +5497,7 @@ func test_mine_places_get_dearer_and_wait_for_shafts() -> void:
 	_check(Commands.build(state, nation.id, mine.id, "silver_mine") != "", "digging past the surface without shaft mining")
 	nation.techs["shaft_mining"] = true
 	_check(Commands.build(state, nation.id, mine.id, "silver_mine", 2) == "", "a bigger mine")
-	_check(MineMechanic.price(state, nation, mine, "silver_mine") > before, "places did not get dearer")
+	_check(MineMechanic.price(state, nation, mine, "silver_mine") > before, "places did not get more expensive")
 	_check(Commands.sink_shafts(state, nation.id, mine.id, "silver_mine") == "", "deep shafts")
 	for i in 1900:
 		BuildingMechanic.run_day(state)
@@ -5521,6 +5528,40 @@ func test_vesh_makes_bronze_and_others_stone() -> void:
 	var state := _whole_world()
 	var open := func(id: String, job: String) -> bool: return WorkMechanic.is_open(state, state.countries[id], state.jobs[job])
 	_check(open.call("vesh", "bronze_toolmaker") and not open.call("vesh", "toolmaker"), "tools in Vesh")
-	_check(open.call("tolume", "stone_toolmaker") and not open.call("tolume", "bronze_toolmaker"), "tools in Tolume")
+	_check(open.call("tolum", "stone_toolmaker") and not open.call("tolum", "bronze_toolmaker"), "tools in Tolume")
 	_check(open.call("seora", "toolmaker") and not open.call("seora", "stone_toolmaker"), "tools in Seora")
 	_check(EquipmentMechanic.first_pattern(state, state.countries.vesh, "company") == "bronze_arms", "arms of Vesh")
+
+
+# --- Beer, wine and spirits ---
+
+func test_people_drink_by_habit_and_price() -> void:
+	var state := _new_game()
+	var market := state.home_market(_player(state))
+	DevTools.usual_prices(state, market)
+	var usual := IntoxicantMechanic.habits(state, "tamrin", "farmers")
+	var normal := IntoxicantMechanic.mix(state, market, usual, false)
+	_check(normal.beer > normal.wine, "Tamrin farmers drink wine")
+	_check(IntoxicantMechanic.habits(state, "tamrin", "gentry").wine > 0.4, "gentry do not drink wine")
+	market.prices.beer *= 2.0
+	_check(IntoxicantMechanic.mix(state, market, usual, false).tobacco > normal.tobacco, "dear beer does not make people smoke")
+	market.prices.beer /= 2.0
+	_check(IntoxicantMechanic.mix(state, market, usual, true).tobacco > 2.0 * normal.tobacco, "temperance does not make people smoke")
+
+
+func test_the_drink_law() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var home: Province = state.provinces[country.capital]
+	var wine := {"wine": 1.0}
+	_close(MarketMechanic.shop_cost(state, home, wine), MarketMechanic.cost_at(state, home, wine), "drink is taxed without a law")
+	Commands.set_drink_law(state, country.id, "licensed")
+	_close(MarketMechanic.shop_cost(state, home, wine), MarketMechanic.cost_at(state, home, wine) * (1.0 + 0.15 * home.control), "duty")
+	MarketMechanic.shop(state)
+	_check(country.budget.get("Duty on drink", 0.0) > 0.0, "the duty never reached the treasury")
+	Commands.set_drink_law(state, country.id, "temperance")
+	_check(not WorkMechanic.is_open(state, country, state.jobs.brewery), "breweries run under temperance")
+	Commands.set_drink_law(state, country.id, "free")
+	IntoxicantMechanic.stop_stills(state, country)
+	_check(not WorkMechanic.is_open(state, country, state.jobs.grain_distillery), "the stills still run on grain")
+	_check(WorkMechanic.is_open(state, country, state.jobs.distillery) and WorkMechanic.is_open(state, country, state.jobs.brewery), "too much was stopped")

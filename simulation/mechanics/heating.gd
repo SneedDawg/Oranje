@@ -131,7 +131,7 @@ static func bog_left(state: GameState, province: Province) -> float:
 
 
 static func coal_places(state: GameState, province: Province) -> int:
-	## How many hundreds of people its coal field has room for before places get dear.
+	## How many hundreds of people its coal field has room for before places get expensive.
 	return int(MineMechanic.size(state, province, "coal_mine")) if province.slots.has("coal_mine") else 0
 
 

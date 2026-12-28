@@ -3,7 +3,8 @@ extends Control
 ## It never changes the game state itself: orders go through Commands, time through Simulation.
 
 const DAYS_PER_SECOND := [2.0, 6.0, 15.0, 40.0, 120.0]
-const WORK_PER_FRAME := 8000   ## Microseconds of simulation in one frame, so that the map stays smooth.
+const WORK_PER_FRAME := [8000, 8000, 10000, 14000, 24000]   ## Microseconds of simulation in one frame, by speed. Little of it keeps the map smooth, much of it keeps the days running.
+const AHEAD_PER_FRAME := 50000   ## The same while the dev tools run the world ahead.
 const AUTOSAVE_MINUTES := 5.0  ## Of play. The save happens at the next turn of the month.
 const QUICK_SAVE := "Quick save"
 
@@ -35,7 +36,7 @@ var _date := Style.label("", Style.LIGHT)
 var _treasury := Style.label("", Style.LIGHT)
 var _population := Style.label("", Style.LIGHT)
 var _pause: Button
-var _mode_buttons := {}   ## Map mode -> its button.
+var _modes := MapModes.new()
 var _speed_buttons: Array[Button] = []
 var _message := Style.label("", Style.LIGHT)
 var _events := RichTextLabel.new()
@@ -44,13 +45,18 @@ var _notices := Notices.new()
 var _news_settings := NewsSettings.new()
 var _paused_by_notice := false
 var _saves := SavePanel.new()
+var _start: StartScreen      ## Only while no game is open.
+var _help := HelpCard.new()
 var _music_panel := MusicPanel.new()
+var _dev := DevPanel.new()
+var _to_refresh: Array[Callable] = []   ## Parts of the window still to be redrawn after a month, one in each frame.
+var _ahead := 0               ## Months still to run at full speed. See DevPanel.
 var _order_done := false      ## The last order succeeded, although it answered with words.
 var _was_paused := true       ## Before the list of saves was opened.
 var _saved_at := 0            ## Milliseconds, when the game was last saved or loaded.
 var _saved_date := ""
 var _guided := ""             ## The nation this window was opened for. See NationMechanic.guide.
-var _greeting := "Paused. Press Space to begin. Drag with the right button to move the map."
+var _greeting := "Paused. Press Space to begin."
 
 
 func _ready() -> void:
@@ -60,18 +66,48 @@ func _ready() -> void:
 	texture_filter = TEXTURE_FILTER_NEAREST   ## Letters and frames are drawn pixel for pixel. See Style.
 	RenderingServer.set_default_clear_color(Style.BACKGROUND)
 	if state == null:   ## A loaded game arrives with its state. See _load_game.
-		var loader := DataLoader.new()
-		state = loader.new_game()
+		_show_start()
+	else:
+		_open_game()
+
+
+func _show_start() -> void:
+	Music.player(get_tree())
+	Sounds.player(get_tree())
+	_start = StartScreen.new()
+	add_child(_start)
+	_start.new_wanted.connect(_new_game)
+	_start.load_wanted.connect(func(name: String) -> void:
+		var problems: Array[String] = []
+		state = SaveGame.read(name, problems)
 		if state == null:
-			_show_problems(loader.problems)
+			Sounds.play("refused")
+			_start.tell(" ".join(problems))
 			return
-		PopulationMechanic.tidy_pops(state)
+		_greeting = "Loaded \"%s\". Paused." % name
+		_start.queue_free()
+		_open_game())
+
+
+func _new_game() -> void:
+	var loader := DataLoader.new()
+	state = loader.new_game()
+	_start.queue_free()
+	if state == null:
+		_show_problems(loader.problems)
+		return
+	PopulationMechanic.tidy_pops(state)
+	_open_game()
+	_help.show_first_time()
+
+
+func _open_game() -> void:
 	get_tree().auto_accept_quit = false   ## So that closing the window can save first.
 	_saved_at = Time.get_ticks_msec()
 	_saved_date = state.calendar.text()
 	_guided = state.player
 	simulation = Simulation.new(state)
-	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _pop_window, _ledger, _battle_window, _war_window, _troops]:
+	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _pop_window, _ledger, _battle_window, _war_window, _troops, _dev]:
 		panel.state = state
 	_map.setup()
 	_news_settings.setup()
@@ -93,38 +129,69 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		if state != null and state.calendar.text() != _saved_date:
-			_finish_month()
-			SaveGame.autosave(state)
-		get_tree().quit()
+		_quit()
+
+
+func _quit() -> void:
+	_save_before_leaving()
+	SaveGame.finish_writing()
+	get_tree().quit()
+
+
+func _save_before_leaving() -> void:
+	if state != null and state.calendar.text() != _saved_date:
+		_finish_month()
+		SaveGame.autosave(state)
+
+
+func _leave() -> void:
+	## Back to the start screen, in a fresh window.
+	_save_before_leaving()
+	var next: Control = load("res://ui/main.tscn").instantiate()
+	var tree := get_tree()
+	tree.root.add_child(next)
+	tree.current_scene = next
+	queue_free()
 
 
 func _process(delta: float) -> void:
 	_map.show_time(state != null and not paused, clampf(_day_progress, 0.0, 1.0))
-	if state == null or (paused and not simulation.is_busy()):
+	if _ahead > 0:
+		_go_ahead()
+		return
+	if state == null or paused and not simulation.is_busy() and _to_refresh.is_empty():
 		return
 	if not paused:
 		_day_progress = min(_day_progress + delta * DAYS_PER_SECOND[speed], 5.0)
-	# The monthly turn is a lot of work. It is done one rule at a time, over as many frames as it needs.
+	# The monthly rules are a lot of work. Simulation gives each day a share of them, and a day may take several frames.
 	var started := Time.get_ticks_usec()
 	var days := 0
-	var new_month := false
-	while Time.get_ticks_usec() - started < WORK_PER_FRAME:
+	var counting := not simulation.is_month_done()
+	while Time.get_ticks_usec() - started < WORK_PER_FRAME[speed]:
 		if simulation.is_busy():
 			simulation.run_step()
-			new_month = new_month or not simulation.is_busy()
+			if simulation.is_month_done():
+				break   ## Everything is shown anew before the world goes on.
 		elif not paused and _day_progress >= 1.0:
 			_day_progress -= 1.0
 			days += 1
 			simulation.begin_day()
 		else:
 			break
-	if new_month:
-		if Time.get_ticks_msec() - _saved_at > AUTOSAVE_MINUTES * 60000.0:
-			_note_saved(SaveGame.autosave(state), "Autosaved.")
+	if state.player != _guided:   ## The player goes on with another nation.
 		_refresh_all()
-	elif days > 0:
+		return
+	if counting and simulation.is_month_done():
+		if Time.get_ticks_msec() - _saved_at > AUTOSAVE_MINUTES * 60000.0:
+			_note_saved(SaveGame.autosave(state, true), "Autosaved.")
+		_to_refresh = [_refresh_top, _map.refresh, _refresh_panels, _refresh_windows]
+	if days > 0:
 		_refresh_day()
+	if not state.notices.is_empty():   ## News is told on its day.
+		_show_news()
+		_show_notices()
+	elif not _to_refresh.is_empty():
+		(_to_refresh.pop_front() as Callable).call()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -134,10 +201,19 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_save_game(QUICK_SAVE)
 	elif event.keycode == KEY_F9:
 		_load_game(QUICK_SAVE)
+	elif event.keycode == KEY_F12 and not OS.has_feature("demo"):   ## Players of the demo get no test tools.
+		if _dev.visible:
+			_dev.hide()
+		else:
+			_dev.open()
+	elif event.keycode == KEY_F1:
+		_help.visible = not _help.visible
 	elif event.keycode == KEY_ESCAPE and _saves.visible:
 		_saves.close()
 	elif _saves.visible:
 		return
+	elif event.keycode == KEY_ESCAPE and _help.visible:
+		_help.hide()
 	elif event.keycode == KEY_ESCAPE and _music_panel.visible:
 		_music_panel.hide()
 	elif event.keycode == KEY_ESCAPE:
@@ -146,6 +222,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_battle_window.hide()
 		_war_window.hide()
 		_troops.hide()
+		_modes.close()
 		_mark_battles({})
 	elif event.keycode == KEY_L:
 		_toggle_ledger()
@@ -174,6 +251,7 @@ func _build_layout() -> void:
 	var over_everything := CenterContainer.new()
 	over_everything.set_anchors_preset(PRESET_FULL_RECT)
 	over_everything.mouse_filter = MOUSE_FILTER_IGNORE
+	over_everything.add_child(_help)
 	over_everything.add_child(_saves)
 	var over_map := CenterContainer.new()
 	over_map.set_anchors_preset(PRESET_FULL_RECT)
@@ -193,7 +271,7 @@ func _build_layout() -> void:
 	add_child(_music_panel)
 	_music_panel.setup(Music.player(get_tree()))
 	_music_panel.setup_sounds(Sounds.player(get_tree()))
-	for window: Control in [_ledger, _pop_window, _war_window, _troops, _saves, _music_panel, _news_settings]:
+	for window: Control in [_ledger, _pop_window, _war_window, _troops, _saves, _music_panel, _news_settings, _dev, _help, _modes.sheet]:
 		Sounds.watch(window)
 	Sounds.watch(_notices, "news")
 	Sounds.watch(_battle_window, "battle")
@@ -215,7 +293,10 @@ func _build_layout() -> void:
 	frame.add_theme_stylebox_override("panel", SkinBox.make("picture", Vector2(9, 9), Vector2.ZERO))
 	_map.add_child(frame)
 	_map.add_child(_battle_window)
+	_map.add_child(_dev)
+	_dev.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE, PRESET_MODE_MINSIZE, 8)   ## As high as the map, whatever the window.
 	_map.add_child(_make_cards())
+	_map.add_child(_modes.sheet)
 	left.add_child(_make_bottom_bar())
 
 	var right := VBoxContainer.new()
@@ -276,6 +357,9 @@ func _make_top_bar() -> Control:
 	var ledger := Style.button("Ledger", _toggle_ledger)
 	ledger.tooltip_text = "Graphs and figures of your people (key L)"
 	row.add_child(ledger)
+	var help := Style.button("Help", func() -> void: _help.visible = not _help.visible)
+	help.tooltip_text = "How to play (key F1)"
+	row.add_child(help)
 	var music := Style.button("", func() -> void: _music_panel.visible = not _music_panel.visible)
 	music.icon = Style.sized("icons/music_light", Vector2i(22, 22))
 	music.tooltip_text = "Music and sounds"
@@ -291,19 +375,9 @@ func _make_bottom_bar() -> Control:
 	bar.add_theme_stylebox_override("panel", Style.bar("bar_bottom"))
 	var column := VBoxContainer.new()
 	bar.add_child(column)
-	var row := HFlowContainer.new()
-	column.add_child(row)
-	row.add_child(Style.label("Map", Style.LIGHT_QUIET))
-	var group := ButtonGroup.new()
-	for mode: String in MapView.MODES:
-		var button := Style.small(Style.button(mode, func() -> void:
-			_map.mode = mode
-			_map.refresh()))
-		button.toggle_mode = true
-		button.button_group = group
-		button.button_pressed = mode == _map.mode
-		_mode_buttons[mode] = button
-		row.add_child(button)
+	_modes.setup(_map.mode)
+	_modes.chosen.connect(_show_mode)
+	column.add_child(_modes)
 	var news_row := HBoxContainer.new()
 	column.add_child(news_row)
 	news_row.add_child(_message)
@@ -423,10 +497,8 @@ func _connect_panels() -> void:
 		_province_panel.show_page("Trade")
 		_open(_province_panel))
 	_market_panel.place_chosen.connect(func(id: String) -> void:
-		_mode_buttons["Markets"].button_pressed = true
-		_map.mode = "Markets"
 		_map.look_at_province(id)
-		_map.refresh())
+		_show_mode("Markets"))
 	_province_panel.ledger_opened.connect(func(id: String) -> void: _open_ledger(state.provinces[id].owner, id))
 	_state_panel.ledger_opened.connect(func() -> void: _open_ledger(state.player))
 	_pop_window.culture_chosen.connect(_show_people)
@@ -451,17 +523,19 @@ func _connect_panels() -> void:
 		_select_province(id)
 		_map.look_at_province(id)
 		_open(_province_panel))
+	_dev.order.connect(_use_dev_tool)
+	_dev.run_wanted.connect(_run_ahead)
 	_saves.save_wanted.connect(_save_game)
 	_saves.load_wanted.connect(_load_game)
+	_saves.leave_wanted.connect(_leave)
+	_saves.quit_wanted.connect(_quit)
 	_saves.closed.connect(func() -> void: _set_paused(_was_paused))
 	_news_settings.changed.connect(_show_news)
 	_notices.finished.connect(_on_notices_finished)
 	_notices.province_chosen.connect(_show_place)
 	_learning.map_wanted.connect(func(institution: String) -> void:
 		_map.institution = institution
-		_mode_buttons["Institutions"].button_pressed = true
-		_map.mode = "Institutions"
-		_map.refresh())
+		_show_mode("Institutions"))
 	_state_panel.estates_opened.connect(func() -> void: _open(_estates))
 	_notices.laws_chosen.connect(func(assembly: bool) -> void:
 		_laws_panel.open_page("Assembly" if assembly else "Laws")
@@ -480,6 +554,12 @@ func _connect_panels() -> void:
 		_notices.add([EventMechanic.card(state, state.countries[state.player])] as Array[Dictionary]))
 	for panel in [_province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _nations]:
 		panel.order.connect(_give_order)
+
+
+func _show_mode(mode: String) -> void:
+	_map.mode = mode
+	_modes.show_mode(mode)
+	_map.refresh()
 
 
 func _picking_land() -> bool:
@@ -612,6 +692,7 @@ func _select_province(id: String) -> void:
 	_map.selected_tile = ""
 	_map.selected_province = id
 	_province_panel.show_province(id)
+	_dev.choose_place(id)
 	if state.provinces[id].owner != "":
 		_nations.selected = state.provinces[id].owner
 	_map.refresh()
@@ -656,6 +737,54 @@ func _set_speed(value: int) -> void:
 	speed = value
 	for i in _speed_buttons.size():
 		_speed_buttons[i].set_pressed_no_signal(i == speed)
+
+
+# --- Dev tools ---
+
+func _use_dev_tool(action: Callable) -> void:
+	_finish_month()   ## No rule should see the world change halfway through its month.
+	state.dev_tools_used = true
+	_give_order(func() -> String:
+		var answer: String = action.call()
+		_order_done = true
+		return answer)
+	_dev.tell(_message.text)
+	_dev.refresh()
+
+
+func _run_ahead(months: int) -> void:
+	if months > 0:
+		_set_paused(true)
+		_ahead = months
+	elif _ahead > 0:
+		_finish_month()
+		_stop_ahead()
+
+
+func _go_ahead() -> void:
+	var started := Time.get_ticks_usec()
+	while _ahead > 0 and Time.get_ticks_usec() - started < AHEAD_PER_FRAME:
+		if simulation.is_busy():
+			simulation.run_step()
+		else:
+			simulation.begin_day()
+			if state.calendar.day == 1:
+				_ahead -= 1
+				if _ahead == 0:
+					simulation.finish_month()
+	_date.text = state.calendar.text()
+	_dev.tell("%s. %d months to go." % [state.calendar.text(), _ahead])
+	if _ahead == 0:
+		_stop_ahead()
+
+
+func _stop_ahead() -> void:
+	_ahead = 0
+	state.notices.clear()   ## Years of cards. The news list still has them.
+	_refresh_all()
+	_message.text = "Ran ahead to %s. Paused." % state.calendar.text()
+	_dev.tell(_message.text)
+	_dev.refresh()
 
 
 # --- Saving and loading ---
@@ -715,15 +844,16 @@ func _open_window(world: GameState, greeting: String, at := "") -> void:
 	var tree := get_tree()
 	tree.root.add_child(next)
 	next._tabs.current_tab = _tabs.current_tab
+	if _dev.visible:
+		next._dev.open(_dev.page)
 	tree.current_scene = next
 	queue_free()
 
 
 func _finish_month() -> void:
 	## A month can only be saved whole.
-	if simulation.is_busy():
-		while simulation.is_busy():
-			simulation.run_step()
+	if not simulation.is_month_done():
+		simulation.finish_month()
 		_refresh_all()
 
 
@@ -807,18 +937,23 @@ func _refresh_day() -> void:
 func _refresh_all() -> void:
 	if state.player != _guided:   ## Another nation has other panels, so everything is built afresh.
 		_guided = state.player
-		while simulation.is_busy():
-			simulation.run_step()
+		simulation.finish_month()
 		_open_window(state, "You now guide %s. Paused." % state.countries[state.player].name, state.countries[state.player].capital)
 		return
+	_to_refresh.clear()
 	_refresh_day()
-	_treasury.text = "%s coins" % Style.number(state.countries[state.player].treasury)
-	_population.text = "%s people" % Style.number(state.population_of(state.player))
+	_refresh_top()
 	_map.refresh()
 	_refresh_panels()
 	_refresh_windows()
 	_show_news()
 	_show_notices()
+
+
+func _refresh_top() -> void:
+	_treasury.text = "%s coins" % Style.number(state.countries[state.player].treasury)
+	_population.text = "%s people" % Style.number(state.population_of(state.player))
+	_show_news()
 
 
 func _refresh_panels() -> void:

@@ -32,21 +32,30 @@ static func run(state: GameState) -> void:
 	## A yearly count of who lives where.
 	if state.calendar.month != 1:
 		return
+	var homes := {}   ## Culture -> the provinces where it lives, for everyone at once.
+	var people := {}
+	for province: Province in state.provinces.values():
+		var here := province.people_by("culture")
+		for culture: String in here:
+			homes.get_or_add(culture, []).append(province.id)
+			people[culture] = people.get(culture, 0.0) + here[culture]
+	for unit: ArmyUnit in state.units.values():
+		people[unit.pop.culture] = people.get(unit.pop.culture, 0.0) + unit.pop.size
 	for culture: String in state.cultures:
 		if not AssimilationMechanic.is_mixed(state, culture):
-			_note_homes(state, culture)
+			_note_homes(state, culture, homes.get(culture, []), people.get(culture, 0.0))
 	for province: Province in state.provinces.values():
 		_note_leader(state, province)
 
 
-static func _note_homes(state: GameState, culture: String) -> void:
+static func _note_homes(state: GameState, culture: String, homes: Array, people: float) -> void:
 	var entry: Dictionary = state.cultures[culture]
 	var known: Array = entry.get_or_add("homes", [])
-	for home in homes_of(state, culture):
+	for home: String in homes:
 		if not home in known:
 			known.append(home)
 			note(state, culture, "%s families settled in %s." % [entry.name, state.provinces[home].name])
-	var gone := people_of(state, culture) <= 0.0
+	var gone := people <= 0.0
 	if gone and not entry.get("gone", false):
 		note(state, culture, "The last %s communities disappeared." % entry.name)
 	entry.gone = gone

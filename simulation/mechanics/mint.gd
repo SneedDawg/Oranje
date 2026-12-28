@@ -8,7 +8,7 @@ extends RefCounted
 
 const METALS: Array[String] = ["silver", "gold"]
 const GOLD_MINE := "gold_mine"
-const DEAR := "Dear money"   ## Its line in the budget.
+const DEAR := "Inflation"   ## Its line in the budget.
 
 
 # --- The mint and the state's fifth ---
@@ -44,7 +44,7 @@ static func dig(state: GameState, market: Market, province: Province, job: Strin
 
 
 static func run(state: GameState) -> void:
-	## After all wages: what the state's share brings in, and how dear the coins make its own costs.
+	## After all wages: what the state's share brings in, and how much the coins raise its own costs.
 	for country: Country in state.countries.values():
 		var dug := {"silver": country.digging.get("silver", 0.0), "gold": country.digging.get("gold", 0.0)}
 		var income := 0.0
@@ -85,7 +85,7 @@ static func dearness(state: GameState, country: Country) -> float:
 
 
 static func costs(country: Country) -> float:
-	## What the state's costs are apart from dear money.
+	## What the state's costs are apart from inflation.
 	return RulerMechanic.monthly_costs(country) + minf(0.0, country.budget.get(DEAR, 0.0))
 
 

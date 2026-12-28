@@ -213,7 +213,7 @@ static func haste_text(state: GameState, party: Dictionary) -> String:
 	if needed >= calm:
 		return ""
 	var country: Country = state.countries[party.lead.country]
-	return "Time they must hold on: -%d%%. %d->%d months. They hold %d%% of the people, %d%% of the land's people suffer occupation or looting, and %d%% of the soldiers fell lately." % [
+	return "Time they must hold on: -%d%%. %d → %d months. They hold %d%% of the people, %d%% of the land's people suffer occupation or looting, and %d%% of the soldiers fell lately." % [
 		roundi(100.0 * (calm - needed) / calm), calm, needed, roundi(share_held(country, party) * 100.0), roundi(ruined(country, party) * 100.0), roundi(fallen_share(state, country) * 100.0)]
 
 

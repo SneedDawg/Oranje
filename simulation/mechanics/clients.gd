@@ -290,7 +290,7 @@ static func preview(state: GameState, country: String, plan: Dictionary) -> Dict
 		if ours:
 			our_people += province.population()
 			governed += province.population() * GovernmentMechanic.officials_reach(state, province)
-			result.income[0] += province.taxable * province.control - FortMechanic.level(state, province).get("upkeep", 0.0)
+			result.income[0] += province.taxable * province.control * FactorMechanic.passes_on(state, province) - FortMechanic.level(state, province).get("upkeep", 0.0)
 		taxes += province.taxable * control
 		if type.has("trade_tribute") and state.markets.has(province.market):
 			trade += province.people_in("merchants") * TradeMechanic.each_earns(state.market_at(province), province.owner)
@@ -404,6 +404,27 @@ static func found(state: GameState, country: String, plan: Dictionary, overlord 
 	return client.id
 
 
+static func found_before_the_game(state: GameState, entry: Dictionary) -> void:
+	## A client that stands when the game begins, from "clients" in data/countries.json: {by, type, provinces, years, name}.
+	## It costs nothing and is no news. years: how long ago it was made.
+	var owner: Country = state.countries[entry.by]
+	var money := owner.treasury
+	var budget := owner.budget.duplicate(true)
+	var told := {}
+	for id: String in state.countries:
+		told[id] = state.countries[id].events.size()
+	var notices := state.notices.size()
+	var id := found(state, entry.by, {"provinces": entry.provinces, "type": entry.type, "origin": "unit", "name": entry.get("name", "")})
+	owner.treasury = money - state.countries[id].treasury
+	owner.budget = budget
+	for one: String in state.countries:
+		state.countries[one].events.resize(told.get(one, 0))
+	state.notices.resize(notices)
+	var since: int = PoliticsMechanic.months(state) - int(entry.get("years", 0)) * 12
+	state.countries[id].founding.month = since
+	SubjectMechanic.bond(state, id).since = since
+
+
 static func settle_in(state: GameState, country: Country) -> void:
 	## What a nation made during play still needs once it has its land.
 	state.presence[country.id] = {}
@@ -423,7 +444,7 @@ static func _recognise(state: GameState, client: Country, province: Province) ->
 	LandMechanic.join_nation(state, province)
 	for id: String in state.claims.keys():
 		if state.claims[id].province == province.id:
-			state.log_event(id, "Our claim to %s has failed. It belongs to %s now." % [province.name, client.name], "claim", province.id)
+			state.log_event(id, "Your claim to %s has failed. It belongs to %s now." % [province.name, client.name], "claim", province.id)
 			ClaimMechanic.stop(state, state.countries[id])
 
 
@@ -577,6 +598,7 @@ static func set_type(state: GameState, pact: Dictionary, type: String) -> void:
 	var client: Country = state.countries[pact.b]
 	var before := client.name
 	pact.kind = type
+	DiplomacyMechanic.pacts_changed(state)
 	pact.sum = client.budget.get("Taxes", 0.0) * state.client_rules.types[type].get("fixed_tribute", 0.0)
 	pact.type_since = PoliticsMechanic.months(state)
 	client.founding.type = type

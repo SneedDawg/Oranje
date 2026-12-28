@@ -28,7 +28,7 @@ static func name_of(state: GameState, province: Province, job: String) -> String
 # --- How big, and at what price ---
 
 static func size(state: GameState, province: Province, job: String) -> float:
-	## Places, in hundreds, that a deposit takes before it gets dear.
+	## Places, in hundreds, that a deposit takes before it gets expensive.
 	var kind := deposit(state, province, job)
 	return kind.deep if province.deep_shafts.has(job) else kind.size
 
@@ -140,7 +140,7 @@ static func sink(state: GameState, country: Country, province: Province, job: St
 static func finish(state: GameState, province: Province, project: Dictionary) -> void:
 	province.deep_shafts[project.job] = true
 	WorksOwnerMechanic.note_payment(state, province, project.job, project.payer, project.coins)
-	state.log_event(province.owner, "Deep shafts are open in %s. The %s has room for %s people before places get dear." % [
+	state.log_event(province.owner, "Deep shafts are open in %s. The %s has room for %s people before places get expensive." % [
 		province.name, name_of(state, province, project.job).to_lower(), int(size(state, province, project.job) * state.rules.pops.normal_size)], "project", province.id)
 
 

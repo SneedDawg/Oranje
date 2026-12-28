@@ -5,11 +5,12 @@ extends RefCounted
 ## A project is a plain Dictionary: {type, province, to, job, people, cost, since}. Numbers are in data/estates.json.
 
 
-static func run(state: GameState) -> void:
+static func run_country(state: GameState, country_id: String) -> void:
 	## Runs after EstateMechanic, which keeps the purses.
-	for country: Country in state.countries.values():
-		for id: String in country.estates:
-			_think(state, country, id)
+	var country: Country = state.countries[country_id]
+	for id: String in country.estates:
+		_pay_instalment(country, country.estates[id])
+		_think(state, country, id)
 
 
 static func _think(state: GameState, country: Country, id: String) -> void:
@@ -19,16 +20,30 @@ static func _think(state: GameState, country: Country, id: String) -> void:
 	if estate.project.is_empty():
 		if estate.next_project == 0:
 			estate.next_project = now + state.rng.randi_range(rules.first_project_months[0], rules.first_project_months[1])
-		if now >= estate.next_project:
+		if now >= estate.next_project and estate.get("owed", 0.0) <= 0.0:
 			_choose(state, country, id)
 		return
 	var project: Dictionary = estate.project
 	project.cost = cost_of(state, country, project)
 	if not _is_possible(state, country, id, project) or now - project.since >= rules.gives_up_after_months:
 		_rest(state, estate)
-	elif estate.purse >= project.cost:
+	elif estate.purse >= project.cost * paid_at_once(state, project):
 		_begin(state, country, id)
 		_rest(state, estate)
+
+
+static func paid_at_once(state: GameState, project: Dictionary) -> float:
+	## Part of the price an estate must have to begin. Better methods at home are paid for in instalments.
+	return MethodMechanic.rules(state).paid_at_once if project.type == "method" and project.get("host", "") == "" else 1.0
+
+
+static func _pay_instalment(country: Country, estate: Dictionary) -> void:
+	## What its members gave goes to the builders until the price is paid. New projects wait for that.
+	var coins: float = minf(estate.get("owed", 0.0), maxf(0.0, estate.purse))
+	if coins > 0.0:
+		estate.owed -= coins
+		estate.purse -= coins
+		country.building_money += coins
 
 
 static func _rest(state: GameState, estate: Dictionary) -> void:
@@ -281,7 +296,8 @@ static func _what(state: GameState, project: Dictionary) -> String:
 			return "work on level %d of the %s" % [place.manor + 1, called] if project.type == "manor" and place.manor > 0 else EstateMechanic.with_article(called)
 		"method":
 			var works := MethodMechanic.building_name(state, project.job).to_lower()
-			return "machines for the %s" % works if project.method == "machines" else "a %s for the %s" % [MethodMechanic.name_of(state, project.method, project.job).to_lower(), works]
+			var called := MethodMechanic.name_of(state, project.method, project.job).to_lower()
+			return "%s for the %s" % [called if called.ends_with("s") else EstateMechanic.with_article(called), works]
 		"works":
 			var called := MethodMechanic.building_name(state, project.job, state.provinces[project.province]).to_lower()
 			return EstateMechanic.with_article(called) if project.get("levels", 1) == 1 else "%d levels of %s" % [project.levels, called]
@@ -308,7 +324,11 @@ static func _begin(state: GameState, country: Country, id: String) -> void:
 	var project: Dictionary = estate.project
 	var province: Province = state.provinces[project.province]
 	var cost: float = project.cost
-	estate.purse -= cost
+	var now := minf(cost, maxf(estate.purse, 0.0))   ## The rest follows, see _pay_instalment.
+	estate.owed = estate.get("owed", 0.0) + cost - now
+	estate.purse -= now
+	if not project.type in ["trade", "road", "bread"]:   ## Those pass through the treasury, or go to the hungry.
+		_host(state, country, project).building_money += now
 	match project.type:
 		"trade":
 			country.note_money("Gifts from estates", cost)

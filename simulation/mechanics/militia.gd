@@ -17,7 +17,7 @@ static func is_out(state: GameState, country: String) -> bool:
 static func would_come(state: GameState, province: Province) -> Dictionary:
 	## {pop, men}: the most numerous kind of farmers or artisans, and how many of them come. Empty if too few would.
 	var numbers: Dictionary = state.pattern_rules.militia
-	if province.occupier != "" or province.siege_by != "" or state.revolts.has(province.id) or province.control < state.public_works.control.to_raise_soldiers:
+	if province.occupier != "" or province.siege_by != "" or state.revolts.has(province.id) or province.factor != "" or province.control < state.public_works.control.to_raise_soldiers:
 		return {}
 	var all := 0.0
 	var best: Pop = null

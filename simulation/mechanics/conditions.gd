@@ -50,6 +50,12 @@ static func holds(state: GameState, country: Country, scope: Dictionary, what: S
 			return EffectMechanic.average_militancy(EffectMechanic.theirs(state, country, scope)) > wanted
 		"years_since_custom":
 			return country.custom_ended < 0 or CustomMechanic.years_since_last(state, country) >= wanted
+		"stills_stopped":
+			return IntoxicantMechanic.stills_stopped(state, country) == wanted
+		"grain_stills_over":
+			return IntoxicantMechanic.grain_distillers(state, country) > wanted
+		"hungry_area_over":
+			return IntoxicantMechanic.worst_hunger(state, country) > wanted
 		"burned_timber":
 			return country.provinces.any(func(province: Province) -> bool: return _lost_timber(state, province)) == wanted
 	return false

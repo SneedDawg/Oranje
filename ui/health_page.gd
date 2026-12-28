@@ -44,7 +44,7 @@ func _show_care(country: Country, province: Province, town: bool, mine: bool) ->
 	if here or town:
 		_show(country, province, "hospital", mine)
 	if (here or not near.is_empty()) and mine and HealthMechanic.staffed(state, country) < 0.995:
-		add_child(Style.wrapped("Your hospitals have %d%% of their staff. Deaths in an outbreak near them %d%% → %d%%. The Estates tab sets how many learned people you pay, under the Clerisy." % [
+		add_child(Style.wrapped("Your hospitals have %d%% of their staff. Deaths in an outbreak near them %d%% → %d%%. The State tab sets how many learned people you pay, under Spending." % [
 			roundi(HealthMechanic.staffed(state, country) * 100.0), -roundi(HealthMechanic.heals(state, country) * 100.0), _saved(country)], Style.BAD))
 
 

@@ -3,6 +3,9 @@ extends RefCounted
 ## One market. It stands in a province, its center, and serves the area around it, whoever rules there.
 ## See MarketAreaMechanic for which provinces belong to it.
 
+const IN_BOOKS := ["made", "demand", "stock", "exported", "imported", "sellers", "buyers"]
+
+var closed := {}      ## Last month's figures, only while a new month is being counted.
 var center := ""       ## Province id. The market belongs to whoever owns that province.
 var local := false     ## Opened by people who were shut out of every other market.
 var better_since := -1 ## For a local market: month since when a better one has been open to its people, or -1.
@@ -14,6 +17,7 @@ var to_homeland := INF                ## Coins to carry one unit of bulk 1 to or
 
 var size := 1.0        ## 1 for a market of 21,600 people. Scales opening stocks and reserves.
 var prices := {}
+var appetite := {}     ## Good -> how much people want of it next to its usual price. See MarketMechanic.appetite.
 var usual_prices := {} ## The average of about the last two years. See PrudenceMechanic.
 var stock := {}
 var made := {}         ## Produced this month.
@@ -24,6 +28,16 @@ var imported := {}
 var sellers := {}      ## Country id -> value its people sold here this month.
 var buyers := {}       ## Country id -> value its people and state bought here this month.
 var spare := {}        ## Goods new workshops could count on: last month's surplus and part of the stock.
+var orders := {}       ## Wanted from its makers this month. This and the next ones: see OrdersMechanic.
+var can_make := {}     ## What they could have made last month with enough orders and materials.
+var can_make_now := {} ## The same for this month.
+var paid_share := {}   ## Share of what is made that is paid for, because it sold.
+var cost_to_make := {} ## Materials, wages and the shops' share for one of each made good, averaged over a year or so.
+var costs_now := {}    ## Good -> [coins, amount] this month.
+var for_ships := {}    ## 0 to 1: how far makers stock up for merchants to take away.
+var mixes := {}        ## Class (and " dry") -> beer, wine, spirits, tobacco -> share of the money. See IntoxicantMechanic.
+var made_at_home := {} ## What farm families made last month.
+var shop_money := 0.0  ## What its merchants keep of this month's sales.
 var input_supply := {} ## job id -> share of its inputs it could get last month.
 var grain_revenue := 0.0
 var last_grain_revenue := 0.0
@@ -44,6 +58,17 @@ func setup(goods: Dictionary) -> void:
 		prices[good] = float(goods[good].base_price)
 		stock[good] = float(goods[good].start_stock)
 	start_month()
+
+
+func close_books() -> void:
+	## Keeps last month's figures for the player while this month is being counted. See Simulation.
+	for what: String in IN_BOOKS:
+		closed[what] = get(what).duplicate()
+
+
+func books(what: String) -> Dictionary:
+	## One of IN_BOOKS, as the player should see it.
+	return closed.get(what, get(what))
 
 
 func start_month() -> void:

@@ -4,6 +4,8 @@ extends RefCounted
 ## Pops who earn too little scrape by on odd jobs.
 
 const FIELDS := "fields"   ## Stands beside the sites in free_here: room in the fields for any crop.
+const RENT := "rent"       ## Stands beside the jobs in what pay_here knows: the share of the owners of the land.
+enum {NO_ROOF, GROUND, A_ROOF}   ## What a job needs for its places: nothing, open ground, or something built or dug.
 
 
 static func run(state: GameState) -> void:
@@ -24,6 +26,7 @@ static func work_market(state: GameState, id: String) -> void:
 	_produce(state, market, shares)
 	_make_home_goods(state, market)
 	_pay_grain_farmers(state, market, shares)
+	FarmAnimalsMechanic.feed(state, market)
 
 
 static func pay_country(state: GameState, id: String) -> void:
@@ -42,6 +45,7 @@ static func pay_country(state: GameState, id: String) -> void:
 	_pay_merchants(state, country)
 	EstateBuildingMechanic.collect_tolls(state, country)
 	ClerisyMechanic.pay(state, country)
+	PaidWorkMechanic.pay(state, country)
 	_add_odd_jobs(state, country)
 
 
@@ -49,7 +53,10 @@ static func offer_at(state: GameState, known: Dictionary, province: Province) ->
 	## What offers() says for the owner and the market of a province. known keeps the answers while prices stand still.
 	var key := province.owner + "+" + province.market
 	if not known.has(key):
-		known[key] = offers(state, state.countries[province.owner], state.market_at(province))
+		var market := state.market_at(province)
+		if not known.has(province.market):
+			known[province.market] = _offers_to_all(state, market)
+		known[key] = _offers_to(state, state.countries[province.owner], market, known[province.market])
 	return known[key]
 
 
@@ -58,14 +65,29 @@ static func offers(state: GameState, country: Country, market: Market) -> Dictio
 	## of them. At the center: job -> pay before rent, job -> worth of its home goods, job -> site, class -> cost of its needs.
 	## Then the bulk that has to be carried: by job, and by class without its grain.
 	## Also the jobs a whole new pop could find inputs for.
-	var result := {"pay": {}, "bulk": {}, "running": {}, "home": {}, "site": {}, "needs": {}, "needs_bulk": {}, "bread_bulk": {}, "supplied": {}, "fields": fields(state)}
+	return _offers_to(state, country, market, _offers_to_all(state, market))
+
+
+static func _offers_to(state: GameState, country: Country, market: Market, common: Dictionary) -> Dictionary:
+	## Adds what depends on the techs and laws of a country.
+	var result := common.duplicate()
+	result.pay = {}
+	result.bulk = {}
 	for job: String in state.jobs:
 		var entry: Dictionary = state.jobs[job]
-		if not is_open(state, country, entry):
-			result.pay[job] = 0.0
-		else:
-			result.pay[job] = made_by(country, entry) * market.prices[entry.makes] - market.cost_of(entry.uses)
-		result.bulk[job] = bulk_of(state, market, {entry.makes: made_by(country, entry)}) + bulk_of(state, market, entry.uses)
+		var made := made_by(country, entry)
+		result.pay[job] = made * market.prices[entry.makes] * common.kept[job] - common.input_cost[job] if is_open(state, country, entry) else 0.0
+		result.bulk[job] = made * state.goods[entry.makes].bulk * market.prices[entry.makes] / state.goods[entry.makes].base_price + common.input_bulk[job]
+	return result
+
+
+static func _offers_to_all(state: GameState, market: Market) -> Dictionary:
+	var result := {"kept": {}, "input_cost": {}, "input_bulk": {}, "running": {}, "home": {}, "site": {}, "needs": {}, "needs_bulk": {}, "bread_bulk": {}, "supplied": {}, "fields": fields(state), "hirers": _hirers(state)}
+	for job: String in state.jobs:
+		var entry: Dictionary = state.jobs[job]
+		result.kept[job] = kept_by_makers(state, market, entry.makes)
+		result.input_cost[job] = market.cost_of(entry.uses)
+		result.input_bulk[job] = bulk_of(state, market, entry.uses)
 		result.running[job] = market.input_supply.get(job, 1.0)
 		result.home[job] = market.cost_of(state.classes[entry["class"]].get("home_goods", {}))
 		result.site[job] = site(state, job)
@@ -76,7 +98,7 @@ static func offers(state: GameState, country: Country, market: Market) -> Dictio
 		result.needs_bulk[pop_class] = 0.0
 		result.bread_bulk[pop_class] = 0.0
 		for tier: String in MarketMechanic.TIERS:
-			var basket: Dictionary = state.classes[pop_class].needs[tier]
+			var basket: Dictionary = MarketMechanic.basket_of(state, market, pop_class, tier)
 			var bread: float = bulk_of(state, market, {"grain": basket.get("grain", 0.0)})
 			result.bread_bulk[pop_class] += bread
 			result.needs_bulk[pop_class] += bulk_of(state, market, basket) - bread
@@ -102,45 +124,65 @@ static func made_by(country: Country, entry: Dictionary) -> float:
 	return entry.amount * (country.effect(entry.makes) if entry.makes in ["grain", "bar_iron"] else 1.0)
 
 
-static func pay_here(state: GameState, province: Province, offer: Dictionary) -> Dictionary:
-	## Job -> the same as pay_for, for every job at once.
-	var result := {}
-	var rent := OwnersMechanic.rent_share(state, province)
-	for job: String in state.jobs:
-		var entry: Dictionary = state.jobs[job]
-		if entry.building == "state":
-			result[job] = StateFarmMechanic.wage(state, province, needs_here(state, province, offer, entry["class"])) if province.slots.has(job) else 0.0
-		elif entry.makes == "grain":
-			result[job] = pay_for(state, province, job)
-		elif not suits(entry, province):
-			result[job] = 0.0
-		else:
-			var pay: float = maxf(0.0, offer.pay[job] - province.haul * offer.bulk[job] + NearbyMechanic.saving(state, province, entry.uses)) * offer.running[job]
-			if entry.building == "shore":
-				result[job] = FishingMechanic.shore_pay(state, province) * WaterMechanic.output(state, province, job) + offer.home[job]
-			elif entry.building == "works":
-				result[job] = 0.0 if MethodMechanic.is_barred(state, province, job) else MethodMechanic.worker_gets(state, province, job, pay) + offer.home[job]
-			else:
-				result[job] = pay * (1.0 - rent if entry.building == "land" else MineMechanic.workers_keep(state, province, job) if entry.building == "mine" else 1.0) * WaterMechanic.output(state, province, job) + offer.home[job]
-	return result
+static func pay_here(state: GameState, province: Province, offer: Dictionary, known: Dictionary, job: String) -> float:
+	## The same as pay_for, but quick. known keeps the answers for one province: begin with {}.
+	if not known.has(job):
+		known[job] = _work_out_pay(state, province, offer, known, job)
+	return known[job]
+
+
+static func _work_out_pay(state: GameState, province: Province, offer: Dictionary, known: Dictionary, job: String) -> float:
+	var entry: Dictionary = state.jobs[job]
+	if entry.building == "state":
+		return StateFarmMechanic.wage(state, province, needs_here(state, province, offer, entry["class"])) if province.slots.has(job) else 0.0
+	if entry.makes == "grain":
+		return pay_for(state, province, job)
+	if not suits(entry, province):
+		return 0.0
+	if entry.building == "shore":
+		return FishingMechanic.shore_pay(state, province) * WaterMechanic.output(state, province, job) + offer.home[job]
+	var pay: float = maxf(0.0, offer.pay[job] - province.haul * offer.bulk[job] + NearbyMechanic.saving(state, province, entry.uses)) * offer.running[job]
+	if entry.building == "works":
+		return 0.0 if MethodMechanic.is_barred(state, province, job) else MethodMechanic.worker_gets(state, province, job, pay) + offer.home[job]
+	if entry.building == "land":
+		if not known.has(RENT):
+			known[RENT] = OwnersMechanic.rent_share(state, province)
+		pay *= 1.0 - known[RENT]
+	elif entry.building == "mine":
+		pay *= MineMechanic.workers_keep(state, province, job)
+	return pay * WaterMechanic.output(state, province, job) + offer.home[job]
 
 
 static func free_here(state: GameState, province: Province, offer: Dictionary) -> Dictionary:
 	## Site -> people who can still be hired. Every crop also needs room under FIELDS: ask room_at().
 	var free := {FIELDS: LandMechanic.room(state, province)}
 	var workers := workers_by_site(state, province)
-	for job: String in offer.site:
-		var where: String = offer.site[job]
-		var room := INF
-		var entry: Dictionary = state.jobs[job]
-		if entry.has("shares"):
-			continue   ## The job it shares with has the places.
-		if entry.building != "none":
-			room = places(state, province, job)
-		free[where] = room - workers.get(where, 0.0)
+	for job: String in offer.hirers:   ## A job that shares the places of another is not among them.
+		var working: float = workers.get(job, 0.0)
+		var needs: int = offer.hirers[job]
+		if needs == NO_ROOF:
+			free[job] = INF
+		elif needs == A_ROOF and not province.slots.has(job):
+			free[job] = -working   ## Nothing of the kind stands here.
+		else:
+			var entry: Dictionary = state.jobs[job]
+			var room := places(state, province, job)
+			if not entry.get("field", false) and not OpeningsMechanic.hires(state, province, entry):
+				room = minf(room, working)
+			free[job] = room - working
 	for where: String in offer.fields:
 		free[FIELDS] -= workers.get(where, 0.0)
 	return free
+
+
+static func _hirers(state: GameState) -> Dictionary:
+	## Every job with places of its own -> what it needs for them.
+	var result := {}
+	for job: String in state.jobs:
+		var entry: Dictionary = state.jobs[job]
+		if not entry.has("shares"):
+			result[job] = NO_ROOF if entry.building == "none" else GROUND if entry.building == "shore" or entry.get("field", false) else A_ROOF
+	return result
 
 
 static func fields(state: GameState) -> Dictionary:
@@ -184,12 +226,22 @@ static func pay_for(state: GameState, province: Province, job: String, price_fac
 	return pay + market.cost_of(state.classes[entry["class"]].get("home_goods", {}))
 
 
+static func kept_by_makers(state: GameState, market: Market, good: String) -> float:
+	## Share of the price that reaches whoever makes a good: not all of it sells, and the shops keep a part.
+	return minf(1.0, OrdersMechanic.paid(market, good)) * (1.0 - shops_keep(state, good))
+
+
+static func shops_keep(state: GameState, good: String) -> float:
+	## Grain has its own way to market, and fishers of the shore sell at the quay.
+	return 0.0 if good == "grain" or good in MintMechanic.METALS else state.rules.merchants.share_of_sales
+
+
 static func before_method(state: GameState, province: Province, job: String, price_factor := 1.0) -> float:
 	## What one worker earns by hand if no material runs short, before rent, running costs and an owner's share.
 	## price_factor: what the goods made will fetch, next to today's price.
 	var entry: Dictionary = state.jobs[job]
 	var amount: float = made_by(state.countries[province.owner], entry) * (province.fertility * WaysMechanic.soil(state, province) * EstateBuildingMechanic.milled(state, province) if entry.makes == "grain" else 1.0)
-	return maxf(0.0, amount * MarketMechanic.price_for_makers(state, province, entry.makes) * price_factor - MarketMechanic.cost_at(state, province, entry.uses) + NearbyMechanic.saving(state, province, entry.uses))
+	return maxf(0.0, amount * MarketMechanic.price_for_makers(state, province, entry.makes) * price_factor * kept_by_makers(state, state.market_at(province), entry.makes) - MarketMechanic.cost_at(state, province, entry.uses) + NearbyMechanic.saving(state, province, entry.uses))
 
 
 static func places(state: GameState, province: Province, job: String) -> float:
@@ -214,7 +266,9 @@ static func places(state: GameState, province: Province, job: String) -> float:
 
 
 static func is_open(state: GameState, country: Country, entry: Dictionary) -> bool:
-	## Whether a nation knows the tech, and lives with the institution, that a job needs.
+	## Whether a nation knows the tech, and lives with the institution, that a job needs, and allows it.
+	if IntoxicantMechanic.is_shut(state, country, entry):
+		return false
 	if entry.has("institution") and not country.embraced.has(entry.institution):
 		return false
 	if entry.has("closed_by") and ResearchMechanic.opened(state, country, entry.closed_by):
@@ -327,6 +381,15 @@ static func spare_hands(state: GameState, province: Province) -> Dictionary:
 	return result
 
 
+static func available(state: GameState, province: Province) -> float:
+	## Everyone in spare_hands together.
+	var people := 0.0
+	for by_class: Dictionary in spare_hands(state, province).values():
+		for pop_class: String in by_class:
+			people += by_class[pop_class]
+	return people
+
+
 static func open_places(state: GameState, province: Province) -> float:
 	## People that the works, mines and forests here could still hire. Fields are not counted.
 	var open := 0.0
@@ -342,13 +405,12 @@ static func casual_work(state: GameState, province: Province) -> float:
 	return province.population() * state.rules.work.odd_jobs_for_share * state.countries[province.owner].effect("odd_jobs")
 
 
-static func assign_jobs(state: GameState, first := 0, last := 1 << 30) -> void:
-	## first and last pick a run of provinces, so that the work can be spread over several frames.
+static func assign_jobs(state: GameState, first := 0, last := 1 << 30, offered := {}) -> void:
+	## first and last pick a run of provinces, so that the work can be spread out. offered: see offer_at, shared by all runs.
 	var rules: Dictionary = state.rules.work
 	var jobs_of := {}
 	for pop_class: String in state.classes:
 		jobs_of[pop_class] = state.jobs.keys().filter(func(job: String) -> bool: return state.jobs[job]["class"] == pop_class)
-	var offered := {}
 	for province: Province in state.provinces.values().slice(first, last):
 		if province.owner == "":
 			continue
@@ -356,7 +418,7 @@ static func assign_jobs(state: GameState, first := 0, last := 1 << 30) -> void:
 		var offer := offer_at(state, offered, province)
 		var site_of: Dictionary = offer.site
 		var crops: Dictionary = offer.fields
-		var pay := pay_here(state, province, offer)
+		var pay := {}   ## See pay_here.
 		var free := free_here(state, province, offer)
 		var barred := CharterMechanic.bars(state, province)
 		var normal: float = state.rules.pops.normal_size
@@ -391,6 +453,9 @@ static func assign_jobs(state: GameState, first := 0, last := 1 << 30) -> void:
 				if state.jobs[pop.job]["class"] != pop.pop_class:
 					_fill(free, crops, site_of[pop.job], -pop.size)
 					pop.job = ""
+				elif IntoxicantMechanic.is_shut(state, state.countries[province.owner], state.jobs[pop.job]):   ## Sent home at once.
+					_fill(free, crops, site_of[pop.job], -pop.size)
+					pop.job = ""
 				elif too_many > minf(0.5 * pop.size, 0.5 * normal):   ## Only those without a place have to go.
 					var out := pop.size if pop.size - too_many < fewest else too_many
 					_fill(free, crops, site_of[pop.job], -out)
@@ -400,7 +465,7 @@ static func assign_jobs(state: GameState, first := 0, last := 1 << 30) -> void:
 				else:
 					left = Portions.how_many(state, pop, rules.monthly_switch_chance, fewest_new)
 			var likes_fishing := FishingMechanic.pull(state, province, pop) if pop.pop_class == "farmers" else 1.0
-			var to_beat: float = pay[pop.job] * (likes_fishing if pop.job == FishingMechanic.SHORE else 1.0) * (1.0 + rules.switch_if_pay_better_by) if pop.job != "" else 0.0
+			var to_beat: float = pay_here(state, province, offer, pay, pop.job) * (likes_fishing if pop.job == FishingMechanic.SHORE else 1.0) * (1.0 + rules.switch_if_pay_better_by) if pop.job != "" else 0.0
 			var going := {}
 			while left > 0.0:   ## Each hundred people choose for themselves.
 				var open := free if province.treaty.is_empty() or TreatyMechanic.protects(province, pop) else TreatyMechanic.open_to_newcomers(state, province, free)
@@ -416,9 +481,10 @@ static func assign_jobs(state: GameState, first := 0, last := 1 << 30) -> void:
 					if crops.has(job):   ## Nor does a farmer leave the fields to sow something else.
 						room = minf(room, open[FIELDS] + (people if crops.has(pop.job) else 0.0))
 					var least := fewest if known.has([pop.culture, job]) else fewest_new
-					var looks: float = pay[job] * (likes_fishing if job == FishingMechanic.SHORE else 1.0)
-					if room >= minf(least, 0.5 * people) and looks > to_beat \
-							and market.has_inputs(state.jobs[job].uses, 0.5 * minf(people, room)):
+					if room < minf(least, 0.5 * people):
+						continue
+					var looks: float = pay_here(state, province, offer, pay, job) * (likes_fishing if job == FishingMechanic.SHORE else 1.0)
+					if looks > to_beat and market.has_inputs(state.jobs[job].uses, 0.5 * minf(people, room)):
 						options[job] = pow(looks, 3.0)
 						rooms[job] = room
 				var best := _pick(state, options)
@@ -485,12 +551,16 @@ static func _produce(state: GameState, market: Market, shares: Dictionary) -> vo
 		var workers := {}
 		var total := 0.0
 		var output := 0.0
+		var people := 0.0
 		for province in provinces:
 			var count: float = at_work[province].get(job, 0.0)
+			if count > 0.0 and IntoxicantMechanic.is_shut(state, state.countries[province.owner], entry):
+				count = 0.0
 			if count > 0.0:
 				count *= min(1.0, places(state, province, job) / at_site[province][site(state, job)])
 				if entry.get("field", false):
 					count *= crowded[province]
+				people += count
 				if job != "grain_farm" and entry.building != "shore":   ## FishingMechanic counts the water by itself.
 					count *= MethodMechanic.output(state, province, job)
 				output += count * made_by(state.countries[province.owner], entry)
@@ -513,11 +583,16 @@ static func _produce(state: GameState, market: Market, shares: Dictionary) -> vo
 			market.input_supply[job] = _running(market, entry, state.rules.pops.normal_size)
 			_ask_for_inputs(state, market, entry, provinces.any(func(place: Province) -> bool: return place.slots.get(site(state, job), 0) > 0 and is_open(state, state.countries[place.owner], entry)))
 			continue
-		var running := _running(market, entry, total)
+		var supplied := _running(market, entry, total)
+		var ordered := OrdersMechanic.busy(market, entry.makes)
+		if OrdersMechanic.to_order(state, entry.makes):
+			ordered = maxf(ordered, state.rules.orders.least)
+			OrdersMechanic.note_cost(state, market, entry, total, people, output)
+		var running := minf(supplied, ordered)
 		for good: String in entry.uses:
 			var wanted: float = entry.uses[good] * total
 			market.take(good, wanted * running)
-			market.demand[good] += wanted * (1.0 - running)
+			market.demand[good] += wanted * maxf(0.0, ordered - supplied)
 		var extras := _take_extras(state, market, entry, job, workers, running)
 		running *= extras.output
 		market.input_supply[job] = running
@@ -535,7 +610,11 @@ static func _produce(state: GameState, market: Market, shares: Dictionary) -> vo
 					province.cut[entry.makes] = province.cut.get(entry.makes, 0.0) + each * workers[province] * running
 				if entry.makes in MintMechanic.METALS:
 					MintMechanic.dig(state, market, province, job, each * workers[province] * running)
-				var pay: float = maxf(0.0, each * price - inputs - extras.cost - province.haul * (each * made_bulk + inputs_bulk) + NearbyMechanic.saving(state, province, entry.uses)) * running
+				var kept: float = OrdersMechanic.paid(market, entry.makes) * (1.0 - shops_keep(state, entry.makes))
+				var carried: float = province.haul * (each * made_bulk + inputs_bulk)
+				province.carrying += minf(carried, each * price) * running * workers[province]
+				market.shop_money += each * price * OrdersMechanic.paid(market, entry.makes) * shops_keep(state, entry.makes) * workers[province] * running
+				var pay: float = maxf(0.0, each * price * kept - inputs - extras.cost - carried + NearbyMechanic.saving(state, province, entry.uses)) * running
 				market.note_seller(province.owner, each * price * workers[province] * running)
 				if inputs > 0.0:
 					market.note_buyer(province.owner, inputs * workers[province] * running)
@@ -601,6 +680,7 @@ static func _pay_grain_farmers(state: GameState, market: Market, shares: Diction
 		province.last_bread_sales = province.bread_sales
 		province.bread_sales = 0.0
 		market.note_seller(province.owner, sales + province.last_bread_sales)
+		province.carrying += sales * minf(1.0, carried)
 		var earned := StateFarmMechanic.take_sales(state, province, sales * maxf(0.0, 1.0 - carried) + province.last_bread_sales)
 		_share_out(state, province, "grain_farm", earned, work, farmers, shares)
 
@@ -623,24 +703,41 @@ static func _share_out(state: GameState, province: Province, job: String, money:
 
 static func _make_home_goods(state: GameState, market: Market) -> void:
 	## Free farmers also spin, brew and mend at home, and sell or use what they make.
+	## The cheaper such goods are in the shops, the less they bother.
+	market.made_at_home = {}
+	var bother := {}
+	for good: String in market.prices:
+		bother[good] = clampf(market.prices[good] / state.goods[good].base_price, state.rules.work.home_goods_least, 1.0)
 	for province in market.provinces:
 		for pop in province.pops:
-			var goods: Dictionary = state.classes[pop.pop_class].get("home_goods", {})
+			var usual: Dictionary = state.classes[pop.pop_class].get("home_goods", {})
+			var goods := {}
+			for good: String in usual:
+				goods[good] = usual[good] * bother[good] * (IntoxicantMechanic.home_beer(state, pop) if good == "beer" else 1.0)
 			if pop.job == "" or goods.is_empty():
 				continue
 			var share := (1.0 - pop.crew_share) * HouseholdMechanic.change(state, pop, "home_goods")
 			for good: String in goods:
 				market.made[good] += goods[good] * pop.size * share
 				market.stock[good] += goods[good] * pop.size * share
-			pop.income += market.cost_of(goods) * share
+				market.made_at_home[good] = market.made_at_home.get(good, 0.0) + goods[good] * pop.size * share
+				pop.income += goods[good] * market.prices[good] * OrdersMechanic.paid(market, good) * share
 			market.note_seller(province.owner, market.cost_of(goods) * pop.size * share)
+
+
+static func shops_pay(state: GameState, market: Market) -> float:
+	## What each merchant earns in a month from goods made and sold in the market itself.
+	var merchants := 0.0
+	for province in market.provinces:
+		merchants += province.people_in("merchants")
+	return market.shop_money / maxf(merchants, 0.5 * state.rules.pops.normal_size)
 
 
 static func _pay_merchants(state: GameState, country: Country) -> void:
 	var each := {}   ## Market center -> coins for one merchant.
 	for province in country.provinces:
 		if not each.has(province.market):
-			each[province.market] = TradeMechanic.each_earns(state.market_at(province), country.id) * country.trade.get("kept", 1.0)
+			each[province.market] = TradeMechanic.each_earns(state.market_at(province), country.id) * country.trade.get("kept", 1.0) + shops_pay(state, state.market_at(province))
 		var merchants := province.people_in("merchants") if province.post_income > 0.0 else 0.0
 		if province.post_income > 0.0 and merchants <= 0.0:   ## An agent of the state runs the post until merchants come.
 			country.note_money("Trading posts", province.post_income)

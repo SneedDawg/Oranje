@@ -124,11 +124,25 @@ func _show_life(pop: Pop, place: Province) -> void:
 	if favourite != "":
 		bought += "\nFavourite of their people: %s." % state.goods[favourite].name.to_lower()
 	_pair("Comforts", "%.2f" % comforts.coins if comforts.coins > 0.0 else "None", bought)
+	if not SlaveryMechanic.is_owned(state, pop):
+		var habits := IntoxicantMechanic.habits(state, pop.culture, pop.pop_class)
+		var kinds := habits.keys()
+		kinds.sort_custom(func(a: String, b: String) -> bool: return habits[a] > habits[b])
+		var words := "What they are used to spending on beer, wine, spirits and tobacco. When one of them is cheap, they buy more of it."
+		for good: String in kinds:
+			if habits[good] > 0.0:
+				words += "\n%s: %d%%" % [state.goods[good].name, roundi(habits[good] * 100.0)]
+				if IntoxicantMechanic.name_for(state, pop.culture, good) != state.goods[good].name.to_lower():
+					words += ", which they know as %s" % IntoxicantMechanic.name_for(state, pop.culture, good)
+		var first := IntoxicantMechanic.name_for(state, pop.culture, kinds[0])
+		_pair("Intoxicants", first.left(1).to_upper() + first.substr(1), words)
+	if pop.from_animals > 0.005:
+		_pair("Farm animals", "%.2f" % pop.from_animals, "What meat, milk and eggs from their own animals are worth to each person in a month. They are fed with grain that nobody needs.")
 	_pair("Savings", "%.2f" % pop.savings if ruled else "None", "Coins kept by each person.")
 	_pair("Militancy", "%.1f" % pop.militancy if ruled else "None", "0 to 10: how angry they are.", Style.anger_color(pop.militancy) if ruled else Style.TEXT)
 	_pair("Consciousness", "%.1f" % pop.consciousness if ruled else "None", "0 to 10: how clearly they see a cause and a remedy.")
-	_pair("Can read", "%d%%" % roundi(pop.literacy * 100.0) if ruled else "None", "Share of them who can read. Readers raise research and become conscious sooner.")
-	_pair("Women's paid work", "%+.1f points" % (pop.paid_work * 100.0) if ruled else "None", "Above that of a traditional household. It adds work done in works and shops, and lowers births.")
+	_pair("Can read", "%d%%" % roundi(pop.literacy * 100.0) if ruled else "None", "Share of them who can read. Readers raise research and gain consciousness sooner.")
+	_pair("Women's paid work", "%+.1f points" % (pop.paid_work * 100.0) if ruled else "None", "Above that of a traditional household. It adds labour in workshops and shops, and lowers births.")
 	_pair("Height", "%d cm" % roundi(BodyMechanic.height(state, pop)), "A grown man.")
 	_pair("Years here", str(pop.months_here / 12), "Years since they came to this province.")
 

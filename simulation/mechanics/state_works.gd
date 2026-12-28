@@ -49,7 +49,8 @@ static func problem(state: GameState, country: Country, province: Province, kind
 		if country.faith == "":
 			return "Your state follows no faith."
 		if state.faith_rules.faiths[country.faith].converts <= 0.0:
-			return "The %s does not seek converts." % FaithMechanic.name_of(state, country.faith)
+			var called := FaithMechanic.phrase(state, country.faith)
+			return "%s%s does not seek converts." % [called.left(1).to_upper(), called.substr(1)]
 	return problem_with_area(state, country, province, kind)
 
 

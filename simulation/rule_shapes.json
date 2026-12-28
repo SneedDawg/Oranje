@@ -818,6 +818,26 @@
 			"for_months": "number"
 		}
 	},
+	"intoxicants.json": {
+		"rules": {
+			"goods": "list",
+			"drinks": "list",
+			"habits": "number",
+			"cheapness": "number",
+			"upper": "list",
+			"upper_habits": {
+				"wine": "number",
+				"tobacco": "number",
+				"own": "number"
+			},
+			"home_beer": "number",
+			"smuggled_and_brewed": "number",
+			"stills_anger": {
+				"farmers": "number",
+				"labourers": "number"
+			}
+		}
+	},
 	"households.json": {
 		"yearly": "number",
 		"draws": {
@@ -951,6 +971,13 @@
 			"fish_from": "number",
 			"fish_all": "number"
 		},
+		"animals": {
+			"barns_keep_months": "number",
+			"barns_keep_times": "number",
+			"fed_monthly": "number",
+			"worth": "number",
+			"most": "number"
+		},
 		"growth": {
 			"usual_months": "number",
 			"full_months": "number",
@@ -1050,7 +1077,7 @@
 				"output": "number",
 				"owner": "number",
 				"goods": {
-					"steel": "number"
+					"bar_iron": "number"
 				},
 				"upkeep": {
 					"tools": "number"
@@ -1089,6 +1116,7 @@
 			"electric": "any_text",
 			"electric_fuel": "number",
 			"staffed": "number",
+			"paid_at_once": "number",
 			"private_payback_months": "number",
 			"state_payback_months": "number",
 			"empty_below": "number",
@@ -1199,6 +1227,13 @@
 					"grounds": "list",
 					"south_of": "number",
 					"north_of": "number",
+					"rain": "list"
+				},
+				"vineyard": {
+					"grounds": "list",
+					"south_of": "number",
+					"north_of": "number",
+					"not_between": "list",
 					"rain": "list"
 				}
 			}
@@ -1317,6 +1352,18 @@
 			"when_officials_unpaid": "number",
 			"monthly_change": "number",
 			"to_raise_soldiers": "number"
+		},
+		"factor": {
+			"fee": "number",
+			"upkeep": "number",
+			"control": "number",
+			"keeps": "number",
+			"militancy": "number",
+			"classes": "list",
+			"neglect": "number",
+			"rulers_below": "number",
+			"rulers_back": "number",
+			"rulers_fees": "number"
 		},
 		"governor": {
 			"name": "any_text",
@@ -1445,10 +1492,12 @@
 			"old": "number",
 			"queue": "number"
 		},
+		"works_ask": "number",
 		"spread": {
 			"partner_trade": "number",
 			"yearly": "number",
-			"most_yearly": "number"
+			"most_yearly": "number",
+			"older_yearly": "number"
 		},
 		"masters": {
 			"years_after": "number",
@@ -1463,7 +1512,10 @@
 			"month": "number",
 			"day": "number",
 			"seed": "number",
-			"stocks_are_for_people": "number"
+			"stocks_are_for_people": "number",
+			"classes_kept": {
+				"gentry": "number"
+			}
 		},
 		"pops": {
 			"normal_size": "number",
@@ -1475,6 +1527,10 @@
 		},
 		"births_and_deaths": {
 			"births_yearly": "number",
+			"births_lost_to_reading": "number",
+			"births_reading_from": "number",
+			"births_lost_to_wealth": "number",
+			"births_wealth_from": "number",
 			"births_change_with_living_standard": "number",
 			"births_follow_expectations": "number",
 			"births_lost_to_expectations_most": "number",
@@ -1512,6 +1568,7 @@
 			"rolls": "list"
 		},
 		"work": {
+			"home_goods_least": "number",
 			"odd_jobs_pay": "number",
 			"odd_jobs_for_share": "number",
 			"odd_jobs_crowding": "number",
@@ -1532,10 +1589,119 @@
 			"favourite_counts": "number",
 			"favourite_new": "number",
 			"comforts_grow_months": "number",
-			"income_memory_months": "number"
+			"income_memory_months": "number",
+			"follows_price": "number",
+			"follows_least": "number",
+			"follows_most": "number",
+			"follows_never": "list"
 		},
 		"merchants": {
-			"trade_value_per_person": "number"
+			"trade_value_per_person": "number",
+			"share_of_sales": "number"
+		},
+		"orders": {
+			"never": "list",
+			"stock_months": "number",
+			"ship_months": "number",
+			"fills_shelves": "number",
+			"ships_all": "number",
+			"homeland_from": "number",
+			"homeland_all": "number",
+			"least": "number",
+			"sales_memory": "number",
+			"paid_most": "number",
+			"cost_memory": "number",
+			"cost_least": "number",
+			"cost_most": "number",
+			"craft_wage": "number",
+			"works_wage": "number"
+		},
+		"openings": {
+			"crafts_open": "number",
+			"crafts_leave_below": "number",
+			"crafts_leave_monthly": "number",
+			"craft_is_busy": "number",
+			"crafts_leave_for": "number",
+			"works_hire": "number",
+			"works_let_go_below": "number",
+			"works_let_go_monthly": "number",
+			"merchants_live": "number",
+			"merchants_idle": "number",
+			"clerisy_live": "number"
+		},
+		"court": {
+			"keeps_months": "number",
+			"over_months": "number",
+			"most_of_costs": "number",
+			"goods": {
+				"fine_clothes": "number",
+				"silverware": "number",
+				"jewelry": "number",
+				"furniture": "number"
+			}
+		},
+		"paid_work": {
+			"carrying": {
+				"farmers": "number",
+				"labourers": "number",
+				"merchants": "number"
+			},
+			"builders": "list",
+			"building_months": "number",
+			"office_most": "number",
+			"office_goods_share": "number",
+			"office_goods": {
+				"furniture": "number",
+				"tools": "number",
+				"fuel": "number"
+			},
+			"offices": {
+				"hereditary": {
+					"gentry": "number",
+					"clerisy": "number",
+					"artisans": "number",
+					"labourers": "number",
+					"farmers": "number"
+				},
+				"martial": {
+					"gentry": "number",
+					"clerisy": "number",
+					"artisans": "number",
+					"labourers": "number",
+					"farmers": "number"
+				},
+				"wealth": {
+					"merchants": "number",
+					"gentry": "number",
+					"clerisy": "number",
+					"artisans": "number",
+					"labourers": "number",
+					"farmers": "number"
+				},
+				"renewed": {
+					"clerisy": "number",
+					"gentry": "number",
+					"merchants": "number",
+					"artisans": "number",
+					"labourers": "number",
+					"farmers": "number"
+				},
+				"lapsing": {
+					"clerisy": "number",
+					"gentry": "number",
+					"merchants": "number",
+					"artisans": "number",
+					"labourers": "number",
+					"farmers": "number"
+				},
+				"informal": {
+					"farmers": "number",
+					"clerisy": "number",
+					"gentry": "number",
+					"artisans": "number",
+					"labourers": "number"
+				}
+			}
 		},
 		"trade": {
 			"fills_gap": "number"
@@ -1753,6 +1919,9 @@
 		"rulers": {
 			"scholars_for_hospital": "number",
 			"rise_again_years": "number",
+			"rich_months": "number",
+			"rich_lowest_tax": "number",
+			"public_work_for_people": "number",
 			"tax_step": "number",
 			"empty_treasury_tax": "number",
 			"build_every_months": "number",
@@ -1795,8 +1964,10 @@
 			"per_100_merchants": "number",
 			"most_from_people": "number",
 			"halves_over": "number",
-			"contest": "number",
+			"enemy": "number",
 			"slowest": "number",
+			"fastest": "number",
+			"listed_from": "number",
 			"monthly_change": "number"
 		},
 		"travel": {

@@ -145,11 +145,11 @@ static func law_text(state: GameState, country: Country, law: String) -> String:
 	if is_equal_approx(before, after):
 		lines.append("Births, home goods and work are those of a traditional household." if after == 0.0 else "Births, home goods and work stay as they are.")
 	else:
-		lines.append("Women's paid work in works and shops moves %d point%s a year, from %d to %d points above a traditional household. In the end:" % [
+		lines.append("Women's paid labour in workshops and shops moves %d point%s a year, from %d to %d points above a traditional household. In the end:" % [
 			roundi(each * 100.0), "" if roundi(each * 100.0) == 1 else "s", roundi(before * 100.0), roundi(after * 100.0)])
 		var land: float = state.household_rules.draws.land
 		var rules: Dictionary = state.rules.births_and_deaths
-		lines.append(_line(state, "Work done in works and shops", "hands", before, after, 100.0, 0, ""))
+		lines.append(_line(state, "Labour done in workshops and shops", "hands", before, after, 100.0, 0, ""))
 		lines.append(_line(state, "Births among people of the towns", "births", before, after, rules.births_yearly * 100.0, 2, "% a year"))
 		lines.append(_line(state, "Births among people of the land", "births", before * land, after * land, rules.births_yearly * 100.0, 2, "% a year"))
 		lines.append(_line(state, "Goods that farm families make at home", "home_goods", before * land, after * land, 100.0, 0, ""))

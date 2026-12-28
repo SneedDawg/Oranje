@@ -41,28 +41,28 @@
     },
     "company": {
       "name": "Company", "words": "a company", "title": "{place} Company",
-      "effect": "Merchants run it. It takes half the profits of its merchants and pays you 25% of all of them. It claims land without a state and builds harbours with its own money. Its working people gain up to 1 militancy. After 12 months without money it is bankrupt, and you inherit its land and debts.",
+      "effect": "Merchants run it. It takes half of its merchants' profits and pays you 25% of total merchant profits. It claims land without a state and builds harbours with its own money. Its working people gain up to 1 militancy. After 12 months without money it is bankrupt, and you inherit its land and debts.",
       "tribute": 0.0, "trade_tribute": 0.25, "trade_dues": 0.5, "ruler": "company_directors", "where": {"coast": true, "class": "merchants", "institution": "joint_stock"}, "assembly": false,
       "effects": {"officials": -0.5, "trade": 0.25}, "squeezes": {"classes": ["farmers", "labourers", "artisans"], "points": 1.0}, "bankrupt_months": 12, "debt_months": 6,
       "estates": {"merchants": 40, "gentry": -10, "farmers": -10}
     },
     "order": {
       "name": "Religious order", "words": "a religious order", "title": "Order of {place}",
-      "effect": "It pays nothing. It keeps a hospital, so disease kills half as many, and a school. People of its faith lose up to 1 militancy. Its officials cost 50% less. It joins only wars in which you are attacked, and never against its own faith. Taking it back costs 20 satisfaction of the clerisy.",
+      "effect": "It pays nothing. It keeps a school and a hospital, cutting deaths from disease in half. People of its faith lose up to 1 militancy. Its officials cost 50% less. It joins only wars in which you are attacked, and never against its own faith. Taking it back costs 20 satisfaction of the clerisy.",
       "tribute": 0.0, "ruler": "order_brothers", "where": {"your_faith": true}, "assembly": false, "follows": "defence", "spares_its_faith": true,
       "effects": {"officials": -0.5}, "hospital": 0.5, "learning": "some", "calms_its_faith": -1.0, "taking_back": {"clerisy": -20},
       "estates": {"clerisy": 40, "merchants": -10}
     },
     "free_city": {
       "name": "Free city", "words": "a free city", "title": "Free City of {place}",
-      "effect": "One trading town with an assembly of its own. It pays a fixed sum for good, 15% of its taxes today. It charges no tariffs, and its merchants carry 25% more goods. Its gentry lose all their land there to merchants. It joins only wars in which you are attacked.",
+      "effect": "One trading town with an assembly of its own. It pays a fixed sum permanently, set at 15% of its taxes today. It charges no tariffs, and its merchants carry 25% more goods. Its gentry lose all their land there to merchants. It joins only wars in which you are attacked.",
       "tribute": 0.0, "fixed_tribute": 0.15, "ruler": "city_council", "where": {"most_provinces": 1, "people": 1000, "trade_rank": 0.1}, "follows": "defence",
       "seats": "owners", "assembly_name": "City Council", "tariffs": "none", "effects": {"trade": 0.25, "officials": -0.4}, "land": {"from": ["gentry"], "to": "merchants", "share": 1.0},
       "estates": {"merchants": 40, "artisans": 20, "gentry": -30}
     },
     "treaty": {
       "name": "Treaty nation", "words": "a treaty nation", "title": "{place} Treaty Nation", "own_people": true,
-      "effect": "A people who are no kin of yours keeps its land and customs. It pays 5% of its taxes, and its officials cost 40% less. Only its own people may settle there. Your farmers and labourers next door gain up to 0.5 militancy.",
+      "effect": "A people who are no kin of yours keep their land and customs. It pays 5% of its taxes, and its officials cost 40% less. Only its own people may settle there. Your farmers and labourers next door gain up to 0.5 militancy.",
       "tribute": 0.05, "ruler": "treaty_elders", "where": {"strangers": true}, "effects": {"officials": -0.4}, "shuts_out": 0.5,
       "estates": {"clerisy": 10, "farmers": -20, "gentry": -10}
     },
@@ -82,7 +82,7 @@
     },
     "dominion": {
       "name": "Dominion", "words": "a dominion", "title": "Dominion of {place}",
-      "effect": "A grown colony that rules itself. It pays 5% of its taxes. Liberty Desire -30. No tariffs between you. It never changes type again, and you cannot take it back in peace.",
+      "effect": "A self-governing colony. It pays 5% of its taxes. Liberty Desire -30. No tariffs between you. It never changes type again, and you cannot take it back in peace.",
       "tribute": 0.05, "tariff": 0.0, "ruler": "colonial_council", "where": {}, "grows_from": {"type": "colony", "years": 50}, "final": true, "liberty": -30, "effects": {"officials": -0.4},
       "estates": {"merchants": 10, "gentry": -10}
     }

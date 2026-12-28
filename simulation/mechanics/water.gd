@@ -209,11 +209,11 @@ static func start(state: GameState, country: Country, project: Dictionary, payer
 
 
 static func name_of(state: GameState, river: String) -> String:
-	return "the %s river" % state.rivers[river].name
+	return "the %s River" % state.rivers[river].name
 
 
 static func title(state: GameState, project: Dictionary) -> String:
-	## Such as "Water the banks in New Accord" or "Open the Alderbourne river to boats".
+	## Such as "Water the banks in New Accord" or "Open the Alderbourne River to boats".
 	var where: String = state.areas[project.area].name if project.area != "" else ""
 	match project.kind:
 		"boats":
@@ -606,6 +606,7 @@ static func yearly_worth(state: GameState, country: Country, project: Dictionary
 				for pop in province.pops:
 					if pop.job != "" and state.jobs[pop.job].building == "works":
 						total += pop.size * pop.usual_income * state.water_rules.mills_add * 12.0
+				total += MethodMechanic.gain_from_power(state, province) * 12.0   ## Mills can drive machines.
 			"boats":
 				total += province.taxable * (1.0 - province.control) * 6.0
 	return total

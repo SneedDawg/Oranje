@@ -6,14 +6,20 @@ extends RefCounted
 
 
 static func run(state: GameState) -> void:
-	for country: Country in state.countries.values():
-		_keep_a_capital(state, country)
-		var targets := targets_of(state, country)
-		var step: float = state.public_works.control.monthly_change
-		for province in country.provinces:
-			province.control_target = targets[province.id] if province.occupier == "" else 0.0
-			province.control = minf(move_toward(province.control, province.control_target, step), RebellionMechanic.most_control(state, province))
-			NationMechanic.note_neglect(state, province)
+	for id: String in state.countries.keys():
+		run_country(state, id)
+
+
+static func run_country(state: GameState, id: String) -> void:
+	var country: Country = state.countries[id]
+	_keep_a_capital(state, country)
+	FactorMechanic.check(state, country)
+	var targets := targets_of(state, country)
+	var step: float = state.public_works.control.monthly_change
+	for province in country.provinces:
+		province.control_target = targets[province.id] if province.occupier == "" else 0.0
+		province.control = minf(move_toward(province.control, province.control_target, step), RebellionMechanic.most_control(state, province))
+		NationMechanic.note_neglect(state, province)
 
 
 static func settle(state: GameState) -> void:
@@ -52,6 +58,7 @@ static func targets_of(state: GameState, country: Country, extra_seat := "", wit
 		targets[province.id] = minf(1.0, targets[province.id] + FaithMechanic.control_bonus(state, country, province))
 	EstateBuildingMechanic.hold(state, country, targets, without_manor)
 	StateWorksMechanic.hold(state, country, targets)
+	FactorMechanic.hold(state, country, targets)
 	for province in country.provinces:
 		targets[province.id] = minf(targets[province.id], RebellionMechanic.most_control(state, province))
 	return targets

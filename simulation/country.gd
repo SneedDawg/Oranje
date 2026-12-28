@@ -76,6 +76,8 @@ var household_law := "fathers"  ## Who holds the property of a family. See House
 var household_since := -100000   ## Month that law began. Long ago for the laws a nation starts with.
 var trade_law := "protected"   ## How far foreign markets reach into the nation. See MarketAreaMechanic.push.
 var works_law := "own"         ## Who may own works. See WorksOwnerMechanic.
+var drink_law := "free"        ## What the state does about drink. See IntoxicantMechanic.
+var stills_until := -1         ## Month from which grain may be distilled again after a famine.
 var mining_law := "land"       ## Who receives the royalty on what mines dig. See MineMechanic.
 var works_seized := -100000    ## Month it last took works without paying.
 var contracts: Array[Dictionary] = []   ## Goods the state has brought from a market: {good, from}. See TradeMechanic.
@@ -152,7 +154,10 @@ var credit := DebtMechanic.new_credit()   ## What lenders know of it.
 var coins_silver := true        ## Whether its mint coins the state's silver. Otherwise it is sold raw.
 var digging := {}               ## Silver and gold its mines have dug so far this month. See MintMechanic.
 var minted := {}                ## The same for last month, and what came of it.
+var office_money := 0.0         ## What administration cost, until PaidWorkMechanic pays it to the people in the offices.
+var building_money := 0.0       ## The same for building, paid out over some months.
 var budget := {}                ## Last month's money in and out, for display.
+var closed_budget := {}   ## Last month's, only while the monthly rules are at work on a new one. See Simulation.
 
 
 func tax_on(estate: String) -> float:
@@ -189,6 +194,13 @@ static func no_movement() -> Dictionary:
 	return {"came": {}, "left": {}, "by_ship": {}, "by_force": {}, "died_crossing": {}}
 
 
+func books() -> Dictionary:
+	## The budget as the player should see it: that of last month while this month is still being counted.
+	return budget if closed_budget.is_empty() else closed_budget
+
+
 func note_money(label: String, amount: float) -> void:
 	treasury += amount
+	if amount < 0.0 and PaidWorkMechanic.SET_ASIDE.has(label):
+		set(PaidWorkMechanic.SET_ASIDE[label], get(PaidWorkMechanic.SET_ASIDE[label]) - amount)
 	budget[label] = budget.get(label, 0.0) + amount

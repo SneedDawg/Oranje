@@ -26,3 +26,6 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Written for copies without git, see simulation/game_version.gd
+/version.json

@@ -22,7 +22,7 @@ func refresh() -> void:
 	var market: Market = state.markets.get(province.market)
 	if market != null:
 		var merchants := province.people_in("merchants")
-		add_child(Style.wrapped("Merchants: %s. Each earned %.2f coins last month at the market of %s." % [Style.number(merchants), TradeMechanic.each_earns(market, country.id), state.provinces[market.center].name], Style.TEXT))
+		add_child(Style.wrapped("Merchants: %s. Each earned %.2f coins last month from cargoes and %.2f from the shops of the market of %s." % [Style.number(merchants), TradeMechanic.each_earns(market, country.id), WorkMechanic.shops_pay(state, market), state.provinces[market.center].name], Style.TEXT))
 		var parts := TradeWorksMechanic.advantage_parts(state, country, market)
 		var words: Array[String] = []
 		for part: String in parts:

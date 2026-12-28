@@ -188,14 +188,42 @@ static func _sum(numbers: Dictionary) -> float:
 # --- Better methods ---
 
 static func next(state: GameState, province: Province, site: String) -> String:
-	## The method above the one it has, or "" if there is none for this trade.
+	## The method above the one it has, or "" if there is none for this trade. Work by hand goes straight to machines where they can run.
 	if not state.method_rules.trades.has(site):
 		return ""
 	var names: Array = state.method_rules.methods.keys()
 	var at := names.find(method_of(state, province, site)) + 1
 	if at >= names.size() or names[at] == "machines" and not state.method_rules.trades[site].has("machines"):
 		return ""
-	return names[at]
+	return "machines" if can_use_machines(state, province, site) and power(state, province, site) != "" else names[at]
+
+
+static func can_use_machines(state: GameState, province: Province, site: String) -> bool:
+	## Whether its nation knows them and the trade is large enough. Power is not asked.
+	if province.owner == "" or not state.method_rules.trades.get(site, {}).has("machines"):
+		return false
+	var country: Country = state.countries[province.owner]
+	var entry := about(state, "machines")
+	return country.embraced.has(entry.needs) and ResearchMechanic.opened(state, country, state.method_rules.trades[site].machines) \
+		and province.slots.get(site, 0) * state.rules.pops.normal_size >= entry.places
+
+
+static func gain_from_power(state: GameState, province: Province) -> float:
+	## Coins a month more that the trades here would earn if something could drive machines.
+	var total := 0.0
+	for site: String in state.method_rules.trades:
+		if province.slots.get(site, 0) <= 0 or not can_use_machines(state, province, site) or power(state, province, site) != "":
+			continue
+		var people := 0.0
+		for job in jobs_of(state, site):
+			people += province.workers_in(job)
+		var usual := forecast(state, province, site, method_now(state, province, site))
+		var better := forecast(state, province, site, "machines")
+		var factor := PrudenceMechanic.price_factor(state, state.market_at(province), state.jobs[site].makes, better.made - usual.made)
+		usual = forecast(state, province, site, method_now(state, province, site), factor)
+		better = forecast(state, province, site, "machines", factor)
+		total += maxf(0.0, better.owner - usual.owner + (better.worker - usual.worker) * people)
+	return total
 
 
 static func under_way(province: Province, site: String) -> Dictionary:
@@ -244,10 +272,7 @@ static func extra_place_cost(state: GameState, country: Country, province: Provi
 	var total := 0.0
 	var own := method_of(state, province, site)
 	if own != HAND:
-		for method: String in state.method_rules.methods:
-			total += about(state, method).cost
-			if method == own:
-				break
+		total = about(state, own).cost
 	return total * country.effect("building") + _goods_price(state, province, goods_for(state, site, own, 1))
 
 
@@ -269,7 +294,7 @@ static func problem(state: GameState, country: Country, province: Province, site
 		if not ResearchMechanic.opened(state, country, state.method_rules.trades[site].machines):
 			return "%s: learn %s first." % [name_of(state, method, site), tech_for(state, state.method_rules.trades[site].machines)]
 		if power(state, province, site) == "":
-			return "%s: build Great mills here, or learn %s." % [name_of(state, method, site), tech_for(state, rules(state).power)]
+			return "%s: build great mills here, or learn %s." % [name_of(state, method, site), tech_for(state, rules(state).power)]
 	if province.slots.get(site, 0) * state.rules.pops.normal_size < entry.places:
 		return "%s: needs %d places." % [name_of(state, method, site), int(entry.places)]
 	if payer != "state":
@@ -294,7 +319,7 @@ static func problem_with_start(state: GameState, country: Country, province: Pro
 	if entry.has("needs") and not country.embraced.has(entry.needs):
 		return "%s: embrace the institution %s first." % [building_name(state, site), InstitutionMechanic.about(state, entry.needs).name.to_lower()]
 	if method == "machines" and power(state, province, site) == "":
-		return "%s: build Great mills here, or learn %s." % [building_name(state, site), tech_for(state, rules(state).power)]
+		return "%s: build great mills here, or learn %s." % [building_name(state, site), tech_for(state, rules(state).power)]
 	return ""
 
 
@@ -380,16 +405,15 @@ static func patience(state: GameState, payer: String) -> float:
 
 
 static func pays_back(state: GameState, country: Country, province: Province, site: String, payer: String) -> float:
-	## Months until the next method returns its price to a careful payer. INF if its workers would lose or material is short.
+	## Months until the next method returns its price to a careful payer. INF if its workers would live from less
+	## than now and less than odd jobs. Scarce material shows in its price.
 	var method := next(state, province, site)
 	var usual := forecast(state, province, site, method_now(state, province, site))
 	var better := forecast(state, province, site, method)
-	if not _has_material(state, province, usual.paces, better.paces):
-		return INF
 	var factor := PrudenceMechanic.price_factor(state, state.market_at(province), state.jobs[site].makes, better.made - usual.made)
 	var now := forecast(state, province, site, method_now(state, province, site), factor)
 	var then := forecast(state, province, site, method, factor)
-	if then.worker < now.worker * 0.95:
+	if then.worker < minf(now.worker * 0.95, state.rules.work.odd_jobs_pay):
 		return INF
 	var coins := price(state, country, province, site, method)
 	var trade: Dictionary = province.trades.get(site, {"owned": {}})
@@ -399,23 +423,16 @@ static func pays_back(state: GameState, country: Country, province: Province, si
 	return coins / maxf(then.owner * after - now.owner * stake, 0.01)
 
 
-static func _has_material(state: GameState, province: Province, now: Dictionary, then: Dictionary) -> bool:
-	## Half of what more they would use is enough. The rest follows once somebody pays for it.
-	for job: String in then:
-		if not state.market_at(province).has_inputs(state.jobs[job].uses, province.workers_in(job) * (then[job] - now[job]) * 0.5):
-			return false
-	return true
-
-
 static func rule(state: GameState, country: Country, spare: float) -> bool:
-	## A computer ruler pays for the best one it can afford, but leaves to merchants what they may pay for.
+	## A computer ruler pays for the best one it can afford, but leaves to merchants what they may pay for while they have
+	## nothing left to pay on earlier works.
 	var found := best(state, country, "state")
 	if found.is_empty():
 		return false
 	var province: Province = state.provinces[found.province]
 	if price(state, country, province, found.job, found.method) > spare:
 		return false
-	if province.people_in("merchants") > 0.0 and problem(state, country, province, found.job, "merchants") == "":
+	if province.people_in("merchants") > 0.0 and country.estates.get("merchants", {}).get("owed", 0.0) <= 0.0 and problem(state, country, province, found.job, "merchants") == "":
 		return false
 	return Commands.improve_works(state, country.id, found.province, found.job) == ""
 

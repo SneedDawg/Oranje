@@ -134,10 +134,10 @@ func refresh() -> void:
 	_show_odd_jobs(country)
 	Style.clear(_budget)
 	var total := 0.0
-	for line: String in country.budget:
-		total += country.budget[line]
+	for line: String in country.books():
+		total += country.books()[line]
 		_budget.add_child(Style.label(line))
-		_budget.add_child(Style.label(Style.number(country.budget[line]), Style.GOOD if country.budget[line] >= 0.0 else Style.BAD))
+		_budget.add_child(Style.label(Style.number(country.books()[line]), Style.GOOD if country.books()[line] >= 0.0 else Style.BAD))
 	_budget.add_child(Style.label("Total", Style.QUIET))
 	_budget.add_child(Style.label(Style.number(total)))
 

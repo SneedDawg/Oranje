@@ -248,7 +248,7 @@
       "usual_wait_months": 1,
       "again_after_years": 10,
       "otherwise": "leave",
-      "text": "{people} settlers from {country} live in {place}, outside our land. They and the people who were there first have both taken up arms over fields and game. The settlers ask {country} for help.",
+      "text": "{people} settlers from {country} live in {place}, beyond the border. They and the people who were there first have both taken up arms over fields and game. The settlers ask {country} for help.",
       "answers": {
         "protect": {
           "label": "Send the settlers arms",
@@ -271,16 +271,16 @@
       }
     },
     "river_low": {
-      "title": "The {river} river runs low",
+      "title": "The {river} River runs low",
       "about": {"people": true, "them": "farmers"},
       "when": {},
       "urgent": true,
       "otherwise": "fields",
-      "text": "The rains have failed. Our works on the {river} river near {place} need more water than it carries this year. Who gets it first?",
+      "text": "The rains have failed. Works on the {river} River near {place} need more water than it carries this year. Who gets it first?",
       "answers": {
-        "fields": {"label": "The fields", "suits": [0.0, 1.0], "done": "The fields get the water of the {river} river first.", "effects": [{"type": "water", "first": "fields"}]},
-        "boats": {"label": "The boats", "suits": [0.0, 1.0], "done": "The boats get the water of the {river} river first.", "effects": [{"type": "water", "first": "boats"}]},
-        "mills": {"label": "The mills", "suits": [0.0, 1.0], "done": "The mills get the water of the {river} river first.", "effects": [{"type": "water", "first": "mills"}]}
+        "fields": {"label": "The fields", "suits": [0.0, 1.0], "done": "The fields get the water of the {river} River first.", "effects": [{"type": "water", "first": "fields"}]},
+        "boats": {"label": "The boats", "suits": [0.0, 1.0], "done": "The boats get the water of the {river} River first.", "effects": [{"type": "water", "first": "boats"}]},
+        "mills": {"label": "The mills", "suits": [0.0, 1.0], "done": "The mills get the water of the {river} River first.", "effects": [{"type": "water", "first": "mills"}]}
       }
     },
     "town_sick": {

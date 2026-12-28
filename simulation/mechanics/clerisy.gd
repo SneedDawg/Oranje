@@ -198,7 +198,7 @@ static func leaning_causes(state: GameState, country: Country) -> Dictionary:
 			result["%s: %d%% of their income" % [source_name(source), roundi(paid[source] / all * 100.0)]] = points * paid[source] / all
 	result["Faith law: %s" % FaithMechanic.law_of(state, country).name] = rules.faith_law[country.faith_law]
 	if rules.faith.has(country.faith):
-		result["The state follows the %s" % FaithMechanic.name_of(state, country.faith)] = rules.faith[country.faith]
+		result["The state follows %s" % FaithMechanic.phrase(state, country.faith)] = rules.faith[country.faith]
 	for privilege: String in _privileges(country):
 		var about: Dictionary = state.estate_rules.estates[CLASS].privileges[privilege]
 		result["Privilege: %s" % about.name] = about.get("leaning", 0.0)

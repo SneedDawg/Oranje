@@ -229,7 +229,7 @@ static func begin(state: GameState, country: Country, province: Province, terms:
 			pop.pop_class = "farmers"
 			pop.settles = country.id
 	if country.id == state.player:
-		state.log_event(country.id, "We have laid claim to %s, with %s." % [province.name, how])
+		state.log_event(country.id, "%s has laid claim to %s, with %s." % [country.name, province.name, how])
 	else:
 		_tell(state, country, province, "%s has laid claim to %s, with %s." % [country.name, province.name, how])
 
@@ -301,7 +301,7 @@ static func _finish(state: GameState, country: Country, province: Province, clai
 		if state.claims[id].province == province.id:
 			if id != country.id:
 				DiplomacyMechanic.remember(state, id, country.id, "Beaten to land", -state.diplomacy_rules.standing.beaten_to_land)
-				state.log_event(id, "Our claim to %s has failed. %s was there first." % [province.name, country.name], "claim", province.id)
+				state.log_event(id, "Your claim to %s has failed. %s was there first." % [province.name, country.name], "claim", province.id)
 			stop(state, state.countries[id])
 
 

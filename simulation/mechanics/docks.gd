@@ -391,7 +391,7 @@ static func name_of(state: GameState, company: Dictionary) -> String:
 static func text_of(state: GameState, country: Country, company: Dictionary) -> String:
 	var harbour := ArrivalsMechanic.landing_place(state, country)
 	return state.docks_rules.companies[company.kind].text.format({"people": state.cultures[company.culture].name, "crop": _crop_name(state, company),
-		"faith": FaithMechanic.name_of(state, FaithMechanic.usual_of(state, company.culture, country.id)), "place": harbour.name if harbour != null else "sea"})
+		"faith": FaithMechanic.phrase(state, FaithMechanic.usual_of(state, company.culture, country.id)), "place": harbour.name if harbour != null else "sea"})
 
 
 static func lines(state: GameState, country: Country, company: Dictionary, province: Province) -> PackedStringArray:

@@ -42,6 +42,8 @@ static func apply(state: GameState, country: Country, scope: Dictionary, effects
 				CharterMechanic.grant(state, country, scope.who.culture, CharterMechanic.propose(state, country, scope.who.culture, int(effect.get("rights_less", 0))))
 			"end_charter":
 				CharterMechanic.break_it(state, country, scope.who.culture)
+			"stills":
+				IntoxicantMechanic.stop_stills(state, country)
 			"calm_enslaved":
 				for province in country.provinces:
 					for pop in province.pops:
@@ -122,7 +124,7 @@ static func cost_of(state: GameState, country: Country, scope: Dictionary, effec
 static func is_theirs(state: GameState, scope: Dictionary, pop: Pop) -> bool:
 	if pop.owner != 0:
 		return false
-	if scope.who.has("custom"):   ## Customs bind everyone who is free.
+	if scope.who.has("custom") or scope.who.has("nation"):   ## Customs bind everyone who is free.
 		return true
 	return pop.culture == scope.who.culture if scope.who.has("culture") else WaysMechanic.practises(state, pop, scope.who.way)
 
@@ -305,7 +307,7 @@ static func must_serve(state: GameState, country: Country, pop: Pop) -> bool:
 static func fill(state: GameState, country: Country, scope: Dictionary, words: String) -> String:
 	return words.format({"who": state.cultures[scope.culture].name if scope.culture != "" else "people",
 		"custom": CustomMechanic.about(state, scope.who.custom).name.to_lower() if scope.get("who", {}).has("custom") else "", "place": state.provinces[scope.province].name,
-		"people": roundi(scope.get("people", 0)), "share": scope.get("share", 0), "faith": FaithMechanic.name_of(state, scope.get("faith", "")), "before": scope.get("before", ""), "after": scope.get("after", ""), "damage": scope.get("damage", ""), "left": scope.get("left", 0),
+		"people": roundi(scope.get("people", 0)), "share": scope.get("share", 0), "faith": FaithMechanic.phrase(state, scope.get("faith", "")), "before": scope.get("before", ""), "after": scope.get("after", ""), "damage": scope.get("damage", ""), "left": scope.get("left", 0),
 		"nation": state.countries[scope.nation].name if scope.has("nation") else "", "country": country.map_name if country.map_name != "" else country.name,
 		"river": scope.get("river_name", ""), "debt": scope.get("debt", 0),
 		"primary": state.cultures[scope.primary].name if scope.get("primary", "") != "" else "old rulers"})
@@ -383,6 +385,8 @@ static func lines(state: GameState, country: Country, scope: Dictionary, effects
 				result.append("Militancy of the %s %+.1f, fading over %d years. %.1f → %.1f." % [name, rise, int(rules.broken_years), now, clampf(now + rise, 0.0, UnrestMechanic.MOST)])
 				result.append("%d%% of them leave. %d → %d people." % [roundi(rules.broken_leave * 100.0), roundi(number), roundi(number * (1.0 - rules.broken_leave))])
 				result.append("None of them come by ship for %d years." % int(rules.no_ships_years))
+			"stills":
+				result.append_array(IntoxicantMechanic.stop_lines(state, country))
 			"end_custom":
 				result.append_array(CustomMechanic.ending_lines(state, country, scope.who.custom))
 				result.append_array(lines(state, country, scope, [{"type": "estates", "estates": [CustomMechanic.about(state, scope.who.custom).estate], "points": effect.points}]))

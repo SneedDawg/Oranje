@@ -220,7 +220,7 @@ static func law_text(state: GameState, country: Country, kind: String, setting: 
 		if law.advantage != 0.0:
 			lines.append("Trade advantage of your merchants %+d%%." % roundi(law.advantage * 100.0))
 	if law.has("spread"):
-		lines.append("Speed at which institutions pass on %+d%%." % roundi(law.spread * 100.0))
+		lines.append("Speed at which institutions spread %+d%%." % roundi(law.spread * 100.0))
 	return "" if lines.is_empty() else "\n" + "\n".join(lines)
 
 

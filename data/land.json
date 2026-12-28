@@ -44,7 +44,7 @@
   "most": 1.2,
   "settles_years": 30
  },
- "works_help": "Clearing that the state pays for. share: the most of a province's farmland one work covers. coins_per_place: price of room for one farmer in old forest, paid at the start. The easier the land, the cheaper. no_road: how much dearer without a road or harbour. labour_per_place: months of work. months: how long it takes with enough hands. crews: works a nation can have under way, one more for each governor and town_crew more under the land law named town_law. estate_places: how much an estate clears at a time with its own money.",
+ "works_help": "Clearing that the state pays for. share: the most of a province's farmland one work covers. coins_per_place: price of room for one farmer in old forest, paid at the start. The easier the land, the cheaper. no_road: how much more expensive without a road or harbour. labour_per_place: months of work. months: how long it takes with enough hands. crews: works a nation can have under way, one more for each governor and town_crew more under the land law named town_law. estate_places: how much an estate clears at a time with its own money.",
  "works": {
   "share": 0.33,
   "coins_per_place": 7.0,
@@ -69,7 +69,8 @@
    "cotton_field": {"grounds": ["grassland", "steppe", "forest", "jungle", "marsh"], "south_of": 950, "north_of": 2148, "rain": [0.25, 1.1]},
    "cane_field": {"grounds": ["grassland", "forest", "jungle", "marsh"], "south_of": 1100, "north_of": 2148, "rain": [0.5, 2.0]},
    "tobacco_field": {"grounds": ["grassland", "forest"], "south_of": 900, "north_of": 2148, "rain": [0.35, 1.2]},
-   "indigo_field": {"grounds": ["grassland", "jungle"], "south_of": 1050, "north_of": 2148, "rain": [0.5, 2.0]}
+   "indigo_field": {"grounds": ["grassland", "jungle"], "south_of": 1050, "north_of": 2148, "rain": [0.5, 2.0]},
+   "vineyard": {"grounds": ["grassland", "steppe", "hills", "mountains"], "south_of": 900, "north_of": 1760, "not_between": [1180, 1560], "rain": [0.25, 0.8]}
   }
  },
  "costly_help": "Works that open land nobody could farm before, or make fields hold more people. Only the state pays for them. coins and labour: price and months of work for each farmer's place. dearer: each further third of the province costs so many times as much. drain takes all standing water. terrace opens this share of the slopes too steep to plough, once less than flat_left of the province is still easy to clear. intensive: improved fields worked by many hands. They take intensive_adds more farmers, and the state can pay for them once it knows the tech.",
@@ -98,7 +99,7 @@
   "national_money_for_new_land": 1.0,
   "lives_on": 0.9,
   "in_need_sells": 3.0,
-  "rent": 0.4,
+  "rent": 0.3,
   "no_lord_here": 0.5,
   "expects_years": 20,
   "power": 0.5,
@@ -221,6 +222,12 @@
   "rashasari": {"owners": {"merchants": 0.05, "farmers": 0.95}, "tolerates": {"gentry": 0.3, "merchants": 0.3, "state": 0.25}},
   "sanara": {"owners": {"gentry": 0.25, "clerisy": 0.15, "merchants": 0.02, "farmers": 0.28, "state": 0.3}, "tolerates": {"clerisy": 0.25, "gentry": 0.5, "merchants": 0.2, "state": 0.5}},
   "espera": {"owners": {"gentry": 0.75, "clerisy": 0.08, "merchants": 0.02, "farmers": 0.1, "state": 0.05}, "tolerates": {"clerisy": 0.15, "gentry": 0.8, "merchants": 0.2, "state": 0.25}},
+  "arrazkoa": {"owners": {"merchants": 0.05, "farmers": 0.95}, "tolerates": {"gentry": 0.3, "merchants": 0.3, "state": 0.25}},
+  "carrowmoy": {"owners": {"clerisy": 0.02, "merchants": 0.05, "farmers": 0.93}, "tolerates": {"clerisy": 0.1, "gentry": 0.25, "merchants": 0.3, "state": 0.25}},
+  "kingsholt": {"owners": {"gentry": 0.45, "merchants": 0.25, "farmers": 0.25, "state": 0.05}, "tolerates": {"clerisy": 0.1, "gentry": 0.6, "merchants": 0.5, "state": 0.25}},
+  "vashkor": {"owners": {"farmers": 1.0}, "tolerates": {"gentry": 0.3, "merchants": 0.2, "state": 0.2}},
+  "skorvi": {"owners": {"farmers": 1.0}, "tolerates": {"gentry": 0.3, "merchants": 0.2, "state": 0.2}},
+  "kahuira": {"owners": {"farmers": 1.0}, "tolerates": {"gentry": 0.3, "merchants": 0.2, "state": 0.2}},
   "vesh": {
    "owners": {
     "gentry": 0.57,
