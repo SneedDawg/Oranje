@@ -428,7 +428,7 @@ All numbers here are in `markets.json`, except the trade law, which is in `laws.
 - **Trade advantage** decides who carries a cargo that merchants of several nations want. Owning the center, presence at sea, the trade law, an exchange and trading posts at the center all add to it. Merchants therefore earn different amounts in one market, by nation.
 - A **market hall** (3 levels) lets the merchants of a province carry 25, 50 or 75% more. A **warehouse** (3 levels, only at a center) keeps 1, 2 or 3 more months of goods and lowers spoilage. An **exchange** (one for each nation, needs joint-stock companies, 800 merchants and a large harbour) adds 25% advantage everywhere. Merchants build halls and warehouses by themselves.
 - **Founding a market center** costs 20,000 coins, timber, tools and bar iron. The town needs 100 merchants and must be 10 days from your other centers, and 3,000 of your people must join. The Trade page of the Province tab shows who would join and how their access changes. The nations that lose provinces think 20 less of you. A founded center closes after ten years with fewer than 50 merchants.
-- **Barter**: people on land without a state bring a few furs, some indigo or a little silver to the easiest center within 20 days, and take cloth, tools and weapons. This raises their living standard a little. It ends once a state claims the land.
+- **Barter**: people on land without a state bring a few furs, some dyes or a little silver to the easiest center within 20 days, and take cloth, tools and weapons. This raises their living standard a little. It ends once a state claims the land.
 - A **trading post** in your own province gathers four times as much from the lands within 20 days. Its income goes to the merchants of the province, or to the treasury until merchants live there. A post at another nation's market center is a treaty (Nations tab) and gives your merchants 5% advantage there. An embargo ends it.
 - **State contracts** (Market tab, at most two): merchants bring the good you name to the market of your capital first, and the treasury pays what they lose on it.
 - Computer rulers choose trade laws, save for a center when many of their people have poor access or depend on a foreign market, and build trading posts and exchanges.
@@ -603,7 +603,7 @@ The numbers are in `nations.json` and the code is in `simulation/mechanics/natio
 - **Foraging** takes food from the store of the province a unit is in, and its people go hungry once that is empty. On land without a state they go short at once. The land runs out, and recovers over about a year.
 - **Small arms** wear out by 1% a month and are replaced from the market or from stores.
 - **Horses** come from pastures on grassland and steppe, **cannon** from foundries, and the Old World sells both. A unit loses 2% of its horses a month, and up to 4% more on the road.
-- **Uniforms** are made of cloth and indigo once a nation has embraced Standing armies. The state then buys them for its Foot, Horse and Batteries. They last two years and prevent 25% of deaths from sickness and weather.
+- **Uniforms** are made of cloth and dyes once a nation has embraced Standing armies. The state then buys them for its Foot, Horse and Batteries. They last two years and prevent 25% of deaths from sickness and weather.
 - **Recruits:** a unit that is paid in full and stands in its own land takes up to 10 people a month from the province it was raised in, until it has 100 men again.
 - Kinds of unit are in `units.json`, and the rest is under `armies` in `rules.json`.
 
@@ -845,6 +845,8 @@ The others only use numbers, so a new one needs no code:
 | Woodcraft | Tushevan, Wethuan | 10% more timber and furniture |
 | Shared hall | Ullemat, Hessok | They pool their earnings, and their farmland is never sold |
 | Gift feasts | Engatu | They pool their earnings and never rise above artisans |
+- **Ash farming** (Metsalen): each April they may burn woods for fields. The land law decides who owns the new fields. The grain is rich for three years, poor after seven, and the woods return after 25.
+- **Shore whaling** (Arrazti): a coast where they live can have a whaling station, which makes lamp oil. Each of them keeps two people at work there. On your other coasts the province panel shows the station with a greyed button, and its tooltip says how many whalers are missing. Only people on a coast can learn it or live by it, and those who move inland slowly forget it. The hospital of Saint Orlane buys the oil for its light.
 
 ### Events and decisions
 

@@ -9,7 +9,7 @@ const PLOT := 51.0             ## Map area that one drawn plot stands for.
 const PER_HOUSE := 280.0       ## People for one house.
 const WOODED := 0.7            ## How much of a province is drawn under trees when all of it is wooded.
 const CHUNK := 125.0           ## The map is drawn in squares of this size, so that only what is in view is drawn.
-const CROPS := {"grain": ["grain", "stooks"], "fiber": ["flax"], "cotton": ["cotton"], "tobacco": ["tobacco"], "indigo": ["indigo"], "sugar_cane": ["cane"], "wine": ["vines"]}
+const CROPS := {"grain": ["grain", "stooks"], "fiber": ["flax"], "cotton": ["cotton"], "tobacco": ["tobacco"], "dyes": ["indigo"], "sugar_cane": ["cane"], "wine": ["vines"]}
 const WORKS := {"iron_ore": "iron", "coal": "iron", "copper": "iron", "minor_metals": "iron", "silver": "silver", "salt": "salt", "timber": "logs", "saltpetre": "saltpetre", "canal": "canal"}
 const PLANTS := ["tree", "pine", "jungle", "palm", "reeds", "scrub", "tuft", "cactus", "bush"]   ## By their number in places.json.
 ## How the families of peoples build. Everyone else builds houses.
@@ -135,7 +135,7 @@ func _place(province: Province, home: String, roads: Array, changed: Dictionary)
 	var crops: Array = ["maize"] if home != "" else ["grain", "stooks", "plough"]
 	var special: Array = []
 	for thing in province.known_for:
-		if home == "" or thing != "grain":
+		if (home == "" or thing != "grain") and (thing != "dyes" or province.slots.has("indigo_field")):
 			special.append_array(CROPS.get(thing, []))
 	for i in plots:
 		put.call((special[i / 2 % special.size()] if not special.is_empty() and i % 2 == 0 else crops[dice.randi() % crops.size()]), place.plots[i][0], place.plots[i][1])

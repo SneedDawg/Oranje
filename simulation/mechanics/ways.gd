@@ -231,9 +231,23 @@ static func room_for(state: GameState, province: Province, job: String) -> float
 
 
 static func can_build(state: GameState, province: Province, job: String) -> bool:
-	## A station can be built on a coast while there are more hands than places, counting those being built.
+	return problem(state, province, job) == ""
+
+
+static func problem(state: GameState, province: Province, job: String) -> String:
+	## Why a station cannot get more places here, or "". There must be more hands than places, counting those being built.
+	if not Routes.is_coast(state, province.id):
+		return "%s can only be built on a coast." % state.jobs[job].name
 	var places: int = province.slots.get(job, 0)
 	for project in province.construction:
 		if project.job == job:
 			places += 1
-	return Routes.is_coast(state, province.id) and room_for(state, province, job) >= (places + 0.5) * state.rules.pops.normal_size
+	var size: float = state.rules.pops.normal_size
+	if room_for(state, province, job) >= (places + 0.5) * size:
+		return ""
+	var way: String = state.jobs[job].needs_way
+	var hands: float = rules(state, way).hands
+	var peoples := state.cultures.keys().filter(func(id: String) -> bool: return state.cultures[id].get("way", "") == way)
+	return "The next %d places need %d people who live by %s. %s has %d. Each of them keeps %d people at work. %s settlers bring the trade, and neighbours can learn it." % [
+		int(size), ceili((places + 0.5) * size / hands), String(rules(state, way).name).to_lower(), province.name, floori(people_with(state, province, way)), int(hands),
+		Chronicle.join_words(peoples.map(func(id: String) -> String: return state.cultures[id].name))]

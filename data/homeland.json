@@ -6,7 +6,7 @@
   "buys": {
     "refined_sugar": {"price": 1.6, "normal": 150},
     "tobacco": {"price": 1.6, "normal": 200},
-    "indigo": {"price": 1.6, "normal": 60},
+    "dyes": {"price": 1.6, "normal": 60},
     "silver": {"price": 1.25, "normal": 400},
     "gold": {"price": 1.25, "normal": 20},
     "copper": {"price": 1.1, "normal": 80},

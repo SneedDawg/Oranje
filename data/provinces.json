@@ -444,14 +444,14 @@
     },
     "belle_indigue": {
       "name": "Belle Indigue", "number": 33, "km2": 26619, "area": "belle_indigue", "ground": "jungle", "owner": "new_armance", "center": [860, 1418],
-      "description": "Jungle", "worth": "Good", "known_for": ["indigo"], "fertility": 1.07,
+      "description": "Jungle", "worth": "Good", "known_for": ["dyes"], "fertility": 1.07,
       "neighbours": ["tyath", "cannebrune", "hautebois", "clairchamp", "grande_lac", "valador"],
       "slots": {"brewery": 1, "grain_farm": 13, "indigo_field": 1, "forest": 2, "bar_iron_works": 1, "cloth_works": 2, "distillery": 1},
       "pops": [{"culture": "manaveshi", "farmers": 10, "labourers": 8, "artisans": 1, "merchants": 1}, {"culture": "armancel", "artisans": 1, "gentry": 2}, {"culture": "iyelu", "enslaved": 2}]
     },
     "hautebois": {
       "name": "Hautbois", "number": 311, "km2": 24228, "area": "belle_indigue", "ground": "jungle", "owner": "new_armance", "center": [847, 1385],
-      "description": "Jungle", "worth": "Good", "known_for": ["indigo"], "fertility": 1.07,
+      "description": "Jungle", "worth": "Good", "known_for": ["dyes"], "fertility": 1.07,
       "neighbours": ["belle_indigue", "tyath", "clairchamp", "belshalun", "petite_marais"],
       "slots": {"grain_farm": 11, "indigo_field": 1, "forest": 2},
       "pops": [{"culture": "manaveshi", "farmers": 6}, {"culture": "armancel", "farmers": 2}]
@@ -486,21 +486,21 @@
     },
     "sainte_aure": {
       "name": "Sainte-Aure", "number": 102, "km2": 23128, "area": "sainte_aure", "defences": 2, "ground": "jungle", "owner": "new_armance", "center": [809, 1362],
-      "description": "Jungle", "worth": "Rich", "known_for": ["sugar_cane", "indigo"], "fertility": 1.07,
+      "description": "Jungle", "worth": "Rich", "known_for": ["sugar_cane", "dyes"], "fertility": 1.07,
       "neighbours": ["lurivane", "port_royan", "clairchamp", "longuebois", "petite_marais", "montmont"],
       "slots": {"brewery": 1, "grain_farm": 11, "cane_field": 1, "indigo_field": 1, "forest": 1, "bar_iron_works": 1, "cloth_works": 3, "distillery": 1, "sugar_works": 1},
       "pops": [{"culture": "manaveshi", "farmers": 9, "labourers": 10, "artisans": 1}, {"culture": "armancel", "artisans": 1, "merchants": 1, "gentry": 2, "clerisy": 1}, {"culture": "mavundi", "enslaved": 4}]
     },
     "longuebois": {
       "name": "Longbois", "number": 434, "km2": 29370, "area": "sainte_aure", "ground": "jungle", "owner": "new_armance", "center": [798, 1322],
-      "description": "Jungle", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 1.07,
+      "description": "Jungle", "worth": "Good", "known_for": ["sugar_cane", "dyes"], "fertility": 1.07,
       "neighbours": ["lurivane", "sainte_aure", "vaath", "hadelun", "marovane", "petite_marais", "nikar"],
       "slots": {"grain_farm": 12, "cane_field": 1, "indigo_field": 1, "forest": 2},
       "pops": [{"culture": "manaveshi", "farmers": 8}, {"culture": "armancel", "farmers": 2}]
     },
     "petite_marais": {
       "name": "Petit Marais", "number": 435, "km2": 22091, "area": "sainte_aure", "ground": "jungle", "owner": "new_armance", "center": [832, 1351],
-      "description": "Jungle", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 1.07,
+      "description": "Jungle", "worth": "Good", "known_for": ["sugar_cane", "dyes"], "fertility": 1.07,
       "neighbours": ["sainte_aure", "hautebois", "belshalun", "marovane", "longuebois"],
       "slots": {"grain_farm": 9, "cane_field": 1, "indigo_field": 1, "forest": 2},
       "pops": [{"culture": "manaveshi", "farmers": 7}]
@@ -780,21 +780,21 @@
     },
     "andravesh": {
       "name": "Andravesh", "number": 21, "km2": 16378, "area": "andravesh", "ground": "jungle", "owner": "vesh", "center": [1198, 1412],
-      "description": "Jungle", "worth": "Rich", "known_for": ["grain", "indigo"], "fertility": 1.13,
+      "description": "Jungle", "worth": "Rich", "known_for": ["grain", "dyes"], "fertility": 1.13,
       "neighbours": ["carimarca", "varora", "sashavesh", "quicu"],
       "slots": {"grain_farm": 9, "indigo_field": 2},
       "pops": [{"culture": "veshari", "farmers": 14, "artisans": 3, "merchants": 1, "gentry": 1}]
     },
     "varora": {
       "name": "Varora", "number": 290, "km2": 30238, "area": "andravesh", "ground": "jungle", "owner": "vesh", "center": [1176, 1391],
-      "description": "Jungle", "worth": "Good", "known_for": ["grain", "indigo"], "fertility": 1.13,
+      "description": "Jungle", "worth": "Good", "known_for": ["grain", "dyes"], "fertility": 1.13,
       "neighbours": ["andravesh", "suravel", "sashavesh", "danashan", "nisari", "antacu"],
       "slots": {"grain_farm": 16, "indigo_field": 4},
       "pops": [{"culture": "veshari", "farmers": 24, "artisans": 1}]
     },
     "sashavesh": {
       "name": "Sashavesh", "number": 291, "km2": 23953, "area": "andravesh", "ground": "jungle", "owner": "vesh", "center": [1178, 1427],
-      "description": "Jungle", "worth": "Good", "known_for": ["grain", "indigo"], "fertility": 1.13,
+      "description": "Jungle", "worth": "Good", "known_for": ["grain", "dyes"], "fertility": 1.13,
       "neighbours": ["carimarca", "andravesh", "karavesh", "varora", "nisari"],
       "slots": {"grain_farm": 10, "indigo_field": 2},
       "pops": [{"culture": "veshari", "farmers": 14}]
@@ -1452,9 +1452,9 @@
     },
     "antapata": {
       "name": "Antapata", "number": 339, "km2": 15849, "area": "nahura", "ground": "steppe", "owner": "nahuri", "center": [1435, 1376],
-      "description": "Steppe", "worth": "Fair", "known_for": [], "fertility": 1.03,
+      "description": "Dry steppe prickly-pear thickets scraped for the vermilion dye beetle", "worth": "Fair", "known_for": ["dyes"], "fertility": 1.03,
       "neighbours": ["nahura", "canuri", "pacari"],
-      "slots": {"grain_farm": 9, "salt_pan": 1, "shore_fishing": 3},
+      "slots": {"grain_farm": 9, "salt_pan": 1, "dye_grounds": 2, "shore_fishing": 3},
       "pops": [{"culture": "nahuri", "farmers": 7}]
     },
     "pacari": {
@@ -3279,7 +3279,7 @@
     },
     "savel": {
       "name": "Savel", "number": 123, "km2": 37115, "area": "savel", "ground": "jungle", "owner": "", "center": [708, 1212],
-      "description": "Jungle", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 1.0,
+      "description": "Jungle", "worth": "Good", "known_for": ["sugar_cane", "dyes"], "fertility": 1.0,
       "neighbours": ["nivel", "javegar", "nedekar"],
       "slots": {"grain_farm": 12, "cane_field": 3, "indigo_field": 3, "forest": 1, "shore_fishing": 3},
       "pops": [{"culture": "manaveshi", "farmers": 3}]
@@ -3293,7 +3293,7 @@
     },
     "nedekar": {
       "name": "Nedekar", "number": 478, "km2": 29751, "area": "savel", "ground": "jungle", "owner": "", "center": [724, 1238],
-      "description": "Jungle", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 0.99,
+      "description": "Jungle", "worth": "Good", "known_for": ["sugar_cane", "dyes"], "fertility": 0.99,
       "neighbours": ["harovesh", "savel", "lupur", "nivel", "orivel"],
       "slots": {"grain_farm": 7, "cane_field": 2, "indigo_field": 2, "forest": 1},
       "pops": [{"culture": "manaveshi", "farmers": 2}]
@@ -3405,21 +3405,21 @@
     },
     "lupur": {
       "name": "Lupur", "number": 129, "km2": 27698, "area": "lupur", "ground": "jungle", "owner": "", "center": [761, 1257],
-      "description": "Jungle", "worth": "Good", "known_for": ["indigo", "sugar_cane"], "fertility": 0.92,
+      "description": "Jungle", "worth": "Good", "known_for": ["dyes", "sugar_cane"], "fertility": 0.92,
       "neighbours": ["harovesh", "orimivane", "nedekar", "orivel", "nikar"],
       "slots": {"grain_farm": 7, "cane_field": 2, "indigo_field": 2, "forest": 1},
       "pops": [{"culture": "manaveshi", "farmers": 2}]
     },
     "orivel": {
       "name": "Orivel", "number": 491, "km2": 23488, "area": "lupur", "ground": "jungle", "owner": "", "center": [739, 1278],
-      "description": "Jungle", "worth": "Good", "known_for": ["indigo", "sugar_cane"], "fertility": 0.92,
+      "description": "Jungle", "worth": "Good", "known_for": ["dyes", "sugar_cane"], "fertility": 0.92,
       "neighbours": ["lupur", "vaath", "nedekar", "nikar"],
       "slots": {"grain_farm": 5, "cane_field": 2, "indigo_field": 2, "shore_fishing": 3},
       "pops": [{"culture": "manaveshi", "farmers": 2}]
     },
     "nikar": {
       "name": "Nikar", "number": 492, "km2": 26937, "area": "lupur", "ground": "jungle", "owner": "", "center": [776, 1289],
-      "description": "Jungle", "worth": "Good", "known_for": ["indigo", "sugar_cane"], "fertility": 0.92,
+      "description": "Jungle", "worth": "Good", "known_for": ["dyes", "sugar_cane"], "fertility": 0.92,
       "neighbours": ["lupur", "vaath", "hadelun", "longuebois", "orivel"],
       "slots": {"grain_farm": 6, "cane_field": 2, "indigo_field": 2, "forest": 1},
       "pops": [{"culture": "manaveshi", "farmers": 2}]
@@ -3664,14 +3664,14 @@
     },
     "quicanahu": {
       "name": "Quicanahu", "number": 144, "km2": 33242, "area": "quicanahu", "ground": "jungle", "owner": "", "center": [1537, 1381],
-      "description": "Jungle", "worth": "Good", "known_for": ["indigo", "iron_ore"], "fertility": 0.96,
+      "description": "Jungle", "worth": "Good", "known_for": ["dyes", "iron_ore"], "fertility": 0.96,
       "neighbours": ["arillayoc", "qasanshah", "apunahu", "callacay"],
       "slots": {"grain_farm": 9, "indigo_field": 3, "forest": 1, "iron_mine": 5, "cotton_field": 2},
       "pops": [{"culture": "nahuri", "farmers": 3}]
     },
     "callacay": {
       "name": "Callacay", "number": 522, "km2": 33242, "area": "quicanahu", "ground": "jungle", "owner": "", "center": [1506, 1377],
-      "description": "Jungle", "worth": "Good", "known_for": ["indigo"], "fertility": 0.96,
+      "description": "Jungle", "worth": "Good", "known_for": ["dyes"], "fertility": 0.96,
       "neighbours": ["canuri", "quicanahu", "apunahu", "tabamba", "cuchocu"],
       "slots": {"grain_farm": 11, "indigo_field": 3, "forest": 1, "cotton_field": 3, "shore_fishing": 3},
       "pops": [{"culture": "nahuri", "farmers": 4}]
@@ -4658,28 +4658,28 @@
     },
     "yapamarca": {
       "name": "Malbero", "number": 208, "km2": 32057, "area": "yapamarca", "ground": "jungle", "owner": "malbero", "center": [1153, 1597],
-      "description": "An abbey of forty monks in the middle of its own indigo fields", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 0.98, "granary": 1,
+      "description": "An abbey of forty monks in the middle of its own indigo fields", "worth": "Good", "known_for": ["sugar_cane", "dyes"], "fertility": 0.98, "granary": 1,
       "neighbours": ["raath", "yahua", "masari", "dathesari", "urunapata"],
       "slots": {"grain_farm": 14, "cane_field": 4, "indigo_field": 4, "forest": 1, "cotton_field": 3},
       "pops": [{"culture": "reuthen", "farmers": 5, "labourers": 1, "artisans": 1, "clerisy": 2}, {"culture": "ombarel", "farmers": 4}]
     },
     "urunapata": {
       "name": "Yembula", "number": 669, "km2": 21477, "area": "yapamarca", "ground": "jungle", "owner": "sembol", "center": [1145, 1624],
-      "description": "Country houses of the banking families, set among cane and indigo", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 0.98,
+      "description": "Country houses of the banking families, set among cane and indigo", "worth": "Good", "known_for": ["sugar_cane", "dyes"], "fertility": 0.98,
       "neighbours": ["chumabamba", "yapamarca", "quinahu", "dathesari"],
       "slots": {"grain_farm": 9, "cane_field": 2, "indigo_field": 2, "forest": 1, "cotton_field": 2, "shore_fishing": 3},
       "pops": [{"culture": "lidoran", "farmers": 1, "gentry": 1}, {"culture": "sembolin", "farmers": 2}, {"culture": "ombarel", "farmers": 2}]
     },
     "sumiath": {
       "name": "Limbativir", "number": 209, "km2": 38892, "area": "sumiath", "ground": "jungle", "owner": "", "center": [904, 1464],
-      "description": "Indigo and cotton glades where every house tree carries a legal personal name", "worth": "Fair", "known_for": ["indigo", "cotton"], "fertility": 1.02,
+      "description": "Indigo and cotton glades where every house tree carries a legal personal name", "worth": "Fair", "known_for": ["dyes", "cotton"], "fertility": 1.02,
       "neighbours": ["vedor", "cannebrune", "vemivel", "hautechamp", "damiath", "belvesh", "valador"],
       "slots": {"grain_farm": 14, "indigo_field": 3, "forest": 1, "cotton_field": 2},
       "pops": [{"culture": "ombarel", "farmers": 4}]
     },
     "valador": {
       "name": "Dimbermenu", "number": 670, "km2": 34808, "area": "sumiath", "ground": "jungle", "owner": "", "center": [896, 1431],
-      "description": "Cotton and dye houses whose residents pity foreigners for living in dead wood", "worth": "Good", "known_for": ["indigo", "cotton"], "fertility": 1.02,
+      "description": "Cotton and dye houses whose residents pity foreigners for living in dead wood", "worth": "Good", "known_for": ["dyes", "cotton"], "fertility": 1.02,
       "neighbours": ["vedor", "belle_indigue", "tyath", "cannebrune", "sumiath", "javel"],
       "slots": {"grain_farm": 10, "indigo_field": 3, "forest": 1, "cotton_field": 2},
       "pops": [{"culture": "ombarel", "farmers": 3}]
@@ -4728,21 +4728,21 @@
     },
     "karavesh": {
       "name": "Rumbek", "number": 212, "km2": 34618, "area": "karavesh", "ground": "jungle", "owner": "", "center": [1157, 1453],
-      "description": "Jungle indigo pits beside grown root bridges that carry one party at a time", "worth": "Good", "known_for": ["grain", "indigo"], "fertility": 1.2,
+      "description": "Jungle indigo pits beside grown root bridges that carry one party at a time", "worth": "Good", "known_for": ["grain", "dyes"], "fertility": 1.2,
       "neighbours": ["carimarca", "sashavesh", "nisari", "damira", "maramira", "jashakar"],
       "slots": {"grain_farm": 25, "indigo_field": 3, "forest": 1},
       "pops": [{"culture": "ombarel", "farmers": 4}]
     },
     "maramira": {
       "name": "Tolbar", "number": 675, "km2": 22387, "area": "karavesh", "ground": "grassland", "owner": "", "center": [1133, 1472],
-      "description": "Bright-wrapped dyers cross woven fig spans over grassy indigo-stained creeks", "worth": "Good", "known_for": ["grain", "indigo"], "fertility": 1.22,
+      "description": "Bright-wrapped dyers cross woven fig spans over grassy indigo-stained creeks", "worth": "Good", "known_for": ["grain", "dyes"], "fertility": 1.22,
       "neighbours": ["damilun", "karavesh", "damira", "jashakar"],
       "slots": {"grain_farm": 15, "indigo_field": 2},
       "pops": [{"culture": "ombarel", "farmers": 3}]
     },
     "jashakar": {
       "name": "Pemruk", "number": 676, "km2": 26196, "area": "karavesh", "ground": "grassland", "owner": "", "center": [1161, 1489],
-      "description": "Grain and dye pastures where cutting a living house-tree brings a murder trial", "worth": "Good", "known_for": ["grain", "indigo"], "fertility": 1.22,
+      "description": "Grain and dye pastures where cutting a living house-tree brings a murder trial", "worth": "Good", "known_for": ["grain", "dyes"], "fertility": 1.22,
       "neighbours": ["carimarca", "vekar", "karavesh", "sanara", "maramira"],
       "slots": {"grain_farm": 13, "indigo_field": 2, "forest": 1},
       "pops": [{"culture": "ombarel", "farmers": 2}]
@@ -5519,9 +5519,9 @@
     },
     "oroorqir": {
       "name": "Nerye", "number": 790, "km2": 40289, "area": "idoepol", "ground": "forest", "owner": "seora", "center": [2826, 1081],
-      "description": "Stacked clay houses climb the wooded slope, each roof reached by a pulled ladder", "worth": "Fair", "known_for": [], "fertility": 1.08,
+      "description": "Stacked clay houses on wooded slopes where the king's crimson dye-root is dug under tally", "worth": "Fair", "known_for": ["dyes"], "fertility": 1.08,
       "neighbours": ["lirnath", "oronath", "ketudrim", "selanrak", "idoapol", "tamenath"],
-      "slots": {"grain_farm": 15, "forest": 1},
+      "slots": {"grain_farm": 15, "forest": 1, "dye_grounds": 2},
       "pops": [{"culture": "seorin", "farmers": 14, "labourers": 1, "artisans": 1, "gentry": 1}]
     },
     "idoapol": {
@@ -5876,9 +5876,9 @@
     },
     "oskannath": {
       "name": "Varmil", "number": 841, "km2": 40564, "area": "maelorrak", "ground": "steppe", "owner": "nine_harbours", "center": [2555, 1326],
-      "description": "Tidal mudflats crossed on wooden sledges for purple snail dye at spring low", "worth": "Fair", "known_for": [], "fertility": 0.8,
+      "description": "Tidal mudflats crossed on wooden sledges for purple snail dye at spring low", "worth": "Fair", "known_for": ["dyes"], "fertility": 0.8,
       "neighbours": ["oskorgar", "idoanath", "quenqir"],
-      "slots": {"grain_farm": 7, "shore_fishing": 3},
+      "slots": {"grain_farm": 7, "dye_grounds": 2, "shore_fishing": 3},
       "pops": [{"culture": "tirrume", "farmers": 8, "artisans": 3, "merchants": 1, "gentry": 1}]
     },
     "idoanath": {
@@ -6037,7 +6037,7 @@
     },
     "nderari": {
       "name": "Silkumropo", "number": 864, "km2": 27212, "area": "urumbati", "ground": "jungle", "owner": "samber", "center": [2122, 1785],
-      "description": "Indigo-stained creeks near the cape where Verhaven's paper was declared void", "worth": "Good", "known_for": ["indigo"], "fertility": 0.95,
+      "description": "Indigo-stained creeks near the cape where Verhaven's paper was declared void", "worth": "Good", "known_for": ["dyes"], "fertility": 0.95,
       "neighbours": [],
       "slots": {"grain_farm": 5, "indigo_field": 2, "forest": 1, "shore_fishing": 3},
       "pops": [{"culture": "samberu", "farmers": 4}]
@@ -6072,7 +6072,7 @@
     },
     "tshilaku": {
       "name": "Nursebu", "number": 869, "km2": 52921, "area": "lulambe", "ground": "jungle", "owner": "samber", "center": [1864, 1703],
-      "description": "Indigo vats in the backwoods worked by farmers loyal to the Rain Council", "worth": "Good", "known_for": ["indigo"], "fertility": 1.03,
+      "description": "Indigo vats in the backwoods worked by farmers loyal to the Rain Council", "worth": "Good", "known_for": ["dyes"], "fertility": 1.03,
       "neighbours": ["lukuri", "kwale", "yesha", "tshiniti", "uruzi", "tshiwa"],
       "slots": {"grain_farm": 10, "indigo_field": 2, "forest": 1},
       "pops": [{"culture": "samberu", "farmers": 5, "labourers": 1}]
@@ -6114,7 +6114,7 @@
     },
     "lusha": {
       "name": "Suhok", "number": 875, "km2": 48076, "area": "uruzi", "ground": "jungle", "owner": "kahuira", "center": [1720, 1736],
-      "description": "Deep forest indigo beds tended between straight roads as wide as a river", "worth": "Good", "known_for": ["indigo"], "fertility": 1.03,
+      "description": "Deep forest indigo beds tended between straight roads as wide as a river", "worth": "Good", "known_for": ["dyes"], "fertility": 1.03,
       "neighbours": ["mbele", "ndebo", "zukule", "urunga", "ndeduku", "kokumbe"],
       "slots": {"grain_farm": 8, "indigo_field": 2, "forest": 1},
       "pops": [{"culture": "kuhiran", "farmers": 4}]
@@ -6198,7 +6198,7 @@
     },
     "okekuzi": {
       "name": "Ngurengung", "number": 887, "km2": 60835, "area": "yekunga", "ground": "jungle", "owner": "", "center": [1537, 1723],
-      "description": "Shoreline indigo vats worked by loud, generous clans with oiled full hair", "worth": "Good", "known_for": ["indigo"], "fertility": 1.03,
+      "description": "Shoreline indigo vats worked by loud, generous clans with oiled full hair", "worth": "Good", "known_for": ["dyes"], "fertility": 1.03,
       "neighbours": ["mbeti", "tshilosha", "obosha", "yekunga"],
       "slots": {"grain_farm": 11, "indigo_field": 2, "forest": 1, "shore_fishing": 3},
       "pops": [{"culture": "engatu", "farmers": 5}]
@@ -6212,7 +6212,7 @@
     },
     "yekunga": {
       "name": "Wotempuk", "number": 889, "km2": 66040, "area": "yekunga", "ground": "jungle", "owner": "", "center": [1548, 1786],
-      "description": "Valley floor of cane and indigo whose rival hosts count every gifted yam", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 1.03,
+      "description": "Valley floor of cane and indigo whose rival hosts count every gifted yam", "worth": "Good", "known_for": ["sugar_cane", "dyes"], "fertility": 1.03,
       "neighbours": ["mbeti", "obowa", "okekuzi", "obosha", "zulombe", "baruri", "zulozi"],
       "slots": {"grain_farm": 12, "cane_field": 2, "indigo_field": 2, "forest": 1},
       "pops": [{"culture": "engatu", "farmers": 5}]
@@ -6233,14 +6233,14 @@
     },
     "kwalawa": {
       "name": "Herpuh", "number": 892, "km2": 43336, "area": "urukuti", "ground": "jungle", "owner": "kahuira", "center": [1888, 1779],
-      "description": "Orchard clearings above the tidewater brew indigo beside straight wide tracks", "worth": "Good", "known_for": ["indigo"], "fertility": 0.95,
+      "description": "Orchard clearings above the tidewater brew indigo beside straight wide tracks", "worth": "Good", "known_for": ["dyes"], "fertility": 0.95,
       "neighbours": ["tshiniti", "tshiwa", "obodusha", "mbekusha", "okembe"],
       "slots": {"grain_farm": 8, "indigo_field": 2, "forest": 1, "shore_fishing": 3},
       "pops": [{"culture": "kuhiran", "farmers": 4}]
     },
     "obodusha": {
       "name": "Kuara", "number": 893, "km2": 58613, "area": "urukuti", "ground": "jungle", "owner": "kahuira", "center": [1825, 1792],
-      "description": "Black-earth dye gardens carved from dense forest with potsherds and charcoal", "worth": "Good", "known_for": ["indigo"], "fertility": 0.95,
+      "description": "Black-earth dye gardens carved from dense forest with potsherds and charcoal", "worth": "Good", "known_for": ["dyes"], "fertility": 0.95,
       "neighbours": ["uruzi", "zukule", "tshiwa", "kwalawa", "kwambe", "okembe", "urukuti"],
       "slots": {"grain_farm": 11, "indigo_field": 2, "forest": 1},
       "pops": [{"culture": "kuhiran", "farmers": 4}]
@@ -6310,7 +6310,7 @@
     },
     "obole": {
       "name": "Pelokah", "number": 903, "km2": 52921, "area": "urusha", "ground": "jungle", "owner": "", "center": [1671, 1859],
-      "description": "Dye vats and timber lots set into deep black earth beneath tall canopy trees", "worth": "Good", "known_for": ["timber", "indigo"], "fertility": 1.03,
+      "description": "Dye vats and timber lots set into deep black earth beneath tall canopy trees", "worth": "Good", "known_for": ["timber", "dyes"], "fertility": 1.03,
       "neighbours": ["kokumbe", "zukuwa", "urusha", "zudule", "zulaku", "zumbambe"],
       "slots": {"grain_farm": 10, "forest": 2, "indigo_field": 2},
       "pops": [{"culture": "kuhiran", "farmers": 2}]
@@ -6324,7 +6324,7 @@
     },
     "amaku": {
       "name": "Rongun", "number": 905, "km2": 29836, "area": "tshilanga", "ground": "jungle", "owner": "", "center": [1476, 1849],
-      "description": "Steep forest indigo beds whose owners compete to give away the largest feasts", "worth": "Good", "known_for": ["indigo"], "fertility": 0.95,
+      "description": "Steep forest indigo beds whose owners compete to give away the largest feasts", "worth": "Good", "known_for": ["dyes"], "fertility": 0.95,
       "neighbours": ["zulombe", "tshilanga", "obolaku", "barulati"],
       "slots": {"grain_farm": 5, "indigo_field": 2, "forest": 1},
       "pops": [{"culture": "engatu", "farmers": 2}]
@@ -6380,7 +6380,7 @@
     },
     "zudule": {
       "name": "Wagung", "number": 913, "km2": 61554, "area": "yenile", "ground": "jungle", "owner": "", "center": [1611, 1878],
-      "description": "Jungle slopes growing indigo and cane to trade uphill for pigs and coastward for sea shells", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 0.95,
+      "description": "Jungle slopes growing indigo and cane to trade uphill for pigs and coastward for sea shells", "worth": "Good", "known_for": ["sugar_cane", "dyes"], "fertility": 0.95,
       "neighbours": ["zukuwa", "obole", "baruri", "zulozi", "yenile", "zumbambe"],
       "slots": {"grain_farm": 11, "cane_field": 2, "indigo_field": 2, "forest": 1},
       "pops": [{"culture": "engatu", "farmers": 4}]
@@ -6436,14 +6436,14 @@
     },
     "okelori": {
       "name": "Woraluh", "number": 921, "km2": 58359, "area": "okelori", "ground": "jungle", "owner": "", "center": [1723, 1961],
-      "description": "Indigo-vat town on the coast whose speakers wear shared town feather cloaks", "worth": "Good", "known_for": ["indigo"], "fertility": 1.03,
+      "description": "Indigo-vat town on the coast whose speakers wear shared town feather cloaks", "worth": "Good", "known_for": ["dyes"], "fertility": 1.03,
       "neighbours": ["tshinga", "oborazi", "yenga", "kwari"],
       "slots": {"grain_farm": 11, "indigo_field": 2, "forest": 1, "shore_fishing": 3},
       "pops": [{"culture": "kuhiran", "farmers": 2}]
     },
     "baruloku": {
       "name": "Rorralwin Bay", "number": 922, "km2": 27571, "area": "baruloku", "ground": "jungle", "owner": "", "center": [648, 1935],
-      "description": "Wild cane and indigo thicket curving round a quiet bay eleven eggs from grass", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 0.95,
+      "description": "Wild cane and indigo thicket curving round a quiet bay eleven eggs from grass", "worth": "Good", "known_for": ["sugar_cane", "dyes"], "fertility": 0.95,
       "neighbours": [],
       "slots": {"grain_farm": 5, "cane_field": 2, "indigo_field": 2, "forest": 1, "shore_fishing": 3},
       "pops": []
@@ -6471,7 +6471,7 @@
     },
     "ndeloti": {
       "name": "Betolirrin Strait", "number": 926, "km2": 55968, "area": "ndeloti", "ground": "jungle", "owner": "", "center": [1161, 1947],
-      "description": "Narrow coastal channel flanked by dark indigo thickets and swift eddies", "worth": "Good", "known_for": ["indigo"], "fertility": 0.95,
+      "description": "Narrow coastal channel flanked by dark indigo thickets and swift eddies", "worth": "Good", "known_for": ["dyes"], "fertility": 0.95,
       "neighbours": ["tshiraku", "obolanga", "barunga", "tshirabo", "amarasha"],
       "slots": {"grain_farm": 10, "indigo_field": 2, "forest": 1, "shore_fishing": 3},
       "pops": []
@@ -6513,7 +6513,7 @@
     },
     "kokuti": {
       "name": "Vedawre", "number": 932, "km2": 41199, "area": "ndekubo", "ground": "jungle", "owner": "", "center": [864, 1982],
-      "description": "Humid coast overgrown with cane stalks and blue-flowering indigo scrub", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 0.95,
+      "description": "Humid coast overgrown with cane stalks and blue-flowering indigo scrub", "worth": "Good", "known_for": ["sugar_cane", "dyes"], "fertility": 0.95,
       "neighbours": ["okekuri", "ndekubo", "kwanga"],
       "slots": {"grain_farm": 8, "cane_field": 2, "indigo_field": 2, "forest": 1, "shore_fishing": 3},
       "pops": []
@@ -6541,7 +6541,7 @@
     },
     "urulabo": {
       "name": "Yovehaor", "number": 936, "km2": 33348, "area": "zumbambe", "ground": "jungle", "owner": "", "center": [1577, 1986],
-      "description": "Indigo troughs beside a swept round yard, shaded by old grafted fruit trees", "worth": "Good", "known_for": ["indigo"], "fertility": 0.95,
+      "description": "Indigo troughs beside a swept round yard, shaded by old grafted fruit trees", "worth": "Good", "known_for": ["dyes"], "fertility": 0.95,
       "neighbours": ["yenile", "koniku", "mbedunga", "amarazi", "amanga"],
       "slots": {"grain_farm": 6, "indigo_field": 2, "forest": 1},
       "pops": [{"culture": "kuhiran", "farmers": 1}]
@@ -6562,7 +6562,7 @@
     },
     "kwalonga": {
       "name": "Valworken Cape", "number": 939, "km2": 55503, "area": "kwalonga", "ground": "jungle", "owner": "", "center": [982, 1954],
-      "description": "Timbered jungle cape streaked with wild indigo along rain-cut gullies", "worth": "Good", "known_for": ["timber", "indigo"], "fertility": 1.03,
+      "description": "Timbered jungle cape streaked with wild indigo along rain-cut gullies", "worth": "Good", "known_for": ["timber", "dyes"], "fertility": 1.03,
       "neighbours": ["amaniri", "ndekubo", "kosha", "amakuti", "obolati"],
       "slots": {"grain_farm": 10, "forest": 2, "indigo_field": 2, "shore_fishing": 3},
       "pops": []
@@ -6583,7 +6583,7 @@
     },
     "amakuti": {
       "name": "Kwetwor Ridge", "number": 942, "km2": 44182, "area": "kwalonga", "ground": "jungle", "owner": "", "center": [1004, 1994],
-      "description": "Shaded upland woods with wild dye vines climbing tall buttress trunks", "worth": "Good", "known_for": ["indigo"], "fertility": 1.03,
+      "description": "Shaded upland woods with wild dye vines climbing tall buttress trunks", "worth": "Good", "known_for": ["dyes"], "fertility": 1.03,
       "neighbours": ["kwalonga", "kosha", "korazi", "obolati", "okerambe"],
       "slots": {"grain_farm": 8, "indigo_field": 2, "forest": 1},
       "pops": []
@@ -6625,7 +6625,7 @@
     },
     "tshilowa": {
       "name": "Rusuahum", "number": 948, "km2": 64982, "area": "tshilowa", "ground": "jungle", "owner": "", "center": [1328, 2015],
-      "description": "Sugar and indigo port ringed by straight causeways raised over coastal mud", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 1.03,
+      "description": "Sugar and indigo port ringed by straight causeways raised over coastal mud", "worth": "Good", "known_for": ["sugar_cane", "dyes"], "fertility": 1.03,
       "neighbours": ["barukunga", "koranga", "ndeniri", "amadubo"],
       "slots": {"grain_farm": 12, "cane_field": 2, "indigo_field": 2, "forest": 1, "shore_fishing": 3},
       "pops": [{"culture": "kuhiran", "farmers": 3}]
@@ -6646,7 +6646,7 @@
     },
     "yeninga": {
       "name": "Hekiao", "number": 951, "km2": 72071, "area": "mbeduku", "ground": "jungle", "owner": "", "center": [1512, 1946],
-      "description": "Sweet cane and indigo beds thriving in hand-built soil three feet deep", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 1.03,
+      "description": "Sweet cane and indigo beds thriving in hand-built soil three feet deep", "worth": "Good", "known_for": ["sugar_cane", "dyes"], "fertility": 1.03,
       "neighbours": ["obolaku", "barule", "yenile", "amale", "amarazi", "mbeduku"],
       "slots": {"grain_farm": 13, "cane_field": 2, "indigo_field": 2, "forest": 1},
       "pops": [{"culture": "kuhiran", "farmers": 3}]
@@ -6744,7 +6744,7 @@
     },
     "lulombe": {
       "name": "Vebaw", "number": 965, "km2": 50699, "area": "korambe", "ground": "jungle", "owner": "", "center": [1092, 2085],
-      "description": "Feral indigo bushes under heavy canopy, visited only for dark leaf harvests", "worth": "Good", "known_for": ["indigo"], "fertility": 1.03,
+      "description": "Feral indigo bushes under heavy canopy, visited only for dark leaf harvests", "worth": "Good", "known_for": ["dyes"], "fertility": 1.03,
       "neighbours": ["korazi", "korambe", "urumbari", "yeduwa", "baruzi", "barumbawa"],
       "slots": {"grain_farm": 9, "indigo_field": 2, "forest": 1},
       "pops": []
@@ -6807,7 +6807,7 @@
     },
     "baruzi": {
       "name": "Gwermu Glade", "number": 974, "km2": 58148, "area": "lurambe", "ground": "jungle", "owner": "", "center": [1052, 2083],
-      "description": "Damp forest hollow thick with wild indigo bushes and fallen fruit", "worth": "Good", "known_for": ["indigo"], "fertility": 0.95,
+      "description": "Damp forest hollow thick with wild indigo bushes and fallen fruit", "worth": "Good", "known_for": ["dyes"], "fertility": 0.95,
       "neighbours": ["korazi", "lulombe", "kokule", "lurambe", "barumbawa"],
       "slots": {"grain_farm": 11, "indigo_field": 2, "forest": 1},
       "pops": []
@@ -6821,7 +6821,7 @@
     },
     "amadumbe": {
       "name": "Lamwerrer", "number": 976, "km2": 34110, "area": "lurambe", "ground": "jungle", "owner": "", "center": [960, 2133],
-      "description": "Wild indigo and cane tangle washed by warm currents from the eastern sea", "worth": "Good", "known_for": ["sugar_cane", "indigo"], "fertility": 1.03,
+      "description": "Wild indigo and cane tangle washed by warm currents from the eastern sea", "worth": "Good", "known_for": ["sugar_cane", "dyes"], "fertility": 1.03,
       "neighbours": ["lumbati", "lurambe"],
       "slots": {"grain_farm": 6, "cane_field": 2, "indigo_field": 2, "forest": 1, "shore_fishing": 3},
       "pops": []
@@ -6856,14 +6856,14 @@
     },
     "mbeniwa": {
       "name": "Tumevivoar", "number": 981, "km2": 61449, "area": "mbeniwa", "ground": "jungle", "owner": "", "center": [1642, 2072],
-      "description": "Tidal jungle hub trading indigo vats and smoked river fish down the shore", "worth": "Good", "known_for": ["indigo", "fish"], "fertility": 1.03,
+      "description": "Tidal jungle hub trading indigo vats and smoked river fish down the shore", "worth": "Good", "known_for": ["dyes", "fish"], "fertility": 1.03,
       "neighbours": ["mbedunga", "kwari", "amanga", "tshikunga", "obombawa"],
       "slots": {"grain_farm": 11, "indigo_field": 2, "forest": 1, "shore_fishing": 8},
       "pops": [{"culture": "kuhiran", "farmers": 3}]
     },
     "barulozi": {
       "name": "Laisahovum", "number": 982, "km2": 57407, "area": "mbeniwa", "ground": "jungle", "owner": "", "center": [1557, 2123],
-      "description": "Forest dye houses and timber yards set along a road wide as a river", "worth": "Good", "known_for": ["timber", "indigo"], "fertility": 1.03,
+      "description": "Forest dye houses and timber yards set along a road wide as a river", "worth": "Good", "known_for": ["timber", "dyes"], "fertility": 1.03,
       "neighbours": ["barukuwa", "tshiri", "urumbasha", "tshikunga", "obombawa"],
       "slots": {"grain_farm": 11, "forest": 2, "indigo_field": 2},
       "pops": [{"culture": "kuhiran", "farmers": 2}]
@@ -7234,7 +7234,7 @@
     },
     "ardlochan": {
       "name": "Ardlochan", "number": 1035, "km2": 11405, "area": "glenmarrow", "ground": "jungle", "owner": "", "center": [439, 1689],
-      "description": "Wet forest on a low point, marked on every chart as somewhere to find water", "worth": "Fair", "known_for": ["indigo"], "fertility": 0.97,
+      "description": "Wet forest on a low point, marked on every chart as somewhere to find water", "worth": "Fair", "known_for": ["dyes"], "fertility": 0.97,
       "neighbours": ["glenmarrow", "drumvane"],
       "slots": {"grain_farm": 3, "indigo_field": 2, "shore_fishing": 3},
       "pops": []
