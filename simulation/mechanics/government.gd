@@ -89,9 +89,7 @@ static func cost_of_living(state: GameState, country: Country) -> float:
 	## What a farmer's needs cost now, next to their normal price. Officials are paid by it.
 	var normal := 0.0
 	for tier: String in MarketMechanic.TIERS:
-		var basket: Dictionary = state.classes.farmers.needs[tier]
-		for good: String in basket:
-			normal += basket[good] * state.goods[good].base_price
+		normal += IntoxicantMechanic.usual_cost(state, state.classes.farmers.needs[tier])
 	return MarketMechanic.needs_cost(state, state.home_market(country), "farmers") / normal
 
 

@@ -211,7 +211,7 @@ func test_weavers_choose_the_best_paid_material() -> void:
 	home.slots.cloth_works = 5
 	home.slots.salt_pan = 0
 	home.slots.fishery = 0
-	home.slots.rum_works = 0
+	home.slots.distillery = 0
 	home.slots.sugar_works = 0
 	_people_of(state, home.id, "tamrin", "labourers", 5)
 	var market := state.market_at(home)
@@ -235,6 +235,8 @@ func test_every_good_has_a_source_and_a_use() -> void:
 		for tier: Dictionary in pop_class.needs.values():
 			for good: String in tier:
 				used[good] = true
+	for good: String in state.intoxicant_rules.rules.goods:
+		used[good] = true
 	used["weapons"] = true
 	used["gunpowder"] = true
 	for good: String in ["horses", "cannon", "uniforms"]:   ## Only soldiers use them.
@@ -278,10 +280,10 @@ func test_wealthy_people_have_more_children_even_when_used_to_it() -> void:
 
 func test_each_people_has_a_favourite_comfort() -> void:
 	var state := _new_game()
-	var usual := MarketMechanic.comfort_shares(state, "farmers")
-	var liked := MarketMechanic.comfort_shares(state, "farmers", "tobacco")
+	var usual := MarketMechanic.comfort_shares(state, state.home_market(state.countries.merrow), "farmers")
+	var liked := MarketMechanic.comfort_shares(state, state.home_market(state.countries.merrow), "farmers", "tobacco")
 	_check(liked.tobacco > usual.tobacco * 1.5 and liked.clothes < usual.clothes, "the favourite does not count for more")
-	_check(MarketMechanic.comfort_shares(state, "gentry", "tobacco").has("tobacco"), "gentry do not share the taste of their people")
+	_check(MarketMechanic.comfort_shares(state, state.home_market(state.countries.merrow), "gentry", "tobacco").has("tobacco"), "gentry do not share the taste of their people")
 	var total := 0.0
 	for good: String in liked:
 		total += liked[good]
@@ -912,7 +914,9 @@ func test_a_workshop_stops_without_inputs() -> void:
 	var market := state.home_market(_player(state))
 	market.start_month()
 	market.stock.sugar_cane = 0.0
-	state.classes.farmers.erase("home_goods")   ## Farmers brew a little rum of their own.
+	market.stock.grain = 0.0
+	market.stock.wine = 0.0
+	state.classes.farmers.erase("home_goods")   ## Farmers brew at home.
 	for province: Province in state.provinces.values():
 		for pop in province.pops:
 			if pop.job == "cane_field":
@@ -921,7 +925,7 @@ func test_a_workshop_stops_without_inputs() -> void:
 	for province: Province in state.provinces.values():
 		province.slots.erase("cane_field")
 	WorkMechanic.run(state)
-	_close(market.made.rum, 0.0, "rum made without cane")
+	_close(market.made.spirits, 0.0, "spirits made without cane")
 
 
 func test_a_worker_leaves_when_the_job_is_gone() -> void:
@@ -5524,3 +5528,37 @@ func test_vesh_makes_bronze_and_others_stone() -> void:
 	_check(open.call("tolume", "stone_toolmaker") and not open.call("tolume", "bronze_toolmaker"), "tools in Tolume")
 	_check(open.call("seora", "toolmaker") and not open.call("seora", "stone_toolmaker"), "tools in Seora")
 	_check(EquipmentMechanic.first_pattern(state, state.countries.vesh, "company") == "bronze_arms", "arms of Vesh")
+
+
+# --- Beer, wine and spirits ---
+
+func test_people_drink_by_habit_and_price() -> void:
+	var state := _new_game()
+	var market := state.home_market(_player(state))
+	DevTools.usual_prices(state, market)
+	var usual := IntoxicantMechanic.habits(state, "tamrin", "farmers")
+	var normal := IntoxicantMechanic.mix(state, market, usual, false)
+	_check(normal.beer > normal.wine, "Tamrin farmers drink wine")
+	_check(IntoxicantMechanic.habits(state, "tamrin", "gentry").wine > 0.4, "gentry do not drink wine")
+	market.prices.beer *= 2.0
+	_check(IntoxicantMechanic.mix(state, market, usual, false).tobacco > normal.tobacco, "dear beer does not make people smoke")
+	market.prices.beer /= 2.0
+	_check(IntoxicantMechanic.mix(state, market, usual, true).tobacco > 2.0 * normal.tobacco, "temperance does not make people smoke")
+
+
+func test_the_drink_law() -> void:
+	var state := _new_game()
+	var country := _player(state)
+	var home: Province = state.provinces[country.capital]
+	var wine := {"wine": 1.0}
+	_close(MarketMechanic.shop_cost(state, home, wine), MarketMechanic.cost_at(state, home, wine), "drink is taxed without a law")
+	Commands.set_drink_law(state, country.id, "licensed")
+	_close(MarketMechanic.shop_cost(state, home, wine), MarketMechanic.cost_at(state, home, wine) * (1.0 + 0.15 * home.control), "duty")
+	MarketMechanic.shop(state)
+	_check(country.budget.get("Duty on drink", 0.0) > 0.0, "the duty never reached the treasury")
+	Commands.set_drink_law(state, country.id, "temperance")
+	_check(not WorkMechanic.is_open(state, country, state.jobs.brewery), "breweries run under temperance")
+	Commands.set_drink_law(state, country.id, "free")
+	IntoxicantMechanic.stop_stills(state, country)
+	_check(not WorkMechanic.is_open(state, country, state.jobs.grain_distillery), "the stills still run on grain")
+	_check(WorkMechanic.is_open(state, country, state.jobs.distillery) and WorkMechanic.is_open(state, country, state.jobs.brewery), "too much was stopped")

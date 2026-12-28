@@ -69,7 +69,8 @@
    "cotton_field": {"grounds": ["grassland", "steppe", "forest", "jungle", "marsh"], "south_of": 950, "north_of": 2148, "rain": [0.25, 1.1]},
    "cane_field": {"grounds": ["grassland", "forest", "jungle", "marsh"], "south_of": 1100, "north_of": 2148, "rain": [0.5, 2.0]},
    "tobacco_field": {"grounds": ["grassland", "forest"], "south_of": 900, "north_of": 2148, "rain": [0.35, 1.2]},
-   "indigo_field": {"grounds": ["grassland", "jungle"], "south_of": 1050, "north_of": 2148, "rain": [0.5, 2.0]}
+   "indigo_field": {"grounds": ["grassland", "jungle"], "south_of": 1050, "north_of": 2148, "rain": [0.5, 2.0]},
+   "vineyard": {"grounds": ["grassland", "steppe", "hills", "mountains"], "south_of": 900, "north_of": 1760, "not_between": [1180, 1560], "rain": [0.25, 0.8]}
   }
  },
  "costly_help": "Works that open land nobody could farm before, or make fields hold more people. Only the state pays for them. coins and labour: price and months of work for each farmer's place. dearer: each further third of the province costs so many times as much. drain takes all standing water. terrace opens this share of the slopes too steep to plough, once less than flat_left of the province is still easy to clear. intensive: improved fields worked by many hands. They take intensive_adds more farmers, and the state can pay for them once it knows the tech.",

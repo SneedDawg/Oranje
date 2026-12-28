@@ -30,6 +30,11 @@ static func listed(state: GameState, country: Country) -> Array[Dictionary]:
 				if ConditionMechanic.all_hold(state, country, scope, state.decisions[id].shown, shares):
 					result.append(scope)
 			continue
+		if state.decisions[id].about.has("nation"):
+			var scope := _about_nation(state, country, id)
+			if ConditionMechanic.all_hold(state, country, scope, state.decisions[id].shown, shares):
+				result.append(scope)
+			continue
 		for culture: String in shares:
 			if AssimilationMechanic.is_mixed(state, culture):
 				continue
@@ -47,6 +52,12 @@ static func _scope(state: GameState, country: Country, id: String, culture: Stri
 static func _about_custom(state: GameState, country: Country, id: String, custom: String) -> Dictionary:
 	return {"id": id, "source": "decisions", "who": {"custom": custom}, "culture": country.first_people, "province": country.capital, "people": state.population_of(country.id),
 		"share": 100, "primary": country.first_people, "faith": "", "month": PoliticsMechanic.months(state)}
+
+
+static func _about_nation(state: GameState, country: Country, id: String) -> Dictionary:
+	var scope := _about_custom(state, country, id, "")
+	scope.who = {"nation": "all"}
+	return scope
 
 
 static func subject(scope: Dictionary) -> String:

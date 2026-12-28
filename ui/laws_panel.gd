@@ -293,6 +293,8 @@ func _numbers(kind: String, country: Country) -> String:
 		"works":
 			var sums := WorksOwnerMechanic.summary(state, country)
 			return " Last month %s coins of profit left for other nations, and your merchants received %s from abroad. The Ledger lists all works." % [Style.number(sums.abroad), Style.number(sums.from_abroad)]
+		"drink":
+			return "\n".join(PackedStringArray([""]) + IntoxicantMechanic.law_lines(state, country, _looked_at.get("drink", country.drink_law))) + LawEffectMechanic.law_text(state, country, kind, _looked_at.get("drink", country.drink_law))
 		"mining":
 			var sum := 0.0
 			for province in country.provinces:
