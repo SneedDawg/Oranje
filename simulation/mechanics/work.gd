@@ -53,7 +53,10 @@ static func offer_at(state: GameState, known: Dictionary, province: Province) ->
 	## What offers() says for the owner and the market of a province. known keeps the answers while prices stand still.
 	var key := province.owner + "+" + province.market
 	if not known.has(key):
-		known[key] = offers(state, state.countries[province.owner], state.market_at(province))
+		var market := state.market_at(province)
+		if not known.has(province.market):
+			known[province.market] = _offers_to_all(state, market)
+		known[key] = _offers_to(state, state.countries[province.owner], market, known[province.market])
 	return known[key]
 
 
@@ -62,14 +65,29 @@ static func offers(state: GameState, country: Country, market: Market) -> Dictio
 	## of them. At the center: job -> pay before rent, job -> worth of its home goods, job -> site, class -> cost of its needs.
 	## Then the bulk that has to be carried: by job, and by class without its grain.
 	## Also the jobs a whole new pop could find inputs for.
-	var result := {"pay": {}, "bulk": {}, "running": {}, "home": {}, "site": {}, "needs": {}, "needs_bulk": {}, "bread_bulk": {}, "supplied": {}, "fields": fields(state), "hirers": _hirers(state)}
+	return _offers_to(state, country, market, _offers_to_all(state, market))
+
+
+static func _offers_to(state: GameState, country: Country, market: Market, common: Dictionary) -> Dictionary:
+	## Adds what depends on the techs and laws of a country.
+	var result := common.duplicate()
+	result.pay = {}
+	result.bulk = {}
 	for job: String in state.jobs:
 		var entry: Dictionary = state.jobs[job]
-		if not is_open(state, country, entry):
-			result.pay[job] = 0.0
-		else:
-			result.pay[job] = made_by(country, entry) * market.prices[entry.makes] * kept_by_makers(state, market, entry.makes) - market.cost_of(entry.uses)
-		result.bulk[job] = bulk_of(state, market, {entry.makes: made_by(country, entry)}) + bulk_of(state, market, entry.uses)
+		var made := made_by(country, entry)
+		result.pay[job] = made * market.prices[entry.makes] * common.kept[job] - common.input_cost[job] if is_open(state, country, entry) else 0.0
+		result.bulk[job] = made * state.goods[entry.makes].bulk * market.prices[entry.makes] / state.goods[entry.makes].base_price + common.input_bulk[job]
+	return result
+
+
+static func _offers_to_all(state: GameState, market: Market) -> Dictionary:
+	var result := {"kept": {}, "input_cost": {}, "input_bulk": {}, "running": {}, "home": {}, "site": {}, "needs": {}, "needs_bulk": {}, "bread_bulk": {}, "supplied": {}, "fields": fields(state), "hirers": _hirers(state)}
+	for job: String in state.jobs:
+		var entry: Dictionary = state.jobs[job]
+		result.kept[job] = kept_by_makers(state, market, entry.makes)
+		result.input_cost[job] = market.cost_of(entry.uses)
+		result.input_bulk[job] = bulk_of(state, market, entry.uses)
 		result.running[job] = market.input_supply.get(job, 1.0)
 		result.home[job] = market.cost_of(state.classes[entry["class"]].get("home_goods", {}))
 		result.site[job] = site(state, job)

@@ -138,6 +138,8 @@ var known_distances := {}     ## "country culture" -> distance to its first peop
 var known_faiths := {}        ## "country culture" -> faith -> share, worked out once. See FaithMechanic.
 var known_kin := {}           ## "country culture" -> whether it is kin to the first people.
 var known_standings := {}     ## "country culture" -> how the state treats it. See StandingMechanic.
+var known_lists := {}         ## class -> what its basic list costs at base prices. See ExpectationMechanic.list_cost.
+var known_spread := {}        ## Where each people lives, counted once a day when asked. See NationMechanic.share_ruled.
 var _working_classes := {}
 var known_contact := {}       ## class -> class -> [attention, closeness], worked out once. See ContactMechanic.
 var _next_pop := 1
@@ -203,6 +205,7 @@ func give_province(province: Province, country: String) -> void:
 			if other != null and other.public_work.get("to", "") == province.id and country != "" and other.owner != country:
 				other.public_work = {}
 	province.owner = country
+	known_spread = {}
 	if country != "":
 		countries[country].provinces.append(province)
 	PlaceNames.give(self, province)

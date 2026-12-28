@@ -93,6 +93,13 @@ static func targets_of(state: GameState, country: String, strengths_by_country: 
 
 static func slowness(state: GameState, country: String, tile: String) -> float:
 	## How many times longer than an ordinary voyage it takes officials to cross.
+	var known: Dictionary = state.sea_days.get_or_add(country, {}).get_or_add("slow", {})
+	if not known.has(tile):
+		known[tile] = _work_out_slowness(state, country, tile)
+	return known[tile]
+
+
+static func _work_out_slowness(state: GameState, country: String, tile: String) -> float:
 	var slow: float = lerpf(state.rules.seas.slowest, state.rules.seas.fastest, of(state, country, tile))
 	return slow * state.war_rules.sea.blockaded_slowness if NavyMechanic.is_blockaded(state, country, tile) else slow
 

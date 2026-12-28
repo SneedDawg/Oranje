@@ -401,14 +401,16 @@ static func _seek_unions(state: GameState) -> void:
 
 static func share_ruled(state: GameState, country: Country, people: String) -> float:
 	## Share of everyone of this people in the world who lives in the country.
-	var ours := 0.0
-	var all := 0.0
-	for province: Province in state.provinces.values():
-		for pop in province.pops:
-			if pop.culture == people:
-				all += pop.size
-				ours += pop.size if province.owner == country.id else 0.0
-	return ours / maxf(all, 1.0)
+	var today := state.calendar.text()
+	if state.known_spread.get("day", "") != today:
+		state.known_spread = {"day": today, "all": {}, "ruled": {}}
+		var all: Dictionary = state.known_spread.all
+		for province: Province in state.provinces.values():
+			var ruled: Dictionary = state.known_spread.ruled.get_or_add(province.owner, {})
+			for pop in province.pops:
+				all[pop.culture] = all.get(pop.culture, 0.0) + pop.size
+				ruled[pop.culture] = ruled.get(pop.culture, 0.0) + pop.size
+	return state.known_spread.ruled.get(country.id, {}).get(people, 0.0) / maxf(state.known_spread.all.get(people, 0.0), 1.0)
 
 
 static func share_won(state: GameState, country: Country, people: String) -> float:
