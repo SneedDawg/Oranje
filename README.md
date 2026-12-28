@@ -61,6 +61,18 @@ Godot makes a hidden `.godot` folder when you first open the project. It is not 
 
 - **Encyclopedia:** the last tab describes every people, class and nation. Under **Where they live**, **+** divides a place by class, and the buttons above show one class only. **Classes**, at the top, shows where a class lives whatever its people. **Nations** tells how each came to be before 1650. Their histories fill in as you play. **About this people**, beside a chosen pop, opens its entry.
 
+### Start screen and help
+
+- The game opens on a start screen: continue the newest save, start a new game, load, read how to play, see the credits and licences, or quit. **Start screen** and **Quit** in the **Save and load** window save your game first.
+- **Help**, at the top right, or **F1** opens the card on how to play. It also opens by itself in a player's first new game.
+
+### Making the Windows demo
+
+1. Run `godot --headless --path . -s res://tests/stamp_version.gd`, so that the demo knows its version.
+2. In Godot, choose **Project**, **Export**, **Windows demo**, **Export Project**, and turn off **Export With Debug**. The first time, Godot asks to download its export templates. Or run `godot --headless --path . --export-release "Windows demo" ProjectHughes.exe`.
+
+The preset is in `export_presets.cfg`. It marks the game as a demo, which turns off the F12 panel, and leaves out tests, tools, drafts and docs. Everything goes into one `.exe`. Give all testers the same build, because a newer one may refuse their saves.
+
 ### Save and load
 
 - **Save and load**, at the top right, lists your saves. Type a name to save, or press **Load** beside one. **F5** saves quickly and **F9** goes back to that quick save.
@@ -71,7 +83,7 @@ Godot makes a hidden `.godot` folder when you first open the project. It is not 
 
 ### Dev tools
 
-- **F12** opens and closes a panel of shortcuts for trying things out. The list at its top chooses the nation they act on. The province is the one you click on the map.
+- **F12** (not in the demo) opens and closes a panel of shortcuts for trying things out. The list at its top chooses the nation they act on. The province is the one you click on the map.
 - **Nation:** coins, debts, militancy, consciousness, literacy, control, finish all building, play as another nation, and **Copy a report**, which puts the nation's figures on the clipboard as text.
 - **Learning:** learn or forget any tech, learn a whole age or everything up to this year, and embrace any institution.
 - **Goods:** fill or empty the market of the chosen province, or reset its prices.

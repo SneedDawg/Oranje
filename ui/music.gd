@@ -27,13 +27,7 @@ static func player(tree: SceneTree) -> Music:
 
 func _init() -> void:
 	name = "Music"
-	var list: Variant = JSON.parse_string(FileAccess.get_file_as_string(LIST))
-	if list is Array:
-		for track: Dictionary in list:
-			if ResourceLoader.exists(FOLDER + track.file):
-				tracks.append(track)
-	else:
-		push_warning("There is a mistake in data/music.json, so there is no music.")
+	tracks = listed()
 	var file := ConfigFile.new()
 	file.load(FILE)   ## A missing file simply leaves the usual settings.
 	loudness = clampf(file.get_value("music", "volume", loudness), 0.0, 1.0)
@@ -43,6 +37,19 @@ func _init() -> void:
 		if tracks[i].file == last:
 			current = i
 	finished.connect(func() -> void: choose(current + 1))
+
+
+static func listed() -> Array[Dictionary]:
+	## The tracks in data/music.json whose file is there.
+	var result: Array[Dictionary] = []
+	var list: Variant = JSON.parse_string(FileAccess.get_file_as_string(LIST))
+	if list is Array:
+		for track: Dictionary in list:
+			if ResourceLoader.exists(FOLDER + track.file):
+				result.append(track)
+	else:
+		push_warning("There is a mistake in data/music.json, so there is no music.")
+	return result
 
 
 func _ready() -> void:
