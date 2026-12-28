@@ -1,4 +1,4 @@
-# Mather Colony prototype
+# Colony Game prototype
 
 A strategy game set in the 1650s. You rule the Commonwealth of Merrow: 26 provinces, nine cultures and 22,700 people. Twenty-one other nations share the map and run themselves. Another 143,000 people live in 540 provinces that have no state.
 
