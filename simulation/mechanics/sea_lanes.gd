@@ -89,6 +89,14 @@ static func landed_by(state: GameState, ship: ArmyUnit) -> float:
 	return ship.pop.size / 100.0 * ship.hull * (rules.boats_land if ArmyMechanic.kind(state, ship).get("near_home", false) else rules.ship_lands)
 
 
+static func units_loaded(state: GameState, country: String, coast: String) -> int:
+	## Units a coast can put aboard ship in a month. Abroad the boats of warships offshore help: one unit for each 100 of their crew.
+	var loads := int(Seas.harbour(state, coast).loads)
+	if state.provinces[coast].owner == country:
+		return loads
+	return loads + floori(room(state, country, coast, patrols_of(state)).ships / float(state.war_rules.lanes.ship_lands) + 0.2)
+
+
 static func coasts_for(state: GameState, country: Country, place: String, zoc: Dictionary) -> Dictionary:
 	## Coast -> share of what lands there that can get to a province. Forts block the way as they do on land.
 	var lost: float = state.rules.armies.supply_lost_per_province * country.effect("supply_lost")

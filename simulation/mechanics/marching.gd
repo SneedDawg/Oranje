@@ -165,7 +165,9 @@ static func _set_out(state: GameState, unit: ArmyUnit) -> bool:
 		var country: Country = state.countries[unit.country]
 		if unit.boarding == 0:
 			var fare := Seas.fare(state, coast.id, unit.route[0], Seas.is_landing(state, unit.country, unit.route[0]))
-			if coast.ships_loaded >= int(Seas.harbour(state, coast.id).loads):
+			if state.provinces[unit.route[0]].owner == country.id and coast.owner != country.id:
+				fare = minf(fare, maxf(country.treasury, 0.0))   ## Nobody is left abroad for want of coins.
+			if coast.ships_loaded >= SeaLaneMechanic.units_loaded(state, country.id, coast.id):
 				unit.waiting = "Waiting for a ship. This coast has loaded all it can this month."
 				return false
 			if country.treasury < fare:

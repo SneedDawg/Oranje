@@ -478,9 +478,10 @@ static func _order_army(state: GameState, country: Country, wars: Array[Dictiona
 			in_danger = true
 			least = against
 			target = province.id
+	var going_home := _goes_home(state, country, units)
 	if in_danger and ours < least * 0.7:
 		target = ""   ## Too strong for us now. Stay together at home until more companies are ready.
-	elif not in_danger and not _goes_home(state, country, units):
+	elif not in_danger and not going_home:
 		target = _attack_target(state, country, wars, units, ours)
 	if target == "":
 		target = country.capital if state.provinces[country.capital].occupier == "" else WarMechanic.nearest_own(state, country.id, units[0].province())
@@ -488,7 +489,7 @@ static func _order_army(state: GameState, country: Country, wars: Array[Dictiona
 	var landing: Array[ArmyUnit] = []   ## Those who can only get there by a landing abroad.
 	var coast := ""
 	for unit: ArmyUnit in units:
-		if target == "" or unit.province() == target or unit.boarding > 0 or _is_holding(state, unit):
+		if target == "" or unit.province() == target or unit.boarding > 0 or not going_home and _is_holding(state, unit):
 			continue
 		var from := unit.province()
 		var key := from + "|" + unit.entered_from
