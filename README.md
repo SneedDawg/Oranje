@@ -78,7 +78,7 @@ The preset is in `export_presets.cfg`. It marks the game as a demo, which turns 
 
 - **Save and load**, at the top right, lists your saves. Type a name to save, or press **Load** beside one. **F5** saves quickly and **F9** goes back to that quick save.
 - The game saves itself after every five minutes of play and when you close its window. It keeps the last three, called Autosave 1 (newest) to 3. Stopping the game from inside Godot does not save.
-- Saves from before land and owners were built cannot be used. After that, you can change the data files and go on with an old save: new prices, rates, laws and texts count at once. A save cannot be used if a province, country, people, class, job, good or unit it needs is gone. Starting pops, treasuries and laws only matter for a new game.
+- Saves from an older version may not load: the list says so. Within one version you can change the data files and go on with an old save: new prices, rates, laws and texts count at once. A save cannot be used if a province, country, people, class, job, good or unit it needs is gone. Starting pops, treasuries and laws only matter for a new game.
 - Saves are in `%APPDATA%\Godot\app_userdata\Mather Colony\saves`. **Open the folder** takes you there.
 - The game was renamed on 2026-12-27, which gave it a new folder. Saves and settings from before are in the folder with the old name, beside this one. To use them, copy them over.
 - For programmers: `simulation/save_game.gd` saves every variable of the classes that hold the world by itself. Only a new class of object has to be added there.

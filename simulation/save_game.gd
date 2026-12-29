@@ -6,7 +6,7 @@ extends RefCounted
 
 const FOLDER := "user://saves/"
 const ENDING := ".save"
-const VERSION := 11   ## Raise it only when older saves can no longer be read.
+const VERSION := 12   ## Raise it only when older saves can no longer be read.
 
 ## What comes from the data folder and never changes in play. It is read again from there when a
 ## game is loaded, so changes to the data files also reach saved games.
@@ -157,7 +157,7 @@ static func _header(file: FileAccess) -> Dictionary:
 # --- The world as plain values ---
 
 static func pack(state: GameState) -> Dictionary:
-	var saved := {"clergy": true, "world": _values(state), "calendar": _values(state.calendar),
+	var saved := {"world": _values(state), "calendar": _values(state.calendar),
 		"random": [state.rng.seed, state.rng.state], "cultures": _changed_cultures(state),
 		"countries": {}, "markets": {}, "provinces": {}, "units": [], "revolts": []}
 	for country: Country in state.countries.values():
@@ -179,8 +179,6 @@ static func pack(state: GameState) -> Dictionary:
 
 static func unpack(saved: Dictionary, state: GameState) -> String:
 	## Turns a new game into the saved one. Returns why it cannot, or "".
-	if not saved.has("clergy"):   ## Saves from when the clergy were called the clerisy.
-		saved = _with_clergy(saved)
 	if not _same_keys(saved.provinces, state.provinces):
 		return "the list of provinces has changed."
 	if not saved.countries.has_all(state.countries.keys()):
@@ -285,32 +283,6 @@ static func unpack(saved: Dictionary, state: GameState) -> String:
 		MintMechanic.show_gold(province)   ## Gold found during play.
 		WorksOwnerMechanic.fill_in(state, province)   ## Saves from before all works had owners.
 	return _missing(state)
-
-
-static func _with_clergy(value: Variant) -> Variant:
-	## Puts the new word for the old one in every text and key. Lists and dictionaries are changed in place, so that
-	## they keep their types and their order.
-	match typeof(value):
-		TYPE_STRING:
-			return value.replace("clerisy", "clergy").replace("Clerisy", "Clergy") if value.containsn("clerisy") else value
-		TYPE_STRING_NAME:
-			return StringName(_with_clergy(String(value)))
-		TYPE_ARRAY, TYPE_PACKED_STRING_ARRAY:
-			for i: int in value.size():
-				value[i] = _with_clergy(value[i])
-		TYPE_DICTIONARY:
-			var names := {}   ## Old key -> new key. A key can be a list, as in Province.courtships.
-			var renamed := false
-			for key: Variant in value:
-				value[key] = _with_clergy(value[key])
-				names[key] = _with_clergy(key.duplicate() if key is Array else key)
-				renamed = renamed or names[key] != key
-			if renamed:
-				var old: Dictionary = value.duplicate()
-				value.clear()
-				for key: Variant in old:
-					value[names[key]] = old[key]
-	return value
 
 
 static func _fill_in_faiths(state: GameState) -> void:
