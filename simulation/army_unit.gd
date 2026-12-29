@@ -41,6 +41,9 @@ var rations := 0.0              ## Months of food for each man, loaded for a sea
 var foraging := false           ## Whether it lives off the province it is in.
 var foraged := 0.0              ## Grain taken from the province this month.
 var line := 1.0                 ## How well its own country can reach it, 0 to 1.
+var coast := ""                 ## The coast its supplies land on, or "" when they come by land. See SeaLaneMechanic.
+var hungry_months := 0          ## Months in a row with less than half its food.
+var warned := false             ## Whether the player has been told that it runs short of food.
 var extra_food := 0.0           ## Grain the state bought this month for marching.
 
 var paid := 1.0                 ## Share of its pay received last month.

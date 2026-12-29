@@ -17,24 +17,29 @@ static func run(state: GameState) -> void:
 		return
 	var armies := _armies(state)
 	var provinces := state.provinces
+	var patrols := SeaLaneMechanic.patrols_of(state)
 	for country: Country in state.countries.values():
 		if not armies.has(country.id):
+			state.sea_lanes.erase(country.id)
 			continue
 		var units: Array[ArmyUnit] = armies[country.id]
-		var needs_lines := false
+		var abroad: Array[ArmyUnit] = []
 		for unit in units:
-			if not unit.at_sea and not NavyMechanic.is_ship(state, unit) and not FortMechanic.is_surrounded(state, unit):
-				if provinces[unit.province()].owner != country.id:
-					needs_lines = true
-					break
-		var reach: Dictionary = supply_lines(state, country.id) if needs_lines else {}
+			if not unit.at_sea and not NavyMechanic.is_ship(state, unit) and not FortMechanic.is_surrounded(state, unit) and provinces[unit.province()].owner != country.id:
+				abroad.append(unit)
+		if abroad.is_empty():
+			state.sea_lanes.erase(country.id)
+		else:
+			SeaLaneMechanic.run(state, country, abroad, supply_lines(state, country.id), patrols)
 		for unit in units:
 			if NavyMechanic.is_ship(state, unit):
 				unit.line = NavyMechanic.supply_line(state, unit)
 			elif unit.at_sea or FortMechanic.is_surrounded(state, unit):
 				unit.line = 0.0
-			else:
-				unit.line = reach.get(unit.province(), 0.0) if needs_lines else 1.0
+				unit.coast = ""
+			elif provinces[unit.province()].owner == country.id:
+				unit.line = 1.0
+				unit.coast = ""
 			_forage(state, unit)
 			_buy_marching_food(state, country, unit)
 		for unit in units:
@@ -75,9 +80,47 @@ static func feed(state: GameState) -> void:
 			var from_ship := clampf(needed - eaten, 0.0, unit.rations * unit.pop.size)
 			unit.rations -= from_ship / unit.pop.size
 			unit.pop.food = clampf((eaten + from_ship) / needed, 0.0, 1.0)
+			unit.hungry_months = unit.hungry_months + 1 if unit.pop.food < 0.5 else 0
 		for unit in units:
 			_fill_stores(state, country, unit)
+		if country.id == state.player:
+			_warn(state, country, units)
+		for unit in units:
 			unit.days_marched = 0
+
+
+static func _warn(state: GameState, country: Country, units: Array[ArmyUnit]) -> void:
+	## One notice for each army abroad, when it is about to run short of food. The next comes only after it was well fed again.
+	var armies := {}   ## Province -> units.
+	for unit in units:
+		if unit.at_sea or NavyMechanic.is_ship(state, unit) or FortMechanic.is_surrounded(state, unit):
+			continue
+		if state.provinces[unit.province()].owner == country.id or unit.line >= 0.9:
+			unit.warned = false
+		else:
+			armies.get_or_add(unit.province(), []).append(unit)
+	for id: String in armies:
+		var men := 0.0
+		var needed := 0.0
+		var has := 0.0
+		var told := true
+		var hunted := false   ## Whether it takes food from the land.
+		for unit: ArmyUnit in armies[id]:
+			var eats := food_needed(state, unit)
+			men += unit.pop.size
+			needed += eats
+			has += eats * unit.line + unit.stores.get("grain", 0.0) + unit.rations * unit.pop.size
+			told = told and unit.warned
+			hunted = hunted or unit.foraging or ArmyMechanic.kind(state, unit).get("lives_off_land", false)
+		var place: Province = state.provinces[id]
+		if hunted or place.owner != "" and WarMechanic.at_war(state, country.id, place.owner):
+			has += larder(state, place)
+		if told or has >= needed * 0.75:
+			continue
+		for unit: ArmyUnit in armies[id]:
+			unit.warned = true
+		state.log_event(country.id, "Your army of %d men in %s runs short of food. %s" % [roundi(men), place.name,
+			SeaLaneMechanic.weakest_link(state, armies[id][0])], "supply", id)
 
 
 # --- Reaching the army ---
@@ -85,7 +128,7 @@ static func feed(state: GameState) -> void:
 static func supply_lines(state: GameState, country: String) -> Dictionary:
 	## Province -> share of its supplies that can get there overland. Full near home, less further out.
 	## Overland supply cannot transit through active enemy forts or un-occupied enemy ZoC, though an army
-	## besieging a frontier fort directly adjacent to supplied ground still draws supply there.
+	## besieging a frontier fort directly adjacent to supplied ground still draws supply there. For the sea see SeaLaneMechanic.
 	var rules: Dictionary = state.rules.armies
 	var lost: float = rules.supply_lost_per_province * state.countries[country].effect("supply_lost")
 	var zoc := FortMechanic.hostile_zoc(state, country)
@@ -103,33 +146,10 @@ static func supply_lines(state: GameState, country: String) -> Dictionary:
 	var harsh: Dictionary = state.war_rules.land.harsh_ground_supply
 	var result := {}
 	for id: String in steps:
-		var stretched := steps[id] > rules.full_supply_within
+		var stretched: bool = steps[id] > rules.full_supply_within
 		var extra: float = harsh.get(state.provinces[id].ground, 0.0) if stretched and state.provinces[id].owner != country else 0.0
 		result[id] = clampf(1.0 - maxf(0.0, steps[id] - rules.full_supply_within) * lost - extra, 0.0, 1.0)
-	_supply_by_sea(state, country, result, lost)
 	return result
-
-
-static func _supply_by_sea(state: GameState, country: String, lines: Dictionary, lost: float) -> void:
-	## Ships land supplies on any coast that is not blockaded, the more the better it knows the water.
-	## The provinces behind that coast get a little less, unless an active enemy fort blocks the coast.
-	var rules: Dictionary = state.rules.armies
-	if not state.provinces_of(country).any(func(place: Province) -> bool: return Seas.port(state, place.id) != "" and not NavyMechanic.is_blockaded(state, country, Seas.port(state, place.id))):
-		return
-	var zoc := FortMechanic.hostile_zoc(state, country)
-	var harsh: Dictionary = state.war_rules.land.harsh_ground_supply
-	for coast: String in state.ports:
-		var tile := Seas.port(state, coast)
-		if NavyMechanic.is_blockaded(state, country, tile) or not MarchingMechanic.may_enter(state, country, coast):
-			continue
-		var landed: float = lerpf(rules.sea_supply_least, 1.0, PresenceMechanic.of(state, country, tile))
-		lines[coast] = maxf(lines.get(coast, 0.0), landed)
-		if FortMechanic.supply_blocked(state, country, coast, zoc):
-			continue
-		for next in state.provinces[coast].neighbours:
-			if MarchingMechanic.may_enter(state, country, next):
-				var next_extra: float = harsh.get(state.provinces[next].ground, 0.0) if state.provinces[next].owner != country else 0.0
-				lines[next] = maxf(lines.get(next, 0.0), clampf(landed - lost - next_extra, 0.0, 1.0))
 
 
 static func food_needed(state: GameState, unit: ArmyUnit) -> float:
@@ -207,16 +227,17 @@ static func _fill_stores(state: GameState, country: Country, unit: ArmyUnit) -> 
 	for good: String in ArmyMechanic.kind(state, unit).get("carries", {}):
 		var missing: float = room_for(state, unit, good) - unit.stores.get(good, 0.0)
 		if missing > 0.0:
-			unit.stores[good] = unit.stores.get(good, 0.0) + buy(country, market_of(state, unit), good, missing * unit.line * state.rules.armies.stores_filled_monthly)
+			var wanted: float = missing * unit.line * state.rules.armies.stores_filled_monthly
+			unit.stores[good] = unit.stores.get(good, 0.0) + buy(country, market_of(state, unit), good, SeaLaneMechanic.fill(state, country, unit, good, wanted))
 		else:
 			unit.stores[good] = room_for(state, unit, good)   ## Fewer men can carry less.
 
 
-static func load_rations(state: GameState, unit: ArmyUnit) -> void:
-	## Food for a voyage, bought at the coast it leaves or taken from the stores there.
-	var wanted: float = maxf(0.0, state.rules.armies.ship_carries_months - unit.rations) * unit.pop.size
+static func load_rations(state: GameState, unit: ArmyUnit, days: int) -> void:
+	## Food for a voyage, bought at the coast it leaves or taken from the stores there. Abroad, ships bring what the supply line can.
+	var wanted: float = maxf(0.0, maxf(state.rules.armies.ship_carries_months, days / 30.0) - unit.rations) * unit.pop.size
 	var place: Province = state.provinces[unit.province()]
-	var got := buy(state.countries[unit.country], market_of(state, unit), "grain", wanted) if place.owner == unit.country else 0.0
+	var got := buy(state.countries[unit.country], market_of(state, unit), "grain", wanted * (1.0 if place.owner == unit.country else unit.line))
 	if ArmyMechanic.kind(state, unit).category != "supply":
 		got += take_from_stores(state, unit, "grain", wanted - got)
 	unit.rations += got / unit.pop.size

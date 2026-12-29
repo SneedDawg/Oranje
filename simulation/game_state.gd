@@ -106,6 +106,7 @@ var calls: Array = []    ## Calls to war waiting for the player: {war, from, fri
 var truces := {}         ## "country+country" -> month the truce ends.
 var battles := {}        ## Province id -> the battle there. See BattleMechanic.
 var blockades := {}      ## country -> {tile -> {enemy: true}}. See NavyMechanic.
+var sea_lanes := {}      ## country -> {coast -> its lane this month}. Only for armies abroad. See SeaLaneMechanic.
 var claims := {}         ## Country id -> the claim on stateless land it is working on. See ClaimMechanic.
 var estate_rules := {}   ## From data/estates.json.
 var assembly_rules := {}   ## From data/assembly.json.

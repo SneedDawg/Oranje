@@ -128,10 +128,12 @@ static func move_one_day(state: GameState, unit: ArmyUnit) -> void:
 			unit.morale = minf(unit.morale, minf(1.0, state.war_rules.landing.morale * BattleMechanic.known(state, unit.country, "landing")))
 		unit.landing = false
 		unit.at_sea = false
+		if was_sea:
+			unit.rations = minf(unit.rations, state.rules.armies.rations_ashore)
 		unit.retreating = false
 		unit.tile = ""
 		unit.voyage.clear()
-		var arrived := unit.route.pop_front()
+		var arrived: String = unit.route.pop_front()
 		unit.pop.province = arrived
 		unit.days_here = 0
 		var zoc := FortMechanic.hostile_zoc(state, unit.country)
@@ -163,7 +165,9 @@ static func _set_out(state: GameState, unit: ArmyUnit) -> bool:
 		var country: Country = state.countries[unit.country]
 		if unit.boarding == 0:
 			var fare := Seas.fare(state, coast.id, unit.route[0], Seas.is_landing(state, unit.country, unit.route[0]))
-			if coast.ships_loaded >= int(Seas.harbour(state, coast.id).loads):
+			if state.provinces[unit.route[0]].owner == country.id and coast.owner != country.id:
+				fare = minf(fare, maxf(country.treasury, 0.0))   ## Nobody is left abroad for want of coins.
+			if coast.ships_loaded >= SeaLaneMechanic.units_loaded(state, country.id, coast.id):
 				unit.waiting = "Waiting for a ship. This coast has loaded all it can this month."
 				return false
 			if country.treasury < fare:
@@ -180,11 +184,12 @@ static func _set_out(state: GameState, unit: ArmyUnit) -> bool:
 		if unit.boarding > 0:
 			unit.waiting = "%s It sails in %d days." % ["Gathering ships for a landing." if unit.landing else "Gathering ships.", unit.boarding]
 			return false
-		SupplyMechanic.load_rations(state, unit)
+		var days := days_between(state, unit.province(), unit.route[0], unit.country)
+		SupplyMechanic.load_rations(state, unit, days)
 		unit.at_sea = true
 		unit.voyage = Seas.voyage(state, unit.province(), unit.route[0])
 		unit.tile = unit.voyage[0]
-		unit.voyage_days = days_between(state, unit.province(), unit.route[0], unit.country)
+		unit.voyage_days = days
 	unit.days_left = march_days(state, unit, unit.province(), unit.route[0])
 	return true
 

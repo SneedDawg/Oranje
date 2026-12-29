@@ -196,7 +196,7 @@ func setup() -> void:
 func refresh() -> void:
 	## Call when the world or the map mode has changed.
 	if state != null and state.countries.has(state.player):
-		_supply_lines = SupplyMechanic.supply_lines(state, state.player)
+		_supply_lines = SeaLaneMechanic.with_sea(state, state.countries[state.player], SupplyMechanic.supply_lines(state, state.player))
 		_hostile_zoc = FortMechanic.hostile_zoc(state, state.player)
 	else:
 		_supply_lines = {}
@@ -430,7 +430,7 @@ func _draw_box() -> void:
 func _hover_over(number: int, id := "") -> void:
 	if number == _hovered and id == _hovered_id:
 		return
-	var redraw_zoc := (_hovered_id != "" and state.provinces.has(_hovered_id) and state.provinces[_hovered_id].defences >= FortMechanic.fort_level(state)) \
+	var redraw_zoc: bool = (_hovered_id != "" and state.provinces.has(_hovered_id) and state.provinces[_hovered_id].defences >= FortMechanic.fort_level(state)) \
 		or (id != "" and state.provinces.has(id) and state.provinces[id].defences >= FortMechanic.fort_level(state))
 	_hovered = number
 	_hovered_id = id
@@ -1079,7 +1079,7 @@ func _draw_province(province: Province, spot: Vector2) -> void:
 	var named := _zoom >= NAMES_FROM
 	var top_fort := FortMechanic.fort_level(state)
 	if province.owner != "" and province.defences > 0:
-		var show_lower := named or mode == "Supply & Defences" or (is_placing() and placement.get("id", "") == "defences")
+		var show_lower: bool = named or mode == "Supply & Defences" or (is_placing() and placement.get("id", "") == "defences")
 		if province.defences >= top_fort or show_lower:
 			var manned := province.defences >= top_fort and not FortMechanic.garrison_of(state, province).is_empty()
 			var y_off := 36.0 if named else 0.0

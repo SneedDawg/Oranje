@@ -1993,15 +1993,17 @@
 			"men": "number",
 			"muster_days": "number",
 			"days_per_march": "number",
-			"monthly_loss_without_supply": "number",
-			"gunpowder_shortage_effect": "number",
+			"hunger_loss": "number",
+			"militia_hunger_loss": "number",
+			"hungry_who_desert": "number",
+			"unpaid_desertion": "number",
+			"crew_loss_without_supply": "number",
 			"weapons_wear_monthly": "number",
 			"deaths_yearly": "number",
 			"disband_below": "number",
 			"marching_food": "number",
 			"full_supply_within": "number",
 			"supply_lost_per_province": "number",
-			"sea_supply_least": "number",
 			"stores_filled_monthly": "number",
 			"larder_per_person": "number",
 			"larder_from_land": "number",
@@ -2011,6 +2013,7 @@
 			"gather_ships_days": "number",
 			"lost_a_day_at_sea": "number",
 			"ship_carries_months": "number",
+			"rations_ashore": "number",
 			"sea_worth_saving_days": "number"
 		}
 	},
@@ -2267,6 +2270,9 @@
 			"trench_days": "number",
 			"river_crossing": "number",
 			"river_crossing_capacity": "number",
+			"morale_without_food": "number",
+			"men_without_supply": "number",
+			"guns_without_supply": "number",
 			"harsh_ground_supply": {
 				"desert": "number",
 				"marsh": "number",
@@ -2283,7 +2289,17 @@
 			"wear_monthly": "number",
 			"presence": "number",
 			"blockaded_trade": "number",
-			"blockaded_slowness": "number"
+			"blockaded_slowness": "number",
+			"breaks_blockade": "number"
+		},
+		"lanes": {
+			"ship_lands": "number",
+			"boats_land": "number",
+			"raids": "number",
+			"near_ends": "number",
+			"open_ocean": "number",
+			"most_raided": "number",
+			"straits": "list"
 		},
 		"mothball": {
 			"watch": "number",
@@ -2449,6 +2465,7 @@
 			"war_months": "number",
 			"their_ships": "number",
 			"strange_water": "number",
+			"overseas_supply": "number",
 			"last_landing": "number",
 			"rest_years": "number",
 			"ten_standing": "number",
@@ -2464,7 +2481,11 @@
 			"least_companies": "number",
 			"stronger_by": "number",
 			"load_months": "number",
-			"rest_months": "number"
+			"rest_months": "number",
+			"larder_months": "number",
+			"harbour_days": "number",
+			"hungry_months": "number",
+			"home_months": "number"
 		}
 	},
 	"water.json": {

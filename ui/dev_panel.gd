@@ -239,6 +239,8 @@ func _show_war() -> void:
 	var other := _nation_list("other", _picked.get("other", ""))
 	_row("Nation", [other])
 	_row("%s declares war" % _country().map_name, [_does("On the second nation", func() -> String: return DevTools.war(state, _country(), state.countries[_picked.other]))])
+	_row("Land an army in %s" % province.name, [[5, 2], [20, 2], [20, 0]].map(func(sizes: Array) -> Button:
+		return _does("%d companies, %d frigates" % sizes, func() -> String: return DevTools.land_army(state, _country(), province, sizes[0], sizes[1]))))
 	_row("End all wars of %s" % _country().map_name, [_does("Peace", func() -> String: return DevTools.peace(state, _country()))])
 	_row("What the second thinks of %s" % _country().map_name, [-50, 50].map(func(points: int) -> Button:
 		return _does("%+d" % points, func() -> String: return DevTools.opinion(state, _country(), state.countries[_picked.other], points))))

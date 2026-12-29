@@ -32,6 +32,7 @@
 		"land": {"name": "New fields", "title": "New fields", "setting": "list", "important": true, "color": "9cb86a"},
 		"ultimatum": {"name": "Ultimatums and broken promises", "title": "An ultimatum", "setting": "pause", "important": true, "color": "e07a5f"},
 		"war": {"name": "Your wars", "title": "War!", "setting": "pause", "important": true, "color": "e07a5f"},
+		"supply": {"name": "Armies abroad that run short of food", "title": "An army runs short of food", "setting": "pause", "important": true, "color": "e07a5f"},
 		"battle": {"name": "Battles, ships and occupations", "title": "News from the war", "setting": "show", "important": true, "color": "d98a5f"},
 		"peace": {"name": "Peace and offers of peace", "title": "Peace", "setting": "pause", "important": true, "color": "8fbf7f"},
 		"call": {"name": "Calls to war", "title": "A call to war", "setting": "pause", "important": true, "color": "e07a5f"},
