@@ -47,8 +47,8 @@ static func problem(state: GameState, country: Country, province: Province, kind
 				if other != province and other.owner == country.id and level(other, "hall") > 0:
 					return "One market hall serves the whole area. It stands in %s." % other.name
 		"town", "hospital":
-			if kind == "hospital" and not ClerisyMechanic.can_exist(state, country):
-				return "Your people have no Clerisy who could work in it."
+			if kind == "hospital" and not ClergyMechanic.can_exist(state, country):
+				return "Your people have no Clergy who could work in it."
 			if HealthMechanic.townspeople(province) < wanted.townspeople:
 				return "This needs %d townspeople in %s. It has %d." % [int(wanted.townspeople), province.name, roundi(HealthMechanic.townspeople(province))]
 		"quarantine":

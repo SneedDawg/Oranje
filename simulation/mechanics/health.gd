@@ -149,12 +149,12 @@ static func hospitals(country: Country) -> int:
 
 static func nurses(state: GameState, country: Country) -> float:
 	## Learned people the state pays who work in its hospitals. Hospitals come first, then schools and research.
-	return minf(ClerisyMechanic.posts(country).state, hospitals(country) * state.market_rules.works.hospital[1].staff)
+	return minf(ClergyMechanic.posts(country).state, hospitals(country) * state.market_rules.works.hospital[1].staff)
 
 
 static func scholars(state: GameState, country: Country) -> float:
 	## Those who are left to teach and inquire.
-	return ClerisyMechanic.posts(country).state - nurses(state, country) - StateWorksMechanic.staff(state, country)
+	return ClergyMechanic.posts(country).state - nurses(state, country) - StateWorksMechanic.staff(state, country)
 
 
 static func staffed(state: GameState, country: Country) -> float:

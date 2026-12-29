@@ -61,7 +61,7 @@ func refresh() -> void:
 		_show(kind)
 	_refreshing = false
 	for node: Control in [_titles.learned, _sliders.learned, _notes.learned]:
-		node.visible = ClerisyMechanic.can_exist(state, country)
+		node.visible = ClergyMechanic.can_exist(state, country)
 
 
 func _give_order(kind: String) -> void:
@@ -113,7 +113,7 @@ func _soldiers(country: Country, now: float, then: float) -> PackedStringArray:
 func _learned(country: Country, now: float, then: float) -> PackedStringArray:
 	var taught: float = (1.0 - state.research_rules.work[country.scholars].inquire) * LiteracyMechanic.readers_per_teacher(state, country) / 10.0
 	return PackedStringArray([
-		"Pays for up to %s people, who teach, do research and staff schools, courthouses and hospitals." % _change(ClerisyMechanic.state_posts(state, country, now), ClerisyMechanic.state_posts(state, country, then)),
+		"Pays for up to %s people, who teach, do research and staff schools, courthouses and hospitals." % _change(ClergyMechanic.state_posts(state, country, now), ClergyMechanic.state_posts(state, country, then)),
 		"People who learn to read because of them: up to %s." % _change(now * taught, then * taught, "%"),
 		"Cost up to %s coins a month." % _change(SpendingMechanic.cost(state, country, "learned", now), SpendingMechanic.cost(state, country, "learned", then))])
 

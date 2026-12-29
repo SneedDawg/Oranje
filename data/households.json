@@ -22,7 +22,7 @@
 	},
 	"leaders_help": "How often a woman leads an estate. chance: by class, in a father's household. times: multiplies it by the custom of her people and by the law, and the mean of the two counts. most: never more often than this.",
 	"leaders": {
-		"chance": {"gentry": 0.05, "merchants": 0.1, "clerisy": 0.03, "artisans": 0.1, "farmers": 0.05, "labourers": 0.05},
+		"chance": {"gentry": 0.05, "merchants": 0.1, "clergy": 0.03, "artisans": 0.1, "farmers": 0.05, "labourers": 0.05},
 		"times": {"fathers": 1.0, "family_trade": 1.5, "mothers": 7.0},
 		"most": 0.5,
 		"regent_years": [4, 14]
@@ -39,7 +39,7 @@
 		"craft_widow": {"classes": ["artisans"], "customs": ["fathers", "family_trade"], "text": "She kept the workshop and its apprentices after her husband died."},
 		"farm_widow": {"classes": ["farmers"], "customs": ["fathers", "family_trade"], "text": "She runs the farm her husband left her, and her neighbours trust her judgement."},
 		"speaker": {"classes": ["labourers"], "customs": ["fathers", "family_trade"], "text": "She spoke for the others in a quarrel over wages, and they kept her on."},
-		"abbess": {"classes": ["clerisy"], "customs": ["fathers", "family_trade"], "faiths": ["old_church"], "text": "She is the abbess of a house with land and pupils."},
-		"teacher": {"classes": ["clerisy"], "customs": ["fathers", "family_trade"], "text": "She founded a school and still runs it."}
+		"abbess": {"classes": ["clergy"], "customs": ["fathers", "family_trade"], "faiths": ["old_church"], "text": "She is the abbess of a house with land and pupils."},
+		"teacher": {"classes": ["clergy"], "customs": ["fathers", "family_trade"], "text": "She founded a school and still runs it."}
 	}
 }

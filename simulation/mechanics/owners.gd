@@ -83,7 +83,7 @@ static func pay_rents(state: GameState, country: Country, rents: Dictionary) -> 
 				_pay([province], owner, money / here)
 			else:
 				away[owner] += money
-		province.church_rent += rents[province] * province.owners.get("clerisy", 0.0) / all   ## Paid out by ClerisyMechanic.
+		province.church_rent += rents[province] * province.owners.get("clergy", 0.0) / all   ## Paid out by ClergyMechanic.
 		country.note_money("Rent from state land", rents[province] * province.owners.get("state", 0.0) / all)
 	for owner: String in away:
 		if people[owner] > 0.0:

@@ -34,8 +34,8 @@ static func problem(state: GameState, country: String, ids: Array, type: String)
 	if where.get("your_faith", false):
 		if owner.faith == "":
 			return "Your state has no faith of its own."
-		if not land.any(func(province: Province) -> bool: return province.pops.any(func(pop: Pop) -> bool: return pop.pop_class == "clerisy" and pop.faith == owner.faith)):
-			return "No clerisy of your faith live there."
+		if not land.any(func(province: Province) -> bool: return province.pops.any(func(pop: Pop) -> bool: return pop.pop_class == "clergy" and pop.faith == owner.faith)):
+			return "No clergy of your faith live there."
 	if where.has("trade_rank") and trade_rank(state, owner, seat) > where.trade_rank:
 		return "%s has too little trade. It must be among the top %d%% of your provinces by merchant income." % [seat.name, roundi(where.trade_rank * 100.0)]
 	if where.get("strangers", false):
@@ -192,7 +192,7 @@ static func govern(state: GameState, client: Country, type: String) -> void:
 		client.usual_tariff = entry.tariffs
 	if entry.has("learning"):
 		client.learning = entry.learning
-		client.spending.learned = float(state.clerisy_rules.learning[entry.learning].posts)
+		client.spending.learned = float(state.clergy_rules.learning[entry.learning].posts)
 		client.spends.learned = client.spending.learned
 
 

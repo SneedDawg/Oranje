@@ -1,16 +1,16 @@
-class_name ClerisyMechanic
+class_name ClergyMechanic
 extends RefCounted
-## The clerisy: clergy, teachers, printers, lawyers and physicians. They make no goods. Each month they are paid from
+## The clergy: churchmen, teachers, printers, lawyers and physicians. They make no goods. Each month they are paid from
 ## church land and offerings, by patrons, by the state and by fees. Who pays them decides whether they lean towards
-## the church or the world. Every number is in data/clerisy.json.
+## the church or the world. Every number is in data/clergy.json.
 ## Province.learned keeps last month's posts and pay. ResearchMechanic and LiteracyMechanic ask posts().
 
-const CLASS := "clerisy"
+const CLASS := "clergy"
 const SOURCES: Array[String] = ["church", "gentry", "merchants", "fees", "state"]
 
 
 static func can_exist(state: GameState, country: Country) -> bool:
-	return not country.society in state.clerisy_rules.joining.never_in
+	return not country.society in state.clergy_rules.joining.never_in
 
 
 # --- Pay ---
@@ -20,14 +20,14 @@ static func pay(state: GameState, country: Country) -> void:
 	if not can_exist(state, country):
 		return
 	var wage := wage_in(state, country)
-	var serving := {}   ## Province -> clerisy there.
+	var serving := {}   ## Province -> clergy there.
 	var all := 0.0
 	var homeless_rent := 0.0
 	for province in country.provinces:
 		serving[province] = _serving(province)
 		all += serving[province]
 	for province in country.provinces:
-		if serving[province] <= 0.0:   ## Rents from there feed the clerisy elsewhere.
+		if serving[province] <= 0.0:   ## Rents from there feed the clergy elsewhere.
 			homeless_rent += province.church_rent
 			province.church_rent = 0.0
 	if all <= 0.0 and homeless_rent > 0.0:
@@ -40,7 +40,7 @@ static func pay(state: GameState, country: Country) -> void:
 
 
 static func wage_in(state: GameState, country: Country) -> float:
-	return MarketMechanic.needs_cost(state, state.home_market(country), CLASS) * state.clerisy_rules.pay.post_pay
+	return MarketMechanic.needs_cost(state, state.home_market(country), CLASS) * state.clergy_rules.pay.post_pay
 
 
 static func _serving(province: Province) -> float:
@@ -52,7 +52,7 @@ static func _serving(province: Province) -> float:
 
 
 static func _pay_province(state: GameState, country: Country, province: Province, people: float, rent: float, wage: float) -> void:
-	var rules: Dictionary = state.clerisy_rules.pay
+	var rules: Dictionary = state.clergy_rules.pay
 	var bread := MarketMechanic.cost_at(state, province, state.classes[CLASS].needs.food)
 	var tithe := tithe_in(state, country)
 	var offered := {"church": 0.0, "gentry": 0.0, "merchants": 0.0, "fees": 0.0, "state": 0.0}
@@ -110,7 +110,7 @@ static func _privileges(country: Country) -> Dictionary:
 # --- Posts ---
 
 static func filled(province: Province) -> float:
-	## Share of the clerisy here that has a post, going by what they are paid.
+	## Share of the clergy here that has a post, going by what they are paid.
 	return province.learned.get("filled", 1.0)
 
 
@@ -143,11 +143,11 @@ static func income(country: Country) -> Dictionary:
 
 
 static func prospect(state: GameState, province: Province) -> float:
-	## The living standard someone new to the clerisy could expect here.
+	## The living standard someone new to the clergy could expect here.
 	var country: Country = state.countries[province.owner]
 	if province.learned.is_empty() or not can_exist(state, country):
 		return 0.0
-	var rules: Dictionary = state.clerisy_rules
+	var rules: Dictionary = state.clergy_rules
 	var needs: float = province.learned.wage / rules.pay.post_pay
 	var each: float = province.learned.offered / (province.learned.people + rules.joining.group)
 	return minf(each / maxf(needs, 0.001), rules.pay.most_pay) * (1.0 - country.tax_on(CLASS))
@@ -155,7 +155,7 @@ static func prospect(state: GameState, province: Province) -> float:
 
 static func join(state: GameState, pop: Pop) -> void:
 	## A few of a pop take up learned work. The rest go on as before.
-	var group: float = state.clerisy_rules.joining.group
+	var group: float = state.clergy_rules.joining.group
 	var newcomers := pop
 	if pop.size >= group * 1.5:
 		newcomers = state.add_pop(pop.culture, pop.genes, pop.pop_class, pop.province, 0.0)
@@ -173,7 +173,7 @@ static func run_country(state: GameState, id: String) -> void:
 		country.leaning = -1.0
 		return
 	var target := heading_for(state, country)
-	country.leaning = target if country.leaning < 0.0 else lerpf(country.leaning, target, state.clerisy_rules.leaning.drift)
+	country.leaning = target if country.leaning < 0.0 else lerpf(country.leaning, target, state.clergy_rules.leaning.drift)
 
 
 static func heading_for(state: GameState, country: Country) -> float:
@@ -186,7 +186,7 @@ static func heading_for(state: GameState, country: Country) -> float:
 
 static func leaning_causes(state: GameState, country: Country) -> Dictionary:
 	## Cause -> points on top of 50. Below 0 is towards the church, above 0 towards the world.
-	var rules: Dictionary = state.clerisy_rules.leaning
+	var rules: Dictionary = state.clergy_rules.leaning
 	var result := {}
 	var paid := income(country)
 	var all := 0.0
@@ -216,9 +216,9 @@ static func side(state: GameState, country: Country) -> String:
 	## The group in the views of laws.json that they belong to besides their class, or empty.
 	if country.leaning < 0.0:
 		return ""
-	if country.leaning < state.clerisy_rules.leaning.clerical_below:
-		return "clerisy_clerical"
-	return "clerisy_secular" if country.leaning > state.clerisy_rules.leaning.secular_above else ""
+	if country.leaning < state.clergy_rules.leaning.clerical_below:
+		return "clergy_clerical"
+	return "clergy_secular" if country.leaning > state.clergy_rules.leaning.secular_above else ""
 
 
 static func pull(country: Country) -> float:
@@ -229,15 +229,15 @@ static func pull(country: Country) -> float:
 # --- What they do to everyone else ---
 
 static func strength(state: GameState, province: Province) -> float:
-	## 0 to 1: how much of a province the clerisy in posts can serve.
+	## 0 to 1: how much of a province the clergy in posts can serve.
 	if province.learned.is_empty():
 		return 0.0
-	return clampf(province.learned.people * province.learned.filled / maxf(province.population() * state.clerisy_rules.effects.full_share, 1.0), 0.0, 1.0)
+	return clampf(province.learned.people * province.learned.filled / maxf(province.population() * state.clergy_rules.effects.full_share, 1.0), 0.0, 1.0)
 
 
 static func militancy(state: GameState, country: Country, pop: Pop) -> Dictionary:
 	## Cause -> points.
-	var rules: Dictionary = state.clerisy_rules.effects
+	var rules: Dictionary = state.clergy_rules.effects
 	var province: Province = state.provinces[pop.province]
 	if pop.pop_class == CLASS:
 		var idle := 1.0 - filled(province)
@@ -246,7 +246,7 @@ static func militancy(state: GameState, country: Country, pop: Pop) -> Dictionar
 	if calm <= 0.0 or pop.faith != country.faith:
 		return {}
 	calm *= strength(state, province)
-	return {"Comforted by the clergy": -calm} if calm >= 0.05 else {}
+	return {"Comforted by the church": -calm} if calm >= 0.05 else {}
 
 
 static func awareness(state: GameState, pop: Pop) -> float:
@@ -254,7 +254,7 @@ static func awareness(state: GameState, pop: Pop) -> float:
 	var province: Province = state.provinces[pop.province]
 	if province.owner == "":
 		return 0.0
-	var rules: Dictionary = state.clerisy_rules.effects
+	var rules: Dictionary = state.clergy_rules.effects
 	if pop.pop_class == CLASS:
 		return (1.0 - filled(province)) * rules.no_post_awareness
 	var way := pull(state.countries[province.owner])

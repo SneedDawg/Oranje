@@ -44,7 +44,7 @@ static func pay_country(state: GameState, id: String) -> void:
 	StateSlaveryMechanic.settle(state, country)
 	_pay_merchants(state, country)
 	EstateBuildingMechanic.collect_tolls(state, country)
-	ClerisyMechanic.pay(state, country)
+	ClergyMechanic.pay(state, country)
 	PaidWorkMechanic.pay(state, country)
 	TribeMechanic.sell(state, country)
 	_add_odd_jobs(state, country)

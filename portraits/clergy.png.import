@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cur8sdkgkbiej"
-path="res://.godot/imported/clerisy.png-28707ee735082611bc83e21289cee7ac.ctex"
+path="res://.godot/imported/clergy.png-3c00a628e9711f67e769846b494ad44d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://portraits/clerisy.png"
-dest_files=["res://.godot/imported/clerisy.png-28707ee735082611bc83e21289cee7ac.ctex"]
+source_file="res://portraits/clergy.png"
+dest_files=["res://.godot/imported/clergy.png-3c00a628e9711f67e769846b494ad44d.ctex"]
 
 [params]
 

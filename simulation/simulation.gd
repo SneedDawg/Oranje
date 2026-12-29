@@ -211,7 +211,7 @@ func _monthly_rules() -> Array[Array]:
 		NationMechanic.run,
 		MethodMechanic.run,
 		_by_country(LandMechanic.run_country),
-		_by_country(ClerisyMechanic.run_country),
+		_by_country(ClergyMechanic.run_country),
 		func(world: GameState) -> void: InstitutionMechanic.look_around(world, lands),
 		_by_area(func(world: GameState, first: int, last: int) -> void: InstitutionMechanic.learn(world, lands, first, last)),
 		func(world: GameState) -> void: InstitutionMechanic.run(world, lands),

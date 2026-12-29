@@ -103,8 +103,8 @@ func _show_details(country: Country, estate: Dictionary) -> void:
 	_details.add_child(Style.heading(_title(_chosen)))
 	_details.add_child(_leader_row(country, estate, entry))
 	_show_acts(estate, entry)
-	if _chosen == ClerisyMechanic.CLASS:
-		var page := ClerisyPage.new()
+	if _chosen == ClergyMechanic.CLASS:
+		var page := ClergyPage.new()
 		_details.add_child(page)
 		page.show_country(state, country)
 	_details.add_child(Style.heading("Tax on %s" % entry.name))
@@ -273,7 +273,7 @@ func _show_privileges(estate: Dictionary, entry: Dictionary) -> void:
 			continue   ## It comes with a land law, in the Laws tab.
 		var text := "%s. %s %s" % [about.name, about.description, _effects(about.effects)]
 		if about.get("leaning", 0.0) != 0.0:
-			text += " Moves the clerisy %d points towards the %s." % [absi(int(about.leaning)), "church" if about.leaning < 0.0 else "secular side"]
+			text += " Moves the clergy %d points towards the %s." % [absi(int(about.leaning)), "church" if about.leaning < 0.0 else "secular side"]
 		if about.get("land_pull", 1.0) > 1.0:
 			text += " Pull on land for sale +%d%%." % roundi((about.land_pull - 1.0) * 100.0)
 		if held:

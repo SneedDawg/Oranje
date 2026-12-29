@@ -89,7 +89,7 @@ static func people_for(state: GameState, country: Country, institution: String) 
 
 
 static func begin_lessons(state: GameState) -> void:
-	## At the very end of building a new game, when control and clerisy are known.
+	## At the very end of building a new game, when control and clergy are known.
 	var view := {}
 	look_around(state, view)
 	for area: String in view.areas:
@@ -178,7 +178,7 @@ static func _note_years(state: GameState, country: Country) -> void:
 		country.armed_since = -1
 	elif country.armed_since < 0:
 		country.armed_since = month
-	if country.learning != state.clerisy_rules.learning.keys().back():
+	if country.learning != state.clergy_rules.learning.keys().back():
 		country.schooled_since = -1
 	elif country.schooled_since < 0:
 		country.schooled_since = month
@@ -326,7 +326,7 @@ static func _pace(state: GameState, country: Country, area: String) -> float:
 	var result := LawEffectMechanic.spread(state, country) * country.effect("institutions")
 	if country.society == "tribal":
 		result *= 1.0 + pace.tribal
-	return result * (1.0 + pace.clerisy * (2.0 * minf(1.0, measure(state, area, "posts") / pace.clerisy_full) - 1.0))
+	return result * (1.0 + pace.clergy * (2.0 * minf(1.0, measure(state, area, "posts") / pace.clergy_full) - 1.0))
 
 
 static func _own_pace(state: GameState, country: Country, area: String, institution: String) -> float:
@@ -497,7 +497,7 @@ static func _nation_meets(state: GameState, country: Country, needs: Dictionary)
 	var month := PoliticsMechanic.months(state)
 	if needs.has("people") and state.population_of(country.id) < needs.people:
 		return false
-	if needs.has("posts") and _sum(ClerisyMechanic.posts(country)) < needs.posts:
+	if needs.has("posts") and _sum(ClergyMechanic.posts(country)) < needs.posts:
 		return false
 	if needs.has("leaning") and country.leaning < needs.leaning:
 		return false

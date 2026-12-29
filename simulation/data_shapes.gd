@@ -151,7 +151,7 @@ const SOUND_ACTIONS := ["click", "map", "open", "close", "confirm", "march", "bu
 const RULES := "res://simulation/rule_shapes.json"
 ## Files with single settings. The value names the parts to leave alone, because they are lists of entries.
 const RULE_FILES := {
-	"assembly.json": [], "claims.json": [], "clerisy.json": ["leaning/faith"], "clients.json": ["origins", "types"], "diplomacy.json": ["pacts"], "encyclopedia.json": [],
+	"assembly.json": [], "claims.json": [], "clergy.json": ["leaning/faith"], "clients.json": ["origins", "types"], "diplomacy.json": ["pacts"], "encyclopedia.json": [],
 	"estates.json": ["buildings/manor/names", "estates", "temperaments", "people"], "events.json": ["events"], "faiths.json": ["faiths", "followers", "states"], "homeland.json": ["buys", "sells"], "institutions.json": ["institutions", "places"],
 	"debt.json": ["banks/starts", "regular"], "mint.json": ["strikes/places"], "docks.json": ["companies", "years"],
 	"hospital.json": [], "spending.json": [], "intoxicants.json": ["peoples"], "households.json": ["reasons", "customs/by_people", "customs/by_faith", "customs/by_family", "anger"], "markets.json": [], "food.json": ["subsidies"], "fuel.json": ["homes/ground"], "fishing.json": [], "deposits.json": ["kinds", "jobs", "rules/cheaper"], "methods.json": ["trades", "owners/pays_for"], "land.json": ["starts", "provinces", "towns/spread"], "public_works.json": ["governor/goods"], "revolts.json": ["kinds"], "research.json": ["techs", "ages", "work", "literacy/faiths", "literacy/starts", "literacy/always"], "rules.json": ["tariffs", "living_scale/levels"],

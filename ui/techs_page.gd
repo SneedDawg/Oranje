@@ -43,7 +43,7 @@ func _show_now(country: Country, points: float) -> void:
 			text += " At %.1f points a month this takes %s." % [points, _time(left / points)]
 		add_child(Style.wrapped(text, Style.TEXT))
 		if country.queue.is_empty():
-			add_child(Style.wrapped("You have chosen no tech, so the Clerisy choose: first what your large works need for machines, then what takes the fewest points."))
+			add_child(Style.wrapped("You have chosen no tech, so the Clergy choose: first what your large works need for machines, then what takes the fewest points."))
 	if not country.masters.is_empty():
 		add_child(Style.wrapped("%s teach %s for another %s." % [_sentence(ResearchMechanic.masters_name(state, country.masters.tech)), String(ResearchMechanic.about(state, country.masters.tech).name).to_lower(), _time(country.masters.months)], Style.TEXT))
 
@@ -66,7 +66,7 @@ func _show_queue(country: Country) -> void:
 func _show_points(country: Country, parts: Dictionary, points: float) -> void:
 	add_child(Style.heading("Research: %.1f points a month" % points))
 	if parts.posts.is_empty():
-		add_child(Style.wrapped("Research comes from Clerisy in posts, and you have none. Techs still pass on from neighbours and trade partners."))
+		add_child(Style.wrapped("Research comes from Clergy in posts, and you have none. Techs still pass on from neighbours and trade partners."))
 	else:
 		var grid := GridContainer.new()
 		grid.columns = 3
@@ -78,7 +78,7 @@ func _show_points(country: Country, parts: Dictionary, points: float) -> void:
 		add_child(Style.ledger(grid))
 	var lines := PackedStringArray(["%d%% of your people can read. Readers change research by %+d%%." % [roundi(country.literacy * 100.0), roundi((parts.readers - 1.0) * 100.0)]])
 	if roundi((parts.leaning - 1.0) * 100.0) != 0:
-		lines.append("A %s Clerisy changes it by %+d%%." % ["secular" if parts.leaning > 1.0 else "clerical", roundi((parts.leaning - 1.0) * 100.0)])
+		lines.append("A Clergy that leans %s changes it by %+d%%." % ["secular" if parts.leaning > 1.0 else "clerical", roundi((parts.leaning - 1.0) * 100.0)])
 	if parts.print < 1.0:
 		lines.append("You have not embraced print culture. This changes it by %+d%%." % roundi((parts.print - 1.0) * 100.0))
 	add_child(Style.wrapped("\n".join(lines), Style.TEXT))
@@ -101,7 +101,7 @@ func _show_scholars(country: Country) -> void:
 	var taught := 0.0
 	for part: String in support:
 		taught += support[part]
-	add_child(Style.wrapped("You pay %s people%s. Those who teach raise literacy, and those who research make research points. Your Clerisy support reading for %d%% of ordinary people. Literacy moves %d%% of the way each year." % [
+	add_child(Style.wrapped("You pay %s people%s. Those who teach raise literacy, and those who research make research points. Your Clergy support reading for %d%% of ordinary people. Literacy moves %d%% of the way each year." % [
 		Style.number(roundf(paid)), " besides the %s who work in your hospitals, schools, courthouses and missions" % Style.number(roundf(nurses)) if nurses >= 0.5 else "", roundi(minf(taught, 1.0) * 100.0), roundi(state.research_rules.literacy.drift_yearly * ResearchMechanic.literacy_pace(state, country) * 100.0)]))
 	add_child(Style.wrapped("The State tab sets how many you pay, under Spending."))
 

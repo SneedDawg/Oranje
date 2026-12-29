@@ -120,7 +120,7 @@ static func causes(state: GameState, context: Dictionary, pop: Pop) -> Dictionar
 	var faith := FaithMechanic.militancy(state, context, pop)
 	for cause: String in faith:   ## Under their own headmen a village keeps its old worship.
 		result[cause] = faith[cause] * (rules.headmen_faith if own_headmen else 1.0)
-	result.merge(ClerisyMechanic.militancy(state, country, pop))
+	result.merge(ClergyMechanic.militancy(state, country, pop))
 	result.merge(FoodMechanic.militancy(state, country, pop))
 	result.merge(IntoxicantMechanic.militancy(state, country, pop))
 	result.merge(HealthMechanic.militancy(state, state.provinces[pop.province]))
@@ -234,7 +234,7 @@ static func awareness(state: GameState, pop: Pop, town: float, free_land_nearby:
 	## The consciousness a pop would settle at.
 	var rules: Dictionary = state.rules.unrest
 	var level: float = state.classes[pop.pop_class].get("awareness", 1.0) + town * rules.town_awareness
-	level += ClerisyMechanic.awareness(state, pop) + LawEffectMechanic.awareness(state, pop) + LiteracyMechanic.awareness(state, pop)
+	level += ClergyMechanic.awareness(state, pop) + LawEffectMechanic.awareness(state, pop) + LiteracyMechanic.awareness(state, pop)
 	if pop.veteran:
 		level += rules.veteran_awareness
 	if pop.owner == SlaveryMechanic.STATE:   ## Gangs from many estates work side by side.

@@ -18,7 +18,7 @@
     },
     "closed_quays": {
       "name": "Closed quays",
-      "estate": "clerisy",
+      "estate": "clergy",
       "effects": {"institutions": -0.9},
       "about": "Foreigners may trade on the quays and go no further. Elders and clerks decide what is worth learning from them.",
       "ended": "{country} has opened the quays. Its people may now learn from foreigners as they please."

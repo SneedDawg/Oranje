@@ -4906,12 +4906,12 @@ func test_spare_hands() -> void:
 	_check(hands.farmers.is_empty(), "there are no farmers")
 
 
-func test_clerisy_live_on_what_others_pay() -> void:
+func test_clergy_live_on_what_others_pay() -> void:
 	var state := _new_game()
 	var home: Province = state.provinces.port_merrow
 	var merrow: Country = state.countries[home.owner]
 	Simulation.new(state).advance_months(1)
-	var posts := ClerisyMechanic.posts(merrow)
+	var posts := ClergyMechanic.posts(merrow)
 	var held := 0.0
 	for source: String in posts:
 		held += posts[source]
@@ -4938,11 +4938,11 @@ func test_fewer_officials_cost_control_but_not_honesty() -> void:
 	_close(merrow.officials_paid, 1.0, "those who are left should be paid in full")
 
 
-func test_clerisy_lean_toward_who_pays_them() -> void:
+func test_clergy_lean_toward_who_pays_them() -> void:
 	var state := _new_game()
 	Simulation.new(state).advance_months(1)
-	var armance := ClerisyMechanic.heading_for(state, state.countries.new_armance)
-	var verhaven := ClerisyMechanic.heading_for(state, state.countries.verhaven)
+	var armance := ClergyMechanic.heading_for(state, state.countries.new_armance)
+	var verhaven := ClergyMechanic.heading_for(state, state.countries.verhaven)
 	_check(armance < verhaven, "tithes and one faith should make them more clerical than colleges and trade")
 
 
@@ -5145,7 +5145,7 @@ func test_guns_wear_down_the_walls_of_a_fort() -> void:
 
 # --- Reading, research and techs ---
 
-func test_the_clerisy_research_a_tech() -> void:
+func test_the_clergy_research_a_tech() -> void:
 	var state := _new_game()
 	var merrow: Country = state.countries.merrow
 	Simulation.new(state).advance_months(1)
@@ -5191,7 +5191,7 @@ func test_foreign_masters_teach_half() -> void:
 	_check(merrow.masters.is_empty(), "they should have gone home")
 
 
-func test_reading_follows_the_clerisy() -> void:
+func test_reading_follows_the_clergy() -> void:
 	var state := _new_game()
 	var merrow: Country = state.countries.merrow
 	_check(merrow.literacy > 0.25 and merrow.literacy < 0.4, "a quarter of ordinary people should read, and most of the rich")
