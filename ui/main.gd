@@ -50,6 +50,8 @@ var _start: StartScreen      ## Only while no game is open.
 var _help := HelpCard.new()
 var _music_panel := MusicPanel.new()
 var _dev := DevPanel.new()
+var _builder := BuildDrawer.new()
+var _build_button: Button
 var _to_refresh: Array[Callable] = []   ## Parts of the window still to be redrawn after a month, one in each frame.
 var _ahead := 0               ## Months still to run at full speed. See DevPanel.
 var _order_done := false      ## The last order succeeded, although it answered with words.
@@ -108,7 +110,7 @@ func _open_game() -> void:
 	_saved_date = state.calendar.text()
 	_guided = state.player
 	simulation = Simulation.new(state)
-	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _pop_window, _ledger, _battle_window, _war_window, _troops, _dev]:
+	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _pop_window, _ledger, _battle_window, _war_window, _troops, _dev, _builder]:
 		panel.state = state
 	_map.setup()
 	_news_settings.setup()
@@ -217,6 +219,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_help.hide()
 	elif event.keycode == KEY_ESCAPE and _music_panel.visible:
 		_music_panel.hide()
+	elif event.keycode == KEY_ESCAPE and _builder.visible:
+		_builder.close()
 	elif event.keycode == KEY_ESCAPE:
 		_pop_window.hide()
 		_ledger.hide()
@@ -225,6 +229,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_troops.hide()
 		_modes.close()
 		_mark_battles({})
+	elif event.keycode == KEY_B:
+		_toggle_builder()
 	elif event.keycode == KEY_L:
 		_toggle_ledger()
 	elif event.keycode == KEY_P:
@@ -273,7 +279,7 @@ func _build_layout() -> void:
 	add_child(_music_panel)
 	_music_panel.setup(Music.player(get_tree()))
 	_music_panel.setup_sounds(Sounds.player(get_tree()))
-	for window: Control in [_ledger, _pop_window, _war_window, _troops, _saves, _music_panel, _news_settings, _dev, _help, _modes.sheet]:
+	for window: Control in [_ledger, _pop_window, _war_window, _troops, _saves, _music_panel, _news_settings, _dev, _builder, _help, _modes.sheet]:
 		Sounds.watch(window)
 	Sounds.watch(_notices, "news")
 	Sounds.watch(_battle_window, "battle")
@@ -297,6 +303,8 @@ func _build_layout() -> void:
 	_map.add_child(_battle_window)
 	_map.add_child(_dev)
 	_dev.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE, PRESET_MODE_MINSIZE, 8)   ## As high as the map, whatever the window.
+	_map.add_child(_builder)
+	_builder.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE, PRESET_MODE_MINSIZE, 8)
 	_map.add_child(_make_cards())
 	_map.add_child(_modes.sheet)
 	left.add_child(_make_bottom_bar())
@@ -353,6 +361,10 @@ func _make_top_bar() -> Control:
 	var room := Control.new()
 	room.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(room)
+	_build_button = Style.button("Build", _toggle_builder)
+	_build_button.toggle_mode = true
+	_build_button.tooltip_text = "Place buildings and roads directly on the map (key B)"
+	row.add_child(_build_button)
 	var ledger := Style.button("Ledger", _toggle_ledger)
 	ledger.tooltip_text = "Graphs and figures of your people (key L)"
 	row.add_child(ledger)
@@ -551,8 +563,25 @@ func _connect_panels() -> void:
 		_give_order(func() -> String: return Commands.answer_event(state, state.player, choice)))
 	_state_panel.event_opened.connect(func() -> void:
 		_notices.add([EventMechanic.card(state, state.countries[state.player])] as Array[Dictionary]))
-	for panel in [_province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _nations]:
+	for panel in [_province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _nations, _builder]:
 		panel.order.connect(_give_order)
+	_builder.placement_changed.connect(_map.set_placement)
+	_builder.place_wanted.connect(func(id: String) -> void: _map.look_at_province(id))
+	_builder.closed.connect(func() -> void:
+		if _build_button != null:
+			_build_button.set_pressed_no_signal(false))
+	_map.placement_clicked.connect(_builder.handle_map_click)
+	_map.placement_cancelled.connect(_builder.close)
+
+
+func _toggle_builder() -> void:
+	if _builder.visible:
+		_builder.close()
+	else:
+		_dev.hide()
+		_builder.open()
+		if _build_button != null:
+			_build_button.set_pressed_no_signal(true)
 
 
 func _show_mode(mode: String) -> void:
@@ -974,3 +1003,5 @@ func _refresh_windows() -> void:
 	_ledger.refresh()
 	_war_window.refresh()
 	_troops.refresh()
+	if _builder.visible:
+		_builder.refresh()

@@ -123,9 +123,18 @@ func _show_battle(place: Province) -> void:
 			ground = "%s: strength of %s %+d%%." % [place.ground.replace("_", " ").capitalize(), _side_name(side).replace("The", "the"), roundi(better * 100.0)]
 		elif place.storm_by != "" and units.any(func(unit: ArmyUnit) -> bool: return FortMechanic.in_fort(state, unit)):
 			ground = "Fort: strength of %s %+d%%." % [_side_name(side).replace("The", "the"), roundi((FortMechanic.walls(state, place) - 1.0) * 100.0)]
+	var notes: Array[String] = []
+	if ground != "":
+		notes.append(ground)
+	if place.storm_by == "":
+		for side in 2:
+			var units := BattleMechanic.fighters(state, place, _countries[side])
+			if units.any(func(unit: ArmyUnit) -> bool: return unit.crossed_river and not RevoltMechanic.holds_ground(state, unit, place)):
+				var lost := roundi((1.0 - float(rules.river_crossing)) * 100.0)
+				notes.append("River crossing: strength of %s -%d%%." % [_side_name(side).replace("The", "the"), lost])
 	_show_losses()
-	_note.text = ground
-	_note.visible = ground != ""
+	_note.text = " ".join(notes)
+	_note.visible = not notes.is_empty()
 	_show_strength(true)
 	_balance.queue_redraw()
 

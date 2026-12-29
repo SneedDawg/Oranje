@@ -84,36 +84,60 @@ static func feed(state: GameState) -> void:
 
 static func supply_lines(state: GameState, country: String) -> Dictionary:
 	## Province -> share of its supplies that can get there overland. Full near home, less further out.
+	## Overland supply cannot transit through active enemy forts or un-occupied enemy ZoC, though an army
+	## besieging a frontier fort directly adjacent to supplied ground still draws supply there.
 	var rules: Dictionary = state.rules.armies
 	var lost: float = rules.supply_lost_per_province * state.countries[country].effect("supply_lost")
-	var steps := Routes.steps_from(state, country, func(id: String) -> bool: return MarchingMechanic.may_enter(state, country, id))
+	var zoc := FortMechanic.hostile_zoc(state, country)
+	var steps := Routes.steps_from(state, country, func(id: String) -> bool:
+		return MarchingMechanic.may_enter(state, country, id) and not FortMechanic.supply_blocked(state, country, id, zoc))
+	var terminal := {}   ## Blocked ZoC/fort provinces directly bordering an unblocked supplied province.
+	for id: String in steps:
+		for next in state.provinces[id].neighbours:
+			if not steps.has(next) and MarchingMechanic.may_enter(state, country, next) and FortMechanic.supply_blocked(state, country, next, zoc):
+				var total: float = steps[id] + Routes.step(state, id, next)
+				if total < terminal.get(next, INF):
+					terminal[next] = total
+	for id: String in terminal:
+		steps[id] = terminal[id]
+	var harsh: Dictionary = state.war_rules.land.harsh_ground_supply
 	var result := {}
 	for id: String in steps:
-		result[id] = clampf(1.0 - (steps[id] - rules.full_supply_within) * lost, 0.0, 1.0)
+		var stretched := steps[id] > rules.full_supply_within
+		var extra: float = harsh.get(state.provinces[id].ground, 0.0) if stretched and state.provinces[id].owner != country else 0.0
+		result[id] = clampf(1.0 - maxf(0.0, steps[id] - rules.full_supply_within) * lost - extra, 0.0, 1.0)
 	_supply_by_sea(state, country, result, lost)
 	return result
 
 
 static func _supply_by_sea(state: GameState, country: String, lines: Dictionary, lost: float) -> void:
 	## Ships land supplies on any coast that is not blockaded, the more the better it knows the water.
-	## The provinces behind that coast get a little less.
+	## The provinces behind that coast get a little less, unless an active enemy fort blocks the coast.
 	var rules: Dictionary = state.rules.armies
 	if not state.provinces_of(country).any(func(place: Province) -> bool: return Seas.port(state, place.id) != "" and not NavyMechanic.is_blockaded(state, country, Seas.port(state, place.id))):
 		return
+	var zoc := FortMechanic.hostile_zoc(state, country)
+	var harsh: Dictionary = state.war_rules.land.harsh_ground_supply
 	for coast: String in state.ports:
 		var tile := Seas.port(state, coast)
 		if NavyMechanic.is_blockaded(state, country, tile) or not MarchingMechanic.may_enter(state, country, coast):
 			continue
 		var landed: float = lerpf(rules.sea_supply_least, 1.0, PresenceMechanic.of(state, country, tile))
 		lines[coast] = maxf(lines.get(coast, 0.0), landed)
+		if FortMechanic.supply_blocked(state, country, coast, zoc):
+			continue
 		for next in state.provinces[coast].neighbours:
 			if MarchingMechanic.may_enter(state, country, next):
-				lines[next] = maxf(lines.get(next, 0.0), landed - lost)
+				var next_extra: float = harsh.get(state.provinces[next].ground, 0.0) if state.provinces[next].owner != country else 0.0
+				lines[next] = maxf(lines.get(next, 0.0), clampf(landed - lost - next_extra, 0.0, 1.0))
 
 
 static func food_needed(state: GameState, unit: ArmyUnit) -> float:
-	## Grain for this month, for men and animals, with more for days on the road.
-	return unit.pop.size * (1.0 + ArmyMechanic.kind(state, unit).get("fodder", 0.0)) * (1.0 + state.rules.armies.marching_food * minf(1.0, unit.days_marched / 30.0))
+	## Grain for this month, for men and animals, with more for days on the road (and harsh foreign ground while marching).
+	var place: Province = state.provinces[unit.province()]
+	var harsh: float = state.war_rules.land.harsh_ground_supply.get(place.ground, 0.0) if place.owner != unit.country and not unit.at_sea else 0.0
+	var march_share := minf(1.0, unit.days_marched / 30.0)
+	return unit.pop.size * (1.0 + ArmyMechanic.kind(state, unit).get("fodder", 0.0)) * (1.0 + (state.rules.armies.marching_food + harsh * 0.5) * march_share)
 
 
 static func market_share(unit: ArmyUnit) -> float:

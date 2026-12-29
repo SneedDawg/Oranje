@@ -13,6 +13,7 @@
   "fields_help": "Land with less rain than dry_below gains from water: one point of grain and other crops for each point of rain it lacks, up to most_gain. canal_reaches: share of a dry province that a long canal waters. Marsh over wet_from is drained along the banks, drains of it at most. least_bank: a province with less land along the river has none to water. least_places: a smaller project is not worth it.",
   "fields": {"dry_below": 0.8, "canal_below": 0.7, "most_gain": 0.45, "canal_reaches": 0.25, "wet_from": 0.1, "drains": 0.5, "least_bank": 0.05, "least_places": 100},
   "boats_speed": 2.5,
+  "river_power": 0.10,
   "mills_add": 0.25,
   "fish_lost": 0.3,
   "payers_help": "share: how much of the price the state pays. kinds: the projects each will pay for. land: share of the improved land the payer takes. toll: share of the pay in the works that goes to merchants, for toll_years, and coins a month for each 1,000 coins of the price on boats. hands: share of farm work lost while it lasts. militancy: points along the river.",

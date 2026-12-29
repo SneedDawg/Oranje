@@ -74,7 +74,7 @@ static func output(state: GameState, province: Province, job: String) -> float:
 	if province.owner != "":
 		result *= state.countries[province.owner].effect("works_output")
 	var site := WorkMechanic.site(state, job)
-	result *= size_gain(state, province, site)
+	result *= size_gain(state, province, site) * NearbyMechanic.local_bonus(state, province, state.jobs[job].uses)
 	## Without tools and fuel, the better method is no better.
 	return result * (1.0 + (pace(state, province, job, method_now(state, province, site)) - 1.0) * province.trades.get(site, {}).get("supplied", 1.0))
 

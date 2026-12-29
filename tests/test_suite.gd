@@ -5580,3 +5580,111 @@ func test_the_drink_law() -> void:
 	IntoxicantMechanic.stop_stills(state, country)
 	_check(not WorkMechanic.is_open(state, country, state.jobs.grain_distillery), "the stills still run on grain")
 	_check(WorkMechanic.is_open(state, country, state.jobs.distillery) and WorkMechanic.is_open(state, country, state.jobs.brewery), "too much was stopped")
+
+
+# --- Strategic geography ---
+
+func test_a_manned_fort_projects_zone_of_control_and_blocks_supply() -> void:
+	var state := _whole_world()
+	var a: Province = state.provinces.port_merrow
+	var b: Province = state.provinces.aldermoor
+	var c: Province = state.provinces.wendlow
+	var d: Province = state.provinces.highfell
+	var e: Province = state.provinces.saltreach
+	for p in [a, b, c, d, e]:
+		p.neighbours.clear()
+		p.defences = 0
+	a.neighbours.assign([b.id])
+	b.neighbours.assign([a.id, c.id, e.id])
+	c.neighbours.assign([b.id, d.id, e.id])
+	d.neighbours.assign([c.id])
+	e.neighbours.assign([b.id, c.id])
+	state.give_province(a, "verhaven")
+	for p in [b, c, d, e]:
+		state.give_province(p, "merrow")
+	WarMechanic.begin(state, "verhaven", "merrow", "payment", "")
+	# Blockhouses (level 2) do not project ZoC.
+	c.defences = 2
+	_check(not FortMechanic.is_active_fort(state, c), "blockhouses projected ZoC")
+	_check(FortMechanic.hostile_zoc(state, "verhaven").is_empty(), "hostile ZoC existed without a manned fort")
+	# An empty fort (level 3) does not project ZoC.
+	c.defences = FortMechanic.fort_level(state)
+	_check(not FortMechanic.is_active_fort(state, c), "empty fort projected ZoC")
+	# A manned fort projects ZoC over itself and adjacent friendly provinces.
+	var gar := _company(state, c.id)
+	gar.garrison = true
+	_check(FortMechanic.is_active_fort(state, c), "manned fort was not active")
+	var zoc := FortMechanic.hostile_zoc(state, "verhaven")
+	_check(zoc.has(b.id) and zoc.has(c.id) and zoc.has(e.id), "manned fort ZoC missed neighbours")
+	# Entering b from a allows marching to c (the fort) or back to a, but blocks bypassing to e.
+	_check(FortMechanic.can_step(state, "verhaven", b.id, c.id, zoc, a.id), "cannot march onto covering fort")
+	_check(FortMechanic.can_step(state, "verhaven", b.id, a.id, zoc, a.id), "cannot retreat to entered_from")
+	_check(not FortMechanic.can_step(state, "verhaven", b.id, e.id, zoc, a.id), "bypassed enemy fort ZoC into e")
+	# Overland supply lines cannot reach d behind the manned fort in c.
+	state.ports.erase(d.id)
+	var lines := SupplyMechanic.supply_lines(state, "verhaven")
+	_check(lines.get(b.id, 0.0) > 0.0, "frontier province adjacent to home had no supply")
+	_check(not lines.has(d.id), "overland supply passed through an active enemy fort")
+
+
+func test_river_crossing_gives_full_penalty_regardless_of_roads() -> void:
+	var state := _whole_world()
+	var crossing_from := ""
+	var crossing_to := ""
+	var along_from := ""
+	var along_to := ""
+	for river_id: String in state.rivers:
+		var info: Dictionary = state.rivers[river_id]
+		if int(info.capacity) < int(state.war_rules.land.river_crossing_capacity):
+			continue
+		if not info.links.is_empty() and along_from == "":
+			along_from = info.links[0][0]
+			along_to = info.links[0][1]
+		for pid: String in info.provinces:
+			if not state.provinces.has(pid):
+				continue
+			for nb in state.provinces[pid].neighbours:
+				if not BattleMechanic.river_crossing(state, nb, pid).is_empty():
+					crossing_from = nb
+					crossing_to = pid
+					break
+			if crossing_to != "":
+				break
+		if crossing_to != "" and along_from != "":
+			break
+	_check(crossing_to != "", "no major river crossing found on map")
+	_check(BattleMechanic.river_crossing(state, along_from, along_to).is_empty(), "same-river valley link counted as crossing")
+	# Even with a Highway (level 3), the river crossing keeps the full penalty.
+	state.roads[Travel.road_key(crossing_from, crossing_to)] = {"from": crossing_from, "to": crossing_to, "level": 3}
+	var cross := BattleMechanic.river_crossing(state, crossing_from, crossing_to)
+	_close(float(cross.multiplier), float(state.war_rules.land.river_crossing), "river crossing multiplier with highway")
+	var unit := _company(state, crossing_to)
+	var prov: Province = state.provinces[crossing_to]
+	prov.owner = "verhaven"
+	prov.occupier = ""
+	unit.crossed_river = false
+	var normal_power := BattleMechanic.strength(state, unit, prov)
+	unit.crossed_river = true
+	var crossed_power := BattleMechanic.strength(state, unit, prov)
+	_close(crossed_power, normal_power * float(state.war_rules.land.river_crossing), "attacker strength with river crossing")
+
+
+func test_economic_geography_bonuses_for_rivers_ports_and_local_inputs() -> void:
+	var state := _new_game()
+	var port: Province = state.provinces.port_merrow
+	# River waterpower bonus applies on river provinces for non-fishing works.
+	_check(state.river_at.has(port.id), "port_merrow not on a river")
+	_close(WaterMechanic.river_power_bonus(state, port, "cloth_works"), float(state.water_rules.river_power), "river waterpower on river")
+	_close(WaterMechanic.river_power_bonus(state, port, "fishery"), 0.0, "river waterpower applied to fishery")
+	# Same-province raw material bonus raises output when inputs are made on site.
+	port.on_site = {}
+	var base_out := MethodMechanic.output(state, port, "cloth_works")
+	port.on_site = {"wool": 1.0}
+	var local_out := MethodMechanic.output(state, port, "cloth_works")
+	_close(local_out, base_out * (1.0 + float(state.market_rules.nearby.same_province_bonus)), "on-site raw material bonus")
+	# River-mouth and developed harbour hub carrying bonus.
+	_check(TradeWorksMechanic.is_river_mouth(state, port), "port_merrow not detected as river mouth")
+	port.harbour = 2
+	var expected_hub: float = float(state.market_rules.hub.river_mouth_carries) + float(state.market_rules.hub.harbour_carries)
+	_close(TradeWorksMechanic.hub_carries(state, port), expected_hub, "river-mouth + docks hub carrying bonus")
+

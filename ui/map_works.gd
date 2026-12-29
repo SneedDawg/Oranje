@@ -152,10 +152,22 @@ func _draw_site(site: Dictionary, foot: Vector2, high: float) -> void:
 	_draw_picture(best.kind + str(mini(floori(done * 3.0), 2)), foot, high)
 	_draw_picture(about.tool + str(pose), foot + about.at * high / FIGURE_HEIGHT, high)
 	var bar := Rect2((foot + Vector2(-0.95, 0.5) * high).round(), Vector2(roundf(1.9 * high), 6.0))
-	draw_rect(bar, MapView.INK)
+	draw_rect(bar, Color("8f2016") if best.stopped else MapView.INK)
 	bar = bar.grow(-1.0)
 	draw_rect(bar, Color(MapView.PAPER, 1.0))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * done, bar.size.y)), STOPPED if best.stopped else DONE)
+	var active := 0
+	for work: Dictionary in site.works:
+		if work.project[work.left] > 0:
+			active += 1
+	if active > 1:
+		var tag := "+%d" % (active - 1)
+		var font := get_theme_default_font()
+		var tw := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 6.0
+		var pill := Rect2(Vector2(bar.end.x + 3.0, bar.position.y - 4.0).round(), Vector2(tw, 13.0))
+		draw_rect(pill, Color(MapView.PAPER, 0.94))
+		draw_rect(pill, MapView.INK, false, 1.0)
+		draw_string(font, pill.position + Vector2(0.0, 10.0), tag, HORIZONTAL_ALIGNMENT_CENTER, tw, 10, MapView.INK)
 
 
 func _draw_picture(name: String, foot: Vector2, high: float) -> void:

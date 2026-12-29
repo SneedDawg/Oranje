@@ -1416,9 +1416,17 @@ static func move_unit(state: GameState, country: String, unit_id: int, target: S
 		return "%s belongs to %s. Their land is closed to our army." % [state.provinces[target].name, state.countries[state.provinces[target].owner].name]
 	if unit.at_sea and unit.tile != "":
 		return MarchingMechanic.turn_ship(state, unit, target)
-	if not known.has(unit.province()):
-		known[unit.province()] = MarchingMechanic.ways_from(state, country, unit.province())
-	return _send(state, unit, target, known[unit.province()])
+	var key := unit.province() + "|" + unit.entered_from
+	if not known.has(key):
+		known[key] = MarchingMechanic.ways_from(state, country, unit.province(), unit.entered_from)
+	var answer := _send(state, unit, target, known[key])
+	if answer != "" and not FortMechanic.hostile_zoc(state, country).is_empty():
+		var zoc := FortMechanic.hostile_zoc(state, country)
+		if zoc.has(unit.province()):
+			return "The fort of %s blocks the way. Take the fort or fall back first." % state.provinces[zoc[unit.province()][0]].name
+		if zoc.has(target):
+			return "The fort of %s guards the approaches to %s." % [state.provinces[zoc[target][0]].name, state.provinces[target].name]
+	return answer
 
 
 static func sail(state: GameState, country: String, unit_id: int, tile: String) -> String:

@@ -115,6 +115,35 @@ static func riders(state: GameState, units: Array) -> float:
 	return men
 
 
+static func river_crossing(state: GameState, from: String, to: String) -> Dictionary:
+	## Returns {river, name, multiplier} if marching overland from `from` into `to` crosses a major river.
+	## Marching between two provinces linked along the same river valley does not cross it. Full penalty regardless of roads.
+	if from == "" or to == "" or not state.provinces[from].neighbours.has(to):
+		return {}
+	var rivers: Array = state.river_at.get(to, [])
+	if rivers.is_empty():
+		return {}
+	var min_cap: int = int(state.war_rules.land.river_crossing_capacity)
+	var best_river := ""
+	var best_cap := 0
+	for river_id: String in rivers:
+		var info: Dictionary = state.rivers[river_id]
+		var cap: int = int(info.capacity)
+		if cap < min_cap:
+			continue
+		var along := false
+		for link: Array in info.links:
+			if (link[0] == from and link[1] == to) or (link[0] == to and link[1] == from):
+				along = true
+				break
+		if not along and cap > best_cap:
+			best_cap = cap
+			best_river = river_id
+	if best_river == "":
+		return {}
+	return {"river": best_river, "name": state.rivers[best_river].name, "multiplier": float(state.war_rules.land.river_crossing)}
+
+
 static func strength(state: GameState, unit: ArmyUnit, province: Province) -> float:
 	var rules: Dictionary = state.war_rules.land
 	var power: float = unit.pop.size * man_strength(state, unit, province) * (0.4 + 0.6 * unit.supply) * (0.5 + 0.5 * unit.morale)
@@ -128,6 +157,8 @@ static func strength(state: GameState, unit: ArmyUnit, province: Province) -> fl
 		power *= rules.ground.get(province.ground, 1.0) * _foot_defence(state, unit)
 		if is_dug_in(state, unit):
 			power *= known(state, unit.country, "trenches")
+	elif unit.crossed_river:
+		power *= float(rules.river_crossing)
 	return power
 
 
@@ -274,6 +305,8 @@ static func _finish(state: GameState, province: Province) -> void:
 	var battle: Dictionary = state.battles[province.id]
 	state.battles.erase(province.id)
 	province.storm_by = ""
+	for unit in state.units_in(province.id):
+		unit.crossed_river = false
 	WarRecordMechanic.note_battle(state, province, battle)
 	if RevoltMechanic.after_battle(state, province, battle):
 		return
