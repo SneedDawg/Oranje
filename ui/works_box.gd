@@ -162,15 +162,25 @@ func _materials(province: Province, site: String) -> String:
 
 
 func _from_area(province: Province, site: String) -> String:
-	## For works not built yet: which materials their own area makes, for example ". From this area: wool 100%, timber 40%".
+	## For works not built yet: which materials their own area or province makes, plus river waterpower.
 	var parts: Array[String] = []
+	var local_best := 0.0
 	for job in MethodMechanic.open_jobs(state, province, site):
+		local_best = maxf(local_best, NearbyMechanic.local_bonus(state, province, state.jobs[job].uses) - 1.0)
 		for good: String in state.jobs[job].uses:
 			var share := roundi(province.near.get(good, 0.0) * 100.0)
 			var words := "%s %d%%" % [String(state.goods[good].name).to_lower(), share]
 			if share > 0 and not words in parts:
 				parts.append(words)
-	return "" if parts.is_empty() else ". From this area: " + ", ".join(parts)
+	var notes: Array[String] = []
+	if not parts.is_empty():
+		notes.append("From this area: " + ", ".join(parts))
+	if local_best >= 0.01:
+		notes.append("On-site inputs +%d%%" % roundi(local_best * 100.0))
+	var rpower := WaterMechanic.river_power_bonus(state, province, site)
+	if rpower >= 0.01:
+		notes.append("River waterpower +%d%%" % roundi(rpower * 100.0))
+	return "" if notes.is_empty() else ". " + ". ".join(notes)
 
 
 func _recipes(site: String) -> String:

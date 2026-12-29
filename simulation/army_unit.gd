@@ -21,6 +21,8 @@ var landing := false            ## Whether its ships are fitted out for a landin
 var waiting := ""               ## Why it cannot set out, for the interface.
 var days_marched := 0           ## On the road this month.
 var days_here := 0              ## Since it last marched. See BattleMechanic.is_dug_in.
+var entered_from := ""          ## Where it came from when stepping into an enemy fort's zone of control.
+var crossed_river := false      ## Entered across a river into a fight. Cleared after battle or a quiet day.
 
 var raised_in := ""            ## The province its men came from and its recruits come from. See EquipmentMechanic.recruit.
 var home := ""                 ## Rebels only. The province where it took up arms.

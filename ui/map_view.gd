@@ -12,6 +12,8 @@ signal tile_right_clicked(tile: String)
 signal battle_clicked(province: String)
 signal unit_clicked(unit: int, add: bool)
 signal units_boxed(units: Array[int], add: bool)   ## The player drew a box around these. It may be empty.
+signal placement_clicked(province: String, shift: bool)
+signal placement_cancelled
 
 const MAP_SIZE := Vector2(3000, 2150)   ## Map units. The pictures may be any size of the same shape.
 const MODES := {   ## Category -> map mode -> what its colours mean. MapModes shows them.
@@ -19,10 +21,12 @@ const MODES := {   ## Category -> map mode -> what its colours mean. MapModes sh
 		"Nations": "Who rules each province. Stripes: native states, and land held by an enemy.",
 		"Diplomacy": "Ties of the nation chosen on the map. Gold: that nation. Red: war. Blue: alliance. Purple: subject or overlord. Teal: guarantee. Green: other treaties. Orange: truce.",
 		"Control": "How firmly the state holds each province. Red: none. Yellow: half. Green: full.",
+		"Supply & Defences": "Your army supply lines (green: full, yellow: stretched, red: cut off), active fort zones of control, and fortifications.",
 		"Sea presence": "The leading nation in each sea. Stronger colour: more presence.",
 	},
 	"Land": {
 		"Terrain": "The land without colours.",
+		"Strategic ground": "Defender combat advantage by terrain (pale: open, olive: woods, brown: hills and mountains) and natural chokepoints.",
 		"Regions": "Regions share harvests and dry years.",
 		"Areas": "Areas share a granary, schools and a courthouse.",
 		"Land worth": "Grey: poor. Cream: fair. Green: good. Gold: rich.",
@@ -73,7 +77,10 @@ var state: GameState
 var mode := "Nations"
 var institution := "print_culture"   ## The one that the Institutions map shows.
 var _available := {}   ## Province id -> people who could take up new work. Only kept for the map of the available workforce.
+var _supply_lines := {}   ## Cached player supply lines for Supply & Defences mode and hover tooltip.
+var _hostile_zoc := {}    ## Cached enemy fort ZoC for player.
 var marked := {}   ## Province id -> true: land the player is choosing. See ClientPanel.
+var placement := {}   ## Active building placement overlay from BuildDrawer, or {}.
 var selected_province := ""
 var selected_tile := ""
 var selected_units: Array[int] = []
@@ -89,6 +96,7 @@ var _painter := SubViewport.new()     ## Paints the picture only when something 
 var _painted := TextureRect.new()
 var _hover := ColorRect.new()         ## Lights up the province under the pointer. Cheap, so it is not part of the painting.
 var _hovered := -1
+var _hovered_id := ""
 var _land := Node2D.new()             ## Roads and objects, in map units, painted together with the ground.
 var _roads := Node2D.new()
 var _objects := MapObjects.new()
@@ -98,6 +106,7 @@ var _written: Array[Array] = []   ## What _words shows: font, start, text, width
 var _works := MapWorks.new()
 var _troops := MapTroops.new()
 var _box_edge := Control.new()
+var _tooltip := MapTooltip.new()
 var _numbers: Image                   ## map/raised.png, which province shows at each spot of the picture.
 var _seas: Image                      ## map/seas_fine.png, the same for the sea.
 var _tile_by_number := {}
@@ -127,7 +136,7 @@ func _init() -> void:
 	add_child(_painter)
 	_painted.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_painted.texture = _painter.get_texture()
-	for layer: Control in [_painted, _hover, _works, _names, _words, _troops, _box_edge]:
+	for layer: Control in [_painted, _hover, _works, _names, _words, _troops, _box_edge, _tooltip]:
 		layer.mouse_filter = MOUSE_FILTER_IGNORE
 		add_child(layer)
 	_roads.draw.connect(_draw_roads)
@@ -136,6 +145,7 @@ func _init() -> void:
 	_words.texture_filter = TEXTURE_FILTER_NEAREST
 	_works.map = self
 	_troops.map = self
+	_tooltip.map = self
 	_box_edge.draw.connect(_draw_box)
 
 
@@ -162,6 +172,7 @@ func setup() -> void:
 	_objects.state = state
 	_works.state = state
 	_troops.state = state
+	_tooltip.state = state
 	var paint := ShaderMaterial.new()
 	paint.shader = load("res://ui/map.gdshader")
 	paint.set_shader_parameter("terrain", load("res://map/ground.jpg"))
@@ -175,12 +186,21 @@ func setup() -> void:
 	glow.set_shader_parameter("provinces", provinces)
 	_hover.material = glow
 	_hover.visible = false
-	mouse_exited.connect(_hover_over.bind(-1))
+	mouse_exited.connect(func() -> void:
+		_hover_over(-1, "")
+		_tooltip.clear()
+		_troops.set_preview(""))
 	resized.connect(_place)
 
 
 func refresh() -> void:
 	## Call when the world or the map mode has changed.
+	if state != null and state.countries.has(state.player):
+		_supply_lines = SupplyMechanic.supply_lines(state, state.player)
+		_hostile_zoc = FortMechanic.hostile_zoc(state, state.player)
+	else:
+		_supply_lines = {}
+		_hostile_zoc = {}
 	_paint_provinces()
 	_paint_seas()
 	_objects.update()
@@ -193,6 +213,53 @@ func refresh() -> void:
 	_works.queue_redraw()
 	_troops.refresh()
 	_troops.redraw()
+	_tooltip.refresh()
+
+
+func set_placement(data: Dictionary) -> void:
+	placement = data
+	_paint_provinces()
+	_painter.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_names.queue_redraw()
+	_troops.redraw()
+	_tooltip.refresh()
+
+
+func is_placing() -> bool:
+	return not placement.is_empty()
+
+
+func placement_tooltip(province_id: String) -> Dictionary:
+	return placement.get("states", {}).get(province_id, {})
+
+
+func supply_line_at(province_id: String) -> float:
+	return float(_supply_lines.get(province_id, -1.0))
+
+
+func hostile_zoc_for(province_id: String) -> Array:
+	return _hostile_zoc.get(province_id, [])
+
+
+func march_preview_info(province_id: String) -> Dictionary:
+	if selected_units.is_empty():
+		return {}
+	var info := _troops.preview_info(province_id)
+	if info.is_empty():
+		return {}
+	if info.blocked_by != "":
+		return {"info": "", "warning": "Blocked by enemy fort of %s. Take the fort or fall back first." % state.provinces[info.blocked_by].name}
+	var line := supply_line_at(province_id)
+	var txt := "March: %d days" % int(info.days)
+	if line >= 0.0:
+		txt += " · Supply there: %d%%" % roundi(line * 100.0)
+	var warn_parts: Array[String] = []
+	if info.river != "":
+		var lost := roundi((1.0 - float(state.war_rules.land.river_crossing)) * 100.0)
+		warn_parts.append("Crosses %s river (-%d%% combat strength)." % [info.river, lost])
+	if info.landing:
+		warn_parts.append("Contested sea landing (reduced landing morale).")
+	return {"info": txt, "warning": " ".join(warn_parts)}
 
 
 func refresh_units() -> void:
@@ -309,14 +376,20 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion and event.button_mask & (MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_MIDDLE | MOUSE_BUTTON_MASK_RIGHT):
 		_dragged = _dragged or event.position.distance_to(_pressed_at) > 6.0
-		if _dragged and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		if _dragged and event.button_mask & MOUSE_BUTTON_MASK_LEFT and not is_placing():
+			_tooltip.clear()
 			_set_box(Rect2(_pressed_at, event.position - _pressed_at).abs(), event.alt_pressed)
 		elif _dragged:
+			_tooltip.clear()
 			_middle -= event.relative / _zoom
 			_place()
 	elif event is InputEventMouseMotion:
-		var province := province_at(to_map(event.position))
-		_hover_over(state.provinces[province].number if province != "" else -1)
+		var map_pos := to_map(event.position)
+		var province := province_at(map_pos)
+		var tile := tile_at(map_pos) if province == "" else ""
+		_hover_over(state.provinces[province].number if province != "" else -1, province)
+		_tooltip.point_at(event.position, province, tile)
+		_troops.set_preview(province)
 	elif event is InputEventMagnifyGesture:
 		_zoom_by(event.factor, event.position)
 	elif event is InputEventMouseButton:
@@ -354,15 +427,29 @@ func _draw_box() -> void:
 		_box_edge.draw_rect(box, color, false, 2.0)
 
 
-func _hover_over(number: int) -> void:
-	if number == _hovered:
+func _hover_over(number: int, id := "") -> void:
+	if number == _hovered and id == _hovered_id:
 		return
+	var redraw_zoc := (_hovered_id != "" and state.provinces.has(_hovered_id) and state.provinces[_hovered_id].defences >= FortMechanic.fort_level(state)) \
+		or (id != "" and state.provinces.has(id) and state.provinces[id].defences >= FortMechanic.fort_level(state))
 	_hovered = number
+	_hovered_id = id
 	_hover.visible = number >= 0
 	(_hover.material as ShaderMaterial).set_shader_parameter("hovered", number)
+	if redraw_zoc:
+		_names.queue_redraw()
 
 
 func _click(point: Vector2, button: MouseButton, add: bool, ships_only: bool) -> void:
+	if is_placing():
+		if button == MOUSE_BUTTON_RIGHT:
+			placement_cancelled.emit()
+			return
+		if button == MOUSE_BUTTON_LEFT:
+			var target := province_at(to_map(point))
+			if target != "":
+				placement_clicked.emit(target, add)
+			return
 	if button == MOUSE_BUTTON_LEFT:
 		var battle := _battle_at(point)
 		if battle != "" and not ships_only:
@@ -465,104 +552,141 @@ func _paint_provinces() -> void:
 	for province: Province in state.provinces.values():
 		var style := MEASURE
 		var color := Color.WHITE
-		match mode:
-			"Nations", "Sea presence":
-				style = NO_COLOR
-				if province.owner != "":
-					color = state.countries[province.owner].color
-					style = NATIVE if state.countries[province.owner].style == "native" else SOLID
-				if province.occupier != "":   ## Stripes in the colour of the enemy that holds it.
-					color = state.countries[province.occupier].color
-					style = NATIVE
-			"Diplomacy":
-				style = NO_COLOR
-				if province.owner != "":
-					color = _tie_color(province.owner)
+		if is_placing():
+			var cell: Dictionary = placement.get("states", {}).get(province.id, {})
+			match cell.get("status", ""):
+				"origin":
+					color = MARKED
 					style = SOLID
-			"Terrain":
-				style = NO_COLOR
-			"Regions":
-				color = _region_colors[state.areas[province.area].region]
-			"Areas":
-				color = _area_colors[province.area]
-			"Land worth":
-				color = WORTH_COLORS.get(province.worth, Color.WHITE)
-			"Markets":   ## The colour of the nation that holds the center, paler where access is poor.
-				if province.owner == "" and state.markets.has(province.barter.get("center", "")):   ## Land that only barters is paler still.
-					color = Color("efe9d6").lerp(_market_color(province.barter.center), 0.18)
-				elif not state.markets.has(province.market):
+				"link":
+					color = Color("3a944a")
+					style = SOLID
+				"eligible":
+					var score: float = clampf(float(cell.get("score", 0.5)), 0.0, 1.0)
+					color = Color("93be76").lerp(Color("276b33"), score)
+					if cell.get("best", false):
+						color = color.lerp(Color("e8b93a"), 0.42)
+				"building":
+					color = Color("d99838")
+				"built", "served":
+					color = Color("7691a6")
+				"ineligible":
+					color = Color("b2aca0")
+				_:
 					style = NO_COLOR
-				else:
-					color = Color("efe9d6").lerp(_market_color(province.market), 0.15 + 0.85 * MarketAreaMechanic.access(state, province))
-					if province.market == province.id:
-						color = color.darkened(0.25)
-			"Food":   ## Months in barns, towns and the granary of the area: red when empty, yellow at two, green from half a year.
-				if province.owner == "":
+		else:
+			match mode:
+				"Nations", "Sea presence":
 					style = NO_COLOR
-				else:
-					var months := FoodMechanic.months_stored(state, province) + FoodMechanic.months_in_granary(state, province)
-					color = Color("b8452f").lerp(Color("e8cf6a"), clampf(months / 2.0, 0.0, 1.0)).lerp(Color("4d7a3a"), clampf((months - 2.0) / 5.0, 0.0, 1.0))
-			"Fields":   ## Woods to pale fields to gold where they are improved.
-				color = Color("5d7a55").lerp(Color("eadfa6"), clampf(province.land.fields * 1.3, 0.0, 1.0)).lerp(Color("cf9a1f"), clampf(province.land.improved * 1.5, 0.0, 1.0))
-			"Water":   ## Blue along rivers, green where a project waters the fields, ochre for dry land that a long canal could reach.
-				var near := WaterMechanic.rivers_near(state, province.id)
-				if province.watered > 0.0:
-					color = Color("4d8a4a")
-				elif near.is_empty():
+					if province.owner != "":
+						color = state.countries[province.owner].color
+						style = NATIVE if state.countries[province.owner].style == "native" else SOLID
+					if province.occupier != "":   ## Stripes in the colour of the enemy that holds it.
+						color = state.countries[province.occupier].color
+						style = NATIVE
+				"Diplomacy":
+					style = NO_COLOR
+					if province.owner != "":
+						color = _tie_color(province.owner)
+						style = SOLID
+				"Terrain":
+					style = NO_COLOR
+				"Strategic ground":
+					var bonus: float = float(state.war_rules.land.ground.get(province.ground, 1.0)) - 1.0
+					color = Color("e8e2cd").lerp(Color("8a9e5b"), clampf(bonus / 0.25, 0.0, 1.0)).lerp(Color("6d472b"), clampf((bonus - 0.25) / 0.35, 0.0, 1.0))
+					if state.river_at.has(province.id):
+						color = color.lerp(Color("4c84a8"), 0.22)
+				"Supply & Defences":
+					if _supply_lines.has(province.id):
+						var line: float = float(_supply_lines[province.id])
+						color = Color("b8452f").lerp(Color("e8cf6a"), clampf(line * 2.0, 0.0, 1.0)) if line < 0.5 \
+							else Color("e8cf6a").lerp(Color("3f7f5a"), line * 2.0 - 1.0)
+					elif province.owner != "" and WarMechanic.at_war(state, state.player, province.owner):
+						color = Color("8f2016")
+					else:
+						style = NO_COLOR
+				"Regions":
+					color = _region_colors[state.areas[province.area].region]
+				"Areas":
+					color = _area_colors[province.area]
+				"Land worth":
+					color = WORTH_COLORS.get(province.worth, Color.WHITE)
+				"Markets":   ## The colour of the nation that holds the center, paler where access is poor.
+					if province.owner == "" and state.markets.has(province.barter.get("center", "")):   ## Land that only barters is paler still.
+						color = Color("efe9d6").lerp(_market_color(province.barter.center), 0.18)
+					elif not state.markets.has(province.market):
+						style = NO_COLOR
+					else:
+						color = Color("efe9d6").lerp(_market_color(province.market), 0.15 + 0.85 * MarketAreaMechanic.access(state, province))
+						if province.market == province.id:
+							color = color.darkened(0.25)
+				"Food":   ## Months in barns, towns and the granary of the area: red when empty, yellow at two, green from half a year.
+					if province.owner == "":
+						style = NO_COLOR
+					else:
+						var months := FoodMechanic.months_stored(state, province) + FoodMechanic.months_in_granary(state, province)
+						color = Color("b8452f").lerp(Color("e8cf6a"), clampf(months / 2.0, 0.0, 1.0)).lerp(Color("4d7a3a"), clampf((months - 2.0) / 5.0, 0.0, 1.0))
+				"Fields":   ## Woods to pale fields to gold where they are improved.
+					color = Color("5d7a55").lerp(Color("eadfa6"), clampf(province.land.fields * 1.3, 0.0, 1.0)).lerp(Color("cf9a1f"), clampf(province.land.improved * 1.5, 0.0, 1.0))
+				"Water":   ## Blue along rivers, green where a project waters the fields, ochre for dry land that a long canal could reach.
+					var near := WaterMechanic.rivers_near(state, province.id)
+					if province.watered > 0.0:
+						color = Color("4d8a4a")
+					elif near.is_empty():
+						color = Color("e9e3cf")
+					elif not state.river_at.has(province.id):
+						color = Color("dba544")
+					else:
+						var most := 0
+						for river in near:
+							most = maxi(most, int(state.rivers[river].capacity))
+						color = Color("c4d9e2").lerp(Color("2f6690"), clampf(most / 13.0, 0.0, 1.0))
+				"Settlers":   ## At home, green where people came for land this year. Beyond the border, the colour of the nation they left.
 					color = Color("e9e3cf")
-				elif not state.river_at.has(province.id):
-					color = Color("dba544")
-				else:
-					var most := 0
-					for river in near:
-						most = maxi(most, int(state.rivers[river].capacity))
-					color = Color("c4d9e2").lerp(Color("2f6690"), clampf(most / 13.0, 0.0, 1.0))
-			"Settlers":   ## At home, green where people came for land this year. Beyond the border, the colour of the nation they left.
-				color = Color("e9e3cf")
-				if province.owner != "":
-					color = color.lerp(Color("4d7a3a"), clampf(province.newcomers / 400.0, 0.0, 1.0))
-				else:
-					var from := SettlingMechanic.leading_settlers(province)
-					if from != "":
-						color = color.lerp(state.countries[from].color, clampf(0.25 + SettlingMechanic.settlers_from(province, from) / province.population(), 0.0, 1.0))
-			"Landowners":
-				if province.owners.is_empty():
-					style = NO_COLOR
-				else:
-					color = Color.BLACK
-					for owner: String in province.owners:
-						color += Color(state.land_rules.colors[owner]) * province.owners[owner]
-					color.a = 1.0
-			"Culture":
-				color = _culture_color(province)
-			"Faith":
-				color = _faith_color(province)
-			"Living standard":
-				color = _living_color(province)
-			"Militancy":
-				color = Color("e9e3cf").lerp(Color("a3241d"), clampf(_average(province, "militancy") / 8.0, 0.0, 1.0))
-			"Consciousness":
-				color = Color("e9e3cf").lerp(Color("2b5c8a"), clampf(_average(province, "consciousness") / 8.0, 0.0, 1.0))
-			"Institutions":
-				if province.pops.is_empty():
-					style = NO_COLOR
-				else:
-					color = Color("e9e3cf").lerp(Color("5b3f86"), state.held.get(province.area, {}).get(institution, 0.0))
-			"Control":
-				if province.owner == "":
-					style = NO_COLOR
-				else:
-					color = Color("a8433a").lerp(Color("e6d9a0"), clampf(province.control * 2.0, 0.0, 1.0)) if province.control < 0.5 \
-						else Color("e6d9a0").lerp(Color("3f7f5a"), province.control * 2.0 - 1.0)
-			"Available workforce":
-				if province.owner == "":
-					style = NO_COLOR
-				else:
-					_available[province.id] = WorkMechanic.available(state, province)
-					color = Color("efe9d6").lerp(Color("b5500f"), clampf(sqrt(_available[province.id] / MANY_AVAILABLE), 0.0, 1.0))
-			"Population":
-				## Each step doubles the people, so thinly settled land still shows differences.
-				color = Color("e9e3cf").lerp(Color("8c2f1f"), clampf(log(maxf(province.population(), 50.0) / 50.0) / log(200.0), 0.0, 1.0))
+					if province.owner != "":
+						color = color.lerp(Color("4d7a3a"), clampf(province.newcomers / 400.0, 0.0, 1.0))
+					else:
+						var from := SettlingMechanic.leading_settlers(province)
+						if from != "":
+							color = color.lerp(state.countries[from].color, clampf(0.25 + SettlingMechanic.settlers_from(province, from) / province.population(), 0.0, 1.0))
+				"Landowners":
+					if province.owners.is_empty():
+						style = NO_COLOR
+					else:
+						color = Color.BLACK
+						for owner: String in province.owners:
+							color += Color(state.land_rules.colors[owner]) * province.owners[owner]
+						color.a = 1.0
+				"Culture":
+					color = _culture_color(province)
+				"Faith":
+					color = _faith_color(province)
+				"Living standard":
+					color = _living_color(province)
+				"Militancy":
+					color = Color("e9e3cf").lerp(Color("a3241d"), clampf(_average(province, "militancy") / 8.0, 0.0, 1.0))
+				"Consciousness":
+					color = Color("e9e3cf").lerp(Color("2b5c8a"), clampf(_average(province, "consciousness") / 8.0, 0.0, 1.0))
+				"Institutions":
+					if province.pops.is_empty():
+						style = NO_COLOR
+					else:
+						color = Color("e9e3cf").lerp(Color("5b3f86"), state.held.get(province.area, {}).get(institution, 0.0))
+				"Control":
+					if province.owner == "":
+						style = NO_COLOR
+					else:
+						color = Color("a8433a").lerp(Color("e6d9a0"), clampf(province.control * 2.0, 0.0, 1.0)) if province.control < 0.5 \
+							else Color("e6d9a0").lerp(Color("3f7f5a"), province.control * 2.0 - 1.0)
+				"Available workforce":
+					if province.owner == "":
+						style = NO_COLOR
+					else:
+						_available[province.id] = WorkMechanic.available(state, province)
+						color = Color("efe9d6").lerp(Color("b5500f"), clampf(sqrt(_available[province.id] / MANY_AVAILABLE), 0.0, 1.0))
+				"Population":
+					## Each step doubles the people, so thinly settled land still shows differences.
+					color = Color("e9e3cf").lerp(Color("8c2f1f"), clampf(log(maxf(province.population(), 50.0) / 50.0) / log(200.0), 0.0, 1.0))
 		if marked.has(province.id):
 			color = MARKED
 			style = SOLID
@@ -742,7 +866,10 @@ func _draw_names() -> void:
 	if state == null:
 		return
 	var view := Rect2(Vector2.ZERO, size).grow(80.0)
-	if _zoom >= MARKS_FROM:
+	_draw_zoc(view)
+	if is_placing() and placement.get("origin", "") != "":
+		_draw_road_preview()
+	if _zoom >= MARKS_FROM or is_placing() or mode == "Supply & Defences":
 		for province: Province in state.provinces.values():
 			var spot := middle_of(province)
 			if view.has_point(spot):
@@ -763,7 +890,7 @@ func _draw_names() -> void:
 		_draw_rising(middle_of(state.provinces[id]) + Vector2(0, -12), state.revolts[id].gathering > 0, state.revolts[id].held)
 		if state.revolts[id].target != "":
 			_draw_march(middle_of(state.provinces[id]), middle_of(state.provinces[state.revolts[id].target]), state.revolts[id].leaving > 0)
-	if mode == "Markets":
+	if mode == "Markets" and not is_placing():
 		for id: String in state.markets:
 			var spot := middle_of(state.provinces[id])
 			if view.has_point(spot):
@@ -772,14 +899,66 @@ func _draw_names() -> void:
 				_names.draw_circle(spot, 3.0, INK)
 				if _zoom < NAMES_FROM:
 					_write(_caps, spot + Vector2(0, -20), state.provinces[id].name, 18)
-	elif mode in ["Regions", "Areas"]:
+	elif mode in ["Regions", "Areas"] and not is_placing():
 		if _zoom < NAMES_FROM:
 			_draw_groups(view)
-	elif _zoom < NAMES_FROM:
+	elif _zoom < NAMES_FROM and not is_placing():
 		for country: Country in state.countries.values():
 			if not country.provinces.is_empty():
 				_draw_country(country)
 		_draw_regions()
+
+
+func _draw_zoc(view: Rect2) -> void:
+	## Shows active manned fort zones of control in Supply & Defences mode, during war with units selected, or when hovering a fort.
+	var show_all := mode == "Supply & Defences" or (not selected_units.is_empty() and not state.wars.is_empty())
+	var hovered_fort := _hovered_id != "" and state.provinces.has(_hovered_id) and FortMechanic.is_active_fort(state, state.provinces[_hovered_id])
+	if not show_all and not hovered_fort:
+		return
+	var forts: Array[Province] = []
+	if show_all:
+		var top := FortMechanic.fort_level(state)
+		for province: Province in state.provinces.values():
+			if province.owner != "" and province.defences >= top and FortMechanic.is_active_fort(state, province):
+				var holder := WarMechanic.holder(province)
+				if holder == state.player or WarMechanic.at_war(state, state.player, holder) or WarMechanic.together(state, state.player, holder):
+					forts.append(province)
+	elif hovered_fort:
+		forts.append(state.provinces[_hovered_id])
+	for fort in forts:
+		var from := middle_of(fort)
+		var holder := WarMechanic.holder(fort)
+		var hostile := WarMechanic.at_war(state, state.player, holder)
+		var tint := Color("c8281e", 0.55) if hostile else Color("d9ab4a", 0.6)
+		for covered_id in FortMechanic.zoc_of(state, fort):
+			if covered_id == fort.id:
+				continue
+			var to := middle_of(state.provinces[covered_id])
+			if not view.has_point(from) and not view.has_point(to):
+				continue
+			_names.draw_dashed_line(from, to, tint, 2.2, 6.0)
+			_names.draw_arc(to, 7.0, 0.0, TAU, 20, tint, 2.0, true)
+
+
+func _draw_road_preview() -> void:
+	## Draws upgradeable road links and days-saved pills from the selected road origin province.
+	var origin_id: String = placement.get("origin", "")
+	if not state.provinces.has(origin_id):
+		return
+	var origin: Province = state.provinces[origin_id]
+	var links: Dictionary = placement.get("links", {})
+	for target_id: String in links:
+		var other: Province = state.provinces[target_id]
+		var pts := way(origin, other)
+		var screen_pts := PackedVector2Array()
+		for p in pts:
+			screen_pts.append(to_screen(p))
+		_names.draw_polyline(screen_pts, INK, 5.0, true)
+		_names.draw_polyline(screen_pts, Color("56c76b"), 3.0, true)
+		var mid := screen_pts[screen_pts.size() / 2]
+		var label: String = links[target_id].get("label", "")
+		if label != "":
+			_write(get_theme_default_font(), mid + Vector2(0, -10), label, 12)
 
 
 func _draw_lakes(view: Rect2) -> void:
@@ -825,33 +1004,118 @@ func _river_box(low: bool) -> StyleBoxFlat:
 	return box
 
 
-func _draw_fort(spot: Vector2, surrounded: bool, manned: bool) -> void:
-	## A star fort. Pale when it is empty, ringed in red when it is surrounded.
+func _draw_fort(spot: Vector2, level: int, surrounded: bool, manned: bool, food_ratio := 1.0, days_left := 0) -> void:
+	## Tiered defences: diamond (stockade), square redoubt (blockhouses), 8-point star (fort).
+	## Besieged forts show a circular food-remaining arc.
 	var points := PackedVector2Array()
-	for i in 8:
-		points.append(spot + Vector2.UP.rotated(TAU * i / 8.0) * (9.0 if i % 2 == 0 else 5.0))
-	_names.draw_colored_polygon(points, Color("8a5a3c") if manned else PAPER)
+	if level >= FortMechanic.fort_level(state):
+		for i in 8:
+			points.append(spot + Vector2.UP.rotated(TAU * i / 8.0) * (9.0 if i % 2 == 0 else 5.0))
+		_names.draw_colored_polygon(points, Color("8a5a3c") if manned else PAPER)
+	elif level == 2:
+		points = PackedVector2Array([spot + Vector2(-5.5, -5.5), spot + Vector2(5.5, -5.5), spot + Vector2(5.5, 5.5), spot + Vector2(-5.5, 5.5)])
+		_names.draw_colored_polygon(points, Color("a9855a"))
+	else:
+		points = PackedVector2Array([spot + Vector2(0, -5.5), spot + Vector2(5.5, 0), spot + Vector2(0, 5.5), spot + Vector2(-5.5, 0)])
+		_names.draw_colored_polygon(points, Color("c4a87e"))
 	points.append(points[0])
 	_names.draw_polyline(points, INK, 1.5, true)
 	if surrounded:
-		_names.draw_arc(spot, 12.0, 0.0, TAU, 32, Color("c8281e"), 2.0, true)
+		_names.draw_arc(spot, 12.5, 0.0, TAU, 28, Color(INK, 0.45), 3.0, true)
+		var ring_col := Color("c8281e") if food_ratio < 0.35 else Color("f0bb3c")
+		_names.draw_arc(spot, 12.5, -TAU / 4.0, -TAU / 4.0 + TAU * clampf(food_ratio, 0.03, 1.0), 28, ring_col, 2.5, true)
+		if _zoom >= NAMES_FROM and days_left > 0:
+			_write(get_theme_default_font(), spot + Vector2(22, 0), "%dd" % days_left, 11)
+
+
+func _draw_occupation_ring(spot: Vector2, progress: float, color: Color) -> void:
+	## Circular progress ring while an enemy occupies an unfortified province.
+	var center := spot + Vector2(32, -8)
+	_names.draw_circle(center, 9.0, PAPER)
+	_names.draw_arc(center, 8.0, 0.0, TAU, 24, Color(INK, 0.35), 3.0, true)
+	_names.draw_arc(center, 8.0, -TAU / 4.0, -TAU / 4.0 + TAU * clampf(progress, 0.04, 1.0), 24, color, 3.0, true)
+	if _zoom >= NAMES_FROM:
+		_write(get_theme_default_font(), center + Vector2(0, 14), "%d%%" % roundi(progress * 100.0), 10)
+
+
+func _draw_badges(province: Province, spot: Vector2) -> void:
+	## Compact infrastructure stamps below the province label when zoomed in.
+	var tags: Array[Array] = []   ## [letter, bg_color]
+	if state.markets.has(province.id):
+		tags.append(["M", Color("d9ab4a")])
+	if province.harbour > 0:
+		tags.append(["H%d" % province.harbour, SEA_LANE])
+	if province.granary > 0:
+		tags.append(["G", Color("6b8c42")])
+	if province.trade_works.has("barracks"):
+		tags.append(["B", Color("8f2016")])
+	if province.trade_works.has("courthouse"):
+		tags.append(["C", Color("6d1a3c")])
+	if province.trade_works.has("school") or province.trade_works.has("university"):
+		tags.append(["U" if province.trade_works.has("university") else "S", Color("3b5d8a")])
+	if province.trade_works.has("mission"):
+		tags.append(["+", Color("7a5a94")])
+	if tags.is_empty():
+		return
+	var font := get_theme_default_font()
+	var total_w := 0.0
+	var widths: Array[float] = []
+	for tag in tags:
+		var w: float = maxf(13.0, font.get_string_size(tag[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 6.0)
+		widths.append(w)
+		total_w += w + 2.0
+	total_w -= 2.0
+	var x := spot.x - total_w / 2.0
+	var y := spot.y + 18.0
+	for i in tags.size():
+		var rect := Rect2(Vector2(roundf(x), roundf(y)), Vector2(widths[i], 13.0))
+		_names.draw_rect(rect, tags[i][1])
+		_names.draw_rect(rect, INK, false, 1.0)
+		_written.append([font, rect.position + Vector2(0.0, 10.0), tags[i][0], widths[i], 10, 0, Color.TRANSPARENT, Color("ece8df")])
+		x += widths[i] + 2.0
 
 
 func _draw_province(province: Province, spot: Vector2) -> void:
 	var named := _zoom >= NAMES_FROM
-	if province.owner != "" and province.defences >= FortMechanic.fort_level(state):
-		var manned := not FortMechanic.garrison_of(state, province).is_empty()
-		_draw_fort(spot + Vector2(0, 0 if not named else 26), manned and province.siege_by != "", manned)
-	if province.has_seat or (province.owner != "" and state.countries[province.owner].capital == province.id):
+	var top_fort := FortMechanic.fort_level(state)
+	if province.owner != "" and province.defences > 0:
+		var show_lower := named or mode == "Supply & Defences" or (is_placing() and placement.get("id", "") == "defences")
+		if province.defences >= top_fort or show_lower:
+			var manned := province.defences >= top_fort and not FortMechanic.garrison_of(state, province).is_empty()
+			var y_off := 36.0 if named else 0.0
+			_draw_fort(spot + Vector2(0, y_off), province.defences, manned and province.siege_by != "", manned, province.fort_food, FortMechanic.food_days(state, province) if manned else 0)
+	if province.siege_by != "" and province.siege > 0.01 and (province.defences < top_fort or FortMechanic.garrison_of(state, province).is_empty()):
+		var col: Color = state.countries[province.siege_by].color if state.countries.has(province.siege_by) else Color("c8281e")
+		_draw_occupation_ring(spot, province.siege, col)
+	if _zoom >= MARKS_FROM and (province.has_seat or (province.owner != "" and state.countries[province.owner].capital == province.id)):
 		_draw_seat(spot + Vector2(0, -26 if named else -16), not province.has_seat)
+	if is_placing():
+		var cell: Dictionary = placement.get("states", {}).get(province.id, {})
+		var label: String = cell.get("label", "")
+		if named:
+			var font_size := (16 if province.owner != "" else 13) - (2 if _zoom < 3.2 else 0)
+			_write(_font, spot + Vector2(0, -7), province.name, font_size)
+		if label != "" and (named or cell.get("status", "") in ["eligible", "link", "origin"] and _zoom >= MARKS_FROM):
+			_write(get_theme_default_font(), spot + Vector2(0, 10 if named else 0), label, 12)
+		return
 	if named:
 		var font_size := (17 if province.owner != "" else 14) - (3 if _zoom < 3.2 else 0)
 		_write(_font, spot + Vector2(0, -7), province.name, font_size)
 		if mode == "Available workforce":
 			if province.owner != "":
 				_write(get_theme_default_font(), spot + Vector2(0, 10), "%s available" % Style.number(_available.get(province.id, 0.0)), 12)
+		elif mode == "Supply & Defences":
+			var line := supply_line_at(province.id)
+			if line >= 0.0:
+				_write(get_theme_default_font(), spot + Vector2(0, 10), "%d%% supply" % roundi(line * 100.0), 12)
+		elif mode == "Strategic ground":
+			var def_pct := roundi((float(state.war_rules.land.ground.get(province.ground, 1.0)) - 1.0) * 100.0)
+			var tag := ("+%d%% def" % def_pct if def_pct > 0 else "Open") + (" · Choke" if FortMechanic.is_chokepoint(state, province) else "")
+			_write(get_theme_default_font(), spot + Vector2(0, 10), tag, 12)
 		elif province.population() > 0.0:
 			_write(get_theme_default_font(), spot + Vector2(0, 10), Style.number(province.population()), 12)
+		if province.owner != "":
+			_draw_badges(province, spot)
 
 
 func _draw_tile(tile: String, spot: Vector2) -> void:

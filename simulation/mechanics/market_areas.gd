@@ -175,7 +175,8 @@ static func measure(state: GameState, market: Market) -> void:
 	for coast: String in state.ports:
 		var tile: String = state.ports[coast]
 		numbers[coast] = state.provinces[coast].number
-		loading[coast] = Seas.loading_days(state, coast)
+		var mouth_cut: float = 1.0 - float(state.market_rules.hub.river_mouth_loading) if TradeWorksMechanic.is_river_mouth(state, state.provinces[coast]) else 1.0
+		loading[coast] = Seas.loading_days(state, coast) * mouth_cut
 		aboard[coast] = market.days[numbers[coast]] + loading[coast] / 2.0
 		if not ports.has(tile) or aboard[coast] < aboard[ports[tile]]:
 			ports[tile] = coast

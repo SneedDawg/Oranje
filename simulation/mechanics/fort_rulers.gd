@@ -110,6 +110,8 @@ static func _need(state: GameState, country: Country, province: Province) -> flo
 			need += 2.0
 		if DiplomacyMechanic.standing(state, country.id, other) < 0.0:
 			need += 1.0
+	if need > 0.0:
+		need += FortMechanic.chokepoint_score(state, province) * 1.5
 	return need
 
 

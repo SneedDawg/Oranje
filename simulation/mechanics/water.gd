@@ -513,13 +513,24 @@ static func crops(state: GameState, province: Province) -> float:
 	return 1.0 + province.watered * gain_in(state, province) if province.watered > 0.0 else 1.0
 
 
+static func river_power_bonus(state: GameState, province: Province, job: String) -> float:
+	## Natural water-wheel bonus for non-fishing works on a river, superseded only by fuel-driven machines.
+	var entry: Dictionary = state.jobs[job]
+	if entry.building != "works" or entry.makes == "fish" or not state.river_at.has(province.id):
+		return 0.0
+	var site := WorkMechanic.site(state, job)
+	if MethodMechanic.method_now(state, province, site) == "machines" and MethodMechanic.power(state, province, site) == "fuel":
+		return 0.0
+	return float(state.water_rules.river_power)
+
+
 static func output(state: GameState, province: Province, job: String) -> float:
 	## The same for a job other than growing grain, which HarvestMechanic counts through the soil.
 	var entry: Dictionary = state.jobs[job]
 	if entry.get("field", false):
 		return crops(state, province)
 	if entry.building == "works":
-		return 1.0 + province.mill_gain if entry.makes != "fish" else 1.0
+		return 1.0 + province.mill_gain + river_power_bonus(state, province, job) if entry.makes != "fish" else 1.0
 	if job == FishingMechanic.SHORE and state.river_at.has(province.id) and not Routes.is_coast(state, province.id):
 		return 1.0 - state.water_rules.fish_lost * fullness(state, province.id)
 	return 1.0

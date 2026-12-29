@@ -34,6 +34,8 @@ var _sheet: Texture2D = load("res://map/troops.png")
 var _lines := Control.new()
 var _figures := Control.new()
 var _labels := Control.new()
+var _preview_target := ""
+var _preview_ways := {}        ## "from|entered_from" -> ways_from result, cleared on refresh.
 
 
 func _init() -> void:
@@ -56,6 +58,64 @@ func _init() -> void:
 func refresh() -> void:
 	## Call when units may have changed.
 	_stale = true
+	_preview_ways.clear()
+
+
+func set_preview(target: String) -> void:
+	if target == _preview_target:
+		return
+	_preview_target = target
+	if not map.selected_units.is_empty():
+		_lines.queue_redraw()
+		_labels.queue_redraw()
+
+
+func preview_info(target: String) -> Dictionary:
+	## Preview route, ETA, river crossing, and ZoC block info for the first movable selected land unit.
+	if state == null or target == "" or not state.provinces.has(target) or map.selected_units.is_empty():
+		return {}
+	var lead: ArmyUnit = null
+	for id in map.selected_units:
+		var u: ArmyUnit = state.units.get(id)
+		if u != null and u.country == state.player and not NavyMechanic.is_ship(state, u) and not ArmyMechanic.kind(state, u).get("stays", false) and not u.at_sea and not u.retreating:
+			lead = u
+			break
+	if lead == null or lead.province() == target:
+		return {}
+	if not MarchingMechanic.may_enter(state, state.player, target):
+		return {}
+	var from := lead.province()
+	var key := from + "|" + lead.entered_from
+	if not _preview_ways.has(key):
+		_preview_ways[key] = MarchingMechanic.ways_from(state, state.player, from, lead.entered_from)
+	var ways: Dictionary = _preview_ways[key]
+	var route := MarchingMechanic.route_to(ways, target)
+	var zoc := FortMechanic.hostile_zoc(state, state.player)
+	if route.is_empty():
+		var blocker := ""
+		if zoc.has(from):
+			blocker = zoc[from][0]
+		elif zoc.has(target):
+			blocker = zoc[target][0]
+		return {"from": from, "route": [], "days": 0, "blocked_by": blocker, "river": "", "landing": false}
+	var days := lead.mustering
+	var here := from
+	var river := ""
+	var landing := false
+	for i in route.size():
+		var step: String = route[i]
+		if state.provinces[here].neighbours.has(step):
+			days += MarchingMechanic.march_days(state, lead, here, step)
+		else:
+			days += Seas.boarding_days(state, state.player, step) + MarchingMechanic.days_between(state, here, step, state.player)
+			if Seas.is_landing(state, state.player, step):
+				landing = true
+		if i == route.size() - 1:
+			var cross := BattleMechanic.river_crossing(state, here, step)
+			if not cross.is_empty():
+				river = cross.name
+		here = step
+	return {"from": from, "route": route, "days": days, "blocked_by": "", "river": river, "landing": landing}
 
 
 func redraw() -> void:
@@ -425,6 +485,34 @@ func _draw_lines() -> void:
 			_lines.draw_colored_polygon(ring.slice(0, 40), Color(1, 1, 1, 0.3))
 			_lines.draw_polyline(ring, MapView.INK, 4.0, true)
 			_lines.draw_polyline(ring, Color("f0bb3c"), 2.0, true)
+	_draw_preview()
+
+
+func _draw_preview() -> void:
+	if _preview_target == "" or map.is_placing() or map.selected_units.is_empty():
+		return
+	var info := preview_info(_preview_target)
+	if info.is_empty():
+		return
+	if info.blocked_by != "":
+		var a := map.middle_of(state.provinces[info.from])
+		var b := map.middle_of(state.provinces[info.blocked_by])
+		_lines.draw_dashed_line(a, b, Color("c8281e"), 2.5, 8.0)
+		_lines.draw_arc(b, 15.0, 0.0, TAU, 28, Color("c8281e"), 2.5, true)
+		return
+	var route: Array = info.route
+	var here: String = info.from
+	for i in route.size():
+		var next: String = route[i]
+		var is_last := i == route.size() - 1
+		var color := MapView.SEA_LANE if is_last and info.river != "" else Color("f0bb3c")
+		if state.provinces[here].neighbours.has(next):
+			var pts := _road(here, next)
+			_dash(pts, 0.0, MapView.INK)
+			_dash(pts, 0.0, color)
+		else:
+			_dash(PackedVector2Array([_anchor(here), _anchor(next)]), 0.0, MapView.SEA_LANE)
+		here = next
 
 
 func _draw_way(army: Dictionary, chosen: bool) -> void:
@@ -569,6 +657,17 @@ func _draw_labels() -> void:
 		_labels.draw_rect(plate, Color(MapView.PAPER, 0.92))
 		_labels.draw_rect(plate, Color("c8281e") if enemy else MapView.INK, false, 2.0 if enemy else 1.0)
 		_labels.draw_string(font, plate.position + Vector2(0.0, 12.0), words, HORIZONTAL_ALIGNMENT_CENTER, wide, 12, MapView.INK)
+	if _preview_target != "" and not map.is_placing() and not map.selected_units.is_empty():
+		var info := preview_info(_preview_target)
+		if not info.is_empty():
+			var tag := "Blocked by fort" if info.blocked_by != "" else ("%dd" % int(info.days) + (" · River -20%" if info.river != "" else " · Landing" if info.landing else ""))
+			var spot := map.middle_of(state.provinces[_preview_target]) + Vector2(0.0, -34.0)
+			var w := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 12.0
+			var box := Rect2((spot - Vector2(w / 2.0, 8.0)).round(), Vector2(w, 17.0))
+			var border := Color("c8281e") if info.blocked_by != "" else (MapView.SEA_LANE if info.river != "" or info.landing else Color("d9ab4a"))
+			_labels.draw_rect(box, Color(MapView.PAPER, 0.95))
+			_labels.draw_rect(box, border, false, 2.0)
+			_labels.draw_string(font, box.position + Vector2(0.0, 13.0), tag, HORIZONTAL_ALIGNMENT_CENTER, w, 12, Color("8f2016") if info.blocked_by != "" else MapView.INK)
 
 
 func _draw_flag(spot: Vector2) -> void:

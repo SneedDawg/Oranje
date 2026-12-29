@@ -583,6 +583,10 @@ func _show_harbour(province: Province) -> void:
 		"you have" if province.owner == state.player else "they have", roundi(PresenceMechanic.of(state, province.owner, tile) * 100.0)]
 	if province.harbour > 0:
 		_harbour.text += " Ships in port regain %s%% of their hull a day." % String.num(NavyMechanic.repairs_daily(state, province.id) * 100.0, 1)
+	var hub_bonus := TradeWorksMechanic.hub_carries(state, province)
+	if hub_bonus > 0.005:
+		var why := "River-mouth port" if TradeWorksMechanic.is_river_mouth(state, province) else "Developed harbour"
+		_harbour.text += " %s: merchants carry +%d%%." % [why, roundi(hub_bonus * 100.0)]
 	if not _improve.visible:
 		return
 	var plan := PublicWorksMechanic.plan(state, province, "harbour")
@@ -601,12 +605,16 @@ func _show_harbour(province: Province) -> void:
 func _show_defences(province: Province) -> void:
 	var now := FortMechanic.level(state, province)
 	_defences.text = "Defences: %s. An enemy with enough men needs %d days to occupy this province." % [String(now.name).to_lower(), roundi(BattleMechanic.days_to_take(state, province))]
+	if FortMechanic.is_chokepoint(state, province):
+		_defences.text += " Natural chokepoint."
 	if now.has("garrison"):
 		var manned := FortMechanic.garrison_of(state, province)
 		if manned.is_empty():
 			_defences.text += " The fort is empty. Send soldiers in from the Armies tab."
 		else:
-			_defences.text = "Defences: fort, with %d men inside. The province cannot be occupied until the fort falls. Food for %d days." % [roundi(FortMechanic.men_in(manned)), FortMechanic.food_days(state, province)]
+			var guarded := FortMechanic.zoc_of(state, province).size() - 1
+			_defences.text = "Defences: fort, with %d men inside. Guards %d neighbour%s against enemy passage and supply lines. Food for %d days." % [
+				roundi(FortMechanic.men_in(manned)), guarded, "" if guarded == 1 else "s", FortMechanic.food_days(state, province)]
 	_defend.visible = province.public_work.is_empty() and FortMechanic.problem_with_defences(state, province) == ""
 	if not _defend.visible:
 		return
@@ -621,7 +629,7 @@ func _show_defences(province: Province) -> void:
 		var after: float = days + (next.days - now.days) * time
 		_defend.tooltip_text += "\nTime an enemy needs to occupy this province +%d%%. %d → %d days." % [roundi((after / days - 1.0) * 100.0), roundi(days), roundi(after)]
 	if next.has("garrison"):
-		_defend.tooltip_text += "\nWith soldiers inside, the province cannot be occupied until the fort falls. It holds up to %d companies and food for %d months. The garrison fights at %d times its strength if the enemy storms it." % [next.garrison, int(FortMechanic.food_months(state, province)), next.storm]
+		_defend.tooltip_text += "\nWith soldiers inside, the fort guards this province and its neighbours (blocking enemy bypass and overland supply). Holds up to %d companies and food for %d months. Garrison fights at %d times its strength when stormed." % [next.garrison, int(FortMechanic.food_months(state, province)), next.storm]
 
 
 func _show_storm(province: Province, manned: Array[ArmyUnit]) -> void:

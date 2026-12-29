@@ -459,14 +459,23 @@ static func _order_army(state: GameState, country: Country, wars: Array[Dictiona
 		if target == "" or unit.province() == target or unit.boarding > 0 or _is_holding(state, unit):
 			continue
 		var from := unit.province()
-		if not known.has(from):
-			known[from] = MarchingMechanic.ways_from(state, country.id, from)
-		var beach := _landing_on(state, country.id, from, MarchingMechanic.route_to(known[from], target))
+		var key := from + "|" + unit.entered_from
+		if not known.has(key):
+			known[key] = MarchingMechanic.ways_from(state, country.id, from, unit.entered_from)
+		var dest := target
+		var route := MarchingMechanic.route_to(known[key], dest)
+		if route.is_empty():
+			var zoc := FortMechanic.hostile_zoc(state, country.id)
+			var blocking: String = zoc[from][0] if zoc.has(from) else zoc[target][0] if zoc.has(target) else ""
+			if blocking != "" and blocking != from and not MarchingMechanic.route_to(known[key], blocking).is_empty():
+				dest = blocking
+				route = MarchingMechanic.route_to(known[key], dest)
+		var beach := _landing_on(state, country.id, from, route)
 		if beach != "":
 			landing.append(unit)
 			coast = beach
-		elif unit.route.is_empty() or unit.route.back() != target:
-			Commands.move_unit(state, country.id, unit.id, target, known)
+		elif unit.route.is_empty() or unit.route.back() != dest:
+			Commands.move_unit(state, country.id, unit.id, dest, known)
 	if not landing.is_empty():
 		_land(state, country, wars, landing, target, coast, known)
 

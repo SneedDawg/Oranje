@@ -59,6 +59,101 @@ static func food_days(state: GameState, province: Province) -> int:
 	return ceili(province.fort_food * food_months(state, province) * 30.0)
 
 
+# --- Zone of control and chokepoints ---
+
+static func is_active_fort(state: GameState, province: Province) -> bool:
+	## Only a manned fort (top defence level) projects a zone of control and blocks supply lines.
+	## Stockades and blockhouses only slow occupation.
+	return province.defences >= fort_level(state) and not garrison_of(state, province).is_empty()
+
+
+static func zoc_of(state: GameState, fort: Province) -> Array[String]:
+	## The fort province and adjacent provinces held by its holder or unowned frontier neighbours.
+	var covered: Array[String] = []
+	if not is_active_fort(state, fort):
+		return covered
+	var holder := WarMechanic.holder(fort)
+	covered.append(fort.id)
+	for id in fort.neighbours:
+		var other: Province = state.provinces[id]
+		var other_holder := WarMechanic.holder(other)
+		if other_holder == holder or other.owner == "":
+			covered.append(id)
+	return covered
+
+
+static func hostile_zoc(state: GameState, country: String) -> Dictionary:
+	## Province id -> Array[String] of active enemy fort ids whose zone of control reaches it.
+	var zoc := {}
+	if state.wars.is_empty():
+		return zoc
+	var seen_forts := {}
+	var top := fort_level(state)
+	for unit: ArmyUnit in state.units.values():
+		if not unit.garrison:
+			continue
+		var fort_id := unit.province()
+		if seen_forts.has(fort_id):
+			continue
+		seen_forts[fort_id] = true
+		var fort: Province = state.provinces[fort_id]
+		if fort.defences < top:
+			continue
+		var holder := WarMechanic.holder(fort)
+		if holder == "" or not WarMechanic.at_war(state, country, holder):
+			continue
+		for id in zoc_of(state, fort):
+			var list: Array = zoc.get_or_add(id, [])
+			if not fort_id in list:
+				list.append(fort_id)
+	return zoc
+
+
+static func _friendly_held(state: GameState, country: String, province_id: String) -> bool:
+	var place: Province = state.provinces[province_id]
+	if place.owner == "":
+		return false
+	var holder := WarMechanic.holder(place)
+	return holder == country or WarMechanic.together(state, country, holder)
+
+
+static func can_step(state: GameState, country: String, from: String, to: String, zoc: Dictionary, entered_from := "") -> bool:
+	## Whether an army may march overland from `from` to neighbour `to` under hostile fort zones of control.
+	## Stepping out of an enemy ZoC is allowed only onto a covering fort (to besiege it), back to entered_from,
+	## or into friendly-held territory.
+	if not zoc.has(from):
+		return true
+	if to in zoc[from]:
+		return true
+	if entered_from != "" and to == entered_from:
+		return true
+	if _friendly_held(state, country, to):
+		return true
+	return false
+
+
+static func supply_blocked(state: GameState, country: String, province_id: String, zoc: Dictionary) -> bool:
+	## True if overland supply for `country` cannot transit through `province_id` due to an active enemy fort or its ZoC.
+	if not zoc.has(province_id):
+		return false
+	if province_id in zoc[province_id]:
+		return true   ## Active enemy fort itself never transits enemy supply.
+	return not _friendly_held(state, country, province_id)
+
+
+static func chokepoint_score(state: GameState, province: Province) -> float:
+	## 0 to 1.5+: how naturally defensible and narrow a province is (terrain defence, few neighbours, river/coast).
+	var ground_def: float = state.war_rules.land.ground.get(province.ground, 1.0) - 1.0
+	var narrow: float = clampf((5.0 - float(province.neighbours.size())) / 3.0, 0.0, 1.0)
+	var river := 0.2 if state.river_at.has(province.id) else 0.0
+	var coast := 0.1 if Routes.is_coast(state, province.id) and province.neighbours.size() <= 4 else 0.0
+	return ground_def * 1.4 + narrow * 0.45 + river + coast
+
+
+static func is_chokepoint(state: GameState, province: Province) -> bool:
+	return chokepoint_score(state, province) >= 0.55
+
+
 # --- What can be ordered ---
 
 static func problem_with_defences(state: GameState, province: Province) -> String:

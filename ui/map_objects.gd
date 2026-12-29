@@ -52,7 +52,7 @@ func update() -> void:
 		if not _places.has(province.id):
 			continue
 		var home := _home_of(province)
-		var look := [home, province.known_for.has("gold"), _houses(province), _plots(province), roundi(province.land.trees * 20.0), province.harbour, province.granary, province.owner != "", province.has_seat, roads.get(province.id, []), _is_capital(province)]
+		var look := [home, province.known_for.has("gold"), _houses(province), _plots(province), roundi(province.land.trees * 20.0), province.harbour, province.granary, province.defences, province.owner != "", province.has_seat, roads.get(province.id, []), _is_capital(province)]
 		if _known.get(province.id) != look:
 			_known[province.id] = look
 			_place(province, home, roads.get(province.id, []), changed)
@@ -149,7 +149,7 @@ func _place(province: Province, home: String, roads: Array, changed: Dictionary)
 				if home == "" and plots >= 5:
 					put.call("mill", site[1], site[2])
 			"fort":
-				if province.has_seat:
+				if province.defences > 0 or province.has_seat:
 					put.call("fort", site[1], site[2])
 			_:
 				put.call(WORKS[site[0]], site[1], site[2])

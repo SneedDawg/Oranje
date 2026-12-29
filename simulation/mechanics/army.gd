@@ -103,6 +103,8 @@ static func run_day(state: GameState) -> void:
 		else:
 			MarchingMechanic.move_one_day(state, unit)
 			unit.days_here = 0 if unit.at_sea or unit.days_left > 0 or unit.retreating else unit.days_here + 1
+			if unit.days_here > 0 and unit.crossed_river and not BattleMechanic.in_battle(state, unit):
+				unit.crossed_river = false
 
 
 static func _ready(state: GameState, unit: ArmyUnit) -> void:

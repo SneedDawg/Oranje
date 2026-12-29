@@ -904,7 +904,13 @@
 			"rulers_save": "number"
 		},
 		"nearby": {
-			"least_need": "number"
+			"least_need": "number",
+			"same_province_bonus": "number"
+		},
+		"hub": {
+			"river_mouth_carries": "number",
+			"harbour_carries": "number",
+			"river_mouth_loading": "number"
 		},
 		"works": {
 			"mint": "list",
@@ -2258,7 +2264,17 @@
 			"charge": "number",
 			"pursuit": "number",
 			"rough_ground": "list",
-			"trench_days": "number"
+			"trench_days": "number",
+			"river_crossing": "number",
+			"river_crossing_capacity": "number",
+			"harsh_ground_supply": {
+				"desert": "number",
+				"marsh": "number",
+				"jungle": "number",
+				"tundra": "number",
+				"mountains": "number",
+				"ice": "number"
+			}
 		},
 		"sea": {
 			"hull_daily": "number",
@@ -2492,6 +2508,7 @@
 			"least_places": "number"
 		},
 		"boats_speed": "number",
+		"river_power": "number",
 		"mills_add": "number",
 		"fish_lost": "number",
 		"payers": {

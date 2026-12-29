@@ -108,9 +108,23 @@ static func pay_upkeep(state: GameState) -> void:
 
 # --- What they do ---
 
+static func is_river_mouth(state: GameState, province: Province) -> bool:
+	## A coastal province where a river meets the sea.
+	return Routes.is_coast(state, province.id) and state.river_at.has(province.id)
+
+
+static func hub_carries(state: GameState, province: Province) -> float:
+	## Extra carrying share from natural river-mouth and developed harbour geography.
+	var hub: Dictionary = state.market_rules.hub
+	var bonus := float(hub.river_mouth_carries) if is_river_mouth(state, province) else 0.0
+	if province.harbour >= 2:
+		bonus += float(province.harbour - 1) * float(hub.harbour_carries)
+	return bonus
+
+
 static func carries(state: GameState, province: Province) -> float:
 	## How much more its merchants carry. 1 is the usual load.
-	return 1.0 + rules(state, province, "hall").carries
+	return 1.0 + rules(state, province, "hall").carries + hub_carries(state, province)
 
 
 static func warehouse(state: GameState, market: Market) -> Dictionary:

@@ -25,9 +25,10 @@ static func march_days(state: GameState, unit: ArmyUnit, from: String, to: Strin
 	return maxi(1, roundi(days * ArmyMechanic.march_time(state, unit))) if state.provinces[from].neighbours.has(to) else days
 
 
-static func ways_from(state: GameState, country: String, from: String) -> Dictionary:
+static func ways_from(state: GameState, country: String, from: String, entered_from := "") -> Dictionary:
 	## Every province a unit can reach: {id: {days, before}}, where "before" is the previous stop.
-	## This looks at every pair of coasts, so what does not change on the way is asked only once.
+	## Enforces hostile manned fort Zones of Control on overland steps.
+	var zoc := FortMechanic.hostile_zoc(state, country)
 	var days := {from: 0.0}
 	var before := {from: ""}
 	var open := {from: true}
@@ -44,8 +45,11 @@ static func ways_from(state: GameState, country: String, from: String) -> Dictio
 				here = id
 				least = when
 		open.erase(here)
+		var prev: String = entered_from if here == from else before[here]
 		var neighbours: Array[String] = state.provinces[here].neighbours
 		for next in neighbours:
+			if not FortMechanic.can_step(state, country, here, next, zoc, prev):
+				continue
 			_try_step(state, country, days, before, open, enters, here, next, least + days_between(state, here, next, country))
 		var lanes: Dictionary = state.sea.get(here, {})
 		if lanes.is_empty():
@@ -118,6 +122,8 @@ static func move_one_day(state: GameState, unit: ArmyUnit) -> void:
 		if unit.days_left > 0:
 			_follow_voyage(state, unit)
 	if unit.days_left <= 0:
+		var prev_prov := unit.province()
+		var was_sea := unit.at_sea
 		if unit.landing and unit.at_sea and WarMechanic.at_war(state, unit.country, WarMechanic.holder(state.provinces[unit.route[0]])):
 			unit.morale = minf(unit.morale, minf(1.0, state.war_rules.landing.morale * BattleMechanic.known(state, unit.country, "landing")))
 		unit.landing = false
@@ -125,8 +131,16 @@ static func move_one_day(state: GameState, unit: ArmyUnit) -> void:
 		unit.retreating = false
 		unit.tile = ""
 		unit.voyage.clear()
-		unit.pop.province = unit.route.pop_front()
+		var arrived := unit.route.pop_front()
+		unit.pop.province = arrived
 		unit.days_here = 0
+		var zoc := FortMechanic.hostile_zoc(state, unit.country)
+		if zoc.has(arrived):
+			if not zoc.has(prev_prov) or unit.entered_from == "":
+				unit.entered_from = prev_prov
+		else:
+			unit.entered_from = ""
+		unit.crossed_river = not was_sea and not BattleMechanic.river_crossing(state, prev_prov, arrived).is_empty() and BattleMechanic.meets_enemy(state, unit)
 		if unit.route.is_empty():
 			state.log_event(unit.country, "%s has arrived in %s." % [unit.name, state.provinces[unit.province()].name])
 
@@ -137,6 +151,13 @@ static func _set_out(state: GameState, unit: ArmyUnit) -> bool:
 	if BattleMechanic.in_battle(state, unit) or BattleMechanic.meets_enemy(state, unit):
 		unit.waiting = "Fighting."
 		return false
+	if not unit.by_sea_next(state) and not unit.retreating:
+		var zoc := FortMechanic.hostile_zoc(state, unit.country)
+		if not FortMechanic.can_step(state, unit.country, unit.province(), unit.route[0], zoc, unit.entered_from):
+			var blocker: String = state.provinces[zoc[unit.province()][0]].name
+			unit.waiting = "Blocked by the fort of %s." % blocker
+			unit.route.clear()
+			return false
 	if unit.by_sea_next(state):
 		var coast: Province = state.provinces[unit.province()]
 		var country: Country = state.countries[unit.country]
