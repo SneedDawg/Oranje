@@ -72,7 +72,7 @@ static func administration(state: GameState, country: Country) -> float:
 	## What all officials cost this month.
 	var people := 0.0
 	for province in country.provinces:
-		people += province.population() * officials_reach(state, province)
+		people += (province.population() - TribeMechanic.people(province) * (1.0 - state.tribe_rules.officials)) * officials_reach(state, province)
 	return people * cost_of_one(state, country) * country.spends.officials
 
 

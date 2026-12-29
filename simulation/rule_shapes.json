@@ -2636,6 +2636,7 @@
 			"coins": "number",
 			"taught_years": "number"
 		},
+		"officials": "number",
 		"war": {
 			"serves_below": "number",
 			"warriors": "any_text"

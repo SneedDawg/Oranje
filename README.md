@@ -766,7 +766,7 @@ Tribesmen are a class of their own. They live from wild land as hunters, herders
 
 - They live on land without a state and in the six tribal nations. At the start they are at most 80% of what the wild land feeds. The rest of their people are Farmers.
 - 1,000 km² of wild land with normal soil feeds 20 of them. Each 1% of a province under fields or towns takes 2% of the hunting ground.
-- They find their own food and buy only what is missing. They sell furs, dyes, wool, horses or salt, depending on the ground, and pay tax on that.
+- They find their own food and buy only what is missing. They sell furs, dyes, wool, horses or salt, depending on the ground, and pay tax on that. They mostly rule themselves, so each takes a quarter of the usual officials.
 - Where there are too many for the land, 8% of the surplus leaves each month: to wild land next door, or else into the fields, or else to work for wages.
 - They take up farming slowly where farmers live better and fields are free, twice as fast with a mission or school in the area. Farmers of a tribal people who have no fields go back to the wild land where it has room.
 - Lost hunting ground gives up to 3 militancy, a cause for land revolts. A people minds only the fields of others. Rebel Tribesmen fight like Warriors in forest, jungle and marsh.

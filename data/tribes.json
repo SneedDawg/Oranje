@@ -20,6 +20,8 @@
 	"anger": {"lost": 6.0, "most": 3.0, "kept": 0.5, "tribute": 1.5},
 	"card_help": "When a nation is asked about its hunting ground: at least people Tribesmen in the province, and lost of the ground gone. again_years: once in so many years for a nation. coins: price of tools and teachers for each of them. taught_years: how long the teaching lasts.",
 	"card": {"people": 150, "lost": 0.15, "again_years": 10, "coins": 2.0, "taught_years": 8},
+	"officials_help": "They mostly rule themselves. One of them takes this share of the officials that others do.",
+	"officials": 0.25,
 	"war_help": "serves_below: outside tribal societies only Tribesmen less militant than this serve as Warriors. warriors: the unit that Tribesmen in revolt fight as on rough ground.",
 	"war": {"serves_below": 4.0, "warriors": "warriors"},
 	"clans_help": "A clan from the Old World settles where the wild land has most room. likes: ground it prefers, and how much. names: taken in turn.",

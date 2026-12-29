@@ -28,6 +28,8 @@ static func begin(state: GameState) -> void:
 			if changed + pop.size > minf(most, rules.start.share * _feeds_with(state, province, fields)):
 				break
 			pop.pop_class = CLASS
+			pop.usual_income = 0.0
+			pop.living_standard = rules.living.base
 			changed += pop.size
 
 
