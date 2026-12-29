@@ -1104,6 +1104,11 @@ func _supply_month(state: GameState) -> void:
 		step.call(state)
 
 
+func _no_ships(state: GameState) -> void:
+	## Leaves only the supply lines overland.
+	state.ports.clear()
+
+
 func _far_from_home(state: GameState, steps: int) -> Province:
 	## A stateless province about this many ordinary marches from Merrow. Ground and roads make real ones uneven.
 	var reach := SupplyMechanic.supply_lines(state, "merrow")
@@ -1183,7 +1188,7 @@ func test_ships_carry_units_for_a_fare() -> void:
 	for i in int(state.rules.armies.gather_ships_days):
 		ArmyMechanic.run_day(state)
 	_check(unit.at_sea, "it did not board")
-	_close(unit.rations, state.rules.armies.ship_carries_months, "months of food aboard")
+	_close(unit.rations, maxf(state.rules.armies.ship_carries_months, unit.voyage_days / 30.0), "months of food aboard")
 	_check(unit.tile == Seas.port(state, "port_merrow"), "it is not in the tile of its harbour")
 	for i in Routes.sailing_days(state, "port_merrow", island):
 		ArmyMechanic.run_day(state)
@@ -1205,6 +1210,7 @@ func test_a_coast_without_a_harbour_loads_one_unit_a_month() -> void:
 
 func test_supply_fades_far_from_home() -> void:
 	var state := _whole_world()
+	_no_ships(state)
 	var unit := _company(state)
 	unit.pop.province = _far_from_home(state, 2).id
 	_supply_month(state)
@@ -1220,6 +1226,7 @@ func test_supply_units_feed_an_army_far_away() -> void:
 	var state := _whole_world()
 	var company := _company(state, "aldermoor")
 	var porters := _company(state, "aldermoor", "porters")
+	_no_ships(state)
 	for i in 3:
 		_supply_month(state)
 	var full: float = porters.stores.grain
@@ -1239,6 +1246,7 @@ func test_supply_units_feed_an_army_far_away() -> void:
 func test_foraging_feeds_the_army_and_starves_the_province() -> void:
 	var state := _whole_world()
 	var unit := _company(state)
+	_no_ships(state)
 	var far := _far_from_home(state, 7)
 	unit.pop.province = far.id
 	SubsistenceMechanic.run(state)
@@ -4325,6 +4333,73 @@ func test_a_patrol_blockades_and_sinks_troopships() -> void:
 	for i in 200:
 		NavyMechanic.fight_one_day(state)
 	_check(not state.units.has(transport.id), "a troopship slipped past for 200 days")
+
+
+func _overseas(state: GameState, companies: int) -> Array[ArmyUnit]:
+	## An army of Merrow on the beach of Suikerbaai, in a war with Verhaven.
+	_war(state)
+	state.countries.merrow.treasury = 100000.0
+	DevTools.raise_units(state, state.countries.merrow, state.provinces.suikerbaai, "company", companies)
+	NavyMechanic.run(state)
+	return state.units_in("suikerbaai").filter(func(unit: ArmyUnit) -> bool: return unit.country == "merrow")
+
+
+func test_a_beach_feeds_few_men_and_a_fleet_or_a_harbour_feeds_more() -> void:
+	var state := _whole_world()
+	var units := _overseas(state, 10)
+	SupplyMechanic.run(state)
+	_check(units[0].coast != "", "no lane was opened")
+	var beach := units[0].line
+	_check(beach > 0.0 and beach <= 0.21, "a beach fed %d%% of 1,000 men" % roundi(beach * 100.0))
+	var frigate := _company(state)
+	frigate.type = "frigate"
+	NavyMechanic.launch(state, frigate)
+	frigate.tile = Seas.port(state, "suikerbaai")
+	NavyMechanic.run(state)
+	SupplyMechanic.run(state)
+	_close(units[0].line, 0.4, "with a frigate offshore", 0.02)
+	state.provinces.suikerbaai.occupier = "merrow"
+	SupplyMechanic.run(state)
+	_check(units[0].line > 0.99, "a Wharf fed only %d%%" % roundi(units[0].line * 100.0))
+
+
+func test_raiders_take_supplies_unless_escorts_stop_them() -> void:
+	var state := _whole_world()
+	_war(state)
+	var tiles := Seas.voyage(state, "port_merrow", "suikerbaai")
+	var raider := _company(state)
+	raider.country = "verhaven"
+	raider.type = "frigate"
+	NavyMechanic.launch(state, raider)
+	raider.tile = tiles[0]
+	var alone := SeaLaneMechanic.raiders_on(state, "merrow", tiles, SeaLaneMechanic.patrols_of(state))
+	_close(alone.raided, 0.15, "taken by one frigate", 0.01)
+	_check(SeaLaneMechanic.raiders_on(state, "verhaven", tiles, SeaLaneMechanic.patrols_of(state)).raided == 0.0, "it robbed its own nation")
+	var escort := _company(state)
+	escort.type = "frigate"
+	NavyMechanic.launch(state, escort)
+	escort.tile = tiles[0]
+	_check(SeaLaneMechanic.raiders_on(state, "merrow", tiles, SeaLaneMechanic.patrols_of(state)).raided < 0.01, "an escort did not help")
+
+
+func test_hunger_breaks_an_army_up_and_lowers_morale() -> void:
+	var state := _whole_world()
+	var unit := _company(state)
+	var home: Province = state.provinces[unit.province()]
+	var before := home.population()
+	unit.pop.food = 0.0
+	unit.raised_in = ""   ## No recruits.
+	ArmyMechanic.apply_losses(state)
+	_check(unit.pop.size < 86.0 and unit.pop.size > 83.0, "%d of 100 men were left" % roundi(unit.pop.size))
+	_close(home.population() - before, 10.0, "deserters at home", 0.2)
+	for i in 60:
+		BattleMechanic._rest(state, {})
+	_close(unit.morale, 0.3, "morale without food")
+	unit.pop.food = 1.0
+	unit.gunpowder = 0.0
+	var men := unit.pop.size
+	ArmyMechanic.apply_losses(state)
+	_check(unit.pop.size > men * 0.995, "men died for want of gunpowder")
 
 
 func test_ships_in_port_are_safe_and_mothballed_ones_cost_little() -> void:

@@ -229,18 +229,25 @@ static func supply_line(state: GameState, unit: ArmyUnit) -> float:
 # --- Blockades ---
 
 static func find_blockades(state: GameState) -> void:
-	## Country -> {tile: {enemy: true}}, where enemies patrol and it does not.
+	## Country -> {tile: {enemy: true}}, where enemies patrol and its side has less than breaks_blockade of their strength.
 	state.blockades = {}
 	if state.wars.is_empty():
 		return
-	var patrols := {}   ## tile -> {country: true}
+	var patrols := {}   ## tile -> {country: strength}
 	for unit: ArmyUnit in state.units.values():
 		if on_patrol(state, unit):
-			patrols.get_or_add(unit.tile, {})[unit.country] = true
+			var here: Dictionary = patrols.get_or_add(unit.tile, {})
+			here[unit.country] = here.get(unit.country, 0.0) + strength(state, unit)
 	for tile: String in patrols:
 		for war: Dictionary in state.wars.values():
 			for country: String in war.attackers + war.defenders:
-				if WarMechanic.friends(war, country).any(func(friend: String) -> bool: return patrols[tile].has(friend)):
+				var ours := 0.0
+				var theirs := 0.0
+				for friend: String in WarMechanic.friends(war, country):
+					ours += patrols[tile].get(friend, 0.0)
+				for enemy: String in WarMechanic.foes(war, country):
+					theirs += patrols[tile].get(enemy, 0.0)
+				if ours >= theirs * state.war_rules.sea.breaks_blockade:
 					continue
 				for enemy: String in WarMechanic.foes(war, country):
 					if patrols[tile].has(enemy):

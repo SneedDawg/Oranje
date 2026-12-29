@@ -155,18 +155,43 @@ static func apply_losses(state: GameState) -> void:
 		unit.supply = minf(minf(keep, unit.fires), minf(unit.gunpowder, minf(unit.weapons, EquipmentMechanic.kit_share(state, unit))))
 		if unit.laid_up:   ## The harbour replaces men of the watch.
 			continue
-		var shortage: float = max(1.0 - keep, (1.0 - unit.gunpowder) * rules.gunpowder_shortage_effect)
 		var usual: float = rules.deaths_yearly / 12.0 * EquipmentMechanic.deaths(state, unit)
-		var losses: float = usual + rules.monthly_loss_without_supply * shortage
+		var losses := usual
+		var leaving := 0.0
+		if NavyMechanic.is_ship(state, unit):
+			losses += rules.crew_loss_without_supply * (1.0 - keep)
+		else:
+			## A little less food hardly matters. Much less breaks an army up.
+			var hunger: float = (rules.militia_hunger_loss if kind(state, unit).get("stays", false) else rules.hunger_loss) * pow(1.0 - unit.pop.food, 2.0)
+			var stuck := unit.at_sea or FortMechanic.is_surrounded(state, unit)   ## Nobody can run away from there.
+			leaving = 0.0 if stuck else hunger * rules.hungry_who_desert + rules.unpaid_desertion * (1.0 - unit.paid)
+			losses += hunger * (1.0 if stuck else 1.0 - rules.hungry_who_desert)
 		if not unit.at_sea:
 			losses += state.provinces[unit.province()].outbreak_severity
+		var gone := _desert(state, unit, unit.pop.size * leaving)
 		if not state.wars.is_empty():
-			WarRecordMechanic.lose(state, unit.country, "hardship", unit.pop.size * (losses - usual))
+			WarRecordMechanic.lose(state, unit.country, "hardship", unit.pop.size * (losses - usual) + gone)
 		unit.pop.size *= 1.0 - losses
 		if unit.pop.size < rules.disband_below:
 			state.log_event(unit.country, "%s was too weak to continue and has disbanded." % unit.name)
 			break_up(state, unit)
 	EquipmentMechanic.recruit(state)
+
+
+static func _desert(state: GameState, unit: ArmyUnit, men: float) -> float:
+	## In their own land men who desert go back to other work. Abroad they are lost. Returns how many are.
+	if men <= 0.0:
+		return 0.0
+	var place: Province = state.provinces[unit.province()]
+	if place.owner != unit.country or not state.countries.has(unit.country):
+		unit.pop.size -= men
+		return men
+	if men >= 1.0:
+		var home := state.add_pop(unit.pop.culture, unit.pop.genes, unit.pop.pop_class, place.id, 0.0)
+		unit.pop.split_off(men, home)
+		home.job = ""
+		home.months_here = 0
+	return 0.0
 
 
 static func break_up(state: GameState, unit: ArmyUnit) -> void:

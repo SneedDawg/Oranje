@@ -24,6 +24,7 @@ var usual_immigration_law := "kindred"
 var usual_tariff := "normal"
 var equipment := "new"          ## What its army gets: new patterns as they are learned, or repairs only. See EquipmentMechanic.
 var patterns_since := {}        ## Pattern -> year its first unit had it.
+var home_until := -100000       ## Month until which its army stays at home after going hungry abroad. See WarRulerMechanic.
 var last_landing := -100000     ## Month its army last began to sail against an enemy coast. See WarRulerMechanic.
 var law_changed := 0           ## Year of the last change of law by a computer ruler.
 

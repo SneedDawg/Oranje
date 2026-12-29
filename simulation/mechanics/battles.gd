@@ -146,7 +146,8 @@ static func river_crossing(state: GameState, from: String, to: String) -> Dictio
 
 static func strength(state: GameState, unit: ArmyUnit, province: Province) -> float:
 	var rules: Dictionary = state.war_rules.land
-	var power: float = unit.pop.size * man_strength(state, unit, province) * (0.4 + 0.6 * unit.supply) * (0.5 + 0.5 * unit.morale)
+	var least: float = rules.guns_without_supply if ArmyMechanic.kind(state, unit).get("arms", "") == "guns" else rules.men_without_supply
+	var power: float = unit.pop.size * man_strength(state, unit, province) * lerpf(least, 1.0, unit.supply) * (0.5 + 0.5 * unit.morale)
 	if state.countries.has(unit.country):   ## Rebels keep no customs.
 		power *= state.countries[unit.country].effect("fights") * SpendingMechanic.strength(state, unit.country)
 	if unit.mustering > 0:
@@ -423,5 +424,15 @@ static func _take(state: GameState, province: Province, country: String) -> void
 
 static func _rest(state: GameState, fighting: Dictionary) -> void:
 	for unit: ArmyUnit in state.units.values():
-		if unit.morale < 1.0 and not fighting.has(unit.province()):
-			unit.morale = minf(1.0, unit.morale + state.war_rules.land.morale_recovers_daily * known(state, unit.country, "morale") * maxf(0.2, unit.supply))
+		if fighting.has(unit.province()):
+			continue
+		var most := morale_most(state, unit)
+		if unit.morale < most:
+			unit.morale = minf(most, unit.morale + state.war_rules.land.morale_recovers_daily * known(state, unit.country, "morale") * maxf(0.2, unit.supply))
+		elif unit.morale > most:
+			unit.morale = maxf(most, unit.morale - state.war_rules.land.morale_recovers_daily)
+
+
+static func morale_most(state: GameState, unit: ArmyUnit) -> float:
+	## Hungry and unpaid men lose heart.
+	return lerpf(state.war_rules.land.morale_without_food, 1.0, clampf(minf(unit.pop.food, unit.paid), 0.0, 1.0))

@@ -309,7 +309,7 @@ func _construction_text(province: Province) -> String:
 		if pw.kind == "road":
 			name += " to %s" % state.provinces[pw.to].name
 		var pct := roundi(100.0 * (1.0 - pw.labour / maxf(pw.labour_total, 1.0)))
-		var stalled := pw.months > 0 and pw.get("crew", 0.0) <= 0.0
+		var stalled: bool = pw.months > 0 and pw.get("crew", 0.0) <= 0.0
 		lines.append("Building: %s (%d%%%s)" % [name, pct, ", stalled" if stalled else ""])
 	for project in province.construction:
 		if project.job == "clearing":

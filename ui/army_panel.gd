@@ -391,6 +391,12 @@ func _describe(unit: ArmyUnit) -> String:
 		lines.append("Food aboard for %.1f months." % unit.rations)
 	else:
 		lines.append("%d%% of its supplies can get here from home." % roundi(unit.line * 100.0))
+		var link := SeaLaneMechanic.weakest_link(state, unit)
+		if link != "":
+			lines.append(link)
+		var lane: Dictionary = state.sea_lanes.get(unit.country, {}).get(unit.coast, {})
+		if not lane.is_empty():
+			lines.append("They sail from %s to %s in %d days. Freight for all your men there: %d coins a month." % [state.provinces[lane.from].name, state.provinces[unit.coast].name, ceili(lane.days), roundi(lane.freight)])
 		lines.append("An army could still forage %s grain here." % Style.number(SupplyMechanic.larder(state, state.provinces[unit.province()])))
 	if kind.has("carries"):
 		var parts: Array[String] = []

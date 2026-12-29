@@ -217,7 +217,7 @@ func _items_for(country: Country, category: String) -> Array[Dictionary]:
 func _rebuild_items(items: Array[Dictionary]) -> void:
 	Style.clear(_items_box)
 	for item in items:
-		var chosen := item.kind == _kind and item.id == _selected
+		var chosen: bool = item.kind == _kind and item.id == _selected
 		var btn := Style.small(Style.button(item.name, func() -> void:
 			_kind = item.kind
 			_selected = item.id
@@ -299,7 +299,7 @@ func _evaluate_roads(country: Country, states: Dictionary, links: Dictionary, ra
 
 	for province in country.provinces:
 		if not province.public_work.is_empty():
-			var building_road := province.public_work.get("kind", "") == "road"
+			var building_road: bool = province.public_work.get("kind", "") == "road"
 			states[province.id] = {"status": "building" if building_road else "ineligible", "eligible": false,
 				"label": "Road" if building_road else "Busy",
 				"info": "Already building a road here." if building_road else "",

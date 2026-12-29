@@ -350,6 +350,23 @@ static func raise_units(state: GameState, country: Country, province: Province, 
 	return "%s has %d more: %s, in %s." % [country.name, count, state.unit_types[type].name, province.name]
 
 
+static func land_army(state: GameState, country: Country, province: Province, companies: int, frigates: int) -> String:
+	## An army ashore on an enemy coast and a fleet beside it, to try supplies over the sea.
+	if Seas.port(state, province.id) == "":
+		return "%s has no coast." % province.name
+	if not WarMechanic.at_war(state, country.id, province.owner):
+		return "%s is not at war with the owner of %s." % [country.name, province.name]
+	raise_units(state, country, province, "company", companies)
+	var home := country.provinces.filter(func(place: Province) -> bool: return Seas.port(state, place.id) != "")
+	if not home.is_empty():
+		var before := state.units.keys()
+		raise_units(state, country, home[0], "frigate", frigates)
+		for id: int in state.units:
+			if not before.has(id):
+				state.units[id].tile = Seas.port(state, province.id)
+	return "%s has landed %d companies in %s, with %d frigates offshore." % [country.name, companies, province.name, frigates if not home.is_empty() else 0]
+
+
 static func refit(state: GameState, country: Country) -> String:
 	var units := state.units_of(country.id)
 	for unit in units:
