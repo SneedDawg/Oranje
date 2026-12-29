@@ -417,8 +417,12 @@ static func _order_ships(state: GameState, country: Country, wars: Array[Diction
 
 static func _landing_water(state: GameState, country: Country, wars: Array[Dictionary]) -> String:
 	## The sea tile where its own army lands or gets its supplies, or else where an enemy army does. "" if there is none.
+	## An army that goes home needs the boats where it stands.
+	var leaves := PoliticsMechanic.months(state) < country.home_until
 	for unit in state.units_of(country.id):
-		if unit.coast != "" and not unit.at_sea:
+		if not unit.at_sea and unit.line < 1.0 and Seas.port(state, unit.province()) != "" and (leaves or unit.coast == ""):
+			return Seas.port(state, unit.province())
+		if not unit.at_sea and unit.coast != "":
 			return Seas.port(state, unit.coast)
 		if (unit.landing or unit.boarding > 0) and not unit.route.is_empty() and WarMechanic.holder(state.provinces[unit.route[0]]) != country.id:
 			return Seas.port(state, unit.route[0])
