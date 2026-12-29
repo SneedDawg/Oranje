@@ -5,19 +5,19 @@
   "ways_help": "classes: who lives by it. catches: how easily others take it up, next to the normal rate. coast_only: true if only people in a province on the sea can learn it and live by it. grounds: the same for the kinds of ground it needs, from provinces.json. work: job -> what they make in it next to others. farm_work: the same for every farmer's job. pools: they share what they earn each month. village_land: the village owns its land as one and sells none. highest_rank: the highest class rank they rise to, from classes.json. How keen they are to settle is under ways in settling.json, and what they think of laws is under views in laws.json. Every way does one or two things, and the description says which.",
   "ways": {
     "squatting": {
-      "name": "Squatting", "classes": ["farmers", "labourers"], "catches": 0.4,
+      "name": "Squatting", "classes": ["farmers", "tribesmen", "labourers"], "catches": 0.4,
       "description": "They like empty land best, even in good times, and settle it more often than anyone else.",
       "learned": "{people} in {province} have started to move out and squat on empty land.",
       "_help": "How keen they are is under ways in settling.json."
     },
     "common_purse": {
-      "name": "Common purse", "classes": ["farmers", "labourers", "artisans"], "catches": 0.2,
+      "name": "Common purse", "classes": ["farmers", "tribesmen", "labourers", "artisans"], "catches": 0.2,
       "description": "Their village pools what it earns, so nobody goes short and nobody grows rich. Households share good tools. The village owns its land in common, so none of it is sold. They will not carry weapons.",
       "learned": "{people} in {province} have adopted a common purse.",
       "farm_work": 1.1, "highest_rank": 1, "pools": true, "village_land": true
     },
     "ash_farming": {
-      "name": "Ash farming", "classes": ["farmers"], "catches": 0.6,
+      "name": "Ash farming", "classes": ["farmers", "tribesmen"], "catches": 0.6,
       "description": "They burn woods and sow the ashes. The first harvests are rich, then the soil wears out, and timber is lost for a generation.",
       "learned": "{people} in {province} have learned to burn woods and farm the ashes.",
       "_help": "Once a year a province with enough of them may burn one place. burns_in: the month. people_per_field: ash farmers for each fresh field. places: hundreds of farmers each fire makes room for. keeps_trees: they leave this share of a province under trees. fresh_yield and tired_yield: grain on that land next to normal soil. It is fresh for fresh_years and fully tired at tired_years, and the wood is back after regrows_years.",
@@ -25,49 +25,49 @@
       "fresh_yield": 1.6, "tired_yield": 0.5, "fresh_years": 3, "tired_years": 7, "regrows_years": 25
     },
     "shore_whaling": {
-      "name": "Shore whaling", "classes": ["farmers", "labourers"], "catches": 0.4, "coast_only": true,
+      "name": "Shore whaling", "classes": ["farmers", "tribesmen", "labourers"], "catches": 0.4, "coast_only": true,
       "description": "They row out to whales and boil the blubber into lamp oil. A coastal province needs them before a whaling station can be built.",
       "learned": "{people} in {province} have taken to the whaleboats.",
       "_help": "hands: people each of them can keep at work in the stations, counting themselves.",
       "hands": 2
     },
     "drained_fields": {
-      "name": "Drained fields", "classes": ["farmers"], "catches": 0.4,
+      "name": "Drained fields", "classes": ["farmers", "tribesmen"], "catches": 0.4,
       "description": "They bank, ditch and drain low ground until it can be sown. Farmers harvest 10% more grain, except on hills, mountains, pine country, desert and ice.",
       "learned": "{people} in {province} have learned to ditch and drain their fields.",
       "grounds": ["marsh", "grassland", "forest", "jungle", "steppe"], "work": {"grain_farm": 1.1}
     },
     "terrace_farming": {
-      "name": "Terrace farming", "classes": ["farmers"], "catches": 0.4,
+      "name": "Terrace farming", "classes": ["farmers", "tribesmen"], "catches": 0.4,
       "description": "They cut the slopes into steps and plant each one for its own cold. In hills and mountains farmers harvest 15% more grain.",
       "learned": "{people} in {province} have started to cut terraces into the slopes.",
       "grounds": ["hills", "mountains"], "work": {"grain_farm": 1.15}
     },
     "forest_gardens": {
-      "name": "Forest gardens", "classes": ["farmers"], "catches": 0.4,
+      "name": "Forest gardens", "classes": ["farmers", "tribesmen"], "catches": 0.4,
       "description": "They farm under the trees and feed the soil with ash, bone and leaves. In forest and jungle farmers harvest 10% more grain.",
       "learned": "{people} in {province} have learned to plant gardens under the trees.",
       "grounds": ["forest", "jungle"], "work": {"grain_farm": 1.1}
     },
     "lent_land": {
-      "name": "Lent land", "classes": ["farmers"], "catches": 0.3,
+      "name": "Lent land", "classes": ["farmers", "tribesmen"], "catches": 0.3,
       "description": "Land belongs to the village, which lends it to whoever farms it. Their farmland is never sold.",
       "learned": "{people} in {province} now hold their land as a village.",
       "village_land": true
     },
     "following_rain": {
-      "name": "Following the rain", "classes": ["farmers", "labourers"], "catches": 0.3,
+      "name": "Following the rain", "classes": ["farmers", "tribesmen", "labourers"], "catches": 0.3,
       "description": "They own little and leave when the sky does. They move to new land twice as often as others.",
       "learned": "{people} in {province} have learned to pack up and follow the rain."
     },
     "horse_herds": {
-      "name": "Horse herds", "classes": ["farmers"], "catches": 0.4,
+      "name": "Horse herds", "classes": ["farmers", "tribesmen"], "catches": 0.4,
       "description": "Children ride before they walk, and wealth is counted in animals. Farmers breed 15% more horses and shear 10% more wool.",
       "learned": "{people} in {province} have taken up the herding life.",
       "work": {"horse_breeder": 1.15, "pasture": 1.1}
     },
     "upland_grazing": {
-      "name": "Upland grazing", "classes": ["farmers"], "catches": 0.4,
+      "name": "Upland grazing", "classes": ["farmers", "tribesmen"], "catches": 0.4,
       "description": "They drive their animals to high pasture in spring and home in autumn. Farmers shear 10% more wool, and leave for new land 30% more often than others.",
       "learned": "{people} in {province} have started to drive their animals to summer pasture.",
       "work": {"pasture": 1.1}
@@ -79,7 +79,7 @@
       "work": {"coal_mine": 1.1, "iron_mine": 1.1, "copper_mine": 1.1, "minor_mine": 1.1, "silver_mine": 1.1, "gold_mine": 1.1}
     },
     "fish_weirs": {
-      "name": "Weirs and nets", "classes": ["farmers", "labourers"], "catches": 0.5,
+      "name": "Weirs and nets", "classes": ["farmers", "tribesmen", "labourers"], "catches": 0.5,
       "description": "They read the tides and build traps that fish for them. On the coast they catch 10% more fish.",
       "learned": "{people} in {province} have learned to build fish weirs.",
       "coast_only": true, "work": {"shore_fishing": 1.1, "fishery": 1.1, "smoked_fishery": 1.1, "salted_fishery": 1.1, "salted_smoked_fishery": 1.1, "canned_fishery": 1.1}
@@ -91,7 +91,7 @@
       "coast_only": true, "work": {"salt_pan": 1.1}
     },
     "ship_shares": {
-      "name": "Ship's shares", "classes": ["farmers", "labourers"], "catches": 0.2,
+      "name": "Ship's shares", "classes": ["farmers", "tribesmen", "labourers"], "catches": 0.2,
       "description": "A town on the coast is run like a ship, and everyone gets a share of the month's takings. Nobody goes short and nobody grows rich.",
       "learned": "{people} in {province} now divide their earnings into ship's shares.",
       "coast_only": true, "pools": true
@@ -109,7 +109,7 @@
       "work": {"fine_tailor": 1.1, "silversmith": 1.1, "goldsmith": 1.1, "silver_jeweller": 1.1}
     },
     "vine_keeping": {
-      "name": "Vine keeping", "classes": ["farmers"], "catches": 0.3,
+      "name": "Vine keeping", "classes": ["farmers", "tribesmen"], "catches": 0.3,
       "description": "They prune, graft and wait. Vineyards give 10% more wine.",
       "learned": "{people} in {province} have learned to keep vines.",
       "work": {"vineyard": 1.1}
@@ -132,13 +132,13 @@
       "work": {"forest": 1.1, "cabinetmaker": 1.1}
     },
     "shared_hall": {
-      "name": "Shared hall", "classes": ["farmers", "labourers"], "catches": 0.2,
+      "name": "Shared hall", "classes": ["farmers", "tribesmen", "labourers"], "catches": 0.2,
       "description": "A village spends the winter under one roof, by one fire, and eats from one store. They share what they earn, and their farmland is never sold.",
       "learned": "{people} in {province} have moved into a shared winter hall.",
       "pools": true, "village_land": true
     },
     "gift_feasts": {
-      "name": "Gift feasts", "classes": ["farmers", "labourers", "artisans"], "catches": 0.2,
+      "name": "Gift feasts", "classes": ["farmers", "tribesmen", "labourers", "artisans"], "catches": 0.2,
       "description": "Whoever has plenty gives a feast until it is gone. They share what they earn, and nobody rises above artisan.",
       "learned": "{people} in {province} have started to give away what they earn at feasts.",
       "pools": true, "highest_rank": 1

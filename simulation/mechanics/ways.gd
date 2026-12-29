@@ -117,13 +117,13 @@ static func pool_purses(state: GameState) -> void:
 			var people := {}
 			var money := {}
 			for pop in province.pops:
-				if entry_of(state, pop).get("pools", false):
+				if pop.pop_class != TribeMechanic.CLASS and entry_of(state, pop).get("pools", false):
 					people[pop.way] = people.get(pop.way, 0.0) + pop.size
 					money[pop.way] = money.get(pop.way, 0.0) + pop.income * pop.size
 			if people.is_empty():
 				continue
 			for pop in province.pops:
-				if people.get(pop.way, 0.0) > 0.0 and lives_by_it(state, pop):
+				if people.get(pop.way, 0.0) > 0.0 and pop.pop_class != TribeMechanic.CLASS and lives_by_it(state, pop):
 					pop.income = money[pop.way] / people[pop.way]
 
 

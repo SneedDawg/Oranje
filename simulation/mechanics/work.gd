@@ -46,6 +46,7 @@ static func pay_country(state: GameState, id: String) -> void:
 	EstateBuildingMechanic.collect_tolls(state, country)
 	ClerisyMechanic.pay(state, country)
 	PaidWorkMechanic.pay(state, country)
+	TribeMechanic.sell(state, country)
 	_add_odd_jobs(state, country)
 
 
@@ -752,11 +753,11 @@ static func _add_odd_jobs(state: GameState, country: Country) -> void:
 	for province in state.provinces_of(country.id):
 		var needed := 0.0   ## People who live on odd jobs, counting those who only top up their pay in part.
 		for pop in province.pops:
-			if pop.income < best and not SlaveryMechanic.is_owned(state, pop):
+			if pop.income < best and pop.pop_class != TribeMechanic.CLASS and not SlaveryMechanic.is_owned(state, pop):
 				needed += pop.size * (1.0 - pop.income / best)
 		var room := casual_work(state, province)
 		province.odd_jobs_share = needed / maxf(province.population(), 1.0)
 		province.odd_jobs_pay = best * pow(minf(1.0, room / maxf(needed, 1.0)), state.rules.work.odd_jobs_crowding)
 		for pop in province.pops:
-			if pop.income < best and not SlaveryMechanic.is_owned(state, pop):
+			if pop.income < best and pop.pop_class != TribeMechanic.CLASS and not SlaveryMechanic.is_owned(state, pop):
 				pop.income += (1.0 - pop.income / best) * province.odd_jobs_pay

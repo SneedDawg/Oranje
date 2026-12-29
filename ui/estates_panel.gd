@@ -1,6 +1,6 @@
 class_name EstatesPanel
 extends VBoxContainer
-## The six estates of the player's country on one page: a table of all, and below it everything about the chosen one.
+## The estates of the player's country on one page: a table of all, and below it everything about the chosen one.
 
 signal order(action: Callable)
 

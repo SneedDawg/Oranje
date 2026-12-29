@@ -2560,6 +2560,95 @@
 			"takes_gentry_below": "number"
 		}
 	},
+	"tribes.json": {
+		"peoples": "list",
+		"ground": {
+			"feeds": "number",
+			"spoils": "number",
+			"used_to_years": "number"
+		},
+		"start": {
+			"share": "number"
+		},
+		"living": {
+			"base": "number",
+			"plenty": "number",
+			"plenty_most": "number",
+			"trade": "number",
+			"trade_most": "number"
+		},
+		"trade": {
+			"pine_forest": {
+				"furs": "number"
+			},
+			"tundra": {
+				"furs": "number"
+			},
+			"forest": {
+				"furs": "number"
+			},
+			"marsh": {
+				"furs": "number"
+			},
+			"jungle": {
+				"dyes": "number"
+			},
+			"mountains": {
+				"wool": "number",
+				"silver": "number"
+			},
+			"hills": {
+				"wool": "number"
+			},
+			"grassland": {
+				"horses": "number"
+			},
+			"steppe": {
+				"horses": "number"
+			},
+			"desert": {
+				"salt": "number"
+			},
+			"ice": {
+				"furs": "number"
+			}
+		},
+		"moves": {
+			"crowded": "number",
+			"full": "number",
+			"farming_yearly": "number",
+			"better_by": "number",
+			"mission": "number",
+			"taught": "number",
+			"tribal": "number",
+			"back_monthly": "number"
+		},
+		"anger": {
+			"lost": "number",
+			"most": "number",
+			"kept": "number",
+			"tribute": "number"
+		},
+		"card": {
+			"people": "number",
+			"lost": "number",
+			"again_years": "number",
+			"coins": "number",
+			"taught_years": "number"
+		},
+		"war": {
+			"serves_below": "number",
+			"warriors": "any_text"
+		},
+		"clans": {
+			"likes": {
+				"hills": "number",
+				"mountains": "number",
+				"grassland": "number"
+			},
+			"names": "list"
+		}
+	},
 	"ways.json": {
 		"learning": {
 			"learn_yearly": "number",

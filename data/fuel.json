@@ -3,7 +3,7 @@
 	"homes_help": "What one person burns at home in a month, averaged over the year: always, and each_degree for every degree north of warm_until. top_latitude and degrees_each_unit: how far north each place on the map lies. ground: degrees that count as further north, for high ground. winter: how much more than average is burned in January and how much less in July, where at least full_winter_above is burned for warmth.",
 	"homes": {"always": 0.03, "each_degree": 0.009, "warm_until": 15, "top_latitude": 78.4, "degrees_each_unit": 0.0416, "ground": {"mountains": 10, "hills": 4}, "winter": 0.8, "full_winter_above": 0.15},
 	"gather_help": "classes: who gathers their own fuel while the woods last. Everyone else buys it. from_timber: fuel in one unit of timber.",
-	"gather": {"classes": ["farmers", "enslaved"], "from_timber": 2.5},
+	"gather": {"classes": ["farmers", "enslaved", "tribesmen"], "from_timber": 2.5},
 	"woods_help": "grows_monthly: timber that grows back each month in a typical province full of trees. stands: timber standing there. What is cut or gathered beyond the growth thins the woods. peat: fuel in a typical province that is all marsh. Cutting it drains the marsh. peat_ends_below: places in the bogs shrink once less of the province than this is marsh.",
 	"woods": {"grows_monthly": 2500, "stands": 300000, "peat": 2000000, "peat_ends_below": 0.1},
 	"cold_help": "deaths_yearly: added for people with no fuel at all, in a month in which usual_need is burned. It grows with the need, up to worst_need times. outbreaks_yearly: added to the chance of disease in a province where everyone is that cold.",

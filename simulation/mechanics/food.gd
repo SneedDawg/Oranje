@@ -11,8 +11,8 @@ extends RefCounted
 # --- What there is ---
 
 static func eats(state: GameState, province: Province) -> float:
-	## Grain its people need in a month, after the fish they eat.
-	return province.population() * (1.0 - province.fish_eaten)
+	## Grain its people need in a month, after the fish they eat and what Tribesmen hunt.
+	return maxf(0.0, province.population() - province.wild_fed) * (1.0 - province.fish_eaten)
 
 
 static func months_stored(state: GameState, province: Province) -> float:

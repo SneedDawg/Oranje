@@ -270,6 +270,34 @@
         }
       }
     },
+    "hunting_ground": {
+      "title": "Hunting ground in {place}",
+      "about": {"people": true, "them": "{who}"},
+      "when": {},
+      "urgent": true,
+      "otherwise": "leave",
+      "text": "Fields and towns in {place} are spoiling the hunting ground of the {who} Tribesmen. It fed {before} of them and now feeds {after}. Their speakers ask {country} to act.",
+      "answers": {
+        "reserve": {
+          "label": "Set the wild land aside",
+          "suits": [0.65, 1.0],
+          "done": "{country} has set the wild land of {place} aside for its Tribesmen.",
+          "effects": [{"type": "hunting", "answer": "reserve"}, {"type": "militancy", "whose": "neighbours", "points": 0.7, "years": 5, "why": "Land kept for hunting"}]
+        },
+        "teach": {
+          "label": "Pay for tools and teachers",
+          "suits": [0.35, 0.65],
+          "done": "{country} is sending ploughs and teachers to the Tribesmen of {place}.",
+          "effects": [{"type": "hunting", "answer": "teach"}, {"type": "estates", "estates": ["tribesmen"], "points": -8, "why": "Teachers sent to make them farm"}]
+        },
+        "leave": {
+          "label": "Leave the land to the settlers",
+          "suits": [0.0, 0.35],
+          "done": "{country} has left the wild land of {place} to the settlers.",
+          "effects": [{"type": "militancy", "whose": "them", "points": 1.5, "years": 5, "why": "Hunting ground left to settlers"}]
+        }
+      }
+    },
     "river_low": {
       "title": "The {river} River runs low",
       "about": {"people": true, "them": "farmers"},

@@ -760,6 +760,22 @@ The Water page of the Province tab plans them, and the Water map mode shows them
 - `python3 tools/map/rivers.py . WORK` makes `rivers.json` again after the map's rivers change.
 - **Small rivers and lakes** are part of the map picture and have no water for projects yet. `tools/map/waters.py` makes them, along with `data/lakes.json`. A name in `lakes.json` can be changed by hand, but running the script writes the file again.
 
+### Tribesmen
+
+Tribesmen are a class of their own. They live from wild land as hunters, herders and gatherers. The numbers are in `data/tribes.json` and the rules in `simulation/mechanics/tribes.gd`.
+
+- They live on land without a state and in the six tribal nations. At the start they are at most 80% of what the wild land feeds. The rest of their people are Farmers.
+- 1,000 km² of wild land with normal soil feeds 20 of them. Each 1% of a province under fields or towns takes 2% of the hunting ground.
+- They find their own food and buy only what is missing. They sell furs, dyes, wool, horses or salt, depending on the ground, and pay tax on that.
+- Where there are too many for the land, 8% of the surplus leaves each month: to wild land next door, or else into the fields, or else to work for wages.
+- They take up farming slowly where farmers live better and fields are free, twice as fast with a mission or school in the area. Farmers of a tribal people who have no fields go back to the wild land where it has room.
+- Lost hunting ground gives up to 3 militancy, a cause for land revolts. A people minds only the fields of others. Rebel Tribesmen fight like Warriors in forest, jungle and marsh.
+- Once 15% of a hunting ground is gone and it feeds too few, its nation gets a card, at most one in ten years: set the wild land aside, pay for tools and teachers, or leave it to the settlers.
+- A treaty keeps half of the wild land of a claimed province closed to new fields as long as Tribesmen live there.
+- Any nation can raise Warriors from Tribesmen with a militancy below 4.
+- They form the seventh estate, the tribes. In a tribal society they share the weight of the common land with the farmers.
+- Brannoch clans of 200 come by ship to Merrow, Concord and Carrowmoy, about one in ten years for each wave in `arrivals.json`. A clan settles where the wild land has most room, and waits in the Old World while no nation has any.
+
 ### Land and owners
 
 The Land page of the Province tab shows both. The numbers are in `data/land.json`, and the rules in `simulation/mechanics/land.gd` and `owners.gd`.

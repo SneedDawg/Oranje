@@ -23,7 +23,7 @@ static func backs(state: GameState, context: Dictionary, revolt: Revolt, pop: Po
 		"religious":
 			return pop.faith == revolt.faith
 		"land":
-			if not pop.pop_class in ["farmers", "labourers"]:
+			if not pop.pop_class in ["farmers", "labourers", "tribesmen"]:
 				return false
 	var parts := UnrestMechanic.by_kind(state, context, UnrestMechanic.causes(state, context, pop))
 	return parts.get(revolt.kind, 0.0) >= state.revolt_rules.sympathy.grievance

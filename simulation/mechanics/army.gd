@@ -34,9 +34,9 @@ static func foot_of(state: GameState, country: String) -> String:
 
 
 static func can_have(state: GameState, country: String, type: String) -> bool:
-	## Whether a nation of its kind raises such units, one at a time.
+	## Whether a nation of its kind raises such units, one at a time. Any nation finds Warriors among its Tribesmen.
 	var entry: Dictionary = state.unit_types[type]
-	return type != "rebels" and not entry.get("stays", false) and (entry.get("society", "") == "" or entry.society == state.countries[country].society) \
+	return type != "rebels" and not entry.get("stays", false) and (entry.get("society", "") == "" or entry.society == state.countries[country].society or state.countries[country].estates.has(TribeMechanic.CLASS)) \
 		and (type != "company" or foot_of(state, country) == "company")
 
 
@@ -177,7 +177,8 @@ static func break_up(state: GameState, unit: ArmyUnit) -> void:
 	var served: bool = not kind(state, unit).get("stays", false)   ## The militia only leaves its fields for a while.
 	unit.pop.veteran = unit.pop.veteran or served
 	if place.owner == "":
-		unit.pop.pop_class = "farmers"
+		if unit.pop.pop_class != TribeMechanic.CLASS:
+			unit.pop.pop_class = "farmers"
 	else:
 		for good: String in unit.stores:
 			state.market_at(place).stock[good] += unit.stores[good]

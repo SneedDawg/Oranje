@@ -275,12 +275,15 @@ func refresh() -> void:
 	if province.population() <= 0.0 and province.owner == "":
 		_summary.text += ".\nNobody lives here. The land could feed about %s people." % Style.number(SubsistenceMechanic.feeds(state, province))
 	elif province.owner == "":
-		_summary.text += ".\nNo state rules here. Its %s people live off the land, which could feed about %s." % [
+		_summary.text += ".\nNo state rules here. Its %s people live off the land. Its fields could feed about %s." % [
 			Style.number(province.population()), Style.number(SubsistenceMechanic.feeds(state, province))]
 		_summary.text += _settlers_text(province)
 	else:
 		_summary.text += ".\nPart of %s. %s people. Last harvest: %s." % [state.countries[province.owner].name,
 			Style.number(province.population()), province.last_harvest]
+	var hunting := TribeMechanic.text(state, province)
+	if hunting != "":
+		_summary.text += "\n" + hunting
 	if province.owner != "":
 		_summary.text += "\n" + FoodMechanic.text(state, province)
 		_summary.text += "\n" + HeatingMechanic.text(state, province)
