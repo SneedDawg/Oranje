@@ -183,6 +183,30 @@ static func set_anger(province: Province, value: float) -> String:
 	return "Everyone in %s now has a militancy of %d." % [province.name, roundi(value)]
 
 
+static func make_tribesmen(state: GameState, province: Province) -> String:
+	for pop in province.pops:
+		if pop.pop_class == "farmers" and pop.owner == 0 and pop.revolt == 0 and not pop.governs:
+			TribeMechanic._change(state, pop, TribeMechanic.CLASS)
+	return "%s now has %d Tribesmen. Its wild land feeds %d." % [province.name, roundi(TribeMechanic.people(province)), roundi(TribeMechanic.feeds(state, province))]
+
+
+static func land_clan(state: GameState, province: Province) -> String:
+	## Wherever the owner of the province has room for it.
+	if province.owner == "":
+		return "%s has no state to land in." % province.name
+	var home := TribeMechanic.land_clan(state, state.countries[province.owner], "brannoch", 200.0)
+	return "No province of %s has wild land for 200 more Tribesmen." % state.countries[province.owner].name if home == null else "The clan has settled in %s." % home.name
+
+
+static func spoil_hunting_ground(state: GameState, province: Province) -> String:
+	## Fields spread over the wild land, and its owner is asked what to do.
+	if province.owner == "" or TribeMechanic.people(province) <= 0.0:
+		return "%s has no Tribesmen under a state." % province.name
+	LandMechanic.break_ground(state, province, LandMechanic.per_share(state, province) * 0.15)
+	TribeMechanic.ask(state, province)
+	return "Fields have spread in %s. %s" % [province.name, TribeMechanic.text(state, province)]
+
+
 static func finish_here(state: GameState, province: Province) -> String:
 	return "Building projects finished in %s: %d." % [province.name, _finish_in(state, province)]
 

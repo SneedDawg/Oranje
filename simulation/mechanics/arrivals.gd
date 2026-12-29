@@ -23,9 +23,24 @@ static func run(state: GameState) -> void:
 		else:
 			keen *= DocksMechanic.growth(state)
 		state.waiting_to_sail[i] = state.waiting_to_sail.get(i, 0.0) + wave.yearly / 12.0 * keen
-		if state.waiting_to_sail[i] >= state.rules.pops.normal_size:
+		if wave.has("clan"):
+			_land_clan(state, i, wave, hosts)
+		elif state.waiting_to_sail[i] >= state.rules.pops.normal_size:
 			state.waiting_to_sail[i] -= state.rules.pops.normal_size
 			_land(state, wave, _pick_host(state, hosts))
+
+
+static func _land_clan(state: GameState, i: int, wave: Dictionary, hosts: Array[Country]) -> void:
+	## A clan sails together, and only to a nation with enough wild land for all of it.
+	var clan := float(wave.clan)
+	if state.waiting_to_sail[i] < clan:
+		return
+	state.waiting_to_sail[i] = clan
+	var open := hosts.filter(func(host: Country) -> bool: return TribeMechanic.home_for_clan(state, host, clan) != null)
+	if open.is_empty():
+		return
+	TribeMechanic.land_clan(state, _pick_host(state, open), wave.culture, clan)
+	state.waiting_to_sail[i] = 0.0
 
 
 static func _hosts(state: GameState, wave: Dictionary) -> Array[Country]:

@@ -67,6 +67,8 @@ static func known(state: GameState, country: String, effect: String) -> float:
 static func man_strength(state: GameState, unit: ArmyUnit, province: Province) -> float:
 	## How much one of its men counts here, with what they carry, before supplies, morale and the ground a defender holds.
 	var kind := ArmyMechanic.kind(state, unit)
+	if unit.type == "rebels" and unit.pop.pop_class == TribeMechanic.CLASS:   ## Rebels who know rough ground fight there like Warriors.
+		return maxf(kind.fights, state.unit_types[state.tribe_rules.war.warriors].fights_on.get(province.ground, 0.0)) * EquipmentMechanic.blend(state, unit, "strength")
 	var value: float = kind.get("fights", state.war_rules.land.fights[kind.category])
 	value = kind.get("fights_on", {}).get(province.ground, value)
 	if kind.has("fights_at_home") and unit.raised_in == province.id:

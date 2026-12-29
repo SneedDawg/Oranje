@@ -1,8 +1,9 @@
 {
-  "_help": "Who comes by ship from the Old World. yearly: people in a year when living standards are normal. to: countries they go to. Leave it out for any country that lets them in. never: countries they avoid. from and until: years. sponsored: a homeland sends them, so they come unless the country is closed. vowed: recruits for the hospital, fewer when it breaks its vows (hospital.json). open_countries_only: they go only where the immigration law is Open. classes: how common each class is among them.",
+  "_help": "Who comes by ship from the Old World. yearly: people in a year when living standards are normal. to: countries they go to. Leave it out for any country that lets them in. never: countries they avoid. from and until: years. sponsored: a homeland sends them, so they come unless the country is closed. vowed: recruits for the hospital, fewer when it breaks its vows (hospital.json). open_countries_only: they go only where the immigration law is Open. classes: how common each class is among them. clan: this many come together as Tribesmen, and wait until a nation has wild land for all of them.",
   "waves": [
     {"culture": "tamrin", "to": ["merrow"], "from": 1650, "yearly": 200, "sponsored": true, "classes": {"farmers": 5, "labourers": 3, "artisans": 1.5, "merchants": 0.3, "gentry": 0.2}},
     {"culture": "brannoch", "to": ["merrow", "concord"], "from": 1650, "yearly": 27, "sponsored": true, "classes": {"farmers": 4, "labourers": 6}},
+    {"culture": "brannoch", "to": ["merrow", "concord"], "from": 1650, "yearly": 20, "sponsored": true, "clan": 200, "classes": {"tribesmen": 1}},
     {"culture": "dunmar", "to": ["merrow", "concord"], "from": 1650, "yearly": 24, "sponsored": true, "classes": {"farmers": 5, "labourers": 3, "artisans": 1, "merchants": 0.5}},
     {"culture": "cawryn", "to": ["merrow", "concord"], "from": 1650, "yearly": 16, "sponsored": true, "classes": {"farmers": 5, "labourers": 4, "artisans": 1}},
     {"culture": "ostren", "to": ["karsholm"], "from": 1650, "yearly": 85, "sponsored": true, "classes": {"farmers": 5, "labourers": 3, "artisans": 1.5, "merchants": 0.3, "gentry": 0.2}},
@@ -24,6 +25,7 @@
     {"culture": "arrazti", "to": ["arrazkoa"], "from": 1650, "yearly": 15, "sponsored": true, "classes": {"labourers": 5, "farmers": 3, "artisans": 1, "merchants": 0.5}},
     {"culture": "armancel", "to": ["haute_armance"], "from": 1650, "yearly": 20, "sponsored": true, "classes": {"farmers": 5, "labourers": 3, "artisans": 1, "merchants": 0.5, "gentry": 0.2}},
     {"culture": "brannoch", "to": ["carrowmoy"], "from": 1650, "yearly": 30, "sponsored": true, "classes": {"farmers": 6, "labourers": 4, "artisans": 0.5}},
+    {"culture": "brannoch", "to": ["carrowmoy"], "from": 1650, "yearly": 20, "sponsored": true, "clan": 200, "classes": {"tribesmen": 1}},
     {"culture": "tamrin", "to": ["kingsholt"], "from": 1650, "yearly": 30, "sponsored": true, "classes": {"farmers": 4, "labourers": 4, "artisans": 1, "merchants": 0.3, "gentry": 0.3}}
   ]
 }

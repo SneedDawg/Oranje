@@ -130,7 +130,7 @@ static func _send_soldiers(state: GameState, country: Country, claim: Dictionary
 	places.sort_custom(func(a: Province, b: Province) -> bool: return ways[a.id].days < ways[b.id].days)
 	for place: Province in places:
 		for pop in place.pops:
-			if pop.pop_class in ["farmers", "labourers"] and not SlaveryMechanic.is_owned(state, pop) \
+			if pop.pop_class in ["farmers", "labourers", "tribesmen"] and not SlaveryMechanic.is_owned(state, pop) \
 					and Commands.raise_unit(state, country.id, pop.id) == "":
 				return
 

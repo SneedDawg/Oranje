@@ -68,6 +68,8 @@ static func apply(state: GameState, country: Country, scope: Dictionary, effects
 					HealthMechanic.close(state.provinces[scope.province])
 			"water":
 				WaterMechanic.choose(state, country, scope.river, effect.first)
+			"hunting":
+				TribeMechanic.answer(state, country, state.provinces[scope.province], effect.answer)
 			"quarrel":
 				var outside: Province = state.provinces[scope.province]
 				if SettlingMechanic.settlers_from(outside, country.id) > 0.0:   ## They may have left while the choice waited.
@@ -85,6 +87,8 @@ static func problem_with(state: GameState, country: Country, scope: Dictionary, 
 			"standing":
 				if next_standing(state, country, scope.who.culture, int(effect.steps)) == StandingMechanic.of(state, country.id, scope.who.culture):
 					return "Their standing can rise no further."
+			"hunting":
+				return TribeMechanic.problem_with(state, country, state.provinces[scope.province], effect.answer)
 			"unite":
 				if effect.answer == "yes":
 					return NationMechanic.union_problem(state, country.id, scope.nation)
@@ -406,6 +410,8 @@ static func lines(state: GameState, country: Country, scope: Dictionary, effects
 				result.append_array(HealthMechanic.answer_lines(state, state.provinces[scope.province], effect.close))
 			"water":
 				result.append_array(WaterMechanic.choice_lines(state, country, scope.river, effect.first))
+			"hunting":
+				result.append_array(TribeMechanic.answer_lines(state, country, state.provinces[scope.province], effect.answer))
 			"quarrel":
 				result.append_array(SettlingMechanic.answer_lines(state, country, state.provinces[scope.province], effect.answer))
 	return result

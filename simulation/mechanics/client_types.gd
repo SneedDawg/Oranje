@@ -262,7 +262,8 @@ static func _bring_settlers(state: GameState, pact: Dictionary, settlers: Dictio
 		MigrationMechanic.note_movement(state, overlord.id, "left", pop.culture, people)
 		MigrationMechanic.note_movement(state, client.id, "came", pop.culture, people)
 		MigrationMechanic.move(state, pop, from, to)
-		pop.pop_class = "farmers"
+		if pop.pop_class != TribeMechanic.CLASS:
+			pop.pop_class = "farmers"
 		came += people
 		left -= people
 	if came > 0.0:

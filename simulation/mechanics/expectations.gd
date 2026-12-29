@@ -32,7 +32,7 @@ static func from_living(state: GameState, living: float) -> float:
 
 static func least(state: GameState, pop_class: String) -> float:
 	## Nobody gets used to less than a plain farmer's life.
-	return state.rules.expectations.plain_life * minf(1.0, list_cost(state, "farmers") / list_cost(state, pop_class))
+	return state.classes[pop_class].get("plain_life", state.rules.expectations.plain_life) * minf(1.0, list_cost(state, "farmers") / list_cost(state, pop_class))
 
 
 static func list_cost(state: GameState, pop_class: String) -> float:

@@ -195,6 +195,7 @@
     },
     "border": {
       "farmers": {"protected": 0.2, "forbidden": -0.3},
+      "tribesmen": {"protected": -0.4, "forbidden": 0.5},
       "labourers": {"protected": 0.2, "forbidden": -0.3},
       "merchants": {"protected": 0.2, "forbidden": -0.2},
       "gentry": {"protected": -0.1, "forbidden": 0.2},
@@ -271,6 +272,7 @@
       "owners": {"grants": 0.7, "sale": 0.1, "towns": -0.4, "clears": -0.5},
       "merchants": {"sale": 0.6, "grants": -0.1, "towns": -0.2},
       "farmers": {"clears": 0.5, "towns": 0.5, "sale": -0.3, "grants": -0.5},
+      "tribesmen": {"traditional": 0.6, "clears": -0.4, "sale": -0.5, "grants": -0.5, "towns": -0.2},
       "labourers": {"clears": 0.3, "towns": 0.2, "grants": -0.2},
       "enslaved": {}
     },

@@ -30,7 +30,7 @@ const ENTRIES := {
 		"jobs": {"usual": "text", "provinces": "object", "waits_for_pump?": "yes_no", "no_royalty?": "yes_no", "names?": "object"}},
 	"methods.json": {"trades": {"machines?": "text", "output?": "amounts", "starts?": "text", "names?": "object", "power?": "one_of fuel"}},
 	"classes.json": {"classes": {"name": "text", "color": "color", "awareness": "number 0", "rank": "whole -1", "can_serve": "yes_no", "can_become": "texts",
-		"needs": "object", "comforts?": "amounts", "home_goods?": "amounts", "owned?": "yes_no", "births?": "number 0", "measured_by?": "text"}},
+		"needs": "object", "comforts?": "amounts", "home_goods?": "amounts", "owned?": "yes_no", "births?": "number 0", "measured_by?": "text", "plain_life?": "number 0"}},
 	"cultures.json": {
 		"families": {"name": "text", "distance": "number 0 1", "about": "text", "within?": "text"},
 		"cultures": {"name": "text", "name_start": "text", "name_end": "text", "family?": "text", "parents?": "texts", "color": "color", "genes": "text", "varies": "object",
@@ -123,6 +123,7 @@ const EFFECTS := {
 	"end_charter": {},
 	"faith": {},
 	"quarrel": {"answer": "text"},
+	"hunting": {"answer": "one_of reserve|teach"},
 	"debt": {"answer": "one_of terms|pledge|refuse"},
 	"town": {"close": "yes_no"},
 	"water": {"first": "one_of fields|boats|mills"},
@@ -140,7 +141,7 @@ const TIMELINE := {"year": "whole", "text": "text"}
 ## Entries that stand in a list and have no id.
 const LISTS := {
 	"arrivals.json": {"waves": {"culture": "text", "from": "whole", "yearly": "number 0", "classes": "amounts", "to?": "texts", "never?": "texts", "sponsored?": "yes_no",
-		"vowed?": "yes_no", "open_countries_only?": "yes_no", "until?": "whole"}},
+		"vowed?": "yes_no", "open_countries_only?": "yes_no", "until?": "whole", "clan?": "whole 1"}},
 	"roads.json": {"roads": {"from": "text", "to": "text", "level": "whole 1 5"}},
 }
 
@@ -154,7 +155,7 @@ const RULE_FILES := {
 	"estates.json": ["buildings/manor/names", "estates", "temperaments", "people"], "events.json": ["events"], "faiths.json": ["faiths", "followers", "states"], "homeland.json": ["buys", "sells"], "institutions.json": ["institutions", "places"],
 	"debt.json": ["banks/starts", "regular"], "mint.json": ["strikes/places"], "docks.json": ["companies", "years"],
 	"hospital.json": [], "spending.json": [], "intoxicants.json": ["peoples"], "households.json": ["reasons", "customs/by_people", "customs/by_faith", "customs/by_family", "anger"], "markets.json": [], "food.json": ["subsidies"], "fuel.json": ["homes/ground"], "fishing.json": [], "deposits.json": ["kinds", "jobs", "rules/cheaper"], "methods.json": ["trades", "owners/pays_for"], "land.json": ["starts", "provinces", "towns/spread"], "public_works.json": ["governor/goods"], "revolts.json": ["kinds"], "research.json": ["techs", "ages", "work", "literacy/faiths", "literacy/starts", "literacy/always"], "rules.json": ["tariffs", "living_scale/levels"],
-	"settling.json": ["kinds", "ways", "answers"], "slave_trade.json": ["peoples"], "standing.json": ["standings", "rights", "duties"], "nations.json": [], "patterns.json": ["patterns"], "war.json": [], "water.json": [], "ways.json": ["ways"],
+	"settling.json": ["kinds", "ways", "answers"], "slave_trade.json": ["peoples"], "standing.json": ["standings", "rights", "duties"], "nations.json": [], "patterns.json": ["patterns"], "war.json": [], "water.json": [], "tribes.json": [], "ways.json": ["ways"],
 }
 static var _rules := {}
 

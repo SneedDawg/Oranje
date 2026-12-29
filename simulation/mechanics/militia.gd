@@ -38,7 +38,7 @@ static func would_come(state: GameState, province: Province) -> Dictionary:
 
 
 static func _serves(state: GameState, pop: Pop) -> bool:
-	return pop.pop_class in ["farmers", "artisans"] and pop.owner == 0 and pop.revolt == 0 and pop.settles == "" \
+	return pop.pop_class in ["farmers", "artisans", "tribesmen"] and pop.owner == 0 and pop.revolt == 0 and pop.settles == "" \
 		and not CharterMechanic.refuses_service(state, pop) and not WaysMechanic.refuses_weapons(state, pop)
 
 
