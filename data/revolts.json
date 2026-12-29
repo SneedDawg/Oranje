@@ -6,7 +6,7 @@
 		"zealot": {"name": "Zealot revolt", "cause": "zeal", "who": "followers of the state's faith", "spark": "a change of the faith law"},
 		"national": {"name": "National revolt", "cause": "rule by strangers", "who": "people of one nation", "spark": "war with their own nation"},
 		"hunger": {"name": "Hunger and tax revolt", "cause": "hunger and taxes", "who": "the poor", "spark": "a failed harvest or a higher tax"},
-		"land": {"name": "Land revolt", "cause": "land", "who": "farmers and labourers", "spark": "mass lack of work"},
+		"land": {"name": "Land revolt", "cause": "land", "who": "farmers, labourers and tribesmen", "spark": "mass lack of work"},
 		"rights": {"name": "Revolt for rights", "cause": "rights", "who": "people without a vote", "spark": "a dissolved assembly, or a revolt for rights won next door"},
 		"estate": {"name": "Estate revolt", "cause": "lost standing", "who": "one estate", "spark": "a privilege taken away"},
 		"restoration": {"name": "Restoration", "cause": "the old order", "who": "those who lost by the last revolt", "spark": "a lost war"},

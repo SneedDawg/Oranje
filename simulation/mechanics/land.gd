@@ -7,7 +7,7 @@ extends RefCounted
 ## worked like gardens. built is land under towns. All numbers are in data/land.json.
 
 const COSTLY := ["drain", "terrace", "intensive"]   ## Works beyond clearing. See costly in land.json.
-const MADE_LATER := ["intensive", "drained", "terraced", "built", "held"]   ## Zero at the start, and in older saves.
+const MADE_LATER := ["intensive", "drained", "terraced", "built", "held", "hunting", "hunted", "taught"]   ## Zero at the start, and in older saves.
 
 
 static func begin(state: GameState, province: Province, measured: Dictionary) -> void:
@@ -23,6 +23,9 @@ static func begin(state: GameState, province: Province, measured: Dictionary) ->
 		"terraced": 0.0,   ## Slopes that can be ploughed since the state had them terraced.
 		"built": 0.0,      ## Under towns and what belongs to them.
 		"held": 0.0,       ## Wild land set aside for farms under way. See FarmMechanic.
+		"hunting": 0.0,    ## Wild land set aside for Tribesmen. Nobody may clear it.
+		"hunted": 0.0,     ## Share left wild that its Tribesmen are used to. See TribeMechanic.
+		"taught": 0.0,     ## Month in which they stop being taught to farm.
 		"planted": {},     ## Crop -> places on farms and plantations that somebody paid for.
 		"soil": 1.0,       ## Grain per field next to fresh soil.
 		"unpaid": 0.0,     ## Share of the upkeep that went unpaid last month.
@@ -90,13 +93,13 @@ static func townspeople(state: GameState, province: Province) -> float:
 	## Everyone who lives from something other than the land.
 	var total := 0.0
 	for pop in province.pops:
-		if pop.pop_class not in ["farmers", "enslaved"] if pop.job == "" else state.jobs[pop.job].building not in ["land", "mine", "shore", "state"]:
+		if pop.pop_class not in ["farmers", "tribesmen", "enslaved"] if pop.job == "" else state.jobs[pop.job].building not in ["land", "mine", "shore", "state"]:
 			total += pop.size
 	return total
 
 
 static func left_to_clear(state: GameState, province: Province) -> float:
-	return maxf(0.0, farmable(state, province) - province.land.fields - province.land.held)
+	return maxf(0.0, farmable(state, province) - province.land.fields - province.land.held - province.land.hunting)
 
 
 static func soil(province: Province) -> float:
@@ -519,5 +522,7 @@ static func join_nation(state: GameState, province: Province) -> void:
 	## Land without a state has no owners on paper. When a nation takes it in, its people get what a treaty keeps for
 	## them, or their fields go to whoever the land law favours. Runs after ClaimMechanic has settled the terms.
 	_fit(state, province, province.people_in("farmers"))
+	if not province.treaty.is_empty() and TribeMechanic.people(province) > 0.0:
+		province.land.hunting = left_to_clear(state, province) * state.claims_rules.treaty.land_kept
 	province.land.soil = _soil_goal(state, province)
 	province.land.worth = OwnersMechanic.guess_worth(state, province)

@@ -184,7 +184,7 @@ static func settle_beyond(pop: Pop, country: String) -> void:
 	## What becomes of people who arrive on land without a state. Traders keep their trade.
 	if country != "":
 		pop.came_from = country
-	if pop.pop_class != "merchants":
+	if pop.pop_class not in ["merchants", "tribesmen"]:
 		pop.pop_class = "farmers"
 
 

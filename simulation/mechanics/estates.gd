@@ -1,6 +1,6 @@
 class_name EstateMechanic
 extends RefCounted
-## The six estates: every free person in a country, sorted by class. This file keeps their power, their satisfaction
+## The seven estates: every free person in a country, sorted by class. This file keeps their power, their satisfaction
 ## and why, their leaders, their common purse and the money they spend in fights over laws.
 ## An estate is a plain Dictionary in Country.estates under its class, so that saves need nothing special. See new_estate().
 ## Tax rates are in Country.taxes. Every other number and all words are in data/estates.json.
@@ -175,8 +175,15 @@ static func _weigh(state: GameState, country: Country, voices: Dictionary) -> vo
 	# Land counts beside people and money, and privileges multiply both.
 	var land: float = all * state.land_rules.owners.power
 	all = 0.0
+	var common: float = country.land_shares.get("farmers", 0.0) + country.land_shares.get("kept", 0.0)
+	var hunters := 0.0   ## In a tribal society the land of the villages belongs to Farmers and Tribesmen alike.
+	if country.society == "tribal" and country.estates.has(TribeMechanic.CLASS):
+		var tribe: float = country.estates[TribeMechanic.CLASS].people
+		hunters = common * tribe / (tribe + (country.estates.farmers.people if country.estates.has("farmers") else 0.0))
 	for id: String in weights:
-		weights[id] += land * (country.land_shares.get(id, 0.0) + (country.land_shares.get("kept", 0.0) if id == "farmers" else 0.0))
+		weights[id] += land * (country.land_shares.get(id, 0.0) if id != "farmers" else common - hunters)
+		if id == TribeMechanic.CLASS:
+			weights[id] += land * hunters
 		weights[id] *= pow(rules.privilege_weight, country.estates[id].privileges.size())
 		all += weights[id]
 	var held := 0.0

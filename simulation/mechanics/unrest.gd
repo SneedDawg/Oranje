@@ -9,7 +9,7 @@ const MOST := 10.0
 ## place, such as everyday complaints, belongs to no part.
 const KINDS := {
 	"Life is worse than they expect": "hunger", "Hunger": "hunger", "Food subsidy was cut": "hunger", "Food subsidy is not paid": "hunger", "Taxes": "hunger", "War": "hunger", "An unjust war": "rights",
-	"Held as property": "slave", "Deadly work": "slave", "Lost land": "national", "Ranked lower by law": "national",
+	"Held as property": "slave", "Deadly work": "slave", "Lost land": "national", "Hunting ground lost": "land", "Ranked lower by law": "national",
 	"Faith law": "religious", "Other faiths have equal rights": "zealot", "No say in government": "rights",
 	"Learned, but without a post": "rights",
 }
@@ -99,7 +99,10 @@ static func causes(state: GameState, context: Dictionary, pop: Pop) -> Dictionar
 	var taxes: float = tax_points(state, country.tax_on(pop.pop_class))
 	if taxes > 0.0:
 		taxes *= state.provinces[pop.province].control   ## Where control is weak, less is collected.
+	if pop.pop_class == TribeMechanic.CLASS and taxes > 0.0:
+		taxes *= state.tribe_rules.anger.tribute
 	result["Taxes"] = taxes
+	result.merge(TribeMechanic.militancy(state, state.provinces[pop.province], pop))
 	if state.provinces[pop.province].manor > 0:
 		_sort(context, result, EstateBuildingMechanic.militancy(state, state.provinces[pop.province], pop), "land")
 	var lost := TreatyMechanic.grievance(state, state.provinces[pop.province], pop)

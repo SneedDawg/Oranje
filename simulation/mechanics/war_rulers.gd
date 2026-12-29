@@ -353,7 +353,7 @@ static func _raise_one(state: GameState, country: Country, places: Array, type: 
 					market.demand[good] += goods[good]
 			continue
 		for pop in place.pops:
-			if pop.pop_class in ["farmers", "labourers"] and not SlaveryMechanic.is_owned(state, pop) and Commands.raise_unit(state, country.id, pop.id, type) == "":
+			if pop.pop_class in ["farmers", "labourers", "tribesmen"] and not SlaveryMechanic.is_owned(state, pop) and Commands.raise_unit(state, country.id, pop.id, type) == "":
 				return true
 	return false
 

@@ -260,8 +260,9 @@ static func _shopping(state: GameState, market: Market) -> void:
 		if eater is ArmyUnit:
 			eater.pop.food *= got[eater]
 			continue
-		for pop: Pop in eater.pops:   ## Their fish they still have.
-			pop.food *= 1.0 - (1.0 - eater.fish_eaten) * (1.0 - got[eater])
+		for pop: Pop in eater.pops:   ## Their fish they still have, and their game.
+			var found := minf(pop.food, TribeMechanic.own_share(eater)) if pop.pop_class == TribeMechanic.CLASS else 0.0
+			pop.food = found + (pop.food - found) * (1.0 - (1.0 - eater.fish_eaten) * (1.0 - got[eater]))
 
 
 static func _serve_fish(state: GameState, market: Market) -> void:
@@ -320,6 +321,7 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 	if fish > 0.0:
 		fish_diff_cost = fish * (unit_cost_at(state, market, province, "fish") - unit_cost_at(state, market, province, "grain"))
 		fish_diff_worth = fish * (market.prices.fish - market.prices.grain)
+	var wild := TribeMechanic.own_share(province) if is_civilian and country != null else 0.0   ## Share of their food that Tribesmen find themselves.
 	var savings_months: float = state.rules.market.savings_months
 	var inv_mem: float = 1.0 / state.rules.market.income_memory_months
 	var classes_data := state.classes
@@ -377,8 +379,10 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 		var p_baskets: Array = baskets[pclass]
 		var psize := pop.size
 		var pop_reach: Variant = null if is_civilian else reach.get(pop)
+		var hunts := is_civilian and pclass == TribeMechanic.CLASS
+		var found := wild if hunts else 0.0
 		for i in 3:
-			var cost: float = p_costs[i] * (1.0 - helped if i == 0 else 1.0)
+			var cost: float = p_costs[i] * ((1.0 - helped) * (1.0 - found) if i == 0 else 1.0)
 			needed += cost
 			var share: float = 1.0 if cost <= 0.0 else clampf(money / cost, 0.0, 1.0)
 			if pop_reach != null:
@@ -389,7 +393,7 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 				if has_shopping:
 					shopping.duty += share * p_duty[i] * psize
 			else:
-				pop.food = share
+				pop.food = found + (1.0 - found) * share
 				if home != null:   ## Fires come right after food.
 					if not heat_bought.has(pclass):
 						heat_bought[pclass] = HeatingMechanic.bought(state, home, pclass)
@@ -407,10 +411,10 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 					market.hearths += usual_burned
 					market.hearths_swing += usual_burned * heat_swing
 				if helped > 0.0:
-					country.food_aid += share * p_costs[0] * helped * psize
-			worth_all += share * p_worth[i] * psize
+					country.food_aid += share * p_costs[0] * (1.0 - found) * helped * psize
+			worth_all += share * p_worth[i] * psize * (1.0 - found if i == 0 else 1.0)
 			var basket: Dictionary = p_baskets[i]
-			var scale := share * psize
+			var scale := share * psize * (1.0 - found if i == 0 else 1.0)
 			for good: String in basket:
 				wanted[good] = wanted.get(good, 0.0) + basket[good] * scale * (1.0 - fish if i == 0 and good == "grain" else 1.0)
 		var favourite := favourite_of(state, pop.culture)
@@ -434,6 +438,9 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 			shopping.paid += maxf(0.0, pop.income + pop.savings - money) * psize
 		pop.savings = min(money, needed * savings_months)
 		pop.usual_income = lerpf(pop.usual_income, pop.income, inv_mem)
+		if hunts:   ## Most of what they live on is never bought.
+			pop.living_standard = TribeMechanic.living(state, province, pop, needed + p_costs[0] * (1.0 - helped) * found)
+			continue
 		needed += held_back[pclass]   ## A life is measured by the whole list, however much of it people go without.
 		var measure: String = classes_data[pclass].get("measured_by", pclass)
 		if measure != pclass:   ## Compared at normal prices, or their life would seem to change whenever bread does.

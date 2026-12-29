@@ -62,6 +62,8 @@ static func set_out(state: GameState, plan: Dictionary, first := 0, last := 1 <<
 				continue   ## Enslaved people cannot choose to move. They go where their owner goes.
 			if ResettleMechanic.is_held(state, pop):
 				continue   ## The state sent them here.
+			if pop.pop_class == TribeMechanic.CLASS:
+				continue   ## They follow the game and not wages. See TribeMechanic.
 			if pop.governs:
 				continue   ## A governor stays at the seat.
 			var here: float = pop.living_standard + bonus - FaithMechanic.push(state, country, pop) - (1.0 - pop.food) * state.food_rules.growth.leave_when_hungry

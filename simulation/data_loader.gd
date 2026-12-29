@@ -67,6 +67,7 @@ func new_game() -> GameState:
 	state.spending_rules = _read("spending.json")
 	state.intoxicant_rules = _read("intoxicants.json")
 	state.household_rules = _read("households.json")
+	state.tribe_rules = _read("tribes.json")
 	state.revolt_rules = _read("revolts.json")
 	state.hospital_rules = _read("hospital.json")
 	state.pattern_rules = _read("patterns.json")
@@ -124,10 +125,12 @@ func new_game() -> GameState:
 	for road: Dictionary in roads:
 		if provinces.has(road.from) and provinces.has(road.to):
 			PublicWorksMechanic.set_road(state, road.from, road.to, int(road.level))
+	TribeMechanic.begin(state)
 	for id: String in state.provinces:
 		LandMechanic.begin(state, state.provinces[id], state.land_rules.provinces[id])
 		HeatingMechanic.measure(state, state.provinces[id])
 		HeatingMechanic.find_gathered(state, state.provinces[id])
+	TribeMechanic.feed(state)
 	WaterMechanic.begin(state)
 	DiplomacyMechanic.begin(state, countries_file.get("promises", []))
 	InstitutionMechanic.begin(state)
@@ -632,6 +635,11 @@ func _check_trade(state: GameState, countries: Dictionary, sea: Dictionary) -> v
 	for type: String in state.unit_types:
 		for good: String in state.unit_types[type].get("carries", {}):
 			_need(state.goods, good, "units.json", type)
+	for people: String in state.tribe_rules.get("peoples", []):
+		_need(state.cultures, people, "tribes.json", "peoples")
+	for ground: String in state.tribe_rules.get("trade", {}):
+		for good: String in state.tribe_rules.trade[ground]:
+			_need(state.goods, good, "tribes.json", ground)
 	for wave: Dictionary in state.arrivals:
 		_need(state.cultures, wave.get("culture", ""), "arrivals.json", "waves")
 		for country: String in wave.get("to", []) + wave.get("never", []):

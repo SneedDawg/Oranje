@@ -273,7 +273,7 @@ static func _muster(state: GameState, country: Country, culture: String, charter
 		if state.revolts.has(place.id) or place.occupier != "":
 			continue
 		for pop in place.pops:
-			if pop.culture != culture or pop.owner != 0 or not pop.pop_class in ["farmers", "labourers"]:
+			if pop.culture != culture or pop.owner != 0 or not pop.pop_class in ["farmers", "labourers", "tribesmen"]:
 				continue
 			var made := Commands.raise_unit(state, country.id, pop.id, "company", true)
 			if made == "":

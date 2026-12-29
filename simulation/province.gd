@@ -13,6 +13,7 @@ var bread_grown := 1.0        ## Share of the grain its people eat that grew her
 var near := {}                ## Good -> share of what the works of its area need that the area makes itself. See NearbyMechanic.
 var grain_sent := 0.0         ## Share of its harvest that leaves the province.
 var store := 0.0              ## Grain in its barns and town stores. See FoodMechanic.
+var wild_fed := 0.0           ## Tribesmen whom the wild land fed this month. See TribeMechanic.
 var store_own := 0.0          ## The part of it that grew here.
 var state_grain := 0.0        ## Grain in the state granary here, for the whole area.
 var grain_given := 0.0        ## What it sold or gave this month.

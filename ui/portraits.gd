@@ -143,6 +143,8 @@ static func _key(genes: String, hat: String, woman: bool, who: int, ground: Stri
 
 static func _letters(genes: String, hat: String, woman: bool, who: int) -> Dictionary:
 	## Which picture this pop gets for each trait. Pops of one people wear their hair and beards differently.
+	if hat == TribeMechanic.CLASS:   ## They wear what their people wear in the fields.
+		hat = data().everyday_dress
 	var letters := {"class": hat, "dress": hat if hat != "" else data().everyday_dress, "tucked": data().tucked[0]}
 	var slots: Array = data().slots
 	for i in slots.size():

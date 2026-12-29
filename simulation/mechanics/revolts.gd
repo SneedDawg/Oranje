@@ -257,7 +257,7 @@ static func _joins(state: GameState, revolt: Revolt, pop: Pop) -> bool:
 		"national":
 			return pop.culture == revolt.culture
 		"land":
-			return pop.pop_class in ["farmers", "labourers"]
+			return pop.pop_class in ["farmers", "labourers", "tribesmen"]
 		"estate", "restoration":
 			return false
 	return true

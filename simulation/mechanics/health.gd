@@ -16,10 +16,10 @@ static func run(state: GameState) -> void:
 # --- Towns ---
 
 static func townspeople(province: Province) -> float:
-	## Everyone but farmers and enslaved people.
+	## Everyone but farmers, tribesmen and enslaved people.
 	var total := 0.0
 	for pop in province.pops:
-		if pop.pop_class != "farmers" and pop.owner == 0:
+		if pop.pop_class not in ["farmers", "tribesmen"] and pop.owner == 0:
 			total += pop.size
 	return total
 

@@ -502,7 +502,8 @@ static func hand_over(state: GameState, province: Province, winner: String, lose
 		province.owners = {}
 		for pop in province.pops:
 			if not SlaveryMechanic.is_owned(state, pop):
-				pop.pop_class = "farmers"   ## Everyone there lives off the land.
+				if pop.pop_class != TribeMechanic.CLASS:
+					pop.pop_class = "farmers"   ## Everyone there lives off the land.
 				pop.job = ""
 	if not SlaveryMechanic.is_allowed(state, winner):
 		for pop: Pop in province.pops.duplicate():

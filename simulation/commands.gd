@@ -1300,6 +1300,11 @@ static func raise_unit(state: GameState, country: String, pop_id: int, type := "
 		return "They have risen against you."
 	if not state.classes[pop.pop_class].can_serve:
 		return "%s do not serve as soldiers." % state.classes[pop.pop_class].name
+	if kind.get("society", "") not in ["", state.countries[country].society]:
+		if pop.pop_class != TribeMechanic.CLASS:
+			return "Only Tribesmen serve as %s." % kind.name
+		if pop.militancy >= state.tribe_rules.war.serves_below:
+			return "They are too angry to fight for you. Militancy must be below %d." % int(state.tribe_rules.war.serves_below)
 	if CharterMechanic.refuses_service(state, pop):
 		return "Their charter frees them from army service."
 	if kind.weapons_per_man > 0 and WaysMechanic.refuses_weapons(state, pop):
