@@ -16,6 +16,14 @@ const PLANTS := ["tree", "pine", "jungle", "palm", "reeds", "scrub", "tuft", "ca
 const HOMES := {"woodland": ["longhouse", "wigwam"], "northern": ["wigwam", "longhouse"], "great_river": ["hut"], "southern": ["hut"], "salt_shore": ["hut"], "far_coast": ["hut"], "forest_coast": ["hut"], "high_country": ["adobe"], "clay_towns": ["adobe"], "sunrise": ["adobe", "hut"], "outer_sea": ["hut"]}
 const TEMPLES := ["great_river", "high_country", "salt_shore"]
 const FLAT := ["grain", "stooks", "plough", "flax", "maize", "cotton", "tobacco", "indigo", "cane", "vines"]   ## Drawn below what stands.
+const PUBLIC := ["market", "courthouse", "university", "school", "barracks", "mission"]   ## State buildings with a picture for each stage, from the middle of town outwards.
+const STAGE := [1, 1, 2, 3, 3]     ## Which of their three pictures belongs to each age.
+const AGE_FROM := 3            ## Techs of an age that a nation knows before its towns look that way.
+const ROOM := 4.6              ## Map units a state building keeps free of houses.
+const OUTSKIRTS := 16         ## Most lots a crowded town gains beyond those in places.json.
+const CROWDED := [2500.0, 14000.0]   ## People at which tall houses begin in the middle of a town, and at which they fill it.
+const POOR := [14.0, 4.0]      ## Living standard, 1 to 99, at which the first and the last house of a town is a shack.
+const FINE := [18.0, 45.0]     ## The same for fine houses.
 const SQUARE := 100            ## In places.json a tree gives way to a plot (1 and up), the town square (100) or a house (101 and up).
 
 var state: GameState
@@ -25,6 +33,7 @@ var _pictures: Dictionary      ## Name -> list of [x, y, width, height, foot x, 
 var _size: float               ## Map units for one dot of the atlas.
 var _objects: Texture2D = load("res://map/objects.png")
 var _shadows: Texture2D = load("res://map/shadows.png")
+var _ages := {}                ## Country id -> the age its towns look like.
 var _known := {}               ## Province id -> what it looked like when its things were last placed.
 var _chunks := {}              ## Vector2i -> {items: {province id -> list}, under, over}
 var _under := Node2D.new()     ## Shadows and fields, below everything that stands.
@@ -43,6 +52,7 @@ func _init() -> void:
 
 func update() -> void:
 	## Places things again in the provinces that have changed enough to look different.
+	_ages.clear()
 	var roads := {}
 	for road: Dictionary in state.roads.values():
 		for end: Array in [[road.from, road.to], [road.to, road.from]]:
@@ -52,10 +62,11 @@ func update() -> void:
 		if not _places.has(province.id):
 			continue
 		var home := _home_of(province)
-		var look := [home, province.known_for.has("gold"), _houses(province), _plots(province), roundi(province.land.trees * 20.0), province.harbour, province.granary, province.defences, province.owner != "", province.has_seat, roads.get(province.id, []), _is_capital(province)]
+		var town := _town_of(province)
+		var look := [home, town, province.known_for.has("gold"), _houses(province), _plots(province), roundi(province.land.trees * 20.0), province.harbour, province.granary, province.defences, province.owner != "", province.has_seat, roads.get(province.id, []), _is_capital(province)]
 		if _known.get(province.id) != look:
 			_known[province.id] = look
-			_place(province, home, roads.get(province.id, []), changed)
+			_place(province, home, town, roads.get(province.id, []), changed)
 	for spot: Vector2i in changed:
 		_chunks[spot].under.queue_redraw()
 		_chunks[spot].over.queue_redraw()
@@ -83,6 +94,53 @@ func _home_of(province: Province) -> String:
 	return ""
 
 
+func _age_of(province: Province) -> int:
+	## 1 to 4: the latest age of which the nation here has learned AGE_FROM techs.
+	if province.owner == "":
+		return 1
+	if not _ages.has(province.owner):
+		var known := [0, 0, 0, 0, 0]
+		for tech: String in state.countries[province.owner].techs:
+			known[int(ResearchMechanic.about(state, tech).age)] += 1
+		var age := 1
+		for i in range(2, 5):
+			if known[i] >= AGE_FROM:
+				age = i
+		_ages[province.owner] = age
+	return _ages[province.owner]
+
+
+func _town_of(province: Province) -> Dictionary:
+	## What sets the look of a town besides its size: the age, its state buildings and factories, how crowded it is and how well people live.
+	var public: Array[String] = []
+	for kind: String in PUBLIC:
+		if state.markets.has(province.id) if kind == "market" else province.trade_works.has(kind):
+			public.append(kind)
+	var factories := 0
+	for trade: Dictionary in province.trades.values():
+		if trade.get("method", "") in ["manufactory", "machines"]:
+			factories += 1
+	var living := LivingScale.average(state, province.pops)
+	return {"age": _age_of(province), "public": public, "factories": mini(factories, 3),
+		"crowded": snappedf(clampf(inverse_lerp(CROWDED[0], CROWDED[1], province.population()), 0.0, 1.0), 0.125),
+		"poor": snappedf(clampf(inverse_lerp(POOR[0], POOR[1], living), 0.0, 1.0), 0.25),
+		"fine": snappedf(clampf(inverse_lerp(FINE[0], FINE[1], living), 0.0, 1.0), 0.25)}
+
+
+func _dwelling(town: Dictionary, place: float, luck: float) -> String:
+	## A house of settlers. place: 0 in the middle of town, 1 at its edge. luck: 0 to 1, always the same for one lot.
+	var age: int = town.age
+	if place < town.crowded:
+		if town.poor > luck and age >= 3:
+			return "poor3"
+		return ["gable", "row2", "row3" if luck < 0.6 else "row2", "blk4" if place < town.crowded * 0.6 else "row3"][age - 1]
+	if town.poor > luck:
+		return "cot"
+	if town.fine > 1.0 - luck:
+		return "fine"
+	return "house" if age < 3 or luck < 0.6 else "row3"
+
+
 func _houses(province: Province) -> int:
 	return ceili(province.population() / PER_HOUSE)
 
@@ -99,7 +157,7 @@ func _is_capital(province: Province) -> bool:
 
 # --- Placing ---
 
-func _place(province: Province, home: String, roads: Array, changed: Dictionary) -> void:
+func _place(province: Province, home: String, town: Dictionary, roads: Array, changed: Dictionary) -> void:
 	for spot: Vector2i in _chunks:
 		if _chunks[spot].items.erase(province.id):
 			changed[spot] = true
@@ -119,19 +177,35 @@ func _place(province: Province, home: String, roads: Array, changed: Dictionary)
 	elif home in TEMPLES and (houses >= 9 or _is_capital(province)) and (province.owner == "" or state.countries[province.owner].style == "native"):
 		square = true
 		put.call("temple", place.town[0], place.town[1])
-	var store := maxi(houses - 1, 0) if province.granary > 0 and not place.lots.is_empty() else -1   ## The granary takes the last lot of the town.
-	if store >= 0:
-		put.call("granary_%d" % province.granary, place.lots[store][0], place.lots[store][1])
-	for i in houses:
-		if i == store:
-			continue
-		var style: String = styles[0] if i % 3 != 2 else styles[-1]
-		if home == "" and houses >= 14 and i < 5:
-			style = "gable"
-		if _clear_of(ways, place.lots[i], 1.1):
-			put.call(style, place.lots[i][0], place.lots[i][1])
-
+	var taken: Array[Vector2] = []   ## Where state buildings and factories stand.
+	if square:
+		taken.append(Vector2(place.town[0], place.town[1]))
+	var big: Array[String] = []
+	for kind: String in town.public:
+		big.append("%s_%d" % [kind, STAGE[town.age]])
+	if province.granary > 0:
+		big.append("granary_%d" % province.granary)
+	if province.harbour > 0 and home == "":
+		big.append("warehouse_%d" % mini(province.harbour, STAGE[town.age] + 1))
+	for i in town.factories:
+		big.append("factory_%d" % maxi(town.age, 2))
 	var plots := mini(_plots(province), place.plots.size())
+	var lots: Array = place.lots.duplicate()
+	var wanted := mini(_houses(province), lots.size() + roundi(town.crowded * OUTSKIRTS)) + big.size()
+	_add_lots(lots, wanted, place, plots, taken, ways)
+	for i in big.size():
+		var lot := _lot_for(big[i], place, lots, taken, ways)
+		if lot >= 0:
+			taken.append(Vector2(lots[lot][0], lots[lot][1]))
+			houses = maxi(houses, lot + 1)   ## Trees give way there.
+			put.call(big[i], lots[lot][0], lots[lot][1])
+	for i in mini(wanted, lots.size()):
+		var lot := Vector2(lots[i][0], lots[i][1])
+		if taken.any(func(spot: Vector2) -> bool: return absf(spot.x - lot.x) < ROOM and absf(spot.y - lot.y) < ROOM * 0.7) or not _clear_of(ways, lots[i], 1.1):
+			continue
+		var luck := float(hash("%s%d" % [province.id, i]) % 1000) / 1000.0
+		put.call(styles[0] if home != "" and i % 3 != 2 else (styles[-1] if home != "" else _dwelling(town, float(i) / lots.size(), luck)), lot.x, lot.y)
+
 	var crops: Array = ["maize"] if home != "" else ["grain", "stooks", "plough"]
 	var special: Array = []
 	for thing in province.known_for:
@@ -170,12 +244,61 @@ func _place(province: Province, home: String, roads: Array, changed: Dictionary)
 			plant = trees[i + 3]
 		elif int(trees[i + 2]) % 5 == 0:
 			plant = trees[i + 4]
+		if plant >= 0 and lots.size() > place.lots.size():   ## Towns that have outgrown their lots clear the woods around them.
+			var tree := Vector2(trees[i], trees[i + 1])
+			if tree.distance_to(Vector2(place.town[0], place.town[1])) < 24.0 and lots.slice(place.lots.size()).any(func(lot: Array) -> bool: return absf(lot[0] - tree.x) < 3.4 and tree.y - lot[1] < 3.2 and lot[1] - tree.y < 1.5):
+				continue
 		if plant >= 0 and _clear_of(ways, [trees[i], trees[i + 1]], 1.6):
 			put.call(PLANTS[plant], trees[i], trees[i + 1])
-	_place_harbour(province, place, home, put)
+	_place_harbour(province, place, home, town.age, put)
 
 
-func _place_harbour(province: Province, place: Dictionary, home: String, put: Callable) -> void:
+func _add_lots(lots: Array, wanted: int, place: Dictionary, plots: int, taken: Array[Vector2], ways: Array) -> void:
+	## More lots at the edge of a town, on spots where a tree could stand: those are on dry land in this province.
+	if lots.size() >= wanted:
+		return
+	var town := Vector2(place.town[0], place.town[1])
+	var spots := []
+	for i in range(0, place.trees.size(), 6):
+		var gives_way: int = place.trees[i + 5]
+		if gives_way == 0 or (gives_way > plots and gives_way < SQUARE):
+			var spot := Vector2(place.trees[i], place.trees[i + 1])
+			spots.append([spot.distance_to(town), spot])
+	spots.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for entry: Array in spots:
+		var spot: Vector2 = entry[1]
+		if lots.size() >= wanted or entry[0] > 26.0:
+			return
+		if _clear_of(ways, [spot.x, spot.y], 1.6) and not lots.any(func(lot: Array) -> bool: return absf(lot[0] - spot.x) < 4.4 and absf(lot[1] - spot.y) < 3.0) and not taken.any(func(other: Vector2) -> bool: return absf(other.x - spot.x) < 6.0 and absf(other.y - spot.y) < 3.6):
+			lots.append([spot.x, spot.y])
+
+
+func _lot_for(picture: String, place: Dictionary, lots: Array, taken: Array[Vector2], ways: Array) -> int:
+	## The free lot for a large building: warehouses by the water, factories and granaries at the edge, the rest in the middle.
+	var best := -1
+	var least := INF
+	for i in lots.size():
+		var lot := Vector2(lots[i][0], lots[i][1])
+		var far := lot.distance_to(Vector2(place.town[0], place.town[1]))
+		if picture.begins_with("warehouse") and not place.wharf.is_empty():
+			far = lot.distance_to(Vector2(place.wharf[1], place.wharf[2]))
+		elif picture.begins_with("factory") or picture.begins_with("granary"):
+			far = -far
+		for spot in taken:   ## Rather a lot further off than one on top of another.
+			var gap := maxf(absf(spot.x - lot.x) / 6.5, absf(spot.y - lot.y) / 4.5)
+			if gap < 0.1:
+				far = INF
+			elif gap < 1.0:
+				far += 60.0 * (1.0 - gap)
+		if not _clear_of(ways, lots[i], 1.6):
+			far += 25.0
+		if far < least:
+			least = far
+			best = i
+	return best
+
+
+func _place_harbour(province: Province, place: Dictionary, home: String, age: int, put: Callable) -> void:
 	var level := province.harbour
 	if level == 0 or place.wharf.is_empty():
 		for spot: Array in (place.canoes if province.population() > 0.0 else []):
@@ -185,8 +308,10 @@ func _place_harbour(province: Province, place: Dictionary, home: String, put: Ca
 	if level == 1 or home != "":
 		picture = picture.replace("wharf", "pier")
 	put.call(picture, place.wharf[1], place.wharf[2])
+	if level >= 3 and home == "":
+		put.call("lighthouse", place.wharf[1] + (3.0 if picture.ends_with("west") else -3.0), place.wharf[2] - 2.5)
 	for i in mini(level + 1, place.anchors.size()):
-		var kind := "boat" if i == level or home != "" else ("moored" if i == 0 else "ship")
+		var kind := "boat" if i == level or home != "" else ("moored" if i == 0 and age < 4 else ("ship" if age < 3 or (age == 3 and i % 2 == 1) else "steam_%d" % age))
 		put.call(kind, place.anchors[i][0], place.anchors[i][1])
 
 

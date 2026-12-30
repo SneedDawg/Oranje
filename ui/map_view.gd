@@ -1038,43 +1038,6 @@ func _draw_occupation_ring(spot: Vector2, progress: float, color: Color) -> void
 		_write(get_theme_default_font(), center + Vector2(0, 14), "%d%%" % roundi(progress * 100.0), 10)
 
 
-func _draw_badges(province: Province, spot: Vector2) -> void:
-	## Compact infrastructure stamps below the province label when zoomed in.
-	var tags: Array[Array] = []   ## [letter, bg_color]
-	if state.markets.has(province.id):
-		tags.append(["M", Color("d9ab4a")])
-	if province.harbour > 0:
-		tags.append(["H%d" % province.harbour, SEA_LANE])
-	if province.granary > 0:
-		tags.append(["G", Color("6b8c42")])
-	if province.trade_works.has("barracks"):
-		tags.append(["B", Color("8f2016")])
-	if province.trade_works.has("courthouse"):
-		tags.append(["C", Color("6d1a3c")])
-	if province.trade_works.has("school") or province.trade_works.has("university"):
-		tags.append(["U" if province.trade_works.has("university") else "S", Color("3b5d8a")])
-	if province.trade_works.has("mission"):
-		tags.append(["+", Color("7a5a94")])
-	if tags.is_empty():
-		return
-	var font := get_theme_default_font()
-	var total_w := 0.0
-	var widths: Array[float] = []
-	for tag in tags:
-		var w: float = maxf(13.0, font.get_string_size(tag[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 6.0)
-		widths.append(w)
-		total_w += w + 2.0
-	total_w -= 2.0
-	var x := spot.x - total_w / 2.0
-	var y := spot.y + 18.0
-	for i in tags.size():
-		var rect := Rect2(Vector2(roundf(x), roundf(y)), Vector2(widths[i], 13.0))
-		_names.draw_rect(rect, tags[i][1])
-		_names.draw_rect(rect, INK, false, 1.0)
-		_written.append([font, rect.position + Vector2(0.0, 10.0), tags[i][0], widths[i], 10, 0, Color.TRANSPARENT, Color("ece8df")])
-		x += widths[i] + 2.0
-
-
 func _draw_province(province: Province, spot: Vector2) -> void:
 	var named := _zoom >= NAMES_FROM
 	var top_fort := FortMechanic.fort_level(state)
@@ -1114,8 +1077,6 @@ func _draw_province(province: Province, spot: Vector2) -> void:
 			_write(get_theme_default_font(), spot + Vector2(0, 10), tag, 12)
 		elif province.population() > 0.0:
 			_write(get_theme_default_font(), spot + Vector2(0, 10), Style.number(province.population()), 12)
-		if province.owner != "":
-			_draw_badges(province, spot)
 
 
 func _draw_tile(tile: String, spot: Vector2) -> void:
