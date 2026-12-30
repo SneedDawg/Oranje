@@ -44,6 +44,7 @@ var _events := RichTextLabel.new()
 var _listed: Array[Dictionary] = []   ## The news in the list, so that a click finds its place.
 var _notices := Notices.new()
 var _news_settings := NewsSettings.new()
+var _alerts := AlertRow.new()
 var _paused_by_notice := false
 var _saves := SavePanel.new()
 var _start: StartScreen      ## Only while no game is open.
@@ -110,11 +111,13 @@ func _open_game() -> void:
 	_saved_date = state.calendar.text()
 	_guided = state.player
 	simulation = Simulation.new(state)
-	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _pop_window, _ledger, _battle_window, _war_window, _troops, _dev, _builder]:
+	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _alerts, _pop_window, _ledger, _battle_window, _war_window, _troops, _dev, _builder]:
 		panel.state = state
 	_map.setup()
 	_news_settings.setup()
 	_notices.settings = _news_settings
+	_alerts.settings = _news_settings
+	_alerts.setup()
 	_build_layout()
 	_trade_panel.setup()
 	_laws_panel.setup()
@@ -187,7 +190,7 @@ func _process(delta: float) -> void:
 	if counting and simulation.is_month_done():
 		if Time.get_ticks_msec() - _saved_at > AUTOSAVE_MINUTES * 60000.0:
 			_note_saved(SaveGame.autosave(state, true), "Autosaved.")
-		_to_refresh = [_refresh_top, _map.refresh, _refresh_panels, _refresh_windows]
+		_to_refresh = [_refresh_top, _map.refresh, _refresh_panels, _refresh_windows, _alerts.refresh]
 	if days > 0:
 		_refresh_day()
 	if not state.notices.is_empty():   ## News is told on its day.
@@ -300,6 +303,7 @@ func _build_layout() -> void:
 	frame.mouse_filter = MOUSE_FILTER_IGNORE
 	frame.add_theme_stylebox_override("panel", SkinBox.make("picture", Vector2(9, 9), Vector2.ZERO))
 	_map.add_child(frame)
+	_map.add_child(_alerts)
 	_map.add_child(_battle_window)
 	_map.add_child(_dev)
 	_dev.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE, PRESET_MODE_MINSIZE, 8)   ## As high as the map, whatever the window.
@@ -544,6 +548,8 @@ func _connect_panels() -> void:
 	_news_settings.changed.connect(_show_news)
 	_notices.finished.connect(_on_notices_finished)
 	_notices.province_chosen.connect(_show_place)
+	_alerts.place_chosen.connect(_show_place)
+	_alerts.page_wanted.connect(_open_alert)
 	_learning.map_wanted.connect(func(institution: String) -> void:
 		_map.institution = institution
 		_show_mode("Institutions"))
@@ -939,6 +945,17 @@ func _on_notices_finished(stay_paused: bool) -> void:
 		_set_paused(stay_paused)
 
 
+func _open_alert(kind: String, item: Dictionary) -> void:
+	## Where the player can do something about it.
+	if kind == "answer" and item.key.begins_with("event"):
+		_state_panel.event_opened.emit()
+	elif kind in ["answer", "vote"]:
+		_laws_panel.open_page("Assembly" if kind == "vote" else "Laws")
+		_open(_laws_panel)
+	else:
+		_open(_learning if kind == "research" else _state_panel)
+
+
 func _open_news(meta: Variant) -> void:
 	var event := _listed[int(meta)]
 	if event.has("war"):
@@ -967,6 +984,7 @@ func _refresh_day() -> void:
 	if not state.units.is_empty():
 		_map.refresh_units()
 	_battle_window.refresh()
+	_alerts.refresh_day()
 
 
 func _refresh_all() -> void:
@@ -981,6 +999,7 @@ func _refresh_all() -> void:
 	_map.refresh()
 	_refresh_panels()
 	_refresh_windows()
+	_alerts.refresh()
 	_show_news()
 	_show_notices()
 

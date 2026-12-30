@@ -356,7 +356,12 @@ static func land_army(state: GameState, country: Country, province: Province, co
 		return "%s has no coast." % province.name
 	if not WarMechanic.at_war(state, country.id, province.owner):
 		return "%s is not at war with the owner of %s." % [country.name, province.name]
+	var had := state.units.keys()
 	raise_units(state, country, province, "company", companies)
+	for id: int in state.units:
+		if not had.has(id):
+			state.units[id].landed_in = province.id
+			state.units[id].landed_month = PoliticsMechanic.months(state)
 	var home := country.provinces.filter(func(place: Province) -> bool: return Seas.port(state, place.id) != "")
 	if not home.is_empty():
 		var before := state.units.keys()

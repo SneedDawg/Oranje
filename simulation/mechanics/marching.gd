@@ -135,6 +135,8 @@ static func move_one_day(state: GameState, unit: ArmyUnit) -> void:
 		unit.voyage.clear()
 		var arrived: String = unit.route.pop_front()
 		unit.pop.province = arrived
+		unit.landed_in = arrived if was_sea else ""
+		unit.landed_month = PoliticsMechanic.months(state)
 		unit.days_here = 0
 		var zoc := FortMechanic.hostile_zoc(state, unit.country)
 		if zoc.has(arrived):

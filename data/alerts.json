@@ -1,0 +1,16 @@
+{
+	"_help": "The stamps at the top of the map. They stand in this order. icon: a picture in ui/skin/ledger/icons, without _light. urgent: written in gold. when: what Message settings says about it. What sets each one off is in simulation/alerts.gd.",
+	"kinds": {
+		"rebellion": {"name": "Rebellion imminent", "icon": "flame", "urgent": true, "when": "Many people in a province have militancy 7.0 or more. They can plan a rebellion at 7.5."},
+		"landing": {"name": "Foreign soldiers landed", "icon": "seas", "urgent": true, "when": "Soldiers of another nation land in your territory from the sea."},
+		"treasury": {"name": "Treasury running out", "icon": "treasury", "urgent": true, "when": "At the present loss, the treasury is empty within 12 months."},
+		"food": {"name": "Food running short", "icon": "loaf", "urgent": true, "when": "An area has food for less than 2 months, and little grain arrives."},
+		"army": {"name": "Army short of food", "icon": "armies", "urgent": true, "when": "An army abroad is about to run short of food."},
+		"answer": {"name": "Answer due", "icon": "date", "urgent": false, "when": "An event or petition needs your answer within 3 months."},
+		"vote": {"name": "Vote near", "icon": "laws", "urgent": false, "when": "The assembly votes within a month, and something you may not want is about to pass."},
+		"research": {"name": "No research chosen", "icon": "learning", "urgent": false, "when": "You have chosen no tech, so your scholars choose for themselves."}
+	},
+	"rules_help": "near_militancy: how far below the militancy of a planned rebellion (rules.json) the warning begins. treasury_months: the warning comes at the first, and again at each of the others. answer_months: how long before the deadline. forget_months: a dismissed alert returns if its cause was gone for this long. one_off_income: lines of the budget that do not count as income of a usual month. One-off costs are in RulerMechanic.",
+	"rules": {"near_militancy": 0.5, "treasury_months": [12, 6, 3], "answer_months": 3, "forget_months": 3,
+		"one_off_income": ["Loans", "Loot", "Gifts", "Gifts from nations", "Gifts from estates", "Bargains", "Claims", "Clients", "War payments", "Seized property", "Sale of new land", "Land bought and sold", "Works bought and sold", "People sold", "Captives sold", "Prizes at sea", "Freedom bought", "Building", "Institutions"]}
+}

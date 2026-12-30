@@ -38,6 +38,7 @@ var histories := {}          ## Each country before the game starts, from data/h
 var gene_slots: Array = []   ## What each character of a gene code means. See Genes.
 
 var news := {}                ## Kinds of news, from data/news.json.
+var alert_rules := {}         ## From data/alerts.json. See Alerts.
 var notices: Array[Dictionary] = []   ## News for the player that the interface has not looked at yet.
 
 var calendar := Calendar.new()

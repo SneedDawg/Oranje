@@ -1,4 +1,8 @@
 {
+	"ui/skin/ledger/alert.png": [
+		234,
+		234
+	],
 	"ui/skin/ledger/band.png": [
 		162,
 		162
@@ -163,6 +167,10 @@
 		144,
 		144
 	],
+	"ui/skin/ledger/icons/flame_light.png": [
+		144,
+		144
+	],
 	"ui/skin/ledger/icons/laws_ink.png": [
 		144,
 		144
@@ -176,6 +184,10 @@
 		144
 	],
 	"ui/skin/ledger/icons/learning_light.png": [
+		144,
+		144
+	],
+	"ui/skin/ledger/icons/loaf_light.png": [
 		144,
 		144
 	],
