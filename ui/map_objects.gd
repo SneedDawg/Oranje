@@ -32,6 +32,7 @@ const BLOCK := 5               ## Houses between two cross streets.
 const CROWDED := [2500.0, 14000.0]   ## People at which tall houses begin in the middle of a town, and at which they fill it.
 const POOR := [14.0, 4.0]      ## Living standard, 1 to 99, at which the first and the last house of a town is a shack.
 const FINE := [18.0, 45.0]     ## The same for fine houses.
+const NAME_WIDE := 6.5         ## Half the width of a name at the closest view, in map units.
 const SQUARE := 100            ## In places.json a tree gives way to a plot (1 and up), the town square (100) or a house (101 and up).
 
 var state: GameState
@@ -57,6 +58,7 @@ var _runs := {}                ## Road -> the stretches of it that no better roa
 var _shared := {}              ## Province id -> which stretches its own roads draw and which ones its paths can use.
 var _known := {}               ## Province id -> what it looked like when its things were last placed.
 var _chunks := {}              ## Vector2i -> {items: {province id -> list}, under, over}
+var _town_ends := {}           ## Province id -> where its town begins and ends, see town_ends.
 var _fields := Node2D.new()    ## Below everything else.
 var _edges := Node2D.new()     ## Verges and ink lines of roads.
 var _paths := Node2D.new()     ## The surfaces of roads, streets and railways.
@@ -107,6 +109,15 @@ func update() -> void:
 		_chunks[spot].fields.queue_redraw()
 		_chunks[spot].under.queue_redraw()
 		_chunks[spot].over.queue_redraw()
+
+
+func town_ends(province: String) -> Array:
+	## The upper and the lower end of a town in the middle, on the map. Empty where nobody has built anything.
+	return _town_ends.get(province, [])
+
+
+func is_dry(at: Vector2) -> bool:
+	return _is_dry(at)
 
 
 func anchor_of(province: String) -> Vector2:
@@ -287,6 +298,14 @@ func _place(province: Province, home: String, town: Dictionary, roads: Array, pa
 		if in_rows and entry[0] != "market_1":
 			level = at.y - _sway(province, at.x)
 		_put(province.id, entry[0], at.x, at.y, dice, changed, level)
+	var top := middle.y   ## The town as far as its name is wide, so that the name can stand clear of it.
+	var foot := middle.y
+	for entry: Array in built + ([["church" if home == "" else "temple", middle]] if square else []):
+		if absf(entry[1].x - middle.x) < NAME_WIDE:
+			var body := _body(entry[0])
+			top = minf(top, entry[1].y + body.position.y)
+			foot = maxf(foot, entry[1].y + body.end.y)
+	_town_ends[province.id] = [Vector2(middle.x, top), Vector2(middle.x, foot)]
 	if station != Vector2.INF:
 		put.call("station_%d" % (1 if town.age < 4 else 2), station.x, station.y - 1.3)
 		used.append(station + Vector2(-2, -1))

@@ -297,7 +297,7 @@
 	],
 	"map/objects.png": [
 		4096,
-		2048
+		768
 	],
 	"map/provinces.png": [
 		3000,
@@ -321,7 +321,7 @@
 	],
 	"map/shadows.png": [
 		4096,
-		2048
+		768
 	],
 	"map/troops.png": [
 		2048,

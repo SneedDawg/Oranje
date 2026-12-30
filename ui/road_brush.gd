@@ -1,12 +1,14 @@
 class_name RoadBrush
 extends RefCounted
 ## Draws roads, streets, railways and bridges on the map as surfaces that lie on the ground. The map is seen from the front and
-## above: a step along the ground to the right is a step to the right, a step away from the viewer goes AWAY. So a road that
-## runs across the picture is less than half as thick as one that runs away from the viewer, and its stones and sleepers lean
-## as the houses do. The surfaces are in map/roads.png, made by interface/cabinet/map/world/roads.js.
+## above: a step along the ground to the right is a step to the right, a step away from the viewer goes AWAY. The stones and
+## sleepers of a road lean as the houses do. The land itself is drawn from straight above, so a road that runs across the
+## picture is only a little thinner than one that runs away from the viewer (ACROSS, AWAY_FROM). The surfaces are in map/roads.png, made by interface/cabinet/map/world/roads.js.
 
 const AWAY := Vector2(0.5, -0.43)
-const SIZE := {"road4": 0.62, "road5": 0.48}   ## Of all widths, next to the pictures and the figures below. The others are drawn at USUAL.
+const ACROSS := 0.66            ## How thick a road looks that runs across the picture, next to its width on the ground.
+const AWAY_FROM := 0.86         ## The same for one that runs away from the viewer.
+const SIZE := {"road4": 0.56, "road5": 0.42}   ## Of all widths, next to the pictures and the figures below. The others are drawn at USUAL.
 const USUAL := 0.8
 const INK := Color("2f2620")
 ## Kind -> half its width on the ground, width of the ink line, how strong the ink is, width of the verge, colour of the verge.
@@ -19,11 +21,12 @@ const LOOKS := {
 	"street": [0.68, 0.12, 0.85, 0.16, Color("6d6c55", 0.5)],
 	"plaza": [2.9, 0.12, 0.85, 0.12, Color("6d6c55", 0.5)],
 	"road3": [0.9, 0.14, 0.95, 0.24, Color("5a5b3f", 0.55)],
-	"road4": [0.88, 0.1, 0.8, 0.26, Color("6b6c46", 0.55)],
-	"road5": [1.66, 0.1, 0.8, 0.26, Color("6b6c46", 0.55)],
+	"road4": [0.88, 0.08, 0.6, 0.14, Color("8a8c78", 0.45)],
+	"road5": [1.66, 0.08, 0.6, 0.14, Color("8a8c78", 0.45)],
 }
 const ORDER := ["path", "lane", "green", "road1", "road2", "street", "plaza", "road3", "road4", "road5"]   ## The last one lies on top.
 const STONE := ["street", "road2", "road3", "road4", "road5"]   ## These cross water on stone bridges, the others on planks.
+const SQUARES := ["green", "plaza"]
 const MILE := 22.0             ## From one milestone of a highway to the next, in map units.
 const ARCH := 2.6              ## From one pier of a stone bridge to the next.
 
@@ -52,12 +55,19 @@ void fragment() {
 	return made
 
 
-static func across(along: Vector2) -> Vector2:
-	## The way to the side of a road, one unit long on the ground, for a road that runs in this direction on the map.
+static func across(along: Vector2, flat := false) -> Vector2:
+	## The way to the side of a road, for half a width of one, when the road runs in this direction on the map.
+	## flat: exactly as it would lie on the ground, for squares, which are places and not lines.
 	var far := along.y / AWAY.y
 	var side := along.x - far * AWAY.x
 	var whole := sqrt(far * far + side * side)
-	return Vector2.ZERO if whole == 0.0 else Vector2(-far / whole, 0.0) + AWAY * (side / whole)
+	if whole == 0.0:
+		return Vector2.ZERO
+	var lean := Vector2(-far / whole, 0.0) + AWAY * (side / whole)
+	if flat:
+		return lean
+	var ahead := along.normalized()
+	return lean * lerpf(ACROSS, AWAY_FROM, absf(ahead.y)) / absf(ahead.cross(lean))
 
 
 static func size(kind: String) -> float:
@@ -69,9 +79,8 @@ static func half(kind: String) -> float:
 
 
 static func reach(step: Vector2) -> float:
-	## How long a step on the map is on the ground.
-	var far := step.y / AWAY.y
-	return Vector2(step.x - far * AWAY.x, far).length()
+	## How much of a surface a step on the map takes. Stones and sleepers lie a little closer on roads that run away from the viewer.
+	return Vector2(step.x, step.y / AWAY_FROM).length()
 
 
 static func draw_edges(node: Node2D, lines: Array) -> void:
@@ -119,10 +128,10 @@ static func _milestones(node: Node2D, points: PackedVector2Array) -> void:
 			_stroke(node, PackedVector2Array([foot, foot - Vector2(0, 0.7)]), 0.28, Color("e9e2cf"))
 
 
-static func _sides(points: PackedVector2Array) -> PackedVector2Array:
+static func _sides(points: PackedVector2Array, flat := false) -> PackedVector2Array:
 	var sides := PackedVector2Array()
 	for i in points.size():
-		sides.append(across(points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]))
+		sides.append(across(points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)], flat))
 	return sides
 
 
@@ -144,7 +153,7 @@ static func _ribbon(node: Node2D, line: Dictionary, wide: float, more: float, li
 	var points: PackedVector2Array = line.points
 	if points.size() < 2:
 		return
-	var sides := _sides(points)
+	var sides := _sides(points, line.get("kind", "") in SQUARES)
 	var fade: Array = line.get("fade", [0.0, 0.0])
 	var whole := MapWays.length(points)
 	var corners := PackedVector2Array()
@@ -199,7 +208,7 @@ static func _surface(node: Node2D, points: PackedVector2Array, name: String, sca
 		return
 	var strip: Array = _atlas.strips[name]   ## Top and height in dots, half width in map units.
 	var high: float = _atlas.height
-	var sides := _sides(points)
+	var sides := _sides(points, name in SQUARES)
 	var whole := MapWays.length(points)
 	var corners := PackedVector2Array()
 	var colors := PackedColorArray()
