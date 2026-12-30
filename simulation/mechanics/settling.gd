@@ -39,7 +39,7 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 
 static func kind_of(state: GameState, pop: Pop) -> String:
 	## What kind of settler this pop could be, or "".
-	if pop.owner != 0 or pop.governs or pop.revolt != 0 or pop.settles != "" or pop.unit != 0:
+	if pop.owner != 0 or pop.governs or pop.revolt != 0 or pop.settles != "" or pop.unit != 0 or WardshipMechanic.is_ward(state, pop):
 		return ""
 	for kind: String in state.settling_rules.kinds:
 		if pop.pop_class in state.settling_rules.kinds[kind].classes:

@@ -81,6 +81,8 @@ static func marriage(state: GameState, province: Province, a: String, b: String,
 			continue
 		var standing := StandingMechanic.entry(state, country.id, culture)
 		parts["%s: %s by law" % [state.cultures[culture].name, standing.name]] = standing.get("marries", 1.0)
+		if country.wards.has(culture):
+			parts["%s: %s" % [state.cultures[culture].name, String(WardshipMechanic.law_of(state, country).name).to_lower()]] = WardshipMechanic.law_of(state, country).marries
 		for right: String in CharterMechanic.of(country, culture).get("rights", []):
 			parts["%s: %s" % [state.cultures[culture].name, state.standing.rights[right].name]] = state.standing.rights[right].get("marries", 1.0)
 	if country != null:

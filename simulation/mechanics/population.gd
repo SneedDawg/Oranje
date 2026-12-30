@@ -41,7 +41,7 @@ static func birth_rate(state: GameState, pop: Pop) -> float:
 	var rules: Dictionary = state.rules.births_and_deaths
 	var yearly: float = rules.births_yearly * _left_by_reading(state, pop) - rules.births_lost_to_wealth * maxf(0.0, LivingScale.of_pop(state, pop) - rules.births_wealth_from) \
 		+ _from_comfort(state, pop) + _from_expectations(state, pop) + FoodMechanic.births_change(state, state.provinces[pop.province])
-	return state.classes[pop.pop_class].get("births", 1.0) * yearly * FoodMechanic.births_left(state, pop) * HouseholdMechanic.change(state, pop, "births") / 12.0 \
+	return state.classes[pop.pop_class].get("births", 1.0) * yearly * FoodMechanic.births_left(state, pop) * HouseholdMechanic.change(state, pop, "births") * WardshipMechanic.births(state, pop) / 12.0 \
 		+ weddings(state, pop) / 12.0
 
 
@@ -119,10 +119,13 @@ static func birth_causes(state: GameState, pop: Pop) -> Dictionary:
 	var store := usual * FoodMechanic.births_change(state, province)
 	var brides := weddings(state, pop)
 	var all := birth_rate(state, pop) * 12.0 - brides
-	var at_home := all / maxf(HouseholdMechanic.change(state, pop, "births"), 0.0001)
+	var free := all / WardshipMechanic.births(state, pop)
+	var at_home := free / maxf(HouseholdMechanic.change(state, pop, "births"), 0.0001)
 	var fed := at_home / maxf(FoodMechanic.births_left(state, pop), 0.0001)
 	var hopes := usual * _from_expectations(state, pop)
-	var causes := {"Usual births": usual * rules.births_yearly, "Living standard": fed - usual * rules.births_yearly - store - hopes, "Life next to what they expect": hopes, "Food in store": store, "Hunger": at_home - fed, "Women's paid work": all - at_home}
+	var causes := {"Usual births": usual * rules.births_yearly, "Living standard": fed - usual * rules.births_yearly - store - hopes, "Life next to what they expect": hopes, "Food in store": store, "Hunger": at_home - fed, "Women's paid work": free - at_home}
+	if all != free:
+		causes["Away in service as wards"] = all - free
 	if brides > 0.0:
 		causes["Brides from the homeland"] = brides
 	return causes

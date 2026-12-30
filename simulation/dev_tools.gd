@@ -226,6 +226,18 @@ static func mix_peoples(state: GameState, province: Province, origin: String) ->
 	return "The %s have emerged in %s from %s and %s." % [born.name, province.name, state.cultures[pair[0]].name, state.cultures[pair[1]].name]
 
 
+static func make_wards(state: GameState, country: Country, serves: String) -> String:
+	## Sets the law of wardship without a vote and binds every people it can.
+	Commands.set_wardship_law(state, country.id, serves)
+	WardshipMechanic.note_candidates(state, country)
+	if serves == "none":
+		return "%s has no wards." % country.name
+	for culture in country.could_be_wards:
+		Commands.set_wards(state, country.id, culture, true)
+	return "Wards of %s: %s." % [country.name, Chronicle.join_words(country.wards.keys().map(func(id: String) -> String: return state.cultures[id].name))] if not country.wards.is_empty() \
+		else "No people in %s is of low standing and large enough." % country.name
+
+
 static func set_familiarity(province: Province, value: float) -> String:
 	## Only between peoples numerous enough here to marry, which a month of play finds out.
 	for pair: String in province.familiarity:

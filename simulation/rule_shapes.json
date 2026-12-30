@@ -1803,6 +1803,18 @@
 			"hungry_below": "number",
 			"pride": "number"
 		},
+		"wardship": {
+			"standings": "list",
+			"classes": "list",
+			"anger": "number",
+			"aware": "number",
+			"awareness": "number",
+			"births": "number",
+			"bound_angers": "number",
+			"release_calms": "number",
+			"release_satisfaction": "number",
+			"rulers_bind_below": "number"
+		},
 		"slavery": {
 			"overseers_per_person": "number",
 			"price_of_freedom": "number",

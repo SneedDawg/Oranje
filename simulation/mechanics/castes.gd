@@ -155,6 +155,8 @@ static func may_enter(state: GameState, country: String, culture: String, from: 
 	## This law speaks of mixed families only. What whole peoples may do comes from their standing.
 	if state.classes[to].rank <= state.classes[from].rank:
 		return true
+	if WardshipMechanic.holds(state, country, culture) and not to in state.rules.wardship.classes:
+		return false
 	if not StandingMechanic.may_enter_class(state, country, culture, to):
 		return false
 	var limits: Array = law_in(state, country).get("highest_class_rank", [])

@@ -587,6 +587,30 @@ static func set_slave_owners_law(state: GameState, country: String, law: String)
 	return ""
 
 
+static func set_wardship_law(state: GameState, country: String, law: String) -> String:
+	## Ending it releases every ward people. Allowing it again binds nobody until a people is named.
+	var problem := _set_plain_law(state, country, "wardship", law)
+	var ruler: Country = state.countries[country]
+	if problem == "" and WardshipMechanic.law_of(state, ruler).serves == "nobody":
+		for culture: String in ruler.wards.keys():
+			WardshipMechanic.release(state, ruler, culture, true)
+	return problem
+
+
+static func set_wards(state: GameState, country: String, culture: String, bound: bool) -> String:
+	## Makes one people wards, or releases it. The law was voted on, so naming a people is an order.
+	var ruler: Country = state.countries[country]
+	if bound:
+		var problem := WardshipMechanic.problem_with(state, ruler, culture)
+		if problem == "":
+			WardshipMechanic.bind(state, ruler, culture)
+		return problem
+	if not ruler.wards.has(culture):
+		return "They are not wards."
+	WardshipMechanic.release(state, ruler, culture)
+	return ""
+
+
 static func set_slaves_wanted(state: GameState, country: String, people: int) -> String:
 	## The state buys people until it holds this many. It never sells to get down to it.
 	var ruler: Country = state.countries[country]

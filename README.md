@@ -931,6 +931,17 @@ The colours in `portraits.json` can be changed freely, both the pops' own colour
 
 The Metsalen, Arrazti, Halmric and Wendlowers have clothes and hats of their own in `portraits/settlers.png`. Where they have none for a class, they wear the shared ones. The Clergy are painted in `portraits/clergy.png`.
 
+## Wardship
+
+A law under which whole peoples are made to serve, free in name but bound to the place. Settings are under `wardship` in `laws.json`, the other numbers under `wardship` in `rules.json`; the rule is `simulation/mechanics/wardship.gd`.
+
+- **Who:** the law binds nobody by itself. On the Peoples page the government names Outlawed or Disfavoured peoples that are large enough to be named and hold no charter. Computer rulers name the largest people below `rulers_bind_below` of their country. Where no people could be named, the law is not shown.
+- **Service:** farmers and labourers of a ward people owe a share of their work, times control. Wards of the gentry work for the gentry of their province. Wards of the state build public works first, in their own province and next door, without wages, and what they earn in the rest of the time goes to the treasury. The price shown for a public work does not count this.
+- **Effects:** wards cannot move or rise into another class. They are more militant and more conscious, have fewer children, take up the faith of the state faster and marry other peoples more often. Angry wards flee to the next province across the border.
+- **How it ends:** by law, by order, by raising their standing above Disfavoured, or by a revolt that wins a better law. Mixed families are never wards, so a ward people that mixes shrinks away.
+
+Set `wardship_law` and `wards` for a nation in `countries.json`. Only Espera begins with wards, the free Nahuri.
+
 ## Households
 
 Who holds a family's property, and how much paid work women do outside it. All numbers are in `households.json`; the law is `household` in `laws.json`; the rule is `simulation/mechanics/households.gd`.

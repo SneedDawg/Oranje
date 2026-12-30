@@ -60,6 +60,10 @@ var slavery_law := "property"
 var immigration_law := "kindred"
 var slave_trade_law := "banned"
 var slave_owners_law := "gentry"   ## Who may hold people as property: gentry, the state or both. See StateSlaveryMechanic.
+var wardship_law := "none"       ## Whom ward peoples have to serve. See WardshipMechanic.
+var wards := {}                 ## People -> the month it was made a ward.
+var could_be_wards: Array[String] = []   ## Peoples of low standing that are large enough to be named.
+var ward_service := 0.0         ## Coins their service was worth last month.
 var slaves_wanted := 0          ## The state buys people until it holds this many.
 var slaves_seized := -100000    ## Month the state last took people from the gentry without paying.
 var steel_rails := false        ## Whether it relays its railways with steel. See SteelMechanic.
@@ -181,6 +185,7 @@ func claims_reset() -> void:
 	embargoes.clear()
 	export_bans.clear()
 	exceptions.clear()
+	wards.clear()
 	charters.clear()
 	resettling.clear()
 	petition = {}

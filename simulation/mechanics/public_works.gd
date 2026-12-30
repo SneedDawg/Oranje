@@ -95,6 +95,7 @@ static func call_up(state: GameState) -> void:
 				_buy_goods(state, country, province, province.public_work)
 				sites.append(province)
 		StateSlaveryMechanic.send_gangs(state, country, sites)
+		WardshipMechanic.send_crews(state, country, sites)
 		for province in sites:
 			_hire(state, country, province)
 
@@ -108,7 +109,7 @@ static func pay_crews(state: GameState) -> void:
 				continue
 			var workers := 0.0
 			for pop in province.pops:
-				if pop.crew_share > 0.0 and not SlaveryMechanic.is_owned(state, pop):
+				if pop.crew_share > 0.0 and not SlaveryMechanic.is_owned(state, pop) and not WardshipMechanic.serves_state(state, pop):
 					workers += pop.size * pop.crew_share
 					if pop.job == "":
 						pop.income *= 1.0 - pop.crew_share
@@ -282,7 +283,7 @@ static func _hire(state: GameState, country: Country, province: Province) -> voi
 	for jobless: bool in [true, false]:
 		for pop_class: String in crews.classes:
 			var group := province.pops.filter(func(pop: Pop) -> bool:
-				return pop.pop_class == pop_class and (pop.job == "") == jobless and pop.revolt == 0)
+				return pop.pop_class == pop_class and (pop.job == "") == jobless and pop.revolt == 0 and not WardshipMechanic.serves_state(state, pop))
 			var people := 0.0
 			for pop: Pop in group:
 				people += pop.size

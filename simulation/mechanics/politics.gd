@@ -91,6 +91,8 @@ static func matters(state: GameState, country: Country, kind: String) -> bool:
 	## With free worship and hardly anyone of another faith, there is nothing for a law on faith to do.
 	if kind == "faith" and country.faith_law == "free" and not FaithMechanic.has_others(country):
 		return false
+	if kind == "wardship" and country.wardship_law == "none" and country.could_be_wards.is_empty():
+		return false
 	if state.laws.menu[kind].get("needs_assembly", false) and not AssemblyMechanic.exists(country):
 		return false
 	if state.laws.menu[kind].has("needs_institution") and not InstitutionMechanic.knows(state, country, state.laws.menu[kind].needs_institution):
@@ -113,6 +115,8 @@ static func groups_of(context: Dictionary, pop: Pop) -> Array[String]:
 	groups.append("state_faith" if pop.faith == context.country.faith else "other_faith")
 	if context.enslaved.has(pop.culture):
 		groups.append("kin_of_enslaved")
+	if context.country.wards.has(pop.culture):
+		groups.append("wards")
 	if WaysMechanic.lives_by_it(context.state, pop):
 		groups.append(pop.way)
 	return groups

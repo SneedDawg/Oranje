@@ -240,6 +240,7 @@ static func _change(state: GameState, country: Country, primary: String, law: St
 		if culture != primary and not of(state, country.id, culture) in ["tolerated", "accepted"]:
 			CharterMechanic.break_it(state, country, culture)
 	CharterMechanic.check(state, country)
+	WardshipMechanic.check(state, country)
 
 
 static func opinion_of(state: GameState, country: Country, issue: Dictionary, pop: Pop) -> float:

@@ -32,6 +32,12 @@
     "taxed": {"name": "Taxed", "duty": 10, "description": "Gentry may buy captives, and pay the state 10 coins for each one landed. Fewer are bought."},
     "banned": {"name": "Banned", "price": 2, "gets_through": 0.33, "description": "Ships may not land captives. Some are smuggled in at about twice the price. People already held stay enslaved, and owners may still sell them to each other."}
   },
+  "wardship_help": "Peoples of low standing who are free, but have to serve. The government names them on the Peoples page. serves: nobody, state or gentry. service: share of their working time they owe. marries: how many of them marry other peoples, next to normal. converts: how fast they take up the faith of the state, next to normal. The other numbers are under wardship in rules.json, and the code is in wardship.gd.",
+  "wardship": {
+    "none": {"name": "No wards", "serves": "nobody", "service": 0, "marries": 1, "converts": 1, "description": "No people can be made to serve another."},
+    "state": {"name": "Wards of the state", "serves": "state", "service": 0.2, "marries": 1.1, "converts": 1.25, "description": "The state may take a people of low standing into its care. In return for protection and teaching, they owe it work. Officials call it a duty. The wards call it something else."},
+    "gentry": {"name": "Wards of the gentry", "serves": "gentry", "service": 0.3, "marries": 1.3, "converts": 1.5, "description": "The state entrusts a people of low standing to its gentry, who must protect and teach them, and in return may put them to work. Nobody is owned, and nobody may leave."}
+  },
   "slave_owners_help": "Who may hold people as property, where the slavery law allows it at all. owners: gentry, state or both. How the state works, houses and buys people is under slavery in rules.json, and the code is in state_slavery.gd.",
   "slave_owners": {
     "gentry": {"name": "Gentry", "owners": ["gentry"], "description": "Only gentry may hold people as property. Anyone the state holds is sold to them."},
@@ -137,12 +143,24 @@
     "marriage": {"name": "Marriage", "field": "marriage_law", "cause": "national"},
     "castes": {"name": "Mixed ancestry", "field": "caste_law", "cause": "national"},
     "slavery": {"name": "Slavery", "field": "slavery_law"},
+    "wardship": {"name": "Wardship", "field": "wardship_law", "cause": "national"},
     "slave_owners": {"name": "Ownership of enslaved people", "field": "slave_owners_law", "needs_slavery": true},
     "slave_trade": {"name": "Slave trade", "field": "slave_trade_law", "needs_slavery": true},
     "immigration": {"name": "Immigration", "field": "immigration_law"}
   },
-  "views_help": "What each group thinks of each setting, from -1 (hates it) to 1 (wants it). Settings left out count as 0. A pop adds up every group it belongs to: its class (or owners, for gentry who own people), clergy_clerical or clergy_secular for clergy that lean that way (clergy.json), first_people or others (not kin of the first people), state_faith or other_faith, the way of life it follows (ways.json), and kin_of_enslaved (free people whose own people are held in this country). Enslaved pops only count as enslaved.",
+  "views_help": "What each group thinks of each setting, from -1 (hates it) to 1 (wants it). Settings left out count as 0. A pop adds up every group it belongs to: its class (or owners, for gentry who own people), clergy_clerical or clergy_secular for clergy that lean that way (clergy.json), first_people or others (not kin of the first people), state_faith or other_faith, the way of life it follows (ways.json), kin_of_enslaved (free people whose own people are held in this country), and wards (a people made to serve under the law of wardship). Enslaved pops only count as enslaved.",
   "views": {
+    "wardship": {
+      "clergy_clerical": {"state": -0.1, "gentry": -0.1},
+      "clergy_secular": {"state": -0.3, "gentry": -0.5},
+      "gentry": {"state": 0.1, "gentry": 0.5},
+      "owners": {"state": 0.1, "gentry": 0.4},
+      "merchants": {"gentry": -0.1},
+      "farmers": {"state": -0.1, "gentry": -0.2},
+      "labourers": {"state": -0.2, "gentry": -0.3},
+      "others": {"state": -0.4, "gentry": -0.5},
+      "wards": {"state": -0.5, "gentry": -0.5}
+    },
     "slave_owners": {
       "owners": {"both": -0.2, "state": -1},
       "gentry": {"state": -0.3},

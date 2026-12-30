@@ -151,6 +151,8 @@ func new_game() -> GameState:
 				FactorMechanic.open(state, state.countries[id], state.provinces[post], true)
 	ControlMechanic.settle(state)
 	StandingMechanic.find_headmen(state)
+	for country: Country in state.countries.values():
+		WardshipMechanic.note_candidates(state, country)
 	UnrestMechanic.begin(state)
 	OwnersMechanic.begin(state)
 	for province: Province in state.provinces.values():
@@ -203,6 +205,9 @@ func _add_country(state: GameState, id: String, entry: Dictionary) -> void:
 	country.immigration_law = entry.immigration_law
 	country.slave_trade_law = entry.slave_trade_law
 	country.slave_owners_law = entry.slave_owners_law
+	country.wardship_law = entry.wardship_law
+	for culture: String in entry.get("wards", []):
+		country.wards[culture] = 0
 	country.tariff = entry.tariff
 	country.society = entry.get("society", "")
 	for custom: String in entry.get("customs", []):
@@ -383,6 +388,8 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 			for kind: String in keeps:
 				if countries[country].get(state.laws.menu[kind].field, "") != keeps[kind]:
 					problems.append("countries.json: %s is a %s society, so its %s law must be \"%s\"." % [country, society, kind, keeps[kind]])
+		for culture: String in countries[country].get("wards", []):
+			_need(state.cultures, culture, "countries.json", country)
 		for custom: String in countries[country].get("customs", []):
 			_need(state.customs.get("customs", {}), custom, "countries.json", country)
 		for kind: String in countries[country].get("beliefs", {}):
