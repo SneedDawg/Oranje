@@ -433,6 +433,8 @@ static func _plan_costly(state: GameState, province: Province, kind: String) -> 
 	if places < state.land_rules.works.least_places:
 		return {}
 	var price: float = rules[kind].coins * pow(rules.dearer, floorf(3.0 * done / whole + 0.05)) * _site_price(state, province)
+	if kind == "drain" and province.owner != "":
+		price *= state.countries[province.owner].effect("drain_price")
 	return {"title": rules[kind].title, "places": places, "share": share, "coins": places * price,
 		"months": int(state.land_rules.works.months), "labour": places * rules[kind].labour}
 

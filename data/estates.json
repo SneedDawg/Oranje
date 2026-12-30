@@ -160,7 +160,20 @@
   "rough_ground": "Strength of your Foot in forest, jungle, marsh and hills",
   "trenches": "Defensive strength of Foot entrenched for 30 days",
   "foot_defence": "Defensive strength of your Foot",
-  "enemy_horse": "Strength of enemy Horse on open ground against your Foot"
+  "enemy_horse": "Strength of enemy Horse on open ground against your Foot",
+  "institutions": "Speed at which institutions spread to you",
+  "drain_price": "Price of draining marsh",
+  "make_wool": "Wool a herder makes",
+  "make_timber": "Timber a woodcutter makes",
+  "make_iron_ore": "Iron ore a miner digs",
+  "make_coal": "Coal a miner digs",
+  "make_copper": "Copper a miner digs",
+  "make_cloth": "Cloth a worker makes",
+  "make_clothes": "Clothes a tailor makes",
+  "make_tools": "Tools a worker makes",
+  "make_weapons": "Small arms a gunsmith makes",
+  "make_cannon": "Cannon a founder makes",
+  "make_gunpowder": "Gunpowder a worker makes"
  },
  "estates_help": "The key is the class. bodies: what the estate calls its own assembly in each country. policies: what it thinks of other policies, from -1 to 1. embargo: the same for each embargo in force.",
  "estates": {

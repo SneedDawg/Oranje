@@ -17,6 +17,7 @@ const CONTROLS := [
 	["Drag with the left button", "Select soldiers and ships"],
 	["Right-click a province", "Send the selected soldiers there"],
 	["L", "Ledger, with graphs of your people"],
+	["T", "Techs: what you know and what you can learn"],
 	["P", "Hide or show the side panel"],
 	["F5 and F9", "Quick save and quick load"],
 	["F1", "Open or close this card"],

@@ -122,7 +122,8 @@ static func bulk_of(state: GameState, market: Market, basket: Dictionary) -> flo
 
 static func made_by(country: Country, entry: Dictionary) -> float:
 	## What one worker makes in a month, before soil and before what MethodMechanic.output adds.
-	return entry.amount * (country.effect(entry.makes) if entry.makes in ["grain", "bar_iron"] else 1.0)
+	## Effects named make_ and the good, such as make_timber, come from techs.
+	return entry.amount * (country.effect(entry.makes) if entry.makes in ["grain", "bar_iron"] else country.effect("make_" + entry.makes))
 
 
 static func pay_here(state: GameState, province: Province, offer: Dictionary, known: Dictionary, job: String) -> float:

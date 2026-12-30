@@ -909,6 +909,15 @@ func _check_techs(state: GameState, countries: Dictionary) -> void:
 			_need(state.estate_rules.get("effect_words", {}), effect, "research.json", tech)
 		for country: String in techs[tech].get("starts_in", []):
 			_need(countries, country, "research.json", tech)
+	var placed := []
+	for branch: Dictionary in state.research_rules.get("branches", []):
+		for row: Array in branch.rows:
+			for tech: String in row:
+				_need(techs, tech, "research.json", branch.name)
+			placed.append_array(row)
+	for tech: String in techs:
+		if placed.count(tech) != 1:
+			problems.append("research.json: \"%s\" must stand in one row under branches, so that the Techs window can show it." % tech)
 	for type: String in state.unit_types:
 		if state.unit_types[type].has("tech"):
 			_need(techs, state.unit_types[type].tech, "units.json", type)

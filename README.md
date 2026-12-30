@@ -941,18 +941,18 @@ The Clergy are churchmen, teachers, printers, lawyers and physicians. They make 
 
 ## Reading, research and techs
 
-The Learning tab has a page for techs. All numbers and texts are in `research.json`; the rules are `simulation/mechanics/literacy.gd` and `research.gd`.
+The Learning tab has a page for research, and the Techs window (key T, `ui/techs_window.gd`) has every tech as a tree with eight branches, or as two lists. All numbers and texts are in `research.json`; the rules are `simulation/mechanics/literacy.gd` and `research.gd`.
 
 - **Reading:** each pop has a share who can read. It moves 4% of the way each year to what the Clergy in posts support, and state-paid teachers support twice as much as others. Without print culture this halves. Some faiths ask everyone to read, and merchants, gentry and Clergy nearly always do. Readers raise research, grow conscious sooner, and are the only ones who join the Clergy.
 - **Points:** Clergy in posts make them, each month, by who pays them. The learned people the state pays can teach, do research, or half of each. A university gives 100 people better places. Nations without print culture make half.
 - **Cost:** a tech costs more in later ages, for larger nations, and for each year before its date. It costs less when neighbours or trade partners know it, when the nation has a need for it, and when it belongs to an earlier age. A nation keeps the share it has learned.
-- **Choosing:** up to five techs wait in a queue. With an empty queue, the Clergy turn first to techs that bring machines or power to large works of the nation (`works_ask`), and then to the one that takes the fewest points. Computer-run nations always do. They skip fort techs without a fort, ship techs without a coast and weapons worse than the ones they have (`useful_with`).
+- **Choosing:** up to ten techs wait in a queue. Choosing a tech further on also queues what comes before it (`Commands.queue_path`). Techs that need an institution stay out until it is embraced. With an empty queue, the Clergy turn first to techs that bring machines or power to large works of the nation (`works_ask`), and then to the one that takes the fewest points. Computer-run nations always do. They skip fort techs without a fort, ship techs without a coast and weapons worse than the ones they have (`useful_with`).
 - **Small techs:** most of the military techs, spinning machines and the rotary engine cost half the points of their age or less (`cost`). This does not move them forward when the Clergy choose.
 - **Spread:** each neighbour or trade partner who knows a tech teaches 1% of it a year, up to 2%. Twenty years after the date of the tech this has doubled, and after forty it is three times as much. The Old World teaches its colonies from the date of the tech. War and embargoes stop this.
 - **Foreign masters:** 20 years after the date of a tech, a nation can pay for masters who teach half of it over ten years. **Foreign shipwrights**, who teach Frigates, travel from 1650 to any nation with a Wharf whose neighbour or trade partner knows the tech. They come even before it has embraced Naval Thought, and spread that too, by 3 points a year in its largest coastal area. See `masters` under a tech in `research.json`.
-- **Not in the game yet:** 5 of the 62 techs have `waits_for`, because new goods are still to come. Take it out once their part exists.
+- **Not in the game yet:** 4 of the 117 techs have `waits_for`, because new goods are still to come. Take it out once their part exists.
 
-To add a tech, give it an entry under `techs`. Its `effects` are listed under `effect_words` in `estates.json`. Techs can also open a building or a method, by naming it under `opens`; other rules ask with `ResearchMechanic.opened(state, country, thing)`.
+To add a tech, give it an entry under `techs` and a place in one row under `branches`. Its column in the tree follows from its age and from `after`. Its `effects` are listed under `effect_words` in `estates.json`. An effect named `make_` and a good, such as `make_timber`, changes what each worker makes of it. Techs can also open a building or a method, by naming it under `opens`; other rules ask with `ResearchMechanic.opened(state, country, thing)`.
 
 ## Institutions
 

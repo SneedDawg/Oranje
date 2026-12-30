@@ -101,6 +101,31 @@ static func queue_tech(state: GameState, country: String, tech: String, first :=
 	return ""
 
 
+static func queue_path(state: GameState, country: String, tech: String, first := false) -> String:
+	## Puts a tech in the line together with every tech before it, or moves them all to the front.
+	## Techs that wait for an institution stay out.
+	var learner: Country = state.countries[country]
+	if not state.research_rules.techs.has(tech):
+		return "There is no such tech."
+	if learner.techs.has(tech):
+		return "You know this already."
+	var way := ResearchMechanic.reachable(state, learner, ResearchMechanic.path(state, learner, tech))
+	if way.is_empty():
+		return ResearchMechanic.problem(state, learner, tech)
+	var line: Array[String] = []
+	line.assign(way if first else learner.queue)
+	for other in learner.queue if first else way:
+		if not line.has(other):
+			line.append(other)
+	if line == learner.queue:
+		return "It is in the queue already."
+	var most := int(state.research_rules.costs.queue)
+	if line.size() > most:
+		return "%d techs can wait in the queue, and this makes %d. Take some out first." % [most, line.size()]
+	learner.queue = line
+	return ""
+
+
 static func unqueue_tech(state: GameState, country: String, tech: String) -> String:
 	## What was learned of it is kept. Techs that wait for it leave the queue too.
 	var learner: Country = state.countries[country]
