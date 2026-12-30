@@ -21,10 +21,11 @@ const STAGE := [1, 1, 2, 3, 3]     ## Which of their three pictures belongs to e
 const SMALL := ["house", "gable", "row2", "row3", "blk4", "poor3", "cot", "fine"]   ## Homes. They make way for a road.
 const AGE_FROM := 3            ## Techs of an age that a nation knows before its towns look that way.
 const MOST_HOUSES := 80        ## In one town. More people live in taller houses.
-const BUILT := 0.72            ## Size of houses and other buildings next to their drawings, which are as large as trees.
+const HOUSE := 0.62            ## Size of homes next to their drawings, which are as large as trees.
+const BUILT := 0.68            ## Size of all other buildings.
 const GROWN := 0.78            ## Size of trees next to their drawings: about twice as high as a small house.
-const LARGER := {"sheep": 0.8, "fort": 0.9, "temple": 0.85, "lighthouse": 0.85, "wharf": 1.0, "wharf_west": 1.0, "pier": 1.0, "pier_west": 1.0, "jetty": 1.0, "jetty_west": 1.0, "ship": 0.85, "moored": 0.85, "steam_3": 0.85, "steam_4": 0.85, "boat": 0.85}
-const FRONT := 2.15            ## Width of a house with the gap beside it, in map units.
+const LARGER := {"station_1": 0.74, "station_2": 0.74, "sheep": 0.8, "fort": 0.9, "temple": 0.85, "lighthouse": 0.85, "wharf": 1.0, "wharf_west": 1.0, "pier": 1.0, "pier_west": 1.0, "jetty": 1.0, "jetty_west": 1.0, "ship": 0.85, "moored": 0.85, "steam_3": 0.85, "steam_4": 0.85, "boat": 0.85}
+const FRONT := 2.75            ## Width of a house with the gap beside it, in map units. Wide ones hide the side wall of their left neighbour.
 const ROW := 3.5               ## From one street of a town to the next.
 const SLANT := 1.16            ## How far the cross streets lean to the right for each unit up. All drawings share this.
 const BLOCK := 5               ## Houses between two cross streets.
@@ -37,6 +38,7 @@ var state: GameState
 
 var _places: Dictionary
 var _pictures: Dictionary      ## Name -> list of [x, y, width, height, foot x, foot y, casts a shadow] in the atlas.
+var _bodies: Dictionary        ## Name -> how far it reaches to the left, right, up and down from its foot, in units of the drawings.
 var _size: float               ## Map units for one dot of the atlas.
 var _objects: Texture2D = load("res://map/objects.png")
 var _shadows: Texture2D = load("res://map/shadows.png")
@@ -48,8 +50,11 @@ var _settled := {}             ## Provinces with people and a state when the tra
 var _busy := {}                ## Vector2i -> true where a road of the province being placed leaves no room for trees and homes.
 var _crossed := {}             ## Vector2i -> true where a road runs, streets aside.
 var _passed := {}              ## Road -> the provinces between its ends that it touches.
-var _all_ways := []
-var _through := {}             ## What _find_passing last found, and for which roads.
+var _all_ways := []            ## Every road and track, as [from, to, level].
+var _through := {}             ## What _find_passing last found for them.
+var _taken := {}               ## Number of a piece of a way -> true if a road or track in use runs over it.
+var _runs := {}                ## Road -> the stretches of it that no better road covers, as [from, to] in map units.
+var _shared := {}              ## Province id -> which stretches its own roads draw and which ones its paths can use.
 var _known := {}               ## Province id -> what it looked like when its things were last placed.
 var _chunks := {}              ## Vector2i -> {items: {province id -> list}, under, over}
 var _fields := Node2D.new()    ## Below everything else.
@@ -62,6 +67,9 @@ var _over := Node2D.new()
 func _init() -> void:
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_paths.texture_repeat = TEXTURE_REPEAT_ENABLED
+	var soft := RoadBrush.material()
+	_edges.material = soft
+	_paths.material = soft
 	add_child(_fields)
 	add_child(_edges)
 	add_child(_paths)
@@ -70,6 +78,7 @@ func _init() -> void:
 	_places = JSON.parse_string(FileAccess.get_file_as_string("res://map/places.json"))
 	var atlas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://map/objects.json"))
 	_pictures = atlas.pictures
+	_bodies = atlas.bodies
 	_size = DRAWN_AT / float(atlas.dots)
 
 
@@ -88,7 +97,7 @@ func update() -> void:
 			continue
 		var home := _home_of(province)
 		var town := _town_of(province)
-		var look := [home, town, province.known_for.has("gold"), _houses(province), _plots(province), roundi(province.land.trees * 20.0), province.harbour, province.granary, province.defences, province.owner != "", province.has_seat, roads.get(province.id, []), _tracks.get(province.id, []), through.get(province.id, []), _is_capital(province)]
+		var look := [home, town, province.known_for.has("gold"), _houses(province), _plots(province), roundi(province.land.trees * 20.0), province.harbour, province.granary, province.defences, province.owner != "", province.has_seat, roads.get(province.id, []), _tracks.get(province.id, []), through.get(province.id, []), _shared.get(province.id, []), _is_capital(province), _wharves_near(province)]
 		if _known.get(province.id) != look:
 			_known[province.id] = look
 			_place(province, home, town, roads.get(province.id, []), through.get(province.id, []), changed)
@@ -223,7 +232,11 @@ func _place(province: Province, home: String, town: Dictionary, roads: Array, pa
 	var in_rows: bool = home == "" or HOMES[home].has("adobe")
 	if not in_rows:   ## Scattered homes make room for the ways that lead into the middle.
 		for road: Array in roads:
-			_keep_free(_half(MapWays.between(province, state.provinces[road[0]], road[1])), 1.2, 1.6)
+			_keep_free(_half(MapWays.between(province, state.provinces[road[0]], road[1])), 1.0, 1.4)
+		for to: String in _tracks.get(province.id, []):
+			_keep_free(_half(MapWays.between(province, state.provinces[to])), 0.8, 1.2)
+		for to: String in _paths_out(province, place, home, station):
+			_keep_free(MapWays.joined(MapWays.numbers_out(province.id, to)), 0.8, 1.2)
 	for line: PackedVector2Array in rails:
 		_keep_free(line, 1.8, 1.9)
 	var others := passing.map(func(road: Array) -> PackedVector2Array: return MapWays.between(state.provinces[road[0]], state.provinces[road[1]], road[2]))
@@ -233,13 +246,21 @@ func _place(province: Province, home: String, town: Dictionary, roads: Array, pa
 		others.append(_half(MapWays.between(state.provinces[to], province)))
 	for line: PackedVector2Array in others:
 		_keep_free(line, 1.5, 1.8)
+	for wharf: Rect2 in _wharves_near(province):
+		for x in range(floori(wharf.position.x), ceili(wharf.end.x)):
+			for y in range(floori(wharf.position.y), ceili(wharf.end.y)):
+				_busy[Vector2i(x, y)] = true
+	for road: Array in passing:
+		if road[2] >= 4:
+			rails.append(MapWays.between(state.provinces[road[0]], state.provinces[road[1]], road[2]))
 	if station != Vector2.INF:
 		_keep_free(PackedVector2Array([station + Vector2(-4.5, -1.5), station + Vector2(4.5, -1.5), station + Vector2(4.5, 0), station + Vector2(-4.5, 0)]), 1.8, 1.9)
-	var fronts := _fronts(province, place, houses + big.size() * 3, square, home)
+	var fronts := _fronts(province, place, houses + big.size() * 5, square, home, rails)
 	var used: Array[Vector2] = []   ## The foot of everything that was built.
 	var built := []
+	var filled := []   ## Where large buildings stand.
 	for name in big:
-		var at := _site_for(name, fronts, place, middle)
+		var at := _site_for(name, fronts, place, middle, filled)
 		if at != Vector2.INF:
 			used.append(at)
 			built.append([name, at])
@@ -253,6 +274,7 @@ func _place(province: Province, home: String, town: Dictionary, roads: Array, pa
 		_keep_free(line, 1.3, 1.7)
 		_mark(line)
 	_lay_ways(province, place, home, town, roads, used, large, square and home == "", station, in_rows, changed)
+	built.sort_custom(func(a: Array, b: Array) -> bool: return a[1].x < b[1].x)   ## In a row each house hides the side of the one to its left.
 	for entry: Array in built:
 		var at: Vector2 = entry[1]
 		if entry[0] in SMALL and _in_the_way(at):   ## A home moves aside for a road.
@@ -261,7 +283,10 @@ func _place(province: Province, home: String, town: Dictionary, roads: Array, pa
 				continue
 			at += free[0] if not free.is_empty() else Vector2.ZERO
 			used.append(at)
-		put.call(entry[0], at.x, at.y)
+		var level := at.y
+		if in_rows and entry[0] != "market_1":
+			level = at.y - _sway(province, at.x)
+		_put(province.id, entry[0], at.x, at.y, dice, changed, level)
 	if station != Vector2.INF:
 		put.call("station_%d" % (1 if town.age < 4 else 2), station.x, station.y - 1.3)
 		used.append(station + Vector2(-2, -1))
@@ -326,19 +351,26 @@ func _is_dry(at: Vector2) -> bool:
 	return _dry.get_pixelv(Vector2i(at.clamp(Vector2.ZERO, Vector2(_dry.get_size()) - Vector2.ONE))).r > 0.5
 
 
-func _fronts(province: Province, place: Dictionary, wanted: int, square: bool, home: String) -> Array:
+func _fronts(province: Province, place: Dictionary, wanted: int, square: bool, home: String, rails: Array) -> Array:
 	## Where houses can stand, nearest to the middle of town first: [foot, row]. Settlers build in rows along streets,
 	## clay towns too. Everyone else scatters homes on the lots of places.json, drawn a little closer together.
 	var middle := Vector2(place.town[0], place.town[1])
+	var heart := middle + Vector2(0.4, 1.4)
+	var beyond := func(at: Vector2) -> bool:   ## Nobody builds on the other side of a railway.
+		for line: PackedVector2Array in rails:
+			for i in line.size() - 1:
+				if absf(line[i].x - middle.x) < 40.0 and absf(line[i].y - middle.y) < 30.0 and Geometry2D.segment_intersects_segment(at, heart, line[i], line[i + 1]) != null:
+					return true
+		return false
 	if home != "" and not HOMES[home].has("adobe"):
 		var spots := []
 		for lot: Array in place.lots:
-			var at := middle.lerp(Vector2(lot[0], lot[1]), 0.8)
-			if _is_dry(at) and not _busy.has(Vector2i(at.floor())):
+			var at := middle.lerp(Vector2(lot[0], lot[1]), 0.85)
+			if _is_dry(at) and not _busy.has(Vector2i(at.floor())) and not beyond.call(at):
 				spots.append([at, 0])
 		return spots
 	var found := []
-	var reach := 8.0 + sqrt(wanted) * 2.6
+	var reach := 8.0 + sqrt(wanted) * 2.9
 	var rows := ceili(reach / 1.5 / ROW)
 	var turn := _turn(province)
 	for row in range(-rows, rows + 1):
@@ -366,6 +398,8 @@ func _fronts(province: Province, place: Dictionary, wanted: int, square: bool, h
 			continue
 		if place.sites.any(func(site: Array) -> bool: return absf(site[1] - at.x) < 6.0 and absf(site[2] - at.y) < 4.0) or place.peaks.any(func(peak: Array) -> bool: return absf(peak[0] - at.x) < 7.0 and at.y - peak[1] < 1.5 and peak[1] - at.y < 6.0):
 			continue
+		if beyond.call(at):
+			continue
 		fronts.append([at, entry[2]])
 	return fronts
 
@@ -380,7 +414,7 @@ static func _sway(province: Province, x: float) -> float:
 	return sin(x * 0.21 + province.number) * 0.45
 
 
-func _site_for(picture: String, fronts: Array, place: Dictionary, middle: Vector2) -> Vector2:
+func _site_for(picture: String, fronts: Array, place: Dictionary, middle: Vector2, filled: Array) -> Vector2:
 	## Takes the fronts of a large building out of the list: warehouses go by the water, factories and granaries to the edge
 	## of town, the rest to the middle. The market of the first age stands on the square.
 	if picture == "market_1":
@@ -393,8 +427,11 @@ func _site_for(picture: String, fronts: Array, place: Dictionary, middle: Vector
 	var least := INF
 	var narrow := Vector2.INF
 	var next := INF
+	var body := _body(picture)
 	for entry: Array in fronts:
 		var at: Vector2 = entry[0]
+		if filled.any(func(other: Rect2) -> bool: return other.intersects(Rect2(at + body.position, body.size))):
+			continue
 		var far := at.distance_to(goal) * (-1.0 if edge else 1.0)
 		if far < least:
 			var beside := 0   ## Free fronts next to it.
@@ -411,10 +448,32 @@ func _site_for(picture: String, fronts: Array, place: Dictionary, middle: Vector
 		best = narrow
 	if best == Vector2.INF:
 		return best
-	for i in range(fronts.size() - 1, -1, -1):
-		if absf(fronts[i][0].y - best.y) < ROW * 0.6 and absf(fronts[i][0].x - best.x) < FRONT * 1.6:
+	body.position += best
+	filled.append(body)
+	var home := _body("house")
+	for i in range(fronts.size() - 1, -1, -1):   ## No house stands in it, or for the most part behind it.
+		var beside := Rect2(fronts[i][0] + home.position, home.size)
+		if absf(fronts[i][0].y - best.y) < ROW * 0.6 and beside.end.x > body.position.x + 0.3 and beside.position.x < body.end.x - 0.3:
+			fronts.remove_at(i)
+		elif fronts[i][0].y < best.y and body.intersection(beside).get_area() > beside.get_area() * 0.4:
 			fronts.remove_at(i)
 	return best
+
+
+func _size_of(name: String) -> float:
+	## Map units for one unit of the drawing.
+	if name in PLANTS:
+		return GROWN
+	if name in FLAT or name in ["mountain", "crag"]:
+		return 1.0
+	return LARGER.get(name, HOUSE if name in SMALL or name in ["longhouse", "wigwam", "hut", "adobe"] else BUILT)
+
+
+func _body(name: String) -> Rect2:
+	## The room that a picture takes on the map, seen from its foot.
+	var body: Array = _bodies[name]
+	var size := _size_of(name)
+	return Rect2(-body[0] * size, -body[2] * size, (body[0] + body[1]) * size, (body[2] + body[3]) * size)
 
 
 # --- Roads, streets and tracks ---
@@ -434,33 +493,92 @@ func _lay_ways(province: Province, place: Dictionary, home: String, town: Dictio
 		streets.square = square
 		streets.lay(used, large)
 	var add := func(line: PackedVector2Array, kind: String, fade := [0.0, 0.0]) -> void: _add_line(province.id, line, kind, fade, changed)
+	var drawn := []   ## The ways that were led into town.
+	var lead := func(line: PackedVector2Array, runs: Array, kind: String, to_hub: bool, ends: float, half: float) -> void:
+		## Draws what this province has to draw of a way: up to half of it, and only where no other covers it. The one that
+		## starts in town follows the streets there, and those that branch off join it.
+		var first := true
+		for run: Array in runs:
+			var from: float = run[0]
+			var to := minf(run[1], half)
+			var fade := [0.0, ends if run == runs[-1] else 0.0]
+			if streets == null:
+				if from < half:
+					add.call(MapWays.part(line, from, to), kind, [1.0 if from < 0.1 else 0.0, fade[1]])
+			elif first and from < 0.1:
+				var way := streets.until_met(streets.bring_in(MapWays.part(line, 0.0, to), to_hub), drawn)
+				drawn.append(way)
+				add.call(way, kind, [fade[1], 0.0])
+			elif first and run[2] and MapWays.length(line) - from > 1.0 and MapWays.part(line, from, from + 0.5)[0].distance_to(middle) < 30.0:
+				var rest := MapWays.part(line, from, maxf(to, minf(from + 8.0, run[1])))
+				if from >= half and drawn.any(func(other: PackedVector2Array) -> bool: return MapWays.distance(other, rest[0]) < 0.4):
+					break
+				var way := streets.branch(rest, drawn)
+				if way.is_empty():
+					way = streets.bring_in(MapWays.part(line, 0.0, maxf(to, from + 0.2)), to_hub)
+				else:
+					way.reverse()
+				way = streets.until_met(way, drawn)
+				drawn.append(way)
+				add.call(way, kind, [fade[1], 0.0])
+			elif from < half:
+				add.call(MapWays.part(line, from, to), kind, fade)
+			first = false
+	var sides := {}
+	roads = roads.duplicate()
+	roads.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1] if a[1] != b[1] else _key(province.id, a[0], 1) < _key(province.id, b[0], 1))   ## As in _share_out.
 	for road: Array in roads:
-		var line := _half(MapWays.between(province, state.provinces[road[0]], road[1]))
-		if road[1] >= 4 and station != Vector2.INF:
-			add.call(_into_station(line, station), "road%d" % road[1])
-		else:
-			add.call(streets.bring_in(line, true) if streets != null else line, "road%d" % road[1])
+		if road[1] >= 4:
+			for run: Array in _own_runs(province.id, road[0], road[1]):
+				if run[0] == 0.0:
+					sides[signf(MapWays.part(MapWays.between(province, state.provinces[road[0]], road[1]), 0.0, 3.0)[-1].x - station.x)] = true
+	for road: Array in roads:
+		var line := MapWays.between(province, state.provinces[road[0]], road[1])
+		var runs := _own_runs(province.id, road[0], road[1])
+		if road[1] < 4 or station == Vector2.INF:
+			lead.call(line, runs, "road%d" % road[1], true, 0.0, MapWays.length(line) / 2.0 + 0.15)
+			continue
+		for run: Array in runs:
+			if run[0] > MapWays.length(line) / 2.0:
+				continue
+			var rail := MapWays.part(line, run[0], minf(run[1], MapWays.length(line) / 2.0 + 0.15))
+			if run[0] == 0.0 and sides.size() == 1:   ## Railways that end here end behind the platform.
+				rail.insert(0, station - Vector2(sides.keys()[0] * 3.6, 0))
+			add.call(rail, "road%d" % road[1])
 	for to: String in _tracks.get(province.id, []):
-		var line := _half(MapWays.between(province, state.provinces[to]))
-		add.call(streets.bring_in(line, false) if streets != null else line, "path")
+		var line := MapWays.between(province, state.provinces[to])
+		lead.call(line, _own_runs(province.id, to, 1), "path", false, 0.0, MapWays.length(line) / 2.0 + 0.15)
 	if used.is_empty():
 		return
-	if station != Vector2.INF:
-		var front := station + Vector2(0.4, 0.9)
-		var line := PackedVector2Array([middle + Vector2(0.4, 1.4), front])
-		add.call(streets.bring_in(line, true) if streets != null else line, "street" if paved and home == "" else "lane")
-	if province.harbour > 0 and not place.wharf.is_empty():
-		var quay := MapWays.out(province.id, "wharf")
-		if quay.is_empty():
-			quay = PackedVector2Array([middle + Vector2(0.4, 1.4), Vector2(place.wharf[1], place.wharf[2])])
-		add.call(streets.bring_in(quay, true) if streets != null else quay, "path" if home != "" else "street" if paved else "lane")
-	for i in place.sites.size():
-		var kind: String = place.sites[i][0]
-		if kind in ["wool", "canal"] or (kind == "mill" and (home != "" or mini(_plots(province), place.plots.size()) < 5)) or (kind == "fort" and province.defences == 0 and not province.has_seat):
-			continue
-		var line := MapWays.out(province.id, str(i))
-		if not line.is_empty():
-			add.call(streets.bring_in(line, false) if streets != null else line, "path")
+	if streets != null:   ## Roads between other towns may branch off where a road of this one was led another way.
+		for road: Array in _through.get(province.id, []):
+			var line := PackedVector2Array()
+			for run: Array in _runs.get(_key(road[0], road[1], road[2]), [0, []])[1]:
+				for at: float in [run[0], run[1]]:
+					if road[2] >= 4 or at < 0.1:
+						continue
+					if line.is_empty():
+						line = MapWays.between(state.provinces[minstr(road[0], road[1])], state.provinces[maxstr(road[0], road[1])], road[2])
+					var end := MapWays.part(line, at - 0.1, at + 0.1)
+					if end.is_empty() or end[0].distance_to(middle) > 25.0:
+						continue
+					var next := Vector2.INF
+					for way: PackedVector2Array in drawn:
+						for i in way.size() - 1:
+							var spot := Geometry2D.get_closest_point_to_segment(end[0], way[i], way[i + 1])
+							if spot.distance_to(end[0]) < minf(7.0, next.distance_to(end[0])):
+								next = spot
+					if next != Vector2.INF and next.distance_to(end[0]) > 0.4:
+						var back := MapWays.part(line, at, at + 1.5) if at == run[0] else MapWays.part(line, at - 1.5, at)
+						if at == run[0]:
+							back.reverse()
+						back.append(next)
+						add.call(MapWays.smooth(back, 3), "road%d" % road[2] if road[2] > 1 or state.roads.has("%s+%s" % [road[0], road[1]]) or state.roads.has("%s+%s" % [road[1], road[0]]) else "path")
+	var taken := {}
+	for to: String in _paths_out(province, place, home, station):
+		var numbers := MapWays.numbers_out(province.id, to)
+		var kind := "path" if home != "" or not to in ["station", "wharf"] else "street" if paved else "lane"
+		lead.call(MapWays.joined(numbers), _free_runs(numbers, taken, province.id, province.id, _taken), kind, to in ["station", "wharf"], 0.0 if to in ["station", "wharf"] else 1.0, INF)
 	if streets != null:
 		for street: Array in streets.streets():
 			add.call(street[0], "street" if paved and home == "" else "lane", [street[1], street[2]])
@@ -468,7 +586,8 @@ func _lay_ways(province: Province, place: Dictionary, home: String, town: Dictio
 			var green := PackedVector2Array()
 			for i in 13:
 				green.append(middle + Vector2(-2.6 + i * 0.47, 2.5 + _sway(province, middle.x)))
-			add.call(green, "plaza" if paved else "green", [0.0, 0.0] if paved else [0.7, 0.7])
+			if Array(green).all(func(at: Vector2) -> bool: return _is_dry(at) and _is_dry(at + Vector2(0.9, -1.0)) and _is_dry(at + Vector2(-0.9, 1.0))):
+				add.call(green, "plaza" if paved else "green", [0.0, 0.0] if paved else [0.7, 0.7])
 
 
 static func _half(line: PackedVector2Array) -> PackedVector2Array:
@@ -476,18 +595,95 @@ static func _half(line: PackedVector2Array) -> PackedVector2Array:
 	return MapWays.part(line, 0.0, MapWays.length(line) / 2.0 + 0.15)
 
 
-static func _into_station(line: PackedVector2Array, station: Vector2) -> PackedVector2Array:
-	## Railways run level through a station, whichever way they come from.
-	var side := signf(MapWays.part(line, 0.0, 9.0)[-1].x - station.x)
-	var from := 0
-	while from < line.size() - 2 and line[from].distance_to(station) < 9.0:
-		from += 1
-	var near := PackedVector2Array([station - Vector2(side * 3.6, 0), station, station + Vector2(side * 4.5, 0)])
-	for i in range(from, mini(from + 4, line.size())):
-		near.append(line[i])
-	var whole := MapWays.smooth(near, 14)
-	whole.append_array(line.slice(from + 4))
-	return whole
+func _paths_out(province: Province, place: Dictionary, home: String, station: Vector2) -> Array[String]:
+	## What a town has a path to besides its neighbours, by the names of MapWays.numbers_out.
+	var found: Array[String] = []
+	if station != Vector2.INF:
+		found.append("station")
+	if province.harbour > 0 and not place.wharf.is_empty():
+		found.append("wharf")
+	for i in place.sites.size():
+		var kind: String = place.sites[i][0]
+		if kind in ["wool", "canal"] or (kind == "mill" and (home != "" or mini(_plots(province), place.plots.size()) < 5)) or (kind == "fort" and province.defences == 0 and not province.has_seat):
+			continue
+		found.append(str(i))
+	return found.filter(func(to: String) -> bool: return not MapWays.numbers_out(province.id, to).is_empty())
+
+
+static func _free_runs(numbers: Array, taken: Dictionary, one: String, two: String, before_it := {}) -> Array:
+	## The stretches of a way whose pieces are not in taken or before_it yet, as [from, to, whether what covers the way before it leads to
+	## the first town, the same for what comes after it and the second town], from and to in map units. Takes them.
+	var runs := []
+	var done := 0.0
+	var before := []
+	for number: int in numbers:
+		var next := done + MapWays.length(MapWays.piece(number))
+		var by: Array = taken.get(absi(number), before_it.get(absi(number), []))
+		if by.is_empty():
+			by = [one, two]
+			taken[absi(number)] = by
+			if not runs.is_empty() and runs[-1][1] == done:
+				runs[-1][1] = next
+			else:
+				runs.append([done, next, one in before, false])
+		elif not runs.is_empty() and runs[-1][1] == done:
+			runs[-1][3] = two in by
+		before = by
+		done = next
+	return runs.filter(func(run: Array) -> bool: return run[1] - run[0] > 0.5)
+
+
+static func _key(from: String, to: String, level: int) -> String:
+	return "%s>%s%s" % [minstr(from, to), maxstr(from, to), "~" if level >= 4 else ""]
+
+
+func _own_runs(from: String, to: String, level: int) -> Array:
+	## _free_runs of the road from one province to another, as _share_out found them.
+	var key := _key(from, to, level)
+	if not _runs.has(key):
+		return [[0.0, INF, false, false]]
+	if from < to:
+		return _runs[key][1]
+	var whole: float = _runs[key][0]
+	var found: Array = _runs[key][1].map(func(run: Array) -> Array: return [whole - run[1] if whole - run[1] > 0.1 else 0.0, whole - run[0], run[3], run[2]])
+	found.reverse()
+	return found
+
+
+func _share_out() -> void:
+	## Roads that share a stretch of land are drawn there once, as the best of them.
+	var order := _all_ways.duplicate()
+	order.sort_custom(func(a: Array, b: Array) -> bool: return a[2] > b[2] if a[2] != b[2] else _key(a[0], a[1], 1) < _key(b[0], b[1], 1))
+	_taken = {}
+	_runs = {}
+	_shared = {}
+	for road: Array in order:
+		var from := minstr(road[0], road[1])
+		var to := maxstr(road[0], road[1])
+		var numbers := MapWays.numbers(from, to, road[2])
+		if numbers.is_empty():
+			continue
+		var whole := 0.0
+		for number: int in numbers:
+			whole += MapWays.length(MapWays.piece(number))
+		var runs := _free_runs(numbers, _taken, from, to)
+		_runs[_key(from, to, road[2])] = [whole, runs]
+		for end: String in [from, to]:
+			_shared[end] = _shared.get(end, []) + [runs]
+	for id: String in _places:
+		var free := []
+		for to: String in ["station", "wharf"] + range(_places[id].sites.size()).map(func(i: int) -> String: return str(i)):
+			for number: int in MapWays.numbers_out(id, to):
+				free.append(_taken.get(absi(number)))
+		_shared[id] = _shared.get(id, []) + [free]
+
+
+static func minstr(one: String, two: String) -> String:
+	return one if one < two else two
+
+
+static func maxstr(one: String, two: String) -> String:
+	return two if one < two else one
 
 
 func _find_tracks(roads: Dictionary) -> void:
@@ -529,13 +725,14 @@ func _find_passing() -> Dictionary:
 	if all == _all_ways:
 		return _through
 	_all_ways = all
+	_share_out()
 	var through := {}
 	for road: Array in all:
 		var key := "%s>%s%s" % [road[0], road[1], "~" if road[2] >= 4 else ""]
 		if not _passed.has(key):
 			var met := {}
 			var line := MapWays.between(state.provinces[road[0]], state.provinces[road[1]], road[2])
-			for i in range(0, line.size(), 3):
+			for i in range(0, line.size(), 4):
 				for step: Vector2 in [Vector2.ZERO, Vector2(-5, 2), Vector2(4, 2), Vector2(0, 5)]:
 					met[province_at.call(line[i] + step)] = true
 			met.erase(road[0])
@@ -626,27 +823,74 @@ func _in_the_way(at: Vector2) -> bool:
 	return false
 
 
+func _wharves_near(province: Province) -> Array[Rect2]:
+	## The room that the wharves here and in the neighbouring provinces take.
+	var found: Array[Rect2] = []
+	for id: String in [province.id] + province.neighbours:
+		var picture := _wharf_of(state.provinces[id])
+		if picture != "":
+			var body := _body(picture)
+			body.position += Vector2(_places[id].wharf[1], _places[id].wharf[2])
+			found.append(body.grow(0.8))
+	return found
+
+
+func _wharf_of(province: Province) -> String:
+	if province.harbour == 0 or not _places.has(province.id) or _places[province.id].wharf.is_empty():
+		return ""
+	var picture: String = _places[province.id].wharf[0]
+	return picture.replace("wharf", "pier") if province.harbour == 1 or _home_of(province) != "" else picture
+
+
 func _place_harbour(province: Province, place: Dictionary, home: String, age: int, put: Callable) -> void:
 	var level := province.harbour
-	if level == 0 or place.wharf.is_empty():
+	var picture := _wharf_of(province)
+	var full := _wharves_near(province)   ## No vessel lies across a wharf or another vessel.
+	var moor := func(kind: String, spot: Array) -> void:
+		var at := _berth(kind, Vector2(spot[0], spot[1]), full)
+		if at != Vector2.INF:
+			full.append(_hull(kind, at))
+			put.call(kind, at.x, at.y)
+	if picture == "":
 		for spot: Array in (place.canoes if province.population() > 0.0 else []):
-			put.call("canoe" if home != "" else "boat", spot[0], spot[1])
+			moor.call("canoe" if home != "" else "boat", spot)
 		return
-	var picture: String = place.wharf[0]
-	if level == 1 or home != "":
-		picture = picture.replace("wharf", "pier")
 	put.call(picture, place.wharf[1], place.wharf[2])
 	if level >= 3 and home == "":
 		put.call("lighthouse", place.wharf[1] + (3.0 if picture.ends_with("west") else -3.0), place.wharf[2] - 2.5)
 	for i in mini(level + 1, place.anchors.size()):
-		var kind := "boat" if i == level or home != "" else ("moored" if i == 0 and age < 4 else ("ship" if age < 3 or (age == 3 and i % 2 == 1) else "steam_%d" % age))
-		put.call(kind, place.anchors[i][0], place.anchors[i][1])
+		moor.call("boat" if i == level or home != "" else ("moored" if i == 0 and age < 4 else ("ship" if age < 3 or (age == 3 and i % 2 == 1) else "steam_%d" % age)), place.anchors[i])
 
 
-func _put(province: String, name: String, x: float, y: float, dice: RandomNumberGenerator, changed: Dictionary) -> void:
+func _hull(kind: String, at: Vector2) -> Rect2:
+	## What a vessel covers, its masts aside.
+	var body := _body(kind)
+	var high := minf(-body.position.y, 3.0)
+	return Rect2(at.x + body.position.x, at.y - high, body.size.x, high + body.end.y)
+
+
+func _berth(kind: String, wish: Vector2, full: Array[Rect2]) -> Vector2:
+	## The nearest open water to where a vessel should lie, or Vector2.INF.
+	for ring in 8:
+		for i in (1 if ring == 0 else 12):
+			var at := wish + Vector2.from_angle(TAU * i / 12.0) * Vector2(2.2, 1.6) * ring
+			var hull := _hull(kind, at)
+			if full.any(func(other: Rect2) -> bool: return other.intersects(hull)):
+				continue
+			var dry := false
+			if ring > 0:   ## The first place was checked when it was worked out.
+				for x in range(floori(hull.position.x), ceili(hull.end.x) + 1):
+					dry = dry or _is_dry(Vector2(x, at.y - 0.8)) or _is_dry(Vector2(x, hull.end.y + 0.5))
+			if not dry:
+				return at
+	return Vector2.INF
+
+
+func _put(province: String, name: String, x: float, y: float, dice: RandomNumberGenerator, changed: Dictionary, level := INF) -> void:
+	## level: what counts instead of y for what stands before or behind it.
 	var choices: Array = _pictures[name]
 	var picture: Array = choices[dice.randi() % choices.size()]
-	var size := _size * (GROWN if name in PLANTS else 1.0 if name in FLAT or name in ["mountain", "crag"] else float(LARGER.get(name, BUILT)))
+	var size := _size * _size_of(name)
 	var spot := Vector2i(floori(x / CHUNK), floori(y / CHUNK))
 	if not _chunks.has(spot):
 		_add_chunk(spot)
@@ -654,7 +898,7 @@ func _put(province: String, name: String, x: float, y: float, dice: RandomNumber
 	var items: Dictionary = _chunks[spot].items
 	if not items.has(province):
 		items[province] = []
-	items[province].append([y, picture, Rect2(x - picture[4] * size, y - picture[5] * size, picture[2] * size, picture[3] * size), name in FLAT])
+	items[province].append([y if level == INF else level, picture, Rect2(x - picture[4] * size, y - picture[5] * size, picture[2] * size, picture[3] * size), name in FLAT])
 
 
 # --- Drawing ---
@@ -664,6 +908,8 @@ func _add_chunk(spot: Vector2i) -> void:
 	_chunks[spot] = chunk
 	_edges.add_child(chunk.edges)
 	_paths.add_child(chunk.paths)
+	chunk.edges.use_parent_material = true
+	chunk.paths.use_parent_material = true
 	(chunk.edges as Node2D).draw.connect(_draw_paths.bind(spot, false))
 	(chunk.paths as Node2D).draw.connect(_draw_paths.bind(spot, true))
 	for layer: String in ["fields", "under", "over"]:

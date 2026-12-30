@@ -3,7 +3,10 @@ extends RefCounted
 ## How roads, railways and tracks run over the land, in map units. Worked out beforehand by tools/map/ways.py (map/ways.json):
 ## around mountains and fields, and over rivers where they are narrow.
 
+const STEP := 1.0              ## Between two points of a way, in map units.
+
 static var _baked := {}
+static var _pieces := {}       ## Number -> its points. Ways that share a stretch share its pieces.
 
 
 static func _all() -> Dictionary:
@@ -12,17 +15,56 @@ static func _all() -> Dictionary:
 	return _baked
 
 
+static func numbers(from: String, to: String, level := 1) -> Array:
+	## The pieces of the road from one town to a neighbouring one, negative where it runs through a piece backwards. From
+	## level 4 it is a railway, which runs from station to station. Empty if there is no good way over land.
+	var swapped := from > to
+	var ends := [to, from] if swapped else [from, to]
+	var found: Array = _all().ways.get("~".join(ends), []) if level >= 4 else []
+	if found.is_empty():
+		found = _all().ways.get("+".join(ends), [])
+	if not swapped:
+		return found
+	var back := found.map(func(number: float) -> float: return -number)
+	back.reverse()
+	return back
+
+
+static func numbers_out(province: String, to: String) -> Array:
+	## The pieces of the way from a town to its harbour ("wharf"), to its station ("station") or to one of the sites of
+	## places.json, by its number. Empty if there is no way.
+	return _all().ways.get(province + ">" + to, [])
+
+
+static func piece(number: int) -> PackedVector2Array:
+	if not _pieces.has(number):
+		var line := PackedVector2Array()
+		var tenths: Array = _all().pieces[absi(number) - 1]
+		for i in range(0, tenths.size(), 2):
+			line.append(Vector2(tenths[i], tenths[i + 1]) / 10.0)
+		if number < 0:
+			line.reverse()
+		_pieces[number] = smooth(line, 0, STEP)
+	return _pieces[number]
+
+
+static func joined(list: Array) -> PackedVector2Array:
+	var line := PackedVector2Array()
+	for number: int in list:
+		if not line.is_empty():
+			line.remove_at(line.size() - 1)
+		line.append_array(piece(number))
+	return line
+
+
 static func between(from: Province, to: Province, level := 1) -> PackedVector2Array:
-	## The road from one town to a neighbouring one. From level 4 it is a railway, which runs from station to station.
-	var swapped := from.id > to.id
-	var ends := [to.id, from.id] if swapped else [from.id, to.id]
-	var line := _line("~".join(ends)) if level >= 4 else PackedVector2Array()
+	var line := joined(numbers(from.id, to.id, level))
 	if line.is_empty():
-		line = _line("+".join(ends))
-	if line.is_empty():
-		line = _bend(MapView.lifted(from.center), MapView.lifted(to.center), hash(ends[0] + ends[1]) % 2 == 0)
-	elif swapped:
-		line.reverse()
+		var one := from if from.id < to.id else to
+		var two := to if from.id < to.id else from
+		line = _bend(MapView.lifted(one.center), MapView.lifted(two.center), hash(one.id + two.id) % 2 == 0)
+		if one != from:
+			line.reverse()
 	return line
 
 
@@ -31,22 +73,9 @@ static func known(one: String, two: String) -> bool:
 	return _all().ways.has("+".join([one, two] if one < two else [two, one]))
 
 
-static func out(province: String, to: String) -> PackedVector2Array:
-	## From a town to its harbour ("wharf") or to one of the sites of places.json, by its number. Empty if there is no way.
-	return _line(province + ">" + to)
-
-
 static func station(province: String) -> Vector2:
 	var spot: Array = _all().stations.get(province, [])
 	return Vector2.INF if spot.is_empty() else Vector2(spot[0], spot[1])
-
-
-static func _line(key: String) -> PackedVector2Array:
-	var line := PackedVector2Array()
-	var numbers: Array = _all().ways.get(key, [])   ## Tenths of a map unit: x, y, x, y.
-	for i in range(0, numbers.size(), 2):
-		line.append(Vector2(numbers[i], numbers[i + 1]) / 10.0)
-	return line
 
 
 static func _bend(a: Vector2, b: Vector2, left: bool) -> PackedVector2Array:
@@ -97,3 +126,11 @@ static func smooth(line: PackedVector2Array, times: int, step := 0.6) -> PackedV
 		for k in range(1, even.size() - 1):
 			even[k] = before[k] * 0.5 + (before[k - 1] + before[k + 1]) * 0.25
 	return even
+
+
+static func distance(line: PackedVector2Array, from: Vector2) -> float:
+	## How far a point is from a line.
+	var least := INF
+	for i in line.size() - 1:
+		least = minf(least, from.distance_to(Geometry2D.get_closest_point_to_segment(from, line[i], line[i + 1])))
+	return least

@@ -6,8 +6,8 @@ extends RefCounted
 ## as the houses do. The surfaces are in map/roads.png, made by interface/cabinet/map/world/roads.js.
 
 const AWAY := Vector2(0.5, -0.43)
-const SIZE := {"road4": 0.8, "road5": 0.62}   ## Of all widths, next to the pictures and the figures below. The others are drawn at USUAL.
-const USUAL := 0.88
+const SIZE := {"road4": 0.62, "road5": 0.48}   ## Of all widths, next to the pictures and the figures below. The others are drawn at USUAL.
+const USUAL := 0.8
 const INK := Color("2f2620")
 ## Kind -> half its width on the ground, width of the ink line, how strong the ink is, width of the verge, colour of the verge.
 const LOOKS := {
@@ -27,8 +27,29 @@ const STONE := ["street", "road2", "road3", "road4", "road5"]   ## These cross w
 const MILE := 22.0             ## From one milestone of a highway to the next, in map units.
 const ARCH := 2.6              ## From one pier of a stone bridge to the next.
 
+const SOFT := 0.35              ## How far bands reach past their edge, in map units, so that there is room to smooth it.
+
 static var _surfaces: Texture2D
 static var _atlas: Dictionary
+
+
+static func material() -> ShaderMaterial:
+	## Bands without a picture say in UV how far a spot is from the edge, and the edge is smoothed over one dot of the screen
+	## at every zoom.
+	var shader := Shader.new()
+	shader.code = """
+shader_type canvas_item;
+varying vec4 tint;
+void vertex() { tint = COLOR; }
+void fragment() {
+	float dot_size = length(vec2(dFdx(UV.y), dFdy(UV.y)));
+	vec4 picture = texture(TEXTURE, UV) * tint;
+	COLOR = UV.x < -5.0 ? vec4(tint.rgb, tint.a * clamp((-10.0 - UV.x - abs(UV.y)) / max(dot_size, 0.0001) + 0.5, 0.0, 1.0)) : picture;
+}
+"""
+	var made := ShaderMaterial.new()
+	made.shader = shader
+	return made
 
 
 static func across(along: Vector2) -> Vector2:
@@ -93,9 +114,9 @@ static func _milestones(node: Node2D, points: PackedVector2Array) -> void:
 			next += MILE
 			var side := across(points[i + 1] - points[i]) * (half("road3") + 0.5)
 			var foot := points[i] + (side if side.y < 0.0 else -side)
-			node.draw_colored_polygon(PackedVector2Array([foot + Vector2(0.1, 0.08), foot + Vector2(0.9, 0.22), foot + Vector2(0.9, 0.05), foot + Vector2(0.1, -0.1)]), Color("1d2b1a", 0.3))
-			node.draw_line(foot + Vector2(0, 0.08), foot - Vector2(0, 0.78), INK, 0.48, true)
-			node.draw_line(foot, foot - Vector2(0, 0.7), Color("e9e2cf"), 0.28, true)
+			_stroke(node, PackedVector2Array([foot + Vector2(0.1, 0), foot + Vector2(0.9, 0.13)]), 0.18, Color("1d2b1a", 0.3))
+			_stroke(node, PackedVector2Array([foot + Vector2(0, 0.08), foot - Vector2(0, 0.78)]), 0.48, INK)
+			_stroke(node, PackedVector2Array([foot, foot - Vector2(0, 0.7)]), 0.28, Color("e9e2cf"))
 
 
 static func _sides(points: PackedVector2Array) -> PackedVector2Array:
@@ -121,11 +142,14 @@ static func _ribbon(node: Node2D, line: Dictionary, wide: float, more: float, li
 	## A plain band. more: added on the picture and not on the ground, so that ink is as thick on a level road as on any other.
 	## Light comes from the upper left, so the line on the side away from it is heavier.
 	var points: PackedVector2Array = line.points
+	if points.size() < 2:
+		return
 	var sides := _sides(points)
 	var fade: Array = line.get("fade", [0.0, 0.0])
 	var whole := MapWays.length(points)
 	var corners := PackedVector2Array()
 	var colors := PackedColorArray()
+	var spots := PackedVector2Array()
 	var done := 0.0
 	for i in points.size():
 		if i > 0:
@@ -133,15 +157,38 @@ static func _ribbon(node: Node2D, line: Dictionary, wide: float, more: float, li
 		var seen := _faded(done, whole, fade)
 		var pressure := 0.86 + 0.14 * sin(done * 1.7 + points[0].x) * sin(done * 0.6 + points[0].y)
 		var ahead := (points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]).normalized().orthogonal()
-		for way: float in [1.0, -1.0]:
-			var side := sides[i] * way
+		var edges := [Vector2.ZERO, Vector2.ZERO]
+		for k in 2:
+			var side := sides[i] * (1.0 if k == 0 else -1.0)
 			var thin := ahead * signf(ahead.dot(side))
-			var lower := thin.x + thin.y > 0.0
-			corners.append(points[i] + side * wide + thin * more * (1.25 if lower else 0.75) * pressure)
-			var color := dark if lower else light
+			edges[k] = side * wide + thin * more * (1.25 if thin.x + thin.y > 0.0 else 0.75) * pressure
+		_soft_pair(points[i] + edges[0], points[i] + edges[1], corners, spots)
+		for edge: Vector2 in edges:
+			var color := dark if edge.x + edge.y > 0.0 else light
 			colors.append(Color(color, color.a * seen))
-	if points.size() > 1:
-		RenderingServer.canvas_item_add_triangle_array(node.get_canvas_item(), _strip_of(points.size()), corners, colors)
+	RenderingServer.canvas_item_add_triangle_array(node.get_canvas_item(), _strip_of(points.size()), corners, colors, spots)
+
+
+static func _soft_pair(one: Vector2, two: Vector2, corners: PackedVector2Array, spots: PackedVector2Array) -> void:
+	## Two corners of a band, moved a little outwards.
+	var wide := one.distance_to(two) / 2.0
+	var out := (one - two).normalized() * SOFT
+	corners.append(one + out)
+	corners.append(two - out)
+	spots.append(Vector2(-10.0 - wide, wide + SOFT))
+	spots.append(Vector2(-10.0 - wide, -wide - SOFT))
+
+
+static func _stroke(node: Node2D, points: PackedVector2Array, width: float, color: Color) -> void:
+	## A pen line, equally thick in every direction.
+	if points.size() < 2:
+		return
+	var corners := PackedVector2Array()
+	var spots := PackedVector2Array()
+	for i in points.size():
+		var side := (points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]).normalized().orthogonal() * width / 2.0
+		_soft_pair(points[i] + side, points[i] - side, corners, spots)
+	RenderingServer.canvas_item_add_triangle_array(node.get_canvas_item(), _strip_of(points.size()), corners, PackedColorArray([color]), spots)
 
 
 static func _surface(node: Node2D, points: PackedVector2Array, name: String, scale: float, fade: Array) -> void:
@@ -199,21 +246,21 @@ static func _bridge(node: Node2D, points: PackedVector2Array, kind: String) -> v
 			for i in arches:
 				var piece := MapWays.part(near, whole * (i + 0.16) / arches, whole * (i + 0.84) / arches)
 				_curtain(node, MapWays.smooth(piece, 0, 0.2), deep, func(t: float) -> float: return deep - (deep - 0.24) * sqrt(maxf(0.0, 1.0 - pow(2.0 * t - 1.0, 2.0))), Color("33454e"))
-		node.draw_polyline(_lowered(near, deep), INK, 0.12, true)
+		_stroke(node, _lowered(near, deep), 0.12, INK)
 		for end: Vector2 in [near[0], near[-1]]:
-			node.draw_line(end, end + Vector2(0, deep), INK, 0.12, true)
+			_stroke(node, PackedVector2Array([end, end + Vector2(0, deep)]), 0.12, INK)
 	else:
 		var posts := maxi(2, roundi(whole / 1.1) + 1)
 		for i in posts:
 			var post := MapWays.part(near, 0.0, maxf(0.05, whole * i / (posts - 1.0)))
 			if not post.is_empty():
-				node.draw_line(post[-1], post[-1] + Vector2(0, deep), INK, 0.16, true)
+				_stroke(node, PackedVector2Array([post[-1], post[-1] + Vector2(0, deep)]), 0.16, INK)
 	_ribbon(node, {"points": points}, wide, 0.12, INK, INK)
 	if stone:
 		_surface(node, points, kind, size(kind), [0.0, 0.0])
 		for wall: PackedVector2Array in [far, near]:
-			node.draw_polyline(wall, INK, 0.44, true)
-			node.draw_polyline(_lowered(wall, -0.05), Color("e6dcc5"), 0.24, true)
+			_stroke(node, wall, 0.44, INK)
+			_stroke(node, _lowered(wall, -0.05), 0.24, Color("e6dcc5"))
 	else:
 		_surface(node, points, "planks", wide / 0.8, [0.0, 0.0])
 
@@ -227,8 +274,7 @@ static func _curtain(node: Node2D, line: PackedVector2Array, from: float, to: Ca
 	if line.size() < 2:
 		return
 	var corners := PackedVector2Array()
+	var spots := PackedVector2Array()
 	for i in line.size():
-		corners.append(line[i] + Vector2(0, from))
-		corners.append(line[i] + Vector2(0, to.call(float(i) / (line.size() - 1))))
-	var colors := PackedColorArray([color])
-	RenderingServer.canvas_item_add_triangle_array(node.get_canvas_item(), _strip_of(line.size()), corners, colors)
+		_soft_pair(line[i] + Vector2(0, from), line[i] + Vector2(0, to.call(float(i) / (line.size() - 1))), corners, spots)
+	RenderingServer.canvas_item_add_triangle_array(node.get_canvas_item(), _strip_of(line.size()), corners, PackedColorArray([color]), spots)

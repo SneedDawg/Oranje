@@ -4,8 +4,8 @@ extends RefCounted
 ## roads from outside, which come in at the edge and run along the streets to the middle. For the eye only.
 
 const BEFORE := 0.75           ## From the foot of a house to the middle of its street.
-const FAR_APART := 9.0         ## Houses in one row with a wider gap between them don't share a street.
-const END := 1.3               ## A street runs this far past its last house.
+const FAR_APART := 10.0        ## Houses in one row with a wider gap between them don't share a street.
+const END := 1.6               ## A street runs this far past its last house.
 
 var middle: Vector2
 var turn: float                ## Shifts the cross streets, so that no two towns are alike.
@@ -16,6 +16,7 @@ var hub := 0                   ## The point before the church.
 
 var _net := AStar2D.new()
 var _rows: Array[Dictionary] = []    ## {row, from, to, points: {along -> id}, group}
+var _alongs := {}              ## Row -> how far along its houses stand.
 var _links: Array = []         ## [id, id] of cross streets.
 var _gates: Array = []         ## {id, stub: id of the street point it leads to or -1}
 var _entered := {}             ## Ids at which a road comes in.
@@ -36,6 +37,7 @@ func lay(used: Array[Vector2], large: int) -> void:
 		rows[0] = rows.get(0, []) + [-3.8, 0.4, 4.2]
 		if rows.has(-1):
 			rows[-1] += [-0.6, 3.4]
+	_alongs = rows
 	for row: int in rows:
 		_split(row, rows[row])
 	for i in _rows.size():
@@ -75,7 +77,8 @@ func spot(row: int, along: float) -> Vector2:
 
 func streets() -> Array:
 	## [points, fade at its start, fade at its end] of every street. Ask for it after the roads have come in.
-	var found := []
+	var lines := []   ## [points, id at the start, id at the end]
+	var crossed := {}   ## Ids that a street runs through.
 	for line in _rows:
 		var points := PackedVector2Array()
 		var count := maxi(2, ceili((line.to - line.from) / 0.8))
@@ -83,10 +86,50 @@ func streets() -> Array:
 			points.append(spot(line.row, lerpf(line.from, line.to, float(i) / count)))
 		var ends: Array = line.points.keys()
 		ends.sort()
-		found.append([points, 0.0 if _open(line.points[ends[0]]) else 1.4, 0.0 if _open(line.points[ends[-1]]) else 1.4])
+		lines.append([points, line.points[ends[0]], line.points[ends[-1]]])
+		for i in range(1, ends.size() - 1):
+			crossed[line.points[ends[i]]] = true
 	for link: Array in _links:
-		found.append([PackedVector2Array([_net.get_point_position(link[0]), _net.get_point_position(link[1])]), 0.0, 0.0])
-	return found
+		lines.append([PackedVector2Array([_net.get_point_position(link[0]), _net.get_point_position(link[1])]), link[0], link[1]])
+	for id in _net.get_point_ids():   ## What meets end to end becomes one street, so that it can go round the corner.
+		while true:
+			var here := []   ## [line, whether it starts here]
+			for line: Array in lines:
+				for side: int in [1, 2]:
+					if line[side] == id:
+						here.append([line, side == 1])
+			if here.size() < 2 or (crossed.has(id) and here.size() != 2):
+				break
+			var best := []
+			var most := -2.0 if here.size() == 2 and not crossed.has(id) else 0.6
+			for i in here.size():
+				for k in range(i + 1, here.size()):
+					if here[i][0] == here[k][0]:
+						continue
+					var straight := -_leaving(here[i]).dot(_leaving(here[k]))
+					if straight > most:
+						most = straight
+						best = [here[i], here[k]]
+			if best.is_empty():
+				break
+			var one: Array = best[0][0]
+			var two: Array = best[1][0]
+			var first: PackedVector2Array = one[0].duplicate()
+			var second: PackedVector2Array = two[0].duplicate()
+			if best[0][1]:
+				first.reverse()
+			if not best[1][1]:
+				second.reverse()
+			first.append_array(second.slice(1))
+			lines.erase(one)
+			lines.erase(two)
+			lines.append([first, one[2] if best[0][1] else one[1], two[2] if best[1][1] else two[1]])
+	return lines.map(func(line: Array) -> Array: return [MapWays.smooth(line[0], 5), 0.0 if _open(line[1]) else 1.4, 0.0 if _open(line[2]) else 1.4])
+
+
+static func _leaving(end: Array) -> Vector2:
+	var points: PackedVector2Array = end[0][0]
+	return (points[1] - points[0] if end[1] else points[-2] - points[-1]).normalized()
 
 
 func bring_in(way: PackedVector2Array, to_hub: bool) -> PackedVector2Array:
@@ -150,8 +193,38 @@ func bring_in(way: PackedVector2Array, to_hub: bool) -> PackedVector2Array:
 	return points
 
 
-func nearest(from: Vector2) -> Vector2:
-	return _net.get_point_position(_net.get_closest_point(from))
+func branch(way: PackedVector2Array, others: Array) -> PackedVector2Array:
+	## Lets a way that leads out into the country start at one of the others, which end in town. Empty if none is near.
+	var best := PackedVector2Array()
+	var least := INF
+	for other: PackedVector2Array in others:
+		var left := MapWays.length(other)
+		for i in range(0, other.size() - 1):
+			left -= other[i].distance_to(other[i + 1])
+			for k in range(0, mini(way.size(), 9), 2):
+				var far := other[i].distance_to(way[k])
+				var cost := far + left * 0.3 + k * 0.4
+				if far > 9.0 or cost >= least:
+					continue
+				for part: float in [0.25, 0.5, 0.75]:
+					var point := other[i].lerp(way[k], part)
+					if _used.any(func(house: Vector2) -> bool: return absf(house.x + 0.3 - point.x) < 1.4 and point.y - house.y < 0.35 and house.y - point.y < 1.9):
+						cost += 4.0
+				if cost < least:
+					least = cost
+					best = PackedVector2Array([other[i]]) + way.slice(k)
+	return best if best.is_empty() else MapWays.smooth(best.slice(0, 7), 4) + best.slice(7)
+
+
+func until_met(way: PackedVector2Array, others: Array) -> PackedVector2Array:
+	## Ends a way into town where it comes upon one of the others.
+	for i in way.size():
+		for other: PackedVector2Array in others:
+			for k in other.size() - 1:
+				var at := Geometry2D.get_closest_point_to_segment(way[i], other[k], other[k + 1])
+				if at.distance_squared_to(way[i]) < 0.5:
+					return way.slice(0, i) + PackedVector2Array([at]) if i > 0 else PackedVector2Array()
+	return way
 
 
 func _split(row: int, alongs: Array) -> void:
@@ -219,23 +292,40 @@ func _join_all() -> void:
 	## Streets that no cross street reached are joined to the nearest one, over a stream if need be.
 	for time in _rows.size():
 		var best := []
-		var least := 17.0
+		var least := INF
 		for i in _rows.size():
 			for k in range(i + 1, _rows.size()):
 				var one := _rows[i]
 				var two := _rows[k]
 				if one.group == two.group or absi(one.row - two.row) > 4:
 					continue
-				for along: float in [one.from, one.to, clampf(two.from, one.from, one.to), clampf(two.to, one.from, one.to)]:
+				var low := one if one.row < two.row else two
+				var from := maxf(one.from, two.from)
+				var to := minf(one.to, two.to)
+				var tries: Array = one.points.keys() + two.points.keys().map(func(at: float) -> float: return clampf(at, one.from, one.to)) + [one.from, one.to, clampf(two.from, one.from, one.to), clampf(two.to, one.from, one.to)]
+				for i_try in maxi(0, floori((to - from) / 1.2)):
+					tries.append(from + 0.6 + i_try * 1.2)
+				for along: float in tries:
 					var over := clampf(along, two.from, two.to)
 					var a := spot(one.row, along)
 					var b := spot(two.row, over)
 					var far := Vector2(a.x - b.x, (a.y - b.y) * 1.7).length()
+					if far > 13.0:
+						continue
+					if _links.any(func(link: Array) -> bool: return one.points.get(along) in link or two.points.get(over) in link):
+						far -= 2.5   ## Straight on from another cross street.
+					for end: float in [absf(along - one.from), absf(along - one.to), absf(over - two.from), absf(over - two.to)]:
+						far += 1.5 if end < 0.4 else 0.0   ## Better in the middle of a street than round its end.
+					far += absf(along) * 0.12
 					if far >= least:
 						continue
 					for part: float in [0.2, 0.4, 0.6, 0.8]:
 						if not is_dry.call(a.lerp(b, part)):
-							far += 2.0
+							far += 5.0
+					for at_row in range(low.row, maxi(one.row, two.row)):   ## Between the houses of the lower street, if there is a gap.
+						for at: float in _alongs.get(at_row, []):
+							if absf(at + 0.4 - along) < 1.9:
+								far += 3.0
 					if far < least:
 						least = far
 						best = [one, along, two, over]
