@@ -222,7 +222,7 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 					continue
 				var pull: float = people[faith] / maxf(all, 1.0)
 				if country != null and faith == country.faith:
-					pull = (pull + rules.ruled_by) * law_of(state, country).conversion * mission
+					pull = (pull + rules.ruled_by) * law_of(state, country).conversion * mission * WardshipMechanic.law_for(state, pop).get("converts", 1.0)
 				pull *= state.faith_rules.faiths[faith].converts * (rules.from_related if closeness(state, faith, pop.faith) > 0.0 else 1.0)
 				pulls[faith] = pull
 				sum += pull

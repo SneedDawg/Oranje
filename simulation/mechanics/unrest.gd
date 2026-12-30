@@ -139,6 +139,7 @@ static func causes(state: GameState, context: Dictionary, pop: Pop) -> Dictionar
 	_sort(context, result, OwnersMechanic.militancy(state, country, pop, context.land), "land")
 	result.merge(WaterMechanic.militancy(state, country, pop))
 	_sort(context, result, StandingMechanic.militancy(state, context, pop), "national")
+	_sort(context, result, WardshipMechanic.militancy(state, country, pop), "national")
 	if pop.culture != country.first_people:
 		for cause: String in result:   ## Someone who knows only the village minds these little.
 			if result[cause] > 0.0 and (cause.begins_with("Standing: ") or cause.ends_with(" law") and context.cause_kinds.get(cause, "") == "national"):
@@ -234,7 +235,7 @@ static func awareness(state: GameState, pop: Pop, town: float, free_land_nearby:
 	## The consciousness a pop would settle at.
 	var rules: Dictionary = state.rules.unrest
 	var level: float = state.classes[pop.pop_class].get("awareness", 1.0) + town * rules.town_awareness
-	level += ClergyMechanic.awareness(state, pop) + LawEffectMechanic.awareness(state, pop) + LiteracyMechanic.awareness(state, pop)
+	level += ClergyMechanic.awareness(state, pop) + LawEffectMechanic.awareness(state, pop) + LiteracyMechanic.awareness(state, pop) + WardshipMechanic.awareness(state, pop)
 	if pop.veteran:
 		level += rules.veteran_awareness
 	if pop.owner == SlaveryMechanic.STATE:   ## Gangs from many estates work side by side.

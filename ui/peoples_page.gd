@@ -125,6 +125,7 @@ func _show_people(country: Country) -> void:
 		add_child(Style.wrapped("They are too few to be named in the law or to hold a charter."))
 		return
 	_show_standing(country, standing)
+	_show_wardship(country)
 	_show_charter(country, standing)
 
 
@@ -233,6 +234,27 @@ func _show_standing(country: Country, standing: String) -> void:
 		_add_lines(EffectMechanic.vote_line(state, country, {"asks": "standing", "culture": culture, "standing": wanted}))
 	_add_order("Bring to the %s: %s" % [country.assembly_name, _name(wanted)] if AssemblyMechanic.exists(country) else "Enact: %s" % _name(wanted),
 		func() -> String: return Commands.change_standing(state, state.player, culture, wanted), problem)
+
+
+func _show_wardship(country: Country) -> void:
+	var culture := _chosen
+	var law := WardshipMechanic.law_of(state, country)
+	var bound: bool = country.wards.has(culture)
+	if not bound and (law.serves == "nobody" or not WardshipMechanic.low_enough(state, country, culture)):
+		return
+	add_child(Style.heading("Wardship"))
+	if bound:
+		add_child(Style.wrapped("They are %s. %s of them serve." % [String(law.name).to_lower(), Style.number(WardshipMechanic.people_of(state, country, culture))], Style.TEXT))
+	_add_lines(WardshipMechanic.effect_lines(state, law))
+	if bound:
+		var lines := PackedStringArray(["Releasing them: their militancy %+.1f at once." % -state.rules.wardship.release_calms])
+		if law.serves == "gentry":
+			lines.append("Satisfaction of the gentry %+d, fading over the years." % int(state.rules.wardship.release_satisfaction))
+		_add_lines(lines)
+		_add_order("Release them", func() -> String: return Commands.set_wards(state, state.player, culture, false))
+		return
+	_add_lines(PackedStringArray(["Binding them: their militancy %+.1f at once, and a revolt is likelier for a year." % state.rules.wardship.bound_angers]))
+	_add_order("Make them %s" % String(law.name).to_lower(), func() -> String: return Commands.set_wards(state, state.player, culture, true))
 
 
 func _show_charter(country: Country, standing: String) -> void:

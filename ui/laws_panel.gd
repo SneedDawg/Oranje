@@ -280,6 +280,8 @@ func _numbers(kind: String, country: Country) -> String:
 			return " %s people here are enslaved." % Style.number(enslaved) if enslaved > 0.0 else ""
 		"slave_owners":
 			return _owners(country)
+		"wardship":
+			return WardshipMechanic.law_text(state, country, _looked_at.get("wardship", country.wardship_law))
 		"slave_trade":
 			return _captives(country)
 		"faith":

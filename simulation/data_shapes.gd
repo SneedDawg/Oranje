@@ -46,7 +46,7 @@ const ENTRIES := {
 		"needs": "amounts", "gunpowder?": "number 0", "march?": "number 0.1", "about": "text"}},
 	"countries.json": {"countries": {"name": "text", "capital": "text", "map_name": "any_text", "color": "color", "treasury": "number 0", "tax": "number 0 1",
 		"land_law": "text", "border_law": "text", "meeting_law": "text", "rank_law": "text", "press_law": "text", "trade_law": "text", "works_law": "text", "mining_law": "text", "drink_law": "text", "household_law": "text", "faith_law": "text", "peoples_law": "text", "marriage_law": "text", "caste_law": "text",
-		"slavery_law": "text", "slave_trade_law": "text", "slave_owners_law": "text", "immigration_law": "text", "tariff": "text", "first_people": "any_text", "style": "one_of native|colonizer",
+		"slavery_law": "text", "slave_trade_law": "text", "slave_owners_law": "text", "wardship_law": "text", "wards?": "texts", "immigration_law": "text", "tariff": "text", "first_people": "any_text", "style": "one_of native|colonizer",
 		"ruler": "text", "assembly?": "object", "privileges?": "object", "homeland?": "yes_no", "beliefs?": "object", "taxes?": "amounts", "customs?": "texts",
 		"society?": "text", "learning?": "text", "factors?": "texts"}},
 	"provinces.json": {"provinces": {"name": "text", "number": "whole 0 32510", "km2": "whole 1", "area": "text", "ground": "text", "owner": "any_text", "center": "spot", "description": "any_text",
@@ -101,7 +101,7 @@ const ENTRIES := {
 	"settling.json": {"answers": {"settlers_die": "number", "natives_die": "number", "go_home": "number", "trust": "number", "price": "number", "quarrel": "number", "militancy": "number"}},
 }
 ## Laws hold many settings of their own, so only what every law of a kind needs is checked.
-const LAWS := {"marriage": ["mixing"], "peoples": ["primary"], "castes": [], "slavery": [], "slave_trade": [], "slave_owners": [], "immigration": [], "faith": ["conversion", "arrivals"], "rank": [], "press": [], "household": ["paid_work"], "trade": ["pushes_away", "advantage"], "works": [], "mining": ["royalty_to"], "drink": ["duty"],
+const LAWS := {"marriage": ["mixing"], "peoples": ["primary"], "castes": [], "slavery": [], "slave_trade": [], "slave_owners": [], "wardship": ["service", "marries", "converts"], "immigration": [], "faith": ["conversion", "arrivals"], "rank": [], "press": [], "household": ["paid_work"], "trade": ["pushes_away", "advantage"], "works": [], "mining": ["royalty_to"], "drink": ["duty"],
 	"meetings": ["years", "control"], "land": ["clearing", "improving", "wanted_spare"], "border": ["leaves", "trust", "quarrels"]}
 
 ## Conditions of events and decisions.

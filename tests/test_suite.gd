@@ -3713,6 +3713,25 @@ func test_land_without_upkeep_goes_back() -> void:
 	_check(place.land.improved < improved, "improved land lasted without upkeep")
 
 
+func test_wards_serve_until_their_standing_rises() -> void:
+	var state := _whole_world()
+	var country: Country = state.countries.espera
+	_check(country.wards.has("nahuri"), "Espera begins without wards")
+	var ward: Pop = null
+	for province in country.provinces:
+		for pop in province.pops:
+			if WardshipMechanic.is_ward(state, pop):
+				ward = pop
+				province.control = 1.0
+	_check(ward != null, "nobody serves")
+	ward.income = 10.0
+	WardshipMechanic.settle(state, country)
+	_check(is_equal_approx(ward.income, 7.0), "a ward kept %s of 10 coins" % ward.income)
+	_check(not CasteMechanic.may_enter(state, "espera", "nahuri", "farmers", "artisans"), "a ward could rise")
+	StandingMechanic.set_exception(state, country, "nahuri", "tolerated")
+	_check(country.wards.is_empty(), "a Tolerated people is still held")
+
+
 func test_land_law_is_the_privilege_of_an_estate() -> void:
 	var state := _new_game()
 	var country := _player(state)

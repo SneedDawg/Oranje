@@ -118,6 +118,8 @@ func _show_nation() -> void:
 	_row("Whole nation", [
 		_does("100% control", func() -> String: return DevTools.full_control(_country())),
 		_does("Finish all building", func() -> String: return DevTools.finish_all(state, _country()))])
+	_row("Peoples of low standing", ["none", "state", "gentry"].map(func(law: String) -> Button:
+		return _does(state.laws.wardship[law].name, func() -> String: return DevTools.make_wards(state, _country(), law))))
 	var play := _does("Play as this nation", func() -> String:
 		NationMechanic.guide(state, country)
 		return "You now guide %s." % _country().name)

@@ -226,6 +226,7 @@ func _monthly_rules() -> Array[Array]:
 		PoliticsMechanic.run,
 		StandingMechanic.run,
 		CharterMechanic.run,
+		_by_country(WardshipMechanic.run_country),
 		EventMechanic.run,
 		DecisionMechanic.run,
 		MintMechanic.charge_dear_money,
