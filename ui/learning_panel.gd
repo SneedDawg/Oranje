@@ -4,6 +4,7 @@ extends VBoxContainer
 
 signal order(action: Callable)
 signal map_wanted(institution: String)
+signal techs_wanted
 
 const ROUTES_SHOWN := 3
 
@@ -25,6 +26,7 @@ func _init() -> void:
 	_pages.Techs.set_pressed_no_signal(true)
 	add_child(row)
 	_techs.order.connect(func(action: Callable) -> void: order.emit(action))
+	_techs.window_wanted.connect(func() -> void: techs_wanted.emit())
 	add_child(_techs)
 	_shown.add_theme_constant_override("separation", 6)
 	add_child(_shown)

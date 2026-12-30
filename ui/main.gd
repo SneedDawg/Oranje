@@ -33,6 +33,7 @@ var _ledger := LedgerWindow.new()
 var _battle_window := BattleWindow.new()
 var _war_window := WarWindow.new()
 var _troops := TroopsWindow.new()
+var _techs := TechsWindow.new()
 var _date := Style.label("", Style.LIGHT)
 var _treasury := Style.label("", Style.LIGHT)
 var _population := Style.label("", Style.LIGHT)
@@ -112,7 +113,7 @@ func _open_game() -> void:
 	_saved_date = state.calendar.text()
 	_guided = state.player
 	simulation = Simulation.new(state)
-	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _alerts, _pop_window, _ledger, _battle_window, _war_window, _troops, _dev, _builder]:
+	for panel in [_map, _province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _sea_panel, _encyclopedia, _nations, _notices, _news_settings, _alerts, _pop_window, _ledger, _battle_window, _war_window, _troops, _techs, _dev, _builder]:
 		panel.state = state
 	_map.setup()
 	_news_settings.setup()
@@ -231,12 +232,18 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_battle_window.hide()
 		_war_window.hide()
 		_troops.hide()
+		_techs.hide()
 		_modes.close()
 		_mark_battles({})
 	elif event.keycode == KEY_B:
 		_toggle_builder()
 	elif event.keycode == KEY_L:
 		_toggle_ledger()
+	elif event.keycode == KEY_T:
+		if _techs.visible:
+			_techs.hide()
+		else:
+			_open_techs()
 	elif event.keycode == KEY_P:
 		_side.fold(not _side.folded)
 	elif event.keycode == KEY_G:
@@ -275,6 +282,12 @@ func _build_layout() -> void:
 	over_map.add_child(_war_window)
 	over_map.add_child(_troops)
 	add_child(over_map)
+	var over_both := CenterContainer.new()   ## The tree of techs is wide and covers the side panel too.
+	over_both.set_anchors_preset(PRESET_FULL_RECT)
+	over_both.offset_top = 50
+	over_both.mouse_filter = MOUSE_FILTER_IGNORE
+	over_both.add_child(_techs)
+	add_child(over_both)
 	add_child(over_everything)
 	_music_panel.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
 	_music_panel.grow_horizontal = GROW_DIRECTION_BEGIN
@@ -283,7 +296,7 @@ func _build_layout() -> void:
 	add_child(_music_panel)
 	_music_panel.setup(Music.player(get_tree()))
 	_music_panel.setup_sounds(Sounds.player(get_tree()))
-	for window: Control in [_ledger, _pop_window, _war_window, _troops, _saves, _music_panel, _news_settings, _dev, _builder, _help, _modes.sheet]:
+	for window: Control in [_ledger, _pop_window, _war_window, _troops, _techs, _saves, _music_panel, _news_settings, _dev, _builder, _help, _modes.sheet]:
 		Sounds.watch(window)
 	Sounds.watch(_notices, "news")
 	Sounds.watch(_battle_window, "battle")
@@ -553,6 +566,7 @@ func _connect_panels() -> void:
 	_notices.province_chosen.connect(_show_place)
 	_alerts.place_chosen.connect(_show_place)
 	_alerts.page_wanted.connect(_open_alert)
+	_learning.techs_wanted.connect(_open_techs)
 	_learning.map_wanted.connect(func(institution: String) -> void:
 		_map.institution = institution
 		_show_mode("Institutions"))
@@ -572,7 +586,7 @@ func _connect_panels() -> void:
 		_give_order(func() -> String: return Commands.answer_event(state, state.player, choice)))
 	_state_panel.event_opened.connect(func() -> void:
 		_notices.add([EventMechanic.card(state, state.countries[state.player])] as Array[Dictionary]))
-	for panel in [_province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _nations, _builder]:
+	for panel in [_province_panel, _market_panel, _trade_panel, _state_panel, _laws_panel, _estates, _learning, _army_panel, _nations, _builder, _techs]:
 		panel.order.connect(_give_order)
 	_builder.placement_changed.connect(_map.set_placement)
 	_builder.place_wanted.connect(func(id: String) -> void: _map.look_at_province(id))
@@ -618,10 +632,20 @@ func _open_troops(country: String, type: String) -> void:
 	_ledger.hide()
 	_war_window.hide()
 	_pop_window.hide()
+	_techs.hide()
 	_troops.open(country, type)
 
 
+func _open_techs() -> void:
+	_ledger.hide()
+	_war_window.hide()
+	_pop_window.hide()
+	_troops.hide()
+	_techs.open()
+
+
 func _open_pop(id: int) -> void:
+	_techs.hide()
 	_ledger.hide()
 	_war_window.hide()
 	_troops.hide()
@@ -638,6 +662,7 @@ func _open_war(id: int) -> void:
 	_pop_window.hide()
 	_ledger.hide()
 	_troops.hide()
+	_techs.hide()
 	_war_window.open(id)
 
 
@@ -651,6 +676,7 @@ func _open_ledger(country: String, province := "") -> void:
 	_pop_window.hide()
 	_war_window.hide()
 	_troops.hide()
+	_techs.hide()
 	_ledger.open(country, province)
 
 
@@ -955,8 +981,10 @@ func _open_alert(kind: String, item: Dictionary) -> void:
 	elif kind in ["answer", "vote"]:
 		_laws_panel.open_page("Assembly" if kind == "vote" else "Laws")
 		_open(_laws_panel)
+	elif kind == "research":
+		_open_techs()
 	else:
-		_open(_learning if kind == "research" else _state_panel)
+		_open(_state_panel)
 
 
 func _open_news(meta: Variant) -> void:
@@ -1026,5 +1054,6 @@ func _refresh_windows() -> void:
 	_ledger.refresh()
 	_war_window.refresh()
 	_troops.refresh()
+	_techs.refresh()
 	if _builder.visible:
 		_builder.refresh()

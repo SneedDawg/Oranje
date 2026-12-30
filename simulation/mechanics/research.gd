@@ -115,6 +115,23 @@ static func left(state: GameState, country: Country, tech: String) -> float:
 	return cost(state, country, tech) * (1.0 - country.research.get(tech, 0.0))
 
 
+static func months_left(state: GameState, country: Country, tech: String, points_monthly: float) -> float:
+	## How long it takes alone at so many points a month. A tech gets cheaper each year until its date.
+	var early: int = maxi(0, int(about(state, tech).year) - state.calendar.year)
+	var yearly: float = rules(state).costs.early_yearly
+	var usual := cost(state, country, tech) / (1.0 + early * yearly)
+	var share: float = 1.0 - country.research.get(tech, 0.0)
+	var months := 0.0
+	while early > 0:
+		var in_a_year := 12.0 * points_monthly / (usual * (1.0 + early * yearly))
+		if share <= in_a_year:
+			return months + 12.0 * share / in_a_year
+		share -= in_a_year
+		months += 12.0
+		early -= 1
+	return months + share * usual / points_monthly
+
+
 static func needed(state: GameState, country: Country, what: String) -> bool:
 	## The conditions a tech can name under "need".
 	match what:
@@ -201,6 +218,36 @@ static func open_to(state: GameState, country: Country) -> Array[String]:
 	for tech: String in rules(state).techs:
 		if problem(state, country, tech) == "":
 			result.append(tech)
+	return result
+
+
+static func path(state: GameState, country: Country, tech: String, found: Array[String] = []) -> Array[String]:
+	## The tech with everything unknown that comes before it, in the order to learn them.
+	if not country.techs.has(tech) and not found.has(tech):
+		for before: String in about(state, tech).get("after", []):
+			path(state, country, before, found)
+		found.append(tech)
+	return found
+
+
+static func reachable(state: GameState, country: Country, way: Array[String]) -> Array[String]:
+	## The part of a path that can be learned without another institution.
+	var result: Array[String] = []
+	for tech in way:
+		if problem(state, country, tech, result) == "":
+			result.append(tech)
+	return result
+
+
+static func missing_institutions(state: GameState, country: Country, way: Array[String]) -> Array[String]:
+	## Names of what must be embraced before a whole path can be learned.
+	var result: Array[String] = []
+	for tech in way:
+		var institution: String = about(state, tech).get("institution", "")
+		if institution != "" and not country.embraced.has(institution):
+			var name: String = state.institution_rules.institutions[institution].name
+			if not result.has(name):
+				result.append(name)
 	return result
 
 

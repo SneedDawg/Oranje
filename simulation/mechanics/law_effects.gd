@@ -192,6 +192,10 @@ static func _base(state: GameState, effect: String) -> Array:
 			return [state.rules.migration.chance_yearly * 100.0, "% a year if they could live twice as well"]
 		"fees_artisans":
 			return [state.clergy_rules.pay.fees.artisans * 100.0, "% of what they earn beyond bread"]
+	if effect.begins_with("make_"):
+		for job: String in state.jobs:
+			if state.jobs[job].makes == effect.trim_prefix("make_"):
+				return [state.jobs[job].amount, " a month"]
 	return [100.0, ""]
 
 
