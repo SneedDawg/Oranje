@@ -391,6 +391,8 @@ func _site_for(picture: String, fronts: Array, place: Dictionary, middle: Vector
 	var edge := picture.begins_with("factory") or picture.begins_with("granary")
 	var best := Vector2.INF
 	var least := INF
+	var narrow := Vector2.INF
+	var next := INF
 	for entry: Array in fronts:
 		var at: Vector2 = entry[0]
 		var far := at.distance_to(goal) * (-1.0 if edge else 1.0)
@@ -402,6 +404,11 @@ func _site_for(picture: String, fronts: Array, place: Dictionary, middle: Vector
 			if beside >= 3 or (beside == 2 and fronts.size() < 12):
 				least = far
 				best = at
+			elif far < next:
+				next = far
+				narrow = at
+	if best == Vector2.INF:   ## No building of the state goes missing for want of a wide lot.
+		best = narrow
 	if best == Vector2.INF:
 		return best
 	for i in range(fronts.size() - 1, -1, -1):
