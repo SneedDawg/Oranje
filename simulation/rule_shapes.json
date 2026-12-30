@@ -2315,7 +2315,8 @@
 		"landing": {
 			"gather_ships_days": "number",
 			"fare_times": "number",
-			"morale": "number"
+			"morale": "number",
+			"strong_days": "number"
 		},
 		"civilians": {
 			"per_soldier": "number",
@@ -2439,6 +2440,7 @@
 			"rival_eager": "number",
 			"foot_per_horse": "number",
 			"foot_per_battery": "number",
+			"foot_per_marines": "number",
 			"garrison": "number",
 			"garrison_in_war": "number",
 			"garrison_months": "number",

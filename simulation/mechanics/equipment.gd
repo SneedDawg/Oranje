@@ -255,7 +255,7 @@ static func tech_lines(state: GameState, country: Country, tech: String) -> Pack
 			var old: Dictionary = before.get(entry.arms, entry)
 			for type: String in state.unit_types:
 				var kind: Dictionary = state.unit_types[type]
-				if kind.get("arms", "") == entry.arms:
+				if kind.get("arms", "") == entry.arms and (not kind.has("tech") or country.techs.has(kind.tech)):
 					lines.append("Opens a weapon for %s: %s. Strength of each man %+d%%. %s → %s." % [kind.name, entry.name.to_lower(), roundi((entry.strength / old.strength - 1.0) * 100.0), old.strength, entry.strength])
 			if entry.has("horse") and entry.horse != old.horse:
 				lines.append("Enemy Horse on open ground, facing men who have it: strength %+d%%. %s → %s." % [roundi((entry.horse / old.horse - 1.0) * 100.0), old.horse, entry.horse])

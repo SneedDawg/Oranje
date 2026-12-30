@@ -622,6 +622,7 @@ The numbers are in `units.json` and `patterns.json`, and the rules in `equipment
 | Unit | Strength of each man | Needs |
 | --- | --- | --- |
 | Foot | 1.0 | 50 small arms |
+| Marines | 1.0, or 1.25 where they came ashore abroad, for 30 days | 50 small arms, a Wharf, the tech Marines |
 | Horse | 1.5 on grassland, steppe and desert, 0.75 elsewhere | 50 small arms, 100 horses |
 | Battery | 2.0 with Foot beside it, 0.5 alone | 6 cannon, 40 horses, 10 small arms |
 | Militia | 0.75 in its own province | nothing |
@@ -629,8 +630,9 @@ The numbers are in `units.json` and `patterns.json`, and the rules in `equipment
 
 - **Warriors** take the place of Foot for nations that live by custom (Ikarra and Nahuri). They march 25% faster and live off the land abroad.
 - **Militia:** one button in the Armies tab calls out 8% of the free farmers and artisans of every province. They get no pay, stay in their province and do no other work until the same button sends them home. If they are beaten they go home by themselves.
-- Only Foot, Militia and Warriors can occupy a province, surround a fort or stand inside one.
-- **Patterns:** a military tech opens a new weapon. Each unit then swaps its weapons over six months, if the small arms or cannon arrive, nearest the capital first, and its strength grows with the share of men who have the new one. New units start with the newest pattern. A switch in the Armies tab stops the swaps and only replaces worn weapons. For Foot: flintlock 1.15, bayonet 1.32, percussion musket 1.42, rifle musket 1.55, breech-loader 1.85, repeating rifle 2.25. For Batteries: siege gun 2, field gun 2.5 at ordinary marching speed, shell gun 3, rifled gun 3.5, which also takes 150 steel for each battery.
+- **Marines** carry the weapons of Foot (`small_arms`), so every new pattern reaches them too. They keep up to 90% morale after a landing on an enemy coast (`landing_morale`), where others keep 60%, or 66% once the nation knows the tech. They bring food ashore for 2 months and cost 2.0 coins a month for each man, against 1.6 for Foot. Over the sea they need the same supplies as Foot. Computer nations with a Wharf want one for every four units of Foot in a war.
+- Only Foot, Marines, Militia and Warriors can occupy a province, surround a fort or stand inside one.
+- **Patterns:** a military tech opens a new weapon. Each unit then swaps its weapons over six months, if the small arms or cannon arrive, nearest the capital first, and its strength grows with the share of men who have the new one. New units start with the newest pattern. A switch in the Armies tab stops the swaps and only replaces worn weapons. For Foot and Marines: flintlock 1.15, bayonet 1.32, percussion musket 1.42, rifle musket 1.55, breech-loader 1.85, repeating rifle 2.25. For Batteries: siege gun 2, field gun 2.5 at ordinary marching speed, shell gun 3, rifled gun 3.5, which also takes 150 steel for each battery.
 - Bayonets and later weapons make enemy Horse weaker on open ground: 1.25, 1.0 and 0.75 in place of 1.5.
 - **Other military techs** change one rule each through `effects` in `research.json`, as soon as they are learned: the walls of forts and what guns do to them, supplies far from home, marching speed, morale, deaths in battle and at sea, pursuit, landings, and the strength of Horse and Foot. `BattleMechanic.known` asks for them. Field trenches help Foot that has stood in a province for `trench_days` (30). Village gunsmiths are only for nations that raise Warriors.
 - **Typical troops:** the button in the Armies tab, or a click on a soldier's face in the battle window, shows a typical man of each kind, how his unit is equipped and the year each weapon arrived. You can compare two nations.

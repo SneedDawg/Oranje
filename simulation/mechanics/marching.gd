@@ -126,11 +126,11 @@ static func move_one_day(state: GameState, unit: ArmyUnit) -> void:
 		var prev_prov := unit.province()
 		var was_sea := unit.at_sea
 		if unit.landing and unit.at_sea and WarMechanic.at_war(state, unit.country, WarMechanic.holder(state.provinces[unit.route[0]])):
-			unit.morale = minf(unit.morale, minf(1.0, state.war_rules.landing.morale * BattleMechanic.known(state, unit.country, "landing")))
+			unit.morale = minf(unit.morale, landing_morale(state, unit))
 		unit.landing = false
 		unit.at_sea = false
 		if was_sea:
-			unit.rations = minf(unit.rations, state.rules.armies.rations_ashore)
+			unit.rations = minf(unit.rations, ArmyMechanic.kind(state, unit).get("rations_ashore", state.rules.armies.rations_ashore))
 		unit.retreating = false
 		unit.tile = ""
 		unit.voyage.clear()
@@ -148,6 +148,12 @@ static func move_one_day(state: GameState, unit: ArmyUnit) -> void:
 		unit.crossed_river = not was_sea and not BattleMechanic.river_crossing(state, prev_prov, arrived).is_empty() and BattleMechanic.meets_enemy(state, unit)
 		if unit.route.is_empty():
 			state.log_event(unit.country, "%s has arrived in %s." % [unit.name, state.provinces[unit.province()].name])
+
+
+static func landing_morale(state: GameState, unit: ArmyUnit) -> float:
+	## The most morale it has left after wading ashore on enemy land. Marines keep more than others.
+	var usual: float = state.war_rules.landing.morale * BattleMechanic.known(state, unit.country, "landing")
+	return minf(1.0, maxf(usual, ArmyMechanic.kind(state, unit).get("landing_morale", 0.0)))
 
 
 static func _set_out(state: GameState, unit: ArmyUnit) -> bool:

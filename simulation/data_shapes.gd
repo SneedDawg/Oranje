@@ -40,7 +40,7 @@ const ENTRIES := {
 	"units.json": {"units": {"name": "text", "category": "one_of soldiers|supply|ships", "weapons_per_man": "number 0", "gunpowder_per_man": "number 0",
 		"pay_per_man": "number 0", "description": "text", "carries?": "amounts", "harbour?": "whole 0 3", "muster_days?": "whole 0", "goods?": "amounts", "fights?": "number 0",
 		"men?": "whole 1", "guns?": "number 0", "catches_daily?": "number 0 1", "tech?": "text", "near_home?": "yes_no", "fuel_per_man?": "number 0",
-		"arms?": "one_of small_arms|guns|trade_arms", "uniform?": "yes_no", "society?": "text", "fights_on?": "amounts", "fights_at_home?": "number 0", "fights_alone?": "number 0 1", "open_ground?": "texts",
+		"arms?": "one_of small_arms|guns|trade_arms", "uniform?": "yes_no", "society?": "text", "fights_on?": "amounts", "fights_at_home?": "number 0", "fights_alone?": "number 0 1", "landing_morale?": "number 0 1", "fights_landing?": "number 0", "rations_ashore?": "number 0", "open_ground?": "texts",
 		"holds_land?": "yes_no", "stays?": "yes_no", "march?": "number 0.1", "fodder?": "number 0", "lives_off_land?": "yes_no", "keeps?": "amounts"}},
 	"patterns.json": {"patterns": {"name": "text", "arms": "one_of small_arms|guns|trade_arms", "tech?": "text", "until?": "text", "first": "whole", "strength": "number 0", "horse?": "number 0",
 		"needs": "amounts", "gunpowder?": "number 0", "march?": "number 0.1", "about": "text"}},
