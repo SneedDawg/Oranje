@@ -287,13 +287,17 @@
 		1280,
 		1280
 	],
+	"map/dry.png": [
+		3000,
+		2150
+	],
 	"map/height.png": [
 		750,
 		537
 	],
 	"map/objects.png": [
 		4096,
-		1024
+		768
 	],
 	"map/provinces.png": [
 		3000,
@@ -302,6 +306,10 @@
 	"map/raised.png": [
 		12000,
 		8600
+	],
+	"map/roads.png": [
+		640,
+		832
 	],
 	"map/seas.png": [
 		1500,
@@ -313,7 +321,7 @@
 	],
 	"map/shadows.png": [
 		4096,
-		1024
+		768
 	],
 	"map/troops.png": [
 		2048,

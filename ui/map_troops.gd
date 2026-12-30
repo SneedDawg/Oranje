@@ -337,9 +337,9 @@ func _road(from: String, to: String) -> PackedVector2Array:
 	if not _roads.has(key):
 		var a: Province = state.provinces[from]
 		var b: Province = state.provinces[to]
-		var points := MapView.way(a, b)
-		if a.number >= b.number:
-			points.reverse()
+		var points := PackedVector2Array([MapView.lifted(a.center)])   ## Out of the camp, along the road, and into the next one.
+		points.append_array(MapView.way(a, b))
+		points.append(MapView.lifted(b.center))
 		_roads[key] = points
 	return _roads[key]
 

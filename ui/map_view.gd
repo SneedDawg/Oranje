@@ -64,7 +64,8 @@ const MARKS_FROM := 1.1      ## Zoom at which seats and other small marks appear
 const SWORDS_SIZE := 13.0        ## Radius of the sign of a battle, on screen.
 const SEA_LANE := Color("1f4e79")
 const ROADS_FROM := 1.1
-const ROAD_WIDTHS := [0.7, 1.0, 1.4, 1.9]   ## In map units, by level.
+const ROADS_DRAWN_FROM := 2.6  ## Closer than this the roads of MapObjects are wide enough to be seen.
+const ROAD_WIDTH := 1.6        ## On the screen, further away.
 const ROAD_COLOR := Color("ddcfa9")
 const MARKED := Color("f2c230")   ## Land the player is choosing.
 const HEIGHT_STEPS := 30.0    ## Steps of map/height.png in one map unit.
@@ -102,6 +103,9 @@ var _roads := Node2D.new()
 var _objects := MapObjects.new()
 var _names := Control.new()
 var _words := Control.new()   ## Only the lettering, which is drawn pixel for pixel to stay crisp.
+var _name_steps := {}              ## Province id -> how far its name stands from the middle of the province, on screen.
+var _name_list: Array[Array] = []   ## See _list_names.
+var _names_spread := 0.0           ## The zoom for which _name_steps was worked out. 0: not yet.
 var _written: Array[Array] = []   ## What _words shows: font, start, text, width, size, edge, edge colour, ink.
 var _works := MapWorks.new()
 var _troops := MapTroops.new()
@@ -170,6 +174,7 @@ func setup() -> void:
 	_colors = _color_list(_by_number)
 	_colors_texture = ImageTexture.create_from_image(_colors)
 	_objects.state = state
+	_objects.province_at = province_at
 	_works.state = state
 	_troops.state = state
 	_tooltip.state = state
@@ -204,6 +209,7 @@ func refresh() -> void:
 	_paint_provinces()
 	_paint_seas()
 	_objects.update()
+	_names_spread = 0.0
 	_works.refresh()
 	if is_inside_tree():
 		_place()
@@ -352,8 +358,64 @@ static func lifted(point: Vector2) -> Vector2:
 
 
 func middle_of(province: Province) -> Vector2:
-	## Where its name goes, on screen.
+	## The middle of a province, on screen.
 	return to_screen(lifted(province.center))
+
+
+func name_spot(province: Province) -> Vector2:
+	## Where its name goes, on screen. See _spread_names.
+	return to_screen(lifted(province.center)) + (_name_steps.get(province.id, Vector2.ZERO) if _zoom >= NAMES_FROM else Vector2.ZERO)
+
+
+func _list_names() -> void:
+	## What _spread_names needs to know of every province, the largest first: number of people, id, middle, the places to try,
+	## all on the map, and the width of its name on screen, far out and close up.
+	_name_list.clear()
+	for province: Province in state.provinces.values():
+		var middle := lifted(province.center)
+		var tries := [[middle, 0.0]]
+		var ends := _objects.town_ends(province.id)
+		if not ends.is_empty():
+			var under: Vector2 = ends[1] + Vector2(0, 2.4)
+			tries = [[ends[1], 20.0], [ends[0], -19.0], [middle, 0.0]]
+			if not _objects.is_dry(under) or province_at(under) != province.id:
+				tries = [tries[1], tries[0], tries[2]]
+		var widths := [14, 17].map(func(high: int) -> float: return _font.get_string_size(province.name, HORIZONTAL_ALIGNMENT_LEFT, -1, high).x + (44.0 if _has_seat(province) else 6.0))
+		_name_list.append([province.population(), province.id, middle, tries, widths])
+	_name_list.sort_custom(func(one: Array, two: Array) -> bool: return one[0] > two[0])
+
+
+func _spread_names() -> void:
+	## Finds a place for every name: below its town, or above it where the land or the province ends there or another name is
+	## in the way. The larger towns choose first. The whole map is worked out at once, so that no name jumps when the map moves.
+	if _names_spread == 0.0:
+		_list_names()
+	_names_spread = _zoom
+	_name_steps.clear()
+	var taken := {}   ## Squares of the screen -> the names in them.
+	for entry: Array in _name_list:
+		var box := Rect2(0, 0, entry[4][0 if _zoom < 3.2 else 1], 36.0)
+		var best := box
+		var least := INF
+		for spot: Array in entry[3]:
+			var place: Vector2 = spot[0] * _zoom + Vector2(0, spot[1])
+			box.position = place - Vector2(box.size.x / 2.0, 20.0)
+			var covered := 0.0
+			for x in range(int(box.position.x / 200.0), int(box.end.x / 200.0) + 1):
+				for y in range(int(box.position.y / 200.0), int(box.end.y / 200.0) + 1):
+					for other: Rect2 in taken.get(x * 1000 + y, []):
+						covered += box.intersection(other).get_area()
+			if covered < least:
+				least = covered
+				best = box
+				_name_steps[entry[1]] = place - entry[2] * _zoom
+			if covered == 0.0:
+				break
+		for x in range(int(best.position.x / 200.0), int(best.end.x / 200.0) + 1):
+			for y in range(int(best.position.y / 200.0), int(best.end.y / 200.0) + 1):
+				if not taken.has(x * 1000 + y):
+					taken[x * 1000 + y] = []
+				taken[x * 1000 + y].append(best)
 
 
 func _zoom_by(factor: float, around: Vector2) -> void:
@@ -816,33 +878,27 @@ func _culture_color(province: Province) -> Color:
 # --- Roads ---
 
 func _draw_roads() -> void:
-	## Each road runs from one province to another: pale earth between two lines of ink. One that is still being built is dashed.
+	## From close by, roads are drawn with the towns (MapObjects). Here they get a plain line below that, so that they can still
+	## be seen from far away, and dashes where one is being built.
 	if state == null or _zoom < ROADS_FROM:
 		return
-	var least := 1.6 / _zoom   ## Never too thin to see.
-	for edge: bool in [true, false]:
-		for road: Dictionary in state.roads.values():
-			var width: float = maxf(ROAD_WIDTHS[mini(road.level, ROAD_WIDTHS.size()) - 1], least)
-			var line := way(state.provinces[road.from], state.provinces[road.to])
-			_roads.draw_polyline(line, INK if edge else ROAD_COLOR, width + maxf(0.4, 1.4 / _zoom) if edge else width, true)
+	var width := ROAD_WIDTH / _zoom   ## Never too thin to see.
+	if _zoom < ROADS_DRAWN_FROM:
+		for edge: bool in [true, false]:
+			for road: Dictionary in state.roads.values():
+				var line := way(state.provinces[road.from], state.provinces[road.to], road.level)
+				_roads.draw_polyline(line, INK if edge else ROAD_COLOR, width * 1.9 if edge else width, true)
 	for country: Country in state.countries.values():
 		for province in country.provinces:
 			if province.public_work.get("kind", "") == "road":
-				var line := way(province, state.provinces[province.public_work.to])
+				var line := way(province, state.provinces[province.public_work.to], province.public_work.get("level", 1))
 				for i in range(0, line.size() - 1, 2):
-					_roads.draw_line(line[i], line[i + 1], INK, maxf(0.7, least), true)
+					_roads.draw_line(line[i], line[i + 1], INK, maxf(0.7, width), true)
 
 
-static func way(from: Province, to: Province) -> PackedVector2Array:
-	## A gentle bend between two provinces, the same in both directions, in map units and following the ground.
-	var a := from.center if from.number < to.number else to.center
-	var b := to.center if from.number < to.number else from.center
-	var bend := (a + b) / 2.0 + (b - a).orthogonal() * (0.12 if (from.number + to.number) % 2 == 0 else -0.12)
-	var points := PackedVector2Array()
-	for i in 25:
-		var t := i / 24.0
-		points.append(lifted(a.lerp(bend, t).lerp(bend.lerp(b, t), t)))
-	return points
+static func way(from: Province, to: Province, level := 1) -> PackedVector2Array:
+	## The road or railway between two neighbours, in map units.
+	return MapWays.between(from, to, level)
 
 
 func _draw_seat(spot: Vector2, capital: bool) -> void:
@@ -866,6 +922,8 @@ func _draw_names() -> void:
 	if state == null:
 		return
 	var view := Rect2(Vector2.ZERO, size).grow(80.0)
+	if _zoom >= NAMES_FROM and _names_spread != _zoom:
+		_spread_names()
 	_draw_zoc(view)
 	if is_placing() and placement.get("origin", "") != "":
 		_draw_road_preview()
@@ -1038,84 +1096,54 @@ func _draw_occupation_ring(spot: Vector2, progress: float, color: Color) -> void
 		_write(get_theme_default_font(), center + Vector2(0, 14), "%d%%" % roundi(progress * 100.0), 10)
 
 
-func _draw_badges(province: Province, spot: Vector2) -> void:
-	## Compact infrastructure stamps below the province label when zoomed in.
-	var tags: Array[Array] = []   ## [letter, bg_color]
-	if state.markets.has(province.id):
-		tags.append(["M", Color("d9ab4a")])
-	if province.harbour > 0:
-		tags.append(["H%d" % province.harbour, SEA_LANE])
-	if province.granary > 0:
-		tags.append(["G", Color("6b8c42")])
-	if province.trade_works.has("barracks"):
-		tags.append(["B", Color("8f2016")])
-	if province.trade_works.has("courthouse"):
-		tags.append(["C", Color("6d1a3c")])
-	if province.trade_works.has("school") or province.trade_works.has("university"):
-		tags.append(["U" if province.trade_works.has("university") else "S", Color("3b5d8a")])
-	if province.trade_works.has("mission"):
-		tags.append(["+", Color("7a5a94")])
-	if tags.is_empty():
-		return
-	var font := get_theme_default_font()
-	var total_w := 0.0
-	var widths: Array[float] = []
-	for tag in tags:
-		var w: float = maxf(13.0, font.get_string_size(tag[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 6.0)
-		widths.append(w)
-		total_w += w + 2.0
-	total_w -= 2.0
-	var x := spot.x - total_w / 2.0
-	var y := spot.y + 18.0
-	for i in tags.size():
-		var rect := Rect2(Vector2(roundf(x), roundf(y)), Vector2(widths[i], 13.0))
-		_names.draw_rect(rect, tags[i][1])
-		_names.draw_rect(rect, INK, false, 1.0)
-		_written.append([font, rect.position + Vector2(0.0, 10.0), tags[i][0], widths[i], 10, 0, Color.TRANSPARENT, Color("ece8df")])
-		x += widths[i] + 2.0
-
-
 func _draw_province(province: Province, spot: Vector2) -> void:
 	var named := _zoom >= NAMES_FROM
 	var top_fort := FortMechanic.fort_level(state)
+	var plate := name_spot(province) if named else spot
 	if province.owner != "" and province.defences > 0:
 		var show_lower: bool = named or mode == "Supply & Defences" or (is_placing() and placement.get("id", "") == "defences")
 		if province.defences >= top_fort or show_lower:
 			var manned := province.defences >= top_fort and not FortMechanic.garrison_of(state, province).is_empty()
 			var y_off := 36.0 if named else 0.0
-			_draw_fort(spot + Vector2(0, y_off), province.defences, manned and province.siege_by != "", manned, province.fort_food, FortMechanic.food_days(state, province) if manned else 0)
+			_draw_fort(plate + Vector2(0, y_off), province.defences, manned and province.siege_by != "", manned, province.fort_food, FortMechanic.food_days(state, province) if manned else 0)
 	if province.siege_by != "" and province.siege > 0.01 and (province.defences < top_fort or FortMechanic.garrison_of(state, province).is_empty()):
 		var col: Color = state.countries[province.siege_by].color if state.countries.has(province.siege_by) else Color("c8281e")
 		_draw_occupation_ring(spot, province.siege, col)
-	if _zoom >= MARKS_FROM and (province.has_seat or (province.owner != "" and state.countries[province.owner].capital == province.id)):
-		_draw_seat(spot + Vector2(0, -26 if named else -16), not province.has_seat)
+	if _zoom >= MARKS_FROM and _has_seat(province):
+		var beside := _font.get_string_size(province.name, HORIZONTAL_ALIGNMENT_LEFT, -1, _name_size(province)).x / 2.0 + 13.0
+		_draw_seat(plate + (Vector2(-beside, -8) if named else Vector2(0, -16)), not province.has_seat)
 	if is_placing():
 		var cell: Dictionary = placement.get("states", {}).get(province.id, {})
 		var label: String = cell.get("label", "")
 		if named:
-			var font_size := (16 if province.owner != "" else 13) - (2 if _zoom < 3.2 else 0)
-			_write(_font, spot + Vector2(0, -7), province.name, font_size)
+			_write(_font, plate + Vector2(0, -7), province.name, _name_size(province) - 1)
 		if label != "" and (named or cell.get("status", "") in ["eligible", "link", "origin"] and _zoom >= MARKS_FROM):
-			_write(get_theme_default_font(), spot + Vector2(0, 10 if named else 0), label, 12)
+			_write(get_theme_default_font(), plate + Vector2(0, 10 if named else 0), label, 12)
 		return
 	if named:
-		var font_size := (17 if province.owner != "" else 14) - (3 if _zoom < 3.2 else 0)
-		_write(_font, spot + Vector2(0, -7), province.name, font_size)
+		_write(_font, plate + Vector2(0, -7), province.name, _name_size(province))
 		if mode == "Available workforce":
 			if province.owner != "":
-				_write(get_theme_default_font(), spot + Vector2(0, 10), "%s available" % Style.number(_available.get(province.id, 0.0)), 12)
+				_write(get_theme_default_font(), plate + Vector2(0, 10), "%s available" % Style.number(_available.get(province.id, 0.0)), 12)
 		elif mode == "Supply & Defences":
 			var line := supply_line_at(province.id)
 			if line >= 0.0:
-				_write(get_theme_default_font(), spot + Vector2(0, 10), "%d%% supply" % roundi(line * 100.0), 12)
+				_write(get_theme_default_font(), plate + Vector2(0, 10), "%d%% supply" % roundi(line * 100.0), 12)
 		elif mode == "Strategic ground":
 			var def_pct := roundi((float(state.war_rules.land.ground.get(province.ground, 1.0)) - 1.0) * 100.0)
 			var tag := ("+%d%% def" % def_pct if def_pct > 0 else "Open") + (" · Choke" if FortMechanic.is_chokepoint(state, province) else "")
-			_write(get_theme_default_font(), spot + Vector2(0, 10), tag, 12)
+			_write(get_theme_default_font(), plate + Vector2(0, 10), tag, 12)
 		elif province.population() > 0.0:
-			_write(get_theme_default_font(), spot + Vector2(0, 10), Style.number(province.population()), 12)
-		if province.owner != "":
-			_draw_badges(province, spot)
+			_write(get_theme_default_font(), plate + Vector2(0, 10), Style.number(province.population()), 12)
+
+
+func _has_seat(province: Province) -> bool:
+	## Of a nation or a governor. A star or a square stands beside its name.
+	return province.has_seat or (province.owner != "" and state.countries[province.owner].capital == province.id)
+
+
+func _name_size(province: Province) -> int:
+	return (17 if province.owner != "" else 14) - (3 if _zoom < 3.2 else 0)
 
 
 func _draw_tile(tile: String, spot: Vector2) -> void:

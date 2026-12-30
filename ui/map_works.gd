@@ -127,7 +127,7 @@ func _draw() -> void:
 		var province: Province = site.province
 		if not named and province.owner != state.player:   ## From further away only the player's own.
 			continue
-		var foot := map.middle_of(province) + Vector2(0.0, 17.0 + 1.45 * high if named else 0.7 * high)
+		var foot := (map.name_spot(province) if named else map.middle_of(province)) + Vector2(0.0, 17.0 + 1.45 * high if named else 0.7 * high)
 		if not view.has_point(foot):
 			continue
 		if named and province.defences >= FortMechanic.fort_level(state):   ## Beside the sign of the fort.
