@@ -64,7 +64,8 @@ const MARKS_FROM := 1.1      ## Zoom at which seats and other small marks appear
 const SWORDS_SIZE := 13.0        ## Radius of the sign of a battle, on screen.
 const SEA_LANE := Color("1f4e79")
 const ROADS_FROM := 1.1
-const ROAD_WIDTHS := [0.7, 1.0, 1.4, 1.9]   ## In map units, by level.
+const ROADS_DRAWN_FROM := 2.6  ## Closer than this the roads of MapObjects are wide enough to be seen.
+const ROAD_WIDTH := 1.6        ## On the screen, further away.
 const ROAD_COLOR := Color("ddcfa9")
 const MARKED := Color("f2c230")   ## Land the player is choosing.
 const HEIGHT_STEPS := 30.0    ## Steps of map/height.png in one map unit.
@@ -817,33 +818,27 @@ func _culture_color(province: Province) -> Color:
 # --- Roads ---
 
 func _draw_roads() -> void:
-	## Each road runs from one province to another: pale earth between two lines of ink. One that is still being built is dashed.
+	## From close by, roads are drawn with the towns (MapObjects). Here they get a plain line below that, so that they can still
+	## be seen from far away, and dashes where one is being built.
 	if state == null or _zoom < ROADS_FROM:
 		return
-	var least := 1.6 / _zoom   ## Never too thin to see.
-	for edge: bool in [true, false]:
-		for road: Dictionary in state.roads.values():
-			var width: float = maxf(ROAD_WIDTHS[mini(road.level, ROAD_WIDTHS.size()) - 1], least)
-			var line := way(state.provinces[road.from], state.provinces[road.to])
-			_roads.draw_polyline(line, INK if edge else ROAD_COLOR, width + maxf(0.4, 1.4 / _zoom) if edge else width, true)
+	var width := ROAD_WIDTH / _zoom   ## Never too thin to see.
+	if _zoom < ROADS_DRAWN_FROM:
+		for edge: bool in [true, false]:
+			for road: Dictionary in state.roads.values():
+				var line := way(state.provinces[road.from], state.provinces[road.to], road.level)
+				_roads.draw_polyline(line, INK if edge else ROAD_COLOR, width * 1.9 if edge else width, true)
 	for country: Country in state.countries.values():
 		for province in country.provinces:
 			if province.public_work.get("kind", "") == "road":
-				var line := way(province, state.provinces[province.public_work.to])
+				var line := way(province, state.provinces[province.public_work.to], province.public_work.get("level", 1))
 				for i in range(0, line.size() - 1, 2):
-					_roads.draw_line(line[i], line[i + 1], INK, maxf(0.7, least), true)
+					_roads.draw_line(line[i], line[i + 1], INK, maxf(0.7, width), true)
 
 
-static func way(from: Province, to: Province) -> PackedVector2Array:
-	## A gentle bend between two provinces, the same in both directions, in map units and following the ground.
-	var a := from.center if from.number < to.number else to.center
-	var b := to.center if from.number < to.number else from.center
-	var bend := (a + b) / 2.0 + (b - a).orthogonal() * (0.12 if (from.number + to.number) % 2 == 0 else -0.12)
-	var points := PackedVector2Array()
-	for i in 25:
-		var t := i / 24.0
-		points.append(lifted(a.lerp(bend, t).lerp(bend.lerp(b, t), t)))
-	return points
+static func way(from: Province, to: Province, level := 1) -> PackedVector2Array:
+	## The road or railway between two neighbours, in map units.
+	return MapWays.between(from, to, level)
 
 
 func _draw_seat(spot: Vector2, capital: bool) -> void:
