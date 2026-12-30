@@ -170,6 +170,7 @@ func setup() -> void:
 	_colors = _color_list(_by_number)
 	_colors_texture = ImageTexture.create_from_image(_colors)
 	_objects.state = state
+	_objects.province_at = province_at
 	_works.state = state
 	_troops.state = state
 	_tooltip.state = state
