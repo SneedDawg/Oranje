@@ -1,22 +1,12 @@
 class_name BondsMechanic
 extends RefCounted
 ## What keeps two peoples apart, or brings them together, where they live side by side: faith, their own customs of
-## marriage, bad blood, and what the state wants. Marriages and joining another people both ask here.
-## Every number is in data/mixing.json, under apart, peoples and policies.
+## marriage, bad blood, and the laws of the state. Few laws are about marriage, but most of them change who meets whom,
+## and on what terms. Marriages and joining another people both ask here. The numbers are in data/mixing.json, under apart
+## and peoples, and with each law: marries in standing.json, across_faiths and mixed_marriages in laws.json.
 
 
-static func run(state: GameState) -> void:
-	## The state pays for its policies. It gives up what it cannot pay for.
-	for country: Country in state.countries.values():
-		for culture: String in country.marriage_policies.keys():
-			var price := coins_yearly(state, country, culture, country.marriage_policies[culture]) / 12.0
-			if price <= 0.0:
-				country.marriage_policies.erase(culture)   ## None of them are left.
-			elif country.treasury < price:
-				country.marriage_policies.erase(culture)
-				state.log_event(country.id, "The treasury could not pay for the marriage policy for the %s, so it ended." % state.cultures[culture].name, "culture", "", culture)
-			else:
-				country.note_money("Marriage policies", -price)
+const EFFECT := "mixed_marriages"   ## What laws, institutions and techs call it. See Country.effect.
 
 
 # --- Peoples ---
@@ -47,7 +37,8 @@ static func openness(state: GameState, province: Province, culture: String, peop
 		for pop in state.provinces[neighbour].pops:
 			if pop.culture == culture:
 				own += pop.size
-	return lerpf(usual, 1.0, maxf(in_town, clampf(1.0 - own / rules.few_below, 0.0, 1.0)))
+	var forced: float = state.marriage_law_in(province.owner).get("breaks_customs", 0.0)
+	return lerpf(usual, 1.0, maxf(forced, maxf(in_town, clampf(1.0 - own / rules.few_below, 0.0, 1.0))))
 
 
 static func faiths_of(pops: Array[Pop]) -> Dictionary:
@@ -64,12 +55,14 @@ static func faiths_of(pops: Array[Pop]) -> Dictionary:
 	return result
 
 
-static func over_faith(state: GameState, a: Dictionary, b: Dictionary) -> float:
+static func over_faith(state: GameState, a: Dictionary, b: Dictionary, law := 1.0) -> float:
 	## 1 where both sides hold the same faith, down to other_faith where they share nothing. a and b: faith -> share.
+	## law: what the law of faith makes of such marriages, next to normal.
+	var least := minf(state.mixing_rules.apart.other_faith * law, 1.0)
 	var result := 0.0
 	for faith: String in a:
 		for other: String in b:
-			result += a[faith] * b[other] * lerpf(state.mixing_rules.apart.other_faith, 1.0, FaithMechanic.closeness(state, faith, other))
+			result += a[faith] * b[other] * lerpf(least, 1.0, FaithMechanic.closeness(state, faith, other))
 	return result
 
 
@@ -78,12 +71,31 @@ static func over_faith(state: GameState, a: Dictionary, b: Dictionary) -> float:
 static func marriage(state: GameState, province: Province, a: String, b: String, people: Dictionary, faiths: Dictionary) -> Dictionary:
 	## Reason -> how much it multiplies marriages between two peoples here. Reasons that change nothing are left out.
 	var parts := {}
-	parts["Different faiths"] = over_faith(state, faiths.get(a, {}), faiths.get(b, {}))
+	var country: Country = state.countries.get(province.owner)
+	var faith_law: Dictionary = {} if country == null else FaithMechanic.law_of(state, country)
+	parts["Different faiths" + (", under the law \"%s\"" % faith_law.name if faith_law.get("across_faiths", 1.0) != 1.0 else "")] = \
+		over_faith(state, faiths.get(a, {}), faiths.get(b, {}), faith_law.get("across_faiths", 1.0))
 	for culture: String in [a, b]:
 		parts["%s: %s" % [state.cultures[culture].name, custom_of(state, culture).name]] = openness(state, province, culture, people)
-		var policy := policy_of(state, province.owner, culture)
-		if policy != "":
-			parts["Your policy: %s the %s" % [state.mixing_rules.policies[policy].verb, state.cultures[culture].name]] = state.mixing_rules.policies[policy].marries
+		if country == null:
+			continue
+		var standing := StandingMechanic.entry(state, country.id, culture)
+		parts["%s: %s by law" % [state.cultures[culture].name, standing.name]] = standing.get("marries", 1.0)
+		for right: String in CharterMechanic.of(country, culture).get("rights", []):
+			parts["%s: %s" % [state.cultures[culture].name, state.standing.rights[right].name]] = state.standing.rights[right].get("marries", 1.0)
+	if country != null:
+		var laws := PackedStringArray()
+		for kind: String in state.laws.menu:
+			var law: Dictionary = state.laws[kind][PoliticsMechanic.current(state, country, kind)]
+			if law.get("effects", {}).has(EFFECT):
+				laws.append("%s law: %s" % [state.laws.menu[kind].name, law.name])
+		parts[" and ".join(laws) if not laws.is_empty() else "Other laws"] = country.effect(EFFECT)
+		if not country.charters.has(a) and not country.charters.has(b):   ## Peoples with a charter teach their own children.
+			parts["School"] = StateWorksMechanic.served(state, province, "school").get("marries", 1.0)
+		for ally in DiplomacyMechanic.allies(state, country.id):
+			var theirs: String = state.countries[ally].first_people
+			if country.first_people in [a, b] and theirs in [a, b] and theirs != country.first_people:
+				parts["Alliance with %s" % state.countries[ally].name] = state.mixing_rules.apart.alliance
 	for reason: String in parts.keys():
 		if absf(parts[reason] - 1.0) < 0.005:
 			parts.erase(reason)
@@ -147,70 +159,27 @@ static func joins(state: GameState, province: Province, pop: Pop, culture: Strin
 	## How easily a pop is taken in by another people, next to usual. Closed peoples hold on to their own and take in few.
 	var result := minf(openness(state, province, pop.culture, people), openness(state, province, culture, people))
 	result = minf(result, 1.0) * over_faith(state, {pop.faith: 1.0}, faiths.get(culture, {}))
-	var policy := policy_of(state, province.owner, pop.culture)
-	return result * (state.mixing_rules.policies[policy].joins if policy != "" else 1.0)
+	return result
 
 
-# --- What the state wants ---
+# --- The law of marriage at its far end ---
 
-static func policy_of(state: GameState, country: String, culture: String) -> String:
-	return state.countries[country].marriage_policies.get(culture, "") if country != "" else ""
-
-
-static func keeps_ways(state: GameState, country: String, culture: String) -> bool:
-	var policy := policy_of(state, country, culture)
-	return policy != "" and state.mixing_rules.policies[policy].get("keeps_ways", false)
+static func rate_of_law(state: GameState, country: String) -> float:
+	## How common the law makes mixed marriages. A bounty the treasury cannot pay draws nobody.
+	var law := state.marriage_law_in(country)
+	return law.unpaid if law.has("unpaid") and state.countries[country].treasury <= 0.0 else law.mixing
 
 
-static func coins_yearly(state: GameState, country: Country, culture: String, policy: String) -> float:
-	var people := 0.0
-	for province in country.provinces:
-		for pop in province.pops:
-			if pop.culture == culture:
-				people += pop.size
-	return people * state.mixing_rules.policies[policy].coins_yearly
-
-
-static func anger_at(state: GameState, culture: String, policy: String) -> float:
-	## Militancy the policy gives that people. Those who marry among themselves resent being pushed.
-	var entry: Dictionary = state.mixing_rules.policies[policy]
-	return entry.militancy + entry.get("closed_militancy", 0.0) * maxf(0.0, 1.0 - custom_of(state, culture).marries)
+static func pay_bounty(state: GameState, country: String, people: float) -> void:
+	var coins: float = state.marriage_law_in(country).get("bounty", 0.0) * people
+	if coins > 0.0 and state.countries[country].treasury > 0.0:
+		state.countries[country].note_money("Marriage bounties", -coins)
 
 
 static func militancy(state: GameState, country: Country, culture: String) -> Dictionary:
-	var policy := policy_of(state, country.id, culture)
-	if policy == "" or is_zero_approx(anger_at(state, culture, policy)):
-		return {}
-	return {state.mixing_rules.policies[policy].felt: anger_at(state, culture, policy)}
-
-
-static func problem_with(state: GameState, country: Country, culture: String, policy: String) -> String:
-	if policy == "":
-		return ""
-	if not state.mixing_rules.policies.has(policy):
-		return "There is no such policy."
-	if AssimilationMechanic.is_mixed(state, culture):
-		return "Mixed families are not a people yet."
-	if policy == "mix" and state.marriage_law_in(country.id).mixing <= 0.0:
-		return "The marriage law forbids mixed marriages. Change it on the Laws page first."
-	var price := coins_yearly(state, country, culture, policy)
-	if price <= 0.0:
-		return "None of them live in %s." % country.name
-	return "You need at least %d coins, the cost of one year." % ceili(price) if country.treasury < price else ""
-
-
-static func policy_lines(state: GameState, country: Country, culture: String, policy: String) -> PackedStringArray:
-	var entry: Dictionary = state.mixing_rules.policies[policy]
-	var lines := PackedStringArray(["Marriages between the %s and other peoples: %+d%%." % [state.cultures[culture].name, roundi((entry.marries - 1.0) * 100.0)]])
-	if entry.joins != 1.0:
-		lines.append("How fast they turn into another people: %+d%%." % roundi((entry.joins - 1.0) * 100.0))
-	if entry.get("keeps_ways", false):
-		lines.append("They do not forget their way of life.")
-	var anger := anger_at(state, culture, policy)
-	if absf(anger) >= 0.05:
-		lines.append("Their militancy: %+.1f." % anger)
-	lines.append("Cost: %d coins a year. It ends if the treasury cannot pay." % ceili(coins_yearly(state, country, culture, policy)))
-	return lines
+	## A law that forbids them to marry among themselves angers the peoples who always have.
+	var points: float = state.marriage_law_in(country.id).get("closed_militancy", 0.0) * maxf(0.0, 1.0 - custom_of(state, culture).marries)
+	return {"Forced to marry out": points} if points > 0.0 else {}
 
 
 # --- For the player ---
@@ -243,4 +212,27 @@ static func neighbours(state: GameState, country: Country, culture: String, most
 			roundi(times(parts) * 100.0), " (%s)" % ", ".join(words) if not words.is_empty() else "", trend])
 		if lines.size() >= most:
 			break
+	return lines
+
+
+static func levers(state: GameState, country: Country, culture: String) -> PackedStringArray:
+	## What the player can change to bring this people closer to the others, or keep it apart. All of it does other things too.
+	var said := func(times_as_many: float) -> String: return "no change" if is_equal_approx(times_as_many, 1.0) else "%+d%%" % roundi((times_as_many - 1.0) * 100.0)
+	var standings := PackedStringArray()
+	for id: String in state.standing.standings:
+		if id != "primary":
+			standings.append("%s %s" % [state.standing.standings[id].name, said.call(state.standing.standings[id].marries)])
+	var rights := PackedStringArray()
+	for id: String in state.standing.rights:
+		if state.standing.rights[id].has("marries"):
+			rights.append("%s %s" % [state.standing.rights[id].name, said.call(state.standing.rights[id].marries)])
+	var lines := PackedStringArray()
+	if culture != country.first_people:
+		lines.append("Standing: %s." % ", ".join(standings))
+		lines.append("Rights in a charter: %s. A people with a charter also keeps its faith and its way of life." % ", ".join(rights))
+		if state.cultures.has(country.first_people):
+			lines.append("Alliance with a nation of theirs: %s with the %s." % [said.call(state.mixing_rules.apart.alliance), state.cultures[country.first_people].name])
+	lines.append("A school in their area: %s, unless they have a charter." % said.call(state.market_rules.works.school[1].marries))
+	lines.append("Faith: a mission and the faith law win converts, and people of one faith marry freely.")
+	lines.append("The laws on marriage, faith, rank and land change the rate for every people.")
 	return lines

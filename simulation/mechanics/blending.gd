@@ -10,7 +10,7 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 	for province: Province in state.provinces.values().slice(first, last):
 		var pops: Array[Pop] = state.everyone_in(province).duplicate()
 		var people := AssimilationMechanic.count_people(pops)
-		var law: float = state.marriage_law_in(province.owner).mixing
+		var law: float = BondsMechanic.rate_of_law(state, province.owner)
 		var traders := OriginMechanic.traders_among(state, pops) if people.size() > 1 else {}
 		var pairs := pairs_in(state, province.owner, people, traders)
 		var faiths := BondsMechanic.faiths_of(pops) if not pairs.is_empty() else {}
@@ -145,6 +145,8 @@ static func _court(state: GameState, province: Province, pair: Array, pace: Dict
 				evenness = lerpf(evenness, state.mixing_rules.marriages.trader_rate, far)
 			var givers: float = speed * close * evenness * min(a, b) \
 				* sqrt(pace[pair[0]][class_a] * pace[pair[1]][class_b])
+			if givers > 0.0 and province.owner != "":
+				BondsMechanic.pay_bounty(state, province.owner, givers * 2.0)
 			if founders and givers > 0.0:
 				OriginMechanic.note(state, province, pair, class_a, class_b, givers, far_a, far_b)
 			var humbler := class_a if state.classes[class_a].rank <= state.classes[class_b].rank else class_b

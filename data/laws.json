@@ -1,9 +1,10 @@
 {
-  "_help": "mixing: how fast different cultures marry into mixed families. 0 stops it and 1 is the normal rate.",
+  "_help": "mixing: how fast different cultures marry into mixed families. 0 stops it and 1 is the normal rate. bounty: coins for each person who marries across peoples. unpaid: the rate while the treasury is empty. breaks_customs: how far the marriage customs of peoples (mixing.json) move to usual. closed_militancy: for a people that never marries out, and less for one that seldom does. Most other laws change mixed marriages as a side effect: see mixed_marriages under effects, across_faiths in the law of faith, and marries in standing.json.",
   "marriage": {
     "separation": {"name": "Separation", "mixing": 0, "description": "Marriage between cultures is forbidden. Peoples stay strangers."},
     "tolerance": {"name": "Tolerance", "mixing": 1, "description": "Mixed marriages are allowed."},
-    "encouraged": {"name": "Encouraged", "mixing": 2, "description": "The state favours mixed marriages. They are twice as common."}
+    "encouraged": {"name": "Encouraged", "mixing": 2, "description": "Couples who marry across peoples come first when land is granted, and their children inherit like anyone's. Mixed marriages are twice as common."},
+    "decreed": {"name": "Decreed", "mixing": 3, "unpaid": 2, "bounty": 6, "breaks_customs": 0.3, "closed_militancy": 1.5, "description": "Nobody may marry within their own people, and the state pays a bounty for each marriage across the line. Mixed marriages are three times as common, and even closed peoples marry out. The state pays 6 coins for each person who marries. Without money in the treasury they are twice as common. Militancy of closed peoples up to +1.5."}
   },
   "peoples_help": "The law of peoples. kin and strangers: the standing (standing.json) of peoples who are kin to the primary people, and of those who are not. primary: militancy of the primary people itself.",
   "peoples": {
@@ -43,21 +44,21 @@
     "kindred": {"name": "Kindred", "welcomes": "kindred", "kindred_within": 0.2, "description": "Close kin of the first people may settle, and so may any people already living here."},
     "open": {"name": "Open", "welcomes": "anyone", "description": "Anyone may settle here."}
   },
-  "faith_help": "How the state treats faiths other than its own (faiths.json). A related faith feels part of it. anger: militancy of other faiths. devout_anger: militancy of the state's own faith once others are common. extra_tax: share of income people of other faiths pay on top. bars_office: they cannot govern or sit in the assembly. conversion: how fast they take up the state's faith. push: how much worse they rate life here when they think of moving. arrivals: multiplies settlers of other faiths from abroad. control: added in provinces where most people share the state's faith.",
+  "faith_help": "How the state treats faiths other than its own (faiths.json). A related faith feels part of it. anger: militancy of other faiths. devout_anger: militancy of the state's own faith once others are common. extra_tax: share of income people of other faiths pay on top. bars_office: they cannot govern or sit in the assembly. conversion: how fast they take up the state's faith. push: how much worse they rate life here when they think of moving. arrivals: multiplies settlers of other faiths from abroad. control: added in provinces where most people share the state's faith. across_faiths: marriages between different faiths, next to normal.",
   "faith": {
-    "one": {"name": "One faith only", "spread": -0.25, "anger": 4, "bars_office": true, "conversion": 4, "push": 0.25, "arrivals": 0, "control": 0.05, "description": "Only the faith of the state may be preached. Others convert, hide or leave."},
+    "one": {"name": "One faith only", "spread": -0.25, "anger": 4, "bars_office": true, "conversion": 4, "push": 0.25, "arrivals": 0, "control": 0.05, "across_faiths": 0.4, "description": "Only the faith of the state may be preached. Others convert, hide or leave. Only the church of the state can marry a couple, so marriages between faiths fall by 60%, while those who convert marry freely."},
     "taxed": {"name": "Tolerated, but taxed", "anger": 2, "extra_tax": 0.03, "bars_office": true, "conversion": 1.5, "arrivals": 0.8, "description": "Other faiths may worship if they pay for it."},
-    "free": {"name": "Free worship", "spread": 0.1, "devout_anger": 1, "conversion": 0.7, "arrivals": 1.25, "description": "Everyone may worship as they like, and faith is no bar to office."}
+    "free": {"name": "Free worship", "spread": 0.1, "devout_anger": 1, "conversion": 0.7, "arrivals": 1.25, "across_faiths": 1.3, "description": "Everyone may worship as they like, and faith is no bar to office. Couples of two faiths can marry before a magistrate, so marriages between faiths rise by 30%."}
   },
   "land_help": "settling: how much more often each kind of settler in settling.json sets out. together: families leave in groups and found towns. Who gets newly cleared land. Each setting but none is also a privilege of one estate: estate and privilege name it in estates.json. favours: multiplies a class's pull on new land. clearing and improving: how fast people do either. wanted_spare: they clear until fields have this much more room than there are farmers. sold: the state sells the land. held_by: this class holds all new land and everything that changes hands. soil: added to what a field yields, because it is rested. no_paid_works: neither the state nor an estate can pay for clearing. by_custom: only a society that keeps this law can have it. Numbers for the sale are in land.json.",
   "rank_help": "Who stands above whom, and what keeps them there. needs_institution: an institution (institutions.json) that the nation must have embraced. Keys that any law may use: effects is added to 1 wherever a rule asks Country.effect(). militancy and consciousness: points for each class, or for everyone. spread: how much faster institutions pass on here, so -0.25 is a quarter slower. Only for rank: soldiers_rise, the chance that men who come home from the army rise a class. long_peace: militancy of a class after some years without war. heirs_pay: the share of a year's income of the gentry that the state collects each year.",
   "rank": {
-    "hereditary": {"name": "Hereditary", "effects": {"change_class": -0.25}, "description": "Rank passes from parent to child, and the courts protect it."},
-    "informal": {"name": "Informal", "effects": {"change_class": 0.1, "control_reach": -0.1}, "militancy": {"farmers": -0.5, "labourers": -0.5}, "description": "The law knows no ranks. Respected families lead by custom."},
-    "martial": {"name": "Martial", "effects": {"fights": 0.1}, "soldiers_rise": 0.3, "long_peace": {"class": "gentry", "years": 10, "militancy": 0.5}, "description": "Service in arms gives rank, and officers stand above everyone else."},
-    "wealth": {"name": "Wealth-based", "needs_institution": "joint_stock", "effects": {"rise_artisans": 0.5, "rise_merchants": 0.5}, "consciousness": {"labourers": 0.5}, "description": "Property decides rank. Offices and titles are open to those who can pay for them."},
+    "hereditary": {"name": "Hereditary", "effects": {"change_class": -0.25, "mixed_marriages": -0.15}, "description": "Rank passes from parent to child, and the courts protect it."},
+    "informal": {"name": "Informal", "effects": {"change_class": 0.1, "control_reach": -0.1, "mixed_marriages": 0.1}, "militancy": {"farmers": -0.5, "labourers": -0.5}, "description": "The law knows no ranks. Respected families lead by custom."},
+    "martial": {"name": "Martial", "effects": {"fights": 0.1, "mixed_marriages": 0.2}, "soldiers_rise": 0.3, "long_peace": {"class": "gentry", "years": 10, "militancy": 0.5}, "description": "Service in arms gives rank, and officers stand above everyone else."},
+    "wealth": {"name": "Wealth-based", "needs_institution": "joint_stock", "effects": {"rise_artisans": 0.5, "rise_merchants": 0.5, "mixed_marriages": 0.15}, "consciousness": {"labourers": 0.5}, "description": "Property decides rank. Offices and titles are open to those who can pay for them."},
     "renewed": {"name": "Renewed by the state", "needs_institution": "lapsing_rank", "heirs_pay": 0.04, "description": "Rank ends with its holder. Heirs may buy it back from the state."},
-    "lapsing": {"name": "Lapsing", "needs_institution": "lapsing_rank", "effects": {"change_class": 0.25, "move": 0.25, "gentry_sells": 1.0, "patrons": -0.25}, "description": "Rank sinks with every generation unless the heirs earn it again. Families move to where they can."}
+    "lapsing": {"name": "Lapsing", "needs_institution": "lapsing_rank", "effects": {"change_class": 0.25, "move": 0.25, "gentry_sells": 1.0, "patrons": -0.25, "mixed_marriages": 0.15}, "description": "Rank sinks with every generation unless the heirs earn it again. Families move to where they can."}
   },
   "press_help": "What may be printed. Shown once a nation has print culture. The keys are those of rank.",
   "press": {
@@ -73,12 +74,12 @@
     "year": {"name": "Every year", "years": 1, "control": -0.04, "description": "The assembly meets every year for four months."}
   },
   "land": {
-    "towns": {"name": "Grants to whole towns", "privilege": "town_grants", "estate": "farmers", "favours": {"farmers": 5.0}, "clearing": 0.7, "improving": 0.8, "wanted_spare": 0.06, "together": true, "description": "Land is granted to a whole town, which shares it out among its families. Clearing is slow, because everyone lives close together."},
-    "clears": {"name": "Whoever clears it owns it", "privilege": "free_clearing", "estate": "farmers", "favours": {"farmers": 3.0}, "clearing": 1.5, "improving": 1.0, "wanted_spare": 0.3, "settling": {"families": 1.4}, "description": "A family that clears land owns it. Settling is fast and sparse, with many small owners."},
+    "towns": {"name": "Grants to whole towns", "privilege": "town_grants", "estate": "farmers", "favours": {"farmers": 5.0}, "clearing": 0.7, "improving": 0.8, "wanted_spare": 0.06, "together": true, "effects": {"mixed_marriages": -0.15}, "description": "Land is granted to a whole town, which shares it out among its families. Clearing is slow, because everyone lives close together."},
+    "clears": {"name": "Whoever clears it owns it", "privilege": "free_clearing", "estate": "farmers", "favours": {"farmers": 3.0}, "clearing": 1.5, "improving": 1.0, "wanted_spare": 0.3, "settling": {"families": 1.4}, "effects": {"mixed_marriages": 0.1}, "description": "A family that clears land owns it. Settling is fast and sparse, with many small owners."},
     "none": {"name": "No land law", "favours": {}, "clearing": 1.0, "improving": 1.0, "wanted_spare": 0.1, "description": "Custom decides. New land goes to whoever has the people and the money to hold it."},
     "sale": {"name": "Sale to anyone", "privilege": "land_sale", "estate": "merchants", "favours": {"merchants": 5.0, "gentry": 1.5}, "clearing": 1.0, "improving": 1.1, "wanted_spare": 0.12, "sold": true, "description": "New land is sold to whoever pays. The state earns from every sale."},
     "grants": {"name": "Large grants for bringing settlers", "privilege": "large_grants", "estate": "gentry", "favours": {"gentry": 6.0, "merchants": 1.5}, "clearing": 1.3, "improving": 0.8, "wanted_spare": 0.2, "settling": {"sons": 2.0}, "description": "Whoever brings settlers receives a large estate. The new land is worked by tenants or enslaved people."},
-    "traditional": {"name": "Traditional uses", "by_custom": true, "held_by": "farmers", "no_paid_works": true, "favours": {}, "clearing": 0.6, "improving": 0.4, "wanted_spare": 0.05, "soil": 0.05, "description": "Villages hold the land in common, by custom. Families farm what they need, let old fields rest and hunt in the woods. Nobody can buy land, and nobody can pay to have it cleared."}
+    "traditional": {"name": "Traditional uses", "by_custom": true, "held_by": "farmers", "no_paid_works": true, "favours": {}, "clearing": 0.6, "improving": 0.4, "wanted_spare": 0.05, "soil": 0.05, "effects": {"mixed_marriages": -0.1}, "description": "Villages hold the land in common, by custom. Families farm what they need, let old fields rest and hunt in the woods. Nobody can buy land, and nobody can pay to have it cleared."}
   },
   "societies_help": "Kinds of society, named by society in countries.json. keeps: laws it cannot change, and the setting it keeps. why: what the player reads. effects: as for laws. A later modernization reform ends this by changing the society of the country (Country.society).",
   "societies": {
@@ -240,12 +241,12 @@
       "artisans": {"censored": -0.3, "free": 0.3}
     },
     "marriage": {
-      "clergy_clerical": {"separation": 0.2, "encouraged": -0.2},
-      "first_people": {"separation": 0.1, "tolerance": 0.1, "encouraged": -0.1},
-      "others": {"separation": -0.5, "tolerance": 0.1, "encouraged": 0.3},
-      "gentry": {"separation": 0.3, "encouraged": -0.4},
-      "owners": {"separation": 0.3, "encouraged": -0.4},
-      "enslaved": {"separation": -0.2, "encouraged": 0.1}
+      "clergy_clerical": {"separation": 0.2, "encouraged": -0.2, "decreed": -0.7},
+      "first_people": {"separation": 0.1, "tolerance": 0.1, "encouraged": -0.1, "decreed": -0.7},
+      "others": {"separation": -0.5, "tolerance": 0.1, "encouraged": 0.3, "decreed": -0.2},
+      "gentry": {"separation": 0.3, "encouraged": -0.4, "decreed": -1},
+      "owners": {"separation": 0.3, "encouraged": -0.4, "decreed": -1},
+      "enslaved": {"separation": -0.2, "encouraged": 0.1, "decreed": 0.1}
     },
     "castes": {
       "first_people": {"castes": 0.05, "exclusion": 0.05},

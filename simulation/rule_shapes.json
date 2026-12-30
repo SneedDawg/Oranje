@@ -421,6 +421,7 @@
 			"separation": "any_text",
 			"tolerance": "any_text",
 			"encouraged": "any_text",
+			"decreed": "any_text",
 			"stateless": "any_text"
 		},
 		"reasons": {
@@ -544,6 +545,7 @@
 			"arrivals": "any_text",
 			"fights": "any_text",
 			"control_reach": "any_text",
+			"mixed_marriages": "any_text",
 			"change_class": "any_text",
 			"rise_artisans": "any_text",
 			"rise_merchants": "any_text",
@@ -2726,7 +2728,8 @@
 			"few_below": "number",
 			"town_loosens": "number",
 			"angry_above": "number",
-			"quarrel_years": "number"
+			"quarrel_years": "number",
+			"alliance": "number"
 		},
 		"customs": {
 			"decided_by": {

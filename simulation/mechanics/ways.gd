@@ -96,8 +96,7 @@ static func _pass_on(state: GameState, province: Province, shares: Dictionary) -
 					part.way = way
 					_tell_learned(state, province, part)
 					break
-		elif shares.get(pop.way, 0.0) < learning.rare_below and not CharterMechanic.keeps_ways(state, province.owner, pop.culture) \
-				and not BondsMechanic.keeps_ways(state, province.owner, pop.culture):
+		elif shares.get(pop.way, 0.0) < learning.rare_below and not CharterMechanic.keeps_ways(state, province.owner, pop.culture):
 			var own: bool = state.cultures[pop.culture].get("way", "") == pop.way
 			var going := Portions.how_many(state, pop, (learning.own_forget_yearly if own else learning.forget_yearly) / 12.0)
 			if going > 0.0:

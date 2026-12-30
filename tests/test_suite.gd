@@ -575,7 +575,7 @@ func test_how_families_met_decides_their_people() -> void:
 			_close(letters.table / 200.0, 0.2, "share that eat like the traders", 0.12)
 
 
-func test_faith_custom_and_policy_keep_peoples_apart() -> void:
+func test_faith_custom_and_law_keep_peoples_apart() -> void:
 	var state := _new_game()
 	var province := _empty_province(state)
 	_people_of(state, "wendlow", "tamrin", "farmers", 30)
@@ -586,15 +586,26 @@ func test_faith_custom_and_policy_keep_peoples_apart() -> void:
 	var before: float = rate.call("tamrin", "halmric")
 	_check(before < 0.05, "a closed people married out at %f" % before)
 	var country: Country = state.countries[province.owner]
-	country.treasury = 100000.0
-	_check(Commands.set_marriage_policy(state, country.id, "halmric", "mix") == "", "could not encourage them")
-	_close(rate.call("tamrin", "halmric"), before * 2.5, "marriages when encouraged", 0.001)
+	country.exceptions["halmric"] = "tolerated"
+	state.known_standings.clear()
+	var tolerated: float = rate.call("tamrin", "halmric")
+	country.exceptions["halmric"] = "outlawed"
+	state.known_standings.clear()
+	_close(rate.call("tamrin", "halmric"), tolerated * 0.2, "marriages of the outlawed", 0.001)
+	country.exceptions["halmric"] = "tolerated"
+	state.known_standings.clear()
+	country.charters["halmric"] = {"rights": ["own_courts"]}
+	_close(rate.call("tamrin", "halmric"), tolerated * 0.4, "marriages of a people with its own courts", 0.001)
+	country.charters.clear()
+	country.marriage_law = "decreed"
+	_check(rate.call("tamrin", "halmric") > tolerated * 5.0, "the decree did not break their custom")
 	_check(not BondsMechanic.militancy(state, country, "halmric").is_empty(), "a closed people did not mind")
-	_check(Commands.set_marriage_policy(state, country.id, "halmric", "preserve") == "", "could not preserve them")
-	_close(rate.call("tamrin", "halmric"), before * 0.2, "marriages when preserved", 0.001)
+	country.treasury = 1000.0
+	_close(BondsMechanic.rate_of_law(state, country.id), 3.0, "marriages under the decree")
+	BondsMechanic.pay_bounty(state, country.id, 10.0)
+	_close(country.treasury, 940.0, "the treasury after ten marriages")
 	country.treasury = 0.0
-	BondsMechanic.run(state)
-	_check(country.marriage_policies.is_empty(), "a policy went on without pay")
+	_close(BondsMechanic.rate_of_law(state, country.id), 2.0, "marriages without a bounty")
 	_check(BondsMechanic.bad_blood(state, province, "halmric", "tamrin", {}) == "", "they quarrel over nothing")
 	for pop in province.pops:
 		pop.militancy = 8.0

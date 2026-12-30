@@ -65,7 +65,7 @@
 		],
 		"school": [
 			{"name": "None", "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
-			{"name": "School", "staff": 25, "reach": 2.0, "most": 0.4, "institution": "print_culture", "goods": {"timber": 500, "tools": 80, "furniture": 100}, "labour": 1200, "most_workers": 200, "upkeep": 20}
+			{"name": "School", "staff": 25, "reach": 2.0, "most": 0.4, "marries": 1.3, "institution": "print_culture", "goods": {"timber": 500, "tools": 80, "furniture": 100}, "labour": 1200, "most_workers": 200, "upkeep": 20}
 		],
 		"courthouse": [
 			{"name": "None", "goods": {}, "labour": 0, "most_workers": 1, "upkeep": 0},
