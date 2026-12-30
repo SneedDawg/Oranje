@@ -93,7 +93,7 @@ static func aim_of(revolt: Revolt) -> String:
 			return "state"
 		"leave":
 			return "leave"
-		"bread", "taxes", "tariff", "granary", "subsidy", "divide":
+		"bread", "taxes", "trade", "granary", "subsidy", "divide":
 			return "relief"
 	return "law"
 

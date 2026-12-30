@@ -283,7 +283,7 @@ static func hand_over_tariffs(state: GameState) -> void:
 	for country: Country in state.countries.values():
 		if not country.credit.pledged:
 			continue
-		var coins := minf(minf(country.budget.get("Tariffs", 0.0) + country.budget.get("Market dues", 0.0), country.credit.arrears), maxf(0.0, country.treasury))
+		var coins := minf(minf(country.budget.get("Tariffs", 0.0) + country.budget.get("Export duties", 0.0) + country.budget.get("Market dues", 0.0), country.credit.arrears), maxf(0.0, country.treasury))
 		if coins > 0.0:
 			repay(state, country, coins)
 
@@ -444,7 +444,7 @@ static func answer_lines(state: GameState, country: Country, answer: String) -> 
 			result.append("Trust in your word -%d. %d → %d." % [int(rules.new_terms.trust), roundi(trust), roundi(maxf(0.0, trust - rules.new_terms.trust))])
 		"pledge":
 			result.append("Tariffs and market dues go to the lenders until the %d coins of missed interest are paid. They came to %d coins last month." % [
-				roundi(country.credit.arrears), roundi(country.budget.get("Tariffs", 0.0) + country.budget.get("Market dues", 0.0))])
+				roundi(country.credit.arrears), roundi(country.budget.get("Tariffs", 0.0) + country.budget.get("Export duties", 0.0) + country.budget.get("Market dues", 0.0))])
 		"refuse":
 			result.append("Debt %d → 0 coins. No new loans for %d years." % [roundi(owed(country)), int(rules.refused.years)])
 			result.append("Trust in your word -%d. %d → %d." % [int(rules.refused.trust), roundi(trust), roundi(maxf(0.0, trust - rules.refused.trust))])

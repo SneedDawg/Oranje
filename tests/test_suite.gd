@@ -1542,12 +1542,12 @@ func test_a_high_tariff_stops_a_thin_trade() -> void:
 	var state := _whole_world()
 	var pair := _trade_pair(state)
 	state.home_market(pair[1]).prices.cloth = (0.5 * (1.0 + state.market_rules.dues) + Routes.freight(state, "veshkar", "port_merrow") * state.goods.cloth.bulk) / (1.0 - state.market_rules.dues) + 0.05
-	Commands.set_tariff(state, "merrow", "none")
+	state.countries.merrow.tariff = "none"
 	TradeMechanic.run(state)
 	_check(state.home_market(pair[1]).imported.cloth > 0.0, "a small gain was ignored")
 	state.home_market(pair[1]).imported.cloth = 0.0
 	state.home_market(pair[1]).stock.cloth = 0.0
-	Commands.set_tariff(state, "merrow", "high")
+	state.countries.merrow.tariff = "high"
 	TradeMechanic.run(state)
 	_close(state.home_market(pair[1]).imported.cloth, 0.0, "bought at a loss")
 
@@ -1794,7 +1794,7 @@ func test_the_world_survives_ten_years() -> void:
 			built += int(id != state.player and event.text.contains("finished in"))
 	_check(built > 5, "computer-run countries built only %d things" % built)
 	var player := _player(state)
-	_check(player.assembly.yours.is_empty() and player.tariff == player.usual_tariff or player.assembly.held.has("tariff"), "the computer gave the player's orders")
+	_check(player.assembly.yours.is_empty() and player.tariff == player.usual_tariff or player.assembly.rests.has("trade"), "the computer gave the player's orders")
 
 
 func test_the_monthly_turn_can_be_spread_out() -> void:

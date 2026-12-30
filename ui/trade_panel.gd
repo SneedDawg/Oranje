@@ -7,7 +7,7 @@ signal order(action: Callable)
 var state: GameState
 var _docks := DocksPage.new()
 var _summary := Style.wrapped("", Style.TEXT)
-var _tariffs := HBoxContainer.new()
+var _policy := TradePolicyPage.new()
 var _homeland_title := Style.heading("The homeland")
 var _homeland_note := Style.wrapped("The Old World pays less the more you send, and asks more the more you order. Both recover slowly when you stop.")
 var _homeland := GridContainer.new()
@@ -21,8 +21,8 @@ func _init() -> void:
 	add_child(_docks)
 	_docks.order.connect(func(action: Callable) -> void: order.emit(action))
 	add_child(_summary)
-	add_child(Style.heading("Tariff on imports"))
-	add_child(_tariffs)
+	add_child(_policy)
+	_policy.order.connect(func(action: Callable) -> void: order.emit(action))
 	add_child(_homeland_title)
 	add_child(_homeland_note)
 	_homeland.columns = 4
@@ -44,12 +44,7 @@ func setup() -> void:
 	## Buttons are made once, so that they never vanish under the mouse.
 	_docks.state = state
 	_docks.setup()
-	for level: String in state.rules.tariffs:
-		var button := Style.button("%s %d%%" % [level.capitalize(), roundi(state.rules.tariffs[level] * 100.0)], func() -> void:
-			order.emit(func() -> String: return Commands.set_tariff(state, state.player, level)))
-		button.toggle_mode = true
-		button.name = level
-		_tariffs.add_child(button)
+	_policy.state = state
 	for title: String in ["Nation", "Sold to", "Bought from", "Freight", "Embargo"]:
 		_partners.add_child(Style.label(title, Style.QUIET))
 	for id: String in state.countries:
@@ -88,14 +83,13 @@ func refresh() -> void:
 	for trade: Array in country.partners.values():
 		sold += trade[0]
 		bought += trade[1]
-	_summary.text = "Last month your country sold goods worth %s coins abroad and bought goods worth %s. Your merchants earned %s. The state collected %s in tariffs and %s in market dues." % [
-		Style.number(sold), Style.number(bought), Style.number(country.trade.get("earned", 0.0)), Style.number(country.books().get("Tariffs", 0.0)), Style.number(country.books().get("Market dues", 0.0))]
+	_summary.text = "Last month your country sold goods worth %s coins abroad and bought goods worth %s. Your merchants earned %s. The state collected %s in tariffs, %s in export duties, %s in excise and %s in market dues." % [
+		Style.number(sold), Style.number(bought), Style.number(country.trade.get("earned", 0.0)), Style.number(country.books().get("Tariffs", 0.0)), Style.number(country.books().get("Export duties", 0.0)), Style.number(country.books().get("Excise", 0.0)), Style.number(country.books().get("Market dues", 0.0))]
 	if not state.markets.values().any(func(one: Market) -> bool: return MarketAreaMechanic.owner_of(state, one) == state.player):
 		_summary.text += "\nNo market center stands on your land, so you collect no tariffs and no market dues."
 	if country.trade.get("missed", 0.0) > 1.0:
 		_summary.text += "\nCargoes worth %s coins stayed behind because there were too few merchants to carry them." % Style.number(country.trade.missed)
-	for button: Button in _tariffs.get_children():
-		button.set_pressed_no_signal(button.name == country.tariff)
+	_policy.refresh()
 
 	for part: Control in [_homeland_title, _homeland_note, _homeland]:
 		part.visible = country.homeland

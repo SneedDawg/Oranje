@@ -311,6 +311,31 @@
         "mills": {"label": "The mills", "suits": [0.0, 1.0], "done": "The mills get the water of the {river} River first.", "effects": [{"type": "water", "first": "mills"}]}
       }
     },
+    "trade_riot": {
+      "title": "Riot in {place}",
+      "about": {"people": true, "them": "townspeople"},
+      "when": {},
+      "urgent": true,
+      "otherwise": "wait",
+      "text": "A crowd in {place} has broken into the customs office. They want an end to the {good}, which makes daily needs more expensive.",
+      "answers": {
+        "repeal": {"label": "End the {good}", "suits": [0.6, 1.0], "done": "The {good} has ended after the riot in {place}.", "effects": [{"type": "trade", "answer": "repeal"}]},
+        "wait": {"label": "Wait until it passes", "suits": [0.35, 0.6], "done": "The riot in {place} was left to burn out. The {good} stays.", "effects": [{"type": "trade", "answer": "wait"}]},
+        "soldiers": {"label": "Send soldiers", "suits": [0.0, 0.35], "done": "Soldiers have ended the riot in {place}. The {good} stays.", "effects": [{"type": "trade", "answer": "soldiers"}]}
+      }
+    },
+    "cargo_destroyed": {
+      "title": "Cargo destroyed in {place}",
+      "about": {"people": true, "them": "townspeople"},
+      "when": {},
+      "urgent": true,
+      "otherwise": "refuse",
+      "text": "At night a crowd in {place} boarded a merchant ship and threw its {good} into the water. The cargo belonged to merchants of {nation}, whose government asks {coins} coins in compensation.",
+      "answers": {
+        "pay": {"label": "Pay {coins} coins", "suits": [0.4, 1.0], "done": "{country} has paid {nation} {coins} coins for the cargo destroyed in {place}.", "effects": [{"type": "trade", "answer": "pay"}]},
+        "refuse": {"label": "Refuse to pay", "suits": [0.0, 0.4], "done": "{country} has refused to pay {nation} for the cargo destroyed in {place}.", "effects": [{"type": "trade", "answer": "refuse"}]}
+      }
+    },
     "town_sick": {
       "title": "Sickness in {place}",
       "about": {"people": true, "them": "townspeople"},

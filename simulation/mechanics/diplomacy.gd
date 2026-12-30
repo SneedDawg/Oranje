@@ -323,8 +323,10 @@ static func problem(state: GameState, from: String, to: String, kind: String, go
 		if not state.goods.has(good):
 			return "Choose a good."
 		for pact in pacts_of(state, to):
-			if pact.kind == kind and pact.b == to and pact.good == good:
+			if kind == "sole_buyer" and pact.kind == kind and pact.b == to and pact.good == good:
 				return "%s already sells its %s to %s alone." % [other.name, String(state.goods[good].name).to_lower(), state.countries[pact.a].name]
+	if kind == "exemption" and TradeMechanic.tariff(state, other, state.countries[from], good) <= 0.0:
+		return "%s charges no tariff on that." % other.name
 	if rules.get("target", false) and (not state.countries.has(target) or target in [from, to]):
 		return "Choose a third nation."
 	if rules.get("defends", false):
@@ -440,6 +442,14 @@ static func answer_parts(state: GameState, from: String, to: String, kind: Strin
 			parts["Trade with you"] = minf(trade_share(other, from) * 100.0 * rules.trade, 30.0)
 			if other.tariff == "high":
 				parts["They live on tariffs"] = rules.high_tariff
+		"exemption":
+			parts["Trade with you"] = minf(trade_share(other, from) * 100.0 * rules.trade, 30.0)
+			var makers := 0.0
+			for id: String in other.estates:
+				makers += maxf(0.0, other.trade_stakes.get("makes", {}).get(good, {}).get(id, 0.0) - other.trade_stakes.get("buys", {}).get(good, {}).get(id, 0.0)) / maxf(other.estates[id].taxable, 1.0) * other.estates[id].power
+			parts["Their own makers"] = -minf(40.0, makers * 400.0)
+			if not TradePolicyMechanic.find(TradePolicyMechanic.policy_of(other), "protect", good).is_empty():
+				parts["Their protective tariff"] = rules.high_tariff * 2.0
 		"trading_post":
 			parts["Trade with you"] = minf(trade_share(other, from) * 100.0 * rules.trade, 30.0)
 			parts["Their merchants"] = rules.own_merchants

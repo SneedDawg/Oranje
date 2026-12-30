@@ -67,7 +67,18 @@ var ward_service := 0.0         ## Coins their service was worth last month.
 var slaves_wanted := 0          ## The state buys people until it holds this many.
 var slaves_seized := -100000    ## Month the state last took people from the gentry without paying.
 var steel_rails := false        ## Whether it relays its railways with steel. See SteelMechanic.
-var tariff := "normal"
+var tariff := "normal"            ## The general tariff on imports. See TradePolicyMechanic for the special rules.
+var trade_rules: Array[Dictionary] = []   ## Special rules of its trade policy: {kind, what, since}.
+var trade_voted := -1           ## Month of the last vote on the trade policy or the last order that changed it.
+var trade_flows := {}           ## Good -> {in, out}: nation or "homeland" -> usual coins a month.
+var trade_month := {}           ## The same for this month so far.
+var trade_need := {}            ## Good -> [how far it depends on imports, how far on exports], 0 to 1.
+var trade_stakes := {}          ## What each estate makes and buys. See TradePolicyMechanic.count_stakes.
+var trade_towns := {}           ## Its own market centers -> its people who use them.
+var trade_losses := {}          ## "protect" or "free" -> votes on trade that side has lost in a row.
+var trade_answered := {}        ## Nation -> month the two last answered a tariff with a tariff.
+var trade_trouble := -100000    ## Month of the last riot, boycott or destroyed cargo.
+var boycotts := {}              ## Good -> month until which people buy less of it.
 var meeting_law := "four"       ## How often its assembly meets.
 var assembly_name := ""
 var seats := ""                 ## Who sits in the assembly: see assembly.json. Empty where the ruler decides alone.
@@ -183,6 +194,8 @@ func claims_reset() -> void:
 	## Forgets the orders of a nation that fell, before it is restored.
 	rally_points.clear()
 	embargoes.clear()
+	trade_rules.clear()
+	boycotts.clear()
 	export_bans.clear()
 	exceptions.clear()
 	wards.clear()

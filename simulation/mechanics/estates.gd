@@ -319,6 +319,10 @@ static func _opinions(state: GameState, facts: Dictionary, voices: Dictionary, i
 		var points: float = entry.policies[policy].get(str(country.get(policy)), 0.0) * rules.policy_points
 		if absf(points) >= 0.5:
 			result[_policy_text(country, policy)] = points
+	var trade := TradePolicyMechanic.views(state, country, TradePolicyMechanic.policy_of(country), id)
+	for part: String in trade:
+		if absf(trade[part]) >= 0.5:
+			result[part] = trade[part]
 	var embargoes: float = entry.get("embargo", 0.0) * country.embargoes.size() * rules.policy_points
 	if embargoes != 0.0:
 		result["Embargoes"] = embargoes
@@ -331,8 +335,6 @@ static func _opinions(state: GameState, facts: Dictionary, voices: Dictionary, i
 
 static func _policy_text(country: Country, policy: String) -> String:
 	match policy:
-		"tariff":
-			return "No tariffs" if country.tariff == "none" else "%s tariffs" % country.tariff.capitalize()
 		"granary_open":
 			return "Granary open" if country.granary_open else "Granary closed"
 		"food_subsidy":

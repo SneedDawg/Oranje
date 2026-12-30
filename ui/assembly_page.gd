@@ -29,7 +29,7 @@ func refresh() -> void:
 	else:
 		_show_issues(country, issues)
 	if country.assembly.yours.is_empty():
-		add_child(Style.wrapped("You may bring one issue. Choose a law on the Laws page, or a higher tax in the Estates tab."))
+		add_child(Style.wrapped("You may bring one issue. Choose a law on the Laws page, a higher tax in the Estates tab, or a trade policy in the Trade tab."))
 	if not issues.is_empty():
 		_show_issue(country, issues[_chosen])
 	if country.assembly.opened:
@@ -177,8 +177,10 @@ func _about(country: Country, issue: Dictionary) -> String:
 		"client":
 			var land: Array = issue.plan.provinces.map(func(id: String) -> String: return state.provinces[id].name)
 			return "It would hold %s. %s" % [Chronicle.join_words(land), state.client_rules.types[issue.plan.type].effect]
-		"tariff":
-			return "Tariffs %d%% → %d%%. They stay there until the next meeting." % [roundi(state.rules.tariffs[country.tariff] * 100.0), roundi(state.rules.tariffs[issue.level] * 100.0)]
+		"trade":
+			var policy := TradePolicyMechanic.wanted_by(country, issue)
+			var words := Chronicle.join_words(TradePolicyMechanic.differences(state, TradePolicyMechanic.policy_of(country), policy))
+			return "Changes: %s.\n%s" % [words, "\n".join(TradePolicyMechanic.effect_lines(state, country, policy))]
 		"granary":
 			return "State granaries give bread to those who cannot pay. This lasts until the next meeting."
 		"subsidy":

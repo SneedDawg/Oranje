@@ -227,11 +227,7 @@
     "kahuira": "Plaza Lineages"
    },
    "policies": {
-    "food_subsidy": {"none": 0, "relief": 0, "cheap": -0.3, "all": -0.6},
-    "tariff": {
-     "none": 0.2,
-     "high": -0.3
-    }
+    "food_subsidy": {"none": 0, "relief": 0, "cheap": -0.3, "all": -0.6}
    },
    "gifts": {
     "text": "Their stewards keep order.",
@@ -358,13 +354,7 @@
     "kingsholt": "Company Agents"
    },
    "policies": {
-    "food_subsidy": {"none": 0, "relief": 0, "cheap": -0.2, "all": -0.5},
-    "tariff": {
-     "none": 0.7,
-     "low": 0.4,
-     "normal": -0.2,
-     "high": -0.9
-    }
+    "food_subsidy": {"none": 0, "relief": 0, "cheap": -0.2, "all": -0.5}
    },
    "embargo": -0.3,
    "gifts": {
@@ -453,13 +443,7 @@
     "espera": "Bellkin Workshops"
    },
    "policies": {
-    "food_subsidy": {"none": 0, "relief": 0.2, "cheap": 0.4, "all": 0.5},
-    "tariff": {
-     "none": -0.7,
-     "low": -0.3,
-     "normal": 0.2,
-     "high": 0.6
-    }
+    "food_subsidy": {"none": 0, "relief": 0.2, "cheap": 0.4, "all": 0.5}
    },
    "gifts": {
     "text": "Masters lend their best hands. Workshops cost less to build.",

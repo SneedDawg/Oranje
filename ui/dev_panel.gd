@@ -179,6 +179,13 @@ func _show_goods() -> void:
 		_does("+10,000", func() -> String: return DevTools.add_goods(state, market, [good], 10000.0)),
 		_does("Empty", func() -> String: return DevTools.empty_stock(state, market, good))])
 	_row(OrdersMechanic.text(state, market, good), [_does("Full orders", func() -> String: return DevTools.fill_orders(state, market, good))])
+	_row("Trade rule of %s on this good" % _country().map_name, ["protect", "exempt", "export_duty", "excise"].map(func(kind: String) -> Button:
+		var on := not TradePolicyMechanic.find(TradePolicyMechanic.policy_of(_country()), kind, good).is_empty()
+		return _does("%s %s" % ["End" if on else "+", state.trade_policy_rules.rules[kind].name], func() -> String:
+			return DevTools.set_trade_policy(state, _country(), TradePolicyMechanic.changed(TradePolicyMechanic.policy_of(_country()), {"do": "end" if on else "add", "kind": kind, "what": good})))))
+	_row("Trade trouble over this good in %s" % _country().map_name, [["Riot", "riot"], ["Boycott", "boycott"], ["Destroyed cargo", "cargo"]].map(func(what: Array) -> Button:
+		return _does(what[0], func() -> String: return DevTools.trade_trouble(state, _country(), what[1], good))))
+	_row("Trade policy of %s" % _country().map_name, [_does("Ten years older", func() -> String: return DevTools.trade_trouble(state, _country(), "age", good))])
 	_row("Every good", [_does("+1,000", func() -> String: return DevTools.add_goods(state, market, state.goods.keys(), 1000.0))])
 	_row("Every price", [_does("Back to base price", func() -> String: return DevTools.usual_prices(state, market))])
 

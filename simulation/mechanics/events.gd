@@ -200,7 +200,7 @@ static func carry_out(state: GameState, country: Country, scope: Dictionary, cho
 	if entry.effects.any(func(effect: Dictionary) -> bool: return effect.type in ["charter", "quarrel", "debt"]):
 		EffectMechanic.apply(state, country, scope, entry.effects)   ## These make news of their own.
 		return
-	if entry.effects.any(func(effect: Dictionary) -> bool: return effect.type in ["water", "town", "hunting"]):   ## Nobody abroad cares.
+	if entry.effects.any(func(effect: Dictionary) -> bool: return effect.type in ["water", "town", "hunting", "trade"]):   ## Nobody abroad cares.
 		state.log_event(country.id, news, "routine", scope.province)
 		EffectMechanic.apply(state, country, scope, entry.effects)
 		return

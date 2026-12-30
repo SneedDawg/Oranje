@@ -67,6 +67,7 @@ func new_game() -> GameState:
 	state.faith_rules = _read("faiths.json")
 	state.clergy_rules = _read("clergy.json")
 	state.spending_rules = _read("spending.json")
+	state.trade_policy_rules = _read("trade_policy.json")
 	state.intoxicant_rules = _read("intoxicants.json")
 	state.household_rules = _read("households.json")
 	state.tribe_rules = _read("tribes.json")

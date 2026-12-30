@@ -3,6 +3,7 @@ extends RefCounted
 ## Step 3: pops and soldiers shop. Merchants trade between market centers next (see TradeMechanic), and then prices move.
 
 const TIERS := ["food", "everyday", "luxury"]
+const NO_DUTY := [0.0, 0.0]
 
 
 static func shop(state: GameState) -> void:
@@ -45,8 +46,25 @@ static func cost_at(state: GameState, province: Province, basket: Dictionary) ->
 
 
 static func shop_cost(state: GameState, province: Province, basket: Dictionary) -> float:
-	## The same with the duty on drink, which only people who shop for themselves pay.
+	## The same with the duty on drink and any excise, which only people who shop for themselves pay.
 	return cost_at(state, province, basket) + IntoxicantMechanic.duty_on(state, province, basket)
+
+
+static func duties_at(state: GameState, province: Province) -> Dictionary:
+	## Good -> [duty on drink, excise], each the part of its price that the state adds here.
+	var result := {}
+	var country: Country = state.countries.get(province.owner)
+	if country == null:
+		return result
+	var drink := IntoxicantMechanic.duty(state, province)
+	if drink > 0.0:
+		for good: String in state.intoxicant_rules.rules.drinks:
+			result[good] = [drink, 0.0]
+	if not country.trade_rules.is_empty():
+		var excises := TradePolicyMechanic.excises(state, country)
+		for good: String in excises:
+			result.get_or_add(good, [0.0, 0.0])[1] = excises[good] * province.control
+	return result
 
 
 static func basket_of(state: GameState, market: Market, pop_class: String, tier: String, dry := false) -> Dictionary:
@@ -149,13 +167,22 @@ static func living(ratio: float, dearness_here: float) -> float:
 
 static func comforts_for_a_coin(state: GameState, province: Province, pop_class: String, favourite := "") -> Dictionary:
 	## goods: what one coin set aside for comforts buys here. spent: the part of the coin that is spent, because people
-	## hold back from expensive goods. worth: what those goods cost at the center. duty: what goes to the state.
+	## hold back from expensive goods. worth: what those goods cost at the center. duty: what goes to the state,
+	## and excise the part of that which is an excise.
 	var market := state.market_at(province)
 	var stop: float = state.rules.market.comforts_stop_at
-	var result := {"goods": {}, "spent": 0.0, "worth": 0.0, "duty": 0.0}
+	var result := {"goods": {}, "spent": 0.0, "worth": 0.0, "duty": 0.0, "excise": 0.0}
 	var shares := comfort_shares(state, market, pop_class, favourite, IntoxicantMechanic.is_dry(state, state.countries.get(province.owner)))
-	var duty_rate := IntoxicantMechanic.duty(state, province)
-	var drinks: Array = state.intoxicant_rules.rules.drinks
+	var country: Country = state.countries.get(province.owner)
+	if country != null and not country.boycotts.is_empty():   ## The money goes to other goods.
+		shares = shares.duplicate()
+		var left := 0.0
+		for good: String in shares:
+			shares[good] *= TradePolicyMechanic.boycotted(state, country, good)
+			left += shares[good]
+		for good: String in shares:
+			shares[good] /= maxf(left, 0.001)
+	var duties := duties_at(state, province)
 	var goods_data := state.goods
 	var prices := market.prices
 	for good: String in shares:
@@ -165,9 +192,11 @@ static func comforts_for_a_coin(state: GameState, province: Province, pop_class:
 		if part <= 0.0:
 			continue
 		var u_cost := unit_cost_at(state, market, province, good)
-		var u_duty := u_cost * duty_rate if duty_rate > 0.0 and good in drinks else 0.0
+		var rates: Array = duties.get(good, NO_DUTY)
+		var u_duty: float = u_cost * (rates[0] + rates[1])
 		var units := part / maxf(u_cost + u_duty, 0.001)
 		result.duty += units * u_duty
+		result.excise += units * u_cost * rates[1]
 		result.goods[good] = units
 		result.spent += part
 		result.worth += units * p
@@ -205,8 +234,8 @@ static func _shopping(state: GameState, market: Market) -> void:
 	var spent := {}   ## Country id -> value its people want to buy.
 	var bread := {}   ## Province -> grain its people pay for.
 	var rations := {} ## Unit -> the same.
-	var duties := {}  ## Country -> duty on the drink its people want to buy.
-	var shopping := {"paid": 0.0, "duty": 0.0, "goods": {}}   ## paid: coins the people of one province spend, with their duty. goods: pop -> coins each spends besides bread and fuel.
+	var duties := {}  ## Country -> [duty on drink, excise] in what its people want to buy.
+	var shopping := {"paid": 0.0, "duty": 0.0, "excise": 0.0, "goods": {}}   ## paid: coins the people of one province spend, with their duty. excise: the part of the duty that is an excise. goods: pop -> coins each spends besides bread and fuel.
 	var center: Province = state.provinces[market.center]
 	market.appetite = {}
 	for good: String in state.goods:
@@ -223,7 +252,9 @@ static func _shopping(state: GameState, market: Market) -> void:
 		spent[province.owner] = spent.get(province.owner, 0.0) + worth
 		province.carrying += maxf(0.0, shopping.paid - worth - shopping.duty)
 		if shopping.duty > 0.0:
-			duties[province.owner] = duties.get(province.owner, 0.0) + shopping.duty
+			var owed: Array = duties.get_or_add(province.owner, [0.0, 0.0])
+			owed[0] += shopping.duty - shopping.excise
+			owed[1] += shopping.excise
 		bread[province] = wanted.get("grain", 0.0)
 	if not state.units.is_empty():
 		for unit: ArmyUnit in state.units.values():
@@ -250,7 +281,9 @@ static func _shopping(state: GameState, market: Market) -> void:
 		for pop: Pop in shopping.goods:
 			pop.savings += shopping.goods[pop] * refund
 	for country: String in duties:
-		state.countries[country].note_money("Duty on drink", duties[country] * (1.0 - missing / maxf(asked, 0.001)))
+		for i in 2:
+			if duties[country][i] > 0.0001:
+				state.countries[country].note_money(["Duty on drink", "Excise"][i], duties[country][i] * (1.0 - missing / maxf(asked, 0.001)))
 	for country: String in spent:
 		market.note_buyer(country, spent[country])
 	var got := FoodMechanic.serve(state, market, bread, rations)
@@ -291,8 +324,10 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 	if has_shopping:
 		shopping.paid = 0.0
 		shopping.duty = 0.0
+		shopping.excise = 0.0
 	var tier_costs := {}
-	var duty := {}     ## Class -> duty in what it wants of each tier. Soldiers drink free of it.
+	var duty := {}     ## Class -> duty in what it wants of each tier. Soldiers buy free of it.
+	var excise := {}   ## The part of that which is an excise.
 	var is_civilian := reach.is_empty()
 	var country: Country = state.countries.get(province.owner)
 	var dry := is_civilian and IntoxicantMechanic.is_dry(state, country)
@@ -327,13 +362,14 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 	var classes_data := state.classes
 	var app := market.appetite
 	var prices := market.prices
-	var duty_rate := IntoxicantMechanic.duty(state, province) if is_civilian else 0.0
-	var drinks: Array = state.intoxicant_rules.rules.drinks
+	var duties: Dictionary = duties_at(state, province) if is_civilian else {}
+	var shunned: Dictionary = country.boycotts if is_civilian and country != null else {}
 	for pop in shoppers:
 		var pclass := pop.pop_class
 		if not tier_costs.has(pclass):
 			var c_baskets: Array = []
 			var c_duty: Array[float] = []
+			var c_excise: Array[float] = []
 			var c_costs: Array[float] = []
 			var c_worth: Array[float] = []
 			var c_held := 0.0
@@ -342,14 +378,20 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 				var adj := {}
 				var t_cost := 0.0
 				var t_duty := 0.0
+				var t_excise := 0.0
 				var t_worth := 0.0
 				var raw_cost := 0.0
 				for good: String in raw:
 					var base_qty: float = raw[good]
 					var qty: float = base_qty * app[good]
+					if shunned.has(good):
+						qty *= TradePolicyMechanic.boycotted(state, country, good)
 					adj[good] = qty
 					var uc := unit_cost_at(state, market, province, good)
-					var ud := uc * duty_rate if duty_rate > 0.0 and good in drinks else 0.0
+					var ud := 0.0
+					if duties.has(good):
+						ud = uc * (duties[good][0] + duties[good][1])
+						t_excise += qty * uc * duties[good][1]
 					var c_unit := uc + ud
 					t_cost += qty * c_unit
 					t_duty += qty * ud
@@ -357,6 +399,7 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 					raw_cost += base_qty * c_unit
 				c_baskets.append(adj)
 				c_duty.append(t_duty)
+				c_excise.append(t_excise)
 				c_costs.append(t_cost)
 				c_worth.append(t_worth)
 				c_held += raw_cost - t_cost
@@ -365,6 +408,7 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 				c_worth[0] += fish_diff_worth
 			baskets[pclass] = c_baskets
 			duty[pclass] = c_duty
+			excise[pclass] = c_excise
 			tier_costs[pclass] = c_costs
 			worth[pclass] = c_worth
 			held_back[pclass] = c_held
@@ -375,6 +419,7 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 		var on_goods := 0.0
 		var p_costs: Array = tier_costs[pclass]
 		var p_duty: Array = duty[pclass]
+		var p_excise: Array = excise[pclass]
 		var p_worth: Array = worth[pclass]
 		var p_baskets: Array = baskets[pclass]
 		var psize := pop.size
@@ -392,6 +437,7 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 				on_goods += share * cost
 				if has_shopping:
 					shopping.duty += share * p_duty[i] * psize
+					shopping.excise += share * p_excise[i] * psize
 			else:
 				pop.food = found + (1.0 - found) * share
 				if home != null:   ## Fires come right after food.
@@ -432,6 +478,7 @@ static func _fill_baskets(state: GameState, market: Market, province: Province, 
 				money -= buys.spent * coins
 				if has_shopping:
 					shopping.duty += buys.duty * cp
+					shopping.excise += buys.excise * cp
 				on_goods += buys.spent * coins
 		if has_shopping:
 			shopping.goods[pop] = on_goods

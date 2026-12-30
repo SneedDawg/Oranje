@@ -6,13 +6,13 @@ extends RefCounted
 
 const FOLDER := "user://saves/"
 const ENDING := ".save"
-const VERSION := 12   ## Raise it only when older saves can no longer be read.
+const VERSION := 13   ## Raise it only when older saves can no longer be read.
 
 ## What comes from the data folder and never changes in play. It is read again from there when a
 ## game is loaded, so changes to the data files also reach saved games.
 const FROM_DATA := {
 	"GameState": ["goods", "jobs", "classes", "rules", "laws", "families", "distances", "homeland", "arrivals", "docks_rules",
-		"debt_rules", "mint_rules", "spending_rules", "intoxicant_rules",
+		"debt_rules", "mint_rules", "spending_rules", "trade_policy_rules", "intoxicant_rules",
 		"slave_trade", "market_rules", "food_rules", "sea", "sea_tiles", "areas", "regions", "place_names", "ports", "sea_ways", "sea_far", "sea_days", "open_days", "steps_known", "known_lists", "known_spread", "pacts_known", "powers_known", "comparing", "to_west_edge", "caste_names", "texts", "histories", "gene_slots", "public_works", "claims_rules", "war_rules", "diplomacy_rules", "client_rules", "nation_rules", "former_nations", "ways", "mixing_rules", "standing", "events", "decisions", "customs", "hospital_rules", "pattern_rules", "rulers", "estate_rules", "land_rules", "water_rules", "rivers", "lakes", "river_at", "settling_rules", "assembly_rules", "faith_rules", "revolt_rules", "known_faiths", "clergy_rules", "tribe_rules", "household_rules", "institution_rules", "research_rules", "fuel_rules", "method_rules", "deposit_rules", "fishing_rules", "area_provinces", "coastal_areas", "boats",
 		"unit_types", "news", "alert_rules", "_working_classes", "_sea_groups", "known_contact"],
 	"Market": ["closed"],
