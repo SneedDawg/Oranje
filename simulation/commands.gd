@@ -1314,7 +1314,7 @@ static func raise_unit(state: GameState, country: String, pop_id: int, type := "
 	var men := float(ArmyMechanic.men_in(state, type))
 	var home: Province = state.provinces[pop.province]
 	if home.harbour < kind.get("harbour", 0) or kind.has("harbour") and not Routes.is_coast(state, home.id):
-		return "%s can only be built where there are %s." % [kind.name, state.public_works.harbours[kind.harbour].name.to_lower()]
+		return "%s can only be %s where there are %s." % [kind.name, "built" if kind.category == "ships" else "raised", state.public_works.harbours[kind.harbour].name.to_lower()]
 	if home.factor != "":
 		return "A factor holds %s. No soldiers can be raised there." % home.name
 	if home.control < state.public_works.control.to_raise_soldiers:

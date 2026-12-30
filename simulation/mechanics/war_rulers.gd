@@ -287,12 +287,15 @@ static func _raise(state: GameState, country: Country, wars: Array[Dictionary]) 
 
 
 static func _next_kind(state: GameState, country: Country) -> String:
-	## Horse and guns in proportion to its Foot.
+	## Marines, Horse and guns in proportion to its Foot.
 	var rules: Dictionary = state.war_rules.rulers
 	var have := {}
 	for unit in state.units_of(country.id):
 		have[unit.type] = have.get(unit.type, 0) + 1
 	var foot: int = have.get(ArmyMechanic.foot_of(state, country.id), 0)
+	if country.techs.has(state.unit_types.marines.tech) and foot >= rules.foot_per_marines * (have.get("marines", 0) + 0.5) \
+			and country.provinces.any(func(place: Province) -> bool: return place.harbour >= state.unit_types.marines.harbour and place.occupier == "" and Routes.is_coast(state, place.id)):
+		return "marines"
 	for type: String in ["battery", "horse"]:
 		if foot >= rules["foot_per_" + type] * (have.get(type, 0) + 0.5):
 			return type

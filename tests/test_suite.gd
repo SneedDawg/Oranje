@@ -5763,3 +5763,33 @@ func test_economic_geography_bonuses_for_rivers_ports_and_local_inputs() -> void
 	var expected_hub: float = float(state.market_rules.hub.river_mouth_carries) + float(state.market_rules.hub.harbour_carries)
 	_close(TradeWorksMechanic.hub_carries(state, port), expected_hub, "river-mouth + docks hub carrying bonus")
 
+
+
+func test_marines_need_their_tech_and_fight_best_where_they_land() -> void:
+	var state := _new_game()
+	_full_market(state)
+	var merrow: Country = state.countries.merrow
+	var place: Province = state.provinces.port_merrow
+	place.harbour = maxi(place.harbour, 1)
+	merrow.treasury = 100000.0
+	merrow.techs.erase("marines")
+	var pop := _first_pop(state, "port_merrow", "farmers")
+	pop.size = 1000.0
+	_check(Commands.raise_unit(state, "merrow", pop.id, "marines").contains("learn a tech"), "marines before their tech")
+	_learn(state, "merrow", ["marines"])
+	_close(state.war_rules.landing.morale * BattleMechanic.known(state, "merrow", "landing"), 0.66, "landing morale of foot")
+	var problem := Commands.raise_unit(state, "merrow", pop.id, "marines")
+	_check(problem == "", "marines with their tech: " + problem)
+	for i in 6:
+		_company(state)
+	_check(WarRulerMechanic._next_kind(state, merrow) == "marines", "computer nations should want a second unit for six of foot")
+	var unit := _company(state, "port_merrow", "marines")
+	_close(MarchingMechanic.landing_morale(state, unit), 0.9, "landing morale of marines")
+	unit.pattern = "flintlock"
+	_close(BattleMechanic.man_strength(state, unit, place), 1.15, "marines at home")
+	place.owner = "vesh"
+	unit.landed_in = place.id
+	unit.days_here = 0
+	_close(BattleMechanic.man_strength(state, unit, place), 1.25 * 1.15, "marines on the beach")
+	unit.days_here = 30
+	_close(BattleMechanic.man_strength(state, unit, place), 1.15, "marines after 30 days")

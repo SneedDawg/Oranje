@@ -235,7 +235,7 @@ static func _fill_stores(state: GameState, country: Country, unit: ArmyUnit) -> 
 
 static func load_rations(state: GameState, unit: ArmyUnit, days: int) -> void:
 	## Food for a voyage, bought at the coast it leaves or taken from the stores there. Abroad, ships bring what the supply line can.
-	var wanted: float = maxf(0.0, maxf(state.rules.armies.ship_carries_months, days / 30.0) - unit.rations) * unit.pop.size
+	var wanted: float = maxf(0.0, maxf(state.rules.armies.ship_carries_months, days / 30.0 + ArmyMechanic.kind(state, unit).get("rations_ashore", 0.0)) - unit.rations) * unit.pop.size
 	var place: Province = state.provinces[unit.province()]
 	var got := buy(state.countries[unit.country], market_of(state, unit), "grain", wanted * (1.0 if place.owner == unit.country else unit.line))
 	if ArmyMechanic.kind(state, unit).category != "supply":

@@ -488,7 +488,8 @@ static func effect_text(state: GameState, country: Country, tech: String) -> Str
 		lines = LawEffectMechanic.effect_lines(state, country, entry.get("effects", {}))
 	for type: String in state.unit_types:
 		if state.unit_types[type].get("tech", "") == tech:
-			lines.append("Opens a warship: %s. It is built where the harbour works are at least: %s." % [state.unit_types[type].name.to_lower(), String(state.public_works.harbours[int(state.unit_types[type].harbour)].name).to_lower()])
+			lines.append(("Opens a warship: %s. It is built where the harbour works are at least: %s." if state.unit_types[type].category == "ships" \
+				else "Opens a kind of soldier: %s. They are raised where the harbour works are at least: %s.") % [state.unit_types[type].name.to_lower(), String(state.public_works.harbours[int(state.unit_types[type].harbour)].name).to_lower()])
 	lines.append_array(EquipmentMechanic.tech_lines(state, country, tech))
 	if entry.has("changes"):
 		lines.append(entry.changes)

@@ -73,6 +73,8 @@ static func man_strength(state: GameState, unit: ArmyUnit, province: Province) -
 	value = kind.get("fights_on", {}).get(province.ground, value)
 	if kind.has("fights_at_home") and unit.raised_in == province.id:
 		value = kind.fights_at_home
+	if kind.has("fights_landing") and unit.landed_in == province.id and province.owner != unit.country and unit.days_here < state.war_rules.landing.strong_days:
+		value = kind.fights_landing
 	if province.ground in kind.get("open_ground", []):
 		value = _charge(state, unit, province)
 	if kind.has("open_ground"):
