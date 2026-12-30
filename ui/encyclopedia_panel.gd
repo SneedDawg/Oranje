@@ -86,6 +86,9 @@ func refresh() -> void:
 	Style.clear(_entry)
 	_section("Family", _family_of(selected))
 	_section("Origins", culture.get("origins", ""))
+	if culture.has("origin"):
+		var origin := OriginMechanic.entry(state, culture.origin)
+		_section("How they formed", "%s. %s They became a people %d years after the first families." % [origin.name, origin.about, int(culture.years_to_form)])
 	_section("Character", culture.get("character", ""))
 	var favourite := MarketMechanic.favourite_of(state, selected)
 	if favourite != "":
@@ -94,6 +97,8 @@ func refresh() -> void:
 	_section("Beauty", BeautyMechanic.describe(state, selected))
 	_section("Customs", _customs(culture) + "\n" + culture.get("reasons", ""))
 	_section("Way of life", _way_of(culture))
+	var marriage := BondsMechanic.custom_of(state, selected)
+	_section("Marriage", "%s. %s Marriages with other peoples: %d%% of the usual rate." % [marriage.name, marriage.about, roundi(marriage.marries * 100.0)])
 	_section("Faith", _faiths_of(pops))
 	_show_homes(pops)
 	_show_history(culture.get("history", []))
@@ -220,7 +225,7 @@ func _way_of(culture: Dictionary) -> String:
 	var lines: Array[String] = []
 	for way: String in [culture.get("way", "")] + culture.get("learned_ways", []):
 		if way != "":
-			lines.append("%s%s. %s" % ["" if way == culture.get("way", "") else "Some have learned: ", state.ways.ways[way].name, state.ways.ways[way].description])
+			lines.append("%s%s. %s" % ["" if way == culture.get("way", "") else "Some live by: ", state.ways.ways[way].name, state.ways.ways[way].description])
 	return "\n".join(lines)
 
 

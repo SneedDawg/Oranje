@@ -13,6 +13,7 @@ static func run(state: GameState) -> void:
 	var books := {}   ## Market center -> what its merchants can still carry, and what it can spare or lacks
 	for id: String in state.markets:
 		books[id] = _open_book(state, state.markets[id], posts.get(id, []))
+	_find_go_betweens(state, books)
 	for country: Country in state.countries.values():
 		_open_contracts(state, country, books)
 	var cargoes := _find_cargoes(state, books)
@@ -100,6 +101,49 @@ static func _open_book(state: GameState, market: Market, posts: Array) -> Dictio
 		book.spare[good] = clampf(held - MarketMechanic.stock_kept(state, market, good), 0.0, market.stock[good])
 		book.lacks[good] = maxf(0.0, wants - held) * state.rules.trade.fills_gap
 	return book
+
+
+static func _find_go_betweens(state: GameState, books: Dictionary) -> void:
+	## Peoples born of trade carry more between the markets of their two parent peoples. Each book gets
+	## "go_betweens", [parents, extra share of its room], and "peoples", culture -> share of everyone there.
+	var born := {}   ## Culture -> its way.
+	for culture: String in state.cultures:
+		var way: String = state.cultures[culture].get("way", "")
+		if way != "" and WaysMechanic.rules(state, way).has("between_parents"):
+			born[culture] = WaysMechanic.rules(state, way)
+	if born.is_empty():
+		return
+	for market: Market in state.markets.values():
+		var peoples := {}
+		var everyone := 0.0
+		var merchants := 0.0
+		var extra := {}
+		for province in market.provinces:
+			for pop in province.pops:
+				everyone += pop.size
+				peoples[pop.culture] = peoples.get(pop.culture, 0.0) + pop.size
+				if pop.pop_class == "merchants":
+					merchants += pop.size
+					if born.has(pop.culture) and WaysMechanic.entry_of(state, pop).has("between_parents"):
+						extra[pop.culture] = extra.get(pop.culture, 0.0) + pop.size * (born[pop.culture].between_parents - 1.0)
+		for culture: String in peoples:
+			peoples[culture] /= maxf(everyone, 1.0)
+		books[market.center].peoples = peoples
+		books[market.center].go_betweens = extra.keys().map(func(culture: String) -> Array:
+			return [state.cultures[culture].parents, extra[culture] / maxf(merchants, 1.0), born[culture].parents_share])
+
+
+static func _ease(books: Dictionary, carrier: Market, from: Market, to: Market) -> float:
+	## How much more its merchants carry between these two markets, thanks to their go-betweens.
+	var result := 1.0
+	for entry: Array in books[carrier.center].get("go_betweens", []):
+		var there: Dictionary = books[to.center].peoples
+		var here: Dictionary = books[from.center].peoples
+		for way: Array in [[entry[0][0], entry[0][1]], [entry[0][1], entry[0][0]]]:
+			if here.get(way[0], 0.0) >= entry[2] and there.get(way[1], 0.0) >= entry[2]:
+				result += entry[1]
+				break
+	return result
 
 
 static func _load(state: GameState, country: String) -> float:
@@ -283,11 +327,12 @@ static func _carry(state: GameState, books: Dictionary, cargo: Dictionary) -> vo
 			continue
 		var book: Dictionary = books[carrier.center]
 		var room: float = minf(book.room, book.homeland_room) if overseas else book.room
-		var part := minf(minf(amount, share[1]), room / cargo.cost)
+		var weight: float = cargo.cost if overseas else cargo.cost / _ease(books, carrier, from, to)   ## Room that one unit takes.
+		var part := minf(minf(amount, share[1]), room / weight)
 		if part <= 0.0:
 			continue
 		amount -= part
-		book.room -= part * cargo.cost
+		book.room -= part * weight
 		book.earned += part * cargo.profit
 		if overseas:
 			book.homeland_room -= part * cargo.cost

@@ -15,6 +15,8 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 		if people.size() < 2:
 			continue
 		var changes := {}
+		var faiths := {}
+		var ease := {}   ## [people, faith, the people they would join] -> how easily. See BondsMechanic.joins.
 		var noticed := {}   ## Class -> what it notices here. The same for everyone in the class.
 		for pop in everyone:
 			if not noticed.has(pop.pop_class):
@@ -24,7 +26,12 @@ static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 			var pull := strongest_pull(state, pop, noticed[pop.pop_class])
 			if pull.culture == "":
 				continue
-			var going := Portions.how_many(state, pop, monthly_chance(state, pop, pull.lead, pull.closeness))
+			var key := [pop.culture, pop.faith, pull.culture]
+			if not ease.has(key):
+				if faiths.is_empty():
+					faiths = BondsMechanic.faiths_of(everyone)
+				ease[key] = BondsMechanic.joins(state, province, pop, pull.culture, people, faiths)
+			var going := Portions.how_many(state, pop, monthly_chance(state, pop, pull.lead, pull.closeness) * ease[key])
 			if going > 0.0:
 				changes[pop] = [pull.culture, going]
 		for whole: Pop in changes:

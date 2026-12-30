@@ -113,6 +113,7 @@ func _show_people(country: Country) -> void:
 	var standing := StandingMechanic.of(state, country.id, culture)
 	add_child(Style.heading("%s: %s" % [state.cultures[culture].name, _name(standing)]))
 	add_child(Style.wrapped(state.standing.standings[standing].about, Style.TEXT))
+	_show_marriage(country)
 	_show_sending(country)
 	if standing == "primary":
 		add_child(Style.wrapped("The primary people changes when another people passes half of the population and you take the decision in the State tab, grant their request, or lose to their revolt."))
@@ -125,6 +126,19 @@ func _show_people(country: Country) -> void:
 		return
 	_show_standing(country, standing)
 	_show_charter(country, standing)
+
+
+func _show_marriage(country: Country) -> void:
+	## Whether they marry other peoples, why not, and what would change it.
+	var culture := _chosen
+	if AssimilationMechanic.is_mixed(state, culture):
+		return
+	add_child(Style.heading("Marriage with other peoples"))
+	var custom := BondsMechanic.custom_of(state, culture)
+	add_child(Style.wrapped("%s. %s" % [custom.name, custom.about], Style.TEXT))
+	_add_lines(BondsMechanic.neighbours(state, country, culture))
+	add_child(Style.wrapped("What changes how often they marry others:", Style.TEXT))
+	_add_lines(BondsMechanic.levers(state, country, culture))
 
 
 func _show_sending(country: Country) -> void:

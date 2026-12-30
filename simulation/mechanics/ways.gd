@@ -52,6 +52,7 @@ static func shares_in(state: GameState, province: Province) -> Dictionary:
 # --- Learning and forgetting ---
 
 static func run(state: GameState) -> void:
+	_teach_at_home(state)
 	for province: Province in state.provinces.values():
 		_regrow(state, province)
 		_forget_what_does_not_fit(state, province)
@@ -62,6 +63,21 @@ static func run(state: GameState) -> void:
 			_pass_on(state, province, shares)
 		if state.calendar.month == int(rules(state, "ash_farming").burns_in) and shares.has("ash_farming"):
 			_burn(state, province)
+
+
+static func _teach_at_home(state: GameState) -> void:
+	## Those who join a class that lives by their people's own way take it up at once.
+	var own := {}
+	for culture: String in state.cultures:
+		var way: String = state.cultures[culture].get("way", "")
+		if way != "" and rules(state, way).get("kept_at_home", false):
+			own[culture] = way
+	if own.is_empty():
+		return
+	for province: Province in state.provinces.values():
+		for pop in province.pops:
+			if own.has(pop.culture) and pop.owner == 0 and pop.pop_class in rules(state, own[pop.culture]).classes:
+				pop.way = own[pop.culture]
 
 
 static func _pass_on(state: GameState, province: Province, shares: Dictionary) -> void:

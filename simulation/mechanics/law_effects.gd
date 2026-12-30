@@ -186,6 +186,8 @@ static func _base(state: GameState, effect: String) -> Array:
 			return [state.unit_types.company.pay_per_man, " coins a month for each soldier"]
 		"control_reach":
 			return [state.public_works.control.fades_over_days, " days of travel"]
+		"mixed_marriages":
+			return [100.0, "% of the usual rate"]
 		"change_class":
 			return [state.rules.class_change.chance_yearly * 100.0, "% a year if they could live twice as well"]
 		"move":

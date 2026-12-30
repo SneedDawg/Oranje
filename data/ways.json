@@ -142,6 +142,13 @@
       "description": "Whoever has plenty gives a feast until it is gone. They share what they earn, and nobody rises above artisan.",
       "learned": "{people} in {province} have started to give away what they earn at feasts.",
       "pools": true, "highest_rank": 1
+    },
+    "go_betweens": {
+      "name": "Go-betweens", "classes": ["merchants"], "catches": 0,
+      "description": "They have cousins on both sides and speak for each to the other. Merchants carry 10% more goods between two markets where their parent peoples live.",
+      "learned": "{people} in {province} have become go-betweens.",
+      "_help": "The way of a people born of trade, see mixing.json. Nobody else can learn it. kept_at_home: anyone of a people whose own way this is takes it up on joining a class that lives by it. between_parents: what they carry next to others, from a market where one parent people is at least parents_share of everyone to one where the other is.",
+      "kept_at_home": true, "between_parents": 1.1, "parents_share": 0.2
     }
   }
 }

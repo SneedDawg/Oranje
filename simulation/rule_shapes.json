@@ -421,6 +421,7 @@
 			"separation": "any_text",
 			"tolerance": "any_text",
 			"encouraged": "any_text",
+			"decreed": "any_text",
 			"stateless": "any_text"
 		},
 		"reasons": {
@@ -544,6 +545,7 @@
 			"arrivals": "any_text",
 			"fights": "any_text",
 			"control_reach": "any_text",
+			"mixed_marriages": "any_text",
 			"change_class": "any_text",
 			"rise_artisans": "any_text",
 			"rise_merchants": "any_text",
@@ -576,7 +578,20 @@
 			"rough_ground": "any_text",
 			"trenches": "any_text",
 			"foot_defence": "any_text",
-			"enemy_horse": "any_text"
+			"enemy_horse": "any_text",
+			"institutions": "any_text",
+			"drain_price": "any_text",
+			"make_wool": "any_text",
+			"make_timber": "any_text",
+			"make_iron_ore": "any_text",
+			"make_coal": "any_text",
+			"make_copper": "any_text",
+			"make_cloth": "any_text",
+			"make_clothes": "any_text",
+			"make_tools": "any_text",
+			"make_weapons": "any_text",
+			"make_cannon": "any_text",
+			"make_gunpowder": "any_text"
 		}
 	},
 	"events.json": {
@@ -1510,7 +1525,8 @@
 			"share": "number",
 			"years": "number",
 			"saves_months": "number"
-		}
+		},
+		"branches": "list"
 	},
 	"rules.json": {
 		"start": {
@@ -1750,7 +1766,6 @@
 			"hungry_below": "number",
 			"culture_people": "number",
 			"culture_share": "number",
-			"culture_years": "number",
 			"distance_slows": "number",
 			"blends_directly_within": "number"
 		},
@@ -2697,6 +2712,43 @@
 			"forget_yearly": "number",
 			"own_forget_yearly": "number",
 			"inland_forget_yearly": "number"
+		}
+	},
+	"mixing.json": {
+		"marriages": {
+			"traders": "list",
+			"trader_share_below": "number",
+			"trader_rate": "number",
+			"least_traders": "number",
+			"town": "list",
+			"country": "list"
+		},
+		"apart": {
+			"other_faith": "number",
+			"few_below": "number",
+			"town_loosens": "number",
+			"angry_above": "number",
+			"quarrel_years": "number",
+			"alliance": "number"
+		},
+		"customs": {
+			"decided_by": {
+				"garment": "any_text",
+				"haircut": "any_text",
+				"ornament": "any_text",
+				"table": "any_text",
+				"homes": "any_text",
+				"music": "any_text"
+			},
+			"goes_with": {
+				"trim": "any_text"
+			},
+			"wins": "number",
+			"rank_gap": "number",
+			"rooted_months": "number"
+		},
+		"ways": {
+			"keeps_above": "number"
 		}
 	}
 }

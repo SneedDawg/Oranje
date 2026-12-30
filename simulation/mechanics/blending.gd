@@ -6,18 +6,21 @@ extends RefCounted
 
 static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 	## first and last pick a run of provinces, so that the work can be spread over several frames.
+	var fought := BondsMechanic.foes(state)
 	for province: Province in state.provinces.values().slice(first, last):
 		var pops: Array[Pop] = state.everyone_in(province).duplicate()
 		var people := AssimilationMechanic.count_people(pops)
-		var law: float = state.marriage_law_in(province.owner).mixing
-		var pairs := pairs_in(state, province.owner, people)
+		var law: float = BondsMechanic.rate_of_law(state, province.owner)
+		var traders := OriginMechanic.traders_among(state, pops) if people.size() > 1 else {}
+		var pairs := pairs_in(state, province.owner, people, traders)
+		var faiths := BondsMechanic.faiths_of(pops) if not pairs.is_empty() else {}
 		if not pairs.is_empty():
 			var food := _average_food(pops)
 			var pace := _average_pace(state, pops) if law > 0.0 else {}
 			for pair in pairs:
-				_grow_familiar(state, province, pair, food, law)
+				_grow_familiar(state, province, pair, food, law, fought)
 				if law > 0.0:
-					_court(state, province, pair, pace, people, law)
+					_court(state, province, pair, pace, people, law, traders, faiths)
 		_form_pops(state, province, pops)
 		_found_cultures(state, province)
 
@@ -37,8 +40,8 @@ static func begin(state: GameState) -> void:
 
 # --- Who can mix ---
 
-static func pairs_in(state: GameState, country: String, people: Dictionary) -> Array[Array]:
-	## Every two groups that are numerous enough here and can marry.
+static func pairs_in(state: GameState, country: String, people: Dictionary, traders := {}) -> Array[Array]:
+	## Every two groups that are numerous enough here and can marry. traders: see OriginMechanic.traders_among.
 	var totals := {}
 	var everyone := 0.0
 	for culture: String in people:
@@ -57,7 +60,7 @@ static func pairs_in(state: GameState, country: String, people: Dictionary) -> A
 			if is_step(state, country, a, b):
 				if smaller >= state.rules.pops.normal_size:
 					pairs.append([a, b])
-			elif smaller >= everyone * state.rules.blending.min_share and not are_related(state, a, b) \
+			elif (smaller >= everyone * state.rules.blending.min_share or OriginMechanic.has_enough_traders(state, traders, a if totals[a] < totals[b] else b, everyone)) and not are_related(state, a, b) \
 					and not AssimilationMechanic.is_mixed(state, a) and not AssimilationMechanic.is_mixed(state, b):
 				pairs.append([a, b])
 	return pairs
@@ -98,9 +101,9 @@ static func ancestors(state: GameState, culture: String) -> Array:
 
 # --- Month by month ---
 
-static func _grow_familiar(state: GameState, province: Province, pair: Array, food: float, law: float) -> void:
+static func _grow_familiar(state: GameState, province: Province, pair: Array, food: float, law: float, fought: Dictionary) -> void:
 	var step: float = 1.0 / (state.rules.blending.familiar_after_years * 12.0)
-	if law <= 0.0 or food < state.rules.blending.hungry_below:
+	if law <= 0.0 or food < state.rules.blending.hungry_below or BondsMechanic.bad_blood(state, province, pair[0], pair[1], fought) != "":
 		step = -step
 	var key := "|".join(pair)
 	province.familiarity[key] = clampf(province.familiarity.get(key, 0.0) + step, 0.0, 1.0)
@@ -115,12 +118,14 @@ static func _average_food(pops: Array[Pop]) -> float:
 	return food / max(people, 1.0)
 
 
-static func _court(state: GameState, province: Province, pair: Array, pace: Dictionary, people: Dictionary, law: float) -> void:
+static func _court(state: GameState, province: Province, pair: Array, pace: Dictionary, people: Dictionary, law: float, traders: Dictionary, faiths: Dictionary) -> void:
 	## Adds this month's marriages for each combination of classes. Children take the humbler parent's class.
 	var familiar: float = 1.0 if is_step(state, province.owner, pair[0], pair[1]) else province.familiarity["|".join(pair)]
 	var apart := Ancestry.distance(state, Ancestry.of_culture(state, pair[0]), Ancestry.of_culture(state, pair[1]))
 	var speed: float = state.rules.blending.rate_yearly / 12.0 * law * familiar \
-		* (1.0 - state.rules.blending.distance_slows * apart) * CasteMechanic.marriage(state, province.owner, pair[0], pair[1])
+		* (1.0 - state.rules.blending.distance_slows * apart) * CasteMechanic.marriage(state, province.owner, pair[0], pair[1]) \
+		* BondsMechanic.times(BondsMechanic.marriage(state, province, pair[0], pair[1], people, faiths))
+	var founders := not AssimilationMechanic.is_mixed(state, pair[0]) and not AssimilationMechanic.is_mixed(state, pair[1]) and founding_pair(state, pair[0], pair[1]) == pair
 	for class_a: String in people[pair[0]]:
 		for class_b: String in people[pair[1]]:
 			var a: float = people[pair[0]][class_a]
@@ -128,8 +133,22 @@ static func _court(state: GameState, province: Province, pair: Array, pace: Dict
 			if a + b <= 0.0:
 				continue
 			var evenness := 4.0 * a * b / ((a + b) * (a + b))
-			var givers: float = speed * ContactMechanic.between(state, class_a, class_b)[1] * evenness * min(a, b) \
+			var close: float = ContactMechanic.between(state, class_a, class_b)[1]
+			var far_a := 0.0
+			var far_b := 0.0
+			if founders and OriginMechanic.kind_of(state, class_a, class_b) != "bondage":
+				far_a = OriginMechanic.far_from_home(state, traders, people, pair[0], class_a)
+				far_b = OriginMechanic.far_from_home(state, traders, people, pair[1], class_b)
+			var far := maxf(far_a, far_b)
+			if far > 0.0:   ## Traders and soldiers with few of their own to marry.
+				close = lerpf(close, 1.0, far)
+				evenness = lerpf(evenness, state.mixing_rules.marriages.trader_rate, far)
+			var givers: float = speed * close * evenness * min(a, b) \
 				* sqrt(pace[pair[0]][class_a] * pace[pair[1]][class_b])
+			if givers > 0.0 and province.owner != "":
+				BondsMechanic.pay_bounty(state, province.owner, givers * 2.0)
+			if founders and givers > 0.0:
+				OriginMechanic.note(state, province, pair, class_a, class_b, givers, far_a, far_b)
 			var humbler := class_a if state.classes[class_a].rank <= state.classes[class_b].rank else class_b
 			var waiting: Dictionary = province.courtships.get_or_add("|".join(pair), {}).get_or_add(humbler, {})
 			waiting[[pair[0], class_a]] = waiting.get([pair[0], class_a], 0.0) + givers
@@ -180,6 +199,9 @@ static func _form_pop(state: GameState, province: Province, pops: Array[Pop], pa
 	if not AssimilationMechanic.is_mixed(state, people):
 		genes = Genes.with_customs_of(state, genes, state.cultures[people].genes)
 	var child := state.add_pop(people, genes, pop_class, province.id, 0.0)
+	if AssimilationMechanic.is_mixed(state, people):
+		child.way = OriginMechanic.way_of_families(state, province, pops.filter(func(pop: Pop) -> bool:
+			return pop.size > 0.0 and waiting.get([pop.culture, pop.pop_class], 0.0) > 0.0))
 	child.ancestry = ancestry
 	child.faith = parents[pair[0]].faith
 	if province.owner != "" and parents[pair[1]].faith == state.countries[province.owner].faith:
@@ -271,33 +293,50 @@ static func _found_cultures(state: GameState, province: Province) -> void:
 		var people := 0.0
 		for pop in members:
 			people += pop.size
+		var origin := OriginMechanic.of(province, state.cultures[mixed].parents)
 		if people < rules.culture_people or people < province.population() * rules.culture_share \
-				or _month_number(state) - province.mixed_since[mixed] < rules.culture_years * 12:
+				or _month_number(state) - province.mixed_since[mixed] < OriginMechanic.entry(state, origin).years * 12:
 			continue
-		var shares: Array[Dictionary] = []
-		for pop in members:
-			shares.append(pop.ancestry)
-		var culture := people_nearby(state, province, state.cultures[mixed].parents, state.cultures[mixed].band)
-		var is_new := culture == ""
+		found(state, province, mixed)
+
+
+static func found(state: GameState, province: Province, mixed: String) -> void:
+	## The mixed families here become a people, or join the one with the same parents here or next door.
+	var members: Array[Pop] = province.pops.filter(func(pop: Pop) -> bool: return pop.culture == mixed)
+	var parents: Array = state.cultures[mixed].parents
+	var origin := OriginMechanic.of(province, parents)
+	var years := floori((_month_number(state) - province.mixed_since.get(mixed, _month_number(state))) / 12.0)
+	var shares: Array[Dictionary] = []
+	for pop in members:
+		shares.append(pop.ancestry)
+	var culture := people_nearby(state, province, parents, state.cultures[mixed].band)
+	var is_new := culture == ""
+	if is_new:
+		var customs := OriginMechanic.settle_customs(state, province, parents, Looks.most_common(members), origin)
+		culture = _add_culture(state, province, mixed, customs.genes)
+		state.cultures[culture].dressed_by = customs.dressed_by
+		state.cultures[culture].origin = origin
+		state.cultures[culture].years_to_form = years
+		OriginMechanic.give_ways(state, province, culture, members, origin)
+		state.cultures[culture].ancestry = Ancestry.average(shares)
+		state.known_distances.clear()
+		state.known_kin.clear()
+		Chronicle.describe_mixed(state, province, culture, members, years)
+	for pop in members:
+		pop.culture = culture
+		pop.genes = Genes.with_customs_of(state, pop.genes, state.cultures[culture].genes)
 		if is_new:
-			culture = _add_culture(state, province, mixed, Looks.most_common(members))
-			state.cultures[culture].ancestry = Ancestry.average(shares)
-			state.known_distances.clear()
-			state.known_kin.clear()
-			Chronicle.describe_mixed(state, province, culture, members, (_month_number(state) - province.mixed_since[mixed]) / 12)
-		for pop in members:
-			pop.culture = culture
-			pop.genes = Genes.with_customs_of(state, pop.genes, state.cultures[culture].genes)
-		province.mixed_since.erase(mixed)
-		var news := ("A new people, the %s, has emerged in %s." if is_new else "The mixed families now count as %s in %s.") \
-			% [state.cultures[culture].name, province.name]
-		state.log_event(province.owner, news, "people" if is_new else "culture", province.id, culture)
-		if is_new:
-			state.log_abroad(province.owner, news, province.id, culture)
-		Chronicle.note(state, culture, news)
-		if is_new:
-			for parent: String in state.cultures[culture].parents:
-				Chronicle.note(state, parent, news)
+			pop.consciousness = minf(UnrestMechanic.MOST, pop.consciousness + OriginMechanic.entry(state, origin).get("consciousness", 0.0))
+	province.mixed_since.erase(mixed)
+	var news := ("A new people, the %s, has emerged in %s." if is_new else "The mixed families now count as %s in %s.") \
+		% [state.cultures[culture].name, province.name]
+	state.log_event(province.owner, news, "people" if is_new else "culture", province.id, culture)
+	if is_new:
+		state.log_abroad(province.owner, news, province.id, culture)
+	Chronicle.note(state, culture, news)
+	if is_new:
+		for parent: String in parents:
+			Chronicle.note(state, parent, news)
 
 
 static func _add_culture(state: GameState, province: Province, mixed: String, genes: String) -> String:

@@ -555,6 +555,63 @@ func test_mixed_families_become_a_people() -> void:
 	_check(Commands.rename_culture(state, born, "Tamrin") != "", "two cultures got the same name")
 
 
+func test_how_families_met_decides_their_people() -> void:
+	var state := _new_game()
+	var province := _empty_province(state)
+	_people_of(state, "wendlow", "tamrin", "merchants", 6)
+	_people_of(state, "wendlow", "veshari", "farmers", 44)
+	_blend_for(state, 240)
+	_check(OriginMechanic.of(province, ["tamrin", "veshari"]) == "trade", "merchants far from home did not found a people of traders")
+	_check(OriginMechanic.kind_of(state, "enslaved", "merchants") == "bondage" and OriginMechanic.kind_of(state, "artisans", "labourers") == "town", "wrong kinds of marriage")
+	for origin: String in ["trade", "bondage"]:
+		var letters := {}
+		for i in 200:
+			var customs := OriginMechanic.settle_customs(state, province, ["tamrin", "veshari"], state.cultures.tamrin.genes, origin)
+			for custom: String in ["garment", "table"]:
+				var slot := Genes.slot_index(state, custom)
+				letters[custom] = letters.get(custom, 0) + int(customs.genes[slot] == state.cultures.tamrin.genes[slot])
+		if origin == "trade":
+			_close(letters.garment / 200.0, 0.8, "share that dress like the traders", 0.12)
+			_close(letters.table / 200.0, 0.2, "share that eat like the traders", 0.12)
+
+
+func test_faith_custom_and_law_keep_peoples_apart() -> void:
+	var state := _new_game()
+	var province := _empty_province(state)
+	_people_of(state, "wendlow", "tamrin", "farmers", 30)
+	_people_of(state, "wendlow", "halmric", "farmers", 30)
+	var rate := func(a: String, b: String) -> float:
+		var pops := state.everyone_in(province)
+		return BondsMechanic.times(BondsMechanic.marriage(state, province, a, b, AssimilationMechanic.count_people(pops), BondsMechanic.faiths_of(pops)))
+	var before: float = rate.call("tamrin", "halmric")
+	_check(before < 0.05, "a closed people married out at %f" % before)
+	var country: Country = state.countries[province.owner]
+	country.exceptions["halmric"] = "tolerated"
+	state.known_standings.clear()
+	var tolerated: float = rate.call("tamrin", "halmric")
+	country.exceptions["halmric"] = "outlawed"
+	state.known_standings.clear()
+	_close(rate.call("tamrin", "halmric"), tolerated * 0.2, "marriages of the outlawed", 0.001)
+	country.exceptions["halmric"] = "tolerated"
+	state.known_standings.clear()
+	country.charters["halmric"] = {"rights": ["own_courts"]}
+	_close(rate.call("tamrin", "halmric"), tolerated * 0.4, "marriages of a people with its own courts", 0.001)
+	country.charters.clear()
+	country.marriage_law = "decreed"
+	_check(rate.call("tamrin", "halmric") > tolerated * 5.0, "the decree did not break their custom")
+	_check(not BondsMechanic.militancy(state, country, "halmric").is_empty(), "a closed people did not mind")
+	country.treasury = 1000.0
+	_close(BondsMechanic.rate_of_law(state, country.id), 3.0, "marriages under the decree")
+	BondsMechanic.pay_bounty(state, country.id, 10.0)
+	_close(country.treasury, 940.0, "the treasury after ten marriages")
+	country.treasury = 0.0
+	_close(BondsMechanic.rate_of_law(state, country.id), 2.0, "marriages without a bounty")
+	_check(BondsMechanic.bad_blood(state, province, "halmric", "tamrin", {}) == "", "they quarrel over nothing")
+	for pop in province.pops:
+		pop.militancy = 8.0
+	_check(BondsMechanic.bad_blood(state, province, "halmric", "tamrin", {}) != "", "angry peoples grew familiar")
+
+
 func test_mixed_genes_lie_between_the_parents() -> void:
 	var state := _new_game()
 	_check(Genes.blend(state, "32aabAbbaa4baaaa", "70ccaEcacb4baaaa", false)[5] == "C", "blue and yellow should give green")
@@ -678,7 +735,7 @@ func test_an_old_caste_survives_repeal() -> void:
 	Commands.set_caste_law(state, state.player, "castes")
 	var caste := CasteMechanic.group_for(state, province, ["tamrin", "veshari"], {"tamrin": 4, "veshari": 4})
 	var pops := _people_of(state, "wendlow", caste, "farmers", 10)
-	_blend_for(state, 12 * int(state.rules.blending.culture_years) + 2)
+	_blend_for(state, 12 * int(state.mixing_rules.origins.neighbours.years) + 2)
 	var people := pops[0].culture
 	_check(people != caste and state.cultures[people].name == "Saltborn", "the caste did not become a people")
 	_check(state.cultures[people].get("origins", "").contains("legal caste"), "the encyclopedia does not mention the caste")
