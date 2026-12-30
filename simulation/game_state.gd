@@ -76,6 +76,7 @@ var research_rules := {}      ## From data/research.json. See ResearchMechanic a
 var began := {}            ## Institution -> year it began, anywhere.
 var possible_until := {}   ## Institution -> last year in which some nation could have begun it.
 var ways := {}           ## From data/ways.json.
+var mixing_rules := {}   ## From data/mixing.json. See OriginMechanic.
 var standing := {}       ## From data/standing.json.
 var events := {}         ## From data/events.json.
 var decisions := {}      ## From data/decisions.json.

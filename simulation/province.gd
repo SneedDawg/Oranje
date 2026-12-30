@@ -106,6 +106,7 @@ var own_laws := {}            ## Country id -> month its settlers here wrote law
 var amends := {}              ## Country id -> month it made amends to these people for squatters or a broken treaty.
 var refusals := {}            ## Country id -> month these people last refused it.
 var courtships := {}          ## Mixed families still too few to be a pop. See BlendingMechanic.
+var meetings := {}            ## "culture+culture" -> how the first mixed families met. See OriginMechanic.
 var mixed_since := {}         ## Mixed people's id -> month their first pop appeared here.
 
 var leading_culture := ""     ## The largest people at the last yearly count.

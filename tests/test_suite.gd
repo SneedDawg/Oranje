@@ -555,6 +555,26 @@ func test_mixed_families_become_a_people() -> void:
 	_check(Commands.rename_culture(state, born, "Tamrin") != "", "two cultures got the same name")
 
 
+func test_how_families_met_decides_their_people() -> void:
+	var state := _new_game()
+	var province := _empty_province(state)
+	_people_of(state, "wendlow", "tamrin", "merchants", 6)
+	_people_of(state, "wendlow", "veshari", "farmers", 44)
+	_blend_for(state, 240)
+	_check(OriginMechanic.of(province, ["tamrin", "veshari"]) == "trade", "merchants far from home did not found a people of traders")
+	_check(OriginMechanic.kind_of(state, "enslaved", "merchants") == "bondage" and OriginMechanic.kind_of(state, "artisans", "labourers") == "town", "wrong kinds of marriage")
+	for origin: String in ["trade", "bondage"]:
+		var letters := {}
+		for i in 200:
+			var customs := OriginMechanic.settle_customs(state, province, ["tamrin", "veshari"], state.cultures.tamrin.genes, origin)
+			for custom: String in ["garment", "table"]:
+				var slot := Genes.slot_index(state, custom)
+				letters[custom] = letters.get(custom, 0) + int(customs.genes[slot] == state.cultures.tamrin.genes[slot])
+		if origin == "trade":
+			_close(letters.garment / 200.0, 0.8, "share that dress like the traders", 0.12)
+			_close(letters.table / 200.0, 0.2, "share that eat like the traders", 0.12)
+
+
 func test_mixed_genes_lie_between_the_parents() -> void:
 	var state := _new_game()
 	_check(Genes.blend(state, "32aabAbbaa4baaaa", "70ccaEcacb4baaaa", false)[5] == "C", "blue and yellow should give green")
@@ -678,7 +698,7 @@ func test_an_old_caste_survives_repeal() -> void:
 	Commands.set_caste_law(state, state.player, "castes")
 	var caste := CasteMechanic.group_for(state, province, ["tamrin", "veshari"], {"tamrin": 4, "veshari": 4})
 	var pops := _people_of(state, "wendlow", caste, "farmers", 10)
-	_blend_for(state, 12 * int(state.rules.blending.culture_years) + 2)
+	_blend_for(state, 12 * int(state.mixing_rules.origins.neighbours.years) + 2)
 	var people := pops[0].culture
 	_check(people != caste and state.cultures[people].name == "Saltborn", "the caste did not become a people")
 	_check(state.cultures[people].get("origins", "").contains("legal caste"), "the encyclopedia does not mention the caste")

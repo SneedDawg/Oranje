@@ -39,6 +39,7 @@ var _stop: Button
 var _dismiss: Button
 var _bar := CultureBar.new()
 var _legend := Style.wrapped("", Style.TEXT)
+var _mixing := Style.wrapped("", Style.QUIET)   ## Mixed families that may become a people.
 var _faiths := Style.wrapped("")
 var _anger := Style.wrapped("")   ## What the people here are angry about.
 var _ways := Style.wrapped("", Style.TEXT)
@@ -148,6 +149,7 @@ func _init() -> void:
 	_pages.People.add_child(Style.heading("Cultures"))
 	_pages.People.add_child(_bar)
 	_pages.People.add_child(_legend)
+	_pages.People.add_child(_mixing)
 	_pages.People.add_child(_faiths)
 	_pages.People.add_child(_anger)
 	_pages.People.add_child(_ways)
@@ -355,6 +357,8 @@ func refresh() -> void:
 		if people.has(culture):
 			parts.append("%s %d%%" % [state.cultures[culture].name, roundi(100.0 * people[culture] / province.population())])
 	_legend.text = "   ".join(parts)
+	_mixing.text = OriginMechanic.progress(state, province)
+	_mixing.visible = _mixing.text != ""
 	_faiths.text = "Faiths: " + _shares_text(province.people_by("faith"), func(faith: String) -> String: return FaithMechanic.name_of(state, faith), 1.0 / maxf(province.population(), 1.0))
 	_faiths.visible = not province.pops.is_empty()
 	_anger.visible = province.owner != "" and not province.pops.is_empty()

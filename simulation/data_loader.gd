@@ -44,6 +44,7 @@ func new_game() -> GameState:
 	state.public_works = _read("public_works.json")
 	state.claims_rules = _read("claims.json")
 	state.ways = _read("ways.json")
+	state.mixing_rules = _read("mixing.json")
 	state.standing = _read("standing.json")
 	state.events = _read("events.json")
 	state.decisions = _section("decisions.json", "decisions")
@@ -449,6 +450,7 @@ func _check_links(state: GameState, countries: Dictionary, provinces: Dictionary
 			_need(state.classes, pop_class, "ways.json", way)
 		for job: String in ways[way].get("work", {}):
 			_need(state.jobs, job, "ways.json", way)
+	_check_mixing(state, ways)
 	for culture: String in state.cultures:
 		if state.cultures[culture].has("way"):
 			_need(ways, state.cultures[culture].way, "cultures.json", culture)
@@ -821,6 +823,21 @@ func _check_institutions(state: GameState, countries: Dictionary) -> void:
 				_need(institutions, state.laws[kind][law].needs_institution, "laws.json", law)
 			for effect: String in state.laws[kind][law].get("effects", {}):
 				_need(state.estate_rules.effect_words, effect, "laws.json", law)
+
+
+func _check_mixing(state: GameState, ways: Dictionary) -> void:
+	var rules := state.mixing_rules
+	if not rules.has("origins") or not rules.has("suits") or not rules.has("marriages"):
+		return   ## Already told.
+	for origin: String in rules.origins:
+		if rules.origins[origin].has("way"):
+			_need(ways, rules.origins[origin].way, "mixing.json", origin)
+	for list: String in ["traders", "town", "country"]:
+		for pop_class: String in rules.marriages[list]:
+			_need(state.classes, pop_class, "mixing.json", list)
+	for custom: String in ["table", "homes"]:
+		for letter: String in state.gene_slots[Genes.slot_index(state, custom)].letters:
+			_need(rules.suits.get(custom, {}), letter, "mixing.json", "suits, %s" % custom)
 
 
 func _check_happenings(state: GameState, ways: Dictionary) -> void:

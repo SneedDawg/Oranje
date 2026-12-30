@@ -122,7 +122,7 @@ func _leader_row(country: Country, estate: Dictionary, entry: Dictionary) -> Con
 	var temperament: Dictionary = state.estate_rules.temperaments[leader.temperament]
 	var row := HBoxContainer.new()
 	var face := Style.portrait(72)
-	face.texture = Portraits.texture(leader.genes, leader["class"], leader.woman, Portraits.USUAL, Portraits.STUDIO, Portraits.wardrobes_of(state, leader.culture))
+	face.texture = Portraits.texture(leader.genes, leader["class"], leader.woman, Portraits.USUAL, Portraits.STUDIO, Portraits.wardrobes_of(state, leader.culture, leader.genes))
 	face.tooltip_text = "%s, %d years old, %s" % [leader.name, state.calendar.year - int(leader.born), state.cultures[leader.culture].name]
 	face.mouse_filter = MOUSE_FILTER_STOP
 	row.add_child(face)

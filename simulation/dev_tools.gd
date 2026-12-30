@@ -190,6 +190,42 @@ static func make_tribesmen(state: GameState, province: Province) -> String:
 	return "%s now has %d Tribesmen. Its wild land feeds %d." % [province.name, roundi(TribeMechanic.people(province)), roundi(TribeMechanic.feeds(state, province))]
 
 
+static func mix_peoples(state: GameState, province: Province, origin: String) -> String:
+	## A fifth of the two largest peoples that can mix become mixed families, and a new people at once.
+	var here := province.people_by("culture")
+	var peoples := here.keys().filter(func(id: String) -> bool: return not AssimilationMechanic.is_mixed(state, id))
+	peoples.sort_custom(func(a: String, b: String) -> bool: return here[a] > here[b])
+	var pair := []
+	for i in peoples.size():
+		for j in range(i + 1, peoples.size()):
+			if pair.is_empty() and not BlendingMechanic.are_related(state, peoples[i], peoples[j]):
+				pair = [peoples[i], peoples[j]]
+	if pair.is_empty():
+		return "%s does not have two peoples that can mix." % province.name
+	var newcomer: String = pair[1]
+	pair.sort()
+	var other: String = pair[0] if pair[1] == newcomer else pair[1]
+	var sides := {newcomer: {"people": 1.0, "rank": 0.0, "traders": 0.0, "enslaved": 0.0}, other: {"people": 1.0, "rank": 0.0, "traders": 0.0, "enslaved": 0.0}}
+	if origin == "trade":
+		sides[newcomer].merge({"traders": 1.0, "rank": 2.0}, true)
+	elif origin == "bondage":
+		sides[newcomer].merge({"enslaved": 1.0, "rank": -1.0}, true)
+	province.meetings["+".join(pair)] = {"kinds": {origin: 1.0}, "sides": sides}
+	var families := BlendingMechanic.mixed_group(state, pair)
+	var ancestry: Dictionary = state.cultures[families].ancestry
+	for pop: Pop in province.pops.duplicate():
+		if pop.culture in pair and pop.owner == 0 and pop.revolt == 0 and not pop.governs:
+			var part := Portions.take(state, pop, pop.size * 0.2)
+			part.culture = families
+			part.ancestry = ancestry.duplicate()
+	var before := state.cultures.size()
+	BlendingMechanic.found(state, province, families)
+	if state.cultures.size() == before:
+		return "The mixed families of %s joined a people of the same parents that lives here or next door." % province.name
+	var born: Dictionary = state.cultures[state.cultures.keys()[-1]]
+	return "The %s have emerged in %s from %s and %s." % [born.name, province.name, state.cultures[pair[0]].name, state.cultures[pair[1]].name]
+
+
 static func land_clan(state: GameState, province: Province) -> String:
 	## Wherever the owner of the province has room for it.
 	if province.owner == "":

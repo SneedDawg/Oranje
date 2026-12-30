@@ -162,7 +162,7 @@ func _face(man: Dictionary) -> Control:
 		var pop: Pop = man.pop
 		var picture := Style.portrait(FACE)
 		var home: String = man.unit.raised_in if man.unit != null and man.unit.raised_in != "" else pop.province
-		picture.texture = Portraits.texture(pop.genes, "soldier", false, pop.id, Portraits.ground_of(home), Portraits.wardrobes_of(state, pop.culture))
+		picture.texture = Portraits.texture(pop.genes, "soldier", false, pop.id, Portraits.ground_of(home), Portraits.wardrobes_of(state, pop.culture, pop.genes))
 		row.add_child(picture)
 		text.text = "%s from %s, once one of its %s. About %d cm tall.\n" % [state.cultures[pop.culture].name, state.provinces[home].name,
 			state.classes[pop.pop_class].name.to_lower(), roundi(BodyMechanic.height(state, pop))]

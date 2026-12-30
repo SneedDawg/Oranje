@@ -1,0 +1,53 @@
+{
+  "_help": "How a mixed people forms: how its first families met, which parent's customs it keeps, and which habits. The rules are in simulation/mechanics/origins.gd. How fast people marry at all is under blending in rules.json.",
+  "origins_help": "The most common kind of marriage among the first families becomes the origin of their people. years: from the first mixed families to a people. customs: a custom that is decided another way than under customs below. always: customs that the favoured side wins every time. consciousness: points added to everyone when they become a people. way: a habit from ways.json that the people starts with. met: how the province panel says it.",
+  "origins": {
+    "neighbours": {"name": "Neighbours", "years": 25, "met": "as neighbours",
+      "about": "Farmers and labourers of two peoples lived side by side and married."},
+    "trade": {"name": "Trade", "years": 20, "met": "through trade", "way": "go_betweens",
+      "customs": {"garment": "traders", "haircut": "traders", "table": "locals", "homes": "locals"},
+      "about": "Merchants and soldiers far from their own people married into local families. The households are local, and the clothes came with the traders."},
+    "town": {"name": "Town", "years": 30, "met": "in town",
+      "about": "Craftsmen and workers met in the same works and streets. They took a long time to feel separate."},
+    "bondage": {"name": "Bondage", "years": 15, "met": "in bondage", "consciousness": 1.5,
+      "customs": {"table": "enslaved", "music": "enslaved"}, "always": ["music"],
+      "about": "Their first families were enslaved, or had one enslaved parent. Many had no choice in it. The food and music of the enslaved were kept, and so was the memory."}
+  },
+  "marriages_help": "Which kind a marriage is, in this order. enslaved: either side is enslaved. trade: one side is one of traders, or a soldier, and its people are fewer than trader_share_below of the province. Such people marry locals as easily as farmers marry farmers, and trader_rate times as often, because they have few of their own to marry. Two peoples also mix where the smaller has at least least_traders of the province in traders and soldiers alone. town: one side is one of town, and neither is one of country. Everyone else met as neighbours.",
+  "marriages": {"traders": ["merchants"], "trader_share_below": 0.2, "trader_rate": 3.0, "least_traders": 0.05,
+    "town": ["artisans", "merchants", "gentry", "clergy"], "country": ["farmers", "tribesmen"]},
+  "customs_help": "decided_by: what favours a side for each custom in portraits.json. land: the parent whose custom suits the ground or coast, see suits. rank: the higher class and standing. locals: those who were there first. size: the larger people. A custom not listed here goes with another, under goes_with. If nothing favours a side, the larger people is favoured. wins: how often the favoured side wins. rank_gap: a smaller difference in rank and standing together favours nobody. rooted_months: people who came at least this much earlier are the locals. Otherwise the larger people is.",
+  "customs": {
+    "decided_by": {"garment": "rank", "haircut": "rank", "ornament": "locals", "table": "land", "homes": "land", "music": "size"},
+    "goes_with": {"trim": "garment"},
+    "wins": 0.8, "rank_gap": 0.25, "rooted_months": 60
+  },
+  "ways_help": "keeps_above: a new people keeps a parent's way of life if at least this share of its families live by it and the land allows it. The most common one becomes its own.",
+  "ways": {"keeps_above": 0.2},
+  "suits_help": "The kinds of ground each custom suits, by its letter in portraits.json. coast: any province on the sea.",
+  "suits": {
+    "table": {
+      "a": ["grassland", "forest", "hills"], "b": ["coast", "marsh"], "c": ["hills", "mountains", "steppe"], "d": ["coast", "tundra", "pine_forest"],
+      "e": ["pine_forest", "forest"], "f": ["grassland", "hills"], "g": ["hills", "desert", "steppe"], "h": ["grassland", "marsh"],
+      "i": ["grassland", "forest", "jungle"], "j": ["forest", "pine_forest"], "k": ["steppe", "grassland"], "l": ["coast", "desert"],
+      "m": ["mountains", "hills"], "n": ["jungle", "coast"], "o": ["jungle", "marsh"], "p": ["jungle"],
+      "q": ["mountains"], "r": ["coast"], "s": ["grassland", "forest", "pine_forest"], "t": ["coast", "hills"],
+      "u": ["grassland", "forest", "steppe"], "v": ["marsh", "coast"], "w": ["coast"], "x": ["jungle", "forest"],
+      "y": ["steppe", "desert"], "z": ["tundra", "ice"], "A": ["mountains", "hills"], "B": ["hills", "steppe"],
+      "C": ["coast", "desert"], "D": ["coast", "jungle"], "E": ["steppe", "desert"], "F": ["marsh", "grassland"],
+      "G": ["coast", "jungle"], "H": ["jungle", "marsh"], "I": ["jungle", "coast"], "J": ["desert", "steppe"]
+    },
+    "homes": {
+      "a": ["forest", "grassland"], "b": ["marsh", "grassland"], "c": ["hills", "mountains"], "d": ["coast", "pine_forest"],
+      "e": ["tundra", "ice", "steppe"], "f": ["hills", "grassland"], "g": ["grassland", "hills"], "h": ["desert", "steppe", "hills"],
+      "i": ["grassland"], "j": ["forest", "pine_forest"], "k": ["forest", "pine_forest"], "l": ["jungle", "hills"],
+      "m": ["steppe", "grassland"], "n": ["steppe"], "o": ["jungle", "marsh", "coast"], "p": ["steppe", "desert"],
+      "q": ["mountains", "hills"], "r": ["jungle", "grassland"], "s": ["mountains"], "t": ["marsh"],
+      "u": ["desert", "steppe"], "v": ["pine_forest", "forest"], "w": ["hills", "mountains"], "x": ["pine_forest", "forest"],
+      "y": ["pine_forest", "tundra", "ice"], "z": ["coast"], "A": ["coast"], "B": ["jungle"],
+      "C": ["tundra", "ice"], "D": ["tundra", "steppe"], "E": ["mountains", "hills"], "F": ["mountains", "hills"],
+      "G": ["desert", "coast"], "H": ["coast", "desert", "mountains"], "I": ["steppe", "desert"], "J": ["hills", "marsh"],
+      "K": ["steppe", "desert"], "L": ["grassland", "jungle"], "M": ["coast", "forest"], "N": ["desert", "steppe"]
+    }
+  }
+}

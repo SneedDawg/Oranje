@@ -576,7 +576,20 @@
 			"rough_ground": "any_text",
 			"trenches": "any_text",
 			"foot_defence": "any_text",
-			"enemy_horse": "any_text"
+			"enemy_horse": "any_text",
+			"institutions": "any_text",
+			"drain_price": "any_text",
+			"make_wool": "any_text",
+			"make_timber": "any_text",
+			"make_iron_ore": "any_text",
+			"make_coal": "any_text",
+			"make_copper": "any_text",
+			"make_cloth": "any_text",
+			"make_clothes": "any_text",
+			"make_tools": "any_text",
+			"make_weapons": "any_text",
+			"make_cannon": "any_text",
+			"make_gunpowder": "any_text"
 		}
 	},
 	"events.json": {
@@ -1510,7 +1523,8 @@
 			"share": "number",
 			"years": "number",
 			"saves_months": "number"
-		}
+		},
+		"branches": "list"
 	},
 	"rules.json": {
 		"start": {
@@ -1750,7 +1764,6 @@
 			"hungry_below": "number",
 			"culture_people": "number",
 			"culture_share": "number",
-			"culture_years": "number",
 			"distance_slows": "number",
 			"blends_directly_within": "number"
 		},
@@ -2697,6 +2710,35 @@
 			"forget_yearly": "number",
 			"own_forget_yearly": "number",
 			"inland_forget_yearly": "number"
+		}
+	},
+	"mixing.json": {
+		"marriages": {
+			"traders": "list",
+			"trader_share_below": "number",
+			"trader_rate": "number",
+			"least_traders": "number",
+			"town": "list",
+			"country": "list"
+		},
+		"customs": {
+			"decided_by": {
+				"garment": "any_text",
+				"haircut": "any_text",
+				"ornament": "any_text",
+				"table": "any_text",
+				"homes": "any_text",
+				"music": "any_text"
+			},
+			"goes_with": {
+				"trim": "any_text"
+			},
+			"wins": "number",
+			"rank_gap": "number",
+			"rooted_months": "number"
+		},
+		"ways": {
+			"keeps_above": "number"
 		}
 	}
 }

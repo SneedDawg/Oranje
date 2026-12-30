@@ -196,6 +196,8 @@ func _show_province() -> void:
 		_does("Half", func() -> String: return DevTools.scale_people(province, 0.5)),
 		_does("Double", func() -> String: return DevTools.scale_people(province, 2.0)),
 		_does("Times 10", func() -> String: return DevTools.scale_people(province, 10.0))])
+	_row("Mixed people of its two largest peoples, by origin", state.mixing_rules.origins.keys().map(func(origin: String) -> Button:
+		return _does(state.mixing_rules.origins[origin].name, func() -> String: return DevTools.mix_peoples(state, province, origin))))
 	_row("Militancy", [0, 3, 6, 9].map(func(value: int) -> Button:
 		return _does(str(value), func() -> String: return DevTools.set_anger(province, value))))
 	_row("Tribesmen: %s" % Style.number(TribeMechanic.people(province)), [

@@ -28,16 +28,16 @@ static var _swapped := {}    ## Portraits the player has turned over. Not saved:
 
 
 static func of_pop(state: GameState, pop: Pop) -> ImageTexture:
-	return texture(pop.genes, _hat_of(pop), is_woman(pop), pop.id, ground_of(pop.province), wardrobes_of(state, pop.culture))
+	return texture(pop.genes, _hat_of(pop), is_woman(pop), pop.id, ground_of(pop.province), wardrobes_of(state, pop.culture, pop.genes))
 
 
 static func icon_of_pop(state: GameState, pop: Pop) -> ImageTexture:
-	return icon(pop.genes, _hat_of(pop), is_woman(pop), pop.id, ground_of(pop.province), wardrobes_of(state, pop.culture))
+	return icon(pop.genes, _hat_of(pop), is_woman(pop), pop.id, ground_of(pop.province), wardrobes_of(state, pop.culture, pop.genes))
 
 
 static func large_of_pop(state: GameState, pop: Pop, side: int) -> ImageTexture:
 	## Bigger than it was painted, made in the screen's own pixels so that it stays smooth.
-	var picture := draw(pop.genes, _hat_of(pop), is_woman(pop), pop.id, ground_of(pop.province), wardrobes_of(state, pop.culture))
+	var picture := draw(pop.genes, _hat_of(pop), is_woman(pop), pop.id, ground_of(pop.province), wardrobes_of(state, pop.culture, pop.genes))
 	var pixels := roundi(side * Style.scale)
 	picture.resize(pixels, pixels, Image.INTERPOLATE_LANCZOS)
 	return ImageTexture.create_from_image(picture)
@@ -78,11 +78,25 @@ static func _hat_of(pop: Pop) -> String:
 	return "soldier" if pop.unit != 0 else pop.pop_class
 
 
-static func wardrobes_of(state: GameState, culture: String) -> Array[String]:
+static func wardrobes_of(state: GameState, culture: String, genes := "") -> Array[String]:
 	## Whose clothes a people may wear, best first: its own, then those of each family it belongs to.
+	## A mixed people wears the clothes of the parent whose garments it took.
 	var result: Array[String] = [culture]
+	var entry: Dictionary = state.cultures[culture]
+	var parents: Array = entry.get("parents", [])
+	if not entry.has("family") and not parents.is_empty():
+		var slot := Genes.slot_index(state, "garment")
+		if genes == "":
+			genes = entry.genes
+		var parent: String = entry.get("dressed_by", parents[0])
+		if state.cultures[parent].genes[slot] != genes[slot]:   ## Families that are not a people yet dress like either side.
+			for other: String in parents:
+				if state.cultures[other].genes[slot] == genes[slot]:
+					parent = other
+		result.append_array(wardrobes_of(state, parent, genes))
 	for family: String in Ancestry.families_of(state, culture):
-		result.append(family)
+		if not family in result:
+			result.append(family)
 	return result
 
 
