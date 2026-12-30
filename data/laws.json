@@ -35,7 +35,7 @@
   "wardship_help": "Peoples of low standing who are free, but have to serve. The government names them on the Peoples page. serves: nobody, state or gentry. service: share of their working time they owe. marries: how many of them marry other peoples, next to normal. converts: how fast they take up the faith of the state, next to normal. The other numbers are under wardship in rules.json, and the code is in wardship.gd.",
   "wardship": {
     "none": {"name": "No wards", "serves": "nobody", "service": 0, "marries": 1, "converts": 1, "description": "No people can be made to serve another."},
-    "state": {"name": "Wards of the state", "serves": "state", "service": 0.2, "marries": 1.1, "converts": 1.25, "description": "The state may take a people of low standing into its care. In return for protection and teaching, they owe it work. Officials call it a duty. The wards call it something else."},
+    "state": {"name": "Wards of the state", "serves": "state", "service": 0.15, "marries": 1.1, "converts": 1.25, "description": "The state may take a people of low standing into its care. In return for protection and teaching, they owe it work."},
     "gentry": {"name": "Wards of the gentry", "serves": "gentry", "service": 0.3, "marries": 1.3, "converts": 1.5, "description": "The state entrusts a people of low standing to its gentry, who must protect and teach them, and in return may put them to work. Nobody is owned, and nobody may leave."}
   },
   "slave_owners_help": "Who may hold people as property, where the slavery law allows it at all. owners: gentry, state or both. How the state works, houses and buys people is under slavery in rules.json, and the code is in state_slavery.gd.",

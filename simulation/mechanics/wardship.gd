@@ -260,7 +260,7 @@ static func law_text(state: GameState, country: Country, setting: String) -> Str
 static func effect_lines(state: GameState, law: Dictionary) -> PackedStringArray:
 	var rules: Dictionary = state.rules.wardship
 	var lines := PackedStringArray()
-	lines.append("Farmers and labourers of a ward people give %d%% of their work to %s, less where control is weak." % [roundi(law.service * 100.0),
+	lines.append("Farmers and labourers of a ward people give %d%% of their work, less where control is weak, to %s." % [roundi(law.service * 100.0),
 		"the state. They build public works without wages first, and what they earn in the rest of that time goes to the treasury" if law.serves == "state" else "the gentry of their province"])
 	lines.append("They cannot leave their province by choice or rise into another class.")
 	lines.append("Their militancy %+.1f, and %+.1f more for each 10 points of consciousness. Their consciousness %+.1f. Their births %+d%%." % [
