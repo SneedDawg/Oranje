@@ -2,7 +2,8 @@ class_name TradeMechanic
 extends RefCounted
 ## Merchants carry goods between market centers, from where they are cheap to where they are expensive, by land and sea.
 ## The most profitable cargoes go first, until the merchants of both markets can carry no more. Between centers of two
-## nations a cargo pays dues to the owner of each center, and the tariff of the nation it enters.
+## nations a cargo pays dues to the owner of each center, any export duty of the nation it leaves, and the tariff of the
+## nation it enters.
 ## A few colonies can also trade with their homeland in the Old World. See data/homeland.json.
 
 const HOMELAND := "homeland"   ## Stands for the Old World in the trade records.
@@ -36,6 +37,7 @@ static func run(state: GameState) -> void:
 			ClientTypeMechanic.trade_share(state, country, 0.0)
 		if country.homeland:
 			_remember_homeland(state, country, books)
+	TradePolicyMechanic.remember_flows(state)
 
 
 static func no_trade() -> Dictionary:
@@ -174,21 +176,25 @@ static func may_trade(state: GameState, a: Country, b: Country) -> bool:
 	return not a.embargoes.has(b.id) and not b.embargoes.has(a.id)
 
 
-static func tariff(state: GameState, buyer: Country, seller: Country) -> float:
+static func tariff(state: GameState, buyer: Country, seller: Country, good := "") -> float:
 	## The share of its price a foreign good pays on entry, after treaties. A seller of null is the homeland.
-	var usual: float = state.rules.tariffs[buyer.tariff]
+	## Without a good, what most goods pay: see TradePolicyMechanic.special_goods for the others.
+	var usual := TradePolicyMechanic.import_rate(state, {"tariff": buyer.tariff, "rules": buyer.trade_rules}, good)
 	if state.pacts.is_empty():
 		return usual
 	var share := 1.0
 	for pact in DiplomacyMechanic.pacts_of(state, buyer.id):
 		var kind: Dictionary = state.diplomacy_rules.pacts[pact.kind]
+		if pact.kind == "exemption" and good != "" and pact.good == good and pact.b == buyer.id and seller != null and pact.a == seller.id:
+			return 0.0
 		if not kind.has("tariff"):
 			continue
 		var other := DiplomacyMechanic.partner(pact, buyer.id)
 		if seller != null and other == seller.id:
 			share = minf(share, kind.tariff)
 		elif pact.kind == "customs_union":   ## Members charge outsiders the same.
-			usual = maxf(usual, state.rules.tariffs[state.countries[other].tariff])
+			var member: Country = state.countries[other]
+			usual = maxf(usual, TradePolicyMechanic.import_rate(state, {"tariff": member.tariff, "rules": member.trade_rules}, good))
 	return usual * share
 
 
@@ -213,10 +219,15 @@ static func _find_cargoes(state: GameState, books: Dictionary) -> Array[Dictiona
 	## Every trade that would pay. A cargo pays if the price there, less tariff, dues and freight, beats the price here.
 	var cargoes: Array[Dictionary] = []
 	var closed := HealthMechanic.closed_towns(state)
+	var special := {}   ## "buyer>seller" -> good -> tariff, for goods with a rule of their own.
 	for from: Market in state.markets.values():
 		var seller: Country = state.countries[MarketAreaMechanic.owner_of(state, from)]
 		var offered: Array = state.goods.keys().filter(func(good: String) -> bool: return books[from.center].spare[good] > 0.0)
 		var sole := sole_buyers(state, seller.id)
+		var duties := {}   ## Good -> export duty.
+		for rule: Dictionary in seller.trade_rules:
+			if rule.kind == "export_duty":
+				duties[rule.what] = TradePolicyMechanic.export_rate(state, seller, rule.what)
 		for to: Market in state.markets.values():
 			var buyer: Country = state.countries[MarketAreaMechanic.owner_of(state, to)]
 			if from == to or not may_trade(state, seller, buyer):
@@ -226,25 +237,41 @@ static func _find_cargoes(state: GameState, books: Dictionary) -> Array[Dictiona
 			if is_inf(freight) or not closed.is_empty() and Routes.is_closed(state, from.center, to.center, closed):
 				continue
 			var ways := {"light": HospitalMechanic.dues_between(state, from.center, to.center), "dues": dues(state, seller.id, buyer.id),
-				"toll": tariff(state, buyer, seller) if abroad else 0.0, "premium": 0.0}
-			var kept: float = 1.0 - ways.toll - ways.dues - (state.market_rules.own_centers if ways.dues == 0.0 else 0.0)
+				"toll": 0.0, "premium": 0.0, "duty": 0.0}
+			var general := 0.0
+			var own: Dictionary = {}
+			if abroad and not TradePolicyMechanic.is_free_port(buyer, to.center):
+				general = tariff(state, buyer, seller)
+				own = _special_tolls(state, special, buyer, seller)
+			var kept: float = 1.0 - ways.dues - (state.market_rules.own_centers if ways.dues == 0.0 else 0.0)
 			var lacks: Dictionary = books[to.center].lacks
 			for good: String in offered:
 				if lacks[good] <= 0.0 or abroad and (seller.export_bans.has(good) or sole.get(good, buyer.id) != buyer.id):
 					continue
+				ways.toll = own.get(good, general)
+				ways.duty = duties.get(good, 0.0) if abroad else 0.0
 				ways.premium = state.diplomacy_rules.pacts.sole_buyer.premium if abroad and sole.has(good) else 0.0
 				ways.order = books[to.center].get("contracts", {}).get(from.center + ">" + good, {})
-				_consider(cargoes, from, to, good, from.prices[good], to.prices[good] * kept - freight * state.goods[good].bulk, ways, state.market_rules.contracts.profit)
+				_consider(cargoes, from, to, good, from.prices[good], to.prices[good] * (kept - ways.toll) - freight * state.goods[good].bulk, ways, state.market_rules.contracts.profit)
 		if seller.homeland and not closed.has(from.center):
 			_consider_homeland(state, books[from.center], cargoes, from, seller)
 	return cargoes
 
 
+static func _special_tolls(state: GameState, known: Dictionary, buyer: Country, seller: Country) -> Dictionary:
+	var key := "%s>%s" % [buyer.id, seller.id if seller != null else HOMELAND]
+	if not known.has(key):
+		known[key] = {}
+		for good: String in TradePolicyMechanic.special_goods(state, buyer, seller):
+			known[key][good] = tariff(state, buyer, seller, good)
+	return known[key]
+
+
 static func _consider(cargoes: Array[Dictionary], from: Market, to: Market, good: String, cost: float, worth: float, ways := {}, least := 0.0) -> void:
 	## A market of null is the homeland. ways holds shares: light and dues are paid on the cost to the light and to the
-	## owner of the center it leaves, toll and dues on the price to the owner of the center it enters, and premium is what a
+	## owner of the center it leaves, duty is an export duty on the cost, toll and dues are paid on the price to the owner of the center it enters, and premium is what a
 	## sole buyer pays the seller's treasury on top of the cost.
-	worth -= cost * (ways.get("light", 0.0) + ways.get("dues", 0.0) + ways.get("premium", 0.0))
+	worth -= cost * (ways.get("light", 0.0) + ways.get("dues", 0.0) + ways.get("premium", 0.0) + ways.get("duty", 0.0))
 	var order: Dictionary = ways.get("order", {})   ## A state contract: the treasury makes good what the merchants would lose.
 	var loss := 0.0
 	if not order.is_empty():
@@ -254,19 +281,22 @@ static func _consider(cargoes: Array[Dictionary], from: Market, to: Market, good
 		cargoes.append({"from": from, "to": to, "good": good, "cost": cost, "profit": worth - cost, "profit_share": worth / cost,
 			"rank": 2 if good == "grain" and to != null and MarketMechanic.grain_held(to) < to.demand.grain * 2.0 else 0 if order.is_empty() else 1,
 			"order": order, "loss": loss,
-			"light": cost * ways.get("light", 0.0), "dues": ways.get("dues", 0.0), "toll": ways.get("toll", 0.0), "premium": cost * ways.get("premium", 0.0)})
+			"light": cost * ways.get("light", 0.0), "dues": ways.get("dues", 0.0), "toll": ways.get("toll", 0.0), "premium": cost * ways.get("premium", 0.0), "duty": cost * ways.get("duty", 0.0)})
 
 
 static func _consider_homeland(state: GameState, book: Dictionary, cargoes: Array[Dictionary], market: Market, country: Country) -> void:
 	var sole := sole_buyers(state, country.id)
-	var toll := tariff(state, country, null)
+	var free := TradePolicyMechanic.is_free_port(country, market.center)
+	var toll := 0.0 if free else tariff(state, country, null)
+	var special: Dictionary = {} if free else _special_tolls(state, {}, country, null)
 	for good: String in state.homeland.buys:
 		if book.spare[good] > 0.0 and not country.export_bans.has(good) and not sole.has(good):
-			_consider(cargoes, market, null, good, market.prices[good], homeland_price(state, country, good) - market.to_homeland * state.goods[good].bulk)
+			_consider(cargoes, market, null, good, market.prices[good], homeland_price(state, country, good) - market.to_homeland * state.goods[good].bulk,
+				{"duty": TradePolicyMechanic.export_rate(state, country, good)})
 	for good: String in state.homeland.sells:
 		if book.lacks[good] > 0.0 and homeland_has(state, good):
 			_consider(cargoes, null, market, good, homeland_price(state, country, good),
-				market.prices[good] * (1.0 - toll) - market.to_homeland * state.goods[good].bulk, {"toll": toll})
+				market.prices[good] * (1.0 - special.get(good, toll)) - market.to_homeland * state.goods[good].bulk, {"toll": special.get(good, toll)})
 
 
 # --- The homeland ---
@@ -353,9 +383,13 @@ static func _hand_over(state: GameState, books: Dictionary, cargo: Dictionary, a
 	var to: Market = cargo.to
 	var good: String = cargo.good
 	var there := to.center if to != null else HOMELAND
+	var seller: Country = state.countries[MarketAreaMechanic.owner_of(state, from)] if from != null else null
+	var buyer: Country = state.countries[MarketAreaMechanic.owner_of(state, to)] if to != null else null
+	if seller != buyer:
+		TradePolicyMechanic.note_flow(seller, buyer, good, amount * (to.prices[good] if to != null else cargo.cost))
 	if from != null:
 		var book: Dictionary = books[from.center]
-		var owner: Country = state.countries[MarketAreaMechanic.owner_of(state, from)]
+		var owner := seller
 		from.stock[good] -= amount
 		from.exported[good] += amount
 		book.spare[good] -= amount
@@ -363,6 +397,8 @@ static func _hand_over(state: GameState, books: Dictionary, cargo: Dictionary, a
 			from.grain_revenue += amount * cargo.cost
 		if cargo.premium > 0.0:
 			owner.note_money("Sole buyer deals", amount * cargo.premium)
+		if cargo.duty > 0.0:
+			owner.note_money("Export duties", amount * cargo.duty)
 		if cargo.dues > 0.0:
 			owner.note_money("Market dues", amount * cargo.cost * cargo.dues)
 		book.sent[there] = book.sent.get(there, 0.0) + amount * cargo.cost
@@ -370,7 +406,7 @@ static func _hand_over(state: GameState, books: Dictionary, cargo: Dictionary, a
 			book.homeland_sold[good] = book.homeland_sold.get(good, 0.0) + amount
 	if to != null:
 		var book: Dictionary = books[to.center]
-		var owner: Country = state.countries[MarketAreaMechanic.owner_of(state, to)]
+		var owner := buyer
 		to.stock[good] += amount
 		to.imported[good] += amount
 		book.lacks[good] -= amount

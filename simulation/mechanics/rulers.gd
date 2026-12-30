@@ -15,7 +15,7 @@ static func run_country(state: GameState, id: String) -> void:
 	if month % 12 == 0:
 		if not SpendingMechanic.review(state, country, ruler):
 			review_taxes(state, country, ruler)
-		review_tariff(state, country, ruler)
+		TradePolicyMechanic.review(state, country, ruler)
 		review_granary(state, country, ruler)
 		review_subsidy(state, country)
 	if month % 12 == 8:
@@ -61,7 +61,7 @@ static func monthly_costs(country: Country) -> float:
 static func usual_costs(budget: Dictionary) -> float:
 	var total := 0.0
 	for line: String in budget:
-		if budget[line] < 0.0 and not line in ["Building", "Weapons", "Public works", "Deals before a vote", "Paid to owners", "Paid to rebels", "Lost to rebels", "Shipping", "Claims", "Gifts", "War payments", "Subsidies", "Land bought and sold", "Works bought and sold", "Shipbuilding", "Clearing land", "Costly land works", "Institutions", "Foreign masters", "Court", "Clients", "Bringing settlers", "Settlers' passage", "Water works", "People bought", "Debt paid back"]:
+		if budget[line] < 0.0 and not line in ["Building", "Weapons", "Public works", "Deals before a vote", "Paid to owners", "Paid to rebels", "Lost to rebels", "Shipping", "Claims", "Gifts", "War payments", "Subsidies", "Land bought and sold", "Works bought and sold", "Shipbuilding", "Clearing land", "Costly land works", "Institutions", "Foreign masters", "Court", "Clients", "Bringing settlers", "Settlers' passage", "Water works", "People bought", "Debt paid back", "Compensation"]:
 			total -= budget[line]
 	return total
 
@@ -155,21 +155,6 @@ static func _move_taxes(state: GameState, country: Country, ruler: Dictionary, s
 			moved.append("%s %d%%" % [EstateMechanic.name_of(state, id), roundi(country.tax_on(id) * 100.0)])
 	if not moved.is_empty():
 		state.log_event(country.id, "Taxes were %s: %s." % ["raised" if step > 0.0 else "lowered", Chronicle.join_words(moved)])
-
-
-static func review_tariff(state: GameState, country: Country, ruler: Dictionary) -> void:
-	## Taxes come first. A ruler that is still short of money raises tariffs too, and returns to its usual ones later.
-	var levels: Array = state.rules.tariffs.keys()
-	var now := levels.find(country.tariff)
-	var usual := levels.find(country.usual_tariff)
-	var saved := months_saved(country)
-	var wanted := now
-	if saved < 1.0 and (AssemblyMechanic.problem_with_rise(state, country) != "" or country.estates.keys().all(func(id: String) -> bool: return country.tax_on(id) > highest_tax(state, country, ruler) - 0.001)):
-		wanted = mini(now + 1, levels.size() - 1)
-	elif saved > ruler.saves and now != usual:
-		wanted = now + signi(usual - now)
-	if wanted != now and Commands.set_tariff(state, country.id, levels[wanted]) == "":
-		state.log_event(country.id, "Tariffs were %s to %d%%." % ["raised" if wanted > now else "lowered", roundi(state.rules.tariffs[levels[wanted]] * 100.0)])
 
 
 static func review_borders(state: GameState, country: Country, ruler: Dictionary) -> void:

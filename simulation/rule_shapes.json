@@ -833,6 +833,109 @@
 			"for_months": "number"
 		}
 	},
+	"trade_policy.json": {
+		"most_rules": "number",
+		"again_years": "number",
+		"old_weight": "number",
+		"rules": {
+			"protect": {
+				"name": "any_text",
+				"about": "any_text",
+				"rate": "number"
+			},
+			"exempt": {
+				"name": "any_text",
+				"about": "any_text",
+				"rate": "number"
+			},
+			"export_duty": {
+				"name": "any_text",
+				"about": "any_text",
+				"rate": "number"
+			},
+			"excise": {
+				"name": "any_text",
+				"about": "any_text",
+				"rate": "number"
+			},
+			"free_port": {
+				"name": "any_text",
+				"about": "any_text",
+				"rate": "number"
+			}
+		},
+		"nobody_asks": "list",
+		"excise_goods": "list",
+		"effects": {
+			"passes_on": "number",
+			"makers_pay": "number",
+			"merchants_pay": "number",
+			"imports_fall": "number",
+			"point_per_percent": "number",
+			"most_points": "number",
+			"opinion": "number",
+			"side_from": "number"
+		},
+		"memory": {
+			"count_months": "number",
+			"flow": "number",
+			"fades": "number"
+		},
+		"votes": {
+			"outvoted": "number",
+			"by_order": "number",
+			"losses": "number",
+			"militancy": "number"
+		},
+		"trouble": {
+			"gap_years": "number",
+			"riot": {
+				"yearly": "number",
+				"goods": "list",
+				"bread": "number",
+				"calm": "number",
+				"wait": "number",
+				"wait_everywhere": "number",
+				"soldiers": "number",
+				"soldiers_aware": "number",
+				"soldiers_points": "number"
+			},
+			"boycott": {
+				"yearly": "number",
+				"below": "number",
+				"tariff_from": "number",
+				"share": "number",
+				"months": "number"
+			},
+			"cargo": {
+				"yearly": "number",
+				"hurts": "number",
+				"months": "number",
+				"least": "number",
+				"most": "number",
+				"standing": "number"
+			}
+		},
+		"reliance": {
+			"years": "number",
+			"times": "number",
+			"closes": "number"
+		},
+		"abroad": {
+			"standing": "number",
+			"most": "number",
+			"answers": "number",
+			"answers_from": "number",
+			"again_years": "number"
+		},
+		"rulers": {
+			"better_by": "number",
+			"money": "number",
+			"usual": "number",
+			"order_years": "number",
+			"short_years": "number"
+		}
+	},
 	"intoxicants.json": {
 		"rules": {
 			"goods": "list",

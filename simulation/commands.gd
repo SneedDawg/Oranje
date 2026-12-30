@@ -159,7 +159,8 @@ static func problem_with_bringing(state: GameState, country: String) -> String:
 
 
 static func bring_issue(state: GameState, country: String, issue: Dictionary) -> String:
-	## The one issue a ruler may bring to the next meeting: a law {asks: law, kind, law} or higher taxes
+	## The one issue a ruler may bring to the next meeting: a law {asks: law, kind, law}, a trade policy
+	## {asks: trade, tariff, rules} or higher taxes
 	## {asks: rise, rates: {estate: rate}}. Tax rises are gathered into one issue.
 	var ruler: Country = state.countries[country]
 	if not AssemblyMechanic.exists(ruler) or ruler.assembly.is_empty():
@@ -188,6 +189,15 @@ static func bring_issue(state: GameState, country: String, issue: Dictionary) ->
 				return "Their tax cannot rise to that."
 		if issue.rates.is_empty():
 			return "That is not a rise."
+	elif issue.asks == "trade":
+		if TradePolicyMechanic.same(issue, TradePolicyMechanic.policy_of(ruler)):
+			return "That is the trade policy already."
+		var wrong := TradePolicyMechanic.problem_with(state, ruler, issue)
+		if wrong != "":
+			return wrong
+		if ruler.assembly.issues.any(func(raised: Dictionary) -> bool: return raised.asks == "trade" and not raised.deals.is_empty()):
+			return "You have already made deals about the trade policy that an estate raised."
+		ruler.assembly.issues = ruler.assembly.issues.filter(func(raised: Dictionary) -> bool: return raised.asks != "trade")   ## There is one vote on trade, about yours.
 	elif not issue.asks in ["primary", "standing", "client"]:   ## Checked by change_standing, create_client, events and decisions.
 		return "You cannot bring that."
 	for raised: Dictionary in ruler.assembly.issues:
@@ -718,12 +728,19 @@ static func set_slave_trade_law(state: GameState, country: String, law: String) 
 	return ""
 
 
-static func set_tariff(state: GameState, country: String, level: String) -> String:
-	if not state.rules.tariffs.has(level):
-		return "There is no tariff called %s." % level
-	if level != state.countries[country].tariff and state.countries[country].assembly.get("held", {}).has("tariff"):
-		return "The %s has settled the tariffs. They stay until it meets again." % state.countries[country].assembly_name
-	state.countries[country].tariff = level
+static func set_trade_policy(state: GameState, country: String, policy: Dictionary) -> String:
+	## Orders a whole trade policy, {tariff, rules}. Where there is an assembly it votes on that: see bring_issue.
+	var ruler: Country = state.countries[country]
+	if AssemblyMechanic.exists(ruler):
+		return "The %s votes on the trade policy." % ruler.assembly_name
+	if TradePolicyMechanic.same(policy, TradePolicyMechanic.policy_of(ruler)):
+		return "That is the trade policy already."
+	var problem := TradePolicyMechanic.problem_with(state, ruler, policy)
+	if problem != "":
+		return problem
+	var words := TradePolicyMechanic.differences(state, TradePolicyMechanic.policy_of(ruler), policy)
+	TradePolicyMechanic.order(state, ruler, policy)
+	state.log_event(country, "The trade policy has changed: %s." % Chronicle.join_words(words), "estates")
 	return ""
 
 

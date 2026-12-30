@@ -128,6 +128,7 @@ const EFFECTS := {
 	"hunting": {"answer": "one_of reserve|teach"},
 	"debt": {"answer": "one_of terms|pledge|refuse"},
 	"town": {"close": "yes_no"},
+	"trade": {"answer": "one_of repeal|wait|soldiers|pay|refuse"},
 	"water": {"first": "one_of fields|boats|mills"},
 	"calm_enslaved": {},
 	"stills": {},
@@ -156,7 +157,7 @@ const RULE_FILES := {
 	"assembly.json": [], "claims.json": [], "clergy.json": ["leaning/faith"], "clients.json": ["origins", "types"], "diplomacy.json": ["pacts"], "encyclopedia.json": [],
 	"estates.json": ["buildings/manor/names", "estates", "temperaments", "people"], "events.json": ["events"], "faiths.json": ["faiths", "followers", "states"], "homeland.json": ["buys", "sells"], "institutions.json": ["institutions", "places"],
 	"debt.json": ["banks/starts", "regular"], "mint.json": ["strikes/places"], "docks.json": ["companies", "years"],
-	"hospital.json": [], "spending.json": [], "intoxicants.json": ["peoples"], "households.json": ["reasons", "customs/by_people", "customs/by_faith", "customs/by_family", "anger"], "markets.json": [], "food.json": ["subsidies"], "fuel.json": ["homes/ground"], "fishing.json": [], "deposits.json": ["kinds", "jobs", "rules/cheaper"], "methods.json": ["trades", "owners/pays_for"], "land.json": ["starts", "provinces", "towns/spread"], "public_works.json": ["governor/goods"], "revolts.json": ["kinds"], "research.json": ["techs", "ages", "work", "literacy/faiths", "literacy/starts", "literacy/always"], "rules.json": ["tariffs", "living_scale/levels"],
+	"hospital.json": [], "spending.json": [], "trade_policy.json": [], "intoxicants.json": ["peoples"], "households.json": ["reasons", "customs/by_people", "customs/by_faith", "customs/by_family", "anger"], "markets.json": [], "food.json": ["subsidies"], "fuel.json": ["homes/ground"], "fishing.json": [], "deposits.json": ["kinds", "jobs", "rules/cheaper"], "methods.json": ["trades", "owners/pays_for"], "land.json": ["starts", "provinces", "towns/spread"], "public_works.json": ["governor/goods"], "revolts.json": ["kinds"], "research.json": ["techs", "ages", "work", "literacy/faiths", "literacy/starts", "literacy/always"], "rules.json": ["tariffs", "living_scale/levels"],
 	"settling.json": ["kinds", "ways", "answers"], "slave_trade.json": ["peoples"], "standing.json": ["standings", "rights", "duties"], "nations.json": [], "patterns.json": ["patterns"], "war.json": [], "water.json": [], "tribes.json": [], "ways.json": ["ways"], "mixing.json": ["origins", "suits", "peoples", "apart/customs"],
 }
 static var _rules := {}

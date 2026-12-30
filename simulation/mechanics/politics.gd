@@ -311,7 +311,7 @@ static func backers(state: GameState, facts: Dictionary, demand: Dictionary) -> 
 				continue
 			var wants := false
 			match demand.asks:
-				"tariff":
+				"trade":
 					wants = pop.pop_class == demand.sender
 				"law":
 					wants = view(state, facts, demand.kind, pop, demand.law) - view(state, facts, demand.kind, pop, current(state, facts.country, demand.kind)) >= rules.law_must_be_better_by
@@ -344,8 +344,13 @@ static func grant(state: GameState, country: Country, demand: Dictionary, by_for
 			return Commands.change_law(state, country.id, demand.kind, demand.law)
 		"taxes":
 			return Commands.set_tax(state, country.id, demand.estate, minf(demand.rate, country.tax_on(demand.estate)))
-		"tariff":
-			return Commands.set_tariff(state, country.id, demand.level)
+		"trade":
+			var policy := TradePolicyMechanic.wanted_by(country, demand)
+			var problem := TradePolicyMechanic.problem_with(state, country, policy)
+			if problem == "":
+				country.trade_voted = months(state)
+				TradePolicyMechanic.enact(state, country, policy)
+			return problem
 		"granary":
 			return Commands.set_granary(state, country.id, true)
 		"subsidy":

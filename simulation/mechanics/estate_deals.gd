@@ -142,8 +142,8 @@ static func demand_text(state: GameState, demand: Dictionary) -> String:
 			if not demand.has("estate"):
 				return "lower taxes"
 			return "the tax on %s cut to %d%%" % [EstateMechanic.name_of(state, demand.estate), roundi(demand.rate * 100.0)]
-		"tariff":
-			return "no tariffs" if demand.level == "none" else "%s tariffs" % demand.level
+		"trade":
+			return TradePolicyMechanic.change_text(state, demand.change) if demand.has("change") else "another trade policy"
 		"granary":
 			return "the state granary opened"
 		"subsidy":
@@ -174,9 +174,8 @@ static func demands(state: GameState, country: Country, id: String) -> Array[Dic
 		var satisfaction: Array = EstateMechanic.if_taxed(state, country, id, cut.rate).satisfaction[id]
 		cut.points = satisfaction[1] - satisfaction[0]
 		result.append(cut)
-	for level: String in policies.get("tariff", {}):
-		result.append({"asks": "tariff", "level": level, "from": country.tariff,
-			"points": (policies.tariff[level] - policies.tariff.get(country.tariff, 0.0)) * rules.policy_points})
+	if PoliticsMechanic.months(state) >= country.trade_voted + state.trade_policy_rules.again_years * 12:
+		result.append_array(TradePolicyMechanic.wishes(state, country, id))
 	if policies.has("granary_open") and not country.granary_open:
 		result.append({"asks": "granary", "points": (policies.granary_open["true"] - policies.granary_open["false"]) * rules.policy_points})
 	if policies.has("food_subsidy") and FoodMechanic.aid_is_wanted(state, country):
@@ -198,11 +197,8 @@ static func is_met(state: GameState, country: Country, demand: Dictionary) -> bo
 			return (scale.find(PoliticsMechanic.current(state, country, demand.kind)) - from) * signi(step) >= absi(step)
 		"taxes":
 			return country.tax_on(demand.estate) <= demand.rate + 0.001
-		"tariff":
-			var asked: float = state.rules.tariffs[demand.level]
-			var before: float = state.rules.tariffs[demand.from]
-			var now: float = state.rules.tariffs[country.tariff]
-			return now >= asked if asked > before else now <= asked
+		"trade":
+			return TradePolicyMechanic.same(TradePolicyMechanic.wanted_by(country, demand), TradePolicyMechanic.policy_of(country))
 		"granary":
 			return country.granary_open
 		"subsidy":
@@ -222,7 +218,7 @@ static func _maybe_threaten(state: GameState, country: Country) -> void:
 			continue
 		var wanted := demands(state, country, id)
 		if AssemblyMechanic.exists(country):   ## A ruler cannot change a law alone there.
-			wanted = wanted.filter(func(demand: Dictionary) -> bool: return demand.asks != "law")
+			wanted = wanted.filter(func(demand: Dictionary) -> bool: return not demand.asks in ["law", "trade"])
 		var again: float = state.rules.petitions.years_before_asking_again * 12.0
 		if wanted.is_empty() or PoliticsMechanic.months(state) < country.refused.get(PoliticsMechanic.demand_key(wanted[0]), -INF) + again:
 			continue

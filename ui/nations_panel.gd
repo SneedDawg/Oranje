@@ -159,6 +159,8 @@ func refresh() -> void:
 	_fact("Strongest estates", "\n".join(strongest) if not strongest.is_empty() else "None")
 	_fact("Granary", "%s grain, %s" % [Style.number(FoodMechanic.state_grain_of(country)), "open" if country.granary_open else "closed"])
 	_fact("Tariff", "%d%%" % roundi(state.rules.tariffs[country.tariff] * 100.0))
+	if not country.trade_rules.is_empty():
+		_fact("Trade rules", ". ".join(country.trade_rules.map(func(rule: Dictionary) -> String: return TradePolicyMechanic.rule_name(state, rule))))
 	_moves.text = _movement(country)
 	var lines: Array[String] = []
 	for i in range(country.events.size() - 1, maxi(-1, country.events.size() - 13), -1):

@@ -24,7 +24,7 @@ static func new_assembly(state: GameState) -> Dictionary:
 		"issues": [],         ## What the estates raise.
 		"yours": {},          ## The one issue the ruler brings, or empty.
 		"rests": {},          ## Topic -> month of the last vote on it.
-		"held": {},           ## Policies the last assembly settled. The ruler cannot change them until the next.
+		"held": {},           ## Other policies the last assembly settled. The ruler cannot change them until the next.
 		"war_taxes": {},      ## Estate -> its rate before a rise in war.
 		"met": -1,            ## Month the last meeting opened.
 		"dissolved": [],      ## Months in which it was dissolved.
@@ -129,8 +129,10 @@ static func opinions(state: GameState, country: Country, issue: Dictionary) -> D
 			var views: Dictionary = state.client_rules.types[issue.plan.type].estates
 			for id: String in result:
 				result[id] = views.get(id, 0.0) + rules.habit
-		"tariff", "granary", "subsidy":
-			var policy: String = {"tariff": "tariff", "granary": "granary_open", "subsidy": "food_subsidy"}[issue.asks]
+		"trade":
+			result = TradePolicyMechanic.opinions(state, country, TradePolicyMechanic.wanted_by(country, issue))
+		"granary", "subsidy":
+			var policy: String = {"granary": "granary_open", "subsidy": "food_subsidy"}[issue.asks]
 			var wanted: String = issue.get("level", "true")
 			for id: String in result:
 				var views: Dictionary = state.estate_rules.estates[id].policies.get(policy, {})
@@ -209,8 +211,8 @@ static func title(state: GameState, issue: Dictionary) -> String:
 			return "%s for the %s" % [state.estate_rules.estates[issue.estate].privileges[issue.privilege].name, EstateMechanic.name_of(state, issue.estate)]
 		"end_privilege":
 			return "End %s of the %s" % [state.estate_rules.estates[issue.estate].privileges[issue.privilege].name.to_lower(), EstateMechanic.name_of(state, issue.estate)]
-		"tariff":
-			return "No tariffs" if issue.level == "none" else "%s tariffs" % issue.level.capitalize()
+		"trade":
+			return TradePolicyMechanic.title(state, issue)
 		"granary":
 			return "Give bread from the state granaries to those who cannot pay"
 		"subsidy":
@@ -239,6 +241,9 @@ static func is_settled(state: GameState, country: Country, issue: Dictionary) ->
 			return country.first_people == issue.culture
 		"standing":
 			return StandingMechanic.of(state, country.id, issue.culture) == issue.standing
+		"trade":
+			var policy := TradePolicyMechanic.wanted_by(country, issue)
+			return TradePolicyMechanic.same(policy, TradePolicyMechanic.policy_of(country)) or TradePolicyMechanic.problem_with(state, country, policy) != ""
 		"client":
 			return false   ## Whether it is still possible is asked when it has passed.
 	return EstateDeals.is_met(state, country, issue)
@@ -282,6 +287,8 @@ static func _choose_issues(state: GameState, country: Country) -> void:
 				continue
 			wish.by = id
 			wish.weight = shares[id] * wish.points * anger
+			if wish.asks == "trade" and TradePolicyMechanic.is_old(state, country):
+				wish.weight *= state.trade_policy_rules.old_weight
 			all.append(wish)
 	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.weight > b.weight)
 	var from := {}
@@ -409,6 +416,10 @@ static func _vote(state: GameState, country: Country) -> void:
 			_enact(state, country, issue)
 		elif issue.by != "":
 			EstateMechanic.shock(state, country.estates[issue.by], rules.lost)
+			if issue.asks == "trade":
+				TradePolicyMechanic.voted(state, country, issue, false)
+		elif issue.asks == "trade":
+			TradePolicyMechanic.voted(state, country, issue, false)
 		else:
 			EventMechanic.lost_vote(state, country, issue)
 		assembly.rests[topic(issue)] = PoliticsMechanic.months(state)
@@ -435,9 +446,8 @@ static func _enact(state: GameState, country: Country, issue: Dictionary) -> voi
 				country.taxes[id] = snappedf(rates_of(issue)[id], 0.01)
 			if issue.asks == "rise":
 				RevoltMechanic.spark(state, country, "hunger")
-		"tariff":
-			Commands.set_tariff(state, country.id, issue.level)
-			country.assembly.held.tariff = true
+		"trade":
+			TradePolicyMechanic.voted(state, country, issue, true)
 		"granary":
 			Commands.set_granary(state, country.id, true)
 			country.assembly.held.granary = true

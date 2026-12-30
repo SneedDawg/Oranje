@@ -1,0 +1,29 @@
+{
+	"_help": "The trade policy of a nation: one general tariff (the levels are in rules.json) and a few special rules. See TradePolicyMechanic. most_rules: special rules at a time. rules: the rate of each kind. excise_goods: what an excise can be put on. nobody_asks: goods that no estate or computer ruler wants a rule about. again_years: how long after a vote, or an order of a ruler without an assembly, the policy is left alone. old_weight: how much more an estate's wish counts once the policy is that old.",
+	"most_rules": 5, "again_years": 10, "old_weight": 1.5,
+	"rules": {
+		"protect": {"name": "Protective tariff", "about": "Imports of one good pay 40%.", "rate": 0.4},
+		"exempt": {"name": "Tariff exemption", "about": "Imports of one good pay no tariff.", "rate": 0.0},
+		"export_duty": {"name": "Export duty", "about": "Exports of one good pay 20%.", "rate": 0.2},
+		"excise": {"name": "Excise", "about": "People at home pay 20% more for one good.", "rate": 0.2},
+		"free_port": {"name": "Free port", "about": "Imports landed in one town pay no tariff, and can go on to your other markets.", "rate": 0.0}
+	},
+	"nobody_asks": ["fuel", "silver", "gold"],
+	"excise_goods": ["salt", "fish", "beer", "wine", "spirits", "tobacco", "refined_sugar", "lamp_oil", "clothes", "tools", "furniture", "furs", "fine_clothes", "silverware", "jewelry"],
+	"effects": {
+		"_help": "How the effects of a policy are estimated before it is chosen. passes_on: part of a tariff that ends up in prices, for a good of which half or more is imported. makers_pay: part of an excise that the makers lose. merchants_pay: part of a tariff or export duty that comes out of what merchants earn. imports_fall: how fast trade shrinks, for each point of a tariff. point_per_percent: satisfaction for each 1% of income gained or lost. most_points: the most that one rule can count. opinion: opinion in a vote for each point. side_from: points from which an estate takes a side for or against tariffs.",
+		"passes_on": 0.6, "makers_pay": 0.3, "merchants_pay": 0.4, "imports_fall": 1.5, "point_per_percent": 2.5, "most_points": 8, "opinion": 6, "side_from": 0.5
+	},
+	"memory": {"_help": "count_months: how often the state counts what each estate makes and buys. flow: how much each new month counts in the usual trade in a good. fades: how fast a nation forgets, each month, how much it once traded in a good that no longer comes in.", "count_months": 6, "flow": 0.08, "fades": 0.004},
+	"votes": {"_help": "outvoted: satisfaction that an estate loses, at an opinion of -100, when a policy passes against it. by_order: the same when a ruler orders it without a vote. losses: votes in a row after which the losing side gains militancy.", "outvoted": 6, "by_order": 14, "losses": 3, "militancy": 1.0},
+	"trouble": {
+		"_help": "gap_years: years between two troubles over trade in one nation. riot: goods whose excise can start a riot, and how many times its usual price bread must cost to start one under a protective tariff on grain. boycott: people buy this share less of a good that pays an excise or a high tariff, if those who buy it most are less satisfied than below. cargo: foreign cargo destroyed during a boycott, or when a tariff exemption hurts makers by more than hurts points. months: how many months of that trade the owners want back.",
+		"gap_years": 4,
+		"riot": {"yearly": 0.15, "goods": ["salt", "fish", "beer"], "bread": 1.5, "calm": -1.0, "wait": 2.0, "wait_everywhere": 0.3, "soldiers": -0.5, "soldiers_aware": 1.0, "soldiers_points": -8},
+		"boycott": {"yearly": 0.2, "below": 45, "tariff_from": 0.25, "share": 0.5, "months": 24},
+		"cargo": {"yearly": 0.25, "hurts": 3.0, "months": 2, "least": 100, "most": 1500, "standing": -20}
+	},
+	"reliance": {"_help": "An industry that a protective tariff has shielded for this many years relies on it. When the tariff ends, its makers lose this many times the satisfaction it gave them, and this share of its works closes.", "years": 10, "times": 2.0, "closes": 0.2},
+	"abroad": {"_help": "standing: what a protective tariff costs with the nation that sells most of the good. most: the most that such tariffs can cost. answers: chance that a computer nation answers with a protective tariff on the main export. answers_from: coins a month of trade below which nobody cares. again_years: years before it answers the same nation again.", "standing": -12, "most": 25, "answers": 0.6, "answers_from": 10, "again_years": 10},
+	"rulers": {"_help": "How a computer ruler picks a policy once a year. better_by: how much better, in points of satisfaction weighed by power, a change must be. money: points for income that covers a month of costs, when the treasury is short. usual: points lost for each step the general tariff moves away from the usual one of the nation. order_years: years between two changes by order. short_years: the same for a ruler with an empty treasury.", "better_by": 0.3, "money": 20, "usual": 0.25, "order_years": 8, "short_years": 3}
+}

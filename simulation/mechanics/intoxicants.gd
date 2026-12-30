@@ -146,14 +146,13 @@ static func duty(state: GameState, province: Province) -> float:
 
 
 static func duty_on(state: GameState, province: Province, basket: Dictionary) -> float:
-	var rate := duty(state, province)
-	if rate <= 0.0:
-		return 0.0
-	var drinks := {}
-	for good: String in rules(state).drinks:
+	## What the drink duty and any excise add to the cost of a basket.
+	var rates := MarketMechanic.duties_at(state, province)
+	var total := 0.0
+	for good: String in rates:
 		if basket.has(good):
-			drinks[good] = basket[good]
-	return rate * MarketMechanic.cost_at(state, province, drinks)
+			total += (rates[good][0] + rates[good][1]) * MarketMechanic.cost_at(state, province, {good: basket[good]})
+	return total
 
 
 static func law_lines(state: GameState, country: Country, setting: String) -> PackedStringArray:

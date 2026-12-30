@@ -425,6 +425,17 @@ Code: `simulation/mechanics/mines.gd`, `fishing.gd`. Numbers: `data/deposits.jso
 - Merrow, Karsholm, Verhaven and New Armance can also trade with a homeland (`homeland` in `countries.json`). It pays less the more you send. At most a quarter of merchants' capacity goes there.
 - Officials are paid by the cost of living, so cheap imports also make the state cheaper to run.
 
+### Trade policy
+
+A nation has one trade policy: a general tariff (0, 5, 10 or 25%) and up to five special rules. Numbers are in `data/trade_policy.json`, the rules in `simulation/mechanics/trade_policy.gd`, and the page in `ui/trade_policy_page.gd`.
+
+- **Rules.** Protective tariff (imports of a good pay 40%), tariff exemption (0%), export duty (20%), excise (people at home pay 20% more, collected as far as control reaches) and free port (imports landed in one town pay nothing).
+- **What estates think.** Twice a year the game counts what each estate makes and buys. A tariff raises the price of a good as far as the nation depends on imports of it. Makers gain, buyers lose, and merchants lose on the trade itself. Each 1% of income counts as 2.5 points of satisfaction.
+- **Votes.** The assembly votes on the whole policy, at the request of the ruler or of an estate that wants one change, about once in ten years. Without an assembly the ruler orders it, and those who lose by it are angrier. Protectionists and free traders are the estates that gain or lose by high tariffs. A side that loses three votes in a row gains militancy.
+- **Trouble.** An excise on salt, fish or beer, or a protective tariff on grain while bread is expensive, can start a riot. Dissatisfied buyers can boycott a taxed good for two years. During a boycott foreign cargo can be destroyed, and its owner's government asks for compensation. At least four years pass between two troubles.
+- **Reliance.** Ending a protective tariff after ten years costs its makers twice the satisfaction it gave, and a fifth of their works closes.
+- **Other nations.** A protective tariff costs standing with the nation that sells most of the good. A computer nation may answer once in ten years with a protective tariff on your main export to it. A treaty can also grant a tariff exemption for one good. Computer nations review their own policy every year.
+
 ### Trade laws, buildings and new centers
 
 All numbers here are in `markets.json`, except the trade law, which is in `laws.json`. The rules are `trade_works.gd` and `barter.gd`.

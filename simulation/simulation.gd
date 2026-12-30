@@ -219,6 +219,7 @@ func _monthly_rules() -> Array[Array]:
 		_by_country(HouseholdMechanic.run_country),
 		_by_country(ResearchMechanic.run_country),
 		_by_country(LawEffectMechanic.run_country),
+		_by_country(TradePolicyMechanic.run_country),
 		_by_country(EstateMechanic.run_country),
 		EstateDeals.run,
 		_by_country(EstateProjects.run_country),

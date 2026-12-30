@@ -131,6 +131,7 @@ var tribe_rules := {}     ## From data/tribes.json.
 var clans_landed := 0     ## Clans that have come over the sea. The next one takes the next name.
 var clergy_rules := {}   ## From data/clergy.json.
 var intoxicant_rules := {}   ## From data/intoxicants.json.
+var trade_policy_rules := {}   ## From data/trade_policy.json.
 var spending_rules := {}  ## From data/spending.json.
 var household_rules := {}   ## From data/households.json.
 var revolt_rules := {}    ## From data/revolts.json.

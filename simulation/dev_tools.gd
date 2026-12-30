@@ -53,6 +53,37 @@ static func finish_all(state: GameState, country: Country) -> String:
 	return "Building projects finished in %s: %d." % [country.name, done]
 
 
+# --- Trade policy ---
+
+static func set_trade_policy(state: GameState, country: Country, policy: Dictionary) -> String:
+	var problem := TradePolicyMechanic.problem_with(state, country, policy)
+	if problem != "":
+		return problem
+	TradePolicyMechanic.enact(state, country, policy)
+	return "The trade policy of %s is in force: tariff of %s, special rules: %d." % [country.name, TradePolicyMechanic.percent(state.rules.tariffs[country.tariff]), country.trade_rules.size()]
+
+
+static func trade_trouble(state: GameState, country: Country, what: String, good: String) -> String:
+	## what: riot, boycott, cargo or age, which makes every rule ten years older.
+	match what:
+		"riot":
+			TradePolicyMechanic.begin_riot(state, country, {"kind": "excise", "what": good})
+			return "A riot over %s breaks out." % TradePolicyMechanic.good_name(state, good)
+		"boycott":
+			TradePolicyMechanic.begin_boycott(state, country, good)
+			return "A boycott of %s begins." % TradePolicyMechanic.good_name(state, good)
+		"cargo":
+			if TradePolicyMechanic.main_partner(state, country, good, "in") == "":
+				return "No other nation sells them %s." % TradePolicyMechanic.good_name(state, good)
+			TradePolicyMechanic.destroy_cargo(state, country, good)
+			return "A cargo of %s is destroyed." % TradePolicyMechanic.good_name(state, good)
+	for rule in country.trade_rules:
+		rule.since -= 120
+	country.trade_voted -= 120
+	country.assembly.get("rests", {}).erase("trade")
+	return "The trade policy of %s is ten years older." % country.name
+
+
 # --- Learning ---
 
 static func learn(state: GameState, country: Country, techs: Array) -> String:
