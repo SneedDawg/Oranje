@@ -31,7 +31,7 @@ static func run(state: GameState) -> void:
 		_estates_rise(state, country)
 		var context := {}   ## Worked out once for a country, and only if somebody there is angry enough.
 		for province: Province in country.provinces.duplicate():
-			if _may_rise(state, province):
+			if may_rise(state, province):
 				_maybe_rise(state, country, province, context)
 
 
@@ -130,7 +130,7 @@ static func holds_ground(state: GameState, unit: ArmyUnit, province: Province) -
 
 # --- Beginning ---
 
-static func _may_rise(state: GameState, province: Province) -> bool:
+static func may_rise(state: GameState, province: Province) -> bool:
 	return province.owner != "" and province.occupier == "" and not state.revolts.has(province.id) and PoliticsMechanic.months(state) >= province.quiet_until
 
 
@@ -204,7 +204,7 @@ static func _estates_rise(state: GameState, country: Country) -> void:
 			continue
 		var best: Province = null
 		for province in country.provinces:
-			if _may_rise(state, province) and province.people_in(id) >= state.rules.revolts.min_people and (best == null or province.people_in(id) > best.people_in(id)):
+			if may_rise(state, province) and province.people_in(id) >= state.rules.revolts.min_people and (best == null or province.people_in(id) > best.people_in(id)):
 				best = province
 		if best != null:
 			gather(state, best, kind, {}, [id])

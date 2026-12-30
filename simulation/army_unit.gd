@@ -22,6 +22,8 @@ var waiting := ""               ## Why it cannot set out, for the interface.
 var days_marched := 0           ## On the road this month.
 var days_here := 0              ## Since it last marched. See BattleMechanic.is_dug_in.
 var entered_from := ""          ## Where it came from when stepping into an enemy fort's zone of control.
+var landed_in := ""             ## The province where it came ashore, until it marches on.
+var landed_month := 0           ## And when.
 var crossed_river := false      ## Entered across a river into a fight. Cleared after battle or a quiet day.
 
 var raised_in := ""            ## The province its men came from and its recruits come from. See EquipmentMechanic.recruit.

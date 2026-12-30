@@ -55,11 +55,15 @@ static func run_country(state: GameState, id: String) -> void:
 
 static func monthly_costs(country: Country) -> float:
 	## What the state spent last month, without one-off building and weapons.
+	return maxf(usual_costs(country.budget), 1.0)
+
+
+static func usual_costs(budget: Dictionary) -> float:
 	var total := 0.0
-	for line: String in country.budget:
-		if country.budget[line] < 0.0 and not line in ["Building", "Weapons", "Public works", "Deals before a vote", "Paid to owners", "Paid to rebels", "Lost to rebels", "Shipping", "Claims", "Gifts", "War payments", "Subsidies", "Land bought and sold", "Works bought and sold", "Shipbuilding", "Clearing land", "Costly land works", "Institutions", "Foreign masters", "Court", "Clients", "Bringing settlers", "Settlers' passage", "Water works", "People bought", "Debt paid back"]:
-			total -= country.budget[line]
-	return max(total, 1.0)
+	for line: String in budget:
+		if budget[line] < 0.0 and not line in ["Building", "Weapons", "Public works", "Deals before a vote", "Paid to owners", "Paid to rebels", "Lost to rebels", "Shipping", "Claims", "Gifts", "War payments", "Subsidies", "Land bought and sold", "Works bought and sold", "Shipbuilding", "Clearing land", "Costly land works", "Institutions", "Foreign masters", "Court", "Clients", "Bringing settlers", "Settlers' passage", "Water works", "People bought", "Debt paid back"]:
+			total -= budget[line]
+	return total
 
 
 static func months_saved(country: Country) -> float:

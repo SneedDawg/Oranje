@@ -149,6 +149,7 @@ var food_aid := 0.0             ## Coins it owes for food this month.
 var aid_paid := 1.0             ## Share of the subsidy it could pay last month.
 var aid_cut := {}               ## A subsidy it took away: {month, losses: class -> part of the price}.
 var food_warnings := {}         ## Area -> month the player was last warned that its food runs out.
+var food_short := {}            ## The player only. Area whose food runs out -> {months, province}, counted each month. See Alerts.
 var fallen := 0.0               ## Soldiers it lost in battle lately, fading month by month. See RebellionMechanic.haste.
 var debts := {}                 ## Lender -> coins it owes. See DebtMechanic.
 var credit := DebtMechanic.new_credit()   ## What lenders know of it.

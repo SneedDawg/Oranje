@@ -355,6 +355,13 @@ static func _look_ahead(state: GameState, country: Country) -> void:
 	## One month before the vote, the player hears of anything unwelcome that is about to pass.
 	if country.id != state.player:
 		return
+	var words := about_to_pass(state, country)
+	if not words.is_empty():
+		state.log_event(country.id, "The %s votes in one month, and this is about to pass.\n%s" % [country.assembly_name, "\n".join(words)], "assembly_vote")
+
+
+static func about_to_pass(state: GameState, country: Country) -> Array[String]:
+	## The unwelcome issues that would pass if the vote were now, in words.
 	var words: Array[String] = []
 	for issue in country.assembly.issues:
 		if not is_unwelcome(state, country, issue):
@@ -362,8 +369,7 @@ static func _look_ahead(state: GameState, country: Country) -> void:
 		var count := tally(state, country, issue)
 		if passes(count):
 			words.append("%s. Raised by the %s. Votes for it: %d%%." % [title(state, issue), EstateMechanic.name_of(state, issue.by), roundi(count.yes * 100.0)])
-	if not words.is_empty():
-		state.log_event(country.id, "The %s votes in one month, and this is about to pass.\n%s" % [country.assembly_name, "\n".join(words)], "assembly_vote")
+	return words
 
 
 static func is_unwelcome(state: GameState, country: Country, issue: Dictionary) -> bool:

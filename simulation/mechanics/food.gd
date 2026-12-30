@@ -516,14 +516,17 @@ static func _warn(state: GameState) -> void:
 		sums[2] += province.arrived
 		sums[3] += needed * (1.0 - province.bread_grown)
 	var now := PoliticsMechanic.months(state)
+	country.food_short = {}
 	for area: String in areas:
 		var sums: Array = areas[area]
-		if sums[1] <= 0.0 or sums[3] < 0.05 * sums[1] or sums[0] >= sums[1] * rules.months * 0.95 or sums[2] >= sums[3] * rules.arrives \
-				or now < country.food_warnings.get(area, -100000) + rules.again_after_months:
+		if sums[1] <= 0.0 or sums[3] < 0.05 * sums[1] or sums[0] >= sums[1] * rules.months * 0.95 or sums[2] >= sums[3] * rules.arrives:
 			continue
-		country.food_warnings[area] = now
 		var place := ""
 		for province in country.provinces:
 			if province.area == area and (place == "" or province.population() > state.provinces[place].population()):
 				place = province.id
+		country.food_short[area] = {"months": sums[0] / sums[1], "province": place}
+		if now < country.food_warnings.get(area, -100000) + rules.again_after_months:
+			continue
+		country.food_warnings[area] = now
 		state.log_event(country.id, "%s cannot feed itself, and little grain arrives. Its stores will last %.1f months." % [state.areas[area].name, sums[0] / sums[1]], "food", place)
