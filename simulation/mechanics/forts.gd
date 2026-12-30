@@ -281,6 +281,7 @@ static func fall(state: GameState, province: Province, how: String) -> void:
 	var men := 0.0
 	for unit in garrison_of(state, province):
 		men += unit.pop.size
+		RecordsMechanic.note_change(state, unit.country, "Soldiers captured", -unit.pop.size)
 		state.units.erase(unit.id)
 	province.fort_food = 0.0
 	var by := province.siege_by if province.siege_by != "" else province.storm_by

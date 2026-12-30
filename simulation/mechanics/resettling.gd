@@ -143,6 +143,7 @@ static func _send(state: GameState, country: Country, culture: String) -> void:
 	var from: Province = state.provinces[pop.province]
 	if order.forced:
 		RecordsMechanic.count(from, "died", pop.size * rules.forced_deaths)
+		RecordsMechanic.note_change(state, from.owner, "Deaths in forced moves", -pop.size * rules.forced_deaths)
 		pop.size *= 1.0 - rules.forced_deaths
 		pop.savings *= rules.forced_savings
 	SettlingMechanic.go(state, country, pop, from, to)

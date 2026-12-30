@@ -3,6 +3,10 @@ extends RefCounted
 ## Births and deaths. Disease is in HealthMechanic. Also keeps pops near their normal size.
 
 
+const CAUSE_NAMES := {"Age and illness": "Deaths from age and illness", "Hunger": "Deaths from hunger", "Dangerous work": "Deaths from dangerous work",
+	"Foul town": "Deaths from dirty towns", "Cold": "Deaths from cold", "No steady work": "Deaths among the jobless", "Outbreaks of disease": "Deaths in outbreaks of disease"}   ## In the list of why a nation grows or shrinks.
+
+
 static func run(state: GameState) -> void:
 	HealthMechanic.run(state)
 	live_and_die(state)
@@ -11,15 +15,25 @@ static func run(state: GameState) -> void:
 static func live_and_die(state: GameState, first := 0, last := 1 << 30) -> void:
 	## first and last pick a run of provinces, so that the work can be spread over several frames.
 	for province: Province in state.provinces.values().slice(first, last):
+		var born := 0.0
+		var died := {}   ## Cause -> people.
 		for pop in province.pops:
 			var births := birth_rate(state, pop)
-			var deaths := death_rate(state, pop) + province.outbreak_severity
+			var causes := death_causes(state, pop)
+			var deaths := _all_of(causes) / 12.0 + province.outbreak_severity
 			if births > 0.0 and SlaveryMechanic.is_owned(state, pop) and SlaveryMechanic.law_at(state, pop).get("children_free", false):
 				province.born_free[pop.culture] = province.born_free.get(pop.culture, 0.0) + pop.size * births
 				births = 0.0
 			RecordsMechanic.count(province, "born", pop.size * births)
 			RecordsMechanic.count(province, "died", minf(pop.size, pop.size * deaths))
+			born += pop.size * births
+			for cause: String in causes:
+				died[cause] = died.get(cause, 0.0) + pop.size * causes[cause] / 12.0
+			died["Outbreaks of disease"] = died.get("Outbreaks of disease", 0.0) + pop.size * province.outbreak_severity
 			pop.size = max(0.0, pop.size * (1.0 + births - deaths))
+		RecordsMechanic.note_change(state, province.owner, "Births", born)
+		for cause: String in died:
+			RecordsMechanic.note_change(state, province.owner, CAUSE_NAMES.get(cause, cause), -died[cause])
 
 
 static func birth_rate(state: GameState, pop: Pop) -> float:
@@ -67,11 +81,14 @@ static func _from_expectations(state: GameState, pop: Pop) -> float:
 
 static func death_rate(state: GameState, pop: Pop) -> float:
 	## Share of the pop that dies this month, before any outbreak.
-	var yearly := 0.0
-	var causes := death_causes(state, pop)
+	return _all_of(death_causes(state, pop)) / 12.0
+
+
+static func _all_of(causes: Dictionary) -> float:
+	var sum := 0.0
 	for cause: String in causes:
-		yearly += causes[cause]
-	return yearly / 12.0
+		sum += causes[cause]
+	return sum
 
 
 static func death_causes(state: GameState, pop: Pop) -> Dictionary:

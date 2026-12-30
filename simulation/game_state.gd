@@ -217,6 +217,9 @@ func provinces_of(country: String) -> Array[Province]:
 
 func give_province(province: Province, country: String) -> void:
 	## An empty country leaves the land without a state.
+	if province.owner != country:
+		RecordsMechanic.note_change(self, province.owner, "Provinces lost", -province.population())
+		RecordsMechanic.note_change(self, country, "Provinces gained", province.population())
 	if countries.has(province.owner):
 		countries[province.owner].provinces.erase(province)
 	if province.owner != country:

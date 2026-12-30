@@ -473,6 +473,7 @@ static func _arm(state: GameState, province: Province, revolt: Revolt, joined: A
 			unit.pop = men
 			men.unit = unit.id
 			state.units[unit.id] = unit
+			RecordsMechanic.note_change(state, province.owner, "People who took up arms as rebels", -men.size)
 			_equip(state, unit)
 
 
@@ -497,6 +498,7 @@ static func _send_home(state: GameState, province: Province, revolt: Revolt) -> 
 		unit.pop.job = ""
 		unit.pop.province = place.id
 		place.pops.append(unit.pop)
+		RecordsMechanic.note_change(state, place.owner, "Rebels who went home", unit.pop.size)
 		state.units.erase(unit.id)
 
 
@@ -734,6 +736,7 @@ static func _fight(state: GameState, province: Province) -> void:
 		unit.pop.size *= 1.0 - rules.deaths_monthly * (1.0 - share)
 	for pop in province.pops:
 		if pop.revolt == 0 and pop.pop_class == "gentry":
+			RecordsMechanic.note_change(state, province.owner, "Killed in revolts", -pop.size * rules.deaths_monthly * share)
 			pop.size *= 1.0 - rules.deaths_monthly * share
 	if revolt.progress <= -rules.ends_at:
 		_crush(state, province)
@@ -818,7 +821,9 @@ static func _crush(state: GameState, province: Province, how := "") -> void:
 			peoples[pop.culture] = peoples.get(pop.culture, 0.0) + pop.size
 		led_by = FaithMechanic.largest(peoples)
 	for pop in rebels_in(state, province):
-		pop.size *= 1.0 - (state.revolt_rules.slave.deaths_in_defeat if revolt.kind == "slave" else rules.deaths_in_defeat)
+		var killed: float = pop.size * (state.revolt_rules.slave.deaths_in_defeat if revolt.kind == "slave" else rules.deaths_in_defeat)
+		RecordsMechanic.note_change(state, province.owner, "Killed in revolts", -killed)
+		pop.size -= killed
 		pop.militancy = minf(pop.militancy, rules.militancy_after_defeat)
 		UnrestMechanic.stir(pop, 0.0, 1.0)
 	_tell(state, province, "The revolt in %s has been crushed.%s" % [province.name, how])

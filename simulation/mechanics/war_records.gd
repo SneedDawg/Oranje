@@ -244,6 +244,7 @@ static func fighting_nearby(state: GameState, province: Province, soldiers: floa
 	for pop in province.pops:
 		pop.size *= 1.0 - killed / people
 	RecordsMechanic.count(province, "died", killed)
+	RecordsMechanic.note_change(state, province.owner, "Civilians killed in fighting", -killed)
 	for war: Dictionary in state.wars.values():
 		if WarMechanic.side_of(war, province.owner) != "" and countries.any(func(country: String) -> bool: return WarMechanic.side_of(war, country) != ""):
 			note_dead(state, war, province, "fighting", killed)

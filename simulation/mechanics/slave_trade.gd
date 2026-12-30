@@ -156,7 +156,7 @@ static func arrive(state: GameState, country: Country, harbour: Province, home: 
 	var facts := {"country": country, "enslaved": {culture: true}, "owners": {}, "first": {}, "rank": {}, "law_points": {}}
 	pop.consciousness = state.classes.enslaved.awareness
 	pop.militancy = minf(UnrestMechanic.total(UnrestMechanic.causes(state, facts, pop)), UnrestMechanic.MOST)
-	RecordsMechanic.count_landing(state, home, people)
+	RecordsMechanic.count_landing(state, home, people, "Enslaved people landed by ship")
 	MigrationMechanic.note_movement(state, country.id, "by_force", culture, people)
 	MigrationMechanic.note_movement(state, country.id, "died_crossing", culture, died)
 	state.log_event(country.id, "A slave ship reached %s. %d %s people died on the crossing. %d survived and are held %s in %s." % [

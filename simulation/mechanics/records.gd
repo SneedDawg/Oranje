@@ -22,20 +22,50 @@ static func count(place: RefCounted, flow: String, people: float) -> void:
 	place.counts[flow] = place.counts.get(flow, 0.0) + people
 
 
-static func count_move(state: GameState, from: Province, to: Province, people: float) -> void:
+static func note_change(state: GameState, country: String, cause: String, people: float) -> void:
+	## Why a nation has more people (above 0) or fewer (below 0). cause is shown to the player as it is written.
+	## Rebels and land without a state are no nation, and are left out. What nobody notes is shown as "Other causes".
+	if people != 0.0 and state.countries.has(country):
+		var changes: Dictionary = state.countries[country].changes
+		changes[cause] = changes.get(cause, 0.0) + people
+
+
+static func begin_changes(state: GameState, country: Country) -> void:
+	## At the start of a month, for a nation whose people have not been counted yet.
+	if country.people_before < 0.0:
+		country.people_before = state.population_of(country.id)
+		country.changes = {}
+
+
+static func _close_changes(country: Country, people: float) -> void:
+	if country.people_before >= 0.0:
+		var other := people - country.people_before
+		for cause: String in country.changes:
+			other -= country.changes[cause]
+		if absf(other) >= 0.5:
+			country.changes["Other causes"] = other
+		country.last_change = {"people": people - country.people_before, "causes": country.changes}
+	country.people_before = people
+	country.changes = {}
+
+
+static func count_move(state: GameState, from: Province, to: Province, people: float, enslaved := false) -> void:
 	count(from, "left", people)
 	count(to, "came", people)
 	if from.owner == to.owner:
 		return
+	note_change(state, from.owner, "Enslaved people taken, sold or escaped" if enslaved else "People who moved away", -people)
+	note_change(state, to.owner, "Enslaved people brought from other lands" if enslaved else "People who moved in", people)
 	if from.owner != "":
 		count(state.countries[from.owner], "left", people)
 	if to.owner != "":
 		count(state.countries[to.owner], "came", people)
 
 
-static func count_landing(state: GameState, to: Province, people: float) -> void:
+static func count_landing(state: GameState, to: Province, people: float, cause := "Newcomers by ship") -> void:
 	## People from overseas, free or captive.
 	count(to, "came", people)
+	note_change(state, to.owner, cause, people)
 	if to.owner != "":
 		count(state.countries[to.owner], "came", people)
 
@@ -95,6 +125,7 @@ static func note_country(state: GameState, id: String) -> void:
 		for flow: String in ["born", "died"]:
 			count(country, flow, written[flow][-1])
 	_write(state, state.records.countries, id, values, country.counts)
+	_close_changes(country, values.people)
 	country.counts = {}
 
 

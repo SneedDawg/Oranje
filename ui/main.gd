@@ -36,6 +36,7 @@ var _troops := TroopsWindow.new()
 var _date := Style.label("", Style.LIGHT)
 var _treasury := Style.label("", Style.LIGHT)
 var _population := Style.label("", Style.LIGHT)
+var _growth := PopulationChange.new()
 var _pause: Button
 var _modes := MapModes.new()
 var _speed_buttons: Array[Button] = []
@@ -361,7 +362,9 @@ func _make_top_bar() -> Control:
 		row.add_child(button)
 	_treasury.custom_minimum_size.x = 105
 	row.add_child(Style.plaque([Style.icon("treasury_light"), _treasury]))
-	row.add_child(Style.plaque([Style.icon("people_light"), _population]))
+	var people := Style.plaque([Style.icon("people_light"), _population, _growth])
+	_growth.answer_for(people)
+	row.add_child(people)
 	var room := Control.new()
 	room.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(room)
@@ -1007,6 +1010,7 @@ func _refresh_all() -> void:
 func _refresh_top() -> void:
 	_treasury.text = "%s coins" % Style.number(state.countries[state.player].treasury)
 	_population.text = "%s people" % Style.number(state.population_of(state.player))
+	_growth.show_change(state.countries[state.player])
 	_show_news()
 
 

@@ -278,7 +278,7 @@ static func _bonus(state: GameState, country: Country, province: String) -> floa
 static func move(state: GameState, pop: Pop, from: Province, to: Province) -> void:
 	## The one place where a civilian pop changes province. Everyone a pop owns moves with it.
 	var owned := SlaveryMechanic.people_of(state, pop)
-	RecordsMechanic.count_move(state, from, to, pop.size)
+	RecordsMechanic.count_move(state, from, to, pop.size, SlaveryMechanic.is_owned(state, pop))
 	var lived_with: Dictionary = state.held.get(from.area, {})
 	from.pops.erase(pop)
 	pop.province = to.id

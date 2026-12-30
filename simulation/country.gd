@@ -12,6 +12,9 @@ var color: Color
 var farm_wages_paid := 1.0  ## Share of the wages on state farms that the treasury could pay last month.
 var treasury: float
 var counts := {}                 ## Births, deaths and moves so far this month. See RecordsMechanic.
+var changes := {}                ## Cause -> people gained or lost so far this month, for the figure in the top bar. See RecordsMechanic.
+var people_before := -1.0        ## Its people when this month's count began, or -1 before the first count.
+var last_change := {}            ## Last month's {people, causes}, or empty before the first count.
 var movement := no_movement()    ## This year's newcomers and leavers. See MigrationMechanic.note_movement.
 var movement_last_year := no_movement()
 var trade := {}                  ## Last month's trade of its people and state: see TradeMechanic.no_trade.

@@ -213,6 +213,7 @@ static func _fight(state: GameState, province: Province, sides: Dictionary) -> b
 		for unit: ArmyUnit in sides[country]:
 			men += unit.pop.size
 			lost += unit.pop.size * deaths
+			RecordsMechanic.note_change(state, country, "Soldiers killed in battle", -unit.pop.size * deaths)
 			unit.pop.size *= 1.0 - deaths
 			unit.morale = clampf(unit.morale - share * rules.morale_daily, 0.0, 1.0)
 			morale += unit.morale * unit.pop.size
@@ -258,6 +259,7 @@ static func _pursue(state: GameState, country: String, sides: Dictionary, foes: 
 	var lost := 0.0
 	for unit: ArmyUnit in sides[country]:
 		lost += unit.pop.size * share
+		RecordsMechanic.note_change(state, country, "Soldiers killed in battle", -unit.pop.size * share)
 		unit.pop.size *= 1.0 - share
 	record.lost += lost
 	record.pursued = lost
@@ -293,6 +295,7 @@ static func _retreat(state: GameState, province: Province, units: Array) -> void
 					if WarMechanic.at_war(state, country, foe):
 						WarRecordMechanic.lose_to(state, country, foe, "captured", unit.pop.size)
 						break
+			RecordsMechanic.note_change(state, country, "Soldiers captured", -unit.pop.size)
 			state.units.erase(unit.id)
 			continue
 		unit.route = [best] as Array[String]

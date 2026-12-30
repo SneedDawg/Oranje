@@ -171,6 +171,7 @@ static func apply_losses(state: GameState) -> void:
 		var gone := _desert(state, unit, unit.pop.size * leaving)
 		if not state.wars.is_empty():
 			WarRecordMechanic.lose(state, unit.country, "hardship", unit.pop.size * (losses - usual) + gone)
+		RecordsMechanic.note_change(state, unit.country, "Soldiers lost to hunger and illness", -unit.pop.size * losses)
 		unit.pop.size *= 1.0 - losses
 		if unit.pop.size < rules.disband_below:
 			state.log_event(unit.country, "%s was too weak to continue and has disbanded." % unit.name)
@@ -184,6 +185,7 @@ static func _desert(state: GameState, unit: ArmyUnit, men: float) -> float:
 		return 0.0
 	var place: Province = state.provinces[unit.province()]
 	if place.owner != unit.country or not state.countries.has(unit.country):
+		RecordsMechanic.note_change(state, unit.country, "Deserters abroad", -men)
 		unit.pop.size -= men
 		return men
 	if men >= 1.0:
@@ -211,5 +213,8 @@ static func break_up(state: GameState, unit: ArmyUnit) -> void:
 			state.market_at(place).stock[good] += unit.stores[good]
 		if served:
 			LawEffectMechanic.come_home(state, unit.pop, place)
+	if place.owner != unit.country:
+		RecordsMechanic.note_change(state, unit.country, "Soldiers who settled abroad", -unit.pop.size)
+		RecordsMechanic.note_change(state, place.owner, "Foreign soldiers who settled here", unit.pop.size)
 	place.pops.append(unit.pop)
 	state.units.erase(unit.id)

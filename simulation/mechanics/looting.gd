@@ -87,6 +87,7 @@ static func _strip(state: GameState, war: Dictionary, country: String, province:
 		dead += killed
 		UnrestMechanic.stir(pop, rules(state)[conduct].militancy * share)
 	RecordsMechanic.count(province, "died", dead)
+	RecordsMechanic.note_change(state, province.owner, "Killed by looters", -dead)
 	WarRecordMechanic.note_dead(state, war, province, "looters", dead)
 	var slaves := 0.0
 	if conduct == "captives":

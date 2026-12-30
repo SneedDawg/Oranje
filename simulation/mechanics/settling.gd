@@ -511,6 +511,7 @@ static func settle_quarrel(state: GameState, country: Country, province: Provinc
 		var lost: float = pop.size * (rules.settlers_die if ours else (rules.natives_die if pop.came_from == "" else 0.0))
 		pop.size -= lost
 		dead += lost
+		RecordsMechanic.note_change(state, province.owner, "Killed in quarrels over land", -lost)
 		if not ours or home == null:
 			continue
 		var leaving: float = pop.size * rules.go_home
