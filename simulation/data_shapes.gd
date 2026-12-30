@@ -62,7 +62,7 @@ const ENTRIES := {
 	"histories.json": {"nations": {"called": "text", "government": "text", "story": "text", "timeline": "list", "neighbours": "object"}},
 	"news.json": {"kinds": {"name": "text", "title": "text", "setting": "one_of pause|show|list", "important": "yes_no", "color": "color"}},
 	"alerts.json": {"kinds": {"name": "text", "icon": "text", "urgent": "yes_no", "when": "text"}},
-	"sounds.json": {"sounds": {"name": "text", "file": "any_text"}},
+	"sounds.json": {"sounds": {"name": "text", "file": "any_text", "pitch?": "number 0"}},
 	"rulers.json": {"rulers": {"diplomacy": "object", "name": "text", "description": "text", "saves": "number 0", "lowest_tax": "number 0 1", "highest_tax": "number 0 1",
 		"land": "number 0", "works": "number 0", "granary": "one_of always|when_rich|never", "listens": "number 0 1", "reforms?": "number 0 1", "strangers": "one_of ignore|welcome|guard",
 		"war?": "object", "claims?": "object", "neutral?": "yes_no", "client?": "texts", "spends?": "object"}},

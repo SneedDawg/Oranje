@@ -12,7 +12,7 @@ const CLICK := "click"
 const SOUND_META := &"sound"
 const _WIRED := &"_sounds_wired"
 const VOICES := 6                    ## Simultaneous players so rapid clicks and overlapping effects do not cut off.
-const PITCH_JITTER := 0.04           ## Slight ±4% variation keeps repeated clicks from sounding mechanical.
+const PITCH_JITTER := 0.04           ## Usual change of pitch, up or down. "pitch" in data/sounds.json replaces it for one action.
 
 static var _player: Sounds
 
@@ -22,6 +22,8 @@ var on := true
 var _voices: Array[AudioStreamPlayer] = []
 var _next_voice := 0
 var _files := {}                     ## Action -> name of its file, or "" when it is silent.
+var _pitches := {}                   ## Action -> how far its pitch can go up or down, where the list says so.
+var _last_pitch := 1.0
 var _streams: Dictionary = {}        ## File name -> AudioStream (or null when missing).
 var _rng := RandomNumberGenerator.new()
 
@@ -34,10 +36,10 @@ static func player(tree: SceneTree) -> Sounds:
 	return _player
 
 
-static func play(action := CLICK, pitch_jitter := PITCH_JITTER) -> void:
+static func play(action := CLICK) -> void:
 	## Plays the sound of an action in data/sounds.json, such as "open" or "refused".
 	if is_instance_valid(_player):
-		_player.play_sound(action, pitch_jitter)
+		_player.play_sound(action)
 
 
 static func play_if_done(problem: String, action: String) -> String:
@@ -68,6 +70,7 @@ func _init() -> void:
 		for action: String in list.sounds:
 			if list.sounds[action] is Dictionary:
 				_files[action] = str(list.sounds[action].get("file", ""))
+				_pitches[action] = float(list.sounds[action].get("pitch", PITCH_JITTER))
 	var file := ConfigFile.new()
 	file.load(FILE)   ## A missing file simply leaves the usual settings.
 	loudness = clampf(file.get_value("sounds", "volume", loudness), 0.0, 1.0)
@@ -79,7 +82,7 @@ func _init() -> void:
 		_voices.append(voice)
 
 
-func play_sound(action := CLICK, pitch_jitter := PITCH_JITTER) -> void:
+func play_sound(action := CLICK) -> void:
 	var sound_name: String = _files.get(action, "")
 	if not on or loudness <= 0.0 or sound_name == "" or not is_inside_tree():
 		return
@@ -89,9 +92,18 @@ func play_sound(action := CLICK, pitch_jitter := PITCH_JITTER) -> void:
 	var voice := _voices[_next_voice]
 	_next_voice = (_next_voice + 1) % _voices.size()
 	voice.stream = stream
-	voice.pitch_scale = _rng.randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter) if pitch_jitter > 0.0 else 1.0
+	voice.pitch_scale = _next_pitch(_pitches.get(action, PITCH_JITTER))
 	voice.volume_linear = loudness * loudness   ## Squared, like Music, because the ear hears it more evenly that way.
 	voice.play()
+
+
+func _next_pitch(reach: float) -> float:
+	## Never close to the one before, so that each of several quick clicks sounds different.
+	var pitch := _rng.randf_range(1.0 - reach, 1.0 + reach)
+	if absf(pitch - _last_pitch) < reach / 3.0:
+		pitch += reach if pitch < 1.0 else -reach
+	_last_pitch = pitch
+	return pitch
 
 
 func set_on(value: bool) -> void:

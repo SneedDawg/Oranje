@@ -1,7 +1,7 @@
 {
-	"_help": "Which sound the interface plays for each action. \"file\" is a name in the sounds folder without its ending (.wav or .ogg). An empty \"file\" is silent, until there is a sound for it. The actions are fixed: Claude has to add new ones in the code. Sounds are short, about as loud as the music (-20 LUFS), and need an open licence, noted in sounds/CREDITS.md.",
+	"_help": "Which sound the interface plays for each action. \"file\" is a name in the sounds folder without its ending (.wav or .ogg). An empty \"file\" is silent, until there is a sound for it. The actions are fixed: Claude has to add new ones in the code. \"pitch\" is how far the pitch can go up or down each time: 0.08 is 8%. Without it, it is 4%. Sounds are short, about as loud as the music (-20 LUFS), and need an open licence, noted in sounds/CREDITS.md.",
 	"sounds": {
-		"click": {"name": "A button, tab, list or link", "file": "ui_click"},
+		"click": {"name": "A button, tab, list or link", "file": "ui_click", "pitch": 0.08},
 		"map": {"name": "A click on a province, sea or army on the map", "file": "ui_map"},
 		"open": {"name": "A window opens", "file": "ui_open"},
 		"close": {"name": "A window closes", "file": "ui_close"},
