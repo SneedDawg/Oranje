@@ -17,6 +17,7 @@ var _sending := false        ## Working out an order to send them to a province,
 var _to := ""
 var _many := 500
 var _forced := false
+var _policy := "none"        ## The marriage policy the player is reading about, or "none".
 var _shares := {}
 
 
@@ -52,6 +53,7 @@ func _choose(culture: String) -> void:
 	_sending = false
 	_to = ""
 	_forced = false
+	_policy = "none"
 
 
 func _table(titles: Array) -> GridContainer:
@@ -113,6 +115,7 @@ func _show_people(country: Country) -> void:
 	var standing := StandingMechanic.of(state, country.id, culture)
 	add_child(Style.heading("%s: %s" % [state.cultures[culture].name, _name(standing)]))
 	add_child(Style.wrapped(state.standing.standings[standing].about, Style.TEXT))
+	_show_marriage(country)
 	_show_sending(country)
 	if standing == "primary":
 		add_child(Style.wrapped("The primary people changes when another people passes half of the population and you take the decision in the State tab, grant their request, or lose to their revolt."))
@@ -125,6 +128,30 @@ func _show_people(country: Country) -> void:
 		return
 	_show_standing(country, standing)
 	_show_charter(country, standing)
+
+
+func _show_marriage(country: Country) -> void:
+	## Whether they marry other peoples, why not, and what the state wants.
+	var culture := _chosen
+	if AssimilationMechanic.is_mixed(state, culture):
+		return
+	add_child(Style.heading("Marriage with other peoples"))
+	var custom := BondsMechanic.custom_of(state, culture)
+	add_child(Style.wrapped("%s. %s" % [custom.name, custom.about], Style.TEXT))
+	_add_lines(BondsMechanic.neighbours(state, country, culture))
+	var now: String = country.marriage_policies.get(culture, "")
+	var shown := now if _policy == "none" else _policy
+	var row := HFlowContainer.new()
+	add_child(row)
+	_add_choice(row, "Leave them alone", shown == "", func() -> void: _policy = "")
+	for policy: String in state.mixing_rules.policies:
+		_add_choice(row, state.mixing_rules.policies[policy].name, shown == policy, func() -> void: _policy = policy)
+	if shown != "":
+		add_child(Style.wrapped(state.mixing_rules.policies[shown].about, Style.TEXT))
+		_add_lines(BondsMechanic.policy_lines(state, country, culture, shown))
+	if shown != now:
+		_add_order("End the policy" if shown == "" else "Begin: %s" % state.mixing_rules.policies[shown].name,
+			func() -> String: return Commands.set_marriage_policy(state, state.player, culture, shown), BondsMechanic.problem_with(state, country, culture, shown))
 
 
 func _show_sending(country: Country) -> void:

@@ -97,6 +97,8 @@ func refresh() -> void:
 	_section("Beauty", BeautyMechanic.describe(state, selected))
 	_section("Customs", _customs(culture) + "\n" + culture.get("reasons", ""))
 	_section("Way of life", _way_of(culture))
+	var marriage := BondsMechanic.custom_of(state, selected)
+	_section("Marriage", "%s. %s Marriages with other peoples: %d%% of the usual rate." % [marriage.name, marriage.about, roundi(marriage.marries * 100.0)])
 	_section("Faith", _faiths_of(pops))
 	_show_homes(pops)
 	_show_history(culture.get("history", []))

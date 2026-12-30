@@ -575,6 +575,32 @@ func test_how_families_met_decides_their_people() -> void:
 			_close(letters.table / 200.0, 0.2, "share that eat like the traders", 0.12)
 
 
+func test_faith_custom_and_policy_keep_peoples_apart() -> void:
+	var state := _new_game()
+	var province := _empty_province(state)
+	_people_of(state, "wendlow", "tamrin", "farmers", 30)
+	_people_of(state, "wendlow", "halmric", "farmers", 30)
+	var rate := func(a: String, b: String) -> float:
+		var pops := state.everyone_in(province)
+		return BondsMechanic.times(BondsMechanic.marriage(state, province, a, b, AssimilationMechanic.count_people(pops), BondsMechanic.faiths_of(pops)))
+	var before: float = rate.call("tamrin", "halmric")
+	_check(before < 0.05, "a closed people married out at %f" % before)
+	var country: Country = state.countries[province.owner]
+	country.treasury = 100000.0
+	_check(Commands.set_marriage_policy(state, country.id, "halmric", "mix") == "", "could not encourage them")
+	_close(rate.call("tamrin", "halmric"), before * 2.5, "marriages when encouraged", 0.001)
+	_check(not BondsMechanic.militancy(state, country, "halmric").is_empty(), "a closed people did not mind")
+	_check(Commands.set_marriage_policy(state, country.id, "halmric", "preserve") == "", "could not preserve them")
+	_close(rate.call("tamrin", "halmric"), before * 0.2, "marriages when preserved", 0.001)
+	country.treasury = 0.0
+	BondsMechanic.run(state)
+	_check(country.marriage_policies.is_empty(), "a policy went on without pay")
+	_check(BondsMechanic.bad_blood(state, province, "halmric", "tamrin", {}) == "", "they quarrel over nothing")
+	for pop in province.pops:
+		pop.militancy = 8.0
+	_check(BondsMechanic.bad_blood(state, province, "halmric", "tamrin", {}) != "", "angry peoples grew familiar")
+
+
 func test_mixed_genes_lie_between_the_parents() -> void:
 	var state := _new_game()
 	_check(Genes.blend(state, "32aabAbbaa4baaaa", "70ccaEcacb4baaaa", false)[5] == "C", "blue and yellow should give green")

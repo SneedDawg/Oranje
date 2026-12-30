@@ -6,19 +6,21 @@ extends RefCounted
 
 static func run(state: GameState, first := 0, last := 1 << 30) -> void:
 	## first and last pick a run of provinces, so that the work can be spread over several frames.
+	var fought := BondsMechanic.foes(state)
 	for province: Province in state.provinces.values().slice(first, last):
 		var pops: Array[Pop] = state.everyone_in(province).duplicate()
 		var people := AssimilationMechanic.count_people(pops)
 		var law: float = state.marriage_law_in(province.owner).mixing
 		var traders := OriginMechanic.traders_among(state, pops) if people.size() > 1 else {}
 		var pairs := pairs_in(state, province.owner, people, traders)
+		var faiths := BondsMechanic.faiths_of(pops) if not pairs.is_empty() else {}
 		if not pairs.is_empty():
 			var food := _average_food(pops)
 			var pace := _average_pace(state, pops) if law > 0.0 else {}
 			for pair in pairs:
-				_grow_familiar(state, province, pair, food, law)
+				_grow_familiar(state, province, pair, food, law, fought)
 				if law > 0.0:
-					_court(state, province, pair, pace, people, law, traders)
+					_court(state, province, pair, pace, people, law, traders, faiths)
 		_form_pops(state, province, pops)
 		_found_cultures(state, province)
 
@@ -99,9 +101,9 @@ static func ancestors(state: GameState, culture: String) -> Array:
 
 # --- Month by month ---
 
-static func _grow_familiar(state: GameState, province: Province, pair: Array, food: float, law: float) -> void:
+static func _grow_familiar(state: GameState, province: Province, pair: Array, food: float, law: float, fought: Dictionary) -> void:
 	var step: float = 1.0 / (state.rules.blending.familiar_after_years * 12.0)
-	if law <= 0.0 or food < state.rules.blending.hungry_below:
+	if law <= 0.0 or food < state.rules.blending.hungry_below or BondsMechanic.bad_blood(state, province, pair[0], pair[1], fought) != "":
 		step = -step
 	var key := "|".join(pair)
 	province.familiarity[key] = clampf(province.familiarity.get(key, 0.0) + step, 0.0, 1.0)
@@ -116,12 +118,13 @@ static func _average_food(pops: Array[Pop]) -> float:
 	return food / max(people, 1.0)
 
 
-static func _court(state: GameState, province: Province, pair: Array, pace: Dictionary, people: Dictionary, law: float, traders: Dictionary) -> void:
+static func _court(state: GameState, province: Province, pair: Array, pace: Dictionary, people: Dictionary, law: float, traders: Dictionary, faiths: Dictionary) -> void:
 	## Adds this month's marriages for each combination of classes. Children take the humbler parent's class.
 	var familiar: float = 1.0 if is_step(state, province.owner, pair[0], pair[1]) else province.familiarity["|".join(pair)]
 	var apart := Ancestry.distance(state, Ancestry.of_culture(state, pair[0]), Ancestry.of_culture(state, pair[1]))
 	var speed: float = state.rules.blending.rate_yearly / 12.0 * law * familiar \
-		* (1.0 - state.rules.blending.distance_slows * apart) * CasteMechanic.marriage(state, province.owner, pair[0], pair[1])
+		* (1.0 - state.rules.blending.distance_slows * apart) * CasteMechanic.marriage(state, province.owner, pair[0], pair[1]) \
+		* BondsMechanic.times(BondsMechanic.marriage(state, province, pair[0], pair[1], people, faiths))
 	var founders := not AssimilationMechanic.is_mixed(state, pair[0]) and not AssimilationMechanic.is_mixed(state, pair[1]) and founding_pair(state, pair[0], pair[1]) == pair
 	for class_a: String in people[pair[0]]:
 		for class_b: String in people[pair[1]]:

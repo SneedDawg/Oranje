@@ -2721,6 +2721,13 @@
 			"town": "list",
 			"country": "list"
 		},
+		"apart": {
+			"other_faith": "number",
+			"few_below": "number",
+			"town_loosens": "number",
+			"angry_above": "number",
+			"quarrel_years": "number"
+		},
 		"customs": {
 			"decided_by": {
 				"garment": "any_text",

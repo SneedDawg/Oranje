@@ -46,6 +46,7 @@ var first_people := ""          ## The primary people. The law measures everyone
 var primary_since := -1         ## Month they became that, or -1 for as long as anyone remembers.
 var exceptions := {}            ## People -> a standing other than the law of peoples gives it.
 var raised := -1                ## Month strangers last became Accepted, or -1.
+var marriage_policies := {}     ## People -> "preserve" or "mix". See BondsMechanic.
 var charters := {}              ## People -> its charter. See CharterMechanic.
 var resettling := {}            ## People -> the order that sends it to a province. See ResettleMechanic.
 var removed := {}               ## People -> when and where it was last moved by force.
@@ -182,6 +183,7 @@ func claims_reset() -> void:
 	export_bans.clear()
 	exceptions.clear()
 	charters.clear()
+	marriage_policies.clear()
 	resettling.clear()
 	petition = {}
 	event = {}

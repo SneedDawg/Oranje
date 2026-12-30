@@ -226,6 +226,13 @@ static func mix_peoples(state: GameState, province: Province, origin: String) ->
 	return "The %s have emerged in %s from %s and %s." % [born.name, province.name, state.cultures[pair[0]].name, state.cultures[pair[1]].name]
 
 
+static func set_familiarity(province: Province, value: float) -> String:
+	## Only between peoples numerous enough here to marry, which a month of play finds out.
+	for pair: String in province.familiarity:
+		province.familiarity[pair] = value
+	return "Familiarity is now %d%% for %d pairs of peoples in %s." % [roundi(value * 100.0), province.familiarity.size(), province.name]
+
+
 static func land_clan(state: GameState, province: Province) -> String:
 	## Wherever the owner of the province has room for it.
 	if province.owner == "":

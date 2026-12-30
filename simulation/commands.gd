@@ -383,6 +383,19 @@ static func change_standing(state: GameState, country: String, culture: String, 
 	return ""
 
 
+static func set_marriage_policy(state: GameState, country: String, culture: String, policy: String) -> String:
+	## Preserves a people, encourages it to mix, or with "" leaves it alone. The treasury pays every month.
+	var owner: Country = state.countries[country]
+	var problem := BondsMechanic.problem_with(state, owner, culture, policy)
+	if problem != "":
+		return problem
+	if policy == "":
+		owner.marriage_policies.erase(culture)
+	else:
+		owner.marriage_policies[culture] = policy
+	return ""
+
+
 static func grant_charter(state: GameState, country: String, culture: String, province: String, rights: Array, duty: String) -> String:
 	var owner: Country = state.countries[country]
 	var charter := CharterMechanic.draft(state, owner, culture, province, rights, duty)

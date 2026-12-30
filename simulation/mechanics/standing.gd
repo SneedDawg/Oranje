@@ -71,6 +71,7 @@ static func militancy(state: GameState, context: Dictionary, pop: Pop) -> Dictio
 		var here := points(state, country, standing)
 		if here != 0.0:
 			result["Standing: %s" % state.standing.standings[standing].name] = here
+		result.merge(BondsMechanic.militancy(state, country, pop.culture))
 		context.standing[pop.culture] = result
 	var causes: Dictionary = context.standing[pop.culture]
 	var rules: Dictionary = state.standing.rules

@@ -832,6 +832,9 @@ func _check_mixing(state: GameState, ways: Dictionary) -> void:
 	for origin: String in rules.origins:
 		if rules.origins[origin].has("way"):
 			_need(ways, rules.origins[origin].way, "mixing.json", origin)
+	for culture: String in rules.get("peoples", {}):
+		_need(state.cultures, culture, "mixing.json", "peoples")
+		_need(rules.get("apart", {}).get("customs", {}), str(rules.peoples[culture]), "mixing.json", culture)
 	for list: String in ["traders", "town", "country"]:
 		for pop_class: String in rules.marriages[list]:
 			_need(state.classes, pop_class, "mixing.json", list)
