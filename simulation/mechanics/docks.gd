@@ -341,7 +341,7 @@ static func _land(state: GameState, country: Country) -> void:
 		var now := PoliticsMechanic.months(state)
 		place.weddings.append({"brides": landed * entry.brides, "until": now + int(state.docks_rules.rules.wedding_months)})
 	MigrationMechanic.note_movement(state, country.id, "by_ship", fleet.culture, landed)
-	RecordsMechanic.count_landing(state, place, landed)
+	RecordsMechanic.count_landing(state, place, landed, "Settlers you paid for")
 	var before := place.population() - landed
 	var text := "Settled in %s: %s, %d people. Population %s%d → %d." % [place.name, name_of(state, fleet).to_lower(), roundi(landed),
 		"%+d%%. " % roundi(landed / before * 100.0) if before >= 1.0 else "", roundi(before), roundi(before + landed)]

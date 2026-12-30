@@ -269,3 +269,4 @@ func _by_area(rule: Callable) -> Array:
 static func _start_month(world: GameState) -> void:
 	for country: Country in world.countries.values():
 		country.budget = {}
+		RecordsMechanic.begin_changes(world, country)

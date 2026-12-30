@@ -351,6 +351,7 @@ static func _use_force(state: GameState, country: Country, province: Province, a
 	## Returns how many fled.
 	var rules: Dictionary = state.claims_rules.answers
 	for unit in soldiers_at(state, country.id, province.id):
+		RecordsMechanic.note_change(state, country.id, "Soldiers killed taking land", -unit.pop.size * rules.force_soldier_deaths)
 		unit.pop.size *= 1.0 - rules.force_soldier_deaths
 	var refuge: Province = null
 	for id in province.neighbours:
@@ -359,6 +360,7 @@ static func _use_force(state: GameState, country: Country, province: Province, a
 			refuge = place
 	var fled := 0.0
 	for pop in inhabitants(province):
+		RecordsMechanic.note_change(state, province.owner, "Killed when land was taken by force", -pop.size * rules.force_deaths)
 		pop.size *= 1.0 - rules.force_deaths
 		pop.militancy = maxf(pop.militancy, rules.force_militancy)
 		var leaving: float = pop.size * rules.most_flee * anger

@@ -118,6 +118,7 @@ static func move_one_day(state: GameState, unit: ArmyUnit) -> void:
 		var lost: float = state.rules.armies.lost_a_day_at_sea * BattleMechanic.known(state, unit.country, "sea_deaths")
 		if not state.wars.is_empty():
 			WarRecordMechanic.lose(state, unit.country, "sea", unit.pop.size * lost)
+		RecordsMechanic.note_change(state, unit.country, "Soldiers who died on voyages", -unit.pop.size * lost)
 		unit.pop.size *= 1.0 - lost
 		if unit.days_left > 0:
 			_follow_voyage(state, unit)

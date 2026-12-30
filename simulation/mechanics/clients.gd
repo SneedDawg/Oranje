@@ -374,6 +374,8 @@ static func found(state: GameState, country: String, plan: Dictionary, overlord 
 	StandingMechanic.forget(state, client.id)
 	for unit in state.units_of(country):   ## Soldiers and porters who stand there stay there.
 		if not unit.at_sea and not NavyMechanic.is_ship(state, unit) and unit.province() in plan.provinces:
+			RecordsMechanic.note_change(state, country, "Soldiers who joined another nation", -unit.pop.size)
+			RecordsMechanic.note_change(state, client.id, "Soldiers from another nation", unit.pop.size)
 			unit.country = client.id
 			unit.route.clear()
 			unit.days_left = 0
@@ -641,6 +643,8 @@ static func join(state: GameState, owner: Country, client: Country) -> void:
 	for other in DiplomacyMechanic.pacts_of(state, client.id):
 		DiplomacyMechanic.end_pact(state, other)
 	for unit in state.units_of(client.id):
+		RecordsMechanic.note_change(state, client.id, "Soldiers who joined another nation", -unit.pop.size)
+		RecordsMechanic.note_change(state, owner.id, "Soldiers from another nation", unit.pop.size)
 		unit.country = owner.id
 	var coins := maxf(0.0, client.treasury)
 	client.note_money("Clients", -coins)

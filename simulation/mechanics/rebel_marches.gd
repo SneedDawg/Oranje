@@ -320,6 +320,7 @@ static func _press_on(state: GameState, revolt: Revolt) -> void:
 		unit.pop.size *= 1.0 - rules.deaths_monthly * (1.0 - share)
 	for pop in place.pops:
 		if pop.pop_class == "gentry" and not RevoltMechanic._joins(state, revolt, pop):
+			RecordsMechanic.note_change(state, place.owner, "Killed in revolts", -pop.size * rules.deaths_monthly * share)
 			pop.size *= 1.0 - rules.deaths_monthly * share
 	if revolt.advance >= 1.0:
 		_take(state, revolt, place, there)
@@ -352,6 +353,7 @@ static func _spread(state: GameState, revolt: Revolt, place: Province, army: Arr
 
 static func _take(state: GameState, revolt: Revolt, place: Province, army: Array) -> void:
 	for unit in FortMechanic.garrison_of(state, place):
+		RecordsMechanic.note_change(state, unit.country, "Soldiers captured", -unit.pop.size)
 		state.units.erase(unit.id)
 		state.log_event(revolt.country, "%s has laid down its arms in the fort of %s." % [unit.name, place.name], "rebels_move", place.id)
 	var next := _spread(state, revolt, place, army)
@@ -436,6 +438,7 @@ static func _wear_down(state: GameState, revolt: Revolt) -> void:
 			continue
 		var pop := state.add_pop(unit.pop.culture, unit.pop.genes, unit.pop.pop_class, home.id, 0.0)   ## They walk home.
 		unit.pop.split_off(unit.pop.size * lost, pop)
+		RecordsMechanic.note_change(state, home.owner, "Rebels who went home", pop.size)
 		pop.job = ""
 		pop.revolt = state.revolts[home.id].id if has_home(state, revolt, unit) else 0
 

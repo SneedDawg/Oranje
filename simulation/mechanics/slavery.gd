@@ -185,6 +185,7 @@ static func _free_children_grow_up(state: GameState, province: Province) -> void
 		if province.born_free[culture] >= state.rules.slavery.freedom_group:
 			var faith := FaithMechanic.local_faith(state, province, culture)
 			var pop := state.add_pop(culture, Genes.vary(state, state.cultures[culture].genes, state.cultures[culture].get("varies", {})), "farmers", province.id, province.born_free[culture])
+			RecordsMechanic.note_change(state, province.owner, "Births", pop.size)
 			pop.faith = faith
 			pop.living_standard = 0.8
 			pop.expected = ExpectationMechanic.from_living(state, pop.living_standard)
